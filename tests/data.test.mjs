@@ -411,6 +411,11 @@ group('scripts', (check) => {
       if (k === 'goto') check(labels.has(cmd.goto), `script ${sid}: goto label "${cmd.goto}" exists`);
       if (k === 'spawn' && manifest) check(!!manifest[cmd.spawn.sprite], `script ${sid}: spawn sprite "${cmd.spawn.sprite}" in manifest`);
       if (k === 'sprite' && manifest) check(!!manifest[cmd.sprite.sheet], `script ${sid}: sprite sheet "${cmd.sprite.sheet}" in manifest`);
+      if (k === 'drop') {
+        check(cmd.drop && typeof cmd.drop === 'object', `script ${sid}: drop needs an object`);
+        if (manifest && cmd.drop.sheet) check(!!manifest[cmd.drop.sheet], `script ${sid}: drop sheet "${cmd.drop.sheet}" in manifest`);
+        if (manifest && cmd.drop.sheet && cmd.drop.anim) check(((manifest[cmd.drop.sheet] || {}).anims || []).some((a) => a.key === cmd.drop.anim), `script ${sid}: drop anim "${cmd.drop.anim}" belongs to sheet "${cmd.drop.sheet}"`);
+      }
       if (k === 'scene') check(['freefall', 'viewport', 'parking'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
       if (k === 'caption' && cmd.style !== undefined) check(CAPTION_STYLES.has(cmd.style), `script ${sid}: caption style "${cmd.style}"`);
       if (k === 'insert') {

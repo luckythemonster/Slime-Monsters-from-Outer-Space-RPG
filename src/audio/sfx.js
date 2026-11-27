@@ -241,6 +241,13 @@ export const SFX = {
     return 0.55;
   },
 
+  /** Fall whistle (Lucky drops into the alley): a cartoon slide whistle, sine C7 → C5 over 0.9 s with a light vibrato, shadowed an octave down by a soft 12.5 % pulse. */
+  fall_whistle(s, { when, volume, pitch, dest }) {
+    s.tone({ wave: 'sine', freq: 523.25 * pitch, slideFrom: 2093 * pitch, slideTime: 0.9, when, duration: 0.9, volume: 0.3 * volume, env: E(0.03, 0.1, 0.9, 0.04), vibrato: { rate: 9, depth: 20 }, dest });
+    s.tone({ wave: 'pulse', duty: 0.125, freq: 261.63 * pitch, slideFrom: 1046.5 * pitch, slideTime: 0.9, when, duration: 0.9, volume: 0.07 * volume, env: E(0.03, 0.1, 0.9, 0.04), dest });
+    return 0.95;
+  },
+
   /** Pedal stomp: a triangle thump and a pulse click, 30 ms. */
   pedal_stomp(s, { when, volume, pitch, dest }) {
     s.tone({ wave: 'triangle', freq: 60 * pitch, slideFrom: 130 * pitch, slideTime: 0.03, when, duration: 0.04, volume: 0.6 * volume, env: E(0.001, 0.035, 0.2, 0.02), dest });
@@ -741,7 +748,7 @@ export const SFX_NAMES = Object.freeze([
   'caption_tick', 'count_click', 'stick_click', 'eject', 'static_burst', 'crash', 'pedal_stomp', 'coffee_spill', 'sparks', 'roof_peel',
   'wall_blow', 'mohawk_pop', 'intercom_buzz', 'glitch', 'thud', 'door_slam', 'unplug', 'pop_x3', 'amp_hum', 'krathoom', 'doom', 'crack',
   'thud_word', 'thud_low', 'van_keys', 'tear', 'toon_up', 'gears', 'splash', 'phone_ring', 'click', 'drone_whine', 'power_chord', 'hair_back', 'rubble',
-  'chair', 'jukebox_1', 'jukebox_2', 'jukebox_3', 'jukebox_4', 'wind',
+  'chair', 'jukebox_1', 'jukebox_2', 'jukebox_3', 'jukebox_4', 'wind', 'fall_whistle',
   'rail_chime', 'pa_ding', 'rail_clack',
   'thruster', 'door_soft', 'toll_chime', 'bonk_hull', 'validate', 'squelch_big', 'fuzz_click', 'lock_on', 'zap', 'roof_boom',
   'rifle_clatter', 'clipboard_slap', 'phone_buzz', 'crash_big',

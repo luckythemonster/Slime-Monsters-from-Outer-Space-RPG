@@ -14,7 +14,7 @@ export const COMMANDS = new Set([
   'say', 'choice', 'if', 'set', 'inc', 'give', 'take', 'party', 'move', 'face', 'teleport',
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
-  'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice',
+  'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop',
 ]);
 
 const END = Symbol('end');
@@ -314,6 +314,18 @@ export class EventRunner {
   async cmd_move(arg) {
     const e = this.entity(arg.who || 'player');
     const p = e.walkPath(arg.path, { speed: arg.speed || 'walk', ghost: arg.collide !== true });
+    if (arg.wait !== false) await p;
+  }
+
+  /**
+   * {"drop": {"who": "player", "sheet": "lucky_fall", "anim": "lucky_fall_glide_shades", "from": 176, "ms": 600, "shadow": true}}
+   * Fall onto the entity's own tile from `from` px above, optionally swapping sheet/animation for the fall.
+   */
+  async cmd_drop(arg) {
+    const e = this.entity(arg.who || 'player');
+    if (arg.sheet) e.setSheet(arg.sheet);
+    if (arg.anim) e.playAnim(arg.anim, { wait: false });
+    const p = e.drop({ from: arg.from, ms: arg.ms, shadow: arg.shadow !== false });
     if (arg.wait !== false) await p;
   }
 

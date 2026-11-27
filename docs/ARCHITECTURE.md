@@ -276,6 +276,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"give": {"chops": 1, "who": ["lucky", "phoenix"]}}` / `{"give": {"word": "squelch"}}` / `{"take": …}` | Inventory & money. `"equip": "lucky"` puts a piece of equipment straight on that member (what it replaces goes in the bag). `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. |
 | `{"party": {"add": "phoenix"}}` / `{"party": {"remove": "brian"}}` / `{"party": {"heal": true}}` | Party roster. `"levelFrom": "lucky"` on an add brings the member in at that member's level and XP. `"toast"` overrides the join line. |
 | `{"move": {"who": "phoenix", "path": "LLUU", "wait": true, "speed": "walk|run"}}` | Walk an entity (`"player"` allowed). `path` chars `U D L R` and `.` (pause one step). |
+| `{"drop": {"who": "player", "sheet": "lucky_fall", "anim": "lucky_fall_glide_shades", "from": 192, "ms": 900, "shadow": true}}` | Fall onto the entity's own tile from `from` px above (default 176), accelerating over `ms` (default 600). `sheet`/`anim` optional, for the airborne pose. The faller draws over the whole map and a pixel shadow grows on the landing tile (`"shadow": false` to skip). Makes the entity visible. Waits for impact unless `"wait": false`. |
 | `{"face": {"who": "lucky", "dir": "up"}}` / `{"face": {"who":"ryan","toward":"player"}}` | Facing. |
 | `{"teleport": {"map": "apartment", "x": 5, "y": 6, "facing": "down"}}` | Change map with fade. |
 | `{"spawn": {"id": "ryan", "sprite": "ryan", "x": 1, "y": 5, "facing": "right"}}` / `{"despawn": "ryan"}` | Temporary entities for cutscenes. |
@@ -547,6 +548,7 @@ entity.walkPath(path, { speed: 'walk' | 'run' })   // → Promise, tile steps 'U
 entity.face(dir); entity.setSheet(sheetName); entity.playAnim(key, { wait })  // → Promise when wait
 entity.sheet / entity.texSheet                    // the sheet named / the texture drawn (with gear layers, section 3.1)
 explore.dressSheet(sheet, entityOrDef)            // → texture key for a party member's sheet with their gear on
+entity.drop({ from, ms, shadow })                 // → Promise, resolves on impact (the {"drop"} command)
 entity.tileX, entity.tileY, entity.facing
 explore.spawnEntity(def) / explore.despawnEntity(id)
 explore.changeMap(mapId, x, y, facing)            // → Promise (fade out, load, fade in)
