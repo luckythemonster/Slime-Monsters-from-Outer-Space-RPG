@@ -79,7 +79,7 @@
     { "music": null },
     { "camera": { "fade": "out", "ms": 300 } },
     { "scene": "freefall", "data": {} },
-    { "give": { "item": "slime_sunglasses", "qty": 1, "toast": "Got Spiky Slime Sunglasses! (They formed at 5 seconds. They stayed.)" } },
+    { "give": { "item": "slime_sunglasses", "qty": 1, "equip": "lucky", "toast": "Got Spiky Slime Sunglasses! (They formed at 5 seconds. They stayed.)" } },
     { "teleport": { "map": "alley", "x": 9, "y": 8, "facing": "down" } }
   ],
 

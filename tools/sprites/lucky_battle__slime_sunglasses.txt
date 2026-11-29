@@ -1,0 +1,28 @@
+# Gear layer: the Spiky Slime Sunglasses on Lucky's battle sprite. Dark lenses, cyan glints, a spike at each
+# end and the arm running back along the head. They stay on through a hit. On the puddle they float.
+name: lucky_battle__slime_sunglasses
+layer: lucky_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # frame
+  e = #1c0c2c     # lens
+  c = #40e0f0     # glint
+
+piece shades: 16x6
+k...........k...
+kkkkkkkkkkkkkkkk
+.kceek.kceek....
+.keeek.keeek....
+.keeek.keeek....
+..kkk...kkk.....
+
+piece puddle: 13x3
+kkkkkkkkkkkkk
+kceek...kceek
+kkkkk...kkkkk
+
+place: frames: 0 2 3 4 5 6 9 10  piece: shades  at: 7,6
+place: frames: 1                 piece: shades  at: 7,7
+place: frames: 7                 piece: shades  at: 9,7
+place: frames: 8                 piece: puddle  at: 8,26

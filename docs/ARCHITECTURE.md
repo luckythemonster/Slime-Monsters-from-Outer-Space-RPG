@@ -44,6 +44,7 @@ src/
     Conditions.js           tiny expression evaluator for "condition" strings (section 5.3)
     MapLoader.js            map JSON (section 4) → Phaser tilemap layers + entity objects
     Entities.js             Player / NPC / MapEnemy sprite classes (grid-aware movement)
+    Gear.js                 gear layers: what a party member has equipped, drawn on their sprite (section 3.1)
     Input.js                unified keyboard + gamepad → logical actions
     Chapters.js             the chapter table: each chapter's complete flag and entry script (section 6.2)
     InteractHints.js        the tell on unread objects (breath on sprites, pink glint on tiles) and the bubble over what CONFIRM opens (`flags.looked_<map>_<id>`)
@@ -84,6 +85,7 @@ tests/
   smoke.mjs                 boots the built game headless, zero errors
   battle.test.mjs           BattleModel unit tests (pure Node)
   data.test.mjs             validates every JSON file against the contracts (ids resolve, tiles exist)
+  gear.mjs                  Playwright: equipment is drawn on the map and battle sprites (section 3.1)
   playthrough.mjs           Playwright: full Chapter 1 run via the debug API, screenshots
 docs/
 ```
@@ -128,6 +130,55 @@ registered as the same frames and the entity flips the sprite. Palette swaps: a 
 Character sheets needed by the engine (minimum): `walk_down/up/left` (3 frames each), `idle_*`.
 Optional: `emote`, `hurt`, `melt`. Battle sheets (`<name>_battle.txt`, 32×32): `idle` (2 fr),
 `attack` (3 fr), `hurt` (1 fr), `ko` (1 fr), `riff` (2 fr).
+
+**Gear layers.** What a party member has equipped is drawn on their sprite, on the map and in battle. The
+art for one piece on one sheet is a **layer**: a sprite file named `<sheet>__<equipment id>` that starts with
+`layer: <sheet>`. It has the same frame size and frame count as `<sheet>`, no animations of its own, and
+nothing in it but the item.
+
+```
+name: lucky__slime_sunglasses
+layer: lucky
+frame: 16x24
+palette: ...
+piece front: 10x5                               # a small drawing
+k........k
+kkkkkkkkkk
+kceekkceek
+keeekkeeek
+.kkk..kkk.
+place: frames: 0 1 2 11  piece: front  at: 3,4  # stamped on these frames, top-left corner at x,y
+place: frames: 14 15     piece: front  at: 3,5
+```
+
+A layer is built from `piece` blocks stamped with `place:` lines, from whole `frame N:` blocks (any subset of
+the base's frames), or both. A frame nothing is placed on stays empty. A `variant:` of a layer is a recolored
+layer (`phoenix_battle__pbass_copy` is `phoenix_battle__beatup_bass` in cream). The manifest marks a layer
+`"layerOf": "<sheet>"` and every variant `"of": "<the sheet it recolors>"`.
+
+At run time `src/engine/Gear.js` draws the sheet and its layers into one canvas texture the first time a look
+is needed, keyed `<sheet>+<item>+<item>` (`lucky_rage+slime_sunglasses`), and registers the sheet's
+animations again under that key. Rules:
+
+- Draw order, bottom to top: `wear`, `rig`, `instrument`, `sticker`.
+- A color variant wears the layers of the sheet it recolors, so the mood sheets need no gear art of their own.
+- An item with no layer for a sheet changes nothing. Sheets nobody drew gear for (`brian`, `lucky_ball`,
+  `lucky_fall`) are never touched.
+- On the map the player is the party leader, and any entity whose id is a party member's id (a follower, or
+  the map NPC standing in for one) is that member. `entity.sheet` stays the sheet a script named;
+  `entity.texSheet` is the texture drawn. A script's animation key (`lucky_melt`) plays from the dressed sheet.
+  The map redraws the party when the gear or the party changes; a one-shot animation finishes first.
+- In battle a party combatant's `view.sheet` is `{ key, base }`: `key` is the texture and animation prefix,
+  `base` the sheet it was resolved from. Enemies are never dressed.
+- Layers add pixels. They cannot take one away. So a sheet draws the character with the least on (Phoenix's
+  battle sheet has no bass; the bass is a layer), and gear a character always has can stay in the sheet
+  (Lucky's Beat-Up Guitar, Phoenix's Hoodie and Trash Bag). A layer may repaint what is under it (the Thrift
+  Telecaster repaints that guitar).
+- The 16-color rule is per sheet. A layer is its own sheet.
+
+`tests/data.test.mjs` (group `gear`) holds the contract: a layer's name, base, frames and owner, and that
+every piece Lucky or Phoenix can put on has a battle layer (and a map layer if it is `wear`) or is listed
+there with the reason it has none. A new piece of equipment fails that test until it has one or the other.
 
 ### 3.2 Tileset text format (`tools/tiles/<tileset>.txt`)
 
@@ -216,7 +267,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"if": "<condition>", "then": [ … ], "else": [ … ]}` | Branch (section 5.3). |
 | `{"set": {"flags.metPhoenix": true, "vars.coffeeCount": 2}}` | Assign into GameState. Dotted paths. |
 | `{"inc": {"vars.coffeeCount": 1}}` | Increment. |
-| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"take": …}` | Inventory & money. `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. |
+| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"take": …}` | Inventory & money. `"equip": "lucky"` puts a piece of equipment straight on that member (what it replaces goes in the bag). `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. |
 | `{"party": {"add": "phoenix"}}` / `{"party": {"remove": "brian"}}` / `{"party": {"heal": true}}` | Party roster. |
 | `{"move": {"who": "phoenix", "path": "LLUU", "wait": true, "speed": "walk|run"}}` | Walk an entity (`"player"` allowed). `path` chars `U D L R` and `.` (pause one step). |
 | `{"face": {"who": "lucky", "dir": "up"}}` / `{"face": {"who":"ryan","toward":"player"}}` | Facing. |
@@ -389,7 +440,7 @@ exposes `justPressed(action)`, `isDown(action)`, plus a `scene.input.keyboard` f
 ## 11. Conventions that keep this SNES
 
 - Only integer positions and scales. Camera `roundPixels = true`. Fonts at 8 px exactly; line height 10 or 12.
-- Palette discipline: each sheet ≤ 16 colors; outlines `#141018`; Lucky's slime hue is driven by mood via palette variants (`lucky`, `lucky_rage`, `lucky_deflated`), not runtime tinting.
+- Palette discipline: each sheet ≤ 16 colors; outlines `#141018`; Lucky's slime hue is driven by mood via palette variants (`lucky`, `lucky_rage`, `lucky_deflated`), not runtime tinting. Equipment is drawn with gear layers (section 3.1), never a tint.
 - Transitions: fade (black), flash (white), shake; battle entry = "static burst" (horizontal slices sliding) built from a RenderTexture snapshot; optional pixelate filter when WebGL.
 - Text speed default 1 char / 30 ms, `confirm` to skip to end of page, then to advance; `cancel` does nothing in dialogue.
 - Nothing blocks on `setTimeout`; use `scene.time` and tweens so `?fast=1` can scale time.
@@ -432,6 +483,8 @@ small window above the box's top-left. Pages advance on `confirm`; `confirm` dur
 explore.entities            // Map<id, Entity>; 'player' is always present
 entity.walkPath(path, { speed: 'walk' | 'run' })   // → Promise, tile steps 'U','D','L','R','.'
 entity.face(dir); entity.setSheet(sheetName); entity.playAnim(key, { wait })  // → Promise when wait
+entity.sheet / entity.texSheet                    // the sheet named / the texture drawn (with gear layers, section 3.1)
+explore.dressSheet(sheet, entityOrDef)            // → texture key for a party member's sheet with their gear on
 entity.tileX, entity.tileY, entity.facing
 explore.spawnEntity(def) / explore.despawnEntity(id)
 explore.changeMap(mapId, x, y, facing)            // → Promise (fade out, load, fade in)

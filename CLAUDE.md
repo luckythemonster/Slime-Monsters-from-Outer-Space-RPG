@@ -25,6 +25,7 @@ npm test                    # everything; about 15 minutes
 npm test -- --chapter 2     # the fast tests, the build, and one chapter's suites
 node tests/data.test.mjs    # fast: every id in every data file resolves
 node tests/battle.test.mjs  # fast: the battle model and every scripted battle
+node tests/gear.mjs         # browser: equipment drawn on the map and battle sprites
 python3 tools/gen_assets.py --check       # validate the ASCII art
 python3 tools/regen_assets.py .           # regenerate art, keep only PNGs whose pixels changed
 ```
@@ -40,6 +41,8 @@ The browser tests need Playwright and Chrome. A single suite reuses the last bui
 - Content is data: maps, cutscene scripts, NPCs, enemies, riffs and items are JSON under `src/data/`. Scripted
   battle logic is code in `src/engine/battle/scripts/`, one module per chapter.
 - Sprites use the shared 32-color palette in `tools/palettes.md`, 16 colors or fewer per sheet.
+- Equipment shows on the sprite. A piece Lucky or Phoenix can put on gets a gear layer, `<sheet>__<item id>`
+  under `tools/sprites/` (`docs/ARCHITECTURE.md` section 3.1), or a line in `tests/data.test.mjs` saying why not.
 - Generated PNGs are committed. The generator's compression differs by machine, so always regenerate with
   `tools/regen_assets.py`. A commit should only carry PNGs whose pixels changed.
 - Zero console errors is a hard requirement.

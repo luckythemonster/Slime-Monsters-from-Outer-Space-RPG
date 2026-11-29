@@ -132,7 +132,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "analyst_map"
   },
   "analyst_b": {
     "type": "spritesheet",
@@ -1128,7 +1129,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "brian_battle"
   },
   "brian_red": {
     "type": "spritesheet",
@@ -1299,7 +1301,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "brian"
   },
   "cat_no": {
     "type": "spritesheet",
@@ -1716,7 +1719,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "undercover_cop_b"
   },
   "cop_nomohawk_b": {
     "type": "spritesheet",
@@ -1903,7 +1907,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "drone_map"
   },
   "drone_b": {
     "type": "spritesheet",
@@ -2125,7 +2130,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "analyst_b"
   },
   "fare_map": {
     "type": "spritesheet",
@@ -2238,7 +2244,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "analyst_map"
   },
   "fare_senior_b": {
     "type": "spritesheet",
@@ -2292,7 +2299,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "analyst_b"
   },
   "fare_senior_map": {
     "type": "spritesheet",
@@ -2405,7 +2413,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "analyst_map"
   },
   "fare_trainee_b": {
     "type": "spritesheet",
@@ -2459,7 +2468,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "analyst_b"
   },
   "fare_trainee_map": {
     "type": "spritesheet",
@@ -2572,7 +2582,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "analyst_map"
   },
   "folded_arms_b": {
     "type": "spritesheet",
@@ -2752,7 +2763,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "goose_map"
   },
   "goose_b": {
     "type": "spritesheet",
@@ -2986,7 +2998,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "drone_b"
   },
   "interiors": {
     "type": "tileset",
@@ -3469,7 +3482,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "backup_cop_b"
   },
   "lucky": {
     "type": "spritesheet",
@@ -3642,6 +3656,30 @@
         "flipX": false
       }
     ]
+  },
+  "lucky__denim_vest": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 18,
+    "layerOf": "lucky",
+    "anims": []
+  },
+  "lucky__price_tag_jacket": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 18,
+    "layerOf": "lucky",
+    "anims": []
+  },
+  "lucky__slime_sunglasses": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 18,
+    "layerOf": "lucky",
+    "anims": []
   },
   "lucky_ball": {
     "type": "spritesheet",
@@ -3844,6 +3882,46 @@
       }
     ]
   },
+  "lucky_battle__denim_vest": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__fried_pedalboard": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__price_tag_jacket": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__slime_sunglasses": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__thrift_telecaster": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
   "lucky_battle_bruised": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -3922,7 +4000,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky_battle"
   },
   "lucky_battle_deflated": {
     "type": "spritesheet",
@@ -4002,7 +4081,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky_battle"
   },
   "lucky_battle_flare": {
     "type": "spritesheet",
@@ -4082,7 +4162,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky_battle"
   },
   "lucky_battle_plaster": {
     "type": "spritesheet",
@@ -4162,7 +4243,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky_battle"
   },
   "lucky_battle_rage": {
     "type": "spritesheet",
@@ -4242,7 +4324,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky_battle"
   },
   "lucky_bruised": {
     "type": "spritesheet",
@@ -4414,7 +4497,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky"
   },
   "lucky_deflated": {
     "type": "spritesheet",
@@ -4586,7 +4670,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky"
   },
   "lucky_fall": {
     "type": "spritesheet",
@@ -4832,7 +4917,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky"
   },
   "lucky_plaster": {
     "type": "spritesheet",
@@ -5004,7 +5090,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky"
   },
   "lucky_rage": {
     "type": "spritesheet",
@@ -5176,7 +5263,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "lucky"
   },
   "minneapolis": {
     "type": "tileset",
@@ -5655,7 +5743,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_smoker"
   },
   "npc_busker": {
     "type": "spritesheet",
@@ -5993,7 +6082,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_regular"
   },
   "npc_intern": {
     "type": "spritesheet",
@@ -6059,7 +6149,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "intern"
   },
   "npc_jersey": {
     "type": "spritesheet",
@@ -6125,7 +6216,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_cyclist"
   },
   "npc_manager": {
     "type": "spritesheet",
@@ -6959,7 +7051,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_ska"
   },
   "npc_ska_2": {
     "type": "spritesheet",
@@ -7079,7 +7172,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_ska"
   },
   "npc_ska_3": {
     "type": "spritesheet",
@@ -7199,7 +7293,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_ska"
   },
   "npc_skater": {
     "type": "spritesheet",
@@ -7265,7 +7360,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_shoveler"
   },
   "npc_sleeper": {
     "type": "spritesheet",
@@ -7331,7 +7427,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_nurse"
   },
   "npc_smoker": {
     "type": "spritesheet",
@@ -7463,7 +7560,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_busker"
   },
   "npc_volunteer": {
     "type": "spritesheet",
@@ -7529,7 +7627,8 @@
         "repeat": -1,
         "flipX": true
       }
-    ]
+    ],
+    "of": "npc_crustpunk"
   },
   "obj_amp_bass": {
     "type": "spritesheet",
@@ -8758,7 +8857,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "pawn_guy"
   },
   "phoenix": {
     "type": "spritesheet",
@@ -8917,6 +9017,22 @@
       }
     ]
   },
+  "phoenix__denim_vest": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 16,
+    "layerOf": "phoenix",
+    "anims": []
+  },
+  "phoenix__price_tag_jacket": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 16,
+    "layerOf": "phoenix",
+    "anims": []
+  },
   "phoenix_battle": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -8997,6 +9113,47 @@
       }
     ]
   },
+  "phoenix_battle__beatup_bass": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__denim_vest": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__fried_pedalboard": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__pbass_copy": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": [],
+    "of": "phoenix_battle__beatup_bass"
+  },
+  "phoenix_battle__price_tag_jacket": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
   "phoenix_battle_plaster": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -9075,7 +9232,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "phoenix_battle"
   },
   "phoenix_plaster": {
     "type": "spritesheet",
@@ -9232,7 +9390,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "phoenix"
   },
   "phone_map": {
     "type": "spritesheet",
@@ -9348,7 +9507,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "goose_b"
   },
   "pigeon_map": {
     "type": "spritesheet",
@@ -9474,7 +9634,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "goose_map"
   },
   "pines": {
     "type": "tileset",
@@ -9848,7 +10009,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "punk_a"
   },
   "punk_a_2": {
     "type": "spritesheet",
@@ -9978,7 +10140,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "punk_a"
   },
   "punk_a_3": {
     "type": "spritesheet",
@@ -10108,7 +10271,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "punk_a"
   },
   "punk_a_plaster": {
     "type": "spritesheet",
@@ -10238,7 +10402,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "punk_a"
   },
   "punk_b": {
     "type": "spritesheet",
@@ -10498,7 +10663,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "punk_b"
   },
   "punk_b_2": {
     "type": "spritesheet",
@@ -10628,7 +10794,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "punk_b"
   },
   "punk_b_3": {
     "type": "spritesheet",
@@ -10758,7 +10925,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "punk_b"
   },
   "punk_b_plaster": {
     "type": "spritesheet",
@@ -10888,7 +11056,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "punk_b"
   },
   "punk_c": {
     "type": "spritesheet",
@@ -11148,7 +11317,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "punk_c"
   },
   "ryan": {
     "type": "spritesheet",
@@ -11564,7 +11734,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "ryan"
   },
   "ryan_bruised_battle": {
     "type": "spritesheet",
@@ -11628,7 +11799,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "ryan_possessed"
   },
   "ryan_eternity": {
     "type": "spritesheet",
@@ -11866,7 +12038,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "ryan"
   },
   "ryan_pocket": {
     "type": "spritesheet",
@@ -11930,7 +12103,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "ryan_possessed"
   },
   "ryan_pocket_dark": {
     "type": "spritesheet",
@@ -11994,7 +12168,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "ryan_possessed"
   },
   "ryan_pocket_purple": {
     "type": "spritesheet",
@@ -12058,7 +12233,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "ryan_possessed"
   },
   "ryan_possessed": {
     "type": "spritesheet",
@@ -12330,7 +12506,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "ryan"
   },
   "ryan_slimed_battle": {
     "type": "spritesheet",
@@ -12394,7 +12571,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "ryan_possessed"
   },
   "ryan_slimed_map": {
     "type": "spritesheet",
@@ -12602,7 +12780,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "ryan"
   },
   "scooter": {
     "type": "spritesheet",
@@ -12716,7 +12895,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "scooter_map"
   },
   "scooter_b": {
     "type": "spritesheet",
@@ -12938,7 +13118,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "slush_pile_b"
   },
   "slush_map": {
     "type": "spritesheet",
@@ -13166,7 +13347,8 @@
         "repeat": -1,
         "flipX": false
       }
-    ]
+    ],
+    "of": "slush_map"
   },
   "slush_pile_b": {
     "type": "spritesheet",
@@ -13435,7 +13617,8 @@
         "repeat": 0,
         "flipX": false
       }
-    ]
+    ],
+    "of": "thud_thud_b"
   },
   "transit": {
     "type": "tileset",

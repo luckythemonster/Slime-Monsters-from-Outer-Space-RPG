@@ -16,6 +16,7 @@ import { buildBattle, applyResults } from '../engine/battle/setup.js';
 import { battleData } from '../engine/battle/data.js';
 import { makeRng } from '../engine/battle/rng.js';
 import { STATUS } from '../engine/battle/statuses.js';
+import { dressedSheet } from '../engine/Gear.js';
 import BattleHUD from '../ui/BattleHUD.js';
 import BattleBackground from '../ui/BattleBackground.js';
 import { spawnDamage } from '../ui/DamageText.js';
@@ -268,8 +269,13 @@ export default class BattleScene extends Phaser.Scene {
   applySheet(view, sheet) {
     if (view.sprite) { view.sprite.destroy(); view.sprite = null; }
     if (view.label) { view.label.destroy(); view.label = null; }
-    view.sheet = sheet;
     const c = view.c;
+    // A party member wears what they have equipped (engine/Gear.js): `key` is the texture drawn and the
+    // prefix of its animations, `base` the sheet it was resolved from.
+    const base = sheet.base || sheet.key;
+    const key = c.side === 'party' && sheet.kind !== 'placeholder' ? dressedSheet(this, services.data.manifest, base, c.equip) : base;
+    sheet = { ...sheet, base, key };
+    view.sheet = sheet;
     const spr = this.add.sprite(0, 0, sheet.key, 0).setOrigin(0.5, 1);
     if (sheet.kind === 'map') {
       const idle = `${sheet.key}_idle_left`;
@@ -511,7 +517,7 @@ export default class BattleScene extends Phaser.Scene {
         const v = this.actors.get(ev.who);
         if (v) {
           const want = ev.mood === 'calm' ? this.resolveSheet(v.c) : this.resolveSheetFrom(v.c, [ev.sheet, `${v.c.id}_battle_${ev.mood}`, `${v.c.id}_${ev.mood}`]);
-          if (want && want.key !== v.sheet.key) { this.applySheet(v, want); this.sfx('slime_pop'); }
+          if (want && want.key !== v.sheet.base) { this.applySheet(v, want); this.sfx('slime_pop'); }
           if (v.c.ko) this.showKoFrame(v);
         }
         break;

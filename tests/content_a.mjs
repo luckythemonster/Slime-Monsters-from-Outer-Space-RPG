@@ -189,7 +189,7 @@ async function main() {
     await step('confirm');
     s = await snap();
     check('CS-03 ejected + freefall + teleport to alley', s.flags.ejected === true && s.map === 'alley', { ejected: s.flags.ejected, map: s.map });
-    check('sunglasses given on landing', has(s, 'slime_sunglasses'), s.inventory);
+    check('sunglasses on Lucky from the landing, not in the bag', s.party.find((m) => m.id === 'lucky').equip.wear === 'slime_sunglasses' && !has(s, 'slime_sunglasses'), { party: s.party, inventory: s.inventory });
     check('CS-04 flags: metPhoenix, droneDefeated, phoenixJoined', s.flags.metPhoenix === true && s.flags.droneDefeated === true && s.flags.phoenixJoined === true, s.flags);
     check('Phoenix in the party', (s.party || []).some((m) => m.id === 'phoenix'), (s.party || []).map((m) => m.id));
     check('Lucky stepped out of the crater to (9,9)', s.x === 9 && s.y === 9, { x: s.x, y: s.y });

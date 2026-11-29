@@ -102,6 +102,38 @@ region meter_on: 4x8      # explicit size
 Regions are shelf-packed in declaration order into one PNG (max 128 px wide).
 Manifest: `{ "type": "atlas", "frames": { "win_tl": { "x": 0, "y": 0, "w": 8, "h": 8 }, … } }`.
 
+### Gear layers
+
+A sprite file with a `layer: <base sheet>` line is a gear layer: the art for one piece of equipment on one
+sheet (`docs/ARCHITECTURE.md` section 3.1). Name it `<base sheet>__<equipment id>`. It takes the base's frame
+size and frame count, declares no `anim:` lines, and draws only the item.
+
+```
+name: blob__top_hat
+layer: blob
+frame: 8x8
+palette:
+  . = transparent
+  k = #141018
+piece hat: 4x2            # a small drawing, any size that fits a frame
+.kk.
+kkkk
+place: frames: 0  piece: hat  at: 2,0     # stamp it on frame 0 with its top-left corner at x 2, y 0
+place: frames: 1  piece: hat  at: 2,2     # the squash frame sits lower
+
+frame 1: squash           # optional: a whole frame, drawn before the pieces
+........
+(8 rows)
+```
+
+Frames nothing is placed on stay empty. A layer's `variant:` is a recolored layer. Manifest entry:
+`{ "type": "spritesheet", "frameWidth", "frameHeight", "frames", "layerOf": "blob", "anims": [] }`; variants of
+any sheet also carry `"of": "<source sheet>"`. To see a look before running the game, composite the PNGs:
+the layer goes straight over its base, pixel for pixel.
+
+Layers only add pixels. If an item has to be absent sometimes, keep it out of the base sheet and make it a
+layer (`phoenix_battle` has no bass; `phoenix_battle__beatup_bass` is the bass).
+
 ### Aliases and add-ons
 
 - An **alias** (a second manifest key for the same drawing, e.g. `npc_intern` -> `intern`, `cop_b` ->

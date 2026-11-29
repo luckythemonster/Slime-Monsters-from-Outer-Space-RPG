@@ -554,7 +554,7 @@ async function main() {
       await press('confirm');
       p = await drive('CS-03 EJECT → freefall → alley crash → drone', (q) => idleOnMap(q) && q.snap.map === 'alley');
       check('S2 freefall happened: vars.billboardsTagged is a number', typeof p.snap.vars.billboardsTagged === 'number', p.snap.vars);
-      check('S2 sunglasses given on landing', has(p.snap, 'slime_sunglasses'), p.snap.inventory);
+      check('S2 sunglasses on Lucky from the landing, not in the bag', p.snap.party.find((m) => m.id === 'lucky').equip.wear === 'slime_sunglasses' && !has(p.snap, 'slime_sunglasses'), { party: p.snap.party, inventory: p.snap.inventory });
       check('S3 CS-04 flags: ejected, metPhoenix, droneDefeated, phoenixJoined', p.snap.flags.ejected === true && p.snap.flags.metPhoenix === true && p.snap.flags.droneDefeated === true && p.snap.flags.phoenixJoined === true, p.snap.flags);
     }, 0);
     check('S3 party = lucky,phoenix after the drone', party(p.snap) === 'lucky,phoenix', party(p.snap));

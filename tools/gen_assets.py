@@ -32,6 +32,7 @@ PALETTE_RE = re.compile(r'^\s*(\S)\s*=\s*(\S+)')
 DIRECTIVE_RE = re.compile(r'^(\w+)\s*:\s*(.*)$')
 FRAME_HDR_RE = re.compile(r'^frame\s+(\d+)\s*:?\s*(.*)$')
 TILE_HDR_RE = re.compile(r'^tile\s+(\w+)\s*:\s*(?:#.*)?$')
+PIECE_HDR_RE = re.compile(r'^piece\s+(\w+)\s*:\s*(\d+)\s*x\s*(\d+)\s*(?:#.*)?$')
 REGION_HDR_RE = re.compile(r'^region\s+(\w+)\s*:\s*(?:(\d+)\s*x\s*(\d+))?\s*(?:#.*)?$')
 COLOR_RE = re.compile(r'^#([0-9a-fA-F]{6})$')
 MAX_COLORS = {'spritesheet': 16, 'tileset': 32, 'atlas': 32}
@@ -90,6 +91,11 @@ class Sheet:
         self.cells = []                 # [{name,label,size,rows,solid,line}]
         self.anims = []                 # spritesheet only
         self.variants = []              # [{name, from, swap{char:rgba}, line}]
+        self.layer_of = None            # gear layer: the sheet this one is drawn over
+        self.layer_line = 0
+        self.pieces = OrderedDict()     # gear layer: name -> cell (a small drawing)
+        self.places = []                # gear layer: [{frames, piece, at, line}]
+        self.frame_count = None         # gear layer: the base sheet's frame count (set by build)
         self.errors = []
         self.warnings = []
 
@@ -129,7 +135,8 @@ class Sheet:
                     except AssetError as e:
                         self.err(ln, str(e).split(': ', 1)[-1])
                     continue
-                if not (FRAME_HDR_RE.match(stripped) or TILE_HDR_RE.match(stripped) or REGION_HDR_RE.match(stripped)):
+                if not (FRAME_HDR_RE.match(stripped) or TILE_HDR_RE.match(stripped) or REGION_HDR_RE.match(stripped)
+                        or PIECE_HDR_RE.match(stripped)):
                     cur['started'] = True
                     self.add_row(cur, stripped, ln)
                     if len(cur['rows']) == rows_needed:
@@ -173,6 +180,13 @@ class Sheet:
                 self.add_anim(stripped, ln)
             elif key == 'variant':
                 self.add_variant(stripped, ln)
+            elif key == 'layer' and self.kind == 'spritesheet':
+                self.layer_of = val.split('#')[0].strip()
+                self.layer_line = ln
+                if not NAME_RE.match(self.layer_of):
+                    self.err(ln, 'bad layer base %r (want a sheet name)' % self.layer_of)
+            elif key == 'place' and self.kind == 'spritesheet':
+                self.add_place(stripped, ln)
             else:
                 self.err(ln, 'unknown directive %r' % key)
         if cur is not None and len(cur['rows']) < rows_needed:
@@ -182,6 +196,8 @@ class Sheet:
         return self
 
     def cell_desc(self, cell):
+        if cell.get('piece'):
+            return 'piece %s' % cell['name']
         if self.kind == 'spritesheet':
             lab = (' (%s)' % cell['label']) if cell.get('label') else ''
             return 'frame %s%s' % (cell['name'], lab)
@@ -191,6 +207,10 @@ class Sheet:
 
     def try_cell_header(self, s, ln):
         if self.kind == 'spritesheet':
+            pm = PIECE_HDR_RE.match(s)
+            if pm:
+                return {'name': pm.group(1), 'label': '', 'size': (int(pm.group(2)), int(pm.group(3))),
+                        'rows': [], 'solid': False, 'line': ln, 'piece': True}
             m = FRAME_HDR_RE.match(s)
             if not m:
                 return None
@@ -268,6 +288,24 @@ class Sheet:
             return
         self.anims.append({'key': key, 'frames': frames, 'fps': fps, 'repeat': repeat, 'flipX': flip, 'line': ln})
 
+    def add_place(self, s, ln):
+        """`place: frames: 0 1 2  piece: front  at: 2,13` stamps a piece on frames of a gear layer."""
+        s = re.sub(r'\s+#.*$', '', s)
+        kv = OrderedDict(kv_pairs(re.sub(r'^place\s*:\s*', '', s)))
+        for k in kv:
+            if k not in ('frames', 'piece', 'at'):
+                self.err(ln, 'place: unknown option %r' % k)
+        try:
+            frames = [int(t) for t in kv.get('frames', '').replace(',', ' ').split()]
+            x, y = [int(t) for t in kv.get('at', '').split(',')]
+        except ValueError:
+            self.err(ln, 'place: want `frames: 0 1 2  piece: name  at: x,y`')
+            return
+        if not frames or not kv.get('piece'):
+            self.err(ln, 'place: want `frames: 0 1 2  piece: name  at: x,y`')
+            return
+        self.places.append({'frames': frames, 'piece': kv['piece'].strip(), 'at': (x, y), 'line': ln})
+
     def add_variant(self, s, ln):
         kv = OrderedDict(kv_pairs(s))
         vname = kv.get('variant', '').strip()
@@ -306,13 +344,37 @@ class Sheet:
                                                         '16x24' if self.kind == 'spritesheet' else '16x16'))
         if '.' not in self.palette and self.kind != 'tileset':
             self.warnings.append('%s: palette has no `.` (transparent) entry' % self.rel)
+        # gear layers: pieces are their own namespace; frames may be sparse
+        for c in [c for c in self.cells if c.get('piece')]:
+            if c['name'] in self.pieces:
+                self.err(c['line'], 'piece %s: duplicate' % c['name'])
+            self.pieces[c['name']] = c
+        self.cells = [c for c in self.cells if not c.get('piece')]
+        if self.layer_of is None and (self.pieces or self.places):
+            self.err(1, '`piece`/`place:` need a `layer: <base sheet>` line')
+        if self.layer_of is not None:
+            if self.anims:
+                self.err(self.layer_line, 'a layer has no anims of its own (it follows its base sheet)')
+            for pl in self.places:
+                pc = self.pieces.get(pl['piece'])
+                if pc is None:
+                    self.err(pl['line'], 'place: unknown piece %r' % pl['piece'])
+                elif self.frame_size and (pl['at'][0] < 0 or pl['at'][1] < 0
+                                          or pl['at'][0] + pc['size'][0] > self.frame_size[0]
+                                          or pl['at'][1] + pc['size'][1] > self.frame_size[1]):
+                    self.err(pl['line'], 'place: piece %s at %d,%d does not fit the %dx%d frame'
+                             % (pl['piece'], pl['at'][0], pl['at'][1], self.frame_size[0], self.frame_size[1]))
+            if not self.cells and not self.places:
+                self.err(1, 'layer draws nothing (no `frame N:` and no `place:`)')
         # duplicates / ordering
         seen = {}
         for c in self.cells:
             if c['name'] in seen:
                 self.err(c['line'], '%s: duplicate (first declared at line %d)' % (self.cell_desc(c), seen[c['name']]))
             seen[c['name']] = c['line']
-        if self.kind == 'spritesheet':
+        if self.kind == 'spritesheet' and self.layer_of is not None:
+            pass                        # checked against the base sheet in build()
+        elif self.kind == 'spritesheet':
             for i, c in enumerate(self.cells):
                 if c['name'] != i:
                     self.err(c['line'], 'frame %d: frames must be numbered 0,1,2... in order (expected frame %d here)'
@@ -336,7 +398,8 @@ class Sheet:
         for v in self.variants:
             if v['from'] is None:
                 v['from'] = self.name
-        colors = set(self.palette[ch] for c in self.cells for row in c['rows'] for ch in row if ch in self.palette)
+        drawn = self.cells + list(self.pieces.values())
+        colors = set(self.palette[ch] for c in drawn for row in c['rows'] for ch in row if ch in self.palette)
         colors.discard((0, 0, 0, 0))
         if len(colors) > MAX_COLORS[self.kind]:
             self.warnings.append('%s: uses %d opaque colors (convention: <= %d per %s)'
@@ -357,10 +420,29 @@ def render_cell(rows, palette, size):
 def render_spritesheet(sheet, palette=None):
     palette = palette or sheet.palette
     fw, fh = sheet.frame_size
+    if sheet.layer_of is not None:
+        return render_layer(sheet, palette)
     n = len(sheet.cells)
     img = np.zeros((fh, fw * n, 4), dtype=np.uint8)
     for i, c in enumerate(sheet.cells):
         img[:, i * fw:(i + 1) * fw] = render_cell(c['rows'], palette, (fw, fh))
+    return img
+
+
+def render_layer(sheet, palette):
+    """A gear layer: as many frames as its base, empty except for its `frame N:` blocks and `place:` stamps."""
+    fw, fh = sheet.frame_size
+    img = np.zeros((fh, fw * sheet.frame_count, 4), dtype=np.uint8)
+    for c in sheet.cells:
+        img[:, c['name'] * fw:(c['name'] + 1) * fw] = render_cell(c['rows'], palette, (fw, fh))
+    for pl in sheet.places:
+        pc = sheet.pieces[pl['piece']]
+        art = render_cell(pc['rows'], palette, pc['size'])
+        x, y = pl['at']
+        for f in pl['frames']:
+            dst = img[y:y + pc['size'][1], f * fw + x:f * fw + x + pc['size'][0]]
+            mask = art[:, :, 3] > 0
+            dst[mask] = art[mask]
     return img
 
 
@@ -531,6 +613,27 @@ def build(root, check_only=False, preview=False, quiet=False):
             errors.append('%s:1: sheet name %r already used by %s' % (s.rel, s.name, by_name[s.name].rel))
         else:
             by_name[s.name] = s
+    # gear layers follow their base sheet: same frame size, same frame count
+    for s in sheets:
+        if s.layer_of is None or s.kind != 'spritesheet':
+            continue
+        base = by_name.get(s.layer_of)
+        if base is None or base.kind != 'spritesheet' or base.layer_of is not None:
+            errors.append('%s:%d: `layer: %s` is not a known sprite sheet' % (s.rel, s.layer_line, s.layer_of))
+            continue
+        if base.frame_size != s.frame_size:
+            errors.append('%s:%d: layer frame is %s but %s is %s' % (
+                s.rel, s.layer_line, '%dx%d' % (s.frame_size or (0, 0)), base.name, '%dx%d' % base.frame_size))
+        s.frame_count = len(base.cells)
+        for c in s.cells:
+            if c['name'] >= s.frame_count:
+                errors.append('%s:%d: frame %d is past the end of %s (%d frames)'
+                              % (s.rel, c['line'], c['name'], base.name, s.frame_count))
+        for pl in s.places:
+            for f in pl['frames']:
+                if f < 0 or f >= s.frame_count:
+                    errors.append('%s:%d: place: frame %d is past the end of %s (%d frames)'
+                                  % (s.rel, pl['line'], f, base.name, s.frame_count))
     variants = []
     for s in sheets:
         for v in s.variants:
@@ -596,6 +699,7 @@ def build(root, check_only=False, preview=False, quiet=False):
         arr = render_spritesheet(src, pal)
         save(v['name'] + '.png', arr)
         manifest[v['name']] = spritesheet_entry(src, v['name'])
+        manifest[v['name']]['of'] = src.name
         previews.append((v['name'], 'spritesheet', arr, src))
 
     ordered = OrderedDict((k, manifest[k]) for k in sorted(manifest))
@@ -616,7 +720,10 @@ def build(root, check_only=False, preview=False, quiet=False):
         for item in previews:
             name, kind, arr, sheet = item[:4]
             frames = item[4] if len(item) > 4 else None
-            im = preview_sheet(name, kind, arr, sheet.cells, sheet.frame_size, frames)
+            cells = sheet.cells
+            if kind == 'spritesheet' and sheet.layer_of is not None:
+                cells = [None] * sheet.frame_count
+            im = preview_sheet(name, kind, arr, cells, sheet.frame_size, frames)
             fname = ('tiles_%s' % name if kind == 'tileset' else name) + '@%dx.png' % PREVIEW_SCALE
             im.save(os.path.join(pdir, fname))
             contact.append(('%s  (%s)' % (name, kind), im))
@@ -637,6 +744,11 @@ def spritesheet_entry(sheet, key_prefix):
                                   ('fps', a['fps']), ('repeat', a['repeat']), ('flipX', a['flipX'])]))
     # frame labels in order (`frame N: label`), so sheets like `portraits` can be addressed by name;
     # an unlabelled frame is "frame<N>"
+    if sheet.layer_of is not None:
+        # a gear layer (docs/ARCHITECTURE.md section 3.1): drawn over `layerOf`, frame for frame
+        return OrderedDict([('type', 'spritesheet'), ('frameWidth', sheet.frame_size[0]),
+                            ('frameHeight', sheet.frame_size[1]), ('frames', sheet.frame_count),
+                            ('layerOf', sheet.layer_of), ('anims', [])])
     names = [(c.get('label') or '').strip() or 'frame%d' % i for i, c in enumerate(sheet.cells)]
     return OrderedDict([('type', 'spritesheet'), ('frameWidth', sheet.frame_size[0]),
                         ('frameHeight', sheet.frame_size[1]), ('frames', len(sheet.cells)),

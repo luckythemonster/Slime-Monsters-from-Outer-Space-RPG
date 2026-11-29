@@ -65,12 +65,17 @@ export class Entity extends Phaser.GameObjects.Sprite {
    */
   constructor(scene, def) {
     const w = Math.max(1, def.w | 0 || 1);
-    const sheet = def.sprite ? ensureSheet(scene, def.sprite, { w: w * TILE, h: def.h ? def.h * TILE : undefined }) : '__blank';
+    // A party member's sprite wears what they have equipped (engine/Gear.js); everyone else gets the sheet as drawn.
+    const dressed = def.sprite && typeof scene.dressSheet === 'function' ? scene.dressSheet(def.sprite, def) : def.sprite;
+    const sheet = def.sprite ? ensureSheet(scene, dressed, { w: w * TILE, h: def.h ? def.h * TILE : undefined }) : '__blank';
     super(scene, 0, 0, sheet, 0);
     this.id = def.id;
     this.type = def.type || 'npc';
     this.def = def;
+    /** The sheet scripts and maps name (`lucky`, `lucky_rage`). */
     this.sheet = def.sprite || null;
+    /** The texture drawn and the prefix of its animation keys: `sheet`, or `sheet` with gear layers on it. */
+    this.texSheet = dressed || null;
     this.tileX = def.x;
     this.tileY = def.y;
     this.facing = DIRS.includes(def.facing) ? def.facing : 'down';
@@ -168,10 +173,11 @@ export class Entity extends Phaser.GameObjects.Sprite {
     const manifest = this.scene.manifest && this.scene.manifest[this.sheet];
     const declared = (manifest && manifest.anims) || [];
     const flipOf = (name) => { const a = declared.find((d) => d.key === name || d.key === `${this.sheet}_${name}`); return !!(a && a.flipX); };
-    const direct = `${this.sheet}_${kind}_${dir}`;
+    const tex = this.texSheet || this.sheet;
+    const direct = `${tex}_${kind}_${dir}`;
     if (anims.exists(direct)) return { key: direct, flip: flipOf(`${kind}_${dir}`) };
     const mirror = dir === 'right' ? 'left' : dir === 'left' ? 'right' : null;
-    if (mirror && anims.exists(`${this.sheet}_${kind}_${mirror}`)) return { key: `${this.sheet}_${kind}_${mirror}`, flip: !flipOf(`${kind}_${mirror}`) };
+    if (mirror && anims.exists(`${tex}_${kind}_${mirror}`)) return { key: `${tex}_${kind}_${mirror}`, flip: !flipOf(`${kind}_${mirror}`) };
     return null;
   }
 
@@ -195,12 +201,14 @@ export class Entity extends Phaser.GameObjects.Sprite {
       return;
     }
     // Objects: a directionless `<sheet>_idle` loop when the sheet declares one.
-    if (this.sheet && this.scene.anims.exists(`${this.sheet}_idle`)) this.play(`${this.sheet}_idle`, true);
+    const tex = this.texSheet || this.sheet;
+    if (tex && this.scene.anims.exists(`${tex}_idle`)) this.play(`${tex}_idle`, true);
   }
 
   preUpdate(time, delta) {
     super.preUpdate(time, delta);
     if (this.idlePending && !this.moving) this.playIdle();
+    if (this.gearStale) this.refreshGear();
   }
 
   // ---- facing / sheet --------------------------------------------------------------------------
@@ -223,11 +231,58 @@ export class Entity extends Phaser.GameObjects.Sprite {
   /** Swap sprite sheet (keeps facing and tile; the feet stay put whatever the new frame size). */
   setSheet(sheet) {
     this.sheet = sheet;
-    this.setTexture(ensureSheet(this.scene, sheet, { w: this.w * TILE }), 0);
+    this.texSheet = this.dress(sheet);
+    this.setTexture(ensureSheet(this.scene, this.texSheet, { w: this.w * TILE }), 0);
     this.setOrigin(0.5, 1);
     this.setVisible(true);
     this.setTile(this.tileX, this.tileY);
     this.playIdle();
+  }
+
+  /** `sheet` with this entity's gear layers on it, when it stands for a party member (engine/Gear.js). */
+  dress(sheet) {
+    return sheet && this.scene && typeof this.scene.dressSheet === 'function' ? this.scene.dressSheet(sheet, this) : sheet;
+  }
+
+  /**
+   * The party's gear changed: redraw this entity in what its member has on now. The animation that was
+   * playing carries on, on the same frame, in the new look.
+   */
+  refreshGear() {
+    if (!this.sheet || !this.active) return;
+    const next = this.dress(this.sheet);
+    const prev = this.texSheet || this.sheet;
+    if (next === prev) return;
+    const cur = this.anims && this.anims.currentAnim;
+    const playing = !!cur && this.anims.isPlaying;
+    // A one-shot animation (a melt, a stomp) finishes in the look it started in; preUpdate comes back for it.
+    if (playing && cur.repeat !== -1) { this.gearStale = true; return; }
+    this.gearStale = false;
+    const suffix = cur && cur.key.startsWith(`${prev}_`) ? cur.key.slice(prev.length + 1) : null;
+    const frame = this.frame ? this.frame.name : 0;
+    const progress = playing ? this.anims.getProgress() : 0;
+    this.texSheet = next;
+    this.anims.stop();
+    this.setTexture(ensureSheet(this.scene, next, { w: this.w * TILE }), frame);
+    this.setOrigin(0.5, 1);
+    if (playing && suffix && this.scene.anims.exists(`${next}_${suffix}`)) {
+      this.play(`${next}_${suffix}`, false);
+      if (cur.repeat === -1) this.anims.setProgress(progress);
+    }
+  }
+
+  /**
+   * The animation key to play for a key a script named. `lucky_melt` on a Lucky in sunglasses plays the
+   * same animation from the sheet with the sunglasses on it.
+   */
+  dressedAnim(key) {
+    for (const base of [this.sheet, this.scene.gearRootOf ? this.scene.gearRootOf(this.sheet) : null]) {
+      if (!base || !key.startsWith(`${base}_`)) continue;
+      const tex = base === this.sheet ? (this.texSheet || base) : this.dress(base);
+      const mapped = `${tex}_${key.slice(base.length + 1)}`;
+      if (tex !== base && this.scene.anims.exists(mapped)) return mapped;
+    }
+    return key;
   }
 
   /**
@@ -236,6 +291,7 @@ export class Entity extends Phaser.GameObjects.Sprite {
    */
   playAnim(key, { wait = true } = {}) {
     if (!this.scene.anims.exists(key)) { console.warn(`[entities] unknown animation "${key}"`); return Promise.resolve(); }
+    key = this.dressedAnim(key);
     // A finished step defers its idle to the next preUpdate; an explicit animation must not be clobbered by it.
     this.idlePending = false;
     this.play(key, false);
