@@ -224,7 +224,9 @@ async function main() {
     await press('confirm');
     await waitFn(() => window.__slime.services.ui.isBusy());
     const officeTop = await ev(() => window.__slime.services.ui.debugState().top);
-    check('office worker line opens from (35,9)', !!officeTop && officeTop.type === 'say' && /billboards went down/.test(officeTop.text || ''), officeTop);
+    // This run warped past the freefall, so no billboard was tagged: the line must not print a count of nothing.
+    const officeText = String((officeTop && officeTop.text) || '').replace(/\s+/g, ' ');
+    check('office worker line opens from (35,9), and with no billboards tagged says "Something came down."', !!officeTop && officeTop.type === 'say' && /Did you see the sky\? Something came down\. My boss cried all week\./.test(officeText), officeTop);
     await ev(() => window.__slime.autoAdvance(true));
     for (let i = 0; i < 6 && !(await ev(() => window.__slime.idle())); i++) { await press('confirm'); await page.waitForTimeout(60); }
     await waitIdle();

@@ -32,7 +32,7 @@ const WORD_SHEETS = { pop: 'word_pop', kraaang: 'word_kraaang', krathoom: 'word_
 const WORD_SFX = { pop: 'slime_pop', kraaang: 'kraaang', krathoom: 'krathoom', doom: 'doom', crack: 'crack', thud: 'thud_word' };
 const STATUS_SHORT = { DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+' };
 const HIT_WORDS = ['pow', 'thwap', 'bonk'];
-const T = { text: 420, hit: 220, turn: 160, word: 520, ko: 260, status: 200, join: 400 };
+const T = { text: 420, textPerChar: 25, hit: 220, turn: 160, word: 520, ko: 260, status: 200, join: 400 };
 
 function hashColor(s) {
   let h = 2166136261;
@@ -466,7 +466,8 @@ export default class BattleScene extends Phaser.Scene {
         break;
       case 'text':
         this.hud.showMessage(ev.text);
-        await this.wait(T.text);
+        // A line that wraps holds longer: 25 ms for every character past the first row.
+        await this.wait(T.text + T.textPerChar * Math.max(0, String(ev.text).length - 29));
         break;
       case 'say':
         this.hud.clearMessage();

@@ -510,8 +510,9 @@ Everything else uses what the engine has: the corridor of stops is triggers, `va
 - **New faces reuse old bodies where they can.** The fare officers are recolors of the Demographic Analyst, the
   pigeons of the goose, and the train and street NPCs of the Cedar Avenue regulars. The bag, the phone, the
   Completist, No and the train window are new drawings; the bag and the Completist are their map art at 2x in battle.
-- **The Hard Luck Cafe's shop is named for the cafe.** The pawnshop keeps "Lake Street Pawn & Loan", and the
-  shuttered storefront on Lake Street (MOVED TO CEDAR. KEPT THE NAME.) is why.
+- **The Hard Luck Café's shop is named for the café.** The pawnshop is "Lake Street Pawn & Loan" on its door, in its
+  owner's mouth and in its shop window, and the shuttered storefront on Lake Street (MOVED TO CEDAR. KEPT THE NAME.)
+  is why.
 
 ## Risks & cuts
 
