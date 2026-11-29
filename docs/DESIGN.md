@@ -233,7 +233,7 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 6. `sfx count_click` ×2; `run ep0_audition_start`.
 
 ### CS-11 `ep0_audition_start` — Toon 3
-1. `sprite player lucky`; `anim player lucky_stomp wait:true`; `sfx pedal_stomp`.
+1. `party heal` (silent: nobody walks into the audition already hurt); `sprite player lucky`; `anim player lucky_stomp wait:true`; `sfx pedal_stomp`.
 2. `say lucky` "{shake}One, two, three, four!{/shake}"
 3. `sfx drum_hit`; `camera flash 100`; `camera shake 1500 0.04`; **[EXT]** `camera tear 6` (panel tear: top half +6 px, bottom −6 px, 2 px gap, 6 frames; fallback: `camera shake`).
 4. `spawn splat sprite:slime_splat 10 3`; `sprite ryan ryan_slimed_map`.
@@ -463,7 +463,7 @@ Keyed by encounter id in `src/engine/battle/scripts/ch01.js` using the §8 hooks
 - `onRound(3)`: `caption` "[Tempo's good, though. Very steady.]"
 - `onRound(5)`: `caption` "[Ride cymbal sounds a bit tinny. Should probably buy a new one if I survive this.]"
 - `onRound(7)`: text "The song crashes to a halt." → `win`; earlier if both walls fall.
-- Tuning (simulated at L3–4): the walls last 5.4–5.8 rounds and reach the timer 46–79% of the time; damage taken without healing is 87 of a 131-HP pool at L4 and 116 of 118 at L3, so the fight expects one Shared Aura or a Pizza Slice. Brian usually goes down, which is fine and funny. At L2 (the rushed case) it expects the fridge Hotdish; a L2 party with no items wipes ~21% of the time, acceptable for a first boss.
+- Tuning (simulated, 400 seeds a cell): the band is healed to full on the count-in, and the walls hit softly enough that the song is survived, not solved. A L3 party (the critical path) that only mashes STRUM and never heals wins 96 to 99% of the time and loses about one member on the way, usually Brian, which is fine and funny. L4 does not lose. L2 (the rushed case) wins 80 to 84% mashing and 95% playing well. The walls fall before the timer in about a third of L3 runs.
 - Reward: 50 XP fixed, $0. The Tinny Ride Cymbal stays on the kit; CS-17 gives it after Ryan quits.
 
 **`ep0_zerkel` — ZERKEL PIT.** One enemy, FOLDED ARMS (the front row: three punks with their arms crossed, 48 px, HP 240, weak to NOISE; "Checks Phone" and "Yawn" for small NOISE damage). Party: Lucky, Phoenix, Brian, Ryan (`auto`, Possessed). `noFlee`, Toon 0, count-in by Lucky, music `band_hunger` (the band's own song; They Came from the Sky is held for Chapter 12 and Monsters for Chapter 2), background `zerkel` (warm summer bands). **Cannot be lost:** a wipe or `onRound(8)` ends it in the band's favor and stands everyone back up at 1 HP.
@@ -593,8 +593,8 @@ Thirteen entries in `enemies.json` (the duos reuse `analyst` and `goose` with th
 - **Scooter** (Swarm): Zip (PHYS 90); Swarm (PHYS 60 all) only while 3 alive, weight 5. Nobody is riding it; 15 mph in the snow.
 - **Analyst** (Caller): Pick a Demographic (NOISE 80, 50% OUT OF TUNE) weight 4, Dental Plan (self heal 20, only below 50%) 3, Onboarding (TEMPO DOWN 40% all) 2. Khaki, lanyard, clipboard, dead eyes; the duo are drawn identically.
 - **Billboard** (static mini-boss): Slogan (NOISE 70 all) every round; every 3rd round Glitch (self DAZED — the window; the sign reads WORK IS L0VE).
-- **WHRNNNG**: Sustain (NOISE 60 all) every turn. Jagged pink letters stacked as a wall; vibrates 1 px.
-- **THUD-THUD**: Downbeat (PHYS 110 random); Double (two hits at 60) every 2nd round. Heavy green square letters; stomps.
+- **WHRNNNG**: Sustain (NOISE 40 all) every turn. Jagged pink letters stacked as a wall; vibrates 1 px.
+- **THUD-THUD**: Downbeat (PHYS 75 random); Double (two hits at 40) every 2nd round. Heavy green square letters; stomps.
 - **The Chorus**: Hook (PHYS 40), Earworm (20% DEAF). A pulsing speech balloon that reads "la la la".
 - **Undercover Cop**: Baton (PHYS 100), Pepper Spray (NOISE 60 all, 40% OUT OF TUNE), Hello Fellow Kids (self TEMPO UP, once; "He tries to blend in."); all `notRyan`. Pristine leather jacket, tag dangling, mohawk one shade too neon; talks into his collar.
 - **Backup Cop**: Baton (PHYS 100), Cuff (40% DAZED); `notRyan`. Navy "POLICE" windbreaker and khakis at a punk show.
@@ -714,6 +714,11 @@ Command window line height 16 (three rows), status window 12. The active charact
 - **Panel tear (Toon 3, `camera tear n`).** Snapshot, split at y 112, offset top +n px / bottom −n px horizontally with a 2 px black gap for 6 frames, snap back with a 4 px shake.
 - **Screen border bend (Toon 2, `camera bend`).** 28 TileSprite strips (256×8) sharing the frozen snapshot, each with `tilePositionX = round(6 · sin(t/8 + y/16))` for 60 frames, amplitude ramping 0→6→0.
 - **Caption cards.** `ui.caption` over black, 8 px white, centered. `style: "tape"`: a white 160×24 card at (30, 92) (deliberately off-center) with two 16×8 gray tape sprites over its corners, slapped on with `thud` and a 1 px shake; text `#141018`. `style: "flyer"`: the same white card, centered, no tape, letter-spaced.
+
+### Interact hints
+Two hints say what answers CONFIRM, and both hide whenever the player is not in control (a cutscene, a window, a fade).
+- **Glint.** Every `object` with a script twinkles pink (`hint_glint_a` / `_b` / `_a`, 110 ms each) every 2.2 s, each on its own phase, until it has been looked at once. Looking sets `flags.looked_<map>_<id>`, which is saved. An object with no sprite of its own, a sign or a poster drawn in the tiles, twinkles on its tile. People, enemies and Bajonka at her post do not twinkle.
+- **Bubble.** Whatever the player faces that CONFIRM would open (an object, a person, Bajonka) gets `hint_talk`, an 8×8 speech bubble, over it, bobbing one pixel twice a second, looked at or not. Enemies do not get one.
 
 ### Freefall sequence (`FreefallScene`)
 24 seconds, skippable with `cancel` after 8 s. The camera looks down: a `sky` TileSprite scrolls up at 2 px/frame with a purple→orange twilight gradient done as 8 banded color rows that drift down 1 px / 30 frames. Lucky's `lucky_fall` sprite (24×16, flattened; the sunglasses frames swap in at 5 s with `slime_pop`) sits at y 48 and steers left/right at 1 px/frame (acceleration 1 px every 3 frames, max 3). The contrail is a RenderTexture: every frame Lucky stamps a 4×4 pink dot, then a green dot 8 px later, so the trail is a pink-green ribbon that scrolls with the sky. Five WORK IS LOVE billboards (64×24) scroll up at the sky speed at t = 4, 8, 12, 16, 20 s; passing over one paints it (its texture swaps to the glitch frame, `glitch`, `vars.billboardsTagged++`). No fail state. Painting all 5 awards the "Flying Squirrel" title on the STATUS screen. The skyline rises from the bottom over the last 4 s; the final frame is the alley rooftops at full scale, then cut to black, `crash`, and the static burst into `alley`. Fallback: a non-interactive 12 s version with the contrail pre-painted and `billboardsTagged = 5`.

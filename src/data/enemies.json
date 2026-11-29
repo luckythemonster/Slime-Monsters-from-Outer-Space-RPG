@@ -411,7 +411,7 @@
       "sustain": {
         "name": "Sustain",
         "freq": "NOISE",
-        "pow": 60,
+        "pow": 40,
         "target": "all"
       }
     },
@@ -448,12 +448,12 @@
       "downbeat": {
         "name": "Downbeat",
         "freq": "PHYS",
-        "pow": 110
+        "pow": 75
       },
       "double": {
         "name": "Double",
         "freq": "PHYS",
-        "pow": 60,
+        "pow": 40,
         "hits": 2
       }
     },
@@ -683,7 +683,8 @@
       }
     ],
     "drops": []
-  },
+  }
+,
   "fare": {
     "name": "Fare Compliance",
     "fullName": "Fare Compliance Associate",

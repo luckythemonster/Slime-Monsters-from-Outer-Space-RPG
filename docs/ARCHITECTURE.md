@@ -46,6 +46,7 @@ src/
     Entities.js             Player / NPC / MapEnemy sprite classes (grid-aware movement)
     Input.js                unified keyboard + gamepad → logical actions
     Chapters.js             the chapter table: each chapter's complete flag and entry script (section 6.2)
+    InteractHints.js        the pink glint on unread objects and the bubble over what CONFIRM opens (`flags.looked_<map>_<id>`)
     Debug.js                window.__slime API (section 9)
     battle/
       BattleModel.js        PURE rules: turn order, damage, riffs, items, meter, status, AI. No Phaser.
@@ -363,7 +364,7 @@ window.__slime = {
   autoAdvance(bool),            // dialogue advances itself; choices pick the first option unless chooseIndex is set
   chooseIndex: 0,
   waitFor(predicate, timeoutMs),
-  snapshot(),                   // { map, x, y, flags, party, inventory, money }
+  snapshot(),                   // { map, x, y, flags, party, inventory, money }; in Explore also entities, followers, overlay, lights and hints: { talk, glints }
   lastErrors: []                // console errors captured
 };
 ```

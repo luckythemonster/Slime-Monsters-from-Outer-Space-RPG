@@ -8,6 +8,7 @@ import { Entity, DELTA } from '../engine/Entities.js';
 import { EventRunner, SAVE_PROMPT } from '../engine/EventRunner.js';
 import { evaluate } from '../engine/Conditions.js';
 import { audioCall } from '../engine/Audio.js';
+import InteractHints from '../engine/InteractHints.js';
 
 const CamEvents = Phaser.Cameras.Scene2D.Events;
 const SNAP_KEY = '__cam_snapshot';
@@ -60,6 +61,8 @@ export default class ExploreScene extends Phaser.Scene {
     /** Song id (or null for silence) that was current when a sub-scene was launched; undefined = none pending. */
     this.musicBeforeSub = undefined;
     this.ambientTimer = null;
+    /** Glints and the talk bubble (InteractHints.js); rebuilt with every start of the scene. */
+    this.hints = new InteractHints(this);
   }
 
   get state() { return services.state; }
@@ -127,6 +130,7 @@ export default class ExploreScene extends Phaser.Scene {
   clearMap() {
     this.stopAmbient();
     for (const t of this.tweens.getTweens()) t.stop();
+    if (this.hints) this.hints.destroy();
     for (const e of this.entities.values()) e.destroy();
     for (const f of this.followers) if (f.active) f.destroy();
     this.entities.clear();
@@ -417,6 +421,8 @@ export default class ExploreScene extends Phaser.Scene {
     }
     this.updateShake();
     if (!this.player) return;
+    // Hints show only while the player is in control: no cutscene, no window, no fade.
+    this.hints.update(time, !this.inputLocked && !(this.runner && this.runner.running) && !(services.ui && services.ui.isBusy()));
     const frozen = this.inputLocked;
     if (!frozen) for (const e of this.entities.values()) if (e !== this.player) e.updateBehavior(time);
     if (this.inputLocked) return; // re-read: a behavior above may have started an encounter (lockInput) this frame
@@ -441,7 +447,7 @@ export default class ExploreScene extends Phaser.Scene {
       if (e === this.player || e.type === 'follower' || !e.occupies(tx, ty)) continue;
       if (e.type === 'enemy') { this.onEnemyTouch(e, { initiator: 'player', emote: false }); return; }
       if (e.type === 'npc' && !e.moving) e.faceToward(this.player);
-      if (e.def.script) { this.runner.run(e.def.script, { entity: e }); return; }
+      if (e.def.script) { this.hints.markLooked(e); this.runner.run(e.def.script, { entity: e }); return; }
       if (e.type === 'save') { this.runSave(e); return; }
     }
   }
