@@ -1,13 +1,17 @@
 // Interact hints (docs/DESIGN.md "Interact hints"): what on this map answers CONFIRM.
-//   glint   every `object` with a script twinkles pink every couple of seconds until it has been looked at once
-//           (`flags.looked_<map>_<id>`, saved). Objects with no sprite of their own (a sign or a poster drawn
-//           in the tiles) twinkle on their tile: those are the ones nobody would guess.
+//   tell    every `object` with a script shows it until it has been looked at once (`flags.looked_<map>_<id>`,
+//           saved). An object with a sprite breathes (BreathFilter.js): its rows ripple and a palette-cycling
+//           halo leaks through its seams, faint across the room and full as the player walks up. Looking at it
+//           exhales: one surge, then plain dead matter. An object with no sprite of its own (a sign or a
+//           poster drawn in the tiles), or any object on a renderer without filters, twinkles pink on its
+//           tile instead.
 //   bubble  whatever the player is facing that CONFIRM would open (an object, a person, Bajonka) gets a small
 //           speech bubble over it, looked at or not.
 // Both hide whenever the player is not in control: a cutscene, a window, a fade, a battle.
 import { TILE, DEPTH } from '../config.js';
 import { services } from './services.js';
 import { DELTA } from './Entities.js';
+import { Breath, canBreathe } from './BreathFilter.js';
 
 const UI_KEY = 'ui';
 const GLINT_PERIOD_MS = 2200;
@@ -15,6 +19,14 @@ const GLINT_PERIOD_MS = 2200;
 const GLINT_STEPS = [['hint_glint_a', 110], ['hint_glint_b', 220], ['hint_glint_a', 330]];
 const BUBBLE_FRAME = 'hint_talk';
 const BOB_MS = 400;
+/** Breath intensity: a floor you can spot across the room, full bloom one tile away. */
+const BREATH_AMBIENT = 0.15;
+const BREATH_FAR_TILES = 6;
+const BREATH_NEAR_TILES = 1;
+const BREATH_EASE = 0.12;
+/** The exhale: up to full in 120 ms, then out to nothing over 600 ms. */
+const EXHALE_UP_MS = 120;
+const EXHALE_DOWN_MS = 600;
 
 function hash(s) {
   let h = 2166136261;
@@ -36,6 +48,9 @@ export default class InteractHints {
     this.scene = scene;
     /** @type {Map<string, {entity: any, img: Phaser.GameObjects.Image}>} */
     this.glints = new Map();
+    /** @type {Map<string, {entity: any, ctrl: Breath, exhaleAt?: number, from?: number}>} */
+    this.breaths = new Map();
+    this.breathOk = canBreathe(scene);
     this.bubble = null;
     this.target = null;
   }
@@ -66,11 +81,65 @@ export default class InteractHints {
     return null;
   }
 
-  /** Record that the player looked at an entity: its glint stops for good. */
+  /** True when this object's tell is the breath rather than the twinkle. */
+  breathes(e) { return this.breathOk && !!e.sheet && typeof e.enableFilters === 'function'; }
+
+  /** Record that the player looked at an entity: its tell stops for good. A breathing one exhales first. */
   markLooked(e) {
     if (!e || e.type !== 'object') return;
     services.state.flags[lookedFlag(this.scene.mapId, e.id)] = true;
     this.dropGlint(e.id);
+    const b = this.breaths.get(e.id);
+    if (b && b.exhaleAt === undefined) { b.exhaleAt = this.now || 0; b.from = b.ctrl.intensity; }
+  }
+
+  dropBreath(id) {
+    const b = this.breaths.get(id);
+    if (!b) return;
+    const f = b.entity.filters;
+    if (f && f.internal && b.entity.active) f.internal.remove(b.ctrl);
+    this.breaths.delete(id);
+  }
+
+  /** Whole-tile distance from the player, the larger of the two axes. */
+  tilesFromPlayer(e) {
+    const p = this.scene.player;
+    if (!p) return Infinity;
+    return Math.max(Math.abs(Math.round(e.x / TILE) - p.tileX), Math.abs(Math.round(e.y / TILE) - p.tileY));
+  }
+
+  /** @param {number} time  @param {boolean} active */
+  updateBreaths(time, active) {
+    const scene = this.scene;
+    for (const [id, b] of this.breaths) {
+      if (scene.entities.get(id) !== b.entity) { this.dropBreath(id); continue; }
+      b.ctrl.time = time;
+      if (b.exhaleAt !== undefined) {
+        // The exhale plays out even under the window it opened.
+        const t = time - b.exhaleAt;
+        if (t >= EXHALE_UP_MS + EXHALE_DOWN_MS) { this.dropBreath(id); continue; }
+        b.ctrl.intensity = t < EXHALE_UP_MS
+          ? b.from + (1 - b.from) * (t / EXHALE_UP_MS)
+          : 1 - (t - EXHALE_UP_MS) / EXHALE_DOWN_MS;
+        b.ctrl.setActive(true);
+        continue;
+      }
+      if (!this.wantsGlint(b.entity)) { this.dropBreath(id); continue; }
+      const d = this.tilesFromPlayer(b.entity);
+      const k = Math.min(1, Math.max(0, (BREATH_FAR_TILES - d) / (BREATH_FAR_TILES - BREATH_NEAR_TILES)));
+      const target = BREATH_AMBIENT + (1 - BREATH_AMBIENT) * k * k;
+      b.ctrl.intensity += (target - b.ctrl.intensity) * BREATH_EASE;
+      b.ctrl.setActive(active);
+    }
+    for (const e of scene.entities.values()) {
+      if (!this.wantsGlint(e) || !this.breathes(e) || this.breaths.has(e.id)) continue;
+      if (!e.filters) e.enableFilters();
+      const ctrl = e.filters.internal.add(new Breath(scene.cameras.main));
+      ctrl.intensity = BREATH_AMBIENT;
+      ctrl.time = time;
+      ctrl.setActive(active);
+      this.breaths.set(e.id, { entity: e, ctrl });
+    }
   }
 
   dropGlint(id) {
@@ -80,14 +149,16 @@ export default class InteractHints {
 
   /** @param {number} time scene clock, ms  @param {boolean} active the player is in control */
   update(time, active) {
+    this.now = time;
+    if (this.breathOk) this.updateBreaths(time, active);
     if (!this.ready) return;
     const scene = this.scene;
     // Glints: one image per object that still wants one; gone with its entity.
     for (const [id, g] of this.glints) {
-      if (scene.entities.get(id) !== g.entity || !this.wantsGlint(g.entity)) this.dropGlint(id);
+      if (scene.entities.get(id) !== g.entity || !this.wantsGlint(g.entity) || this.breathes(g.entity)) this.dropGlint(id);
     }
     for (const e of scene.entities.values()) {
-      if (!this.wantsGlint(e)) continue;
+      if (!this.wantsGlint(e) || this.breathes(e)) continue;
       let g = this.glints.get(e.id);
       if (!g) {
         g = { entity: e, img: scene.add.image(0, 0, UI_KEY, GLINT_STEPS[0][0]).setOrigin(0.5, 0.5).setDepth(DEPTH.OVER + 1).setVisible(false) };
@@ -108,13 +179,19 @@ export default class InteractHints {
     this.bubble.setVisible(true).setPosition(Math.round(e.x), Math.round(e.y - this.heightOf(e) - 1 - bob));
   }
 
-  /** What the tests read: the bubble's target and every object that still twinkles. */
+  /** What the tests read: the bubble's target, every object that still twinkles, and every one that breathes. */
   debugState() {
-    return { talk: this.target && this.bubble && this.bubble.visible ? this.target.id : null, glints: [...this.glints.keys()].sort() };
+    return {
+      talk: this.target && this.bubble && this.bubble.visible ? this.target.id : null,
+      glints: [...this.glints.keys()].sort(),
+      breathing: [...this.breaths.entries()].filter(([, b]) => b.exhaleAt === undefined).map(([id]) => id).sort(),
+      breath: Object.fromEntries([...this.breaths.entries()].map(([id, b]) => [id, Math.round(b.ctrl.intensity * 100) / 100])),
+    };
   }
 
   destroy() {
     for (const id of [...this.glints.keys()]) this.dropGlint(id);
+    for (const id of [...this.breaths.keys()]) this.dropBreath(id);
     if (this.bubble) { this.bubble.destroy(); this.bubble = null; }
     this.target = null;
   }

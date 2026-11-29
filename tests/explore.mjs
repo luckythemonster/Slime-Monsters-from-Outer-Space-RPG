@@ -148,6 +148,26 @@ async function main() {
     await waitIdle();
     check('scene is Explore after newGame', (await scene()) === 'Explore', await scene());
     check('newGame starts on start.json map', typeof s0.map === 'string' && s0.map.length > 0, { map: s0.map, x: s0.x, y: s0.y });
+    // --- breathing matter: an object with a sprite breathes instead of twinkling ---------------
+    await ev(() => window.__slime.warp('pod_bay', 7, 9, 'up'));
+    await waitIdle();
+    await page.waitForTimeout(400);
+    const far = (await snap()).hints;
+    check('breath: the pod bay speaker breathes and does not twinkle', !!far && far.breathing.includes('speaker') && !far.glints.includes('speaker'), far);
+    await ev(() => window.__slime.warp('pod_bay', 7, 3, 'up'));
+    await waitIdle();
+    await page.waitForTimeout(900);
+    const near = (await snap()).hints;
+    check('breath: it blooms as the player walks up', near.breath.speaker > far.breath.speaker + 0.3, { far: far.breath, near: near.breath });
+    await shot('explore_breath');
+    await ev(() => window.__slime.autoAdvance(true));
+    await press('confirm');
+    for (let i = 0; i < 20 && !(await ev(() => window.__slime.idle())); i++) { await press('confirm'); await page.waitForTimeout(80); }
+    await waitIdle();
+    await page.waitForTimeout(900);
+    const spent = (await snap()).hints;
+    check('breath: looking at it exhales it for good', !spent.breathing.includes('speaker') && spent.breath.speaker === undefined, spent);
+
     await ev(() => window.__slime.warp('dev_alley', 2, 7, 'right'));
     await waitIdle();
     const s1 = await snap();
