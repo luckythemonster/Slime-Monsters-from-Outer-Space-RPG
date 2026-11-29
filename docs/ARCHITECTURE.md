@@ -266,7 +266,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"if": "<condition>", "then": [ … ], "else": [ … ]}` | Branch (section 5.3). |
 | `{"set": {"flags.metPhoenix": true, "vars.coffeeCount": 2}}` | Assign into GameState. Dotted paths. |
 | `{"inc": {"vars.coffeeCount": 1}}` | Increment. |
-| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"take": …}` | Inventory & money. `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. |
+| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"take": …}` | Inventory & money. `"equip": "lucky"` puts a piece of equipment straight on that member (what it replaces goes in the bag). `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. |
 | `{"party": {"add": "phoenix"}}` / `{"party": {"remove": "brian"}}` / `{"party": {"heal": true}}` | Party roster. |
 | `{"move": {"who": "phoenix", "path": "LLUU", "wait": true, "speed": "walk|run"}}` | Walk an entity (`"player"` allowed). `path` chars `U D L R` and `.` (pause one step). |
 | `{"face": {"who": "lucky", "dir": "up"}}` / `{"face": {"who":"ryan","toward":"player"}}` | Facing. |

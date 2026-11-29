@@ -603,7 +603,7 @@ In one line each: the tutorial teaches STRUM, RIFF, AMP and the meter; AUDITION 
 
 ## Items, equipment, shops
 
-Start: **$4**, Half-Ounce (×4), Beat-Up Guitar equipped, Spiky Slime Sunglasses (given on landing, after the freefall). Phoenix joins with the Trash Bag and the Hoodie; her Beat-Up Bass is on the stand in the apartment.
+Start: **$4**, Half-Ounce (×4), Beat-Up Guitar equipped, Spiky Slime Sunglasses (on Lucky's face from the landing, after the freefall: they formed and they stayed). Phoenix joins with the Trash Bag and the Hoodie; her Beat-Up Bass is on the stand in the apartment.
 
 | Consumable | $ | Effect | Where |
 |---|---|---|---|

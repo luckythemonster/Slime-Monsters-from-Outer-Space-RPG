@@ -246,7 +246,13 @@ export class EventRunner {
   async cmd_give(arg) {
     if (arg.item) {
       const qty = arg.qty || 1;
-      this.state.inventory.add(arg.item, qty);
+      // `equip: "<member>"` puts the piece straight on (what it replaces goes in the bag); otherwise the bag.
+      const wearer = arg.equip && this.state.party.has(arg.equip) && this.state.party.equipment[arg.item] ? arg.equip : null;
+      if (wearer) {
+        const prev = this.state.party.equip(wearer, arg.item);
+        if (prev) this.state.inventory.add(prev, 1);
+        if (qty > 1) this.state.inventory.add(arg.item, qty - 1);
+      } else this.state.inventory.add(arg.item, qty);
       await this.toast(arg.toast || `Got ${this.itemName(arg.item)}${qty > 1 ? ` x${qty}` : ''}!`);
       if (arg.tip) await this.toast(arg.tip, { tip: true });
     }
