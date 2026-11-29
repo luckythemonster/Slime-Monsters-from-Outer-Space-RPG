@@ -33,7 +33,7 @@ Five threads. Each has a setup, a turn and a payoff, so the player learns the jo
 
 - **The tutorial box.** After Dad's opening lines in the pod bay, the game's first tutorial opens in the onboarding window: beige rule, beige text, no name tag. "TIP: Face the speaker and press CONFIRM to engage." Lucky, to the box: "Who's that?" Dad, on the intercom: "That's onboarding." Then the player engages with the speaker, by slapping it.
 - **Every how-to line after it is beige too,** and nobody mentions it: the guitar case's "EQUIP is in the menu, for when there is something else.", the bass stand's "EQUIP it on Phoenix from the menu.", the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, and the freefall's X: SKIP. Characters' lines stay white even when they teach (Phoenix's "Your color's doing a thing.").
-- **TWENTY MINUTES OF LIGHT RAIL LATER.** On the first ride only, off the train in the City Sound hallway, Lucky: "Twenty-six. There was a goose."
+- **TWENTY MINUTES OF LIGHT RAIL LATER.** On the first ride only, off the train in the City Sound hallway, Lucky: "Twenty-six. There was a goose." If the band got off at Lake Street first, the card is FORTY MINUTES OF LIGHT RAIL AND ONE RECORD STORE LATER, and Lucky: "Forty-three. Brian counted." *(new)*
 - **ONE WEEK LATER.** Lucky: "Eight days." Phoenix answers as if nobody spoke: "Nobody came." The card holds.
 
 The later cards stay uncorrected: ONE MONTH LATER, THAT SUMMER, ALMOST A YEAR LATER and THE NIGHT BEFORE THE POTATO BELT TOUR. Zerkel Pit, the year with Brian and Ryan, and Palmer's stay clean.

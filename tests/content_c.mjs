@@ -150,28 +150,67 @@ async function main() {
      * battle waits for commands; the stub auto-wins) tap confirm so STRUM → first target fires.
      */
     const seen = new Set();
-    const driveUntil = async (name, pred, timeout = SCENE_TIMEOUT_MS) => {
+    const driveUntil = async (name, pred, timeout = SCENE_TIMEOUT_MS, { hold = false } = {}) => {
+      // The game runs ahead on its own (?fast=1, autoAdvance), so a moment the test waits for can come
+      // and go between two polls. Latch it in the page: a timer there runs the same predicate every few
+      // ms and keeps the first probe it held for. Predicates must not close over anything but (sn, st).
+      // `hold` also puts the game loop to sleep on that frame, so nothing moves while the test takes its
+      // screenshot and sets up the next wait (the ending runs to the title and into a New Game in under a
+      // second otherwise). The next driveUntil wakes it.
+      await ev(({ src, hold }) => {
+        if (window.__held) { window.__held = false; window.__slime.game.loop.wake(true); }
+        const fn = (0, eval)(`(${src})`);
+        clearInterval(window.__latchTimer);
+        window.__latch = null;
+        window.__latchTimer = setInterval(() => {
+          try {
+            const s = window.__slime;
+            const scene = s.scene();
+            if (scene === 'Battle' || scene === 'GameOver') return;
+            const ex = s.explore ? s.explore() : null;
+            const st = {
+              scene, idle: s.idle(), snap: s.snapshot(), titleSeen: window.__titleSeen || 0,
+              ui: s.services.ui ? s.services.ui.debugState() : null,
+              runner: ex && ex.runner ? ex.runner.running : null, lock: ex ? ex.lockCount : null, transitioning: ex ? ex.transitioning : null,
+            };
+            if (fn(st.snap, st)) {
+              window.__latch = st;
+              clearInterval(window.__latchTimer);
+              if (hold) { window.__held = true; s.game.loop.sleep(); }
+            }
+          } catch (err) { /* mid-transition: try again next tick */ }
+        }, 8);
+      }, { src: pred.toString(), hold });
       const t0 = Date.now();
       let st = null;
-      while (Date.now() - t0 < timeout) {
-        st = await probe();
-        if (st.scene === 'Battle') {
-          const key = `battle_${st.snap.map}`;
-          if (!seen.has(key)) { seen.add(key); await page.waitForTimeout(900); await shot(`content_c_${key}`); }
-          await press('confirm');
-          await page.waitForTimeout(120);
-          continue;
+      try {
+        while (Date.now() - t0 < timeout) {
+          st = await probe();
+          const latched = await ev(() => window.__latch);
+          if (latched) return !hold && st.scene !== 'Battle' && st.scene !== 'GameOver' && pred(st.snap, st) ? st.snap : latched.snap;
+          if (st.scene === 'Battle') {
+            const key = `battle_${st.snap.map}`;
+            if (!seen.has(key)) { seen.add(key); await page.waitForTimeout(900); await shot(`content_c_${key}`); }
+            await press('confirm');
+            await page.waitForTimeout(120);
+            continue;
+          }
+          if (st.scene === 'GameOver') throw new Error(`game over while waiting for ${name}`);
+          await page.waitForTimeout(100);
         }
-        if (st.scene === 'GameOver') throw new Error(`game over while waiting for ${name}`);
-        if (pred(st.snap, st)) return st.snap;
-        await page.waitForTimeout(100);
+      } finally {
+        await ev(() => clearInterval(window.__latchTimer)).catch(() => {});
       }
       throw new Error(`timeout waiting for ${name}; state=${JSON.stringify({ scene: st && st.scene, ui: st && st.ui, runner: st && st.runner, lock: st && st.lock, map: st && st.snap.map, x: st && st.snap.x, y: st && st.snap.y, flags: st && st.snap.flags })}`);
     };
     const flushDialogue = async (max = 8) => { for (let i = 0; i < max && !(await ev(() => window.__slime.idle())); i++) { await press('confirm'); await page.waitForTimeout(120); } };
 
-    await page.goto(url, { waitUntil: 'load', timeout: READY_TIMEOUT_MS });
-    await waitFn(() => window.__slime && window.__slime.isReady, null, READY_TIMEOUT_MS);
+    // Chromium now and then stalls on the first load here (software GL); one reload clears it.
+    for (let attempt = 1; ; attempt++) {
+      await page.goto(url, { waitUntil: 'load', timeout: READY_TIMEOUT_MS });
+      try { await waitFn(() => window.__slime && window.__slime.isReady, null, READY_TIMEOUT_MS); break; }
+      catch (err) { if (attempt >= 2) throw err; log('page not ready in time, reloading once'); }
+    }
     await page.waitForTimeout(300);
 
     // --- new game + the flag spine up to the chosen stage --------------------------------------
@@ -331,14 +370,14 @@ async function main() {
     await shot('content_c_12_stage');
     s = await driveUntil('on stage, cop line', (sn) => sn.flags.onStage === true, 30_000);
     check('flags.onStage', s.flags.onStage === true, s.flags);
-    s = await driveUntil('THE SET won → rubble', (sn) => sn.map === 'palmers_rubble', SCENE_TIMEOUT_MS);
+    s = await driveUntil('THE SET won → rubble', (sn) => sn.map === 'palmers_rubble', SCENE_TIMEOUT_MS, { hold: true });
     check('flags.eternityDone', s.flags.eternityDone === true, s.flags);
     await page.waitForTimeout(400);
     await shot('content_c_13_rubble');
-    s = await driveUntil('I quit', (sn) => sn.flags.luckyRageLocked === true, SCENE_TIMEOUT_MS);
+    s = await driveUntil('I quit', (sn) => sn.flags.luckyRageLocked === true, SCENE_TIMEOUT_MS, { hold: true });
     await page.waitForTimeout(300);
     await shot('content_c_14_rage');
-    s = await driveUntil('Ryan gone', (sn) => sn.flags.ryanQuit === true, SCENE_TIMEOUT_MS);
+    s = await driveUntil('Ryan gone', (sn) => sn.flags.ryanQuit === true, SCENE_TIMEOUT_MS, { hold: true });
     check('vars.quitResponse = 0 (RAGE picked first)', s.vars.quitResponse === 0, s.vars);
     check('Ryan left the party', !s.party.some((m) => m.id === 'ryan'), s.party.map((m) => m.id));
     // CS-17 ends on the clipboard (page 1) and the {"title"} command: Explore stops, the title comes up
