@@ -26,6 +26,7 @@
   ],
 
   "ep0_audition_start": [
+    { "party": { "heal": true } },
     { "face": { "who": "player", "dir": "right" } },
     { "face": { "who": "phoenix", "dir": "right" } },
     { "anim": { "who": "player", "key": "lucky_stomp", "wait": true } },

@@ -107,7 +107,7 @@
 
   "npc_cafe_barista": [
     { "face": { "who": "barista", "toward": "player" } },
-    { "say": "Coffee's $3. Hot water's free. Nobody's happy either way.", "who": "barista" },
+    { "say": "Coffee's $4. Hot water's free. Nobody's happy either way.", "who": "barista" },
     { "shop": "cafe" }
   ],
 

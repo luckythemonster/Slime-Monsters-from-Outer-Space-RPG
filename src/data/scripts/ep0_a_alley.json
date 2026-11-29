@@ -354,7 +354,7 @@
       "if": "flags.craterRead",
       "then": [
         {
-          "say": "Four thousand dollars, probably. For a hole I AM.",
+          "say": "Fourteen hundred dollars. For a hole I AM.",
           "who": "lucky"
         }
       ]

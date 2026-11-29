@@ -6,7 +6,7 @@
 // BattleScene feeds from Input.justPressed each frame.
 import Phaser from 'phaser';
 import Window from './Window.js';
-import { COLORS, CHAR_W, LINE_H, textStyle, sfx, DEPTH as UI_DEPTH } from './theme.js';
+import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, wrapWords, DEPTH as UI_DEPTH } from './theme.js';
 import { UI_KEY } from './atlas.js';
 import { services } from '../engine/services.js';
 import { scaleMs } from '../config.js';
@@ -32,6 +32,15 @@ const MOOD = { pink: '#ff5fd2', magenta: '#ff1aa0', purple: '#a050c0', beige: '#
 const LEVEL_COLORS = [0xff5fd2, 0x39ff8a, 0xa050c0, 0x141018];
 const AUTO_MS = 60;
 const PARTY_COLORS = { lucky: 0xff5fd2, phoenix: 0x8c8ca0, brian: 0x40c0ff, ryan: 0xb02828 };
+
+/** Columns of 8 px text that fit a window of width `w` with the usual 8 px padding. */
+const colsIn = (w) => Math.floor((w - 16) / CHAR_W);
+const MSG_COLS = Math.floor((LAYOUT.message.w - 8) / CHAR_W); // 29
+const MSG_MAX_LINES = 3;
+const MULTILINE = { lineSpacing: LINE_H - FONT_SIZE - 2 };
+
+/** The message strip never cuts a line: text wider than 29 columns wraps onto up to three rows. */
+export function wrapMessage(text) { return wrapWords(String(text ?? ''), MSG_COLS, MSG_MAX_LINES); }
 
 const hasFrame = (scene, frame) => scene.textures.exists(UI_KEY) && scene.textures.get(UI_KEY).has(frame);
 
@@ -291,7 +300,7 @@ export default class BattleHUD {
     this.meterLabel = s.add.text(L.meter.labelX, L.meter.labelY, 'TOON 0', textStyle(COLORS.text)).setDepth(DEPTH.strip);
     // message strip
     this.msgBack = s.add.rectangle(L.message.x, L.message.y, L.message.w, L.message.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.message).setVisible(false);
-    this.msgText = s.add.text(L.message.x + 4, L.message.y + 3, '', textStyle(COLORS.text)).setDepth(DEPTH.message + 1).setVisible(false);
+    this.msgText = s.add.text(L.message.x + 4, L.message.y + 3, '', textStyle(COLORS.text, MULTILINE)).setDepth(DEPTH.message + 1).setVisible(false);
     // status rows: NAME x116, status icon x174, HP right-aligned at x220, AMP at x244
     for (let i = 0; i < 4; i++) {
       const y = L.status.y + 6 + i * L.status.rowH;
@@ -452,8 +461,13 @@ export default class BattleHUD {
 
   showMessage(text) {
     if (!text) return this.clearMessage();
-    this.msgText.setText(String(text).slice(0, 29)).setVisible(true);
-    this.msgBack.setVisible(true);
+    // The strip's bottom edge stays at y 158; extra rows grow upward, away from the command window.
+    const L = LAYOUT.message;
+    const lines = wrapMessage(text);
+    const h = L.h + (lines.length - 1) * LINE_H;
+    const y = L.y + L.h - h;
+    this.msgBack.setPosition(L.x, y).setSize(L.w, h).setVisible(true);
+    this.msgText.setPosition(L.x + 4, y + 3).setText(lines.join('\n')).setVisible(true);
     return undefined;
   }
 
@@ -462,11 +476,15 @@ export default class BattleHUD {
   showEnemyName(name) {
     const L = LAYOUT.enemyName;
     if (!this.nameWin) {
-      this.nameWin = new Window(this.scene, L.x, L.y, L.w, L.h, { depth: DEPTH.menu });
       this.nameText = this.scene.add.text(L.x + 8, L.y + 6, '', textStyle(COLORS.text)).setDepth(DEPTH.menu + 2);
     }
+    // The window is as wide as the name needs (never narrower than the pixel map's 128), and stops short of the meter.
+    const label = String(name).slice(0, colsIn(LAYOUT.meter.x - 8 - L.x)); // 15
+    const w = Math.max(L.w, label.length * CHAR_W + 16);
+    if (this.nameWin && this.nameWinW !== w) { this.nameWin.destroy(); this.nameWin = null; }
+    if (!this.nameWin) { this.nameWin = new Window(this.scene, L.x, L.y, w, L.h, { depth: DEPTH.menu }); this.nameWinW = w; }
     this.nameWin.open(true);
-    this.nameText.setText(String(name).slice(0, 14)).setVisible(true);
+    this.nameText.setText(label).setVisible(true);
   }
 
   hideEnemyName() { if (this.nameWin) { this.nameWin.close(true); this.nameText.setVisible(false); } }
@@ -474,13 +492,17 @@ export default class BattleHUD {
   /** Scan window (My Brain Thinks): HP, weak, resist; waits for confirm. */
   async showScan(info) {
     const L = LAYOUT.scan;
-    const win = new Window(this.scene, L.x, L.y, L.w, L.h, { depth: DEPTH.menu });
-    await win.open(true);
+    const cols = colsIn(L.w); // 19
+    const weak = `WEAK ${(info.weak || []).join(',') || '-'}`;
+    const res = `RES ${(info.resist || []).join(',') || '-'}`;
+    // WEAK and RES share a row when they fit; otherwise each gets its own, and the window grows to hold them.
     const lines = [
-      `${info.name}`.slice(0, 19),
+      ...wrapWords(`${info.name}`, cols),
       `HP ${info.hp}/${info.maxHp}`,
-      `WEAK ${(info.weak || []).join(',') || '-'} RES ${(info.resist || []).join(',') || '-'}`.slice(0, 19),
+      ...(`${weak} ${res}`.length <= cols ? [`${weak} ${res}`] : [...wrapWords(weak.replace(/,/g, ', '), cols), ...wrapWords(res.replace(/,/g, ', '), cols)]),
     ];
+    const win = new Window(this.scene, L.x, L.y, L.w, Math.max(L.h, 12 + lines.length * LINE_H), { depth: DEPTH.menu });
+    await win.open(true);
     const texts = lines.map((t, i) => this.scene.add.text(L.x + 8, L.y + 8 + i * LINE_H, t, textStyle(COLORS.text)).setDepth(DEPTH.menu + 2));
     const p = new Prompt(this);
     this.activeMenu = p;
@@ -515,8 +537,11 @@ export default class BattleHUD {
   async listMenu(entries, { selected = 0 } = {}) {
     const L = LAYOUT.submenu;
     const items = entries.map((e) => (e.divider ? { divider: true, label: e.label } : { ...e, right: e.right ?? (e.cost !== undefined ? e.cost : (e.qty !== undefined ? `x${e.qty}` : null)) }));
+    // A description or reason that wraps makes the message strip taller; the submenu sits that much higher so the
+    // strip never slides under it.
+    const extra = Math.max(0, ...items.map((it) => Math.max(wrapMessage(it.desc).length, wrapMessage(it.reason).length) - 1));
     const menu = new CursorMenu(this, {
-      x: L.x, y: L.y, w: L.w, h: L.h, items, cols: 1, rows: L.rows, selected, cancelable: true,
+      x: L.x, y: L.y - extra * LINE_H, w: L.w, h: L.h, items, cols: 1, rows: L.rows, selected, cancelable: true,
       onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else if (it.desc) this.showMessage(it.desc); else this.clearMessage(); },
     });
     this.activeMenu = menu;
@@ -543,10 +568,12 @@ export default class BattleHUD {
     const lines = [{ t: 'SET BREAK', c: COLORS.yellow }, { t: `XP +${summary.xp}   $ +${summary.money}`, c: COLORS.text }];
     const items = model.data.items || {};
     const equip = model.data.equipment || {};
-    for (const d of summary.drops) lines.push({ t: `Got ${(items[d] || equip[d] || { name: d }).name}`.slice(0, 20), c: COLORS.green });
+    const cols = colsIn(L.w); // 20
+    const push = (t, c) => { for (const row of wrapWords(t, cols)) lines.push({ t: row, c }); };
+    for (const d of summary.drops) push(`Got ${(items[d] || equip[d] || { name: d }).name}`, COLORS.green);
     for (const up of summary.levelups) {
-      lines.push({ t: `${(model.find(up.who) || { name: up.who }).name} LV ${up.to}!`, c: COLORS.pink });
-      for (const r of up.riffs) lines.push({ t: ` +${r}`.slice(0, 20), c: COLORS.text });
+      push(`${(model.find(up.who) || { name: up.who }).name} LV ${up.to}!`, COLORS.pink);
+      for (const r of up.riffs) for (const row of wrapWords(`+${r}`, cols - 1)) lines.push({ t: ` ${row}`, c: COLORS.text });
     }
     const texts = lines.slice(0, 9).map((l, i) => this.scene.add.text(L.x + 8, L.y + 8 + i * LINE_H, l.t, textStyle(l.c)).setDepth(DEPTH.rewards + 2));
     const p = new Prompt(this);

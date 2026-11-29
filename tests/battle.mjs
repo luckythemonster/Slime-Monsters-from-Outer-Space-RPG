@@ -200,6 +200,17 @@ async function main() {
         // Move the cursor onto the Pizza Slice whatever else the inventory holds (e.g. the Half-Ounce).
         const pizzaIdx = await ev(() => { const mnu = window.__slime.services.battle.hud.activeMenu; return mnu.items.findIndex((i) => i.id === 'pizza_slice'); });
         for (let i = 0; i < Math.max(0, pizzaIdx); i++) await press('down');
+        // The hover hint is the whole description: it wraps onto a second row instead of being cut at 29 columns,
+        // and the submenu sits above the taller strip.
+        const strip = await ev(() => {
+          const h = window.__slime.services.battle.hud;
+          const mnu = h.activeMenu;
+          const it = mnu.items.find((i) => i.id === 'pizza_slice');
+          return { text: h.msgText.text, visible: h.msgText.visible, desc: it && it.desc, stripTop: h.msgBack.y, menuBottom: mnu.y + mnu.h };
+        });
+        check('battle: the message strip shows the whole item description, wrapped, below the submenu', strip.visible && strip.text.includes('\n') && strip.text.replace(/\n/g, ' ') === strip.desc && strip.menuBottom <= strip.stripTop, strip);
+        const nameWin = await ev(() => { const h = window.__slime.services.battle.hud; h.showEnemyName('Fare Compliance'); const t = h.nameText.text; h.hideEnemyName(); return t; });
+        check('battle: a 15-column enemy name is not cut', nameWin === 'Fare Compliance', nameWin);
         await press('confirm'); // Pizza Slice
         await waitMenu('target');
         await press('confirm'); // first ally

@@ -569,6 +569,51 @@ group('save migration', (check) => {
   check(throwsOn({ version: SAVE_VERSION + 1 }) && throwsOn({}) && throwsOn(null), 'a newer or version-less save is refused, loudly');
 });
 
+// ---------------------------------------------------------------------------------------------
+// Labels: nothing the player reads is cut mid-word, and a name or a price reads the same wherever it shows up.
+group('labels', (check) => {
+  const riffs = readJson(path.join(DATA, 'riffs.json'));
+  const ITEMS = items.items || items;
+  const ENEMIES = enemies.enemies || enemies;
+  const CHARS = characters.characters || characters;
+  const RIFFS = riffs.riffs || riffs;
+  const MSG_COLS = 29, MSG_ROWS = 3;   // BattleHUD message strip (hover hints and battle text)
+  const HINT_COLS = 28, HINT_ROWS = 3; // ListMenu hint window at full width
+  const fits = (text, cols, rows) => wrapWords(text, cols).length <= rows && !String(text).split(/\s+/).some((w) => w.length > cols);
+  for (const [id, e] of Object.entries(ENEMIES)) check((e.name || '').length <= 15, `enemy ${id}: "${e.name}" is wider than the 15-column name window`);
+  for (const [id, c] of Object.entries(CHARS)) if (c && c.name) check(c.name.length <= 7, `character ${id}: "${c.name}" is wider than the 7-column status row`);
+  for (const [id, r] of Object.entries(RIFFS)) check(fits(r.desc || '', MSG_COLS, MSG_ROWS), `riff ${id}: the description does not fit the message strip`);
+  for (const [id, it] of Object.entries(ITEMS)) {
+    if (it.type !== 'consumable') continue;
+    check(fits(it.desc || '', MSG_COLS, MSG_ROWS), `item ${id}: the description does not fit the battle message strip`);
+    check(fits(it.desc || '', HINT_COLS, HINT_ROWS), `item ${id}: the description does not fit the hint window`);
+  }
+  for (const [id, eq] of Object.entries(equipment)) {
+    check(fits(eq.desc || '', HINT_COLS, HINT_ROWS), `equipment ${id}: the description does not fit the hint window`);
+    // The longest EQUIP prefix is "Inst: " / "Wear: " / "Stkr: ": a name past 20 columns is cut, and its hint carries the full name.
+    if (eq.name.length > 20) check(fits(`${eq.name}. ${eq.desc || ''}`, HINT_COLS, HINT_ROWS), `equipment ${id}: a cut EQUIP row needs the full name and the description in three hint rows`);
+  }
+  // Every line a script says, flattened.
+  const said = [];
+  const collect = (cmds) => {
+    for (const cmd of cmds || []) {
+      if (typeof cmd.say === 'string') said.push(cmd.say);
+      for (const key of ['then', 'else', 'onWin', 'onLose']) if (Array.isArray(cmd[key])) collect(cmd[key]);
+      if (Array.isArray(cmd.choice)) for (const opt of cmd.choice) collect(opt.then);
+    }
+  };
+  for (const cmds of Object.values(scripts)) collect(cmds);
+  const baristaPrice = said.find((t) => t.startsWith("Coffee's "));
+  check(!!baristaPrice && baristaPrice.includes(`$${ITEMS.coffee.price}.`), `the barista quotes the price the café charges for coffee ($${ITEMS.coffee.price}): ${baristaPrice}`);
+  check(shops.cafe.name === maps.coffee_shop.name && said.some((t) => t.includes(shops.cafe.name)), `the café has one name: shop "${shops.cafe.name}", map "${maps.coffee_shop.name}"`);
+  const pawnName = shops.pawnshop.name;
+  check(said.some((t) => t.startsWith(`${pawnName.toUpperCase()}. BACK IN 10.`)), `the pawnshop door sign reads ${pawnName.toUpperCase()}`);
+  check(said.some((t) => t.startsWith(`${pawnName.toUpperCase()}.\nMOVED TO CEDAR. KEPT THE NAME.`)), 'the shuttered storefront on Lake Street has the name the pawnshop kept');
+  check(!said.some((t) => t.toLowerCase().includes('cedar pawn')), 'nobody calls it Cedar Pawn');
+  check(ITEMS.pothole_invoice.desc.includes('$1,400') && !said.some((t) => t.includes('thousand dollars')), 'every line that prices the pothole says $1,400');
+  check(said.some((t) => t.includes('{var:billboardsTagged} billboards')) && said.some((t) => t.includes('One billboard went down')), 'the count of billboards has a line for one');
+});
+
 group('chapters', (check) => {
   check(CHAPTERS.every((c, i) => c.n === i + 1), 'chapters are numbered from 1 with no gaps');
   for (const c of CHAPTERS) {

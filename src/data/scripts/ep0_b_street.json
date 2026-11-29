@@ -104,7 +104,15 @@
   ],
 
   "npc_street_office_worker": [
-    { "say": "Did you see the sky? {var:billboardsTagged} billboards went down. My boss cried all week.", "who": "office_worker" }
+    { "if": "vars.billboardsTagged > 1", "then": [
+      { "say": "Did you see the sky? {var:billboardsTagged} billboards went down. My boss cried all week.", "who": "office_worker" }
+    ], "else": [
+      { "if": "vars.billboardsTagged == 1", "then": [
+        { "say": "Did you see the sky? One billboard went down. My boss cried all week.", "who": "office_worker" }
+      ], "else": [
+        { "say": "Did you see the sky? Something came down. My boss cried all week.", "who": "office_worker" }
+      ] }
+    ] }
   ],
 
   "npc_street_stranger": [
@@ -117,9 +125,9 @@
 
   "npc_street_pawn": [
     { "if": "!flags.hubOpen", "then": [
-      { "say": "CEDAR PAWN & LOAN. BACK IN 10.\nThe sign has said 10 for a week.", "who": "narrator" }
+      { "say": "LAKE STREET PAWN & LOAN. BACK IN 10.\nThe sign has said 10 for a week.", "who": "narrator" }
     ], "else": [
-      { "say": "Cedar Pawn. I buy anything that isn't Vanguard. They track it.", "who": "pawn_guy", "portrait": "pawnbroker" },
+      { "say": "Lake Street Pawn. I buy anything that isn't Vanguard. They track it.", "who": "pawn_guy", "portrait": "pawnbroker" },
       { "if": "flags.brianQuit && inventory.has('fried_pedalboard')", "then": [
         { "say": "A pedalboard that smells like oat milk? …Eleven dollars.", "who": "pawn_guy", "portrait": "pawnbroker" }
       ] },

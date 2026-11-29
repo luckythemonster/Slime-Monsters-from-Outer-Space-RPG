@@ -9,7 +9,19 @@ import { EQUIP_SLOTS } from '../engine/Party.js';
 import { riffs as RIFFS } from '../engine/battle/data.js';
 
 const TOP_ITEMS = ['Items', 'Riffs', 'Equip', 'Status', 'Save', 'Quit'];
+/** Every row has a hint, so the hint window under the menu is never blank. Save's depends on the dog. */
+const TOP_HINTS = { Items: 'Use what is in the bag.', Riffs: 'What the band can play.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Quit: 'Back to the title.' };
 const SLOT_LABEL = { instrument: 'Inst', rig: 'Rig', wear: 'Wear', sticker: 'Stkr' };
+const SLOT_COLS = 26; // w 234 fits once ListMenu clamps x
+
+/** "Wear: Spiky Slime Sunglasses" is 28 columns: a row that does not fit is cut at a word, never mid-word. */
+function slotRow(prefix, name) {
+  const full = `${prefix}: ${name}`;
+  if (full.length <= SLOT_COLS) return full;
+  const words = full.slice(0, SLOT_COLS).split(' ');
+  if (words.length > 2) words.pop();
+  return `${words.join(' ').slice(0, SLOT_COLS - 1)}…`;
+}
 
 export default class MenuScene extends Phaser.Scene {
   constructor() { super({ key: 'Menu' }); }
@@ -34,7 +46,7 @@ export default class MenuScene extends Phaser.Scene {
     let selected = 0;
     while (!this.closed) {
       const dog = this.nearbySave();
-      const items = TOP_ITEMS.map((label) => (label === 'Save' ? { label, disabled: !dog, hint: dog ? 'Bajonka is here.' : 'Find the dog' } : { label }));
+      const items = TOP_ITEMS.map((label) => (label === 'Save' ? { label, disabled: !dog, hint: dog ? 'Bajonka is here.' : 'Find the dog' } : { label, hint: TOP_HINTS[label] }));
       const idx = await this.ui.menu(items, { x: 48, y: 72, cancelable: true, selected });
       if (this.closed) return;
       if (idx < 0) { this.close(); return; }
@@ -122,14 +134,22 @@ export default class MenuScene extends Phaser.Scene {
       const mi = await this.ui.menu(members.map((m) => ({ label: p.def(m.id).name })), { x: 128, y: 72, cancelable: true });
       if (this.closed || mi < 0) return;
       const m = members[mi];
-      const si = await this.ui.menu(EQUIP_SLOTS.map((slot) => ({ label: `${SLOT_LABEL[slot]}: ${nameOf(m.equip[slot])}`.slice(0, 26) })), { x: 128, y: 108, cancelable: true }); // 26 cols: w 234 fits once ListMenu clamps x
+      // The hint says what the piece does, and carries the full name when the row had to be cut to fit.
+      const slotItems = EQUIP_SLOTS.map((slot) => {
+        const id = m.equip[slot];
+        const def = id ? eq[id] : null;
+        const label = slotRow(SLOT_LABEL[slot], nameOf(id));
+        const cut = label.endsWith('…');
+        return { label, hint: def ? `${cut ? `${def.name}. ` : ''}${def.desc || ''}` : 'Nothing on.' };
+      });
+      const si = await this.ui.menu(slotItems, { x: 128, y: 108, cancelable: true });
       if (this.closed || si < 0) continue;
       const slot = EQUIP_SLOTS[si];
       const cur = m.equip[slot] ? eq[m.equip[slot]] : null;
       if (cur && cur.locked) { await this.ui.say({ text: `${nameOf(m.equip[slot])} stays on. It is not up for discussion.`, who: 'narrator' }); continue; }
       const fits = inv.list().filter((e) => e.def.type === 'equipment' && e.def.slot === slot && !e.def.locked && (!e.def.who || e.def.who.includes(m.id)));
       if (!fits.length) { await this.ui.say({ text: `Nothing in the bag fits ${p.def(m.id).name}'s ${slot}.`, who: 'narrator' }); continue; }
-      const ii = await this.ui.menu(fits.map((e) => ({ label: e.def.name.slice(0, 26), hint: (e.def.desc || '').slice(0, 56) })), { x: 128, y: 168, cancelable: true });
+      const ii = await this.ui.menu(fits.map((e) => ({ label: e.def.name.slice(0, 26), hint: e.def.desc || '' })), { x: 128, y: 168, cancelable: true });
       if (this.closed || ii < 0) continue;
       const pick = fits[ii];
       const prev = p.equip(m.id, pick.id);

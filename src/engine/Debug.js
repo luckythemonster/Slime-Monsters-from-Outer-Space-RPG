@@ -148,6 +148,7 @@ export function installDebug(game) {
         snap.followers = (ex.followers || []).map((f) => ({ id: f.memberId, x: f.tileX, y: f.tileY, facing: f.facing, visible: f.visible, shadowed: !!f.shadowed }));
         snap.overlay = ex.overlay ? ex.overlay.visible : null;
         snap.lights = (ex.lights || []).filter((l) => l.obj.visible).length;
+        snap.hints = ex.hints ? ex.hints.debugState() : null;
       }
       return snap;
     },

@@ -172,12 +172,18 @@ async function main() {
     await press('up');
     const beforeTalk = await snap();
     check('NPC blocks movement', beforeTalk.x === 6 && beforeTalk.y === 7 && beforeTalk.facing === 'up', { x: beforeTalk.x, y: beforeTalk.y, facing: beforeTalk.facing });
+    // Interact hints: the bubble sits over whoever CONFIRM would open; the unread sign twinkles, people do not.
+    check('hint: talk bubble over the NPC the player faces', !!beforeTalk.hints && beforeTalk.hints.talk === 'phoenix', beforeTalk.hints);
+    check('hint: the unread sign glints; the NPC and the dog do not', !!beforeTalk.hints && beforeTalk.hints.glints.join() === 'sign', beforeTalk.hints);
+    await shot('explore_hint_talk');
     const pizzaStart = (beforeTalk.inventory.find((e) => e.id === 'pizza_slice') || { qty: 0 }).qty;
     await ev(() => window.__slime.autoAdvance(false));
     await press('confirm');
     await waitFn(() => window.__slime.services.ui.isBusy());
     await page.waitForTimeout(150);
     await shot('explore_dialogue');
+    const midTalk = await snap();
+    check('hint: no bubble while a window is open', midTalk.hints.talk === null, midTalk.hints);
     await ev(() => window.__slime.autoAdvance(true));
     for (let i = 0; i < 12 && !(await ev(() => window.__slime.idle())); i++) { await press('confirm'); await page.waitForTimeout(80); }
     await waitIdle();
@@ -186,6 +192,19 @@ async function main() {
     check('script inc vars.phoenixTalks', talked.vars.phoenixTalks === 1, talked.vars);
     const pizza = talked.inventory.find((e) => e.id === 'pizza_slice');
     check('choice 0 gave a pizza slice (+1)', pizza && pizza.qty === pizzaStart + 1, talked.inventory);
+
+    // --- the sign: looked at once, it stops glinting, and the save remembers ---------------------
+    await ev(() => window.__slime.warp('dev_alley', 10, 2, 'up'));
+    await waitIdle();
+    await page.waitForTimeout(80); // one frame in control: the hints update in the scene's own step
+    const atSign = await snap();
+    check('hint: talk bubble over an object with no sprite', atSign.hints.talk === 'sign' && atSign.hints.glints.includes('sign'), atSign.hints);
+    await press('confirm');
+    for (let i = 0; i < 12 && !(await ev(() => window.__slime.idle())); i++) { await press('confirm'); await page.waitForTimeout(80); }
+    await waitIdle();
+    await page.waitForTimeout(60);
+    const readSign = await snap();
+    check('hint: a sign that has been read no longer glints, and still gets the bubble', readSign.flags.looked_dev_alley_sign === true && !readSign.hints.glints.includes('sign') && readSign.hints.talk === 'sign', { hints: readSign.hints, flag: readSign.flags.looked_dev_alley_sign });
 
     // --- exit to dev_street ---------------------------------------------------------------------
     await ev(() => window.__slime.warp('dev_alley', 17, 7, 'right'));

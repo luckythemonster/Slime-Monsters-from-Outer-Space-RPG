@@ -10,6 +10,7 @@ const CURSOR_W = 10; // 8 px hand + 2 px gap
 const COL_GAP = 8;
 const TEXT_DY = 2; // glyph tops sit 2 px below each 12 px row's top
 const HINT_H = 24;
+const HINT_MAX_ROWS = 3; // 84 characters at full width: the longest item description is 62
 const AUTO_MS = 60;
 
 export default class ListMenu {
@@ -89,11 +90,11 @@ export default class ListMenu {
     this.cursor = ui.add.image(0, 0, UI_KEY, 'cursor').setOrigin(0, 0).setDepth(this.depth + 3);
     if (this.hasHints) {
       // The hint window is at least as wide as the menu, grows to fit the longest hint and is
-      // kept inside the 8 px screen margin; a hint longer than that wraps onto a second row.
+      // kept inside the 8 px screen margin; a hint longer than that wraps onto a second or third row.
       const maxHint = Math.max(...this.items.map((i) => (i.hint || '').length));
       const hw = Math.min(SCREEN_W - 16, Math.max(this.w, maxHint * CHAR_W + PAD * 2));
       const cols = Math.max(1, Math.floor((hw - PAD * 2) / CHAR_W));
-      const rows = this.items.some((i) => wrapWords(i.hint || '', cols).length > 1) ? 2 : 1;
+      const rows = Math.min(HINT_MAX_ROWS, Math.max(1, ...this.items.map((i) => wrapWords(i.hint || '', cols).length)));
       const hh = HINT_H + (rows - 1) * LINE_H;
       const hx = Math.max(8, Math.min(this.x, SCREEN_W - 8 - hw));
       let hy = this.y + this.h;

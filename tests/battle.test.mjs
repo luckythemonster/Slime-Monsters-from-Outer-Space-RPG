@@ -919,6 +919,10 @@ group('monte carlo', (check) => {
   const audition = (l, inv) => (rng) => new BattleModel({ encounter: { ...encounters.ep0_audition }, party: [seed('lucky', l), seed('phoenix', l), seed('brian'), seed('ryan', 4, { opts: { form: 'possessed', guest: true } })], data, rng, meter: 0, flags: {}, script: BATTLE_SCRIPTS.ep0_audition(), inventory: inv, money: 4 });
   const palmers = (l) => (rng) => new BattleModel({ encounter: { ...encounters.ep0_palmers_set }, party: [seed('lucky', l), seed('phoenix', l), seed('ryan', 4, { opts: { form: 'pocket', guest: true } })], data, rng, meter: 25, flags: {}, script: BATTLE_SCRIPTS.ep0_palmers_set(), inventory: [], money: 20 });
   const a2 = cell('audition L2 no items, STRUM only', audition(2, []), strumPolicy);
+  // The careless player: never heals, never riffs, hits whichever wall is listed first. The critical path arrives at L3.
+  const mashPolicy = (m) => { const e = m.living('enemy')[0]; return e ? { cmd: 'strum', target: e.uid } : { cmd: 'tune' }; };
+  const aMash3 = cell('audition L3 no items, confirm-mashing', audition(3, []), mashPolicy);
+  const aMash2 = cell('audition L2 no items, confirm-mashing', audition(2, []), mashPolicy);
   const a3 = cell('audition L3 + 2 pizza', audition(3, [{ id: 'pizza_slice', qty: 2 }]));
   const a4 = cell('audition L4 + 2 pizza', audition(4, [{ id: 'pizza_slice', qty: 2 }]));
   const p4 = cell('palmers L4', palmers(4));
@@ -927,6 +931,8 @@ group('monte carlo', (check) => {
   check(a4.winPct >= 70, `audition L4 win rate ${a4.winPct}% (design: a L3-4 party with one heal should usually survive)`);
   check(a3.winPct >= 45, `audition L3 win rate ${a3.winPct}%`);
   check(a2.winPct <= 95, `audition L2 no-items should be the risky case (${a2.winPct}%)`);
+  check(aMash3.winPct >= 95, `audition L3 confirm-mashing win rate ${aMash3.winPct}% (the song is survived, not solved)`);
+  check(aMash2.winPct >= 75 && aMash2.winPct < aMash3.winPct, `audition L2 confirm-mashing win rate ${aMash2.winPct}% (rushed is still the risky case)`);
   check(p5.winPct >= 85, `palmers L5 win rate ${p5.winPct}% (design: L5 comfortable)`);
   check(p4.winPct >= 40, `palmers L4 win rate ${p4.winPct}% (design: L4 is meant to sweat)`);
   check(p6.winPct >= p4.winPct, 'higher level never worse');
