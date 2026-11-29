@@ -1,0 +1,77 @@
+# Gear layer: the Price-Tag Leather Jacket on Phoenix's battle sprite, over the hoodie and under the bass.
+# Black leather, a silver zip, the yellow tag at the hem. Nothing on the ko frame.
+name: phoenix_battle__price_tag_jacket
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  E = #1c0c2c     # leather
+  L = #5c6068     # leather shine / sleeve seams
+  l = #c8ccd4     # the zip
+  y = #f8d820     # the price tag
+
+piece body: 14x10
+..EEE.....EEE.
+...EEl...lEE..
+...EEEl..lEEEE
+LEEEEEl..lEEEL
+LEEEEEE..EEEEL
+LEEEEEl..lEEEL
+LEEEEEE..EEEEL
+LEEEEEl..lEEEL
+LEEEEEE..EyEEL
+..EEEEE..EEEE.
+
+piece sleeve_l: 2x5
+EE
+EE
+EE
+EE
+EE
+
+piece sleeve_l_short: 2x4
+EE
+EE
+EE
+EE
+
+# the bag hand: the bag hides the lower arm
+piece sleeve_r: 4x8
+EEE.
+EEEE
+EEEE
+EEE.
+EEE.
+EEE.
+EEE.
+.EEE
+
+# the bag is up or swung away: the whole arm shows
+piece sleeve_r_free: 4x8
+EEE.
+EEEE
+EEEE
+EEEE
+EEEE
+EEEE
+EEEE
+.EEE
+
+piece sleeve_r_hurt: 3x8
+EEE
+EE.
+EE.
+EE.
+EE.
+EE.
+EE.
+.E.
+
+place: frames: 0 1 2 3 4 5 6 9 10  piece: body            at: 7,18
+place: frames: 7                   piece: body            at: 9,18
+place: frames: 0 1 2 5 6 9 10      piece: sleeve_l        at: 5,21
+place: frames: 3                   piece: sleeve_l_short  at: 5,22
+place: frames: 7                   piece: sleeve_l        at: 7,21
+place: frames: 0 1 5 6 9 10        piece: sleeve_r        at: 21,20
+place: frames: 2 3 4               piece: sleeve_r_free   at: 21,20
+place: frames: 7                   piece: sleeve_r_hurt   at: 23,20

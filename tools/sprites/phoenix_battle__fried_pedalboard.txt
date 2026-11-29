@@ -1,0 +1,21 @@
+# Gear layer: the Fried Pedalboard on the floor in front of Phoenix's battle sprite. Three pedals and the smoke
+# coming off them. Nothing on the ko frame.
+name: phoenix_battle__fried_pedalboard
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # the board
+  r = #d83030     # pedal
+  g = #39ff8a     # pedal
+  y = #f8d820     # pedal
+  s = #9aa0a8     # smoke
+
+piece board: 7x5
+..s....
+...s...
+kkkkkkk
+krkgkyk
+kkkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10  piece: board  at: 0,27

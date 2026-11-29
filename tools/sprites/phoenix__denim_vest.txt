@@ -1,0 +1,38 @@
+# Gear layer: the Denim Vest on Phoenix's map sprite, over the hoodie. No sleeves, one patch. Phoenix calls
+# it a gateway to double denim. Not drawn on the bass_mute frame.
+name: phoenix__denim_vest
+layer: phoenix
+frame: 16x24
+palette:
+  . = transparent
+  j = #3c5c9c     # denim
+  D = #24386c     # denim shadow / seams
+  w = #f8f8f8     # the patch
+
+piece front: 8x4
+Djj..jjD
+Djj..wjD
+Djj..jjD
+Djj..jjD
+
+piece back: 8x4
+DjjjjjjD
+DjjwwjjD
+DjjwwjjD
+DjjjjjjD
+
+piece side: 10x4
+DjjjjjjjjD
+DjjjjjjjjD
+DjjjjjjjjD
+DjjjjjjjjD
+
+piece melt: 8x3
+Djj..jjD
+Djj..wjD
+Djj..jjD
+
+place: frames: 0 1 2 12 13 14  piece: front  at: 4,15
+place: frames: 3 4 5           piece: back   at: 4,15
+place: frames: 6 7 8           piece: side   at: 5,15
+place: frames: 9               piece: melt   at: 4,17

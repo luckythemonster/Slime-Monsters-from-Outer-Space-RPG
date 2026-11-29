@@ -1,0 +1,77 @@
+# Gear layer: the Price-Tag Leather Jacket on Lucky's map sprite. Black leather, open at the front, sleeves
+# pushed up to the elbow so the hands stay slime. The yellow pixel at the hem is the tag. It is still on.
+name: lucky__price_tag_jacket
+layer: lucky
+frame: 16x24
+palette:
+  . = transparent
+  J = #30303c     # leather
+  E = #1c0c2c     # leather shadow / seams
+  L = #5c6068     # leather shine
+  y = #f8d820     # the price tag
+
+piece front: 12x4
+JJEJL..JJEJJ
+JJEJJ..JJEJJ
+..EJJ..JJE..
+..EJJ..JyE..
+
+piece back: 12x4
+JJEJJJJJJEJJ
+JJEJLLLLJEJJ
+..EJJJJJJE..
+..EJJJJJyE..
+
+piece side_a: 10x4
+JJEJLJJJJE
+JJEJJJJJJE
+..EJJJJJJE
+..EJJJJJyE
+
+piece side_b: 9x4
+JEJLJJJJE
+JEJJJJJJE
+.EJJJJJJE
+.EJJJJJyE
+
+piece melt: 12x3
+JJEJL..JJEJJ
+JJEJJ..JJEJJ
+..EJJ..JyE..
+
+piece pop: 6x4
+JJ..JJ
+EJ..JE
+EJ..JE
+EJ..yE
+
+piece arm_up_l: 2x5
+J.
+J.
+J.
+J.
+JJ
+
+piece arm_up_r: 2x5
+.J
+.J
+.J
+.J
+JJ
+
+piece channel: 10x4
+JJEJL..JJE
+JJEJJ..JJE
+..EJJ..JJE
+..EJJ..JyE
+
+place: frames: 0 1 2 14 15 16  piece: front     at: 2,14
+place: frames: 17              piece: front     at: 2,15
+place: frames: 3 4 5           piece: back      at: 2,14
+place: frames: 6 7             piece: side_a    at: 3,14
+place: frames: 8               piece: side_b    at: 4,14
+place: frames: 9               piece: melt      at: 2,14
+place: frames: 11              piece: pop       at: 5,14
+place: frames: 11              piece: arm_up_l  at: 1,9
+place: frames: 11              piece: arm_up_r  at: 13,9
+place: frames: 12 13           piece: channel   at: 2,14

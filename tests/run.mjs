@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs every test sequentially and exits non-zero if any fails:
-//   data.test.mjs + battle.test.mjs (pure Node) → smoke.mjs (vite build + headless boot) → explore.mjs
-//   (gameplay) → extensions.mjs → content_a/b/c.mjs (chapter walkthroughs) → chapter1.mjs (the honest
+//   data.test.mjs + battle.test.mjs (pure Node) → smoke.mjs (vite build + headless boot) → foundations.mjs →
+//   gear.mjs (equipment drawn on the sprites) → explore.mjs (gameplay) → extensions.mjs → content_a/b/c.mjs (chapter walkthroughs) → chapter1.mjs (the honest
 //   playthrough) → chapter1_wrong.mjs (every branch, loss, refusal and edge, with warps) → battle.mjs →
 //   audio.mjs / ui.mjs when present.
 // smoke.mjs builds dist/; every Playwright test after it reuses that build (EXPLORE_KEEP_DIST=1) when
@@ -18,17 +18,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TESTS = ['data.test.mjs', 'battle.test.mjs', 'smoke.mjs', 'foundations.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'battle.mjs', 'audio.mjs', 'ui.mjs'];
+const TESTS = ['data.test.mjs', 'battle.test.mjs', 'smoke.mjs', 'foundations.mjs', 'gear.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'battle.mjs', 'audio.mjs', 'ui.mjs'];
 /** Playwright tests that serve dist/ and honour EXPLORE_KEEP_DIST=1 (reuse the build smoke.mjs made). */
-const REUSE_DIST = new Set(['foundations.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'battle.mjs']);
+const REUSE_DIST = new Set(['foundations.mjs', 'gear.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'battle.mjs']);
 
 /** Browser suites that belong to one chapter. A chapter's playthrough and its wrong-path twin are added when it is built. */
 const CHAPTER_SUITES = {
   1: ['explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'battle.mjs'],
   2: ['chapter2.mjs', 'chapter2_wrong.mjs'],
 };
-/** Always run: the two pure-Node suites, the build, and the Foundations checks every chapter stands on. */
-const ALWAYS = ['data.test.mjs', 'battle.test.mjs', 'smoke.mjs', 'foundations.mjs'];
+/** Always run: the two pure-Node suites, the build, and the Foundations and gear checks every chapter stands on. */
+const ALWAYS = ['data.test.mjs', 'battle.test.mjs', 'smoke.mjs', 'foundations.mjs', 'gear.mjs'];
 
 const argv = process.argv.slice(2);
 const chapterArg = argv.indexOf('--chapter');

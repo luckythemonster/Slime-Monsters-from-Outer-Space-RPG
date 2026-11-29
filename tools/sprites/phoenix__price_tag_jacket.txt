@@ -1,0 +1,39 @@
+# Gear layer: the Price-Tag Leather Jacket on Phoenix's map sprite, worn over the hoodie. Black leather, a
+# silver zip down each edge of the opening, the yellow tag at the hem. Not drawn on the bass_mute frame.
+name: phoenix__price_tag_jacket
+layer: phoenix
+frame: 16x24
+palette:
+  . = transparent
+  E = #1c0c2c     # leather
+  L = #5c6068     # leather shine
+  l = #c8ccd4     # the zip
+  y = #f8d820     # the price tag
+
+piece front: 12x4
+EEEEl..lEEEE
+EEEEE..EEEEE
+..EEl..lEE..
+..EEE..EyE..
+
+piece back: 12x4
+EEEEEEEEEEEE
+EEEELLLLEEEE
+..EEEEEEEE..
+..EEEEEEyE..
+
+piece side: 12x4
+.EEEEEEEEEEE
+EEEELEEEEEEE
+..EEEEEEEEEE
+..EEEEEEEyEE
+
+piece melt: 12x3
+EEEEl..lEEEE
+EEEEE..EEEEE
+..EEl..lyE..
+
+place: frames: 0 1 2 12 13 14  piece: front  at: 2,15
+place: frames: 3 4 5           piece: back   at: 2,15
+place: frames: 6 7 8           piece: side   at: 3,15
+place: frames: 9               piece: melt   at: 2,17

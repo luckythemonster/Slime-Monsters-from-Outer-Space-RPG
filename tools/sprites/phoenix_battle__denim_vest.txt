@@ -1,0 +1,25 @@
+# Gear layer: the Denim Vest on Phoenix's battle sprite, over the hoodie and under the bass. Straps over the
+# shoulders, open at the front, one white patch. Nothing on the ko frame.
+name: phoenix_battle__denim_vest
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  j = #3c5c9c     # denim
+  D = #24386c     # denim shadow / seams
+  w = #f8f8f8     # the patch
+
+piece vest: 12x10
+.jjj.....jjj
+..jjj...jjj.
+..jjjj..jjjj
+Djjjjj..jjjD
+Djjjjj..jjjD
+Djjjjj..jwjD
+Djjjjj..jjjD
+Djjjjj..jjjD
+Djjjjj..jjjD
+.DDDDD..DDD.
+
+place: frames: 0 1 2 3 4 5 6 9 10  piece: vest  at: 8,18
+place: frames: 7                   piece: vest  at: 10,18

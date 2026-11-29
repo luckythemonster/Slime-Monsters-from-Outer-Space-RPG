@@ -5,6 +5,7 @@ import { services } from '../engine/services.js';
 import { TILE, DEPTH, PIXEL_FONT, PARAMS, FADE_MS, WIDTH, HEIGHT, scaleMs } from '../config.js';
 import { buildMap, isSolidAt } from '../engine/MapLoader.js';
 import { Entity, DELTA } from '../engine/Entities.js';
+import { dressedSheet, gearRoot, gearSignature } from '../engine/Gear.js';
 import { EventRunner, SAVE_PROMPT } from '../engine/EventRunner.js';
 import { evaluate } from '../engine/Conditions.js';
 import { audioCall } from '../engine/Audio.js';
@@ -201,6 +202,29 @@ export default class ExploreScene extends Phaser.Scene {
    * from `flags.luckyRageLocked` on, for the rest of the chapter, so a map change or CONTINUE keeps it.
    * Scripts still swap sheets freely on top of this (`{"sprite"}`).
    */
+  /**
+   * `sheet` as its party member wears it (engine/Gear.js). `who` is an entity or an entity definition: the
+   * player is the leader, and any entity whose id is a party member's (a follower, or the map NPC standing
+   * in for one) is that member. Anyone else gets `sheet` back.
+   */
+  dressSheet(sheet, who) {
+    if (!sheet || !who || !this.state) return sheet;
+    const party = this.state.party;
+    const m = who.type === 'player' ? party.members[0] : party.get(who.id);
+    return m ? dressedSheet(this, this.manifest, sheet, m.equip) : sheet;
+  }
+
+  /** The sheet a color variant recolors (`lucky_rage` → `lucky`). */
+  gearRootOf(sheet) { return gearRoot(this.manifest, sheet); }
+
+  /** Redraw every party member's sprite when what the party has on (or who is in it) changed. */
+  refreshGear() {
+    const sig = gearSignature(this.state.party);
+    if (sig === this.gearSig) return;
+    this.gearSig = sig;
+    for (const e of new Set([...this.entities.values(), ...this.followers])) e.refreshGear();
+  }
+
   playerSheet(base) {
     if (base === 'lucky' && this.state.flags.luckyRageLocked && this.manifest && this.manifest.lucky_rage) return 'lucky_rage';
     return base;
@@ -421,6 +445,7 @@ export default class ExploreScene extends Phaser.Scene {
     }
     this.updateShake();
     if (!this.player) return;
+    this.refreshGear();
     // Hints show only while the player is in control: no cutscene, no window, no fade.
     this.hints.update(time, !this.inputLocked && !(this.runner && this.runner.running) && !(services.ui && services.ui.isBusy()));
     const frozen = this.inputLocked;

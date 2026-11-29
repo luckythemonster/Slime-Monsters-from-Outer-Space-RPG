@@ -18,6 +18,7 @@ import { services } from '../src/engine/services.js';
 import { wrapWords } from '../src/ui/theme.js';
 import { expandVars } from '../src/engine/TextVars.js';
 import { normalizeShop, stockFor, sellPrice, buyPrice } from '../src/engine/Shop.js';
+import { gearLayers, gearRoot, gearSignature } from '../src/engine/Gear.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'src', 'data');
@@ -213,6 +214,62 @@ group('gamestate', (check) => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Gear layers (src/engine/Gear.js): what is equipped is drawn on the sprite.
+group('gear', (check) => {
+  if (!manifest) return;
+  const chars = characters.characters;
+  const layers = Object.entries(manifest).filter(([, e]) => e && e.layerOf);
+  check(layers.length > 0, 'the manifest has gear layers');
+  for (const [key, e] of layers) {
+    const base = manifest[e.layerOf];
+    const id = key.startsWith(`${e.layerOf}__`) ? key.slice(e.layerOf.length + 2) : null;
+    check(!!base && base.type === 'spritesheet' && !base.layerOf, `layer ${key}: base "${e.layerOf}" is a sprite sheet`);
+    check(!!id && !!equipment[id], `layer ${key}: named <sheet>__<equipment id>, and "${id}" is in equipment.json`);
+    if (base) check(base.frameWidth === e.frameWidth && base.frameHeight === e.frameHeight && base.frames === e.frames, `layer ${key}: same frames as ${e.layerOf}`);
+    check(Array.isArray(e.anims) && e.anims.length === 0, `layer ${key}: no animations of its own`);
+    const owner = Object.entries(chars).find(([, c]) => c.sprite === e.layerOf || (c.battleSprite || '') === e.layerOf);
+    check(!!owner, `layer ${key}: "${e.layerOf}" is a character's map or battle sheet`);
+    if (owner && id && equipment[id] && equipment[id].who) check(equipment[id].who.includes(owner[0]), `layer ${key}: ${owner[0]} can equip ${id}`);
+  }
+
+  // Drawn into the sheet itself, or too small to draw at this size. Everything else a dressed character can
+  // put on needs art: add the layer, or add the piece here and say why.
+  const NO_LAYER = {
+    beatup_guitar: 'drawn into lucky_battle (the Thrift Telecaster repaints it)',
+    trash_bag: 'drawn into phoenix_battle',
+    hoodie: 'drawn into phoenix and phoenix_battle',
+    earplugs: 'too small to draw',
+    band_sticker: 'too small to draw',
+  };
+  const dressed = Object.entries(chars).filter(([, c]) => layers.some(([, e]) => e.layerOf === c.battleSprite));
+  check(dressed.map(([id]) => id).sort().join(',') === 'lucky,phoenix', `gear is drawn for Lucky and Phoenix (got ${dressed.map(([id]) => id)})`);
+  for (const [cid, c] of dressed) {
+    for (const [id, eq] of Object.entries(equipment)) {
+      if (eq.locked || (eq.who && !eq.who.includes(cid)) || NO_LAYER[id]) continue;
+      check(!!manifest[`${c.battleSprite}__${id}`], `${cid} can equip ${id}: battle layer ${c.battleSprite}__${id}`);
+      if (eq.slot === 'wear') check(!!manifest[`${c.sprite}__${id}`], `${cid} can wear ${id}: map layer ${c.sprite}__${id}`);
+    }
+    // What a character joins in is what the plain sheets already show.
+    check(gearLayers(manifest, c.battleSprite, c.equip).length === 0 && gearLayers(manifest, c.sprite, c.equip).length === 0, `${cid}'s starting gear needs no layer`);
+  }
+  for (const id of Object.keys(NO_LAYER)) check(!!equipment[id], `NO_LAYER entry "${id}" is still in equipment.json`);
+
+  check(gearRoot(manifest, 'lucky_rage') === 'lucky' && gearRoot(manifest, 'lucky') === 'lucky', 'a mood variant wears its base sheet\'s gear');
+  check(JSON.stringify(gearLayers(manifest, 'lucky_rage', { wear: 'slime_sunglasses' })) === '["lucky__slime_sunglasses"]', 'lucky_rage + sunglasses → lucky__slime_sunglasses');
+  check(JSON.stringify(gearLayers(manifest, 'phoenix_battle', { instrument: 'pbass_copy', rig: 'fried_pedalboard', wear: 'denim_vest', sticker: 'band_sticker' }))
+    === '["phoenix_battle__denim_vest","phoenix_battle__fried_pedalboard","phoenix_battle__pbass_copy"]', 'draw order: wear, rig, instrument');
+  check(gearLayers(manifest, 'lucky', { instrument: 'thrift_telecaster' }).length === 0, 'no guitar on the map sprite');
+  check(gearLayers(manifest, 'brian_battle', { wear: 'denim_vest', rig: 'fried_pedalboard' }).length === 0 && gearLayers(manifest, 'lucky_ball', { wear: 'slime_sunglasses' }).length === 0, 'sheets with no gear art are left alone');
+  check(gearLayers(manifest, 'no_such_sheet', { wear: 'denim_vest' }).length === 0 && gearLayers(manifest, 'lucky', null).length === 0, 'unknown sheet / no equip → no layers');
+  const party = new Party(characters, equipment);
+  party.add('lucky');
+  const before = gearSignature(party);
+  party.equip('lucky', 'slime_sunglasses');
+  const worn = gearSignature(party);
+  party.add('phoenix');
+  check(before !== worn && worn !== gearSignature(party), 'the gear signature changes with an equip and with the party');
+});
+
 group('manifest', (check) => {
   check(manifest !== null, `manifest missing at ${manifestPath} (run python3 tools/gen_assets.py)`);
   if (!manifest) return;

@@ -313,6 +313,13 @@ The player's Toon meter still caps at 99, and Toon 4 stays scripted for the whol
 Three, up from two: **INSTRUMENT**, **RIG** (the amp, the pedals, whatever it plugs into) and **WEAR**. The
 slice's accessories sort into RIG (both pedalboards) and WEAR (sunglasses, hoodie, jacket, flannel, earplugs).
 
+### Gear shows
+
+What Lucky and Phoenix have on is drawn on their map and battle sprites (gear layers, `docs/ARCHITECTURE.md`
+section 3.1). Every instrument, rig and wear piece they can equip gets its art when it enters the game. The
+exceptions are pieces too small to see at 16 pixels (earplugs, stickers) and what the plain sprite already
+shows. Brian's and Ryan's gear is locked and their sprites do not change.
+
 ### Stickers
 
 "Do we really need all the political stickers?" Yes. Stickers are the socket system.

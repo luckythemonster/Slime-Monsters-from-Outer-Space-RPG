@@ -631,6 +631,19 @@ Key items (never sold, never used from the menu): Flyer (blank, until posted), B
 | Price-Tag Leather Jacket | wear | any | DEF +4; sells $20 | — | cop drop |
 | $2,000 Pedalboard / Flannel | rig / wear | Brian / Ryan | hit 100 crit 0 / DEF +3; locked | — | fixed |
 
+**Gear shows on the sprite.** What Lucky and Phoenix have equipped is drawn on them, on the map and in battle, in every mood color (gear layers, `docs/ARCHITECTURE.md` section 3.1). Portraits do not change.
+
+| Piece | On the map | In battle |
+|---|---|---|
+| Spiky Slime Sunglasses | dark lenses with a cyan glint, front and side; they float on the puddle | the same, with the arm along the head; they stay on through a hit |
+| Price-Tag Leather Jacket | black, open at the front, sleeves pushed up; one yellow pixel of tag at the hem. On Phoenix it goes over the hoodie, with a silver zip | body and sleeves; the tag hangs at the back hem. On Phoenix, zip and tag, under the bass |
+| Denim Vest | blue, no sleeves, one white patch on the chest and a bigger one on the back | body only, the arms stay bare; the patch on the back. On Phoenix, straps over the hoodie |
+| Thrift Telecaster | — | Lucky's guitar goes orange with a cream neck |
+| Beat-Up Bass / P-Bass Copy | — | brick red / cream. With the Trash Bag on, Phoenix has no bass at all |
+| Fried Pedalboard | — | three pedals on the floor in front, smoking |
+
+Not drawn: the Beat-Up Guitar, the Trash Bag and the Hoodie are the plain sprites. Earplugs and the Band Sticker are too small to see. Brian and Ryan's gear is locked and their sprites never change.
+
 **Shops (`shops.json`).** `cafe` (barista): Pizza Slice, Gas Station Coffee, Hand Warmer; Tater Tot Hotdish after `monthLater`. `pawnshop` (pawn door): Thrift Telecaster, Earplugs, Band Sticker; after `monthLater` also P-Bass Copy and Hand Warmer. Buys the Fried Pedalboard $11, the Half-Ounce $20, the Jacket $20, anything else at half price; refuses key items.
 
 **Money budget.** $4 + couch cushions $2 (one-time apartment find) + drone $2 + day hub $21 + Billboard $12 + night hub $24 + pedalboard $11 + weed $20 = **$96 maximum**; a typical full-clear has ~$45 by the month skip — one instrument and a few items. Selling the weed for a bass is the slice's one economic choice; Phoenix comments at Palmer's either way ("We sold the weed for this." / "We kept the weed for this."). Nothing in the slice costs more than $26; the $40 cymbal from the levels proposal is cut (the ride cymbal is a key item gag instead).
@@ -928,7 +941,7 @@ Pod bay: `intercom_speaker` (idle, talk 2, `speaker_slimed`), `eject_button` (id
 | Sheet | Notes | Variants |
 |---|---|---|
 | `lucky_battle` | strum 3 (guitar swing), riff 2, hurt, ko (puddle), win 2 | `_rage`, `_deflated`, `_bruised`, `_plaster`, `_flare` (g→white) |
-| `phoenix_battle` | strum 3 (trash bag or bass by equip: two strum sets), riff 2, hurt, ko, win 2 | `_plaster` |
+| `phoenix_battle` | strum 3 (the trash-bag swing), riff 2, hurt, ko, win 2. Empty hands and the trash bag: the bass is a gear layer | `_plaster` |
 | `brian_battle` (the jar in the tee, Strat held by empty sleeves, the pedalboard running under it on casters) | idle 2 (a bubble and a 1 px pick shift), strum 3, riff 2, hurt (sloshed), ko (the jar on its side on the pedalboard), win 1 (sleeve up) | `brian_fried` (pedalboard prop smoking) |
 | `ryan_slimed` | idle 2, drum 4, smear 4 (six-arm speed lines), hurt 1 | `ryan_pocket_purple` (green→purple) |
 | `ryan_eternity` (64×64) | loop 6; palette cycle by baked frame swap: 8 phases × 6 = 48 frames (fallback: 6 frames alternating two variants every 10 frames) | — |
