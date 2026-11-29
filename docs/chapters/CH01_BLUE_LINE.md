@@ -258,6 +258,8 @@ narrator` "NOW ARRIVING: <STOP>. Doors open on the <right|left>."; `sfx rail_chi
    LATER" 1800`, else `caption "TWENTY MINUTES OF\nLIGHT RAIL LATER" 1800`. The second card is the shipped one,
    unchanged.
 3. `set flags.rodeRail`; `teleport city_sound_hall 3 6 right`; `camera fade in 300`.
+4. Once (`flags.railCardCorrected`), Lucky corrects the card in the hallway. After TWENTY: `say lucky` "Twenty-six. There
+   was a goose." *(canon, Lucky; `docs/GAGS_FOURTH_WALL.md`)* After FORTY: `say lucky` "Forty-three. Brian counted." *(new)*
 
 ### CS-R3 `ep0_rail_gig`: the last ride (window C, first boarding from the hall), Toon 0 → 1
 

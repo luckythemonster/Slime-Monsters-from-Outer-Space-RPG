@@ -187,14 +187,24 @@
     { "camera": { "fade": "out", "ms": 300 } },
     { "if": "!flags.visited_city_sound_hall", "then": [
       { "if": "flags.visited_lake_street", "then": [
-        { "caption": "FORTY MINUTES OF LIGHT RAIL\nAND ONE RECORD STORE LATER", "ms": 1800 }
+        { "caption": "FORTY MINUTES OF LIGHT RAIL\nAND ONE RECORD STORE LATER", "ms": 1800 },
+        { "set": { "vars.railCard": 2 } }
       ], "else": [
-        { "caption": "TWENTY MINUTES OF\nLIGHT RAIL LATER", "ms": 1800 }
+        { "caption": "TWENTY MINUTES OF\nLIGHT RAIL LATER", "ms": 1800 },
+        { "set": { "vars.railCard": 1 } }
       ] }
     ] },
     { "set": { "flags.rodeRail": true } },
     { "teleport": { "map": "city_sound_hall", "x": 3, "y": 6, "facing": "right" } },
-    { "camera": { "fade": "in", "ms": 300 } }
+    { "camera": { "fade": "in", "ms": 300 } },
+    { "if": "!flags.railCardCorrected && vars.railCard == 1", "then": [
+      { "say": "Twenty-six. There was a goose.", "who": "lucky" },
+      { "set": { "flags.railCardCorrected": true } }
+    ] },
+    { "if": "!flags.railCardCorrected && vars.railCard == 2", "then": [
+      { "say": "Forty-three. Brian counted.", "who": "lucky" },
+      { "set": { "flags.railCardCorrected": true } }
+    ] }
   ],
 
   "ep0_rail_fare": [
