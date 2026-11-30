@@ -747,7 +747,8 @@ Diego's TALK branch are drawn as closed columns.
 
 Ten entries in `enemies.json`. On-map groups: `ch02_gnats` (three gnats, 21 XP), `ch02_seed_drills` (two drills,
 24 XP), `ch02_duster` (a duster and two gnats, 23 XP), `ch02_sprinklers` (two sprinklers, 22 XP). The four
-chokepoint fights pay 90 XP and $29 between them.
+chokepoint fights pay 90 XP and $29 between them. Each pays its XP as a fixed sum (`fixedXp`): an enemy that
+flies off, or is knocked off the panel by a word, pays the same as one that falls.
 
 **The rule: no potato enemies.** Nothing in this chapter that can be hit is a potato, grows on one or looks like
 one. The crops cannot be attacked. The farmers are the crowd and are never fought.
@@ -760,7 +761,9 @@ one. The crops cannot be attacked. The farmers are the crowd and are never fough
 - **Glow Gnat** (Swarm): Bite (PHYS 70); Swarm (PHYS 50 on all) only while three are alive.
 - **Seed Drill** (Brute): Burrow, a telegraph (it goes under and cannot be targeted, then comes up under the
   member it locked: PHYS 150). It teaches the lock before the boss needs it.
-- **Crop Duster**: Dust (all, 40% OUT OF TUNE); Strafe (PHYS 100). It flees below 25% if it is alone.
+- **Crop Duster**: Dust (all, 40% OUT OF TUNE); Strafe (PHYS 100). It flees below 25% if it is alone. Its fight pays
+  the same 23 XP and $9 whether it falls or flies off: the critical path reaches level 9 with 6 XP to spare, and a
+  duster that got away must not cost the band its first chop.
 - **Thresher Arm** (static): Thresh (PHYS 120 on two random members); every third round Jam (self DAZED).
 - **Feral Hose**: Whip (PHYS 100); Soak (single; if the target is Phoenix, MELTING comes back).
 - **Riot Drone**: Lock On, ZAP, and Bump (PHYS 90) when it is DAZED out of a lock.
@@ -950,12 +953,12 @@ already has. A Chapter 1 save made before this work loads and continues.
   SQUELCH, zero console errors.
 - `tests/chapter2_wrong.mjs`: every branch. All three `quitResponse` lines. The apartment before and after the
   knock. The toll refused, paid with $0, $3, $6 and $14, clipped and won, clipped and lost. The parking scene
-  clean, bumped, handed to Bajonka and played. The Thresher Arm and the Feral Hose refused and fought. The set
+  clean, bumped and handed to Bajonka, then played badly by hand: three bumps, the skip prompt, the dog. The Thresher Arm and the Feral Hose refused and fought. The set
   and the whole boss off the crash (the mercy rally). The boss lost and retried from the breach autosave, with
   Lucky's line about the breakup. [Read it], asked for and not reachable. Money already under $4 at the
   stinger, and the last clipboard declined. One timed riff judged on the real clock, on the crash and off it.
   The Options page. PRACTICE with nothing to spend and with [Not yet]. Long Leg keeping the turn. Everything
-  that talks on every map, and every map edge. Each section starts from the Chapter 2 start save with the real
+  that talks on every map in the states a player finds it in, every map edge, and the exits walked both ways. Each section starts from the Chapter 2 start save with the real
   end-of-chapter flags up to the place it needs.
 - `tests/battle.test.mjs`: the Riot Solo with a seeded RNG: on the crash crits and breaks a lock, off it does
   not, the rally order, the mercy rounds, the loss before the rally. The set cannot be lost. MELTING and the

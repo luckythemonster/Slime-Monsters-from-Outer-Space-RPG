@@ -686,6 +686,16 @@ group('chapters', (check) => {
   check(nextChapterEntry({ chapter: 1, flags: {} }) === null && nextChapterEntry({ chapter: 1, flags: { brianQuit: true } }) === null, 'a save in the middle of Chapter 1 resumes where it stands');
   check(nextChapterEntry({ chapter: 2, flags: { ch1Complete: true } }) === null, 'a save already in Chapter 2 is not sent back to its start');
   check(nextChapterEntry({ chapter: CHAPTERS.length, flags: { [CHAPTERS[CHAPTERS.length - 1].completeFlag]: true } }) === null, 'the last chapter in the table has nowhere to go yet');
+  // The seeded Chapter 3 start: the save a real Chapter 2 playthrough ended on (tests/fixtures/make.mjs).
+  const ch03Path = path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json');
+  check(existsSync(ch03Path), 'tests/fixtures/ch03_start.json exists (CH2_SAVE_FIXTURE_OUT=tests/fixtures/ch03_start.json node tests/chapter2.mjs)');
+  if (existsSync(ch03Path)) {
+    const c3 = readJson(ch03Path);
+    check(c3.version === SAVE_VERSION && c3.chapter === 2 && c3.flags.ch2Complete === true && c3.flags.ch1Complete === true, `the Chapter 3 start is a current save at the end of Chapter 2 (version ${c3.version}, chapter ${c3.chapter})`);
+    check(c3.party.map((m) => m.id).join() === 'lucky,phoenix,diego,warner' && c3.money <= 4, `it carries the band of four, broke: ${c3.party.map((m) => m.id).join()}, $${c3.money}`);
+    check(['raw_cosmic_potatoes', 'eviction_warning', 'pothole_invoice', 'tinny_ride_cymbal'].every((id) => c3.inventory.some((e) => e.id === id)), 'and the potatoes, the eviction warning, the invoice and the cymbal');
+    check(nextChapterEntry(c3) === 'ch03_start', 'CONTINUE on it runs ch03_start');
+  }
 });
 
 group('practice', (check) => {

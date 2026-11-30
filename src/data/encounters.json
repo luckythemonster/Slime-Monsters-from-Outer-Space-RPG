@@ -280,6 +280,7 @@
       "gnat",
       "gnat"
     ],
+    "fixedXp": 21,
     "scan": "My brain thinks they should not glow. Nothing here should glow.",
     "background": "trench",
     "music": "battle",
@@ -292,6 +293,7 @@
       "seed_drill",
       "seed_drill"
     ],
+    "fixedXp": 24,
     "background": "trench",
     "music": "battle",
     "canFlee": true,
@@ -314,6 +316,8 @@
       "duster",
       "gnat"
     ],
+    "fixedXp": 23,
+    "fixedMoney": 9,
     "background": "trench",
     "music": "battle",
     "canFlee": true,
@@ -325,6 +329,7 @@
       "sprinkler",
       "sprinkler"
     ],
+    "fixedXp": 22,
     "background": "trench",
     "music": "battle",
     "canFlee": true,

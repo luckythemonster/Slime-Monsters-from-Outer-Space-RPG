@@ -492,7 +492,34 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     const dx = tx - p.player.x, dy = ty - p.player.y;
     const dir = dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'down' : 'up';
     if (Math.abs(dx) + Math.abs(dy) !== 1) { notes.push(`${label}: not adjacent at (${p.player.x},${p.player.y})`); return p; }
-    if (p.player.facing !== dir) { await press(dir); p = await driveIdle(`${label}: turn`); }
+    if (p.player.facing !== dir) {
+      // Something solid: pressing at it turns the player. Something lying on the floor: pressing at it would walk
+      // onto it, so come at it in a straight line from two tiles out and stop one short.
+      const run = await ev(({ tx, ty }) => {
+        const ex = window.__slime.explore();
+        const w = ex.built.width, h = ex.built.height;
+        const ents = [...ex.entities.values()].filter((e) => e !== ex.player && e.solid && e.type !== 'follower');
+        const blocked = (x, y) => x < 0 || y < 0 || x >= w || y >= h || !!ex.built.solid[y * w + x] || ents.some((e) => e.occupies(x, y));
+        if (blocked(tx, ty)) return null;
+        const out = [];
+        for (const [name, dx, dy] of [['down', 0, 1], ['up', 0, -1], ['right', 1, 0], ['left', -1, 0]]) {
+          if (!blocked(tx - dx, ty - dy) && !blocked(tx - 2 * dx, ty - 2 * dy)) out.push({ dir: name, bx: tx - 2 * dx, by: ty - 2 * dy, ax: tx - dx, ay: ty - dy });
+        }
+        return out;
+      }, { tx, ty });
+      if (run === null) { await press(dir); p = await driveIdle(`${label}: turn`); }
+      else {
+        let lined = false;
+        for (const c of run) {
+          p = await goTo(c.bx, c.by, `${label}: line up`);
+          if (!at(p, c.bx, c.by)) continue;
+          await press(c.dir);
+          p = await driveIdle(`${label}: walk up`);
+          if (at(p, c.ax, c.ay) && p.player.facing === c.dir) { lined = true; break; }
+        }
+        if (!lined) { notes.push(`${label}: could not walk up to (${tx},${ty})`); return p; }
+      }
+    }
     await press('confirm');
     return driveIdle(`${label}: after`);
   };

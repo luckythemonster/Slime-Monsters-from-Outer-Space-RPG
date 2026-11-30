@@ -1351,6 +1351,27 @@ group('ch2: PRACTICE (the fourteen tier 1 nodes)', (check) => {
 });
 
 // ---------------------------------------------------------------------------------------------
+group('ch2: the chokepoint fights pay what the level curve needs', (check) => {
+  // The critical path reaches level 9 on the last chokepoint fight with 6 XP to spare. The Crop Duster flees when it
+  // is alone and hurt, and an enemy that leaves pays nothing: so its fight pays a fixed 23 XP and $9.
+  const m = ch2Battle('ch02_duster', { field: null });
+  m.start();
+  for (const e of m.enemies()) if (e.id === 'gnat') m.damage(e, 9999, { scripted: true });
+  const duster = m.enemies().find((e) => e.id === 'duster');
+  duster.hp = 10;
+  m.act(duster.uid, { cmd: 'flee' });
+  check(m.result === 'win' && duster.fled === true, 'the duster flies off and the fight is won: ' + m.result);
+  check(!!m.rewards && m.rewards.xp === 23 && m.rewards.money >= 9, 'it still pays 23 XP and $9: ' + JSON.stringify(m.rewards && { xp: m.rewards.xp, money: m.rewards.money }));
+  const xp = [75, 21, 24, 23, 22];
+  const total = 206 + xp.reduce((x, y) => x + y, 0);
+  check(total >= characters.xpTable[8] && total - characters.xpTable[8] < 23, 'a Chapter 1 save at 206 XP reaches level 9 on the last chokepoint fight: ' + total + ' of ' + characters.xpTable[8]);
+  // A word can knock a small enemy off the panel, and that pays nothing either: all four fights pay a fixed sum.
+  for (const [id, want] of [['ch02_gnats', 21], ['ch02_seed_drills', 24], ['ch02_duster', 23], ['ch02_sprinklers', 22]]) {
+    const sum = encounters[id].enemies.reduce((t, e) => t + (enemies[typeof e === 'string' ? e : e.id].xp || 0), 0);
+    check(encounters[id].fixedXp === want && sum === want, id + ' pays a fixed ' + want + ' XP, the sum of its enemies (' + sum + ')');
+  }
+});
+
 group('script: ch02_welcome', (check) => {
   const m = ch2Battle('ch02_welcome', { state: ch2State({ level: 7, lucky: 'beatup_guitar', phoenix: 'beatup_bass', inv: [{ id: 'tupperware', qty: 2 }] }) });
   check(m.noFlee && m.commands('lucky').find((c) => c.id === 'bail').reason === 'The van is behind them.', 'BAIL is gray: the van is behind them');

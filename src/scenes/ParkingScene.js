@@ -10,7 +10,8 @@
 //   bumps      touching a hull: BONK, the van bounces back at 1 px/frame, the try count goes up. After three:
 //              "Let Bajonka park it? [Yes] / [No]". [No] resets the count and asks again after three more.
 //   never      a timer, damage or a fail state.
-//   ?fast=1    the scene parks itself in 2 seconds. `__slime.parking = 'clean' | 'bumps' | 'bajonka'` resolves it at once.
+//   ?fast=1    the scene parks itself in 2 seconds. `__slime.parking = 'clean' | 'bumps' | 'bajonka'` resolves it at once,
+//              and `'play'` leaves it to the player even under ?fast=1 (a test that bumps on purpose).
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { audioCall } from '../engine/Audio.js';
@@ -77,7 +78,7 @@ export default class ParkingScene extends Phaser.Scene {
       this.bumps = forced === 'clean' ? 0 : (forced === 'bumps' ? 2 : ASK_AFTER);
       this.bajonka = forced === 'bajonka';
       this.time.delayedCall(60, () => this.finish());
-    } else if (PARAMS.fast) {
+    } else if (PARAMS.fast && forced !== 'play') {
       this.autoPark(2000);
     }
   }

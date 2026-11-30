@@ -142,7 +142,7 @@ export function installDebug(game) {
      * lands on the crash under autoAdvance and is judged on the real clock otherwise.
      */
     beat: null,
-    /** Resolve the parking scene at once: 'clean' | 'bumps' | 'bajonka' | null (play it). */
+    /** Resolve the parking scene at once: 'clean' | 'bumps' | 'bajonka'. null plays it (?fast=1 parks it); 'play' always plays it. */
     parking: null,
     /** Options (TIMING, volumes, text speed) and the game-over count: engine/Settings.js. */
     get settings() { return services.settings; },
