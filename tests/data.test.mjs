@@ -240,6 +240,8 @@ group('gear', (check) => {
     hoodie: 'drawn into phoenix and phoenix_battle',
     earplugs: 'too small to draw',
     band_sticker: 'too small to draw',
+    work_gloves: 'too small to draw',
+    potato_belt_sticker: 'too small to draw',
   };
   const dressed = Object.entries(chars).filter(([, c]) => layers.some(([, e]) => e.layerOf === c.battleSprite));
   check(dressed.map(([id]) => id).sort().join(',') === 'lucky,phoenix', `gear is drawn for Lucky and Phoenix (got ${dressed.map(([id]) => id)})`);
@@ -407,7 +409,7 @@ group('scripts', (check) => {
       if (k === 'goto') check(labels.has(cmd.goto), `script ${sid}: goto label "${cmd.goto}" exists`);
       if (k === 'spawn' && manifest) check(!!manifest[cmd.spawn.sprite], `script ${sid}: spawn sprite "${cmd.spawn.sprite}" in manifest`);
       if (k === 'sprite' && manifest) check(!!manifest[cmd.sprite.sheet], `script ${sid}: sprite sheet "${cmd.sprite.sheet}" in manifest`);
-      if (k === 'scene') check(['freefall'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
+      if (k === 'scene') check(['freefall', 'parking'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
       if (k === 'caption' && cmd.style !== undefined) check(CAPTION_STYLES.has(cmd.style), `script ${sid}: caption style "${cmd.style}"`);
       if (k === 'insert') {
         const ins = typeof cmd.insert === 'string' ? { sprite: cmd.insert } : cmd.insert;

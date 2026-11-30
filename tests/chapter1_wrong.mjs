@@ -1164,7 +1164,7 @@ async function main() {
       await check('hall Bajonka: PAGE 1 initialed (saveCount 1, slot 1)', r.p.snap.vars.saveCount === 1 && r.p.slot === 1, { vars: r.p.snap.vars, slot: r.p.slot });
       // pause-menu SAVE next to the dog opens the same clipboard
       choice.clipboard = 1;
-      uiPlan.push({ match: (l) => l[0] === 'Items' && l.includes('Save'), pick: 4 });
+      uiPlan.push({ match: (l) => l[0] === 'Items' && l.includes('Save'), pick: (l) => l.indexOf('Save') });
       await press('menu');
       p = await driveIdle('pause menu SAVE beside Bajonka');
       await check('pause-menu SAVE beside the dog initials a page (saveCount 2)', p.snap.vars.saveCount === 2 && uiPlan.length === 0, { vars: p.snap.vars, plan: uiPlan.length });
@@ -1191,7 +1191,7 @@ async function main() {
       // Title → CONTINUE picks the newest (3), then page 1 re-initialed becomes the newest. This is about which page
       // CONTINUE picks, so the pages are re-initialed as unfinished ones: a finished page would go to Chapter 2 instead.
       await ev(() => { window.__slime.setFlag('flags.ch1Complete', false); window.__slime.save(3); return true; });
-      uiPlan.push({ match: (l) => l[0] === 'Items' && l.includes('Quit'), pick: 5 }, { match: (l) => l[0] === 'Quit to title', pick: 0 });
+      uiPlan.push({ match: (l) => l[0] === 'Items' && l.includes('Quit'), pick: (l) => l.indexOf('Quit') }, { match: (l) => l[0] === 'Quit to title', pick: 0 });
       choice.title = 1;
       await press('menu');
       p = await drive('Quit to title → CONTINUE (newest = 3)', (q) => q.scene === 'Explore' && q.idle && q.snap.map === 'palmers_rubble', { timeout: 60_000 });
@@ -1199,7 +1199,7 @@ async function main() {
       uiPlan.length = 0;
       await sleep(30);
       await ev(() => window.__slime.save(1));
-      uiPlan.push({ match: (l) => l[0] === 'Items' && l.includes('Quit'), pick: 5 }, { match: (l) => l[0] === 'Quit to title', pick: 0 });
+      uiPlan.push({ match: (l) => l[0] === 'Items' && l.includes('Quit'), pick: (l) => l.indexOf('Quit') }, { match: (l) => l[0] === 'Quit to title', pick: 0 });
       await press('menu');
       p = await drive('Quit to title → CONTINUE (newest = 1 again)', (q) => q.scene === 'Explore' && q.idle, { timeout: 60_000 });
       await check('CONTINUE follows savedAt: page 1 re-initialed is the newest', p.slot === 1 && p.snap.map === 'palmers_rubble', { slot: p.slot, map: p.snap.map });
@@ -1271,10 +1271,10 @@ async function main() {
           uiPlan.push(
             { match: (l) => l[0] === 'Items' && l.includes('Save'), pick: 0 },
             { match: (l) => /x\d+$/.test(l[0]), pick: 'cancel' },
-            { match: (l) => l[0] === 'Items' && l.includes('Save'), pick: 1 },
-            { match: (l) => l[0] === 'Items' && l.includes('Save'), pick: 2 },
+            { match: (l) => l[0] === 'Items' && l.includes('Save'), pick: (l) => l.indexOf('Riffs') },
+            { match: (l) => l[0] === 'Items' && l.includes('Save'), pick: (l) => l.indexOf('Equip') },
             { match: (l) => l[0] === 'Lucky' && l[1] === 'Phoenix', pick: 'cancel' },
-            { match: (l) => l[0] === 'Items' && l.includes('Save'), pick: 3 },
+            { match: (l) => l[0] === 'Items' && l.includes('Save'), pick: (l) => l.indexOf('Status') },
           );
         }
         await press('menu');

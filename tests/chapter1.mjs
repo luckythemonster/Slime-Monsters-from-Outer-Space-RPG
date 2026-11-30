@@ -335,7 +335,7 @@ async function main() {
     };
     const pickFor = (m) => {
       const head = uiPlan[0];
-      if (head && head.match(m.labels)) { uiPlan.shift(); return head.pick; }
+      if (head && head.match(m.labels)) { uiPlan.shift(); return typeof head.pick === 'function' ? head.pick(m.labels) : head.pick; }
       return defaultPick(m.labels);
     };
     /** Move the list cursor to `idx` (down wraps and skips disabled rows) then confirm. */
@@ -611,7 +611,7 @@ async function main() {
     check('S5 bass stand gives the Beat-Up Bass', p.snap.flags.bassTaken === true && has(p.snap, 'beatup_bass'), p.snap.inventory);
     // EQUIP it on Phoenix from the pause menu (menu → Equip → Phoenix → Inst → Beat-Up Bass → back out)
     uiPlan.push(
-      { match: (l) => l[0] === 'Items' && l.includes('Equip'), pick: 2 },
+      { match: (l) => l[0] === 'Items' && l.includes('Equip'), pick: (l) => l.indexOf('Equip') },
       { match: (l) => l[0] === 'Lucky' && l[1] === 'Phoenix', pick: 1 },
       { match: (l) => /^Inst:/.test(l[0]), pick: 0 },
       { match: (l) => l[0] === 'Beat-Up Bass', pick: 0 },
@@ -757,7 +757,7 @@ async function main() {
     const titlesBefore = p.titleSeen;
     const exploresBefore = p.exploreSeen;
     uiPlan.push(
-      { match: (l) => l[0] === 'Items' && l.includes('Quit'), pick: 5 },
+      { match: (l) => l[0] === 'Items' && l.includes('Quit'), pick: (l) => l.indexOf('Quit') },
       { match: (l) => l[0] === 'Quit to title', pick: 0 },
       { match: (l) => l[0] === 'New Game', pick: 1 },
     );

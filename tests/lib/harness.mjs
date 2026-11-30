@@ -1,0 +1,549 @@
+// Shared browser harness for the chapter suites from Chapter 2 on (tests/chapter2.mjs, tests/chapter2_wrong.mjs):
+// build, serve dist/, launch Chromium, and a driver that plays the game the way a player would, through the debug
+// API's key presses. The recipe is the one tests/chapter1.mjs carries inline; later chapters share this copy.
+//
+//   const game = await openGame({ name: 'chapter2' });
+//   const d = makeDriver(game, { defaultPick, makePlan });
+//   await d.boot();  ...  await d.goTo(12, 12, 'the door');  ...  await game.close();
+
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const DIST = path.join(ROOT, 'dist');
+export const SHOTS = path.join(ROOT, 'tests', 'screenshots');
+export const READY_TIMEOUT_MS = 30_000;
+export const SCENE_TIMEOUT_MS = 90_000;
+export const POLL_MS = 30;
+const VIEWPORT = { width: 1024, height: 896 };
+const LAUNCH_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png',
+  '.ttf': 'font/ttf', '.woff': 'font/woff', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+};
+export const DIRS = { U: 'up', D: 'down', L: 'left', R: 'right' };
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export class GameOverSignal extends Error {
+  constructor(where) { super(`game over during ${where}`); this.where = where; }
+}
+
+function build(log) {
+  const viteBin = path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
+  if (!existsSync(viteBin)) throw new Error(`vite not installed at ${viteBin}`);
+  log('running vite build');
+  const r = spawnSync(process.execPath, [viteBin, 'build'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  if (r.status !== 0) { if (r.stdout) process.stderr.write(r.stdout); if (r.stderr) process.stderr.write(r.stderr); throw new Error(`vite build exited with ${r.status}`); }
+}
+
+function serveStatic(dir) {
+  return new Promise((resolve, reject) => {
+    const server = createServer(async (req, res) => {
+      try {
+        let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+        if (p.endsWith('/')) p += 'index.html';
+        const fp = path.normalize(path.join(dir, p));
+        if (fp !== dir && !fp.startsWith(dir + path.sep)) { res.writeHead(403); res.end(); return; }
+        const body = await readFile(fp);
+        res.writeHead(200, { 'Content-Type': MIME[path.extname(fp).toLowerCase()] ?? 'application/octet-stream', 'Content-Length': body.length, 'Cache-Control': 'no-store' });
+        res.end(body);
+      } catch (err) {
+        res.writeHead(err && (err.code === 'ENOENT' || err.code === 'EISDIR') ? 404 : 500);
+        res.end();
+      }
+    });
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
+  });
+}
+
+function loadPlaywright() {
+  const candidates = [process.env.PLAYWRIGHT_MODULE, '/opt/node-tools/node_modules/playwright', 'playwright'].filter(Boolean);
+  const g = spawnSync('npm', ['root', '-g'], { encoding: 'utf8' });
+  if (g.status === 0) candidates.push(path.join(g.stdout.trim(), 'playwright'));
+  for (const c of candidates) {
+    try { const pw = require(c); if (pw && pw.chromium) return pw; } catch (err) { if (err && err.code !== 'MODULE_NOT_FOUND') throw err; }
+  }
+  throw new Error(`playwright not found (tried ${candidates.join(', ')})`);
+}
+
+function findChrome() {
+  if (process.env.SMOKE_CHROME) return process.env.SMOKE_CHROME;
+  const base = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/pw-browsers';
+  if (!existsSync(base)) return null;
+  const revs = readdirSync(base).filter((n) => /^chromium-\d+$/.test(n)).sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
+  for (const d of revs) { const c = path.join(base, d, 'chrome-linux', 'chrome'); if (existsSync(c)) return c; }
+  return null;
+}
+
+async function launch(chromium) {
+  const attempts = [{ headless: true, args: LAUNCH_ARGS }];
+  const explicit = findChrome();
+  if (explicit) attempts.push({ headless: true, args: LAUNCH_ARGS, executablePath: explicit });
+  const failures = [];
+  for (const o of attempts) {
+    try { return await chromium.launch(o); } catch (err) { failures.push(`${o.executablePath ?? 'default'}: ${String(err.message).split('\n')[0]}`); }
+  }
+  throw new Error(`could not launch chromium:\n  ${failures.join('\n  ')}`);
+}
+
+/**
+ * Build (unless EXPLORE_KEEP_DIST=1), serve and open the game. Console errors, page errors, failed requests and
+ * HTTP errors are collected in `failures` / `consoleMessages`.
+ */
+export async function openGame({ name = 'test', query = '?fast=1&mute=1' } = {}) {
+  const log = (m) => process.stderr.write(`[${name}] ${m}\n`);
+  if (process.env.EXPLORE_KEEP_DIST === '1' && existsSync(path.join(DIST, 'index.html'))) log('EXPLORE_KEEP_DIST=1, reusing dist/');
+  else build(log);
+  const pw = loadPlaywright();
+  const { server, port } = await serveStatic(DIST);
+  mkdirSync(SHOTS, { recursive: true });
+  const browser = await launch(pw.chromium);
+  const page = await (await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 })).newPage();
+  const failures = [];
+  const consoleMessages = [];
+  page.on('console', (msg) => consoleMessages.push({ type: msg.type(), text: msg.text() }));
+  page.on('pageerror', (err) => failures.push(`pageerror: ${err && err.message ? err.message : String(err)}`));
+  page.on('requestfailed', (req) => failures.push(`requestfailed: ${req.url()} (${req.failure()?.errorText ?? '?'})`));
+  page.on('response', (res) => { if (res.status() >= 400) failures.push(`http ${res.status()}: ${res.url()}`); });
+  const url = `http://127.0.0.1:${port}/${query}`;
+  const close = async () => { try { await browser.close(); } catch { /* already gone */ } await new Promise((resolve) => server.close(resolve)); };
+  return { name, log, page, browser, server, url, failures, consoleMessages, close };
+}
+
+// ---- in-page probe: what the player can see ------------------------------------------------------------
+
+/** Runs in the page. Scene, idle state, the GameState snapshot, the open UI widget and the battle HUD. */
+export function probeFn() {
+  const s = window.__slime;
+  const sv = s.services;
+  const scene = s.scene();
+  const snap = s.state ? s.state.snapshot() : { flags: {}, vars: {}, party: [], inventory: [] };
+  const ex = s.explore ? s.explore() : null;
+  const out = {
+    scene, idle: s.idle(), snap, ui: sv.ui ? sv.ui.debugState() : null,
+    runner: !!(ex && ex.runner && ex.runner.running), lock: ex ? ex.lockCount : 0, transitioning: !!(ex && ex.transitioning),
+    player: null, entities: [], followers: [], battle: null, slot: s.state ? s.state.slot : null,
+    uiBusy: !!(sv.ui && sv.ui.isBusy()), uiKinds: sv.ui ? sv.ui.debugState().kinds : [], moving: !!(ex && ex.player && ex.player.moving),
+    music: sv.audio ? (sv.audio.currentMusic ?? null) : null, deadline: ex && ex.deadline ? ex.deadline.text.text : null,
+    settings: sv.settings ? { ...sv.settings.values, breakups: sv.settings.meta.breakups } : null, errors: s.lastErrors.length,
+  };
+  if (ex && ex.player) {
+    out.player = { x: ex.player.tileX, y: ex.player.tileY, facing: ex.player.facing, moving: !!ex.player.moving, sheet: ex.player.sheet, visible: ex.player.visible };
+    out.entities = [...ex.entities.values()].map((e) => ({ id: e.id, type: e.type, x: e.tileX, y: e.tileY, facing: e.facing, behavior: e.behavior, visible: e.visible, sheet: e.sheet, script: (e.def && e.def.script) || null, solid: !!e.solid, w: e.w }));
+    out.followers = (ex.followers || []).map((f) => ({ id: f.memberId, x: f.tileX, y: f.tileY, visible: f.visible, shadowed: !!f.shadowed, sheet: f.sheet }));
+    out.mapSize = ex.built ? { w: ex.built.width, h: ex.built.height } : null;
+  }
+  const b = sv.battle;
+  if (scene === 'Battle' && b && b.model) {
+    const m = b.model;
+    const mnu = b.hud && b.hud.activeMenu;
+    let menu = null;
+    if (mnu) {
+      if (mnu.targets) menu = { kind: 'target', state: mnu.state, i: mnu.i, targets: mnu.targets.map((t) => ({ uid: t.uid, name: t.name, side: t.side })) };
+      else if (mnu.items) menu = { kind: mnu.cols > 1 ? 'command' : 'list', state: mnu.state, selected: mnu.selected, cols: mnu.cols, items: mnu.items.map((it) => ({ id: it.id, label: it.label, disabled: !!it.disabled, divider: !!it.divider, kind: it.kind, reason: it.reason || null })) };
+      else menu = { kind: 'prompt', state: mnu.state };
+    }
+    const cur = m.current;
+    const comb = (c) => ({ uid: c.uid, id: c.id, name: c.name, side: c.side, hp: c.hp, maxHp: c.maxHp, amp: c.amp, maxAmp: c.maxAmp, ko: !!c.ko, fled: !!c.fled, offPanel: !!c.offPanel, acted: !!c.acted, auto: !!c.auto, level: c.level, weak: c.weak || [], resist: c.resist || [], status: (c.status || []).map((st) => st.id), present: !!c.present, lock: c.lock ? c.lock.target : null, armored: !!c.armored });
+    const mine = cur && cur.side === 'party' && cur.controllable && !cur.auto;
+    const clock = b.clock ? b.clock.read() : null;
+    out.battle = {
+      id: m.encounterId, round: m.round, toon: m.toonLevel, meter: m.meter, ended: m.ended, result: m.result, inputLocked: !!m.inputLocked,
+      actor: cur ? cur.uid : null, menu, timed: !!b.timed, onBeat: m.onBeatCount, bestSwing: m.bestSwing,
+      clock: clock ? { source: clock.source, barMs: Math.round(clock.barMs), inBar: Math.round(clock.inBar), beat: clock.beat } : null,
+      lamp: b.hud && b.hud.lamp ? { shown: b.hud.lamp.shown, big: b.hud.lamp.big, groove: b.hud.lamp.grooveValue ?? null } : null,
+      message: b.hud && b.hud.msgText && b.hud.msgText.visible ? b.hud.msgText.text : null,
+      party: m.party().map(comb), enemies: m.enemies().map(comb),
+      commands: mine ? m.commands(cur.uid).map((c) => ({ id: c.id, disabled: !!c.disabled, reason: c.reason || null })) : [],
+      riffs: mine ? m.riffMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled, timed: !!e.timed, reason: e.reason || null })) : [],
+      syncs: mine ? m.syncMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled })) : [],
+      noise: mine ? m.noiseMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled })) : [],
+      items: m.usableItems().map((e) => ({ id: e.id, qty: e.qty, disabled: !!e.disabled })),
+      log: m.log.length,
+    };
+  }
+  return out;
+}
+
+/**
+ * Runs in the page: a shortest walk (U/D/L/R letters) from the player to (tx, ty) over what is walkable now.
+ * Enemies are walked INTO on purpose (touching one is how a fight starts); every other solid thing is a wall.
+ * `adjacent`: stop on any tile next to the target instead of on it (for things that are solid: NPCs, signs, the van).
+ */
+export function pathFn({ tx, ty, adjacent = false }) {
+  const ex = window.__slime.explore();
+  if (!ex || !ex.player || !ex.built) return null;
+  const w = ex.built.width, h = ex.built.height;
+  const sx = ex.player.tileX, sy = ex.player.tileY;
+  const solidEnt = new Set();
+  for (const e of ex.entities.values()) {
+    if (e === ex.player || !e.solid || e.type === 'enemy' || e.type === 'follower') continue;
+    const [fw, fh] = e.footprint;
+    for (let dx = 0; dx < fw; dx++) for (let dy = 0; dy < fh; dy++) solidEnt.add(`${e.tileX + dx},${e.tileY - dy}`);
+  }
+  const blocked = (x, y) => x < 0 || y < 0 || x >= w || y >= h || ex.built.solid[y * w + x] || solidEnt.has(`${x},${y}`);
+  const goal = (x, y) => (adjacent ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty);
+  if (goal(sx, sy)) return '';
+  const prev = new Map();
+  const key = (x, y) => y * w + x;
+  const q = [[sx, sy]];
+  prev.set(key(sx, sy), null);
+  const steps = [['U', 0, -1], ['D', 0, 1], ['L', -1, 0], ['R', 1, 0]];
+  while (q.length) {
+    const [x, y] = q.shift();
+    for (const [ch, dx, dy] of steps) {
+      const nx = x + dx, ny = y + dy;
+      if (prev.has(key(nx, ny))) continue;
+      if (blocked(nx, ny) && !(nx === tx && ny === ty && !adjacent)) continue;
+      prev.set(key(nx, ny), [x, y, ch]);
+      if (goal(nx, ny)) {
+        let out = '';
+        let cur = [nx, ny];
+        while (prev.get(key(cur[0], cur[1]))) { const pr = prev.get(key(cur[0], cur[1])); out = pr[2] + out; cur = [pr[0], pr[1]]; }
+        return out;
+      }
+      q.push([nx, ny]);
+    }
+  }
+  return null;
+}
+
+export const topOf = (p, type) => (p.ui && p.ui.top && p.ui.top.type === type ? p.ui.top : null);
+export const say = (p) => topOf(p, 'say') || {};
+export const cap = (p) => { const c = topOf(p, 'caption'); return c && c.state === 'open' ? c : {}; };
+export const menu = (p) => { const m = topOf(p, 'menu'); return m && m.state === 'open' ? m : null; };
+export const battleMenu = (p, id) => !!(p.battle && (!id || p.battle.id === id) && p.battle.menu && p.battle.menu.kind === 'command' && p.battle.menu.state === 'open');
+export const has = (s, id) => (s.inventory || []).some((e) => e.id === id);
+export const qty = (s, id) => ((s.inventory || []).find((e) => e.id === id) || {}).qty || 0;
+export const party = (s) => (s.party || []).map((m) => m.id).join(',');
+export const member = (s, id) => (s.party || []).find((m) => m.id === id) || null;
+export const ent = (p, id) => (p.entities || []).find((e) => e.id === id) || null;
+export const levelsOf = (s) => Object.fromEntries((s.party || []).map((m) => [m.id, m.level]));
+export const idleOnMap = (p) => p.scene === 'Explore' && p.idle;
+
+/**
+ * The driver: plays through the debug API's key presses.
+ * @param {object} game openGame()'s result
+ * @param {object} o
+ * @param {(labels: string[]) => number|'cancel'} o.defaultPick what to pick in a menu no plan covers
+ * @param {(battle: object) => {cmd: string, entry?: string, target?: string}} o.makePlan the battle brain
+ * @param {{name: string, when: (p) => boolean, delay?: number}[]} [o.wants] screenshots taken the first time they are seen
+ */
+export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = [] }) {
+  const { page, log } = game;
+  const ev = (fn, arg) => page.evaluate(fn, arg);
+  const probe = () => ev(probeFn);
+  const press = (action) => ev((a) => window.__slime.press(a), action);
+  const screenshots = [];
+  const taken = new Set();
+  const shot = async (name, { freeze = true, delay = 0 } = {}) => {
+    if (taken.has(name)) return;
+    taken.add(name);
+    if (delay) await sleep(delay);
+    if (freeze) { await ev(() => window.__slime.steps(2)); await ev(() => window.__slime.game.loop.sleep()); }
+    try {
+      const p = path.join(SHOTS, `${name}.png`);
+      await page.screenshot({ path: p });
+      screenshots.push(path.relative(ROOT, p));
+    } finally {
+      if (freeze) await ev(() => window.__slime.game.loop.wake());
+    }
+  };
+  const takeWanted = async (p) => {
+    for (const w of wants) {
+      if (taken.has(w.name)) continue;
+      let hit = false;
+      try { hit = !!w.when(p); } catch { hit = false; }
+      if (hit) await shot(w.name, { delay: w.delay || 0 });
+    }
+  };
+
+  // ---- UI --------------------------------------------------------------------------------------------
+  /** Menus are picked by label. `uiPlan` entries ({ match, pick }) are consumed in order when they match. */
+  const uiPlan = [];
+  const pickFor = (m) => {
+    const head = uiPlan[0];
+    if (head && head.match(m.labels)) { uiPlan.shift(); return typeof head.pick === 'function' ? head.pick(m.labels) : head.pick; }
+    return defaultPick(m.labels, m);
+  };
+  /** Every menu the driver answered: { labels, pick } (a gray row that could not be picked shows up here). */
+  const menus = [];
+  const navList = async (m, idx) => {
+    menus.push({ labels: m.labels, pick: idx });
+    if (idx === 'cancel') { await press('cancel'); return; }
+    for (let k = 0; k < m.items + 3; k++) {
+      const p = await probe();
+      const t = menu(p);
+      if (!t) return;
+      if (t.selected === idx) { await press('confirm'); return; }
+      await press('down');
+    }
+    notes.push(`could not reach menu row ${idx} of ${JSON.stringify(m.labels)}`);
+    await press('confirm');
+  };
+  /** Every dialogue page the driver dismissed: { text, who, portrait, style, map }. */
+  const seen = [];
+  /** Every toast seen (text only), every insert page, every caption. */
+  const cards = [];
+  let lastSeenKey = null;
+  let lastCard = null;
+  const flatText = (t) => String(t || '').replace(/[\n\f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const seenLine = (who, text) => seen.some((l) => l.who === who && l.text.includes(text));
+  const seenIndex = (who, text) => seen.findIndex((l) => l.who === who && l.text.includes(text));
+  const handleUi = async (p) => {
+    const top = p.ui.top;
+    if (!top) { await sleep(POLL_MS); return; }
+    if (top.type === 'say') {
+      if (top.state === 'complete' || top.state === 'typing') {
+        const key = `${top.who}|${top.page}|${top.text}`;
+        if (key !== lastSeenKey) { lastSeenKey = key; seen.push({ text: flatText(top.text), who: top.who, portrait: top.portrait, style: top.style, map: p.snap.map }); }
+        await press('confirm');
+      } else await sleep(20);
+    } else if (top.type === 'menu') {
+      if (top.state === 'open') await navList(top, pickFor(top));
+      else await sleep(20);
+    } else if (top.type === 'insert') {
+      if (top.state === 'open') {
+        const key = `insert|${top.sprite}|${top.page}|${(top.lines || []).join('/')}`;
+        if (key !== lastCard) { lastCard = key; cards.push({ type: 'insert', sprite: top.sprite, page: top.page, lines: top.lines || [], map: p.snap.map }); }
+        await press('confirm');
+      } else await sleep(20);
+    } else if (top.type === 'card') {
+      const key = 'card';
+      if (key !== lastCard) { lastCard = key; cards.push({ type: 'card', map: p.snap.map }); }
+      await press('confirm');
+      await sleep(40);
+    } else {
+      if (top.type === 'caption' && top.text) { const key = `caption|${top.text}`; if (key !== lastCard) { lastCard = key; cards.push({ type: 'caption', text: flatText(top.text), style: top.style }); } }
+      await sleep(20); // captions close on their own
+    }
+  };
+
+  // ---- battle ------------------------------------------------------------------------------------------
+  let plan = null;
+  /** Every decision the brain made: { id, round, actor, cmd, entry, target }. */
+  const battleLog = [];
+  let onBattleMenu = null;
+  const navGrid = async (idx) => {
+    for (let k = 0; k < 8; k++) {
+      const p = await probe();
+      const m = p.battle && p.battle.menu;
+      if (!m || m.kind !== 'command' || m.state !== 'open') return;
+      if (m.selected === idx) { await press('confirm'); return; }
+      const cols = m.cols || 2;
+      if (m.selected % cols !== idx % cols) await press('right');
+      else await press('down');
+    }
+  };
+  const navBattleList = async (idx) => {
+    for (let k = 0; k < 14; k++) {
+      const p = await probe();
+      const m = p.battle && p.battle.menu;
+      if (!m || m.kind !== 'list' || m.state !== 'open') return;
+      if (m.selected === idx) { await press('confirm'); return; }
+      await press('down');
+    }
+  };
+  const navTarget = async (uid) => {
+    for (let k = 0; k < 8; k++) {
+      const p = await probe();
+      const m = p.battle && p.battle.menu;
+      if (!m || m.kind !== 'target' || m.state !== 'open') return;
+      if (!uid || !m.targets.some((t) => t.uid === uid) || m.targets[m.i].uid === uid) { await press('confirm'); return; }
+      await press('down');
+    }
+  };
+  const handleBattle = async (p) => {
+    const b = p.battle;
+    const m = b.menu;
+    if (!m || m.state !== 'open') return false;
+    if (m.kind === 'prompt') { await press('confirm'); return true; }
+    const key = `${b.id}:${b.round}:${b.actor}:${b.log}`;
+    if (!plan || plan.key !== key) {
+      if (onBattleMenu && m.kind === 'command') await onBattleMenu(p);
+      plan = { key, ...makePlan(b) };
+      battleLog.push({ id: b.id, round: b.round, actor: b.actor, cmd: plan.cmd, entry: plan.entry || null, target: plan.target || null, bail: !!(b.commands.find((c) => c.id === 'bail') || {}).disabled });
+    }
+    if (m.kind === 'command') {
+      let idx = m.items.findIndex((it) => it.id === plan.cmd);
+      if (idx < 0 || m.items[idx].disabled) { plan = { key, cmd: 'strum', target: plan.target }; idx = m.items.findIndex((it) => it.id === 'strum'); }
+      if (idx < 0 || m.items[idx].disabled) idx = m.items.findIndex((it) => it.id === 'tune');
+      await navGrid(idx);
+      return true;
+    }
+    if (m.kind === 'list') {
+      const idx = m.items.findIndex((it) => it.id === plan.entry);
+      if (idx < 0 || m.items[idx].disabled) { plan = { key, cmd: 'strum', target: plan.target }; await press('cancel'); return true; }
+      await navBattleList(idx);
+      return true;
+    }
+    if (m.kind === 'target') { await navTarget(plan.target); return true; }
+    return false;
+  };
+
+  // ---- the loop ----------------------------------------------------------------------------------------
+  /** The driver answers the title menu with this row label ('Continue' | 'New Game'). */
+  const title = { pick: 'Continue' };
+  const drive = async (label, pred, { timeout = SCENE_TIMEOUT_MS, allowGameOver = false, predFirst = false } = {}) => {
+    const t0 = Date.now();
+    let last = null;
+    while (Date.now() - t0 < timeout) {
+      const p = await probe();
+      last = p;
+      await takeWanted(p);
+      if (!p.uiBusy) lastSeenKey = null;
+      if (predFirst && pred(p)) return p;
+      if (p.scene === 'GameOver') {
+        if (!allowGameOver) throw new GameOverSignal(label);
+        await press('confirm');
+        await sleep(POLL_MS);
+        continue;
+      }
+      if (p.ui && p.ui.busy && p.ui.top) { await handleUi(p); continue; }
+      if (p.scene === 'Battle' && p.battle) { if (await handleBattle(p)) continue; await sleep(POLL_MS); continue; }
+      if (pred(p)) return p;
+      await sleep(POLL_MS);
+    }
+    const st = last ? { scene: last.scene, map: last.snap.map, x: last.player && last.player.x, y: last.player && last.player.y, idle: last.idle, uiBusy: last.uiBusy, uiKinds: last.uiKinds, ui: last.ui && last.ui.top, battle: last.battle && { id: last.battle.id, round: last.battle.round, menu: last.battle.menu, timed: last.battle.timed }, runner: last.runner, lock: last.lock, transitioning: last.transitioning, moving: last.moving } : null;
+    throw new Error(`timeout waiting for ${label}; state=${JSON.stringify(st)}`);
+  };
+  const driveIdle = (label, opts) => drive(label, idleOnMap, opts);
+  /** Walk a path one press per tile, settling whatever each step starts. Lowercase letters only turn. */
+  const walk = async (pathStr, label = 'walk') => {
+    let p = await driveIdle(`${label}: before`);
+    for (const ch of pathStr) {
+      if (ch === ' ') continue;
+      const dir = DIRS[ch.toUpperCase()];
+      if (!dir) continue;
+      const before = p;
+      const turnOnly = ch !== ch.toUpperCase();
+      let moved = false;
+      for (let tries = 0; tries < 4 && !moved; tries++) {
+        await press(dir);
+        p = await driveIdle(`${label}: ${ch}`);
+        moved = p.snap.map !== before.snap.map || !p.player || !before.player || p.player.x !== before.player.x || p.player.y !== before.player.y;
+        if (turnOnly) break;
+      }
+      if (!moved && !turnOnly) notes.push(`${label}: step ${ch} did not move from (${before.player && before.player.x},${before.player && before.player.y}) on ${before.snap.map}`);
+    }
+    return p;
+  };
+  const at = (p, x, y) => !!p.player && p.player.x === x && p.player.y === y;
+  const pos = (p) => ({ map: p.snap.map, x: p.player && p.player.x, y: p.player && p.player.y, facing: p.player && p.player.facing });
+  /**
+   * Walk to a tile by the shortest route, one press per step, re-planning whenever a step starts something (a
+   * trigger, a fight, a cutscene that moves the band). Stops early when `until(p)` holds or the map changes.
+   */
+  const goTo = async (tx, ty, label = `goTo ${tx},${ty}`, { adjacent = false, until = null } = {}) => {
+    let p = await driveIdle(`${label}: before`);
+    const map = p.snap.map;
+    for (let guard = 0; guard < 400; guard++) {
+      if (p.snap.map !== map || (until && until(p))) return p;
+      const route = await ev(pathFn, { tx, ty, adjacent });
+      if (route === null) { notes.push(`${label}: no route from (${p.player.x},${p.player.y}) on ${p.snap.map}`); return p; }
+      if (route === '') return p;
+      const before = p;
+      await press(DIRS[route[0]]);
+      p = await driveIdle(`${label}: step`);
+      if (p.snap.map === before.snap.map && at(p, before.player.x, before.player.y) && p.player.facing === before.player.facing) await sleep(60);
+    }
+    notes.push(`${label}: gave up`);
+    return p;
+  };
+  /**
+   * Walk into an on-map enemy until its fight is won. The enemy moves, so the route is planned again every step.
+   * `flag` is the flag the win sets (cleared_<encounter>).
+   */
+  const fight = async (id, flag, label = `fight ${id}`) => {
+    let p = await driveIdle(`${label}: before`);
+    const map = p.snap.map;
+    for (let guard = 0; guard < 300; guard++) {
+      if (p.snap.flags[flag] === true || p.snap.map !== map) return p;
+      const e = ent(p, id);
+      if (!e) { notes.push(`${label}: no entity ${id} on ${p.snap.map}`); return p; }
+      const route = await ev(pathFn, { tx: e.x, ty: e.y });
+      if (route === null) { notes.push(`${label}: no route to ${id} at (${e.x},${e.y})`); return p; }
+      if (route === '') { await sleep(60); p = await driveIdle(`${label}: on it`); continue; }
+      await press(DIRS[route[0]]);
+      p = await driveIdle(`${label}: step`);
+    }
+    notes.push(`${label}: gave up`);
+    return p;
+  };
+  /** Stand next to (tx, ty), face it and press confirm; settle what it starts. */
+  const interact = async (tx, ty, label = `interact ${tx},${ty}`) => {
+    let p = await goTo(tx, ty, label, { adjacent: true });
+    if (!p.player) return p;
+    const dx = tx - p.player.x, dy = ty - p.player.y;
+    const dir = dx === 1 ? 'right' : dx === -1 ? 'left' : dy === 1 ? 'down' : 'up';
+    if (Math.abs(dx) + Math.abs(dy) !== 1) { notes.push(`${label}: not adjacent at (${p.player.x},${p.player.y})`); return p; }
+    if (p.player.facing !== dir) { await press(dir); p = await driveIdle(`${label}: turn`); }
+    await press('confirm');
+    return driveIdle(`${label}: after`);
+  };
+
+  /** Load the page, wait for the title, and turn on instant text. */
+  const boot = async () => {
+    await page.goto(game.url, { waitUntil: 'load', timeout: READY_TIMEOUT_MS });
+    await page.waitForFunction(() => window.__slime && window.__slime.isReady, null, { timeout: READY_TIMEOUT_MS, polling: 50 });
+    await sleep(300);
+    await ev(() => { window.__slime.textInstant(true); window.__slime.autoAdvance(false); });
+    return probe();
+  };
+
+  return {
+    ev, probe, press, shot, screenshots, uiPlan, menus, seen, cards, seenLine, seenIndex, battleLog, drive, driveIdle, walk, goTo, interact, fight, at, pos, boot, title,
+    set onBattleMenu(fn) { onBattleMenu = fn; },
+    log,
+  };
+}
+
+// ---- a Chapter 2 battle brain --------------------------------------------------------------------------
+
+/**
+ * What a player who has read the tips picks: a Tupperware on a melting Phoenix, a heal for anyone under 40%, the
+ * timed riffs (GUITAR SWING at the drone aiming at Lucky first, Crash), the frequency the enemy is weak to, else STRUM.
+ * The timing itself is not chosen here: `__slime.beat` decides it.
+ */
+export function ch2Plan(b) {
+  const me = b.party.find((c) => c.uid === b.actor);
+  const cmdOk = (id) => b.commands.some((c) => c.id === id && !c.disabled);
+  const riff = (id) => b.riffs.find((e) => e.id === id && !e.disabled);
+  const item = (id) => b.items.find((e) => e.id === id && e.qty > 0 && !e.disabled);
+  const sync = (id) => b.syncs.find((e) => e.id === id && !e.disabled);
+  const enemies = b.enemies.filter((c) => c.present && !c.ko && !c.fled && !c.offPanel && c.hp > 0 && !c.status.includes('BURROWED'));
+  const living = b.party.filter((c) => c.present && !c.ko);
+  const lowest = enemies.slice().sort((a, c) => a.hp - c.hp)[0];
+  const weakest = living.filter((c) => !c.auto).sort((a, c) => a.hp / a.maxHp - c.hp / c.maxHp)[0];
+  const ko = b.party.find((c) => c.present && c.ko && !c.auto);
+  if (!me) return { cmd: 'tune' };
+  if (ko && cmdOk('item') && item('hotdish')) return { cmd: 'item', entry: 'hotdish', target: ko.uid };
+  if (me.id === 'phoenix' && me.status.includes('MELTING') && cmdOk('item') && item('tupperware')) return { cmd: 'item', entry: 'tupperware', target: 'phoenix' };
+  if (weakest && weakest.hp / weakest.maxHp < 0.4) {
+    if (me.id === 'diego' && cmdOk('riff') && riff('positive_vibration')) return { cmd: 'riff', entry: 'positive_vibration', target: weakest.uid };
+    if ((me.id === 'lucky' || me.id === 'phoenix') && cmdOk('riff') && sync('shared_aura') && (weakest.id === 'lucky' || weakest.id === 'phoenix')) return { cmd: 'riff', entry: 'shared_aura' };
+    const food = item('rebar_corn_dog') || item('pizza_slice');
+    if (cmdOk('item') && food) return { cmd: 'item', entry: food.id, target: weakest.uid };
+  }
+  if (!lowest) return { cmd: 'tune' };
+  if (cmdOk('riff')) {
+    if (me.id === 'lucky' && riff('guitar_swing')) {
+      const lockers = enemies.filter((e) => e.lock);
+      const t = lockers.find((e) => e.lock === 'lucky') || lockers[0] || lowest;
+      return { cmd: 'riff', entry: 'guitar_swing', target: t.uid };
+    }
+    if (me.id === 'warner' && riff('crash')) return { cmd: 'riff', entry: 'crash', target: lowest.uid };
+    if (me.id === 'lucky' && riff('power_chord') && me.amp >= 7) return { cmd: 'riff', entry: 'power_chord', target: lowest.uid };
+    if (me.id === 'phoenix' && riff('root_note') && me.amp >= 7) return { cmd: 'riff', entry: 'root_note', target: lowest.uid };
+    if (me.id === 'diego' && riff('heavy') && me.amp >= 9) return { cmd: 'riff', entry: 'heavy', target: lowest.uid };
+  }
+  return { cmd: 'strum', target: lowest.uid };
+}
