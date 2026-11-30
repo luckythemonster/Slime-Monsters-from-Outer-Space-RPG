@@ -11,7 +11,7 @@ const CAP = (m, text) => m.caption(text);
 /** Tutorial and help toasts are onboarding: beige (docs/GAGS_FOURTH_WALL.md). */
 const TIP = { tip: true };
 
-/** B-1 `alley_drone` — tutorial. Lucky alone; Phoenix joins on round 2. */
+/** B-1 `alley_drone` — tutorial. Lucky alone; Phoenix joins on round 2. The drone cannot fall in round 1. */
 function ep0_drone() {
   let colorToast = false;
   return {
@@ -20,9 +20,15 @@ function ep0_drone() {
       m.text('A Vanguard Retrieval Drone followed the pod.');
       m.toast('STRUM to attack. Hits put AMP in the tank.', TIP);
       m.allowCommands(['strum', 'tune']);
+      // A round-1 crit is 40 damage and the drone has 40 HP. It holds on at 1 until Phoenix is in the fight,
+      // so the tutorial's second half and Phoenix's share of the XP always happen.
+      const drone = m.find('drone');
+      if (drone) drone.minHp = 1;
     },
     onRound(m, n) {
       if (n !== 2) return;
+      const drone = m.find('drone');
+      if (drone) drone.minHp = 0;
       m.allowCommands(null);
       if (!m.find('phoenix')) m.join(m.data.makeSeed('phoenix'));
       m.text('Phoenix swings the trash bag.');

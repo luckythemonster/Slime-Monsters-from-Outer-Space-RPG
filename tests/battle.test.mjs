@@ -672,6 +672,14 @@ group('script: alley_drone (tutorial)', (check) => {
   check(m.result === 'win' && m.flags.tutorialDone === true && m.round <= 4, `win by round ${m.round}`);
   check(m.find('lucky').hp >= 10, `Lucky survives comfortably (${m.find('lucky').hp}/28)`);
   check(m.rewards.xp === 8 && m.rewards.money === 2, 'drone pays 8 XP, $2');
+  // Every roll at its best: Lucky crits for the drone's whole 40 HP in round 1. It must not end the fight
+  // before Phoenix arrives.
+  const c = model({ party: [seed('lucky', 1, { equip: { wear: 'slime_sunglasses' } })], enemyIds: ['drone'], rng: maxRng, script: BATTLE_SCRIPTS.ep0_drone(), encounter: { canFlee: false, bailReason: 'Not yet.', script: 'ep0_drone' } });
+  c.start();
+  c.damage(c.find('drone'), 40, { by: 'lucky' });
+  check(!c.ended && c.find('drone').hp === 1, `a 40-damage hit in round 1 leaves the drone at 1 (${c.find('drone').hp})`);
+  run(c);
+  check(c.result === 'win' && !!c.find('phoenix') && c.find('phoenix').joined === true, 'the drone falls after Phoenix has joined');
 });
 
 // ---------------------------------------------------------------------------------------------

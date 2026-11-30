@@ -108,3 +108,7 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - `tests/content_c.mjs` plays the AUDITION by confirm-spam with an unseeded RNG. It lost the fight once in a full
   run (a game over while waiting for the contract), then passed twice. If it recurs, seed the battle or raise
   the test party's level. Do not delete the check.
+- `tests/chapter1_wrong.mjs` section S7 failed once on "the Chorus: BAIL grayed" with an empty battle log, then
+  passed on the rerun. The section starts the rehearsal with the whole band at 1 HP and an unseeded RNG, and the
+  check needs at least one command window. If the band is wiped before anyone gets a turn, the log is empty. If it
+  recurs, seed the battle or wait for a command window before the wipe. Do not delete the check.

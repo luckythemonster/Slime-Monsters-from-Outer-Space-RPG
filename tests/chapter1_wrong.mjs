@@ -1735,7 +1735,7 @@ async function main() {
         p = await drive('real speed: EJECT → freefall → crash → drone', (q) => idleOnMap(q) && q.snap.map === 'alley' && q.snap.flags.droneDefeated === true, { timeout: 170_000 });
         mark('eject to drone down');
         await check('real speed: freefall ran its full course (not skipped) and tagged billboards', typeof p.snap.vars.billboardsTagged === 'number' && Date.now() - t1 >= 24_000, { vars: p.snap.vars, ms: Date.now() - t1 });
-        await check('real speed: the drone fell, Phoenix joined, autosave 1 in the alley', p.snap.flags.phoenixJoined === true && party(p.snap) === 'lucky,phoenix' && p.snap.vars.lastAutosave === 'alley' && p.saves[0] === true && has(p.snap, 'slime_sunglasses'), { party: party(p.snap), vars: p.snap.vars, saves: p.saves });
+        await check('real speed: the drone fell, Phoenix joined, autosave 1 in the alley', p.snap.flags.phoenixJoined === true && party(p.snap) === 'lucky,phoenix' && p.snap.vars.lastAutosave === 'alley' && p.saves[0] === true && p.snap.party.find((m) => m.id === 'lucky').equip.wear === 'slime_sunglasses', { party: party(p.snap), vars: p.snap.vars, saves: p.saves });
         p = await loadSlot(1, 'real speed: reload the alley autosave');
         mark('reload');
         await check('real speed: the alley autosave reloads (alley, the band, droneDefeated, Phoenix trailing)', p.snap.map === 'alley' && party(p.snap) === 'lucky,phoenix' && p.snap.flags.droneDefeated === true && p.followers.some((f) => f.id === 'phoenix'), { pos: pos(p), party: party(p.snap), followers: p.followers });
