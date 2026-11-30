@@ -1,0 +1,221 @@
+{
+  "ch02_barn_enter": [
+    { "if": "flags.breachStarted && !flags.riotWon", "then": [
+      { "run": "ch02_breach_retry" }
+    ] }
+  ],
+
+  "ch02_loadin": [
+    { "music": "ch02_barn" },
+    { "camera": { "pan": { "x": 232, "y": 184, "ms": 1200 } } },
+    { "say": "A hollowed-out silo. Cheap beer, ozone and wet dirt. On the pallet stage, CROP ROTATION is mid-song.", "who": "narrator" },
+    { "move": { "who": "diego", "path": "UUUUUULL" } },
+    { "face": { "who": "diego", "dir": "left" } },
+    { "anim": { "who": "diego", "key": "diego_peace", "wait": true } },
+    { "say": "Right on. Good vibes tonight, brothers.", "who": "diego", "portrait": "diego_peace" },
+    { "say": "I am going to bite someone.", "who": "farmer_weld" },
+    { "camera": { "pan": { "x": 376, "y": 168, "ms": 900 } } },
+    { "say": "We were Crop Rotation. We are on shift in six hours. Good night.", "who": "croprot" },
+    { "music": null },
+    { "say": "The crowd answers with one 'Woo.'", "who": "narrator" },
+    { "set": { "flags.loadedIn": true, "flags.sawCropRotation": true } },
+    { "camera": { "fade": "out", "ms": 200 } },
+    { "despawn": "croprot_rake" },
+    { "despawn": "croprot_drum" },
+    { "despawn": "croprot_tiller" },
+    { "spawn": { "id": "croprot_rake_after", "sprite": "npc_croprot_rake", "x": 23, "y": 15, "facing": "down", "script": "ch02_barn_croprot_rake" } },
+    { "spawn": { "id": "croprot_drum_after", "sprite": "npc_croprot_drum", "x": 24, "y": 15, "facing": "down", "script": "ch02_barn_croprot_drum" } },
+    { "spawn": { "id": "croprot_tiller_after", "sprite": "npc_croprot_tiller", "x": 25, "y": 15, "facing": "down", "script": "ch02_barn_croprot_tiller" } },
+    { "camera": { "follow": "player" } },
+    { "camera": { "fade": "in", "ms": 200 } }
+  ],
+
+  "ch02_barn_farmer_a": [
+    { "say": "I planted eleven thousand today. I want to be hit by a sound.", "who": "farmer" }
+  ],
+
+  "ch02_barn_farmer_b": [
+    { "say": "My left hand is a tiller. My right hand is tired.", "who": "farmer" }
+  ],
+
+  "ch02_barn_farmer_c": [
+    { "say": "They pay us in yield. We are the yield.", "who": "farmer" }
+  ],
+
+  "ch02_barn_farmer_d": [
+    { "say": "Play something I can lift to.", "who": "farmer" }
+  ],
+
+  "ch02_barn_farmer_e": [
+    { "say": "I hear the last band did not pass. Pass what? Nobody says.", "who": "farmer" }
+  ],
+
+  "ch02_barn_farmer_f": [
+    { "say": "Is that a real guitar? Mine is a rake.", "who": "farmer" }
+  ],
+
+  "ch02_barn_farmer_g": [
+    { "say": "Woo.", "who": "farmer" }
+  ],
+
+  "ch02_barn_farmer_h": [
+    { "say": "Earlier I said woo. I stand by it.", "who": "farmer" }
+  ],
+
+  "ch02_barn_farmer_i": [
+    { "say": "Don't stand under the roof. I welded it.", "who": "farmer" }
+  ],
+
+  "ch02_barn_farmer_weld": [
+    { "if": "!flags.loadedIn", "then": [
+      { "say": "I am going to bite someone.", "who": "farmer_weld" }
+    ], "else": [
+      { "say": "Still deciding who.", "who": "farmer_weld" },
+      { "if": "flags.sawKhakis && !flags.ch02_stickerGiven", "then": [
+        { "say": "For your guitar. So it remembers.", "who": "farmer_weld" },
+        { "give": { "item": "potato_belt_sticker", "qty": 1, "toast": "Got POTATO BELT. A sticker. It goes on the instrument." } },
+        { "set": { "flags.ch02_stickerGiven": true } }
+      ] }
+    ] }
+  ],
+
+  "ch02_barn_bartender": [
+    { "say": "Beer is two. It is made of what everything is made of.", "who": "farmer_tap" }
+  ],
+
+  "ch02_barn_trough": [
+    { "say": "The trough. It was for feed. It is still for feed.", "who": "narrator" }
+  ],
+
+  "ch02_barn_agent_a": [
+    { "say": "We are also here for the... gig.", "who": "agent_a" }
+  ],
+
+  "ch02_barn_agent_b": [
+    { "say": "I am not headbanging. This is not headbanging. Write that down.", "who": "agent_b" }
+  ],
+
+  "ch02_barn_croprot_rake": [
+    { "say": "We're Crop Rotation. We go on first. Then we go on shift.", "who": "croprot" }
+  ],
+
+  "ch02_barn_croprot_drum": [
+    { "say": "We have a tape. It is also a seed catalog.", "who": "croprot" }
+  ],
+
+  "ch02_barn_croprot_tiller": [
+    { "say": "The tiller is in drop D.", "who": "croprot" }
+  ],
+
+  "ch02_barn_swap": [
+    { "say": "The swap table. Gear from bands that came through. They left in a hurry.", "who": "narrator" },
+    { "shop": "ch02_swap" },
+    { "if": "!flags.boughtAtSwap && (inventory.has('left_behind_offset') || inventory.has('left_behind_thunderbird') || inventory.has('feed_trough_cab') || inventory.has('work_gloves'))", "then": [
+      { "set": { "flags.boughtAtSwap": true } }
+    ] }
+  ],
+
+  "ch02_barn_roof": [
+    { "say": "The roof, from the pit: rusted plate. One weld. It is holding.", "who": "narrator" }
+  ],
+
+  "ch02_barn_beam": [
+    { "say": "A support beam. Old wood. It has opinions about bass.", "who": "narrator" }
+  ],
+
+  "ch02_barn_flyer": [
+    { "say": "TONIGHT: CROP ROTATION + SLIME MONSTERS FROM OUTER SPACE. DOOR: ASK.", "who": "narrator" }
+  ],
+
+  "ch02_barn_hall_door": [
+    { "say": "The back hall. Chained. Load-out is after the set. It is always after.", "who": "narrator" }
+  ],
+
+  "ch02_barn_stage_lip": [
+    { "say": "The pallet stage. One pallet high. The steps are right there.", "who": "narrator" }
+  ],
+
+  "ch02_khakis": [
+    { "emote": { "who": "player", "type": "!" } },
+    { "say": "Oh, you have got to be kidding me.", "who": "lucky" },
+    { "camera": { "pan": { "x": 328, "y": 232, "ms": 600 } } },
+    { "say": "Pressed khakis. Tucked polos. Combat boots. Clipboards. One touches his ear. The other is standing completely still, on purpose.", "who": "narrator" },
+    { "say": "Feds. 3 o'clock. They look like they're about to audit a mosh pit.", "who": "lucky" },
+    { "say": "Wait... Vanguard? Like, the actual galactic state authorities?", "who": "diego", "portrait": "diego_panic" },
+    { "say": "Man, I do not have an interstellar visa. I'm literally an Earth immigrant. If they scan me, I'm getting deported to a labor camp on a moon I can't pronounce.", "who": "diego" },
+    { "say": "Okay. Okay. Just send them positive vibrations, man. Match their frequency with peace.", "who": "diego", "portrait": "diego_peace" },
+    { "camera": { "follow": "player" } },
+    { "sprite": { "who": "player", "sheet": "lucky_rage" } },
+    { "sfx": "slime_pop" },
+    { "say": "Diego. If you send a cop a 'positive vibration,' I will personally launch you into the sun.", "who": "lucky", "portrait": "lucky_rage" },
+    { "sprite": { "who": "player", "sheet": "lucky" } },
+    { "set": { "flags.sawKhakis": true } }
+  ],
+
+  "ch02_stage_steps": [
+    { "if": "!flags.sawKhakis", "then": [
+      { "say": "Not yet. Load in first.", "who": "narrator" },
+      { "move": { "who": "player", "path": "L" } },
+      { "end": true }
+    ] },
+    { "say": "The stage steps. Past them, it is a gig.", "who": "narrator" },
+    { "choice": [
+        { "text": "Start the set", "then": [
+          { "run": "ch02_take_stage" }
+        ] },
+        { "text": "Not yet", "then": [
+          { "move": { "who": "player", "path": "L" } }
+        ] }
+      ] }
+  ],
+
+  "ch02_take_stage": [
+    { "save": { "auto": true } },
+    { "set": { "flags.onStageBelt": true } },
+    { "camera": { "fade": "out", "ms": 200 } },
+    { "setEntity": { "id": "player", "x": 24, "y": 10, "facing": "left" } },
+    { "setEntity": { "id": "phoenix", "x": 26, "y": 9, "facing": "left" } },
+    { "setEntity": { "id": "diego", "x": 24, "y": 8, "facing": "left" } },
+    { "setEntity": { "id": "warner", "x": 26, "y": 11, "facing": "left" } },
+    { "despawn": "bajonka" },
+    { "spawn": { "id": "baj_monitor", "sprite": "bajonka", "x": 23, "y": 12, "facing": "left", "ghost": true } },
+    { "camera": { "fade": "in", "ms": 200 } },
+    { "say": "The band takes its places. Bajonka hops onto the monitor and looks at each exit in turn.", "who": "narrator" },
+    { "say": "My brain thinks we should play twice as fast so we can get paid and leave before the feds finish their paperwork.", "who": "phoenix", "portrait": "phoenix_melting" },
+    { "anim": { "who": "warner", "key": "warner_stick_spin", "wait": false } },
+    { "say": "Warner sits, sets a cymbal, spins a stick. The crowd roars: cheers and boos.", "who": "narrator" },
+    { "say": "{shake}We are the Slime Monsters From Outer Space! This one's called Monsters!{/shake}", "who": "lucky" },
+    { "battle": "ch02_monsters" },
+    { "run": "ch02_positive_id" }
+  ],
+
+  "ch02_positive_id": [
+    { "camera": { "pan": { "x": 328, "y": 232, "ms": 500 } } },
+    { "say": "Command! Positive ID! It's the missing Vanguard biological asset! The pink slime!", "who": "agent_a" },
+    { "say": "A farmer sails past his head.", "who": "narrator" },
+    { "say": "Sector 4 underground! Execute breach! EXECUTE BREACH!", "who": "agent_a" },
+    { "word": { "word": "boom", "x": 14, "y": 11, "ms": 700, "shake": 900 } },
+    { "camera": { "flash": 200 } },
+    { "say": "The roof comes in. Slabs of it land in the pit. Three Riot Drones come down through the hole.", "who": "narrator" },
+    { "camera": { "follow": "player" } },
+    { "set": { "flags.breachStarted": true } },
+    { "save": { "auto": true } },
+    { "battle": "ch02_riot_solo", "onWin": [
+      { "run": "ch02_after_riot" }
+    ], "onLose": "gameover" }
+  ],
+
+  "ch02_breach_retry": [
+    { "say": "The roof is in the pit. Three Riot Drones. The song has not stopped.", "who": "narrator" },
+    { "music": "band_monsters" },
+    { "battle": "ch02_riot_solo", "onWin": [
+      { "run": "ch02_after_riot" }
+    ], "onLose": "gameover" }
+  ],
+
+  "ch02_after_riot": [
+    { "set": { "flags.riotWon": true } },
+    { "run": "ch02_dock_gag" },
+    { "run": "ch02_load_out" }
+  ]
+}

@@ -255,5 +255,147 @@
     "fixedMoney": 0,
     "script": "ep0_zerkel",
     "countIn": "lucky"
+  },
+  "ch02_welcome": {
+    "name": "THE WELCOME COMMITTEE",
+    "enemies": [
+      "sprinkler",
+      "scarecrow",
+      "sprinkler"
+    ],
+    "background": "trench",
+    "music": "battle",
+    "noFlee": true,
+    "bailReason": "The van is behind them.",
+    "toonStart": 0,
+    "fixedXp": 75,
+    "fixedMoney": 6,
+    "script": "ch02_welcome",
+    "countIn": "lucky"
+  },
+  "ch02_gnats": {
+    "name": "Glow Gnats",
+    "enemies": [
+      "gnat",
+      "gnat",
+      "gnat"
+    ],
+    "scan": "My brain thinks they should not glow. Nothing here should glow.",
+    "background": "trench",
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch02_seed_drills": {
+    "name": "Seed Drills",
+    "enemies": [
+      "seed_drill",
+      "seed_drill"
+    ],
+    "background": "trench",
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch02_thresher": {
+    "name": "Thresher Arm",
+    "enemies": [
+      "thresher"
+    ],
+    "background": "trench",
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch02_duster": {
+    "name": "Crop Duster",
+    "enemies": [
+      "gnat",
+      "duster",
+      "gnat"
+    ],
+    "background": "trench",
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch02_sprinklers": {
+    "name": "Sprinkler Drones",
+    "enemies": [
+      "sprinkler",
+      "sprinkler"
+    ],
+    "background": "trench",
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch02_hose": {
+    "name": "Feral Hose",
+    "enemies": [
+      "hose"
+    ],
+    "background": "trench",
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch02_toll_booth": {
+    "name": "THE TOLL BOOTH",
+    "enemies": [
+      "toll_booth"
+    ],
+    "background": "space",
+    "music": "battle",
+    "noFlee": true,
+    "bailReason": "It has the lane.",
+    "toonStart": 0,
+    "fixedXp": 60,
+    "fixedMoney": 12,
+    "script": "ch02_toll_booth",
+    "countIn": "lucky"
+  },
+  "ch02_monsters": {
+    "name": "THE SET",
+    "enemies": [
+      "the_pit"
+    ],
+    "background": "barn",
+    "music": "band_monsters",
+    "musicContinue": true,
+    "noFlee": true,
+    "bailReason": "You are on stage.",
+    "noLose": true,
+    "toonStart": 0,
+    "fixedXp": 20,
+    "fixedMoney": 0,
+    "script": "ch02_monsters",
+    "countIn": "warner"
+  },
+  "ch02_riot_solo": {
+    "name": "THE RIOT SOLO",
+    "enemies": [
+      "riot_drone",
+      "riot_drone",
+      "riot_drone"
+    ],
+    "background": "barn_breach",
+    "music": "band_monsters",
+    "musicContinue": true,
+    "bpm": 164,
+    "auto": [
+      "warner"
+    ],
+    "minHp": {
+      "warner": 1
+    },
+    "noFlee": true,
+    "bailReason": "The roof is in the pit.",
+    "toonStart": 25,
+    "fixedXp": 115,
+    "fixedMoney": 0,
+    "script": "ch02_riot_solo",
+    "countIn": "none",
+    "groove": 3
   }
 }

@@ -1,0 +1,274 @@
+{
+  "ch02_dock_gag": [
+    { "caption": "MEANWHILE", "ms": 1400, "style": "tape" },
+    { "camera": { "fade": "out", "ms": 1 } },
+    { "teleport": { "map": "ch02_dock", "x": 1, "y": 8, "facing": "right", "fade": false } },
+    { "setEntity": { "id": "player", "visible": false } },
+    { "despawn": "phoenix" },
+    { "despawn": "diego" },
+    { "despawn": "warner" },
+    { "setEntity": { "id": "promoter", "visible": false } },
+    { "setEntity": { "id": "sack", "visible": false } },
+    { "setEntity": { "id": "bajonka", "visible": false } },
+    { "spawn": { "id": "baj_dock", "sprite": "bajonka", "x": 14, "y": 10, "facing": "left", "ghost": true } },
+    { "camera": { "pan": { "x": 184, "y": 136, "ms": 1 } } },
+    { "camera": { "fade": "in", "ms": 400 } },
+    { "spawn": { "id": "guard", "sprite": "npc_guard", "x": 1, "y": 8, "facing": "right", "ghost": true } },
+    { "move": { "who": "guard", "path": "RRRRRRRRRDD" } },
+    { "face": { "who": "guard", "dir": "right" } },
+    { "anim": { "who": "guard", "key": "npc_guard_raise", "wait": true } },
+    { "wait": 500 },
+    { "face": { "who": "baj_dock", "dir": "left" } },
+    { "anim": { "who": "guard", "key": "npc_guard_reach", "wait": true } },
+    { "say": "Hey... is that a dog?", "who": "guard" },
+    { "camera": { "pan": { "x": 280, "y": 72, "ms": 500 } } },
+    { "wait": 900 },
+    { "word": { "word": "thud", "x": 17, "y": 5, "ms": 600, "shake": 300 } },
+    { "sfx": "rifle_clatter" },
+    { "despawn": "guard" },
+    { "anim": { "who": "trash", "key": "obj_trash_legs_legs", "wait": false } },
+    { "set": { "flags.dogAsked": true, "flags.bajonkaSummon": true } },
+    { "camera": { "pan": { "x": 184, "y": 136, "ms": 500 } } },
+    { "spawn": { "id": "cab_drag", "sprite": "obj_cab_4x10", "x": 15, "y": 10, "facing": "down", "type": "object", "ghost": true } },
+    { "say": "Nobody is on the dock. Two armored legs are sticking out of a trash can.", "who": "narrator" },
+    { "move": { "who": "baj_dock", "path": "UU", "wait": false } },
+    { "move": { "who": "cab_drag", "path": "LUU" } },
+    { "say": "Bajonka drags a 4x10 cabinet up the ramp by its strap, pushes it in and hooks a bungee cord.", "who": "narrator" },
+    { "despawn": "cab_drag" },
+    { "despawn": "baj_dock" },
+    { "wait": 400 }
+  ],
+
+  "ch02_load_out": [
+    { "camera": { "fade": "out", "ms": 1 } },
+    { "set": { "flags.gait_diego": "diego_crawl", "flags.gait_warner": "warner_jog" } },
+    { "teleport": { "map": "ch02_barn_breach", "x": 23, "y": 10, "facing": "left", "fade": false } },
+    { "music": null },
+    { "camera": { "fade": "in", "ms": 400 } },
+    { "say": "Feedback rings out and stops. The drones spark on the floor. Red lasers cut the dust at the front door.", "who": "narrator" },
+    { "say": "Show's over! Load out!", "who": "lucky" },
+    { "say": "Diego army-crawls off the back of the stage with the Strat. Warner jogs and tosses a stick.", "who": "narrator" },
+    { "if": "vars.bestSwing > 0", "then": [
+      { "say": "A number is lying on the stage where it landed: {var:bestSwing}. It is the biggest one. Lucky pockets it.", "who": "narrator" },
+      { "give": { "item": "damage_number", "qty": 1, "toast": "Got {var:bestSwing} (DAMAGE)." } }
+    ] }
+  ],
+
+  "ch02_breach_wreck": [
+    { "say": "A Riot Drone. It is sparking. It has stopped having opinions.", "who": "narrator" }
+  ],
+
+  "ch02_breach_clipboard": [
+    { "say": "A clipboard. Trampled. Nobody is coming back for it.", "who": "narrator" }
+  ],
+
+  "ch02_breach_lasers": [
+    { "say": "The raid is coming through the front. Go out the back.", "who": "narrator" }
+  ],
+
+  "ch02_breach_trough": [
+    { "say": "The bar survived. The bar always survives.", "who": "narrator" }
+  ],
+
+  "ch02_breach_cab_gone": [
+    { "say": "Where the 4x10 was. Drag marks. Small ones.", "who": "narrator" }
+  ],
+
+  "ch02_dock_enter": [
+    { "if": "flags.dogAsked", "then": [
+      { "anim": { "who": "trash", "key": "obj_trash_legs_legs", "wait": false } }
+    ] },
+    { "if": "flags.gait_diego || flags.gait_warner", "then": [
+      { "set": { "flags.gait_diego": false, "flags.gait_warner": false } }
+    ] }
+  ],
+
+  "ch02_dock_hall": [
+    { "say": "The back hall. The raid is in there now.", "who": "narrator" }
+  ],
+
+  "ch02_dock_trash": [
+    { "say": "A guard. Folded. He is breathing. He is filed.", "who": "narrator" }
+  ],
+
+  "ch02_dock_rifle": [
+    { "say": "A rifle. It clattered. Then it stopped.", "who": "narrator" }
+  ],
+
+  "ch02_dock_barrels": [
+    { "say": "Rusted. Something was dragged behind them and then dragged back out.", "who": "narrator" }
+  ],
+
+  "ch02_dock_van": [
+    { "if": "!flags.clipboardSlapped", "then": [
+      { "say": "The bass cabinet, in the van. One hundred pounds. Strapped in with a bungee cord. There are tooth marks on the strap.", "who": "narrator" }
+    ], "else": [
+      { "say": "The van. The engine is running. It has been running.", "who": "narrator" },
+      { "choice": [
+          { "text": "Get in", "then": [
+            { "run": "ch02_orbit" }
+          ] },
+          { "text": "Not yet" }
+        ] }
+    ] }
+  ],
+
+  "ch02_dock_promoter_talk": [
+    { "say": "Door money. Yes. About that.", "who": "promoter" }
+  ],
+
+  "ch02_dock_sack": [
+    { "say": "A burlap sack at the top of the ramp. VANGUARD PROPERTY. It is warm.", "who": "narrator" }
+  ],
+
+  "ch02_dock_clipboard": [
+    { "say": "Section 4A. Face down. It is already filed somewhere.", "who": "narrator" }
+  ],
+
+  "ch02_promoter": [
+    { "move": { "who": "player", "path": "R" } },
+    { "face": { "who": "player", "dir": "right" } },
+    { "say": "Lucky marches up and takes the Promoter by the collar.", "who": "narrator" },
+    { "anim": { "who": "promoter", "key": "npc_promoter_collared", "wait": false } },
+    { "say": "We played the set. The Vanguard is here. Give us our cut of the door money right now before my bassist melts.", "who": "lucky" },
+    { "say": "My brain thinks I'm going to start charging interest.", "who": "phoenix", "portrait": "phoenix_melting" },
+    { "say": "There is no door money. The gig was a stress test. And you passed.", "who": "promoter" },
+    { "if": "inventory.has('damage_number')", "then": [
+      { "say": "We did {var:bestSwing}.", "who": "lucky" },
+      { "say": "That's damage.", "who": "promoter" },
+      { "say": "It's a number.", "who": "lucky" }
+    ] },
+    { "say": "A test?", "who": "lucky" },
+    { "anim": { "who": "promoter", "key": "npc_promoter_clipboard", "wait": false } },
+    { "say": "I represent the Eclipse of Liberation. The Vanguard fears you. We need soldiers with your level of destructive acoustic capability.", "who": "promoter", "portrait": "promoter_clipboard" },
+    { "say": "The Eclipse is highly structured. Our success is built on rigorous organization. Please review these onboarding documents, sign section 4A to join the Vanguard Resistance Committee, and we can schedule your orientation.", "who": "promoter", "portrait": "promoter_clipboard" },
+    { "music": null },
+    { "say": "He holds the clipboard out.", "who": "narrator" },
+    { "choice": [
+        { "text": "Slap it", "then": [
+          { "anim": { "who": "player", "key": "lucky_stomp", "wait": true } },
+          { "sfx": "clipboard_slap" },
+          { "spawn": { "id": "clipboard", "sprite": "obj_clipboard_mud", "x": 10, "y": 10, "facing": "down", "type": "object", "script": "ch02_dock_clipboard" } },
+          { "set": { "flags.clipboardDown": true } },
+          { "sprite": { "who": "player", "sheet": "lucky_rage" } },
+          { "say": "Are you kidding me? I literally just quit my life to escape corporate structure and middle management! I'm not joining your bureaucratic book club!", "who": "lucky", "portrait": "lucky_rage" },
+          { "sprite": { "who": "player", "sheet": "lucky" } },
+          { "say": "Lucky walks up the ramp, stops at the sack and heaves it in.", "who": "narrator" },
+          { "despawn": "sack" },
+          { "give": { "item": "raw_cosmic_potatoes", "qty": 1, "toast": "Got Raw Cosmic Potatoes. VANGUARD PROPERTY." } },
+          { "say": "I'm taking these as payment! Diego, get in! Phoenix, drive!", "who": "lucky" },
+          { "set": { "flags.clipboardSlapped": true } },
+          { "despawn": "promoter" }
+        ] },
+        { "text": "Read it", "disabled": true, "hint": "Lucky does not read clipboards." }
+      ] }
+  ],
+
+  "ch02_orbit": [
+    { "camera": { "fade": "out", "ms": 250 } },
+    { "teleport": { "map": "ch02_descent", "x": 32, "y": 11, "facing": "up", "fade": false } },
+    { "camera": { "fade": "in", "ms": 250 } },
+    { "sfx": "thruster" },
+    { "move": { "who": "player", "path": "UUUUUUUU", "speed": "run" } },
+    { "sfx": "zap" },
+    { "camera": { "flash": 200 } },
+    { "say": "The van blasts out of the trench. Red laser fire misses and hits the mud.", "who": "narrator" },
+    { "camera": { "fade": "out", "ms": 300 } },
+    { "teleport": { "map": "ch02_van", "x": 9, "y": 6, "facing": "up", "fade": false } },
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 12, "y": 5, "facing": "up", "script": "ch02_van_phoenix" } },
+    { "spawn": { "id": "diego", "sprite": "diego", "x": 6, "y": 5, "facing": "down", "script": "ch02_van_diego" } },
+    { "spawn": { "id": "warner", "sprite": "warner", "x": 4, "y": 6, "facing": "right", "script": "ch02_van_warner" } },
+    { "camera": { "fade": "in", "ms": 400 } },
+    { "say": "Orbit. Stars in the windows. Everyone is filthy.", "who": "narrator" },
+    { "anim": { "who": "diego", "key": "diego_potato", "wait": false } },
+    { "say": "Honestly, guys? Great first gig. The energy was very grounding.", "who": "diego", "portrait": "diego_potato" },
+    { "sfx": "phone_buzz" },
+    { "wait": 700 },
+    { "insert": { "sprite": "obj_phone", "screen": { "x": 12, "y": 23, "w": 72, "h": 92 }, "pages": [["FINAL", "NOTICE", "", "THE", "TOWERS", "UNIT 4"], ["PAST DUE", "$2,112", "", "AUTOPAY", "ON"], ["PARTIAL", "PAYMENT", "RECEIVED", "", "THANK YOU", "FOR YOUR", "YIELD"]] } },
+    { "moneyTick": { "to": 4, "label": "AUTOPAY" } },
+    { "give": { "item": "eviction_warning", "qty": 1, "toast": "Got Eviction Warning. It cannot be paid from here." } },
+    { "set": { "flags.evictionWarned": true, "vars.deadlineLabel": "EVICTION", "vars.deadlineValue": "PENDING" } },
+    { "say": "My brain thinks we need to start selling merch.", "who": "phoenix", "portrait": "phoenix_deadpan" }
+  ],
+
+  "ch02_van_phoenix": [
+    { "say": "My brain thinks we need to start selling merch.", "who": "phoenix", "portrait": "phoenix_deadpan" }
+  ],
+
+  "ch02_van_diego": [
+    { "say": "It's really grounding, man. You can taste the ground.", "who": "diego", "portrait": "diego_potato" }
+  ],
+
+  "ch02_van_warner": [
+    { "say": "Is it always like that? No. Sorry. Do not tell me.", "who": "warner" }
+  ],
+
+  "ch02_van_tablet": [
+    { "say": "VANGUARD NAV. RECALCULATING. RECALCULATING. PLEASE REMAIN A CUSTOMER.", "who": "narrator" }
+  ],
+
+  "ch02_van_tape_deck": [
+    { "say": "The tape deck. It plays one tape. It is theirs.", "who": "narrator" }
+  ],
+
+  "ch02_van_cups": [
+    { "say": "Coffee cups. Eleven. Two are structural.", "who": "narrator" }
+  ],
+
+  "ch02_van_bag": [
+    { "say": "The Tinny Ride. It rides in the bag. Nobody plays it.", "who": "narrator" }
+  ],
+
+  "ch02_van_amps": [
+    { "say": "Amps, strapped down with whatever was nearest. One strap is a guitar cable.", "who": "narrator" }
+  ],
+
+  "ch02_van_sack": [
+    { "say": "VANGUARD PROPERTY: RAW COSMIC POTATOES. It is warm. It is not supposed to be warm.", "who": "narrator" }
+  ],
+
+  "ch02_stinger": [
+    { "if": "!flags.evictionWarned", "then": [
+      { "say": "A cup holder. It is holding a cup.", "who": "narrator" },
+      { "end": true }
+    ] },
+    { "music": null },
+    { "insert": { "sprite": "obj_potato_sharpie", "frame": 0, "text": "A potato in the cup holder. Somebody has written on it in Sharpie." } },
+    { "insert": { "sprite": "obj_potato_sharpie", "frame": 1, "text": "\"We are all slime.\"" } },
+    { "set": { "flags.ch2Complete": true } },
+    { "camera": { "fade": "out", "ms": 600 } },
+    { "caption": "NEXT: THE MERCH TABLE INCIDENT", "ms": 2200 },
+    { "save": { "prompt": "INITIAL HERE TO END CHAPTER 2" } },
+    { "title": true }
+  ],
+
+  "ch02_breakup_line": [
+    { "if": "vars.breakups <= 1", "then": [
+      { "say": "We did not break up.", "who": "lucky" }
+    ], "else": [
+      { "if": "vars.breakups == 2", "then": [
+        { "say": "That was a hiatus.", "who": "lucky" },
+        { "say": "Was that my dad's song?", "who": "lucky" },
+        { "say": "My brain thinks it was in minor.", "who": "phoenix" },
+        { "say": "He'd love that.", "who": "lucky" }
+      ], "else": [
+        { "if": "vars.breakups == 3", "then": [
+          { "say": "Creative differences. Resolved.", "who": "lucky" }
+        ], "else": [
+          { "if": "vars.breakups == 4", "then": [
+            { "say": "Reunion tour.", "who": "lucky" }
+          ], "else": [
+            { "say": "Farewell show. Fifth one.", "who": "lucky" }
+          ] }
+        ] }
+      ] }
+    ] }
+  ],
+
+  "ch03_start": [
+    { "camera": { "fade": "out", "ms": 300 } },
+    { "caption": "CHAPTER 3\nTHE MERCH TABLE\nINCIDENT", "ms": 2400, "style": "flyer" },
+    { "caption": "TO BE CONTINUED", "ms": 1800 },
+    { "title": true }
+  ]
+}

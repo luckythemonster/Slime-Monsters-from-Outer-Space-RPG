@@ -1,0 +1,187 @@
+{
+  "ch02_van_enter": [
+    { "if": "flags.clipboardSlapped", "then": [
+      { "music": "ch02_broke_orbit" }
+    ] }
+  ],
+
+  "ch02_van_drive": [
+    { "camera": { "fade": "out", "ms": 1 } },
+    { "teleport": { "map": "ch02_van", "x": 13, "y": 4, "facing": "up", "fade": false } },
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 12, "y": 4, "facing": "up", "ghost": true } },
+    { "spawn": { "id": "diego", "sprite": "diego", "x": 6, "y": 5, "facing": "up", "ghost": true } },
+    { "spawn": { "id": "warner", "sprite": "warner", "x": 4, "y": 6, "facing": "right", "ghost": true } },
+    { "camera": { "fade": "in", "ms": 400 } },
+    { "say": "Take the next orbital exit, Phoenix. And don't clip the toll booth, I don't want to know who Bajonka stole this van from.", "who": "lucky" },
+    { "say": "Man, the stars out here are heavy. Really makes you feel small, you know?", "who": "diego" },
+    { "say": "Is there a seatbelt back here? There's a bungee cord. Is the bungee cord the seatbelt?", "who": "warner" },
+    { "say": "My brain thinks the bungee cord is the airbag.", "who": "phoenix" },
+    { "camera": { "fade": "out", "ms": 250 } },
+    { "teleport": { "map": "ch02_lanes", "x": 2, "y": 8, "facing": "right", "fade": false } },
+    { "camera": { "fade": "in", "ms": 250 } },
+    { "toast": "You're driving. Route 4, east.", "tip": true }
+  ],
+
+  "ch02_the_name": [
+    { "camera": { "fade": "out", "ms": 150 } },
+    { "teleport": { "map": "ch02_van", "x": 13, "y": 4, "facing": "up", "fade": false } },
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 12, "y": 4, "facing": "up", "ghost": true } },
+    { "spawn": { "id": "diego", "sprite": "diego", "x": 6, "y": 5, "facing": "up", "ghost": true } },
+    { "spawn": { "id": "warner", "sprite": "warner", "x": 4, "y": 6, "facing": "right", "ghost": true } },
+    { "music": { "volume": 0.3 } },
+    { "camera": { "fade": "in", "ms": 150 } },
+    { "say": "Warner has been quiet for forty exits.", "who": "narrator" },
+    { "say": "So, uh. Ryan", "who": "warner" },
+    { "sprite": { "who": "player", "sheet": "lucky_rage" } },
+    { "sfx": "slime_pop" },
+    { "camera": { "shake": 200, "intensity": 0.02 } },
+    { "say": "We don't say his name.", "who": "lucky", "portrait": "lucky_rage" },
+    { "say": "Cool. Cool cool cool.", "who": "warner" },
+    { "wait": 1400 },
+    { "sprite": { "who": "player", "sheet": "lucky" } },
+    { "music": { "volume": 1 } },
+    { "set": { "flags.nameSaid": true } },
+    { "camera": { "fade": "out", "ms": 150 } },
+    { "teleport": { "map": "ch02_lanes", "x": 23, "y": 11, "facing": "right", "fade": false } },
+    { "camera": { "fade": "in", "ms": 150 } }
+  ],
+
+  "ch02_lanes_sign_route": [
+    { "say": "ORBITAL ROUTE 4. SPEED LIMIT: ASPIRATIONAL.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_sign_work": [
+    { "say": "WORK IS LOVE. Now in orbit.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_asteroid": [
+    { "say": "A hitchhiking asteroid. It has a thumb. It has a sign. The sign says DULUTH.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_rest_area": [
+    { "say": "REST AREA: CLOSED FOR PRODUCTIVITY.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_sign_toll_ahead": [
+    { "say": "TOLL PLAZA AHEAD. HAVE YOUR DEMOGRAPHIC READY.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_sign_plaza": [
+    { "say": "VANGUARD ORBITAL TOLL AUTHORITY. TOLL: $6. EXACT DEMOGRAPHIC REQUIRED.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_sign_4a": [
+    { "say": "EXIT 4A: POTATO BELT (NORTH). NO SERVICES.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_sign_4b": [
+    { "say": "EXIT 4B: POTATO BELT, SECTOR 4. NO SERVICES. NO LOITERING. NO.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_sign_next": [
+    { "say": "NEXT EXIT: 900 LIGHT-YEARS.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_loop": [
+    { "say": "The road loops the van back. It has done this before.", "who": "narrator" },
+    { "camera": { "fade": "out", "ms": 150 } },
+    { "setEntity": { "id": "player", "x": 45, "y": 5, "facing": "right" } },
+    { "camera": { "fade": "in", "ms": 150 } }
+  ],
+
+  "ch02_toll_booth_look": [
+    { "say": "THIS LANE IS STAFFED. THE STAFF IS THIS LANE.", "who": "toll" }
+  ],
+
+  "ch02_toll_staffed": [
+    { "say": "WELCOME. THE TOLL IS SIX DOLLARS.", "who": "toll" },
+    { "choice": [
+        { "text": "Pay the toll", "then": [
+          { "if": "money >= 6", "then": [
+            { "take": { "money": 6 } },
+            { "sfx": "toll_chime" },
+            { "say": "THANK YOU. YOUR DEMOGRAPHIC HAS BEEN NOTED.", "who": "toll" }
+          ], "else": [
+            { "set": { "money": 0 } },
+            { "sfx": "toll_chime" },
+            { "say": "INSUFFICIENT FUNDS. PLEASE REMAIN POOR. PROCEED.", "who": "toll" }
+          ] },
+          { "set": { "flags.tollPaid": true } }
+        ] },
+        { "text": "Not yet", "then": [
+          { "move": { "who": "player", "path": "L" } }
+        ] }
+      ] }
+  ],
+
+  "ch02_toll_narrow": [
+    { "say": "The other lane is one van wide. Minus a mirror.", "who": "narrator" },
+    { "if": "!flags.tollWarned", "then": [
+      { "set": { "flags.tollWarned": true } },
+      { "say": "My brain thinks we would lose.", "who": "phoenix" }
+    ] },
+    { "choice": [
+        { "text": "Clip it", "then": [
+          { "battle": "ch02_toll_booth", "onWin": [
+            { "set": { "flags.tollClipped": true } },
+            { "give": { "chops": 1, "who": ["lucky", "phoenix", "diego"], "toast": "CHOP +1 each. The till was open." } },
+            { "say": "...I said DON'T clip it.", "who": "lucky" },
+            { "say": "My brain thinks I didn't.", "who": "phoenix" },
+            { "say": "Then who did?", "who": "lucky" },
+            { "wait": 1400 },
+            { "run": "ch02_after_fight" }
+          ], "onLose": "gameover" }
+        ] },
+        { "text": "Don't", "then": [
+          { "move": { "who": "player", "path": "L" } }
+        ] }
+      ] }
+  ],
+
+  "ch02_after_fight": [
+    { "if": "!flags.stingNoted && party.has('diego')", "then": [
+      { "set": { "flags.stingNoted": true } },
+      { "say": "Four, five, one. Every time we win.", "who": "lucky" },
+      { "say": "It's a happy progression, man.", "who": "diego" },
+      { "say": "In four-four.", "who": "lucky" }
+    ] },
+    { "if": "!flags.practiceSeen && level('lucky') >= 9", "then": [
+      { "set": { "flags.practiceSeen": true } },
+      { "toast": "CHOP +1. PRACTICE is in the menu.", "tip": true }
+    ] }
+  ],
+
+  "ch02_parking": [
+    { "say": "SECTOR 4 DESCENT BY VALIDATION ONLY. PARK TO VALIDATE.", "who": "narrator" },
+    { "say": "One space is left. It is between two grain haulers the size of city blocks.", "who": "narrator" },
+    { "say": "My brain thinks if I have to manually parallel park this thing in zero gravity, I am going to walk into the sun.", "who": "phoenix", "portrait": "phoenix_my_brain_thinks" },
+    { "scene": "parking" },
+    { "if": "flags.bajonkaParked", "then": [
+      { "say": "My brain thinks we should not discuss this.", "who": "phoenix" }
+    ], "else": [
+      { "if": "vars.parkTries == 0", "then": [
+        { "say": "My brain thinks nobody saw that. My brain is furious.", "who": "phoenix" }
+      ], "else": [
+        { "say": "My brain thinks those were already there.", "who": "phoenix" }
+      ] }
+    ] },
+    { "say": "The kiosk prints: VALIDATED. DWELL TIME: 0:00. YOU ARE ALREADY LATE.", "who": "narrator" },
+    { "run": "ch02_descent" }
+  ],
+
+  "ch02_descent": [
+    { "camera": { "fade": "out", "ms": 200 } },
+    { "teleport": { "map": "ch02_descent", "x": 1, "y": 3, "facing": "right", "fade": false } },
+    { "camera": { "fade": "in", "ms": 400 } },
+    { "move": { "who": "player", "path": "RRRRRRRRRRRRRR" } },
+    { "say": "Wow. They really gentrified the farming sector. Real dystopian vibe.", "who": "warner" },
+    { "move": { "who": "player", "path": "RRRRRRRR" } },
+    { "say": "There. The promoter said the underground barn is beneath Sector 4. Bring us down.", "who": "lucky" },
+    { "move": { "who": "player", "path": "RRRRRRRRRDDDDDDDD" } },
+    { "word": { "word": "squelch", "x": 32, "y": 11, "ms": 900, "shake": 400 } },
+    { "set": { "flags.landed": true } },
+    { "give": { "word": "squelch" } },
+    { "say": "We're here. Please don't make me drive back.", "who": "phoenix", "portrait": "phoenix_droop" },
+    { "teleport": { "map": "ch02_trench", "x": 8, "y": 17, "facing": "up" } }
+  ]
+}

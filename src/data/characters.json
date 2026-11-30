@@ -36,12 +36,14 @@
       },
       "freq": "HIGH",
       "voice": "NOISE",
+      "earnsChops": true,
       "riffs": [
         "power_chord",
         "feedback_squeal",
         "pseudopod_slap",
         "headache",
-        "bristle"
+        "bristle",
+        "guitar_swing"
       ],
       "syncs": [
         "shared_aura",
@@ -83,6 +85,7 @@
         "sticker": null
       },
       "freq": "LOW",
+      "earnsChops": true,
       "riffs": [
         "root_note",
         "my_brain_thinks",
@@ -95,7 +98,9 @@
         "low_end_theory",
         "wall_of_sound"
       ],
-      "traits": {},
+      "traits": {
+        "confusedLine": "Phoenix's hands hover over the strings."
+      },
       "onJoin": null
     },
     "brian": {
@@ -259,6 +264,110 @@
       },
       "traits": {
         "captions": true
+      },
+      "onJoin": null
+    },
+    "diego": {
+      "name": "Diego",
+      "sprite": "diego",
+      "portrait": "diego",
+      "battleSprite": "diego_battle",
+      "startLevel": 7,
+      "stats": {
+        "hp": 30,
+        "amp": 10,
+        "atk": 9,
+        "def": 4,
+        "spd": 6,
+        "lck": 8
+      },
+      "growth": {
+        "hp": 6,
+        "amp": 2,
+        "atk": 1,
+        "def": 1,
+        "spd": 1,
+        "lck": 1
+      },
+      "growthLate": {
+        "from": 9,
+        "hp": 6,
+        "amp": 1.25,
+        "atk": 1.75,
+        "def": 1,
+        "spd": 0.5,
+        "lck": 0.5
+      },
+      "equip": {
+        "instrument": "red_strat",
+        "rig": null,
+        "wear": null,
+        "sticker": null
+      },
+      "freq": "HIGH",
+      "earnsChops": true,
+      "riffs": [
+        "heavy",
+        "nice_phrasing",
+        "positive_vibration",
+        "hold_space"
+      ],
+      "syncs": [],
+      "traits": {
+        "noVisa": true,
+        "noSync": "The slime has not met him yet",
+        "confusedLine": "Diego has lost the one, man."
+      },
+      "onJoin": null
+    },
+    "warner": {
+      "name": "Warner",
+      "blip": "G4",
+      "sprite": "warner",
+      "portrait": "warner",
+      "battleSprite": "warner_battle",
+      "startLevel": 7,
+      "levelFrom": "lucky",
+      "stats": {
+        "hp": 32,
+        "amp": 8,
+        "atk": 4,
+        "def": 5,
+        "spd": 11,
+        "lck": 8
+      },
+      "growth": {
+        "hp": 6,
+        "amp": 0.5,
+        "atk": 1.5,
+        "def": 1,
+        "spd": 0.5,
+        "lck": 0
+      },
+      "equip": {
+        "instrument": "warner_sticks",
+        "rig": null,
+        "wear": "rat_fight_tee",
+        "sticker": null
+      },
+      "freq": "PHYS",
+      "riffs": [
+        "crash"
+      ],
+      "syncs": [],
+      "immune": [
+        "DAZED"
+      ],
+      "autoAi": [
+        {
+          "do": "crash_all",
+          "target": "all"
+        }
+      ],
+      "traits": {
+        "drummer": true,
+        "holdTheBeat": true,
+        "noSync": "Warner is behind something"
       },
       "onJoin": null
     }

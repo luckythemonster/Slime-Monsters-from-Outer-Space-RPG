@@ -72,6 +72,20 @@
     },
     "desc": "Self BRISTLING 3."
   },
+  "guitar_swing": {
+    "name": "Guitar Swing",
+    "kind": "riff",
+    "who": "lucky",
+    "level": 1,
+    "flag": "guitarSwing",
+    "amp": 3,
+    "freq": "PHYS",
+    "pow": 120,
+    "target": "enemy",
+    "timed": true,
+    "anim": "swing",
+    "desc": "Timed. On the crash: a crit."
+  },
   "root_note": {
     "name": "Root Note",
     "kind": "riff",
@@ -111,7 +125,8 @@
       "turns": 3
     },
     "cure": [
-      "DAZED"
+      "DAZED",
+      "STUNNED"
     ],
     "desc": "Ally DEF +50% for 3. Cures DAZED."
   },
@@ -197,6 +212,68 @@
     "healPct": 50,
     "desc": "Toon to 0. Heals Brian 50%."
   },
+  "heavy": {
+    "name": "Heavy",
+    "kind": "riff",
+    "who": "diego",
+    "level": 1,
+    "amp": 4,
+    "freq": "HIGH",
+    "pow": 150,
+    "target": "enemy",
+    "desc": "Single. Heavy, man."
+  },
+  "nice_phrasing": {
+    "name": "Nice Phrasing",
+    "kind": "riff",
+    "who": "diego",
+    "level": 1,
+    "amp": 3,
+    "freq": "HIGH",
+    "pow": 110,
+    "bandBonus": 50,
+    "target": "enemy",
+    "desc": "Single. +50% after a bandmate riffs."
+  },
+  "positive_vibration": {
+    "name": "Positive Vibration",
+    "kind": "riff",
+    "who": "diego",
+    "level": 1,
+    "amp": 4,
+    "target": "ally",
+    "allyHealPct": 30,
+    "cure": [
+      "OUT_OF_TUNE"
+    ],
+    "desc": "Ally heals 30%. Cures OUT OF TUNE."
+  },
+  "hold_space": {
+    "name": "Hold Space",
+    "kind": "riff",
+    "who": "diego",
+    "level": 1,
+    "amp": 5,
+    "target": "ally",
+    "allyStatus": {
+      "id": "HOLD_SPACE",
+      "turns": 2
+    },
+    "desc": "Ally takes half damage for 2."
+  },
+  "crash": {
+    "name": "Crash",
+    "kind": "riff",
+    "who": "warner",
+    "level": 1,
+    "amp": 2,
+    "freq": "NOISE",
+    "pow": 110,
+    "target": "enemy",
+    "timed": true,
+    "anim": "crash",
+    "desc": "Timed. On the crash: a crit."
+  },
   "blast_beat": {
     "name": "Blast Beat",
     "kind": "auto",
@@ -247,6 +324,16 @@
     "pow": 160,
     "target": "highestAtk",
     "desc": "Highest-ATK enemy."
+  },
+  "crash_all": {
+    "name": "Crash",
+    "kind": "auto",
+    "who": "warner",
+    "freq": "NOISE",
+    "pow": 90,
+    "target": "allEnemies",
+    "anim": "crash",
+    "desc": "All enemies. By himself."
   },
   "shared_aura": {
     "name": "Shared Aura",
@@ -327,6 +414,23 @@
     "removeBuff": true,
     "word": "pop",
     "desc": "Single. Removes one buff.",
+    "toonCost": 25
+  },
+  "squelch": {
+    "name": "SQUELCH",
+    "kind": "noise",
+    "level": 1,
+    "collected": true,
+    "freq": "PHYS",
+    "pow": 140,
+    "target": "enemy",
+    "status": {
+      "id": "SLIMED",
+      "chance": 100,
+      "turns": 4
+    },
+    "word": "squelch",
+    "desc": "Single. SLIMED. From the landing.",
     "toonCost": 25
   },
   "kraaang": {

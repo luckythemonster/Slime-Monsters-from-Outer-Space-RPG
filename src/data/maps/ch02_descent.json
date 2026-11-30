@@ -1,0 +1,49 @@
+{
+  "id": "ch02_descent",
+  "name": "Over Sector 4",
+  "tileset": "belt",
+  "music": "ch02_belt",
+  "ambient": null,
+  "battleBackground": "trench",
+  "followers": false,
+  "playerSheet": "obj_van_small",
+  "encounters": { "rate": 0, "pool": [] },
+  "legend": { "s": "smog", "S": "smog_b", "f": "field_far", "F": "field_near", "t": "trench_dark", "b": "harv_body", "B": "harv_body_b", "T": "harv_thresher", "e": "harv_exhaust", "l": "harv_light", "r": "harv_tread" },
+  "layers": {
+    "ground": [
+      "SsssSsssSsssSsssSsssSsssSsssSsssSsssSsss",
+      "sSsssSsssSsssSsssSsssSsssSsssSsssSsssSss",
+      "ssSsssSsssSsssSsssSsssSsssSsssSsssSsssSs",
+      "sssSsssSsssSsssSsssSsssSsssSsssSsssSsssS",
+      "SsssSsssSsssSsssSsssSsssSsssSsssSsssSsss",
+      "ffffffffffffffffffffffffffffffttttffffff",
+      "ffffffffffffffffffffffffffffffttttffffff",
+      "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFttttFFFFFF",
+      "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFttttFFFFFF",
+      "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFttttFFFFFF",
+      "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFttttFFFFFF",
+      "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFttttFFFFFF",
+      "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFttttFFFFFF",
+      "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFttttFFFFFF"
+    ],
+    "over": [
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "   e    e                               ",
+      " blbBbBbBlB                          e  ",
+      " BbBbBbBbBb     e      e           blblb",
+      " TTTTTTTTTT   BlBbBbBbBblb         BbBbB",
+      " rrrrrrrrrr   bBbBbBbBbBbB         TTTTT",
+      "              TTTTTTTTTTTT         rrrrr",
+      "              rrrrrrrrrrrr              ",
+      "                                        ",
+      "                                        "
+    ]
+  },
+  "spawn": { "x": 1, "y": 3, "facing": "right" },
+  "entities": [
+  ]
+}
