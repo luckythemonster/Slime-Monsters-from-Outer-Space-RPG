@@ -1,4 +1,4 @@
-# Warner: the Duluth kid who fronts Rat Fight. Brown hair, army-green jacket over a white Rat Fight tee,
+# Warner: the Duluth kid who fronts Rat Fight. Shaggy red hair and a red beard, army-green jacket over a white Rat Fight tee,
 # jeans, a stick bag on his back with two sticks poking out. idle 2: a bead of sweat on frame b (he has just
 # played a farewell show and it is not sitting well). 16x24. Chapter 2 adds his walk frames to this sheet.
 name: warner
@@ -10,33 +10,40 @@ palette:
   F = #c89060     # skin shadow
   w = #f8f8f8     # eye white / tee
   i = #141018     # pupil
-  h = #7c4c2c     # hair
+  h = #d83030     # shaggy red hair, beard
   g = #3c8c40     # jacket
   G = #1c8c48     # jacket shadow
   j = #3c5c9c     # jeans
+  J = #24386c     # jeans, far leg
   b = #7c4c2c     # bag strap
   B = #48281c     # stick bag
   y = #f0dcb0     # drumsticks
   s = #40e0f0     # sweat
+  H = #a84838     # hair and beard shade
 anim: idle        frames: 0 1  fps: 2
 anim: idle_down   frames: 0 1  fps: 2
 anim: idle_up     frames: 2 3  fps: 2
 anim: idle_left   frames: 4 5  fps: 2
 anim: idle_right  frames: 4 5  fps: 2  flipX: true
+anim: walk_down   frames: 0 6 0 7  fps: 8
+anim: walk_up     frames: 2 8 2 9  fps: 8
+anim: walk_left   frames: 4 10 4 11  fps: 8
+anim: walk_right  frames: 4 10 4 11  fps: 8  flipX: true
+anim: stick_spin  frames: 12 13  fps: 6
 
 frame 0: down a
 ................
-.....kkkkkk.....
-...kkhhhhhhkk...
+....kkkkkkkk....
+..kkhhhhhhhhkk..
 ..khhhhhhhhhhk..
 .khhhhhhhhhhhhk.
-.khhffffffffhhk.
+.khhhfhffhfhhhk.
 .khffkkffkkffhk.
 .khffwiffwiffhk.
-.kkffffffffffkk.
-..kFfffkkfffFky.
-..kFFffffffFFky.
-...kkffffffkkk..
+.khhffffffffhhk.
+..khhhfkkfhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
 .kggggwwwwggggk.
 .kggkgwwwwgkggk.
 .kggkgwwwwgkggk.
@@ -52,17 +59,17 @@ frame 0: down a
 
 frame 1: down b (sweat)
 ................
-.....kkkkkk.....
-...kkhhhhhhkk...
+....kkkkkkkk....
+..kkhhhhhhhhkk..
 ..khhhhhhhhhhk..
 .khhhhhhhhhhhhk.
-.khhffffffffhhk.
+.khhhfhffhfhhhk.
 skhffkkffkkffhk.
 .khffwiffwiffhk.
-.kkffffffffffkk.
-..kFffkkkkffFky.
-..kFFffffffFFky.
-...kkffffffkkk..
+.khhffffffffhhk.
+..khhhkkkkhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
 .kggggwwwwggggk.
 .kggkgwwwwgkggk.
 .kggkgwwwwgkggk.
@@ -78,16 +85,16 @@ skhffkkffkkffhk.
 
 frame 2: up a
 ................
-.....kkkkkk.....
-...kkhhhhhhkk...
+....kkkkkkkk....
+..kkhhhhhhhhkk..
 ..khhhhhhhhhhk..
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
-.kkhhhhhhhhhhkk.
-..kFhhhhhhhhFky.
-..kkffffffffkky.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
 ...kkggggggkkk..
 .kggggggbbggggk.
 .kggkggbbgggkggk
@@ -104,16 +111,16 @@ frame 2: up a
 
 frame 3: up b
 ................
-.....kkkkkk.....
-...kkhhhhhhkk...
+....kkkkkkkk....
+..kkhhhhhhhhkk..
 ..khhhhhhhhhhk..
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
-.kkhhhhhhhhhhkk.
-..kFhhhhhhhhFky.
-..kkffffffffkky.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
 ...kkggggggkkk..
 .kggggggbbggggk.
 .kggkggbbgggkggk
@@ -130,16 +137,16 @@ frame 3: up b
 
 frame 4: left a
 ................
-.....kkkkkk.....
-...kkhhhhhhkk...
+....kkkkkkkk....
+..kkhhhhhhhhkk..
 ..khhhhhhhhhhk..
 .khhhhhhhhhhhhk.
-.kfffhhhhhhhhhk.
+.khfhhhhhhhhhhk.
 .kkkffhhhhhhhhk.
 .kwiffhhhhhhhhk.
-.kfffffhhhhhhkk.
-..kkfffFhhhhky..
-..kFFffFkkkkky..
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
 ...kkkkggggkkk..
 ...kkggggggkbk..
 ..kggkgggggkBBk.
@@ -156,16 +163,16 @@ frame 4: left a
 
 frame 5: left b (sweat)
 ................
-.....kkkkkk.....
-...kkhhhhhhkk...
+....kkkkkkkk....
+..kkhhhhhhhhkk..
 ..khhhhhhhhhhk..
 .khhhhhhhhhhhhk.
-.kfffhhhhhhhhhk.
+.khfhhhhhhhhhhk.
 skkkffhhhhhhhhk.
 .kwiffhhhhhhhhk.
-.kfffffhhhhhhkk.
-..kkfffFhhhhky..
-..kFFffFkkkkky..
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
 ...kkkkggggkkk..
 ...kkggggggkbk..
 ..kggkgggggkBBk.
@@ -179,3 +186,211 @@ skkkffhhhhhhhhk.
 .....kjjkjjk....
 .....kkkkkkk....
 .....kkkkkkk....
+
+frame 6: down step a (right foot lifted)
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhfhffhfhhhk.
+.khffkkffkkffhk.
+.khffwiffwiffhk.
+.khhffffffffhhk.
+..khhhfkkfhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
+.kggggwwwwggggk.
+.kggkgwwwwgkggk.
+.kggkgwwwwgkggk.
+.kGGkgGwwGgkggk.
+.kffkgGGGGgkGGk.
+..kkkgGGGGgkffk.
+....kjjjjjjkkk..
+....kjjjjjjk....
+....kjjkkkkk....
+....kjjkkkkk....
+....kkkk........
+....kkkk........
+
+frame 7: down step b (left foot lifted)
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhfhffhfhhhk.
+.khffkkffkkffhk.
+.khffwiffwiffhk.
+.khhffffffffhhk.
+..khhhfkkfhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
+.kggggwwwwggggk.
+.kggkgwwwwgkggk.
+.kggkgwwwwgkggk.
+.kggkgGwwGgkGGk.
+.kGGkgGGGGgkffk.
+.kffkgGGGGgkkk..
+..kkkjjjjjjk....
+....kjjjjjjk....
+....kkkkkjjk....
+....kkkkkjjk....
+........kkkk....
+........kkkk....
+
+frame 8: up step a
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
+...kkggggggkkk..
+.kggggggbbggggk.
+.kggkggbbgggkggk
+.kggkgbbBBggkggk
+.kGGkgbBBBBgkggk
+.kffkgGBBBBgkGGk
+..kkkgGGGGGgkffk
+....kjjjjjjkkkk.
+....kjjjjjjk....
+....kjjkkkkk....
+....kjjkkkkk....
+....kkkk........
+....kkkk........
+
+frame 9: up step b
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
+...kkggggggkkk..
+.kggggggbbggggk.
+.kggkggbbgggkggk
+.kggkgbbBBggkggk
+.kggkgbBBBBgkGGk
+.kGGkgGBBBBgkffk
+.kffkgGGGGGgkkkk
+..kkkjjjjjjk....
+....kjjjjjjk....
+....kkkkkjjk....
+....kkkkkjjk....
+........kkkk....
+........kkkk....
+
+frame 10: left step a (near leg forward)
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khfhhhhhhhhhhk.
+.kkkffhhhhhhhhk.
+.kwiffhhhhhhhhk.
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
+...kkkkggggkkk..
+...kkggggggkbk..
+..kggkgggggkBBk.
+..kggkgggggkBBk.
+..kggkgGGGgkBBk.
+.kGGkkgGggGgkkk.
+.kffkkgGGGGgk...
+..kkkkjjjjjjk...
+.....kjjjjjjk...
+....kjjjkJJJk...
+...kjjk...kJJk..
+...kkkk...kkkk..
+...kkkk...kkkk..
+
+frame 11: left step b (far leg forward)
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khfhhhhhhhhhhk.
+.kkkffhhhhhhhhk.
+.kwiffhhhhhhhhk.
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
+...kkkkggggkkk..
+...kkggggggkbk..
+..kggkgggggkBBk.
+..kggkgggggkBBk.
+..kggkgGGGgkBBk.
+...kGGkGggGgkkk.
+...kffkGGGGgk...
+...kkkkjjjjjk...
+.....kjjjjjjk...
+....kJJJkjjjk...
+...kJJk...kjjk..
+...kkkk...kkkk..
+...kkkk...kkkk..
+
+frame 12: stick_spin a
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhfhffhfhhhk.
+.khffkkffkkffhk.
+.khffwiffwiffhk.
+.khhffffffffhhk.
+..khkhfkkfhkhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
+.kggggwwwwggggk.
+.kggkgwwwwgkggk.
+.kggkgwwwwgkggk.
+.kggkgGwwGgkggky
+.kGGkgGGGGgkGGy.
+.kffkgGGGGgkffk.
+..kkkjjjjjjkyk..
+....kjjjjjjy....
+....kjjkkjyk....
+....kjjkkjjk....
+....kkkkkkkk....
+....kkkkkkkk....
+
+frame 13: stick_spin b
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhfhffhfhhhk.
+.khffkkffkkffhk.
+.khffwiffwiffhk.
+.khhffffffffhhk.
+..khkhfkkfhkhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
+.kggggwwwwggggk.
+.kggkgwwwwgkggk.
+.kggkgwwwwykggk.
+.kggkgGwwGgyggk.
+.kGGkgGGGGgkyGk.
+.kffkgGGGGgkffk.
+..kkkjjjjjjkkky.
+....kjjjjjjk...y
+....kjjkkjjk....
+....kjjkkjjk....
+....kkkkkkkk....
+....kkkkkkkk....

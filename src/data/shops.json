@@ -58,5 +58,32 @@
       "flannel",
       "pedalboard_2000"
     ]
+  },
+  "ch02_swap": {
+    "name": "The Swap Table",
+    "keeper": "farmer",
+    "greeting": "Their loss. Your price.",
+    "items": [
+      "tupperware",
+      "rebar_corn_dog",
+      "coffee",
+      "hand_warmer",
+      "hotdish",
+      "left_behind_offset",
+      "left_behind_thunderbird",
+      "feed_trough_cab",
+      "work_gloves"
+    ],
+    "buys": true,
+    "buyPrices": {
+      "half_ounce": 20,
+      "fried_pedalboard": 11,
+      "price_tag_jacket": 20
+    },
+    "buyRate": 0.5,
+    "refuses": [
+      "beatup_guitar",
+      "the_mohawk"
+    ]
   }
 }

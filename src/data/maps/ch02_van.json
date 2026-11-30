@@ -1,0 +1,60 @@
+{
+  "id": "ch02_van",
+  "name": "The van",
+  "tileset": "space",
+  "music": "band_spud_nothin",
+  "ambient": null,
+  "battleBackground": "space",
+  "onEnter": "ch02_van_enter",
+  "followers": true,
+  "encounters": { "rate": 0, "pool": [] },
+  "legend": { "X": "van_dark", "w": "van_wall", "W": "van_wall_window", "D": "van_wall_door", ".": "van_floor", ",": "van_floor_b", "t": "van_tape_deck", "H": "van_wheel", "d": "van_dash", "A": "van_amp", "h": "van_hardware", "B": "van_bench", "c": "van_cups", "u": "van_cup_holder", "S": "van_seat", "g": "van_bag", "s": "van_snare_case" },
+  "layers": {
+    "ground": [
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XwwWwwWwwWwwwwwX",
+      "Xw..,.......,.wX",
+      "Xw....,.......wX",
+      "Xw.,.......,..wX",
+      "Xw......,.....wX",
+      "XwwwwwDwwwwwwwwX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX"
+    ],
+    "deco": [
+      "                ",
+      "                ",
+      "                ",
+      "          t Hd  ",
+      "  AhBBB  c uSS  ",
+      "  A             ",
+      "                ",
+      "  gs            ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ]
+  },
+  "spawn": { "x": 9, "y": 6, "facing": "up" },
+  "entities": [
+    { "id": "bajonka", "type": "save", "sprite": "bajonka_sleep", "x": 3, "y": 7, "prompt": "INITIAL HERE. SHE IS ASLEEP." },
+    { "id": "tablet", "type": "object", "x": 13, "y": 4, "script": "ch02_van_tablet", "solid": true },
+    { "id": "tape_deck", "type": "object", "x": 10, "y": 3, "script": "ch02_van_tape_deck", "solid": true },
+    { "id": "cups", "type": "object", "x": 9, "y": 4, "script": "ch02_van_cups", "solid": true },
+    { "id": "bag", "type": "object", "x": 2, "y": 7, "script": "ch02_van_bag", "solid": true },
+    { "id": "amps", "type": "object", "x": 2, "y": 5, "script": "ch02_van_amps", "solid": true },
+    { "id": "sack", "type": "object", "sprite": "obj_sack", "x": 8, "y": 7, "script": "ch02_van_sack", "solid": true, "condition": "flags.clipboardSlapped" },
+    { "id": "cup_holder", "type": "object", "x": 11, "y": 4, "script": "ch02_stinger", "solid": true },
+    { "id": "phoenix", "type": "npc", "sprite": "phoenix", "x": 12, "y": 5, "facing": "up", "behavior": "idle", "script": "ch02_van_phoenix", "condition": "flags.evictionWarned" },
+    { "id": "diego", "type": "npc", "sprite": "diego", "x": 6, "y": 5, "facing": "down", "behavior": "idle", "script": "ch02_van_diego", "condition": "flags.evictionWarned" },
+    { "id": "warner", "type": "npc", "sprite": "warner", "x": 4, "y": 6, "facing": "right", "behavior": "idle", "script": "ch02_van_warner", "condition": "flags.evictionWarned" }
+  ]
+}

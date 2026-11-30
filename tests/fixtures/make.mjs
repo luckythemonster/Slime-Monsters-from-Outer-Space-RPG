@@ -6,6 +6,9 @@
 //                          Do not regenerate it: a newer build would write a newer version.
 //   ch02_start.json        that save, migrated to the current save version by the game's own migrateSave().
 //                          It is where Chapter 2 starts. tests/data.test.mjs fails if it goes stale.
+//   ch03_start.json        written by `CH2_SAVE_FIXTURE_OUT=tests/fixtures/ch03_start.json node tests/chapter2.mjs`:
+//                          the save the honest Chapter 2 playthrough ends on. It is where Chapter 3 starts, and
+//                          tests/chapter2_wrong.mjs reads its flags. Regenerate it when Chapter 2's flags change.
 //
 //   node tests/fixtures/make.mjs
 import { readFileSync, writeFileSync } from 'node:fs';

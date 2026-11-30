@@ -22,6 +22,9 @@ import { PARAMS, scaleMs } from '../config.js';
 import { CHAR_W, LINE_H, COLORS, SPEED_MS, DEPTH, textStyle, resolveColor, sfx, noteRatio, moodColor } from './theme.js';
 import { UI_KEY, PORTRAIT_KEY, hasPortrait } from './atlas.js';
 
+/** Typewriter delay per character: the TEXT SPEED setting (Options), 30 ms when there is none. */
+const baseDelay = () => SPEED_MS[(services.settings && services.settings.text) || 'normal'] ?? SPEED_MS.normal;
+
 export const BOX = { x: 8, y: 160, w: 240, h: 56 };
 const PAD = 8;
 export const LINES_PER_PAGE = 3;
@@ -196,7 +199,7 @@ export default class DialogueBox {
     this.runs = [];
     this.steps = [];
     this.stepIndex = 0;
-    this.delay = SPEED_MS.normal;
+    this.delay = baseDelay();
     this.blips = 0;
     this.blipPitch = 1;
     this.collapse = false;
@@ -344,7 +347,7 @@ export default class DialogueBox {
     this.runs = runs;
     this.steps = steps;
     this.stepIndex = 0;
-    this.delay = SPEED_MS.normal;
+    this.delay = baseDelay();
     this.blips = 0;
     this._skipping = this.style === 'caption'; // Ryan's captions never type
     this.state = 'typing';
@@ -365,7 +368,7 @@ export default class DialogueBox {
       }
       this.stepIndex++;
       if (st.speed !== undefined) {
-        this.delay = SPEED_MS[st.speed] ?? SPEED_MS.normal;
+        this.delay = st.speed === 'normal' ? baseDelay() : (SPEED_MS[st.speed] ?? baseDelay());
         continue;
       }
       if (st.pause !== undefined) {

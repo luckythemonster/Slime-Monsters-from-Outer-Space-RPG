@@ -26,3 +26,5 @@ place: frames: 0 2 3 4 5 6 9 10  piece: shades  at: 7,6
 place: frames: 1                 piece: shades  at: 7,7
 place: frames: 7                 piece: shades  at: 9,7
 place: frames: 8                 piece: puddle  at: 8,26
+place: frames: 11 13                piece: shades  at: 7,6
+place: frames: 12                   piece: shades  at: 7,7

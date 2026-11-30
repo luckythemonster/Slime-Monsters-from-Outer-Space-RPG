@@ -1,0 +1,34 @@
+# Two stacked plastic containers with lids that do not match. A slime can be kept in one.
+name: obj_tupperware
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # lid shine
+  n = #e8f0ff     # plastic shine
+  N = #bcd0ec     # plastic
+  S = #8ca4cc     # plastic shade
+  p = #ff5fd2     # pink lid
+  P = #ff9ae6     # lid shine
+  D = #b0308c     # lid shade
+  c = #40e0f0     # blue lid
+  j = #3c5c9c     # lid shade
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+................
+................
+....kkkkkkkkk...
+...kpPpppppDDk..
+...kkkkkkkkkkk..
+....kNnNNNNSk...
+....kNnNNNNSk...
+....kNNNNNSSk...
+.kkkkkkkkkkkkkk.
+.kccwcccccccjjk.
+.kkkkkkkkkkkkkk.
+..kNnNNNNNNNSk..
+..kNnNNNNNNNSk..
+..kNNNNNNNNSSk..
+...kkkkkkkkkk...
+................

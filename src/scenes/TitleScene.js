@@ -4,6 +4,7 @@ import { services } from '../engine/services.js';
 import { markReady } from '../engine/Debug.js';
 import { audioCall } from '../engine/Audio.js';
 import { nextChapterEntry } from '../engine/Chapters.js';
+import { runOptions } from '../ui/Options.js';
 import { PIXEL_FONT, WIDTH, PARAMS, FADE_MS, SAVE_SLOTS, scaleMs } from '../config.js';
 
 const FONT = { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ffffff', resolution: 1, align: 'center' };
@@ -49,9 +50,10 @@ export default class TitleScene extends Phaser.Scene {
       const slot = this.continueSlot();
       const hasSave = slot > 0;
       // Both rows carry a hint so the hint window under the menu is never blank.
-      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: hasSave ? `Page ${slot}` : 'No save' }];
-      const idx = await services.ui.menu(items, { x: 72, y: 136, cancelable: false });
+      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: hasSave ? `Page ${slot}` : 'No save' }, { label: 'Options', hint: 'Timing, volume, text.' }];
+      const idx = await services.ui.menu(items, { x: 72, y: 124, cancelable: false });
       if (this.closed) return;
+      if (idx === 2) { await runOptions(services.ui, services.settings, () => this.closed); continue; }
       if (idx === 0) { state.newGame(); await this.startExplore(); return; }
       // A save that finished its chapter does not resume in the rubble: it starts the next chapter's entry script.
       if (idx === 1 && hasSave) { state.load(slot); await this.startExplore(nextChapterEntry(state)); return; }

@@ -1,0 +1,31 @@
+# A clipboard face down in the mud, the clip bent over the top edge, one corner of paper showing.
+name: obj_clipboard_mud
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # paper
+  L = #c8ccd4     # the clip
+  m = #9aa0a8     # clip shade
+  t = #c89060     # board back
+  h = #7c4c2c     # board shade / smear
+  H = #48281c     # mud
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+................
+................
+.....kkkkkk.....
+..kkkLLmmLLkkk..
+..ktkkkkkkkkthk.
+..ktttttttttthkk
+..ktttthttttthwk
+..kttttthhttthwk
+..ktttttthhtthwk
+H.ktttttttttthwk
+.HHHttttttttthwk
+HhHHHHhhhhhhhhwk
+HHHHhHHkkkkkkkwk
+.HHHHHhHwwwwwwwk
+..HhHHHkkkkkkkk.
+....HHHHHH..H...

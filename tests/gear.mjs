@@ -172,8 +172,10 @@ async function main() {
 
     await ev(() => window.__slime.autoAdvance(false));        // the UI would otherwise pick every menu entry itself
     await press('menu');
-    await waitMenu(6);
-    await press('down'); await press('down');                 // Items, Riffs, Equip
+    // The pause menu: walk the cursor to Equip by its label (the page list grows with the game).
+    await waitFn(() => { const t = window.__slime.services.ui.debugState().top; return !!t && t.type === 'menu' && t.state === 'open' && (t.labels || []).includes('Equip'); });
+    const equipRow = await ev(() => window.__slime.services.ui.debugState().top.labels.indexOf('Equip'));
+    for (let i = 0; i < equipRow; i++) await press('down');
     await press('confirm');
     await waitMenu(1);
     await press('confirm');                                   // Lucky

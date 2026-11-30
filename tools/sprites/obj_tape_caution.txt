@@ -1,0 +1,30 @@
+# A strip of caution tape between two short posts, where Palmer's was. Tiles left to right: the posts sit on the
+# left and right edges.
+name: obj_tape_caution
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # reflective bands
+  l = #cc6c50     # post shade
+  y = #f8d820     # tape
+  o = #e88830     # post
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+................
+................
+................
+................
+kkk..........kkk
+kwkkkkkkkkkkkkwk
+kokyykyykyykykok
+kokykyykyykyykok
+kwkkkkkkkkkkkkwk
+kok..........kok
+kok..........kok
+kwk..........kwk
+kok..........kok
+kok..........kok
+klk..........klk
+kkk..........kkk

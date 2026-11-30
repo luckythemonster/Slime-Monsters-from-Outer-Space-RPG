@@ -1,0 +1,29 @@
+# Gear layer: The Mohawk on Phoenix's map sprite. It is glued to the hood. A fin from the front and the back, a
+# crest from the side; it rides the hood down into the puddle.
+name: phoenix__the_mohawk
+layer: phoenix
+frame: 16x24
+palette:
+  . = transparent
+  k = #141018     # outline
+  g = #39ff8a     # glued green, one shade too bright
+  G = #1c8c48     # shade
+  l = #c8ccd4     # the glue line
+
+piece fin: 6x5
+.kkkk.
+kggggk
+kggggk
+kgGGgk
+kgGGgk
+
+piece crest: 9x3
+.k.k.k.k.
+kgkgkgkgk
+kgggggGGk
+
+place: frames: 0 1 2 3 4 5 12 13 14 15  piece: fin    at: 5,0
+place: frames: 9                        piece: fin    at: 5,2
+place: frames: 10                       piece: fin    at: 5,8
+place: frames: 11                       piece: fin    at: 5,14
+place: frames: 6 7 8                    piece: crest  at: 5,0

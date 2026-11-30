@@ -19,6 +19,8 @@ import { wrapWords } from '../src/ui/theme.js';
 import { expandVars } from '../src/engine/TextVars.js';
 import { normalizeShop, stockFor, sellPrice, buyPrice } from '../src/engine/Shop.js';
 import { gearLayers, gearRoot, gearSignature } from '../src/engine/Gear.js';
+import { PASSIVES } from '../src/engine/battle/BattleModel.js';
+import { nodeState, buyNode, grid, findNode, practicing } from '../src/engine/Practice.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'src', 'data');
@@ -240,6 +242,8 @@ group('gear', (check) => {
     hoodie: 'drawn into phoenix and phoenix_battle',
     earplugs: 'too small to draw',
     band_sticker: 'too small to draw',
+    work_gloves: 'too small to draw',
+    potato_belt_sticker: 'too small to draw',
   };
   const dressed = Object.entries(chars).filter(([, c]) => layers.some(([, e]) => e.layerOf === c.battleSprite));
   check(dressed.map(([id]) => id).sort().join(',') === 'lucky,phoenix', `gear is drawn for Lucky and Phoenix (got ${dressed.map(([id]) => id)})`);
@@ -407,7 +411,7 @@ group('scripts', (check) => {
       if (k === 'goto') check(labels.has(cmd.goto), `script ${sid}: goto label "${cmd.goto}" exists`);
       if (k === 'spawn' && manifest) check(!!manifest[cmd.spawn.sprite], `script ${sid}: spawn sprite "${cmd.spawn.sprite}" in manifest`);
       if (k === 'sprite' && manifest) check(!!manifest[cmd.sprite.sheet], `script ${sid}: sprite sheet "${cmd.sprite.sheet}" in manifest`);
-      if (k === 'scene') check(['freefall'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
+      if (k === 'scene') check(['freefall', 'parking'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
       if (k === 'caption' && cmd.style !== undefined) check(CAPTION_STYLES.has(cmd.style), `script ${sid}: caption style "${cmd.style}"`);
       if (k === 'insert') {
         const ins = typeof cmd.insert === 'string' ? { sprite: cmd.insert } : cmd.insert;
@@ -682,6 +686,124 @@ group('chapters', (check) => {
   check(nextChapterEntry({ chapter: 1, flags: {} }) === null && nextChapterEntry({ chapter: 1, flags: { brianQuit: true } }) === null, 'a save in the middle of Chapter 1 resumes where it stands');
   check(nextChapterEntry({ chapter: 2, flags: { ch1Complete: true } }) === null, 'a save already in Chapter 2 is not sent back to its start');
   check(nextChapterEntry({ chapter: CHAPTERS.length, flags: { [CHAPTERS[CHAPTERS.length - 1].completeFlag]: true } }) === null, 'the last chapter in the table has nowhere to go yet');
+  // The seeded Chapter 3 start: the save a real Chapter 2 playthrough ended on (tests/fixtures/make.mjs).
+  const ch03Path = path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json');
+  check(existsSync(ch03Path), 'tests/fixtures/ch03_start.json exists (CH2_SAVE_FIXTURE_OUT=tests/fixtures/ch03_start.json node tests/chapter2.mjs)');
+  if (existsSync(ch03Path)) {
+    const c3 = readJson(ch03Path);
+    check(c3.version === SAVE_VERSION && c3.chapter === 2 && c3.flags.ch2Complete === true && c3.flags.ch1Complete === true, `the Chapter 3 start is a current save at the end of Chapter 2 (version ${c3.version}, chapter ${c3.chapter})`);
+    check(c3.party.map((m) => m.id).join() === 'lucky,phoenix,diego,warner' && c3.money <= 4, `it carries the band of four, broke: ${c3.party.map((m) => m.id).join()}, $${c3.money}`);
+    check(['raw_cosmic_potatoes', 'eviction_warning', 'pothole_invoice', 'tinny_ride_cymbal'].every((id) => c3.inventory.some((e) => e.id === id)), 'and the potatoes, the eviction warning, the invoice and the cymbal');
+    check(nextChapterEntry(c3) === 'ch03_start', 'CONTINUE on it runs ch03_start');
+  }
+});
+
+group('practice', (check) => {
+  const practice = readJson(path.join(DATA, 'practice.json'));
+  const riffs = readJson(path.join(DATA, 'riffs.json'));
+  check(practice.tiers.map((t) => `${t.tier}:${t.opens}:${t.cost}`).join(' ') === '0:1:0 1:2:1 2:4:2 3:7:3 4:10:4', `tiers open and cost as docs/PROGRESSION.md says: ${practice.tiers.map((t) => `${t.tier}:${t.opens}:${t.cost}`).join(' ')}`);
+  const seen = new Set();
+  let count = 0;
+  for (const [who, branches] of Object.entries(practice.members)) {
+    check(!!characters.characters[who], `practice: "${who}" is a character`);
+    check(branches.length === 3, `${who} has three branches: ${branches.map((b) => b.name).join(', ')}`);
+    for (const b of branches) {
+      check(typeof b.id === 'string' && typeof b.name === 'string' && b.name.length <= 8, `${who}/${b.id}: a branch name of 8 columns or fewer ("${b.name}")`);
+      if (b.closed) { check(b.nodes.length === 0, `${who}/${b.id}: a closed branch has no nodes yet`); continue; }
+      check(typeof b.kit === 'string' && b.kit.length > 0, `${who}/${b.id}: tier 0 names its kit`);
+      check(b.nodes.filter((n) => n.tier === 1).length === practice.nodesPerTier[1], `${who}/${b.id}: two tier 1 nodes`);
+      for (const n of b.nodes) {
+        count += 1;
+        check(!seen.has(n.id), `node id "${n.id}" is used once`);
+        seen.add(n.id);
+        check(practice.tiers.some((t) => t.tier === n.tier), `${n.id}: tier ${n.tier} exists`);
+        check(typeof n.name === 'string' && n.name.length <= 20, `${n.id}: the name fits beside its price ("${n.name}")`);
+        check(typeof n.help === 'string' && wrapWords(`${n.help} Needs 1 chop.`, 28).length <= 5, `${n.id}: the help fits five rows of 28`);
+        check(!!n.riff !== !!n.passive, `${n.id}: a riff or a passive, one of the two`);
+        if (n.riff) check(!!riffs[n.riff] && riffs[n.riff].kind === 'riff' && riffs[n.riff].node === n.id && riffs[n.riff].who === who, `${n.id}: riffs.json "${n.riff}" names the node and its member`);
+        if (n.passive) check(PASSIVES.includes(n.passive), `${n.id}: the model knows the passive "${n.passive}"`);
+      }
+    }
+  }
+  check(count === 14, `fourteen nodes are written: ${count}`);
+  for (const [id, r] of Object.entries(riffs)) if (r.node) check(seen.has(r.node), `riff "${id}" belongs to a node that exists (${r.node})`);
+  check(practice.members.phoenix.find((b) => b.id === 'synth').closed === true && practice.members.diego.find((b) => b.id === 'talk').closed === true, "Phoenix's SYNTH and Diego's TALK are closed columns");
+
+  // The page's rules (src/engine/Practice.js).
+  const lucky = { id: 'lucky', chops: 0, nodes: [] };
+  check(nodeState(practice, lucky, 'long_leg', 1).state === 'locked' && nodeState(practice, lucky, 'long_leg', 1).reason === 'Opens in Chapter 2.', 'in Chapter 1 tier 1 is locked: Opens in Chapter 2.');
+  const broke = nodeState(practice, lucky, 'long_leg', 2);
+  check(broke.state === 'open' && broke.affordable === false && broke.cost === 1 && broke.reason === 'Needs 1 chop.', `with no chops a tier 1 node is open and out of reach: ${JSON.stringify(broke)}`);
+  check(buyNode(practice, lucky, 'long_leg', 2).ok === false && lucky.nodes.length === 0, 'and cannot be bought');
+  lucky.chops = 1;
+  const bought = buyNode(practice, lucky, 'long_leg', 2);
+  check(bought.ok === true && lucky.chops === 0 && lucky.nodes.join() === 'long_leg' && bought.node.name === 'Long Leg', 'one chop buys Long Leg');
+  check(nodeState(practice, lucky, 'long_leg', 2).state === 'owned' && buyNode(practice, lucky, 'long_leg', 2).ok === false, 'a node is bought once');
+  check(nodeState(practice, lucky, 'tupperware', 2).state === 'locked' && findNode(practice, 'lucky', 'tupperware') === null, "Lucky cannot learn Phoenix's nodes");
+  const g = grid(practice, { id: 'phoenix', chops: 1, nodes: ['lock_in'] }, 2);
+  check(g.branches.map((b) => b.name).join() === 'BASS,BRAIN,SYNTH' && g.rows.length === 5, 'the grid: three columns, five rows');
+  check(g.rows[0].cells[0][0].kind === 'kit' && g.rows[0].cells[0][0].state === 'owned', 'tier 0 is the kit, owned');
+  check(g.rows[1].cells[0].map((c) => `${c.id}:${c.state}`).join() === 'walking_line:open,lock_in:owned', `tier 1 BASS: ${g.rows[1].cells[0].map((c) => `${c.id}:${c.state}`).join()}`);
+  check(g.rows[2].cells[0].length === 2 && g.rows[4].cells[0].length === 1 && g.rows[2].cells[0].every((c) => c.kind === 'future' && c.state === 'locked' && c.help === 'Opens in Chapter 4.'), 'tiers 2 to 4 are drawn locked, with the chapter that opens them');
+  check(g.rows.every((r) => r.cells[2].length === 1 && r.cells[2][0].kind === 'closed'), 'a closed branch is one padlock a row');
+  check(practicing(practice, [{ id: 'lucky' }, { id: 'warner' }]).map((m) => m.id).join() === 'lucky', 'Warner has no tree');
+});
+
+group('canon (chapter 2)', (check) => {
+  // Every string a player can read in Chapter 2's own data: its scripts, maps and speakers, the PRACTICE page, and
+  // the items, gear, riffs and enemies the chapter adds.
+  const strings = [];
+  const walk = (v, where) => {
+    if (typeof v === 'string') strings.push({ text: v, where });
+    else if (Array.isArray(v)) v.forEach((x) => walk(x, where));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`);
+  };
+  const says = [];
+  const collect = (cmds, id) => {
+    for (const cmd of cmds || []) {
+      if (!cmd || typeof cmd !== 'object') continue;
+      if (cmd.say !== undefined) says.push({ who: cmd.who || 'narrator', text: typeof cmd.say === 'string' ? cmd.say : (cmd.say.text || ''), id });
+      for (const key of ['then', 'else', 'onWin', 'onLose']) if (Array.isArray(cmd[key])) collect(cmd[key], id);
+      if (Array.isArray(cmd.choice)) for (const opt of cmd.choice) collect(opt.then, id);
+    }
+  };
+  for (const f of readdirSync(path.join(DATA, 'scripts')).filter((n) => n.startsWith('ch02_'))) {
+    const table = readJson(path.join(DATA, 'scripts', f));
+    walk(table, f);
+    for (const [id, cmds] of Object.entries(table)) collect(cmds, id);
+  }
+  for (const f of readdirSync(path.join(DATA, 'maps')).filter((n) => n.startsWith('ch02_'))) {
+    const m = readJson(path.join(DATA, 'maps', f));
+    walk({ name: m.name, entities: m.entities, triggers: m.triggers }, f);
+  }
+  walk(readJson(path.join(DATA, 'npcs', 'ch02.json')), 'npcs/ch02.json');
+  walk(readJson(path.join(DATA, 'practice.json')), 'practice.json');
+  const riffs = readJson(path.join(DATA, 'riffs.json'));
+  const ch2Enemies = [...new Set(Object.entries(encounters).filter(([id]) => id.startsWith('ch02_')).flatMap(([, e]) => (e.enemies || []).map((x) => (typeof x === 'string' ? x : x.id))))];
+  for (const id of ch2Enemies) walk(enemies[id], `enemies.${id}`);
+  for (const id of ['the_mohawk', 'left_behind_offset', 'left_behind_thunderbird', 'feed_trough_cab', 'work_gloves', 'potato_belt_sticker', 'red_strat', 'warner_sticks', 'rat_fight_tee']) walk(equipment[id], `equipment.${id}`);
+  for (const id of ['tupperware', 'rebar_corn_dog', 'raw_cosmic_potatoes', 'eviction_warning', 'damage_number']) walk(items[id], `items.${id}`);
+  for (const [id, r] of Object.entries(riffs)) if (['diego', 'warner'].includes(r.who) || r.node || r.flag === 'guitarSwing') walk(r, `riffs.${id}`);
+  for (const id of ['diego', 'warner']) walk(characters.characters[id], `characters.${id}`);
+  check(strings.length > 900 && says.length > 200, `the sweep found the chapter: ${strings.length} strings, ${says.length} lines`);
+
+  // Brian is not in this chapter, and the word never appears anywhere.
+  const jar = strings.filter((x) => /\bjars?\b/i.test(x.text));
+  check(jar.length === 0, `no Chapter 2 string contains the word: ${JSON.stringify(jar.slice(0, 3))}`);
+  // Ryan never comes back: no line of his, and his name is said once, cut off.
+  const named = strings.filter((x) => /ryan/i.test(x.text) && !/\.sprite$|\.sheet$|\.who$|\.id$/.test(x.where));
+  check(named.length === 1 && named[0].text === 'So, uh. Ryan', `Ryan's name appears once, in Warner's cut-off line: ${JSON.stringify(named)}`);
+  check(!says.some((l) => /^ryan/.test(l.who)), 'Ryan has no line and no caption');
+  check(says.filter((l) => l.text === 'So, uh. Ryan').every((l) => l.who === 'warner'), 'the cut-off line is Warner\'s');
+  // Bajonka never speaks as a dog.
+  check(!says.some((l) => /bajonka/.test(l.who)), 'Bajonka has no line');
+  // Lucky's Mom is never on screen, and nobody from the old band has a name to say.
+  check(!strings.some((x) => /\.sprite$|\.sheet$/.test(x.where) && /mom/i.test(x.text)), 'no sprite of Lucky\'s Mom');
+  // No potato enemies: the potatoes are cargo.
+  check(ch2Enemies.length >= 10 && ch2Enemies.every((id) => !/potato|spud|tuber/i.test(id) && !/potato|spud|tuber/i.test(enemies[id].name || '')), `nothing the band fights is a potato: ${ch2Enemies.join(', ')}`);
+  // Nobody writes an em-dash into the game's text.
+  const dashes = strings.filter((x) => x.text.includes('—'));
+  check(dashes.length === 0, `no em-dash in Chapter 2's text: ${JSON.stringify(dashes.slice(0, 3))}`);
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'data.test', ok: failures === 0, checks: total, failures })}\n`);

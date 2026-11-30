@@ -335,7 +335,7 @@ async function main() {
     };
     const pickFor = (m) => {
       const head = uiPlan[0];
-      if (head && head.match(m.labels)) { uiPlan.shift(); return head.pick; }
+      if (head && head.match(m.labels)) { uiPlan.shift(); return typeof head.pick === 'function' ? head.pick(m.labels) : head.pick; }
       return defaultPick(m.labels);
     };
     /** Move the list cursor to `idx` (down wraps and skips disabled rows) then confirm. */
@@ -611,7 +611,7 @@ async function main() {
     check('S5 bass stand gives the Beat-Up Bass', p.snap.flags.bassTaken === true && has(p.snap, 'beatup_bass'), p.snap.inventory);
     // EQUIP it on Phoenix from the pause menu (menu → Equip → Phoenix → Inst → Beat-Up Bass → back out)
     uiPlan.push(
-      { match: (l) => l[0] === 'Items' && l.includes('Equip'), pick: 2 },
+      { match: (l) => l[0] === 'Items' && l.includes('Equip'), pick: (l) => l.indexOf('Equip') },
       { match: (l) => l[0] === 'Lucky' && l[1] === 'Phoenix', pick: 1 },
       { match: (l) => /^Inst:/.test(l[0]), pick: 0 },
       { match: (l) => l[0] === 'Beat-Up Bass', pick: 0 },
@@ -757,7 +757,7 @@ async function main() {
     const titlesBefore = p.titleSeen;
     const exploresBefore = p.exploreSeen;
     uiPlan.push(
-      { match: (l) => l[0] === 'Items' && l.includes('Quit'), pick: 5 },
+      { match: (l) => l[0] === 'Items' && l.includes('Quit'), pick: (l) => l.indexOf('Quit') },
       { match: (l) => l[0] === 'Quit to title', pick: 0 },
       { match: (l) => l[0] === 'New Game', pick: 1 },
     );
@@ -846,30 +846,36 @@ async function main() {
     check('S13 the quit lands on complicity: [Every person… looking at me.] [The guy in denim…] [That wasn\'t the goo.] [That was me.], then "I quit."', quitCaps.join('|').includes("[Every person in this room was looking at me.]|[The guy in denim says we suck.]|[That wasn't the goo.]|[That was me.]") && seenLine('ryan', 'I quit.') && !seenLine('ryan_caption', "I didn't let go"), quitCaps);
     check('S13 PLEAD carries the complicity line after "One more show."', seen.findIndex((l) => l.who === 'narrator' && l.text === 'He already let go once. That was the show.') > seen.findIndex((l) => l.who === 'lucky' && l.text.includes('One more show')), seen.filter((l) => l.map === 'palmers_rubble').map((l) => `${l.who}: ${l.text}`));
     const exploresBeforeEnd = p.exploreSeen; // CONTINUE starts a fresh Explore scene; the rubble teleport before the title did not
-    uiPlan.push({ match: (l) => l[0] === 'New Game', pick: 1 });
-    // CONTINUE on the finished chapter does not go back to the rubble: Chapters.js hands the save to Chapter 2's
-    // entry script (the chapter card, then TO BE CONTINUED until Chapter 2 is built), which returns to the title.
+    // The chapter ends on the title screen. Stop there first: the page Bajonka just took is the end of Chapter 1, and
+    // CONTINUE is about to walk it into Chapter 2 (ch02_start autosaves over it).
     const titlesBeforeEnd = p.titleSeen;
+    p = await drive('CS-17 stinger → NEXT → save → Title', (q) => q.scene === 'Title' && q.titleSeen >= titlesBeforeEnd + 1 && !!menu(q), { predFirst: true });
+    const endRaw = await page.evaluate(() => window.localStorage.getItem('smfos.save.2'));
+    const endSave = endRaw ? JSON.parse(endRaw) : { flags: {}, party: [], vars: {} };
+    check('S13 the save stands at the end of Chapter 1: PAGE 2, the rubble at (16,9), the band of two', endSave.map === 'palmers_rubble' && endSave.x === 16 && endSave.y === 9 && party(endSave) === 'lucky,phoenix' && endSave.chapter === 1 && endSave.flags.ch1Complete === true, { map: endSave.map, x: endSave.x, y: endSave.y, chapter: endSave.chapter });
+    check('S13 Lucky is still rage-locked in the save Chapter 2 will open on', endSave.flags.luckyRageLocked === true, endSave.flags.luckyRageLocked);
+    // CONTINUE on the finished chapter does not go back to the rubble: Chapters.js hands the save to Chapter 2's
+    // entry script (THE NEXT MORNING, then the apartment).
+    uiPlan.push({ match: (l) => l[0] === 'New Game', pick: 1 });
     const cardsSeen = [];
-    p = await drive('CS-17 stinger → NEXT → save → Title → CONTINUE → ch02_start → Title', (q) => {
+    p = await drive('Title → CONTINUE → ch02_start → the apartment', (q) => {
       const c = cap(q).text;
       if (c && !cardsSeen.includes(c)) cardsSeen.push(c);
-      return q.scene === 'Title' && q.titleSeen >= titlesBeforeEnd + 2 && q.exploreSeen > exploresBeforeEnd && cardsSeen.some((t) => /TO BE CONTINUED/.test(t));
-    }, { predFirst: true });
-    check('S13 CONTINUE on the finished chapter starts Chapter 2: the chapter card, then TO BE CONTINUED, then the title', cardsSeen.some((t) => /CHAPTER 2/.test(t) && /POTATO BELT/.test(t)) && cardsSeen.findIndex((t) => /CHAPTER 2/.test(t)) < cardsSeen.findIndex((t) => /TO BE CONTINUED/.test(t)) && p.scene === 'Title', cardsSeen);
+      return idleOnMap(q) && q.exploreSeen > exploresBeforeEnd && q.snap.map === 'apartment' && q.snap.flags.ch2Started === true;
+    }, { predFirst: true }); // the card is on screen while the UI is busy: the predicate has to see every frame
+    check('S13 CONTINUE on the finished chapter starts Chapter 2: THE NEXT MORNING, then the apartment', cardsSeen.includes('THE NEXT MORNING') && p.snap.chapter === 2 && p.snap.map === 'apartment', { cardsSeen, chapter: p.snap.chapter, map: p.snap.map });
     check('S13 ch1Complete, van keys + itinerary + the Tinny Ride he left', p.snap.flags.ch1Complete === true && has(p.snap, 'van_keys') && has(p.snap, 'tour_itinerary') && has(p.snap, 'tinny_ride_cymbal'), p.snap.inventory);
     check('S13 the final clipboard page (saveCount 4) went to PAGE 2 and CONTINUE loaded it', p.snap.vars.saveCount === 4 && p.slot === 2, { vars: p.snap.vars, slot: p.slot });
-    check('S13 the title screen came up for the round trip, the chapter end, the Chapter 2 hand-off and every retry', p.titleSeen === 3 + report.retries, { titleSeen: p.titleSeen, retries: report.retries });
-    check('S13 the save still stands at the end of Chapter 1: the rubble at (16,9), the band of two', p.snap.map === 'palmers_rubble' && p.snap.x === 16 && p.snap.y === 9 && party(p.snap) === 'lucky,phoenix' && p.snap.chapter === 1, { pos: pos(p), party: party(p.snap) });
-    check('S13 Lucky is still rage-locked in the save Chapter 2 will open on', p.snap.flags.luckyRageLocked === true, p.snap.flags.luckyRageLocked);
+    check('S13 the title screen came up for the round trip, the chapter end and every retry', p.titleSeen === 2 + report.retries, { titleSeen: p.titleSeen, retries: report.retries });
+    check('S13 Chapter 2 opens with the band of two and the rage lock let go', party(p.snap) === 'lucky,phoenix' && p.snap.flags.luckyRageLocked === false, { party: party(p.snap), locked: p.snap.flags.luckyRageLocked });
     check('S13 carried into Chapter 2: the Pothole Invoice from the alley, and 80 in the crowd bank (Zerkel Pit and Palmer\'s)', has(p.snap, 'pothole_invoice') && p.snap.vars.crowdBank === 80, { inv: p.snap.inventory, vars: p.snap.vars });
     levels.end = levelsOf(p.snap);
-    await shot('ch1_13_rubble');
+    await shot('ch1_13_next_morning');
     // CH1_SAVE_FIXTURE_OUT=<path>: write the save this real playthrough just made, exactly as it sits in localStorage.
     // This is how tests/fixtures/*.json are made (docs/ROADMAP.md, Foundations: fixtures come from a real playthrough).
     if (process.env.CH1_SAVE_FIXTURE_OUT) {
-      const raw = await page.evaluate((slot) => window.localStorage.getItem(`smfos.save.${slot}`), p.slot);
-      check('fixture: the end-of-chapter save is in localStorage', typeof raw === 'string' && raw.length > 0, { slot: p.slot });
+      const raw = endRaw; // read on the title screen, before CONTINUE walked the page into Chapter 2
+      check('fixture: the end-of-chapter save was in localStorage', typeof raw === 'string' && raw.length > 0, { slot: 2 });
       if (raw) { mkdirSync(path.dirname(path.resolve(process.env.CH1_SAVE_FIXTURE_OUT)), { recursive: true }); writeFileSync(path.resolve(process.env.CH1_SAVE_FIXTURE_OUT), `${JSON.stringify(JSON.parse(raw), null, 2)}\n`); }
     }
     check('levels vs the DESIGN budget (audition L3, Palmer\'s L5, end L7)', !!levels.audition && !!levels.palmers && levels.audition.lucky === BUDGET.audition && levels.palmers.lucky === BUDGET.palmers && levels.end.lucky === BUDGET.end, levels);

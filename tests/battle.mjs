@@ -288,6 +288,8 @@ async function main() {
     await page.waitForTimeout(100);
     await shot('battle_palmers');
     await waitFn(() => { const b = window.__slime.services.battle; return !!(b && b.model && b.model.meter >= 100); }, null, BATTLE_TIMEOUT_MS);
+    // The model fills the meter first; the scene swaps the background when it plays that event. Wait for the scene.
+    await waitFn(() => { const b = window.__slime.services.battle; return !!(b && b.bg && b.bg.toon === 4); }, null, 5000).catch(() => {});
     await page.waitForTimeout(120);
     await shot('battle_eternity');
     const et = await ev(() => { const b = window.__slime.services.battle; const r = b.model.find('ryan'); return { form: r && r.form, size: r && r.size, meter: b.model.meter, tear: b.hud.tear, bg: b.bg.id, toon: b.bg.toon }; });

@@ -247,6 +247,11 @@ Rules:
 - `exit` entities teleport on overlap with a fade. `trigger` entities run `script` on overlap (`once` sets `flags.trig_<mapId>_<id>` automatically).
 - `type: "save"` entities are Bajonka save points: interacting opens the save prompt (and plays the sneeze).
 - Maps may list `"encounters": { "rate": 0, "pool": [] }` for FF-style random battles, but Chapter 1 uses on-map enemies only (`rate: 0`).
+- `"playerSheet": "van_map"` draws the player as another sheet on that map (the van on the orbital lanes). `"followers": false` hides the band behind it.
+- `"fieldStatus": { "id": "MELTING", "who": "phoenix", "sheet": "phoenix_melt", "condition": "flags.melting" }` is a status the map itself puts on a member: every fight started on the map opens with it, and that member walks the map on `sheet`. `sheet` should be a palette variant, so gear layers stay on.
+- `"stepSfx": { "id": "squelch", "every": 2, "volume": 0.4 }` plays a sound every Nth step the player takes.
+- A follower walks on another sheet while `flags.gait_<memberId>` holds a sheet name (Diego crawling off the stage). Clear the flag to put the gait away.
+- The top-right tag reads `vars.deadlineLabel: vars.deadlineValue` on every map while both are set (EVICTION: PENDING).
 
 The `MapLoader` resolves legend names to tile indices through the manifest and builds the tilemap with
 `this.make.tilemap({ tileWidth: 16, tileHeight: 16, width, height })` + `createBlankLayer` + `putTilesAt`.
@@ -263,12 +268,12 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | Command | Meaning |
 |---|---|
 | `{"say": "text", "who": "phoenix", "portrait": "phoenix_tired"}` | Dialogue box. `who` = character id (name tag + default portrait) or `"narrator"` (caption-style box, no tag) or `"ryan_caption"` (Ryan's rigid square internal caption). `portrait` optional override. `"window": "tip"` is the onboarding window: beige rule and text, no tag, no portrait, no blips; every tutorial and how-to line uses it (`"ff"` and `"caption"` force the other two families). Text markup: `\n` newline, `{pause:300}`, `{speed:fast|slow|instant}`, `{color:pink}` … `{/color}`, `{shake}` … `{/shake}`. Box auto-paginates on overflow. |
-| `{"choice": [{"text": "Yes", "then": [ … ]}, {"text": "No", "then": [ … ]}]}` | Choice menu under the dialogue box. |
+| `{"choice": [{"text": "Yes", "then": [ … ]}, {"text": "No", "then": [ … ]}]}` | Choice menu under the dialogue box. An option may carry `"if"` (hidden when false), or `"disabled": true` with a `"hint"`: it is drawn gray and the cursor steps over it ([Read it]). |
 | `{"if": "<condition>", "then": [ … ], "else": [ … ]}` | Branch (section 5.3). |
 | `{"set": {"flags.metPhoenix": true, "vars.coffeeCount": 2}}` | Assign into GameState. Dotted paths. |
 | `{"inc": {"vars.coffeeCount": 1}}` | Increment. |
-| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"take": …}` | Inventory & money. `"equip": "lucky"` puts a piece of equipment straight on that member (what it replaces goes in the bag). `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. |
-| `{"party": {"add": "phoenix"}}` / `{"party": {"remove": "brian"}}` / `{"party": {"heal": true}}` | Party roster. |
+| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"give": {"chops": 1, "who": ["lucky", "phoenix"]}}` / `{"give": {"word": "squelch"}}` / `{"take": …}` | Inventory & money. `"equip": "lucky"` puts a piece of equipment straight on that member (what it replaces goes in the bag). `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. |
+| `{"party": {"add": "phoenix"}}` / `{"party": {"remove": "brian"}}` / `{"party": {"heal": true}}` | Party roster. `"levelFrom": "lucky"` on an add brings the member in at that member's level and XP. `"toast"` overrides the join line. |
 | `{"move": {"who": "phoenix", "path": "LLUU", "wait": true, "speed": "walk|run"}}` | Walk an entity (`"player"` allowed). `path` chars `U D L R` and `.` (pause one step). |
 | `{"face": {"who": "lucky", "dir": "up"}}` / `{"face": {"who":"ryan","toward":"player"}}` | Facing. |
 | `{"teleport": {"map": "apartment", "x": 5, "y": 6, "facing": "down"}}` | Change map with fade. |
@@ -278,9 +283,9 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"camera": {"shake": 400, "intensity": 0.01}}` / `{"camera": {"flash": 200, "color": "#ffffff"}}` / `{"camera": {"fade": "out", "ms": 400}}` / `{"camera": {"pan": {"x":..,"y":..,"ms":..}}}` / `{"camera": {"follow": "player"}}` | Camera effects. |
 | `{"wait": 500}` | Milliseconds. |
 | `{"caption": "ONE MONTH LATER", "ms": 1800}` | Title card over black. |
-| `{"music": "rehearsal"}` / `{"music": null}` / `{"sfx": "squelch"}` | Audio. |
+| `{"music": "rehearsal"}` / `{"music": null}` / `{"sfx": "squelch"}` | Audio. `{"music": {"volume": 0.4, "ramp": 0.5}}` moves the level of the song that is playing without restarting it. |
 | `{"battle": "encounterId", "onWin": [ … ], "onLose": "gameover" | [ … ]}` | Run a battle; continue after. |
-| `{"scene": "freefall", "data": {}}` | Run a special scene; resume after it calls back. |
+| `{"scene": "freefall", "data": {}}` | Run a special scene (`freefall`, `parking`); resume after it calls back. What the scene hands back under `set` is written into GameState (`flags.parked`, `vars.parkTries`). |
 | `{"save": true}` | Open the save prompt (Bajonka). |
 | `{"shop": "pawnshop"}` | Open a shop (`src/data/shops.json`). |
 | `{"run": "otherScriptId"}` | Call another script (returns when done). |
@@ -288,6 +293,12 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"end": true}` | Stop the script early. |
 | `{"setEntity": {"id": "cop_a", "behavior": "idle"}}` | Tweak a live entity. |
 | `{"gameover": "text"}` | Straight to Game Over. |
+| `{"card": {"lines": ["CHAPTER 2", "GIG IN THE POTATO BELT"], "sub": "…", "pattern": "space", "sprite": "van_map", "ms": 3600, "skipAfter": 1200}}` | A title card with a background and a sprite crossing it. Modal like `caption`. |
+| `{"insert": {"sprite": "obj_phone", "screen": {"x": 12, "y": 23, "w": 72, "h": 92}, "pages": [["FINAL", "NOTICE"], ["…"]]}}` | The insert window drawn bare at 1x with text on the sprite's own screen. Confirm turns the page. |
+| `{"moneyTick": {"to": 4, "label": "AUTOPAY"}}` | Count the band fund down (never up) to `to` in the status window. Does nothing when there is already less. |
+| `{"word": {"word": "boom", "x": 14, "y": 11, "ms": 700, "shake": 900, "sfx": "roof_boom"}}` | An SFX word as an object on the map (`word_<id>`), at a tile. |
+| `{"toast": "text", "tip": true}` | A toast from a script. `tip` draws it in the tutorial beige. |
+| `{"practice": true}` | Open the PRACTICE page (the first chop does, once). |
 | `{"title": true}` / `{"title": {"fade": 1000}}` | Chapter end: fade to black (default 1000 ms, honours `?fast=1`), close every widget, stop Explore and its sub-scenes and start Title with CONTINUE enabled — the page the preceding `save` initialed is the most recent save, so it is what CONTINUE loads. Ends the script. |
 
 ### 5.2 Script hooks
@@ -369,7 +380,11 @@ from Phaser (`scene.sound.context`) and connects to `scene.sound.destination` so
 mute apply. If Phaser falls back to no-audio, create our own context and resume it on first keydown.
 
 SFX are code recipes (`sfx.js`): `cursor, confirm, cancel, text_blip, hit, crit, miss, squelch, slime_pop, kraaang,
-level_up, item, door, sneeze, feedback, drum_hit, cymbal, ko, flee, save`.
+level_up, item, door, sneeze, feedback, drum_hit, cymbal, ko, flee, save`. Chapter 2 adds `thruster, door_soft, toll_chime,
+bonk_hull, validate, squelch_big, fuzz_click, lock_on, zap, roof_boom, rifle_clatter, clipboard_slap, phone_buzz, crash_big`.
+
+`audio.beatInfo()` reports where the playing song is: `{ time, barDur, beatsPerBar }`, or null when nothing is playing. The
+beat lamp and the timed riffs read it. `audio.setMusicLevel(level, { ramp })` moves the music level without restarting the song.
 
 ## 8. Battle model contract
 
@@ -395,6 +410,43 @@ loop treats a `{ prompt }` turn as "answer, then continue" (a safety net: the ev
 `model.log` as `{ round, prompt, index }`; answering twice is a no-op.
 `tests/battle.test.mjs` must cover: damage formula, turn order ties, meter fill, KO handling, win/lose, each scripted battle's hooks (both answers of THE SET's choice).
 
+### 8.1 The beat (Chapter 2 on)
+
+- **The clock.** `src/engine/battle/BeatClock.js` reads the playing song through `audio.beatInfo()` and falls back to a frame clock at the
+  encounter's `bpm` when no song is running (muted, headless). `clock.judge(mode)` compares a press with the nearest crash (the downbeat):
+  `normal` is 90 ms either side, `wide` 180, `auto` always lands. The mode is TIMING in Options (`services.settings`, kept in
+  `localStorage` under `smfos.settings`, outside the save).
+- **Timed riffs.** A riff with `"timed": true` needs a drummer on stage (`traits.drummer`). After the target is chosen the scene waits up
+  to two bars for confirm and passes `timing: 'on' | 'off'` in the action. The model does not roll it: on the crash it always hits and is a
+  crit; off it, it always hits and is never one. On the crash also adds `TOON_ON_CRASH` and counts in `model.onBeatCount`.
+- **ARMORED** (`"armored": true` on an enemy): a hit that is not a crit does half.
+- **Telegraphed skills.** An enemy skill with `"telegraph": "<skill id>"` spends its turn taking aim: the target gets TARGETED and the
+  named skill fires on the enemy's next turn (`{ type: 'lock' }`, then `{ type: 'lockBreak' }`). A lock breaks when its holder is DAZED or
+  STUNNED, or is hit on the crash. A broken lock sets `lostLock` for that enemy's AI (`"if": "lostLock"`).
+- **Statuses** added here: STUNNED (DAZED by another name; whatever blocks DAZED blocks it), MELTING (a field status: DEF x0.75 and 5% a
+  round, never below 1; only a cure that names it ends it), HIDING (no turn, cannot be targeted, does not count as standing), CONFUSED (the
+  turn is spent), TARGETED, BURROWED, HOLD SPACE (half damage), YIELD UP, HECKLED (ATK -20%), FLAT (the next PHYS hit misses). `sticky`
+  statuses survive a KO and a cure-all. `model.rally(id)` ends HIDING and CONFUSED from a script and emits `{ type: 'rally' }`.
+- **Guests.** A character with `"levelFrom": "lucky"` fights at that member's level, earns no XP and no chops (Warner). An encounter may
+  hand a member to the AI for one fight (`"auto": ["warner"]`, with the character's `autoAi` rows) and floor their HP (`"minHp"`).
+- **Encounter fields:** `"musicContinue": true` (the song already playing carries on: no restart, no win sting), `"countIn": "warner" |
+  "lucky" | "none"`, `"bpm"`, `"groove": 3` (pips under the lamp, set by `{ type: 'groove' }` events), `"status": { "diego": ["HIDING"] }`.
+- **Hooks** added: `onSkip(model, actor, reason)`, `onLockBreak(model, enemy, lock)`. **Events** added: `timing`, `lock`, `lockBreak`,
+  `rally`, `groove`, `stage` (a scripted piece of staging: the leg, dust) and `plan`.
+- **Rewards.** `model.bonusMoney` is added to a win (the Toll Booth's till). A sticker with `"moneyPct"` adds that share of the fight's
+  money. A rig with `"strumAmp"` changes what STRUM puts in the tank.
+
+### 8.2 PRACTICE in the model
+
+`src/data/practice.json` holds the trees; `src/engine/Practice.js` holds the page's rules (`nodeState`, `buyNode`, `grid`). A member's
+owned nodes ride in the save (`nodes`) and reach the fight through `partySeed`. A riff with `"node": "<node id>"` is known when its member
+owns that node. Riff fields the tier 1 nodes use: `scatter` (N hits on random enemies), `selfTuning`, `freeNextRiff` (the next riff anyone
+in the band plays costs no AMP), `notSelf`, `keepTurn` (the riff does not end the turn: `advance()` hands the same member back),
+`once: "round" | "fight"`, `ramp: { add, max }` (POW grows with each use in a row), `shed` (every status off, MELTING included), `echo` (it
+hits again at the top of the next round, free). The passives are named in `PASSIVES`: `lock_in` (+30% when the last combatant to act was
+the drummer) and `second_opinion` (`model.planFor(enemy)` decides the enemy's next move now, emits `{ type: 'plan', who, move, targets }`,
+and `decide()` holds the enemy to it).
+
 ## 9. Debug API (required; tests depend on it)
 
 Installed by `src/engine/Debug.js` on `window.__slime`:
@@ -403,7 +455,7 @@ Installed by `src/engine/Debug.js` on `window.__slime`:
 window.__slime = {
   ready,                        // Promise resolved when TitleScene is up
   game, state: GameState,
-  scene: () => activeSceneKey,  // 'Title' | 'Explore' | 'Battle' | 'Menu' | 'Freefall' | 'GameOver'
+  scene: () => activeSceneKey,  // 'Title' | 'Explore' | 'Battle' | 'Menu' | 'Freefall' | 'Parking' | 'GameOver'
   newGame(), load(slot), save(slot),
   loadSave(obj),                // start from a save object of any version (tests/fixtures/chNN_start.json)
   warp(mapId, x, y),            // from anywhere in Explore
@@ -415,12 +467,21 @@ window.__slime = {
   textInstant(bool),            // typewriter off
   autoAdvance(bool),            // dialogue advances itself; choices pick the first option unless chooseIndex is set
   chooseIndex: 0,
+  beat: null,                   // 'on' | 'off' forces every timed riff; null judges it on the clock (and lands it under autoAdvance)
+  parking: null,                // 'clean' | 'bumps' | 'bajonka' resolves the parking scene at once; null plays it
+  settings,                     // services.settings: Options values and the game-over count (smfos.settings, smfos.meta)
+  battle,                       // the running BattleScene (its model, clock and hud), or null
   waitFor(predicate, timeoutMs),
   snapshot(),                   // { map, x, y, flags, party, inventory, money }; in Explore also entities, followers, overlay, lights and hints: { talk, glints, breathing, breath }
   lastErrors: []                // console errors captured
 };
 ```
-URL params: `?debug=1` (overlay with map/x/y/fps), `?fast=1` (instant text, 4× transitions), `?mute=1`, `?slot=N`.
+URL params: `?debug=1` (overlay with map/x/y/fps), `?fast=1` (instant text, 4× transitions; it also parks the van by itself after two
+seconds), `?mute=1`, `?slot=N`.
+
+The browser suites from Chapter 2 on share one driver, `tests/lib/harness.mjs`: it opens the built game, probes what the player can see,
+walks by shortest path one key press a tile (`goTo`, `interact`, `fight`), answers menus from a plan, and plays battles through the real
+command windows with a brain the test supplies.
 
 ## 10. Scene flow
 

@@ -1,0 +1,158 @@
+{
+  "ch02_humidity": [
+    { "say": "Diego slides the door. Green fog rolls in.", "who": "narrator" },
+    { "move": { "who": "phoenix", "path": "R" } },
+    { "anim": { "who": "phoenix", "key": "phoenix_melt", "wait": true } },
+    { "say": "My brain thinks I am going to become a puddle. Put me in a Tupperware container.", "who": "phoenix", "portrait": "phoenix_melting" },
+    { "say": "Hold it together, Phoenix. We load in, we play fast, we get paid.", "who": "lucky" },
+    { "set": { "flags.melting": true } },
+    { "toast": "Phoenix is MELTING. It is the humidity. A Tupperware helps.", "tip": true },
+    { "say": "A red light in the fog. Bass through the mud.", "who": "narrator" }
+  ],
+
+  "ch02_welcome_fight": [
+    { "save": { "auto": true } },
+    { "battle": "ch02_welcome", "onWin": [
+      { "set": { "flags.cleared_ch02_welcome": true } },
+      { "run": "ch02_after_fight" }
+    ], "onLose": "gameover" }
+  ],
+
+  "ch02_nothing_respawns": [
+    { "say": "Nothing comes back here.", "who": "lucky" },
+    { "say": "That's beautiful, man.", "who": "diego" },
+    { "say": "It's not.", "who": "lucky" }
+  ],
+
+  "ch02_trench_van": [
+    { "say": "The van. Side door open. It smells like eleven coffees.", "who": "narrator" },
+    { "party": { "heal": true } },
+    { "toast": "The band sits down for a minute. HP and AMP restored." }
+  ],
+
+  "ch02_trench_valve": [
+    { "say": "IRRIGATION: ON. HUMIDITY: YES.", "who": "narrator" }
+  ],
+
+  "ch02_trench_crops": [
+    { "say": "They glow. They hum. One of them is looking at you. Do not hit the crops.", "who": "narrator" }
+  ],
+
+  "ch02_trench_boot": [
+    { "say": "A boot. Size: cybernetic.", "who": "narrator" }
+  ],
+
+  "ch02_trench_stake": [
+    { "say": "SECTOR 4. YIELD IS LOYALTY.", "who": "narrator" }
+  ],
+
+  "ch02_trench_post": [
+    { "say": "A scarecrow post with no scarecrow. The post is empty. That is worse.", "who": "narrator" }
+  ],
+
+  "ch02_trench_ruts": [
+    { "say": "Other vans. Other bands. The ruts go in. Fewer come out.", "who": "narrator" }
+  ],
+
+  "ch02_trench_fog": [
+    { "say": "My brain thinks I am 9% trench.", "who": "phoenix" }
+  ],
+
+  "ch02_trench_red_light": [
+    { "say": "A red light on a pole. Under it, something is playing in drop D.", "who": "narrator" }
+  ],
+
+  "ch02_trench_sprinkler_head": [
+    { "say": "A sprinkler head. It still turns. It is looking for a lawn.", "who": "narrator" }
+  ],
+
+  "ch02_thresher_fight": [
+    { "say": "It's idling. Fight it?", "who": "narrator" },
+    { "choice": [
+        { "text": "Yes", "then": [
+          { "battle": "ch02_thresher", "onWin": [
+            { "set": { "flags.cleared_ch02_thresher": true } },
+            { "say": "The arm goes slack. Somewhere above, a harvester notices it has one fewer.", "who": "narrator" },
+            { "run": "ch02_after_fight" }
+          ], "onLose": "gameover" }
+        ] },
+        { "text": "No", "then": [
+          { "say": "It keeps idling. It is paid by the hour. Nobody is.", "who": "narrator" }
+        ] }
+      ] }
+  ],
+
+  "ch02_trench_crate": [
+    { "if": "!flags.cleared_ch02_thresher", "then": [
+      { "say": "A crate, under the arm. The arm is idling. It is not idling enough.", "who": "narrator" }
+    ], "else": [
+      { "if": "!flags.ch02_crateTrench", "then": [
+        { "say": "A crate of somebody else's tour.", "who": "narrator" },
+        { "give": { "item": "rebar_corn_dog", "qty": 1 } },
+        { "give": { "money": 6 } },
+        { "set": { "flags.ch02_crateTrench": true } }
+      ], "else": [
+        { "say": "An empty crate. It toured harder than you.", "who": "narrator" }
+      ] }
+    ] }
+  ],
+
+  "ch02_ramp_top": [
+    { "say": "The band starts down with the gear. Phoenix drags the bass amp. It leaves a gray trail on the planks.", "who": "narrator" },
+    { "spawn": { "id": "baj_run", "sprite": "bajonka_snare", "x": 7, "y": 1, "facing": "down", "ghost": true } },
+    { "move": { "who": "baj_run", "path": "DDDDDDDDDDLLL", "speed": "run" } },
+    { "say": "Is she, uh. Is she crew?", "who": "warner" },
+    { "say": "My brain thinks she is management.", "who": "phoenix" },
+    { "sfx": "sneeze" },
+    { "despawn": "baj_run" },
+    { "set": { "flags.rampSeen": true } }
+  ],
+
+  "ch02_ramp_farmer_smoke": [
+    { "say": "Sixteen hours on the thresher. Then this. This is the good part.", "who": "farmer" }
+  ],
+
+  "ch02_ramp_farmer_kid": [
+    { "say": "Is the pink one the singer? My arm wants to know.", "who": "farmer_kid" }
+  ],
+
+  "ch02_ramp_promoter": [
+    { "if": "!flags.promoterMet", "then": [
+      { "set": { "flags.promoterMet": true } },
+      { "say": "Load-in's through there. Play like something's chasing you.", "who": "promoter" }
+    ], "else": [
+      { "say": "Door money's after. It's always after.", "who": "promoter" }
+    ] }
+  ],
+
+  "ch02_hose_fight": [
+    { "say": "It's twitching. Fight it?", "who": "narrator" },
+    { "choice": [
+        { "text": "Yes", "then": [
+          { "battle": "ch02_hose", "onWin": [
+            { "set": { "flags.cleared_ch02_hose": true } },
+            { "say": "The hose lies down. It was a good hose once.", "who": "narrator" },
+            { "run": "ch02_after_fight" }
+          ], "onLose": "gameover" }
+        ] },
+        { "text": "No", "then": [
+          { "say": "It coils tighter. It has been let go before.", "who": "narrator" }
+        ] }
+      ] }
+  ],
+
+  "ch02_ramp_crate": [
+    { "if": "!flags.cleared_ch02_hose", "then": [
+      { "say": "A gear crate. The hose is watching it. The hose is watching you.", "who": "narrator" }
+    ], "else": [
+      { "if": "!flags.ch02_crateRamp", "then": [
+        { "say": "A gear crate. Its band did not come back for it.", "who": "narrator" },
+        { "give": { "item": "coffee", "qty": 1 } },
+        { "give": { "item": "tupperware", "qty": 1 } },
+        { "set": { "flags.ch02_crateRamp": true } }
+      ], "else": [
+        { "say": "An empty gear crate. Load-in is forever.", "who": "narrator" }
+      ] }
+    ] }
+  ]
+}

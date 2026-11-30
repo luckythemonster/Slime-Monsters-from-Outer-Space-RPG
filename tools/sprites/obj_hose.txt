@@ -1,0 +1,49 @@
+# A coiled irrigation hose that has gone feral. The brass nozzle is up like a snake's head, and it twitches.
+name: obj_hose
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  g = #39ff8a     # hose shine
+  G = #1c8c48     # hose shade
+  c = #40e0f0     # a drip
+  t = #c89060     # brass shade
+  y = #f8d820     # brass nozzle
+  v = #3c8c40     # hose
+anim: idle  frames: 0 1  fps: 3
+
+frame 0: coiled a
+................
+..........kk....
+.........kyyk...
+.........ktyk...
+.........kvvk...
+........kvGk....
+...kkkkkkvGk....
+..kvgvvvvvvGkk..
+.kvgvkkkkkkvvGk.
+.kvvkGGGGGGkvGk.
+.kvvvkkkkkkvvGk.
+.kGvvvvvvvvvGGk.
+.kkGGGGGGGGGGkk.
+.kvkkkkkkkkkkvk.
+..kGGGGGGGGGGk..
+...kkkkkkkkkk...
+
+frame 1: coiled b (twitch)
+........kk......
+.......kyyk.....
+.......ktyk..c..
+........kvvk....
+........kvGk....
+........kvGk....
+...kkkkkkvGk....
+..kvvvgvvvvGkk..
+.kvvgvkkkkkvvGk.
+.kvvkGGGGGGkvGk.
+.kvvvkkkkkkvvGk.
+.kGvvvvvvvvvGGk.
+.kkGGGGGGGGGGkk.
+.kvkkkkkkkkkkvk.
+..kGGGGGGGGGGk..
+...kkkkkkkkkk...

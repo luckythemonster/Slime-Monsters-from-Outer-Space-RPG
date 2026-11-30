@@ -1,0 +1,61 @@
+{
+  "id": "ch02_dock",
+  "name": "The loading dock",
+  "tileset": "belt",
+  "music": null,
+  "ambient": "wind",
+  "battleBackground": "trench",
+  "onEnter": "ch02_dock_enter",
+  "followers": true,
+  "fieldStatus": { "id": "MELTING", "who": "phoenix", "sheet": "phoenix_melt", "condition": "flags.melting" },
+  "encounters": { "rate": 0, "pool": [] },
+  "legend": { "#": "dock_wall", ".": "dock_floor", ",": "dock_floor_b", "r": "dock_ramp", "b": "barrel", "H": "hall_door" },
+  "layers": {
+    "ground": [
+      "####################",
+      "####################",
+      "#.......,..,.,....,#",
+      "#.,..,...,.,,,,.,.,#",
+      "#,...,........,.,,,#",
+      "#..,,,.,.,...,,.,..#",
+      "#.,,...,.,,.,......#",
+      "#...,.,,.......,..,#",
+      "...,..........r..,,#",
+      "#...,.........r,..,#",
+      "#..,.......,.,...,.#",
+      "#....,,..,.,...,...#",
+      "#..,..,,,.,,.,,....#",
+      "####################"
+    ],
+    "deco": [
+      "                    ",
+      "                    ",
+      "   bb   bb       b  ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "H                   ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    "
+    ]
+  },
+  "spawn": { "x": 1, "y": 8, "facing": "right" },
+  "entities": [
+    { "id": "hall", "type": "object", "x": 0, "y": 8, "script": "ch02_dock_hall", "solid": true },
+    { "id": "trash", "type": "object", "sprite": "obj_trash_legs", "x": 5, "y": 6, "script": "ch02_dock_trash", "solid": true },
+    { "id": "rifle", "type": "object", "sprite": "obj_rifle", "x": 7, "y": 7, "script": "ch02_dock_rifle", "solid": true, "condition": "flags.dogAsked" },
+    { "id": "barrels", "type": "object", "x": 8, "y": 2, "script": "ch02_dock_barrels", "solid": true },
+    { "id": "barrels_b", "type": "object", "x": 9, "y": 2, "script": "ch02_dock_barrels", "solid": true },
+    { "id": "van", "type": "object", "sprite": "obj_van_rear", "x": 13, "y": 7, "script": "ch02_dock_van", "solid": true, "w": 3 },
+    { "id": "bajonka", "type": "save", "sprite": "bajonka_drive", "x": 12, "y": 7, "prompt": "INITIAL HERE. THE ENGINE IS RUNNING." },
+    { "id": "promoter", "type": "npc", "sprite": "npc_promoter", "x": 11, "y": 9, "facing": "left", "behavior": "idle", "script": "ch02_dock_promoter_talk", "condition": "!flags.clipboardSlapped" },
+    { "id": "sack", "type": "object", "sprite": "obj_sack", "x": 14, "y": 8, "script": "ch02_dock_sack", "solid": true, "condition": "!flags.clipboardSlapped" },
+    { "id": "clipboard", "type": "object", "sprite": "obj_clipboard_mud", "x": 10, "y": 10, "script": "ch02_dock_clipboard", "solid": true, "condition": "flags.clipboardDown" },
+    { "id": "promoter_zone", "type": "trigger", "x": 8, "y": 6, "w": 2, "h": 6, "script": "ch02_promoter", "once": true }
+  ]
+}

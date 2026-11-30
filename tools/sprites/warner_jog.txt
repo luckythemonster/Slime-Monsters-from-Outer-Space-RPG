@@ -1,0 +1,262 @@
+# Warner jogging off the stage and tossing a stick as he goes. 16x24, the same kid as warner.txt.
+# Contact frames: elbows bent, the stick in his right fist. Step frames: he is off the ground a pixel
+# and the stick is turning in the air above him.
+name: warner_jog
+frame: 16x24
+palette:
+  . = transparent # 
+  k = #141018     # outline
+  f = #f0c8a0     # skin
+  F = #c89060     # skin shadow
+  w = #f8f8f8     # eye white / tee
+  h = #d83030     # shaggy red hair, beard
+  b = #7c4c2c     # bag strap
+  g = #3c8c40     # jacket
+  G = #1c8c48     # jacket shadow
+  j = #3c5c9c     # jeans
+  J = #24386c     # jeans, far leg
+  B = #48281c     # stick bag
+  y = #f0dcb0     # drumsticks
+  H = #a84838     # hair and beard shade
+anim: walk_down  frames: 0 1 0 2  fps: 8
+anim: walk_up    frames: 3 4 3 5  fps: 8
+anim: walk_left  frames: 6 7 6 8  fps: 8
+anim: walk_right frames: 6 7 6 8  fps: 8  flipX: true
+anim: idle_down  frames: 0  fps: 1
+anim: idle_up    frames: 3  fps: 1
+anim: idle_left  frames: 6  fps: 1
+anim: idle_right frames: 6  fps: 1  flipX: true
+
+frame 0: down stand (stick in hand)
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhfhffhfhhhk.
+.khffkkffkkffhk.
+.khffwkffwkffhk.
+.khhffffffffhhk.
+..khhhfkkfhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
+.kggggwwwwggggk.
+ykggkgwwwwgkggk.
+ykGGkgwwwwgkGGk.
+.yffkgGwwGgkffk.
+.kkkkgGGGGgkkkk.
+....kgGGGGgk....
+....kjjjjjjk....
+....kjjjjjjk....
+....kjjkkjjk....
+....kjjkkjjk....
+....kkkkkkkk....
+....kkkkkkkk....
+
+frame 1: down step a (stick in the air)
+...y.kkkkkk.....
+..y.khhhhhhkk...
+.y..hhhhhhhhhk..
+y...hhhhhhhhhhk.
+.khhhfhffhfhhhk.
+.khffkkffkkffhk.
+.khffwkffwkffhk.
+.khhffffffffhhk.
+..khhhfkkfhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
+.kggggwwwwggggk.
+.kffkgwwwwgkggk.
+.kkkkgwwwwgkGGk.
+....kgGwwGgkffk.
+....kgGGGGgkkkk.
+................
+....kjjjjjjk....
+....kjjjjjjk....
+....kjjkkkkk....
+....kjjkkkkk....
+....kjjk........
+....kkkk........
+................
+
+frame 2: down step b (stick turning)
+y....kkkkkk.....
+y..kkhhhhhhkk...
+y.khhhhhhhhhhk..
+ykhhhhhhhhhhhhk.
+ykhhhfhffhfhhhk.
+.khffkkffkkffhk.
+.khffwkffwkffhk.
+.khhffffffffhhk.
+..khhhfkkfhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
+.kggggwwwwggggk.
+.kggkgwwwwgkggk.
+.kGGkgwwwwgkGGk.
+.kffkgGwwGgkffk.
+.kkkkgGGGGgkkkk.
+................
+....kjjjjjjk....
+....kjjjjjjk....
+....kkkkkjjk....
+....kkkkkjjk....
+........kjjk....
+........kkkk....
+................
+
+frame 3: up stand
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
+...kkggggggkkk..
+.kggggggbbggggk.
+.kggkggbbgggkggk
+.kGGkgbbBBggkGGy
+.kffkgbBBBBgkffy
+.kkkkgGBBBBgkkky
+....kgGGGGGgk...
+....kjjjjjjk....
+....kjjjjjjk....
+....kjjkkjjk....
+....kjjkkjjk....
+....kkkkkkkk....
+....kkkkkkkk....
+
+frame 4: up step a
+.....kkkkkk.y...
+...kkhhhhhhk.y..
+..khhhhhhhhh..y.
+.khhhhhhhhhh...y
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
+...kkggggggkkk..
+.kggggggbbggggk.
+.kggkggbbgggkffk
+.kGGkgbbBBggkkkk
+.kffkgbBBBBgk...
+.kkkkgGBBBBgk...
+................
+....kjjjjjjk....
+....kjjjjjjk....
+....kjjkkkkk....
+....kjjkkkkk....
+....kjjk........
+....kkkk........
+................
+
+frame 5: up step b
+.....kkkkkk....y
+...kkhhhhhhkk..y
+..khhhhhhhhhhk.y
+.khhhhhhhhhhhhky
+.khhhhhhhhhhhhky
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
+...kkggggggkkk..
+.kggggggbbggggk.
+.kggkggbbgggkggk
+.kGGkgbbBBggkGGk
+.kffkgbBBBBgkffk
+.kkkkgGBBBBgkkkk
+................
+....kjjjjjjk....
+....kjjjjjjk....
+....kkkkkjjk....
+....kkkkkjjk....
+........kjjk....
+........kkkk....
+................
+
+frame 6: left stand
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khfhhhhhhhhhhk.
+.kkkffhhhhhhhhk.
+.kwkffhhhhhhhhk.
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
+...kkkkggggkkk..
+...kkggggggkbk..
+..kggkgggggkBBk.
+.ykGGkgggggkBBk.
+ykffkkgGGGgkBBk.
+.kkkkkgGggGgkkk.
+.....kgGGGGgk...
+.....kjjjjjjk...
+.....kjjjjjjk...
+.....kjjkjjk....
+.....kjjkjjk....
+.....kkkkkkk....
+.....kkkkkkk....
+
+frame 7: left step a (stride)
+...y.kkkkkk.....
+..y.khhhhhhkk...
+.y..hhhhhhhhhk..
+y...hhhhhhhhhhk.
+.khfhhhhhhhhhhk.
+.kkkffhhhhhhhhk.
+.kwkffhhhhhhhhk.
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
+...kkkkggggkkk..
+...kkggggggkbk..
+..kggkgggggkBBk.
+..kggkgggggkBBk.
+...kGGkGGGgkBBk.
+...kffkGggGgkkk.
+...kkkkGGGGgk...
+.....kjjjjjjk...
+................
+....kjjjkJJJk...
+...kjjjk.kJJJk..
+..kjjk....kJJkk.
+..kkkk.....kkkk.
+..kkkk......kkk.
+
+frame 8: left step b (stride)
+y....kkkkkk.....
+y..kkhhhhhhkk...
+y.khhhhhhhhhhk..
+ykhhhhhhhhhhhhk.
+ykhfhhhhhhhhhhk.
+.kkkffhhhhhhhhk.
+.kwkffhhhhhhhhk.
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
+...kkkkggggkkk..
+...kkggggggkbk..
+..kggkgggggkBBk.
+.kGGkkgggggkBBk.
+kffkkkgGGGgkBBk.
+kkkk.kgGggGgkkk.
+.....kgGGGGgk...
+.....kjjjjjjk...
+................
+....kJJJkjjjk...
+...kJJJk.kjjjk..
+..kJJk....kjjkk.
+..kkkk.....kkkk.
+..kkkk......kkk.

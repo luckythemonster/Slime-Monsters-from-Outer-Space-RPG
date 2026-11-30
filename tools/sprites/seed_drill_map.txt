@@ -1,0 +1,135 @@
+# Seed Drill, map sprite (16x16): a squat planting robot. A rust-red box on two treads with a seed
+# hopper open on top, a slot of red eyes, and a drill bit (underneath from the front, out ahead from the
+# side). The treads and the bit turn; frame c rocks up a pixel.
+name: seed_drill_map
+frame: 16x16
+palette:
+  . = transparent # 
+  k = #141018     # outline
+  b = #a84838     # body
+  B = #6c2828     # body shade
+  y = #f8d820     # seed
+  o = #e88830     # seed shade
+  r = #d83030     # eyes
+  m = #9aa0a8     # drill
+  M = #5c6068     # drill shade
+  l = #c8ccd4     # drill flute
+  d = #5c6068     # tread
+  D = #30303c     # tread link
+anim: walk_down  frames: 0 1 0 2  fps: 8
+anim: walk_up    frames: 0 1 0 2  fps: 8
+anim: walk_left  frames: 3 4 3 5  fps: 8
+anim: walk_right frames: 3 4 3 5  fps: 8  flipX: true
+anim: idle_down  frames: 0 1  fps: 3
+anim: idle_up  frames: 0 1  fps: 3
+anim: idle_left  frames: 3 4  fps: 3
+anim: idle_right  frames: 3 4  fps: 3  flipX: true
+anim: idle  frames: 0 1  fps: 3
+
+frame 0: roll a
+................
+....kkkkkkkk....
+...kyoyyyoyyk...
+..kkkkkkkkkkkk..
+..kbbbbbbbbbBk..
+..kbkkkkkkkkBk..
+..kbkrrkkrrkBk..
+..kbkkkkkkkkBk..
+..kBbbbbbbbBBk..
+.kkkkkmmmmkkkkk.
+kdDdkklmmMkkdDdk
+kDdDk.kmlMk.kDdk
+kdDdk.klmMk.kdDk
+kDdDk..kMk..kDdk
+kkkkk..klk..kkkk
+........k.......
+
+frame 1: roll b
+................
+....kkkkkkkk....
+...kyyoyyyoyk...
+..kkkkkkkkkkkk..
+..kbbbbbbbbbBk..
+..kbkkkkkkkkBk..
+..kbkrrkkrrkBk..
+..kbkkkkkkkkBk..
+..kBbbbbbbbBBk..
+.kkkkkmmmmkkkkk.
+kDdDkkmlmMkkDdDk
+kdDdk.klmMk.kdDk
+kDdDk.kmlMk.kDdk
+kdDdk..klk..kdDk
+kkkkk..kMk..kkkk
+........k.......
+
+frame 2: roll c
+....kkkkkkkk....
+...kyoyyyoyyk...
+..kkkkkkkkkkkk..
+..kbbbbbbbbbBk..
+..kbkkkkkkkkBk..
+..kbkrrkkrrkBk..
+..kbkkkkkkkkBk..
+..kBbbbbbbbBBk..
+..kBBBBBBBBBBk..
+.kkkkkmmmmkkkkk.
+kDdDkkmlmMkkDdDk
+kdDdk.klmMk.kdDk
+kDdDk.kmlMk.kDdk
+kdDdk..klk..kdDk
+kkkkk..kMk..kkkk
+........k.......
+
+frame 3: side a
+................
+................
+................
+......kkkkkkkk..
+.....kyoyyyoyyk.
+....kkkkkkkkkkkk
+....kbbbbbbbbbBk
+...kkkkkkbbbbbBk
+..kkrrkkkbbbbbBk
+.kmkkkkkkbbbbbBk
+kmlmkBbbbbbbbBBk
+klmMkkkkkkkkkkkk
+.kmlkkdDdDdDdDdk
+..kkkkDdDdDdDdDk
+...k.kkkkkkkkkkk
+................
+
+frame 4: side b
+................
+................
+................
+......kkkkkkkk..
+.....kyoyyyoyyk.
+....kkkkkkkkkkkk
+....kbbbbbbbbbBk
+...kkkkkkbbbbbBk
+..kkrrkkkbbbbbBk
+.kmkkkkkkbbbbbBk
+kmmlkBbbbbbbbBBk
+kmlMkkkkkkkkkkkk
+.klmkkDdDdDdDdDk
+..kkkkdDdDdDdDdk
+...k.kkkkkkkkkkk
+................
+
+frame 5: side c
+................
+................
+......kkkkkkkk..
+.....kyoyyyoyyk.
+.....kyyoyyyoyk.
+....kbbbbbbbbbBk
+...kkkkkkbbbbbBk
+..kkrrkkkbbbbbBk
+.kmkkkkkkbbbbbBk
+..kkkkkkkbbbbbBk
+kmmlkBbbbbbbbBBk
+kmlMkkkkkkkkkkkk
+.klmkkDdDdDdDdDk
+..kkkkdDdDdDdDdk
+...k.kkkkkkkkkkk
+................

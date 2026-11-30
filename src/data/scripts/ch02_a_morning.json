@@ -1,0 +1,158 @@
+{
+  "ch02_door_diego": [
+    { "say": "My brain thinks a band is more than two people. My brain has read about it.", "who": "phoenix" },
+    { "sfx": "door" },
+    { "wait": 260 },
+    { "sfx": "door" },
+    { "wait": 260 },
+    { "sfx": "door" },
+    { "wait": 400 },
+    { "move": { "who": "player", "path": "U" } },
+    { "face": { "who": "player", "dir": "down" } },
+    { "spawn": { "id": "diego", "sprite": "diego", "x": 12, "y": 13, "facing": "up", "script": "ch02_apt_diego" } },
+    { "say": "The door opens on a man who fills the frame. He is holding a glued mohawk.", "who": "narrator" },
+    { "say": "Man, I think this is yours? Also I play guitar. The vibes last night were heavy.", "who": "diego" },
+    { "say": "That is a cop's hair.", "who": "lucky" },
+    { "say": "Whoa. Then it's nobody's. That's heavy too.", "who": "diego" },
+    { "say": "My brain thinks he said guitar.", "who": "phoenix" },
+    { "say": "Can you play loud?", "who": "lucky" },
+    { "say": "I can play whatever the room is feeling, man.", "who": "diego", "portrait": "diego_peace" },
+    { "say": "The room is feeling loud.", "who": "lucky" },
+    { "say": "Right on.", "who": "diego" },
+    { "give": { "item": "the_mohawk", "qty": 1, "toast": "Got The Mohawk. It is evidence. It can be worn." } },
+    { "party": { "add": "diego", "levelFrom": "lucky", "toast": "Diego joined." } },
+    { "set": { "flags.diegoJoined": true } },
+    { "say": "Can somebody fix his picture?", "who": "lucky" },
+    { "say": "It's okay, man. I'm used to doorways.", "who": "diego" },
+    { "move": { "who": "player", "path": "L" } },
+    { "move": { "who": "diego", "path": "U" } },
+    { "face": { "who": "player", "dir": "right" } },
+    { "say": "My brain thinks we still don't have a", "who": "phoenix" },
+    { "run": "ch02_door_warner" }
+  ],
+
+  "ch02_door_warner": [
+    { "sfx": "door_soft" },
+    { "wait": 600 },
+    { "move": { "who": "diego", "path": "UU", "wait": false } },
+    { "face": { "who": "player", "dir": "down" } },
+    { "spawn": { "id": "warner", "sprite": "warner", "x": 12, "y": 13, "facing": "up", "script": "ch02_apt_warner" } },
+    { "say": "The door again. A kid with a stick bag, looking at his shoes.", "who": "narrator" },
+    { "say": "Is this the band from the... the wave? Sorry, I had midterms.", "who": "warner" },
+    { "say": "You were at Palmer's. You threw up by the wall.", "who": "phoenix" },
+    { "say": "That was me. Sorry. We were Rat Fight. We broke up again.", "who": "warner", "portrait": "warner_sorry" },
+    { "say": "When the roof went last night, I knew it. I felt that same thing a year ago. In Duluth. I was studying. I meant to come.", "who": "warner" },
+    { "say": "My brain thinks the universe has a one-year turnaround.", "who": "phoenix" },
+    { "say": "You're a singer.", "who": "lucky" },
+    { "say": "I'd rather be behind something.", "who": "warner" },
+    { "say": "You cool with playing fast?", "who": "lucky" },
+    { "say": "Sure. Yes. Until finals.", "who": "warner" },
+    { "say": "He said 'until.' Everyone heard it.", "who": "narrator" },
+    { "party": { "add": "warner", "toast": "Warner joined. For now." } },
+    { "set": { "flags.warnerJoined": true } },
+    { "despawn": "bajonka_ch2" },
+    { "spawn": { "id": "baj_walk", "sprite": "bajonka", "x": 4, "y": 6, "facing": "down", "ghost": true } },
+    { "move": { "who": "diego", "path": "UUUUUUUULLLLLL", "wait": false } },
+    { "move": { "who": "baj_walk", "path": "DRRRRRRRDDDDD", "wait": false } },
+    { "move": { "who": "warner", "path": "UUUUUUUUUUULLLLLLLLL" } },
+    { "sfx": "sneeze" },
+    { "face": { "who": "diego", "dir": "up" } },
+    { "face": { "who": "warner", "dir": "up" } },
+    { "wait": 900 },
+    { "despawn": "baj_walk" }
+  ],
+
+  "ch02_apt_cupboard": [
+    { "if": "!flags.ch02_tupperwareTaken", "then": [
+      { "say": "Two containers with lids that fit. In this apartment that is a miracle.", "who": "narrator" },
+      { "give": { "item": "tupperware", "qty": 2 } },
+      { "set": { "flags.ch02_tupperwareTaken": true } }
+    ], "else": [
+      { "say": "The cupboard. One lid is left. It fits nothing.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch02_apt_bin": [
+    { "say": "It's a bin. It kept you overnight. It is still warm and slightly pink.", "who": "narrator" }
+  ],
+
+  "ch02_apt_couch": [
+    { "say": "Nobody is napping. The tour is today.", "who": "narrator" }
+  ],
+
+  "ch02_apt_amp": [
+    { "say": "It hums at a frequency Phoenix describes as 'rent.'", "who": "narrator" },
+    { "say": "My brain thinks it got two replies. A year apart.", "who": "phoenix" }
+  ],
+
+  "ch02_apt_diego": [
+    { "say": "That billboard has never blinked, man. That's not healthy for a billboard.", "who": "diego" }
+  ],
+
+  "ch02_apt_warner": [
+    { "say": "You have a Rat Fight poster. We made four of those.", "who": "warner" }
+  ],
+
+  "ch02_curb_van": [
+    { "say": "A van. No plates. A spiral on the side. It has been parked here for a year.", "who": "narrator" },
+    { "say": "My brain thinks nobody on this street owns a van.", "who": "phoenix" },
+    { "say": "Oh, nice. I painted that.", "who": "diego" },
+    { "say": "You painted a stranger's van.", "who": "lucky" },
+    { "say": "It looked like it needed it, man.", "who": "diego" },
+    { "sfx": "van_keys" },
+    { "say": "The keys fit. The thrusters are welded to the bumper. The mirror is duct tape.", "who": "narrator" },
+    { "say": "My brain thinks this is not a space vehicle.", "who": "phoenix" },
+    { "say": "It's a tour vehicle.", "who": "lucky" },
+    { "spawn": { "id": "baj_van", "sprite": "bajonka", "x": 12, "y": 8, "facing": "left", "ghost": true } },
+    { "move": { "who": "baj_van", "path": "LLLLD" } },
+    { "despawn": "baj_van" },
+    { "sfx": "sneeze" }
+  ],
+
+  "ch02_curb_tape": [
+    { "say": "PALMER'S (FORMERLY).", "who": "narrator" },
+    { "say": "My brain thinks I still work there. My brain thinks there is no there.", "who": "phoenix" }
+  ],
+
+  "ch02_curb_sign": [
+    { "say": "RENT DUE. ALSO: FINAL NOTICE. ALSO: RENT.", "who": "narrator" }
+  ],
+
+  "ch02_curb_spiral": [
+    { "say": "A spiral. Neon green. It drips. It has been dry for a year.", "who": "narrator" },
+    { "say": "The mirror: duct tape, load bearing.", "who": "narrator" }
+  ],
+
+  "ch02_curb_thrusters": [
+    { "say": "Welded to the bumper. The welds are signed with a paw print. No. That is rust.", "who": "narrator" }
+  ],
+
+  "ch02_curb_van_door": [
+    { "say": "The side door. It slides if you ask it twice.", "who": "narrator" },
+    { "choice": [
+        { "text": "Get in", "then": [
+          { "run": "ch02_title" }
+        ] },
+        { "text": "Not yet" }
+      ] }
+  ],
+
+  "ch02_title": [
+    { "save": { "auto": true } },
+    { "set": { "flags.vanBoarded": true } },
+    { "camera": { "fade": "out", "ms": 250 } },
+    { "setEntity": { "id": "player", "visible": false } },
+    { "despawn": "phoenix" },
+    { "despawn": "diego" },
+    { "despawn": "warner" },
+    { "camera": { "fade": "in", "ms": 250 } },
+    { "sfx": "thruster" },
+    { "anim": { "who": "van", "key": "obj_van_thrust", "wait": false } },
+    { "camera": { "shake": 500, "intensity": 0.01 } },
+    { "move": { "who": "van", "path": "UUUUUUUUUUU", "speed": "run" } },
+    { "camera": { "flash": 200 } },
+    { "music": "band_spud_nothin" },
+    { "card": { "lines": ["SLIME MONSTERS", "FROM OUTER SPACE"], "sub": "CHAPTER 2\nGIG IN THE POTATO BELT", "pattern": "space", "sprite": "obj_van_small", "ms": 3600, "skipAfter": 1200 } },
+    { "run": "ch02_van_drive" }
+  ]
+}

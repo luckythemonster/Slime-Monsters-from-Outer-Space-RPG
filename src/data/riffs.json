@@ -72,6 +72,20 @@
     },
     "desc": "Self BRISTLING 3."
   },
+  "guitar_swing": {
+    "name": "Guitar Swing",
+    "kind": "riff",
+    "who": "lucky",
+    "level": 1,
+    "flag": "guitarSwing",
+    "amp": 3,
+    "freq": "PHYS",
+    "pow": 120,
+    "target": "enemy",
+    "timed": true,
+    "anim": "swing",
+    "desc": "Timed. On the crash: a crit."
+  },
   "root_note": {
     "name": "Root Note",
     "kind": "riff",
@@ -111,7 +125,8 @@
       "turns": 3
     },
     "cure": [
-      "DAZED"
+      "DAZED",
+      "STUNNED"
     ],
     "desc": "Ally DEF +50% for 3. Cures DAZED."
   },
@@ -197,6 +212,225 @@
     "healPct": 50,
     "desc": "Toon to 0. Heals Brian 50%."
   },
+  "heavy": {
+    "name": "Heavy",
+    "kind": "riff",
+    "who": "diego",
+    "level": 1,
+    "amp": 4,
+    "freq": "HIGH",
+    "pow": 150,
+    "target": "enemy",
+    "desc": "Single. Heavy, man."
+  },
+  "nice_phrasing": {
+    "name": "Nice Phrasing",
+    "kind": "riff",
+    "who": "diego",
+    "level": 1,
+    "amp": 3,
+    "freq": "HIGH",
+    "pow": 110,
+    "bandBonus": 50,
+    "target": "enemy",
+    "desc": "Single. +50% after a bandmate riffs."
+  },
+  "positive_vibration": {
+    "name": "Positive Vibration",
+    "kind": "riff",
+    "who": "diego",
+    "level": 1,
+    "amp": 4,
+    "target": "ally",
+    "allyHealPct": 30,
+    "cure": [
+      "OUT_OF_TUNE"
+    ],
+    "desc": "Ally heals 30%. Cures OUT OF TUNE."
+  },
+  "hold_space": {
+    "name": "Hold Space",
+    "kind": "riff",
+    "who": "diego",
+    "level": 1,
+    "amp": 5,
+    "target": "ally",
+    "allyStatus": {
+      "id": "HOLD_SPACE",
+      "turns": 2
+    },
+    "desc": "Ally takes half damage for 2."
+  },
+  "play_fast": {
+    "name": "Play Fast",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "play_fast",
+    "amp": 5,
+    "freq": "HIGH",
+    "pow": 60,
+    "scatter": 3,
+    "target": "allEnemies",
+    "desc": "Three hits. Random targets."
+  },
+  "palm_mute": {
+    "name": "Palm Mute",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "palm_mute",
+    "amp": 4,
+    "freq": "HIGH",
+    "pow": 100,
+    "target": "enemy",
+    "selfTuning": true,
+    "desc": "Single. Lucky is TUNING after."
+  },
+  "this_ones_called": {
+    "name": "This One's Called",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "this_ones_called",
+    "amp": 4,
+    "target": "self",
+    "toon": 10,
+    "freeNextRiff": true,
+    "desc": "+10 Toon. The next riff is free."
+  },
+  "banter": {
+    "name": "Banter",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "banter",
+    "amp": 3,
+    "target": "enemy",
+    "status": {
+      "id": "HECKLED",
+      "turns": 3
+    },
+    "toon": 5,
+    "desc": "Enemy ATK -20% for 3. +5 Toon."
+  },
+  "long_leg": {
+    "name": "Long Leg",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "long_leg",
+    "amp": 2,
+    "target": "ally",
+    "notSelf": true,
+    "cure": [
+      "OUT_OF_TUNE"
+    ],
+    "allyAmp": 4,
+    "keepTurn": true,
+    "once": "round",
+    "desc": "Ally: cures OUT OF TUNE, +4 AMP. Keeps the turn."
+  },
+  "flying_squirrel": {
+    "name": "Flying Squirrel",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "flying_squirrel",
+    "amp": 4,
+    "target": "self",
+    "selfStatus": {
+      "id": "FLAT",
+      "turns": 0
+    },
+    "desc": "The next PHYS hit on Lucky misses."
+  },
+  "walking_line": {
+    "name": "Walking Line",
+    "kind": "riff",
+    "who": "phoenix",
+    "node": "walking_line",
+    "amp": 4,
+    "freq": "LOW",
+    "pow": 110,
+    "target": "enemy",
+    "ramp": {
+      "add": 20,
+      "max": 3
+    },
+    "desc": "Single. +20 each use in a row, three times."
+  },
+  "in_the_tupperware": {
+    "name": "Tupperware",
+    "kind": "riff",
+    "who": "phoenix",
+    "node": "tupperware",
+    "amp": 4,
+    "target": "self",
+    "healPct": 25,
+    "shed": true,
+    "desc": "Phoenix heals 25%. Sheds every status."
+  },
+  "sustain": {
+    "name": "Sustain",
+    "kind": "riff",
+    "who": "diego",
+    "node": "sustain",
+    "amp": 5,
+    "freq": "HIGH",
+    "pow": 90,
+    "target": "enemy",
+    "echo": true,
+    "desc": "Single. Rings again next round, free."
+  },
+  "bend": {
+    "name": "Bend",
+    "kind": "riff",
+    "who": "diego",
+    "node": "bend",
+    "amp": 4,
+    "freq": "HIGH",
+    "pow": 130,
+    "target": "enemy",
+    "status": {
+      "id": "OUT_OF_TUNE",
+      "chance": 40,
+      "turns": 3
+    },
+    "desc": "Single. 40% OUT OF TUNE."
+  },
+  "grounding": {
+    "name": "Grounding",
+    "kind": "riff",
+    "who": "diego",
+    "node": "grounding",
+    "amp": 5,
+    "target": "party",
+    "cure": [
+      "DAZED",
+      "STUNNED",
+      "TEMPO_DOWN"
+    ],
+    "desc": "The band: cures DAZED and TEMPO DOWN."
+  },
+  "raw_potato": {
+    "name": "Raw Potato",
+    "kind": "riff",
+    "who": "diego",
+    "node": "raw_potato",
+    "amp": 0,
+    "target": "self",
+    "healPct": 40,
+    "once": "fight",
+    "desc": "Diego heals 40%. Once a fight."
+  },
+  "crash": {
+    "name": "Crash",
+    "kind": "riff",
+    "who": "warner",
+    "level": 1,
+    "amp": 2,
+    "freq": "NOISE",
+    "pow": 110,
+    "target": "enemy",
+    "timed": true,
+    "anim": "crash",
+    "desc": "Timed. On the crash: a crit."
+  },
   "blast_beat": {
     "name": "Blast Beat",
     "kind": "auto",
@@ -247,6 +481,16 @@
     "pow": 160,
     "target": "highestAtk",
     "desc": "Highest-ATK enemy."
+  },
+  "crash_all": {
+    "name": "Crash",
+    "kind": "auto",
+    "who": "warner",
+    "freq": "NOISE",
+    "pow": 90,
+    "target": "allEnemies",
+    "anim": "crash",
+    "desc": "All enemies. By himself."
   },
   "shared_aura": {
     "name": "Shared Aura",
@@ -327,6 +571,23 @@
     "removeBuff": true,
     "word": "pop",
     "desc": "Single. Removes one buff.",
+    "toonCost": 25
+  },
+  "squelch": {
+    "name": "SQUELCH",
+    "kind": "noise",
+    "level": 1,
+    "collected": true,
+    "freq": "PHYS",
+    "pow": 140,
+    "target": "enemy",
+    "status": {
+      "id": "SLIMED",
+      "chance": 100,
+      "turns": 4
+    },
+    "word": "squelch",
+    "desc": "Single. SLIMED. From the landing.",
     "toonCost": 25
   },
   "kraaang": {

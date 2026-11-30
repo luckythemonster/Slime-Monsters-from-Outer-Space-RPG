@@ -33,8 +33,14 @@ export default class InsertWindow {
     this._auto = null;
   }
 
-  /** @param {{sprite: string, frame?: number|string, text?: string, who?: string}} opts */
-  show({ sprite, frame = 0, text = null, who = 'narrator' } = {}) {
+  /**
+   * `frame: "phone"` (or any `bare: true` insert) drops the window: the sprite is its own frame, drawn whole at 1x,
+   * and `pages` are printed on it, one page per confirm, inside `screen` (a rectangle on the sprite, in its own
+   * pixels). The eviction notice arrives that way, on Phoenix's cracked phone.
+   * @param {{sprite: string, frame?: number|string, text?: string, who?: string, bare?: boolean,
+   *          pages?: string[][], screen?: {x: number, y: number, w: number, h: number}, color?: string}} opts
+   */
+  show({ sprite, frame = 0, text = null, who = 'narrator', bare = false, pages = null, screen = null, color = null } = {}) {
     return new Promise((resolve) => {
       this._resolve = resolve;
       this.state = 'opening';
@@ -42,8 +48,53 @@ export default class InsertWindow {
       this.text = text;
       this.who = who;
       this.frame = frame;
-      this._open();
+      this.bare = !!bare || Array.isArray(pages);
+      this.pages = Array.isArray(pages) ? pages.map((p) => [].concat(p)) : null;
+      this.page = 0;
+      this.screen = screen;
+      this.color = color;
+      this.lines = [];
+      if (this.bare) this._openBare(); else this._open();
     });
+  }
+
+  /** The bare insert: sprite at 1x, centred; pages of short lines on its screen; confirm turns the page. */
+  _openBare() {
+    const ui = this.ui;
+    const has = this.sprite && ui.textures.exists(this.sprite);
+    const key = has ? this.sprite : ensurePlaceholder(ui);
+    this.placeholder = !has;
+    this.image = ui.add.image(Math.round(SCREEN_W / 2), 112, key, has ? this.frame : undefined).setDepth(DEPTH.DIALOGUE + 1);
+    const iw = this.image.width, ih = this.image.height;
+    const left = Math.round(SCREEN_W / 2 - iw / 2), top = Math.round(112 - ih / 2);
+    this.image.setPosition(left + iw / 2, top + ih / 2);
+    const sc = this.screen || { x: 4, y: 4, w: iw - 8, h: ih - 8 };
+    this.screenRect = { x: left + sc.x, y: top + sc.y, w: sc.w, h: sc.h };
+    sfx('item');
+    this.state = 'open';
+    this._showPage();
+    if (ui.autoAdvance) this._autoPage();
+  }
+
+  _showPage() {
+    for (const l of this.lines) l.destroy();
+    this.lines = [];
+    const page = (this.pages && this.pages[this.page]) || [];
+    const r = this.screenRect;
+    const y0 = r.y + Math.max(0, Math.floor((r.h - page.length * 10) / 2));
+    page.forEach((line, i) => {
+      const t = this.ui.add.text(Math.round(r.x + r.w / 2), y0 + i * 10, String(line), textStyle(this.color || COLORS.text)).setOrigin(0.5, 0).setDepth(DEPTH.DIALOGUE + 3);
+      this.lines.push(t);
+    });
+  }
+
+  _autoPage() {
+    this._auto = this.ui.time.delayedCall(60, () => { this._auto = null; if (this.state === 'open') { this._nextPage(); if (this.state === 'open') this._autoPage(); } });
+  }
+
+  _nextPage() {
+    if (this.pages && this.page < this.pages.length - 1) { this.page += 1; sfx('cursor'); this._showPage(); return; }
+    this._close();
   }
 
   async _open() {
@@ -87,7 +138,7 @@ export default class InsertWindow {
 
   onAction(action) {
     if (action !== 'confirm' || this.state !== 'open' || this.box) return;
-    this._close();
+    if (this.bare) this._nextPage(); else this._close();
   }
 
   async _close() {
@@ -96,6 +147,8 @@ export default class InsertWindow {
     this.image?.destroy();
     this.label?.destroy();
     this.image = this.label = null;
+    for (const l of this.lines || []) l.destroy();
+    this.lines = [];
     if (this.win) {
       await this.win.close(this.ui.textInstant);
       this.win.destroy();
@@ -108,6 +161,8 @@ export default class InsertWindow {
     if (this.state === 'closed') return;
     this.state = 'closing';
     if (this.box) { const b = this.box; this.box = null; b.forceClose(); }
+    for (const l of this.lines || []) l.destroy();
+    this.lines = [];
     this.image?.destroy();
     this.label?.destroy();
     this.win?.destroy();
@@ -124,6 +179,6 @@ export default class InsertWindow {
   }
 
   debugState() {
-    return { type: 'insert', state: this.state, sprite: this.sprite, placeholder: !!this.placeholder, text: !!this.text, box: this.box ? this.box.debugState() : null };
+    return { type: 'insert', state: this.state, sprite: this.sprite, placeholder: !!this.placeholder, text: !!this.text, box: this.box ? this.box.debugState() : null, bare: !!this.bare, page: this.page || 0, lines: (this.lines || []).map((l) => l.text) };
   }
 }

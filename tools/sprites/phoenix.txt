@@ -31,6 +31,8 @@ anim: trash_bag  frames: 14  fps: 1                    # CS-04: the trash bag
 anim: bass_mute  frames: 15  fps: 1                    # CS-15: hand flat on the strings
 # plaster-dust variant (design_feel "Palette discipline"): mid-tones -> #d8d8e0
 variant: phoenix_plaster  swap: s=#d8d8e0,S=#f0f0f4,z=#a0a0b0,h=#d8d8e0,e=#a0a0b0,j=#d8d8e0,J=#a0a0b0
+# melting in the Potato Belt's humidity: lenses fogged white, the slime glossier, a wet sheen on the hoodie
+variant: phoenix_melt     swap: S=#f8f8f8,w=#e8f0ff,s=#bcd0ec,z=#6c7890
 
 frame 0: down stand
 ................

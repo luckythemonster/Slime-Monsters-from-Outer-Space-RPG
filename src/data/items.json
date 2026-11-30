@@ -133,5 +133,44 @@
     "type": "key",
     "price": 0,
     "desc": "SLIME MONSTERS FROM OUTER SPACE: LIVE AT ZERKEL PIT. Hand-dubbed. You paid for it."
+  },
+  "tupperware": {
+    "name": "Tupperware",
+    "type": "consumable",
+    "effect": {
+      "hp": 15,
+      "cure": [
+        "MELTING"
+      ]
+    },
+    "price": 6,
+    "desc": "A lid that fits. Heals 15. Stops MELTING for a fight."
+  },
+  "rebar_corn_dog": {
+    "name": "Rebar Corn Dog",
+    "type": "consumable",
+    "effect": {
+      "hp": 45
+    },
+    "price": 5,
+    "desc": "The stick is rebar. Heals 45 HP."
+  },
+  "raw_cosmic_potatoes": {
+    "name": "Raw Cosmic Potatoes",
+    "type": "key",
+    "price": 0,
+    "desc": "A burlap sack. VANGUARD PROPERTY. It is the gig's whole pay."
+  },
+  "eviction_warning": {
+    "name": "Eviction Warning",
+    "type": "key",
+    "price": 0,
+    "desc": "FINAL NOTICE. PAST DUE: $2,112. It cannot be paid from here."
+  },
+  "damage_number": {
+    "name": "{var:bestSwing} (DAMAGE)",
+    "type": "key",
+    "price": 0,
+    "desc": "It's a number."
   }
 }

@@ -848,5 +848,587 @@
       { "do": "deep_cut", "target": "lowestHp", "weight": 3 }
     ],
     "drops": []
+  },
+  "sprinkler": {
+    "name": "Sprinkler Drone",
+    "sprite": "sprinkler_map",
+    "battleSprite": "sprinkler_b",
+    "size": 32,
+    "stats": {
+      "hp": 230,
+      "atk": 17,
+      "def": 8,
+      "spd": 12
+    },
+    "xp": 11,
+    "money": 3,
+    "weak": [
+      "HIGH"
+    ],
+    "resist": [
+      "PHYS"
+    ],
+    "scan": "My brain thinks it is the reason I am like this.",
+    "skills": {
+      "spray": {
+        "name": "Spray",
+        "freq": "NOISE",
+        "pow": 80
+      },
+      "mist": {
+        "name": "Mist",
+        "freq": "NOISE",
+        "pow": 40,
+        "target": "all",
+        "status": {
+          "id": "TEMPO_DOWN",
+          "chance": 30,
+          "turns": 3
+        }
+      }
+    },
+    "ai": [
+      {
+        "do": "spray",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "do": "mist",
+        "target": "all",
+        "weight": 2
+      }
+    ],
+    "drops": []
+  },
+  "scarecrow": {
+    "name": "Scarecrow Unit",
+    "sprite": "scarecrow_map",
+    "battleSprite": "scarecrow_b",
+    "size": 48,
+    "stats": {
+      "hp": 320,
+      "atk": 17,
+      "def": 10,
+      "spd": 6
+    },
+    "xp": 24,
+    "money": 6,
+    "weak": [
+      "NOISE"
+    ],
+    "resist": [
+      "LOW"
+    ],
+    "scan": "My brain thinks it scares the workers. The crows are fine.",
+    "skills": {
+      "loitering_notice": {
+        "name": "Loitering Notice",
+        "freq": "NOISE",
+        "pow": 90,
+        "status": {
+          "id": "OUT_OF_TUNE",
+          "chance": 40,
+          "turns": 3
+        }
+      },
+      "yield_review": {
+        "name": "Yield Review",
+        "target": "allies",
+        "allyStatus": {
+          "id": "YIELD_UP",
+          "turns": 2
+        }
+      },
+      "stare": {
+        "name": "Stare",
+        "status": {
+          "id": "DAZED",
+          "chance": 30,
+          "turns": 1
+        }
+      }
+    },
+    "ai": [
+      {
+        "do": "loitering_notice",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "if": "allies > 0",
+        "do": "yield_review",
+        "target": "allies",
+        "weight": 2
+      },
+      {
+        "do": "stare",
+        "target": "random",
+        "weight": 2
+      }
+    ],
+    "drops": []
+  },
+  "gnat": {
+    "name": "Glow Gnat",
+    "sprite": "gnat_map",
+    "battleSprite": "gnat_b",
+    "size": 32,
+    "stats": {
+      "hp": 120,
+      "atk": 14,
+      "def": 5,
+      "spd": 14
+    },
+    "xp": 7,
+    "money": 2,
+    "weak": [
+      "PHYS"
+    ],
+    "resist": [
+      "NOISE"
+    ],
+    "scan": "My brain thinks they should not glow. Nothing here should glow.",
+    "skills": {
+      "bite": {
+        "name": "Bite",
+        "freq": "PHYS",
+        "pow": 70
+      },
+      "swarm": {
+        "name": "Swarm",
+        "freq": "PHYS",
+        "pow": 50,
+        "target": "all"
+      }
+    },
+    "ai": [
+      {
+        "do": "bite",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "if": "allies == 2",
+        "do": "swarm",
+        "target": "all",
+        "weight": 3
+      }
+    ],
+    "drops": []
+  },
+  "seed_drill": {
+    "name": "Seed Drill",
+    "sprite": "seed_drill_map",
+    "battleSprite": "seed_drill_b",
+    "size": 32,
+    "stats": {
+      "hp": 250,
+      "atk": 17,
+      "def": 12,
+      "spd": 9
+    },
+    "xp": 12,
+    "money": 4,
+    "weak": [
+      "LOW"
+    ],
+    "resist": [
+      "HIGH"
+    ],
+    "scan": "My brain thinks it is planting something. In us.",
+    "skills": {
+      "burrow": {
+        "name": "Burrow",
+        "telegraph": "erupt",
+        "anim": "burrow",
+        "selfStatus": {
+          "id": "BURROWED"
+        },
+        "text": "Seed Drill goes under. The mud moves toward {target}."
+      },
+      "erupt": {
+        "name": "Erupt",
+        "freq": "PHYS",
+        "pow": 150,
+        "text": "Seed Drill comes up underneath!"
+      },
+      "drill": {
+        "name": "Drill",
+        "freq": "PHYS",
+        "pow": 90
+      }
+    },
+    "ai": [
+      {
+        "do": "burrow",
+        "target": "random",
+        "weight": 3
+      },
+      {
+        "do": "drill",
+        "target": "random",
+        "weight": 3
+      }
+    ],
+    "drops": []
+  },
+  "duster": {
+    "name": "Crop Duster",
+    "sprite": "duster_map",
+    "battleSprite": "duster_b",
+    "size": 32,
+    "stats": {
+      "hp": 290,
+      "atk": 16,
+      "def": 7,
+      "spd": 13
+    },
+    "xp": 9,
+    "money": 5,
+    "weak": [
+      "LOW"
+    ],
+    "resist": [
+      "PHYS"
+    ],
+    "scan": "My brain thinks that powder is not organic.",
+    "skills": {
+      "dust": {
+        "name": "Dust",
+        "target": "all",
+        "status": {
+          "id": "OUT_OF_TUNE",
+          "chance": 40,
+          "turns": 3
+        }
+      },
+      "strafe": {
+        "name": "Strafe",
+        "freq": "PHYS",
+        "pow": 100
+      }
+    },
+    "ai": [
+      {
+        "do": "strafe",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "do": "dust",
+        "target": "all",
+        "weight": 2
+      },
+      {
+        "if": "hpPct < 25 && allies == 0",
+        "do": "flee",
+        "weight": 4
+      }
+    ],
+    "drops": []
+  },
+  "thresher": {
+    "name": "Thresher Arm",
+    "sprite": "obj_thresher_arm",
+    "battleSprite": "thresher_b",
+    "size": 64,
+    "stats": {
+      "hp": 700,
+      "atk": 17,
+      "def": 13,
+      "spd": 5
+    },
+    "xp": 26,
+    "money": 9,
+    "weak": [
+      "NOISE"
+    ],
+    "resist": [
+      "PHYS"
+    ],
+    "scan": "My brain thinks there is a whole harvester attached to that.",
+    "skills": {
+      "thresh": {
+        "name": "Thresh",
+        "freq": "PHYS",
+        "pow": 120,
+        "target": "randomN",
+        "count": 2
+      },
+      "jam": {
+        "name": "Jam",
+        "target": "self",
+        "anim": "jam",
+        "selfStatus": {
+          "id": "DAZED",
+          "turns": 1
+        },
+        "text": "Thresher Arm jams."
+      }
+    },
+    "ai": [
+      {
+        "if": "every(3)",
+        "do": "jam",
+        "target": "self",
+        "weight": 100
+      },
+      {
+        "do": "thresh",
+        "target": "randomN",
+        "weight": 1
+      }
+    ],
+    "drops": []
+  },
+  "hose": {
+    "name": "Feral Hose",
+    "sprite": "obj_hose",
+    "battleSprite": "hose_b",
+    "size": 32,
+    "stats": {
+      "hp": 520,
+      "atk": 20,
+      "def": 6,
+      "spd": 11
+    },
+    "xp": 20,
+    "money": 5,
+    "weak": [
+      "HIGH"
+    ],
+    "resist": [
+      "LOW"
+    ],
+    "scan": "My brain thinks it used to have a job.",
+    "skills": {
+      "whip": {
+        "name": "Whip",
+        "freq": "PHYS",
+        "pow": 100
+      },
+      "soak": {
+        "name": "Soak",
+        "freq": "NOISE",
+        "pow": 70,
+        "status": {
+          "id": "MELTING",
+          "only": "phoenix",
+          "chance": 100
+        }
+      }
+    },
+    "ai": [
+      {
+        "do": "whip",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "do": "soak",
+        "target": "random",
+        "weight": 2
+      }
+    ],
+    "drops": []
+  },
+  "toll_booth": {
+    "name": "The Toll Booth",
+    "sprite": "obj_toll_booth",
+    "battleSprite": "toll_booth_b",
+    "size": 64,
+    "stats": {
+      "hp": 700,
+      "atk": 20,
+      "def": 14,
+      "spd": 4
+    },
+    "xp": 60,
+    "money": 12,
+    "weak": [
+      "NOISE"
+    ],
+    "resist": [
+      "PHYS"
+    ],
+    "scan": "My brain thinks it takes cards. My brain thinks it took ours.",
+    "skills": {
+      "gate_arm": {
+        "name": "Gate Arm",
+        "freq": "PHYS",
+        "pow": 110
+      },
+      "exact_change": {
+        "name": "Exact Change",
+        "freq": "NOISE",
+        "pow": 70,
+        "moneyLoss": 1
+      },
+      "lane_closed": {
+        "name": "Lane Closed",
+        "target": "all",
+        "status": {
+          "id": "TEMPO_DOWN",
+          "chance": 100,
+          "turns": 3
+        },
+        "text": "The Toll Booth: LANE CLOSED."
+      },
+      "out_of_order": {
+        "name": "Out of Order",
+        "target": "self",
+        "anim": "out_of_order",
+        "selfStatus": {
+          "id": "DAZED",
+          "turns": 1
+        },
+        "text": "The Toll Booth is OUT OF ORDER."
+      }
+    },
+    "ai": [
+      {
+        "if": "every(4)",
+        "do": "out_of_order",
+        "target": "self",
+        "weight": 100
+      },
+      {
+        "do": "gate_arm",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "do": "exact_change",
+        "target": "random",
+        "weight": 3
+      },
+      {
+        "do": "lane_closed",
+        "target": "all",
+        "weight": 2
+      }
+    ],
+    "drops": []
+  },
+  "the_pit": {
+    "name": "THE PIT",
+    "sprite": "npc_farmer_tiller",
+    "battleSprite": "the_pit_b",
+    "size": 64,
+    "stats": {
+      "hp": 300,
+      "atk": 6,
+      "def": 0,
+      "spd": 8
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [
+      "NOISE"
+    ],
+    "resist": [],
+    "scan": "My brain thinks they like us. My brain thinks that is the dangerous part.",
+    "skills": {
+      "stage_dive": {
+        "name": "Stage Dive",
+        "freq": "PHYS",
+        "pow": 40
+      }
+    },
+    "ai": [
+      {
+        "do": "stage_dive",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": []
+  },
+  "riot_drone": {
+    "name": "Riot Drone",
+    "sprite": "obj_drone_wreck_riot",
+    "battleSprite": "riot_drone_b",
+    "size": 48,
+    "stats": {
+      "hp": 480,
+      "atk": 16,
+      "def": 14,
+      "spd": 10
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks we missed a time signature change.",
+    "fullName": "Vanguard Riot Drone",
+    "armored": true,
+    "skills": {
+      "lock_on": {
+        "name": "Lock On",
+        "telegraph": "zap",
+        "anim": "lock"
+      },
+      "zap": {
+        "name": "ZAP",
+        "freq": "NOISE",
+        "pow": 170,
+        "word": "zap",
+        "status": {
+          "id": "STUNNED",
+          "chance": 100,
+          "turns": 1
+        }
+      },
+      "bump": {
+        "name": "Bump",
+        "freq": "PHYS",
+        "pow": 90
+      },
+      "descend": {
+        "name": "Descend",
+        "target": "self",
+        "text": "The third drone is still coming down through the roof."
+      }
+    },
+    "ai": [
+      {
+        "if": "lostLock",
+        "do": "bump",
+        "target": "random",
+        "weight": 100
+      },
+      {
+        "if": "round == 1 && slot == 0",
+        "do": "lock_on",
+        "target": "who:lucky",
+        "weight": 100
+      },
+      {
+        "if": "round == 1 && slot == 1",
+        "do": "lock_on",
+        "target": "who:phoenix",
+        "weight": 100
+      },
+      {
+        "if": "round == 1 && slot == 2",
+        "do": "descend",
+        "target": "self",
+        "weight": 100
+      },
+      {
+        "if": "round == 2 && slot == 2",
+        "do": "lock_on",
+        "target": "who:warner",
+        "weight": 100
+      },
+      {
+        "if": "round > 1",
+        "do": "lock_on",
+        "target": "highestAtkUnlocked",
+        "weight": 1
+      }
+    ],
+    "drops": []
   }
 }

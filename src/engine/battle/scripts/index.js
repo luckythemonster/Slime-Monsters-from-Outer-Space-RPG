@@ -4,8 +4,9 @@
 // Chapter 1 keeps its ep0_ keys; from Chapter 2 on keys carry the chapter prefix (ch02_, ch03_, ...).
 // Pure module: no Phaser.
 import { CH01_SCRIPTS } from './ch01.js';
+import { CH02_SCRIPTS } from './ch02.js';
 
-const CHAPTER_TABLES = [CH01_SCRIPTS];
+const CHAPTER_TABLES = [CH01_SCRIPTS, CH02_SCRIPTS];
 
 function merge(tables) {
   const out = {};

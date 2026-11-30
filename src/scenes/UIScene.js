@@ -22,6 +22,9 @@ import ListMenu from '../ui/ListMenu.js';
 import Caption from '../ui/Caption.js';
 import Toast from '../ui/Toast.js';
 import InsertWindow from '../ui/InsertWindow.js';
+import Card from '../ui/Card.js';
+import PracticePanel from '../ui/PracticePanel.js';
+import { runPractice } from '../ui/Practice.js';
 import Window from '../ui/Window.js';
 import { expandVars } from '../engine/TextVars.js';
 import { DEPTH, KEY_ACTIONS, SCREEN_W, SCREEN_H, CHAR_W, COLORS, textStyle } from '../ui/theme.js';
@@ -148,6 +151,23 @@ export default class UIScene extends Phaser.Scene {
   caption(text, ms = 1500, opts = {}) {
     const cap = new Caption(this);
     return this._runModal(cap, () => cap.show(expandVars(text, services.state), ms, opts || {}));
+  }
+
+  /** Title card with a background pattern and a sprite crossing it (the Chapter 2 card). */
+  card(opts = {}) {
+    const card = new Card(this);
+    return this._runModal(card, () => card.show(opts || {}));
+  }
+
+  /** The PRACTICE grid for one visit; resolves { type: 'cancel' } or { type: 'node', member, node, sel }. */
+  practice(opts = {}) {
+    const panel = new PracticePanel(this, opts);
+    return this._runModal(panel, () => panel.show());
+  }
+
+  /** The whole PRACTICE page (grid, question, chop spent) until the player backs out. */
+  runPractice(state = services.state, closed = () => false) {
+    return runPractice(this, state, closed);
   }
 
   /** Centred 128×72 sprite window with an optional narrator line (DESIGN E9). */

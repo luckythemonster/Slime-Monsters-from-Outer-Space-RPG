@@ -1,0 +1,27 @@
+# Gear layer: The Mohawk on Lucky's battle sprite. A serrated green crest glued along the top of the head, over
+# the antennae. It stays on through a hit and through the swing. On the puddle it lies flat.
+name: lucky_battle__the_mohawk
+layer: lucky_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  g = #39ff8a     # glued green, one shade too bright
+  G = #1c8c48     # shade
+  l = #c8ccd4     # the glue line
+
+piece crest: 13x4
+.k.k.k.k.k.k.
+kgkgkgkgkgkgk
+kgggggggggggk
+kgGgGgGgGgGGk
+
+piece flat: 13x3
+.kkkkkkkkkkk.
+kgGggggGggglk
+.kkkkkkkkkkk.
+
+place: frames: 0 2 3 4 5 6 9 10 11 13  piece: crest  at: 9,0
+place: frames: 1 12                    piece: crest  at: 9,1
+place: frames: 7                       piece: crest  at: 11,1
+place: frames: 8                       piece: flat   at: 9,23

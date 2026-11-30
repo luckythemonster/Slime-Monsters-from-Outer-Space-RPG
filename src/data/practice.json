@@ -1,0 +1,212 @@
+{
+  "tiers": [
+    {
+      "tier": 0,
+      "opens": 1,
+      "cost": 0
+    },
+    {
+      "tier": 1,
+      "opens": 2,
+      "cost": 1
+    },
+    {
+      "tier": 2,
+      "opens": 4,
+      "cost": 2
+    },
+    {
+      "tier": 3,
+      "opens": 7,
+      "cost": 3
+    },
+    {
+      "tier": 4,
+      "opens": 10,
+      "cost": 4
+    }
+  ],
+  "nodesPerTier": [
+    0,
+    2,
+    2,
+    2,
+    1
+  ],
+  "members": {
+    "lucky": [
+      {
+        "id": "guitar",
+        "name": "GUITAR",
+        "tag": "HIGH",
+        "kit": "Power Chord. Feedback Squeal.",
+        "nodes": [
+          {
+            "id": "play_fast",
+            "tier": 1,
+            "name": "Play Fast",
+            "riff": "play_fast",
+            "help": "5 AMP. Three hits at POW 60, random targets."
+          },
+          {
+            "id": "palm_mute",
+            "tier": 1,
+            "name": "Palm Mute",
+            "riff": "palm_mute",
+            "help": "4 AMP. POW 100, and Lucky is TUNING until their next turn."
+          }
+        ]
+      },
+      {
+        "id": "voice",
+        "name": "VOICE",
+        "tag": "NOISE",
+        "kit": "Headache.",
+        "nodes": [
+          {
+            "id": "this_ones_called",
+            "tier": 1,
+            "name": "This One's Called",
+            "riff": "this_ones_called",
+            "help": "4 AMP. +10 Toon, and the next riff anyone plays costs no AMP."
+          },
+          {
+            "id": "banter",
+            "tier": 1,
+            "name": "Banter",
+            "riff": "banter",
+            "help": "3 AMP. One enemy's ATK down 20% for 3 rounds, +5 Toon."
+          }
+        ]
+      },
+      {
+        "id": "slime",
+        "name": "SLIME",
+        "tag": "PHYS",
+        "kit": "Pseudopod Slap. Bristle. Crits slime.",
+        "nodes": [
+          {
+            "id": "long_leg",
+            "tier": 1,
+            "name": "Long Leg",
+            "riff": "long_leg",
+            "help": "2 AMP. Cures an ally's OUT OF TUNE and gives them 4 AMP. Does not end the turn. Once a round."
+          },
+          {
+            "id": "flying_squirrel",
+            "tier": 1,
+            "name": "Flying Squirrel",
+            "riff": "flying_squirrel",
+            "help": "4 AMP. Flatten. The next PHYS hit on Lucky misses."
+          }
+        ]
+      }
+    ],
+    "phoenix": [
+      {
+        "id": "bass",
+        "name": "BASS",
+        "tag": "LOW",
+        "kit": "Root Note. Drone Note. Rent Is Due.",
+        "nodes": [
+          {
+            "id": "walking_line",
+            "tier": 1,
+            "name": "Walking Line",
+            "riff": "walking_line",
+            "help": "4 AMP. POW 110. Each use in a row adds 20, three times."
+          },
+          {
+            "id": "lock_in",
+            "tier": 1,
+            "name": "Lock In",
+            "passive": "lock_in",
+            "help": "Always on. +30% when Phoenix acts directly after the drummer."
+          }
+        ]
+      },
+      {
+        "id": "brain",
+        "name": "BRAIN",
+        "tag": "support",
+        "kit": "My Brain Thinks. Deadpan.",
+        "nodes": [
+          {
+            "id": "tupperware",
+            "tier": 1,
+            "name": "Tupperware",
+            "riff": "in_the_tupperware",
+            "help": "4 AMP. Phoenix heals 25% and sheds every status, MELTING included."
+          },
+          {
+            "id": "second_opinion",
+            "tier": 1,
+            "name": "Second Opinion",
+            "passive": "second_opinion",
+            "help": "Always on. My Brain Thinks also shows the enemy's next move."
+          }
+        ]
+      },
+      {
+        "id": "synth",
+        "name": "SYNTH",
+        "tag": "",
+        "closed": true,
+        "nodes": []
+      }
+    ],
+    "diego": [
+      {
+        "id": "strat",
+        "name": "STRAT",
+        "tag": "HIGH",
+        "kit": "Heavy. Nice Phrasing.",
+        "nodes": [
+          {
+            "id": "sustain",
+            "tier": 1,
+            "name": "Sustain",
+            "riff": "sustain",
+            "help": "5 AMP. POW 90 now and again next round, free."
+          },
+          {
+            "id": "bend",
+            "tier": 1,
+            "name": "Bend",
+            "riff": "bend",
+            "help": "4 AMP. POW 130, 40% OUT OF TUNE."
+          }
+        ]
+      },
+      {
+        "id": "vibes",
+        "name": "VIBES",
+        "tag": "support",
+        "kit": "Positive Vibration. Hold Space.",
+        "nodes": [
+          {
+            "id": "grounding",
+            "tier": 1,
+            "name": "Grounding",
+            "riff": "grounding",
+            "help": "5 AMP. Cures DAZED and TEMPO DOWN on the band."
+          },
+          {
+            "id": "raw_potato",
+            "tier": 1,
+            "name": "Raw Potato",
+            "riff": "raw_potato",
+            "help": "Free. Once a fight. Diego heals 40%."
+          }
+        ]
+      },
+      {
+        "id": "talk",
+        "name": "TALK",
+        "tag": "",
+        "closed": true,
+        "nodes": []
+      }
+    ]
+  }
+}

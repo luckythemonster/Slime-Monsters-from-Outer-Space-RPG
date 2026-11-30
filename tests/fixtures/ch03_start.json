@@ -1,0 +1,327 @@
+{
+  "version": 2,
+  "chapter": 2,
+  "map": "ch02_van",
+  "x": 10,
+  "y": 4,
+  "facing": "right",
+  "flags": {
+    "visited_pod_bay": true,
+    "podIntro": true,
+    "trig_pod_bay_dad_1": true,
+    "trig_pod_bay_dad_2": true,
+    "trig_pod_bay_dad_3": true,
+    "trig_pod_bay_dad_4": true,
+    "podSpeakerSlapped": true,
+    "trig_pod_bay_dad_4_mmf": true,
+    "trig_pod_bay_dad_3_mmf": true,
+    "trig_pod_bay_dad_2_mmf": true,
+    "trig_pod_bay_dad_1_mmf": true,
+    "ejected": true,
+    "freefallSkipped": false,
+    "visited_alley": true,
+    "tutorialDone": true,
+    "phoenixJoined": true,
+    "metPhoenix": true,
+    "droneDefeated": true,
+    "pizzaBoxLooted": true,
+    "bajonkaSeen": true,
+    "visited_street_cedar": true,
+    "visited_apartment": true,
+    "visited_rooftops": true,
+    "visited_garage_north": true,
+    "signalSent": true,
+    "weekLater": true,
+    "hubOpen": true,
+    "couchCushions": true,
+    "aptBajonkaRead": true,
+    "fridgeLooted": true,
+    "bassTaken": true,
+    "trig_apartment_autosave_door": true,
+    "trig_street_cedar_towers_autosave": true,
+    "visited_coffee_shop": true,
+    "flyerPosted": true,
+    "brianJoined": true,
+    "ryanCalled": true,
+    "brianCalledRyan": true,
+    "cleared_slush": true,
+    "cleared_scooters": true,
+    "visited_city_sound_hall": true,
+    "trig_city_sound_hall_ryan_arrives": true,
+    "ryanArrived": true,
+    "hasBajonka": true,
+    "visited_room4": true,
+    "auditionStarted": true,
+    "auditionWon": true,
+    "auditionDone": true,
+    "ryanJoined": true,
+    "monthLater": true,
+    "monthLaterRan": true,
+    "visited_zerkel_pit": true,
+    "zerkelWon": true,
+    "zerkelPlayed": true,
+    "zerkelLetGo": true,
+    "kraaangFired": true,
+    "brianFried": true,
+    "pedalboardFried": true,
+    "brianQuit": true,
+    "hasPalmersFlyer": true,
+    "gigFlyer": true,
+    "visited_palmers": true,
+    "jukeboxPlayed": true,
+    "trig_palmers_stage": true,
+    "onStage": true,
+    "mohawkOff": true,
+    "letGo": true,
+    "eternityChoice": "letGo",
+    "eternityArmed": true,
+    "eternityFired": true,
+    "eternityDone": true,
+    "visited_palmers_rubble": true,
+    "luckyRageLocked": false,
+    "ryanQuit": true,
+    "ch1Complete": true,
+    "ch2Started": true,
+    "looked_apartment_cupboard": true,
+    "ch02_tupperwareTaken": true,
+    "diegoJoined": true,
+    "warnerJoined": true,
+    "visited_ch02_curb": true,
+    "looked_ch02_curb_van_spiral": true,
+    "looked_ch02_curb_van_door": true,
+    "vanBoarded": true,
+    "visited_ch02_van": true,
+    "visited_ch02_lanes": true,
+    "looked_ch02_lanes_sign_route_b": true,
+    "trig_ch02_lanes_the_name": true,
+    "nameSaid": true,
+    "tollPaid": true,
+    "parked": true,
+    "bajonkaParked": false,
+    "visited_ch02_descent": true,
+    "landed": true,
+    "visited_ch02_trench": true,
+    "melting": true,
+    "beatTaught": true,
+    "cleared_ch02_welcome": true,
+    "stingNoted": true,
+    "looked_ch02_trench_valve_a": true,
+    "cleared_ch02_gnats": true,
+    "cleared_ch02_seed_drills": true,
+    "visited_ch02_ramp": true,
+    "rampSeen": true,
+    "cleared_ch02_duster": true,
+    "cleared_ch02_sprinklers": true,
+    "practiceSeen": true,
+    "promoterMet": true,
+    "visited_ch02_barn": true,
+    "loadedIn": true,
+    "sawCropRotation": true,
+    "looked_ch02_barn_swap_b": true,
+    "looked_ch02_barn_bar_b": true,
+    "trig_ch02_barn_khakis": true,
+    "sawKhakis": true,
+    "ch02_stickerGiven": true,
+    "onStageBelt": true,
+    "setPlayed": true,
+    "breachStarted": true,
+    "guitarSwing": true,
+    "riotWon": true,
+    "visited_ch02_dock": true,
+    "dogAsked": true,
+    "bajonkaSummon": true,
+    "gait_diego": false,
+    "gait_warner": false,
+    "visited_ch02_barn_breach": true,
+    "looked_ch02_barn_breach_clipboard": true,
+    "looked_ch02_dock_trash": true,
+    "trig_ch02_dock_promoter_zone": true,
+    "clipboardDown": true,
+    "clipboardSlapped": true,
+    "looked_ch02_dock_clipboard": true,
+    "looked_ch02_dock_van": true,
+    "evictionWarned": true,
+    "looked_ch02_van_sack": true,
+    "looked_ch02_van_cup_holder": true,
+    "ch2Complete": true
+  },
+  "vars": {
+    "billboardsTagged": 0,
+    "lastAutosave": "ch02_barn",
+    "flyerText": 2,
+    "saveCount": 6,
+    "weedCount": 4,
+    "contractPages": 4,
+    "zerkelChoice": 0,
+    "quitResponse": 1,
+    "crowdBank": 130,
+    "parkTries": 0,
+    "setOnBeat": 2,
+    "bestSwing": 194,
+    "deadlineLabel": "EVICTION",
+    "deadlineValue": "PENDING"
+  },
+  "money": 4,
+  "party": [
+    {
+      "id": "lucky",
+      "level": 10,
+      "xp": 506,
+      "hp": 82,
+      "amp": 24,
+      "equip": {
+        "instrument": "beatup_guitar",
+        "rig": null,
+        "wear": null,
+        "sticker": null
+      },
+      "status": [],
+      "chops": 1,
+      "nodes": [
+        "long_leg"
+      ],
+      "breath": null
+    },
+    {
+      "id": "phoenix",
+      "level": 10,
+      "xp": 506,
+      "hp": 97,
+      "amp": 26,
+      "equip": {
+        "instrument": "beatup_bass",
+        "rig": null,
+        "wear": "hoodie",
+        "sticker": null
+      },
+      "status": [],
+      "chops": 1,
+      "nodes": [
+        "tupperware"
+      ],
+      "breath": null
+    },
+    {
+      "id": "diego",
+      "level": 10,
+      "xp": 506,
+      "hp": 84,
+      "amp": 26,
+      "equip": {
+        "instrument": "red_strat",
+        "rig": null,
+        "wear": null,
+        "sticker": null
+      },
+      "status": [],
+      "chops": 1,
+      "nodes": [
+        "raw_potato"
+      ],
+      "breath": null
+    },
+    {
+      "id": "warner",
+      "level": 7,
+      "xp": 200,
+      "hp": 30,
+      "amp": 13,
+      "equip": {
+        "instrument": "warner_sticks",
+        "rig": null,
+        "wear": "rat_fight_tee",
+        "sticker": null
+      },
+      "status": [],
+      "chops": 0,
+      "nodes": [],
+      "breath": null
+    }
+  ],
+  "roster": [
+    "lucky",
+    "phoenix",
+    "brian",
+    "ryan",
+    "diego",
+    "warner"
+  ],
+  "inventory": [
+    {
+      "id": "half_ounce",
+      "qty": 4
+    },
+    {
+      "id": "slime_sunglasses",
+      "qty": 1
+    },
+    {
+      "id": "trash_bag",
+      "qty": 1
+    },
+    {
+      "id": "coffee",
+      "qty": 2
+    },
+    {
+      "id": "band_agreement",
+      "qty": 1
+    },
+    {
+      "id": "fried_pedalboard",
+      "qty": 1
+    },
+    {
+      "id": "palmers_flyer",
+      "qty": 1
+    },
+    {
+      "id": "price_tag_jacket",
+      "qty": 1
+    },
+    {
+      "id": "tinny_ride_cymbal",
+      "qty": 1
+    },
+    {
+      "id": "van_keys",
+      "qty": 1
+    },
+    {
+      "id": "tour_itinerary",
+      "qty": 1
+    },
+    {
+      "id": "pothole_invoice",
+      "qty": 1
+    },
+    {
+      "id": "the_mohawk",
+      "qty": 1
+    },
+    {
+      "id": "potato_belt_sticker",
+      "qty": 1
+    },
+    {
+      "id": "damage_number",
+      "qty": 1
+    },
+    {
+      "id": "raw_cosmic_potatoes",
+      "qty": 1
+    },
+    {
+      "id": "eviction_warning",
+      "qty": 1
+    }
+  ],
+  "meter": 49,
+  "words": [
+    "squelch"
+  ],
+  "stickers": [],
+  "scrap": 0,
+  "playtimeMs": 217278,
+  "savedAt": "2026-11-30T06:47:32.868Z"
+}

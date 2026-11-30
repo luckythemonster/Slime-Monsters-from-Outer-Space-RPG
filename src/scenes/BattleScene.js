@@ -15,7 +15,8 @@ import { WIDTH, HEIGHT, PIXEL_FONT, PARAMS, scaleMs } from '../config.js';
 import { buildBattle, applyResults } from '../engine/battle/setup.js';
 import { battleData } from '../engine/battle/data.js';
 import { makeRng } from '../engine/battle/rng.js';
-import { STATUS } from '../engine/battle/statuses.js';
+import { STATUS, hasStatus } from '../engine/battle/statuses.js';
+import { BeatClock, TIMED_BARS } from '../engine/battle/BeatClock.js';
 import { dressedSheet } from '../engine/Gear.js';
 import BattleHUD from '../ui/BattleHUD.js';
 import BattleBackground from '../ui/BattleBackground.js';
@@ -28,10 +29,19 @@ const FRAME = 1000 / 60;
 const DEPTH = { bg: 0, word: 90, enemy: 100, party: 110, fx: 200, icons: 210, burst: 900 };
 const FEET_Y = 144;
 const KIT = { x: 228, y: 144 };
-const WORD_SHEETS = { pop: 'word_pop', kraaang: 'word_kraaang', krathoom: 'word_krathoom', doom: 'word_doom', crack: 'word_crack', thud: 'word_thud', pow: 'word_pow', thwap: 'word_thwap', bonk: 'word_bonk' };
+const WORD_SHEETS = {
+  pop: 'word_pop', kraaang: 'word_kraaang', krathoom: 'word_krathoom', doom: 'word_doom', crack: 'word_crack', thud: 'word_thud', pow: 'word_pow', thwap: 'word_thwap', bonk: 'word_bonk',
+  squelch: 'word_squelch', zap: 'word_zap', boom: 'word_boom', click: 'word_click', smash: 'word_smash',
+};
 // Each NOISE word has its own recipe (sfx.js); `thud` is the caption-card thud, the word is `thud_word`.
-const WORD_SFX = { pop: 'slime_pop', kraaang: 'kraaang', krathoom: 'krathoom', doom: 'doom', crack: 'crack', thud: 'thud_word' };
-const STATUS_SHORT = { DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+' };
+const WORD_SFX = { pop: 'slime_pop', kraaang: 'kraaang', krathoom: 'krathoom', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big' };
+const WORD_SFX_FALLBACK = { squelch: 'squelch', zap: 'crack', boom: 'krathoom', click: 'cursor', smash: 'cymbal' };
+const STATUS_SHORT = {
+  DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+',
+  MELTING: 'ML', HIDING: 'HD', CONFUSED: '??', TARGETED: '<>', STUNNED: 'ST', BURROWED: 'UN', HOLD_SPACE: 'HS', YIELD_UP: 'Y+',
+};
+/** A status that puts the sprite in a held pose instead of its idle loop: the animation suffix on the sheet. */
+const STATUS_POSE = { HIDING: 'hide', BURROWED: 'burrow' };
 const HIT_WORDS = ['pow', 'thwap', 'bonk'];
 const T = { text: 420, textPerChar: 25, hit: 220, turn: 160, word: 520, ko: 260, status: 200, join: 400 };
 
@@ -50,7 +60,12 @@ export default class BattleScene extends Phaser.Scene {
     this.launchEncounter = data.encounter || null;
     this.backgroundId = data.background || 'street';
     this.ambush = !!data.ambush;
+    this.fieldStatus = data.fieldStatus || null;
     this.onDone = data.onDone;
+    /** The timed press in progress (GUITAR SWING, Crash): { resolve, deadline } or null. */
+    this.timed = null;
+    this.lastBar = -1;
+    this.lockLines = new Map();
     this.finished = false;
     this.actors = new Map();
     this.words = [];
@@ -71,8 +86,9 @@ export default class BattleScene extends Phaser.Scene {
       this.data_ = battleData(services.data || {});
       const enc = this.launchEncounter || this.data_.encounters[this.encounterId] || { name: this.encounterId, enemies: [] };
       this.encounter = enc;
-      this.model = buildBattle({ state: services.state, data: this.data_, encounterId: this.encounterId, encounter: enc, rng: makeRng(), ambush: this.ambush });
+      this.model = buildBattle({ state: services.state, data: this.data_, encounterId: this.encounterId, encounter: enc, rng: makeRng(), ambush: this.ambush, fieldStatus: this.fieldStatus });
       services.battle = this;
+      this.clock = this.makeClock(enc);
       this.bg = new BattleBackground(this, enc.background || this.backgroundId, { depth: DEPTH.bg });
       this.bg.setToonLevel(this.model.toonLevel);
       for (const c of this.model.combatants) this.makeActor(c);
@@ -90,8 +106,30 @@ export default class BattleScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * The beat clock (engine/battle/BeatClock.js): the playing song's own clock when the audio is running, the scene
+   * clock at the song's tempo when it is not.
+   */
+  makeClock(enc) {
+    const a = services.audio;
+    let bpm = enc.bpm || 0;
+    try {
+      const id = a && typeof a.resolveSongId === 'function' ? a.resolveSongId(enc.music || 'battle') : null;
+      const song = id && a.songs && typeof a.songs.get === 'function' ? a.songs.get(id) : null;
+      if (!bpm && song && song.bpm > 0) bpm = song.bpm;
+    } catch { /* the shim has no songs: 120 */ }
+    return new BeatClock({
+      bpm: bpm || 120,
+      now: () => this.time.now,
+      song: () => { try { return a && typeof a.beatInfo === 'function' ? a.beatInfo() : null; } catch { return null; } },
+    });
+  }
+
   cleanup() {
     if (services.battle === this) services.battle = null;
+    for (const g of this.lockLines.values()) g.destroy();
+    this.lockLines.clear();
+    this.timed = null;
     if (this.hud) this.hud.destroy();
     if (this.bg) this.bg.destroy();
     this.actors.clear();
@@ -132,7 +170,8 @@ export default class BattleScene extends Phaser.Scene {
         const win = v.c.side === 'party' && !v.c.ko && v.sheet ? `${v.sheet.key}_win` : null;
         if (win && this.anims.exists(win)) v.sprite.play(win);
       }
-      this.playVictory();
+      // A fight inside a song (the set, the Riot Solo) has no sting: the band is still playing.
+      if (!this.encounter.musicContinue) this.playVictory();
       this.hud.refresh();
       await this.wait(T.text);
       if (summary.levelups.length) this.sfx('level_up'); // DESIGN cue list: the arpeggio follows the sting when earned
@@ -149,6 +188,12 @@ export default class BattleScene extends Phaser.Scene {
     this.finished = true;
     if (this.hud) this.hud.closeMenus();
     await this.ui.fade('out', scaleMs(300));
+    // `musicContinue`: whatever is playing now (the song, or the silence a script left) is what the map wakes up to.
+    if (this.encounter && this.encounter.musicContinue) {
+      const ex = this.scene.get('Explore');
+      const a = services.audio;
+      if (ex && ex.musicBeforeSub !== undefined) ex.musicBeforeSub = a ? (a.currentMusic ?? null) : null;
+    }
     const cb = this.onDone;
     this.scene.stop();
     if (cb) cb(result);
@@ -182,7 +227,11 @@ export default class BattleScene extends Phaser.Scene {
     for (const s of strips) { s.black.destroy(); s.noise.destroy(); }
     await this.hud.slideIn();
     await this.countIn();
-    this.playMusic(this.encounter.music || 'battle');
+    // `musicContinue`: the song is already playing (the set runs straight into the raid) and must not restart.
+    const a = services.audio;
+    const want = this.encounter.music || 'battle';
+    const same = a && typeof a.resolveSongId === 'function' && a.currentMusic && a.currentMusic === a.resolveSongId(want);
+    if (!(this.encounter.musicContinue && same)) this.playMusic(want);
   }
 
   makeNoiseTexture() {
@@ -201,6 +250,12 @@ export default class BattleScene extends Phaser.Scene {
     if (this.encounter.countIn === 'lucky') {
       for (let i = 1; i <= 4; i++) this.time.delayedCall(beat * (i - 1), () => this.sfx('count_click', 'drum_hit'));
       await this.ui.say({ who: 'lucky', text: '{speed:instant}One, two, three, four!' });
+      return;
+    }
+    // The one count-in in the game that is not Lucky's: Warner, at the Belt (the comic's count).
+    if (this.encounter.countIn === 'warner') {
+      for (let i = 1; i <= 4; i++) this.time.delayedCall(beat * (i - 1), () => this.sfx('count_click', 'drum_hit'));
+      await this.ui.say({ who: 'warner', portrait: 'warner_count', text: '{speed:instant}One! Two! Three! Four!' });
       return;
     }
     for (let i = 1; i <= 4; i++) {
@@ -295,11 +350,15 @@ export default class BattleScene extends Phaser.Scene {
     this.refreshIcons(view);
   }
 
-  /** Diagonal party column: slot i centre x 212 − 4i, feet y 72 + 28i; AUTO Ryan sits at slot 3 (the kit). */
+  /**
+   * Diagonal party column: slot i centre x 212 − 4i, feet y 72 + 28i. The drummer sits at slot 3 (the kit): AUTO
+   * Ryan in Chapter 1, Warner from Chapter 2 whether the player has him or not. The other three take 0..2.
+   */
   partySlot(c) {
     const members = this.model.party().filter((m) => m.present);
-    if (c.auto) return { x: 212 - 4 * 3, y: 72 + 28 * 3 };
-    const i = Math.min(2, members.filter((m) => !m.auto).indexOf(c));
+    const atKit = (m) => m.auto || !!(m.traits && m.traits.drummer);
+    if (atKit(c)) return { x: 212 - 4 * 3, y: 72 + 28 * 3 };
+    const i = Math.min(2, members.filter((m) => !atKit(m)).indexOf(c));
     return { x: 212 - 4 * i, y: 72 + 28 * i };
   }
 
@@ -322,7 +381,7 @@ export default class BattleScene extends Phaser.Scene {
   layoutEnemies(instant = false) {
     const list = this.model.enemies().filter((c) => c.present && !c.ko && !c.fled && !c.offPanel);
     const sizes = list.map((c) => c.size || 32);
-    const known = { '32': [80], '32,32': [48, 112], '32,32,32': [36, 80, 124], '48': [80], '48,32': [64, 124], '64': [72], '64,48': [56, 120], '48,32,32': [40, 92, 132] };
+    const known = { '32': [80], '32,32': [48, 112], '32,32,32': [36, 80, 124], '48': [80], '48,32': [64, 124], '64': [72], '64,48': [56, 120], '48,32,32': [40, 92, 132], '48,48,48': [32, 80, 128], '32,48,32': [28, 80, 132], '48,48': [48, 112] };
     let centers = known[sizes.join(',')];
     if (!centers) {
       const n = Math.max(1, list.length);
@@ -396,6 +455,8 @@ export default class BattleScene extends Phaser.Scene {
         if (e.kind === 'sync') return { cmd: 'sync', sync: e.id };
         const t = await this.pickTarget(m.targetsFor(actor.uid, 'riff', e.id));
         if (t === null) continue;
+        // A timed riff waits for one more confirm, and the press is judged against the crash.
+        if (e.timed) return { cmd: 'riff', riff: e.id, target: t, timing: await this.timedPress(actor) };
         return { cmd: 'riff', riff: e.id, target: t };
       }
       if (id === 'noise') {
@@ -432,6 +493,68 @@ export default class BattleScene extends Phaser.Scene {
     await this.playEvents(this.model.drain());
   }
 
+  /**
+   * The timed press (docs/chapters/CH02_DESIGN.md "The beat"): the actor winds up, the lamp doubles at the centre
+   * of the screen, and the next confirm is compared with the nearest crash. No press within two bars is off.
+   * TIMING: AUTO never asks. Tests force the answer with `__slime.beat`; with autoAdvance on and no forced answer
+   * the press lands.
+   * @returns {Promise<'on'|'off'>}
+   */
+  async timedPress(actor) {
+    const forced = typeof window !== 'undefined' && window.__slime ? window.__slime.beat : null;
+    if (forced === 'on' || forced === 'off') return forced;
+    const mode = (services.settings && services.settings.timing) || 'normal';
+    if (mode === 'auto' || (this.ui && this.ui.autoAdvance)) return 'on';
+    const v = this.actors.get(actor.uid);
+    const windup = v ? [`${v.sheet.key}_swing`, `${v.sheet.key}_attack`].find((k) => this.anims.exists(k)) : null;
+    if (v && windup) { v.sprite.play(windup); v.sprite.anims.pause(v.sprite.anims.currentAnim.frames[0]); }
+    this.hud.setLampBig(true);
+    this.hud.showMessage('Confirm on the crash.', { tip: true });
+    services.input?.consume?.();
+    const result = await new Promise((resolve) => {
+      this.timed = { resolve, mode, deadline: this.time.now + TIMED_BARS * this.clock.read().barMs };
+    });
+    this.timed = null;
+    this.hud.setLampBig(false);
+    this.hud.clearMessage();
+    if (v) this.restPose(v);
+    return result;
+  }
+
+  /** Answer the timed press: a confirm judged against the crash, or the two-bar timeout. */
+  updateTimed() {
+    const t = this.timed;
+    if (!t) return;
+    const input = services.input;
+    if (input && input.justPressed('confirm')) {
+      const j = this.clock.judge(t.mode);
+      this.lastJudge = j;
+      t.resolve(j.result);
+    } else if (this.time.now >= t.deadline) {
+      this.lastJudge = { result: 'off', offsetMs: null, timeout: true };
+      t.resolve('off');
+    }
+  }
+
+  /** The sprite's resting animation: a held pose while HIDING or BURROWED or holding a lock, else its idle loop. */
+  restKey(v) {
+    const key = v.sheet.key;
+    const c = v.c;
+    for (const s of c.status || []) {
+      const pose = STATUS_POSE[s.id];
+      if (pose && this.anims.exists(`${key}_${pose}`)) return `${key}_${pose}`;
+    }
+    if (c.lock && this.anims.exists(`${key}_lock`)) return `${key}_lock`;
+    if (v.sheet.kind === 'map') return `${key}_idle_left`;
+    return [`${key}_idle`, `${key}_loop`].find((k) => this.anims.exists(k)) || null;
+  }
+
+  restPose(v) {
+    if (!v || !v.sprite || v.c.ko) return;
+    const k = this.restKey(v);
+    if (k && this.anims.exists(k)) v.sprite.play(k, true);
+  }
+
   /** Returns a uid, undefined (no choice needed) or null (cancelled). */
   async pickTarget({ mode, targets }) {
     if (mode === 'none' || mode === 'self' || mode === 'allEnemies' || mode === 'party' || mode === 'all') return undefined;
@@ -445,10 +568,46 @@ export default class BattleScene extends Phaser.Scene {
     if (this.bg) this.bg.update(delta);
     if (this.hud) this.hud.update(delta);
     this.updateShake();
+    this.updateBeat();
+    this.updateTimed();
     const input = services.input;
     if (this.hud && this.hud.hasMenu() && input && !(this.ui && this.ui.isBusy())) {
       for (const a of ['up', 'down', 'left', 'right', 'confirm', 'cancel']) if (input.justPressed(a)) { this.hud.onAction(a); break; }
     }
+  }
+
+  /**
+   * Once a frame: the lamp follows the clock while a drummer is on stage, the drummer hits the crash on the
+   * downbeat of every bar, and the targeting lines track their sprites.
+   */
+  updateBeat() {
+    if (!this.model || !this.hud || !this.clock) return;
+    const drummer = this.model.drummer();
+    if (!drummer) { this.hud.setLamp(null); return; }
+    const info = this.clock.read();
+    this.hud.setLamp(info);
+    if (info.bar !== this.lastBar) {
+      this.lastBar = info.bar;
+      const v = this.actors.get(drummer.uid);
+      const crash = v ? `${v.sheet.key}_crash` : null;
+      const cur = v && v.sprite.anims.currentAnim ? v.sprite.anims.currentAnim.key : '';
+      // Only from the idle loop: a hit, a hurt frame or his own attack is not interrupted.
+      if (v && crash && this.anims.exists(crash) && (!cur || cur === this.restKey(v))) { v.sprite.play(crash); const rest = this.restKey(v); if (rest) v.sprite.chain(rest); }
+    }
+    for (const [uid, g] of this.lockLines) this.drawLockLine(uid, g);
+  }
+
+  /** The red line from a drone to the member it has locked (TARGETED). */
+  drawLockLine(uid, g) {
+    const v = this.actors.get(uid);
+    const lock = v && v.c.lock;
+    const t = lock ? this.actors.get(lock.target) : null;
+    g.clear();
+    if (!v || !t || !v.root.visible) return;
+    const blink = Math.floor(this.time.now / 120) % 2 === 0;
+    g.lineStyle(1, blink ? 0xd83030 : 0xff5a5a, 1);
+    g.lineBetween(Math.round(v.root.x + v.w / 2 - 4), Math.round(v.root.y - v.h / 2), Math.round(t.root.x - 6), Math.round(t.root.y - t.h / 2));
+    g.strokeCircle(Math.round(t.root.x), Math.round(t.root.y - t.h / 2), 5);
   }
 
   // ---- event playback ---------------------------------------------------------------------------
@@ -469,6 +628,36 @@ export default class BattleScene extends Phaser.Scene {
       case 'turn':
         this.setActiveActor(ev.who);
         this.hud.refresh();
+        break;
+      case 'timing':
+        await this.showTiming(ev);
+        break;
+      case 'lock': {
+        const v = this.actors.get(ev.who);
+        if (v) { this.restPose(v); if (!this.lockLines.has(ev.who)) this.lockLines.set(ev.who, this.add.graphics().setDepth(DEPTH.fx - 1)); }
+        this.hud.refreshStatus();
+        await this.wait(T.status);
+        break;
+      }
+      case 'lockBreak': {
+        const g = this.lockLines.get(ev.who);
+        if (g) { g.destroy(); this.lockLines.delete(ev.who); }
+        const v = this.actors.get(ev.who);
+        if (v) this.restPose(v);
+        this.hud.refreshStatus();
+        break;
+      }
+      case 'rally': {
+        const v = this.actors.get(ev.who);
+        if (v) { this.restPose(v); this.sfx('slime_pop'); this.shakeFor(1, scaleMs(120)); }
+        this.hud.refresh();
+        break;
+      }
+      case 'groove':
+        this.hud.setGroove(ev.value, ev.max || 3);
+        break;
+      case 'stage':
+        await this.playStage(ev);
         break;
       case 'text':
         this.hud.showMessage(ev.text);
@@ -527,7 +716,8 @@ export default class BattleScene extends Phaser.Scene {
         if (v) this.refreshIcons(v);
         // Revived: rebuild the sprite so the KO pose (a held _ko frame, or angle 90 / alpha 0.6) gives way to idle.
         if (v && ev.status === 'KO' && !ev.on) this.applySheet(v, v.sheet);
-        if (ev.on && ev.status !== 'ON_HOLD') { const v2 = this.actors.get(ev.target); if (v2) { this.hud.showMessage(`${v2.c.name}: ${STATUS[ev.status] ? STATUS[ev.status].name : ev.status}`); await this.wait(T.status); } }
+        if (v && STATUS_POSE[ev.status]) this.restPose(v);
+        if (ev.on && ev.status !== 'ON_HOLD' && !ev.quiet) { const v2 = this.actors.get(ev.target); if (v2) { this.hud.showMessage(`${v2.c.name}: ${STATUS[ev.status] ? STATUS[ev.status].name : ev.status}`); await this.wait(T.status); } }
         this.hud.refreshStatus();
         break;
       }
@@ -596,12 +786,12 @@ export default class BattleScene extends Phaser.Scene {
     }
     if (!v) return;
     const anim = `${v.sheet.key}_${key}`;
-    const idle = v.sheet.kind === 'map' ? `${v.sheet.key}_idle_left` : `${v.sheet.key}_idle`;
+    const idle = this.restKey(v);
     if (this.anims.exists(anim)) {
       v.sprite.play(anim);
-      if (this.anims.exists(idle)) v.sprite.chain(idle);
+      if (idle && this.anims.exists(idle)) v.sprite.chain(idle);
     }
-    if (key === 'attack' || key === 'riff' || key === 'drum') {
+    if (key === 'attack' || key === 'riff' || key === 'drum' || key === 'swing' || key === 'crash') {
       const dx = v.c.side === 'party' ? -8 : 8;
       await new Promise((resolve) => this.tweens.chain({ targets: v.root, tweens: [{ x: v.root.x + dx, duration: scaleMs(60) }, { x: v.root.x, duration: scaleMs(60) }], onUpdate: () => { v.root.x = Math.round(v.root.x); }, onComplete: resolve }));
     } else if (key === 'tune') {
@@ -623,7 +813,7 @@ export default class BattleScene extends Phaser.Scene {
       const spr = v.sprite;
       if (spr && spr.setTintMode) spr.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
       const hurt = `${v.sheet.key}_hurt`;
-      if (this.anims.exists(hurt)) { spr.play(hurt); const idle = `${v.sheet.key}_idle`; if (this.anims.exists(idle)) spr.chain(idle); }
+      if (this.anims.exists(hurt)) { spr.play(hurt); const idle = this.restKey(v); if (idle && this.anims.exists(idle)) spr.chain(idle); }
       if (ev.crit) this.shakeFor(2, scaleMs(120));
       if (ev.scripted && ev.amount >= 999) this.shakeFor(4, scaleMs(300));
       this.hitWord(v, ev);
@@ -659,7 +849,7 @@ export default class BattleScene extends Phaser.Scene {
   async showWord(ev) {
     const word = ev.word || 'pop';
     this.swungWord = false;
-    this.sfx(WORD_SFX[word] || 'kraaang');
+    this.sfx(WORD_SFX[word] || 'kraaang', WORD_SFX_FALLBACK[word] || null);
     const key = WORD_SHEETS[word];
     const physical = this.model.toonLevel >= 2 || ev.scripted;
     const targetX = physical ? 40 + Phaser.Math.Between(0, 80) : 72;
@@ -680,6 +870,54 @@ export default class BattleScene extends Phaser.Scene {
     } else {
       obj.setPosition(targetX, targetY);
       await new Promise((resolve) => this.tweens.add({ targets: obj, y: targetY - 10, alpha: 0, duration: scaleMs(T.word), ease: 'Quad.easeOut', onComplete: () => { obj.destroy(); resolve(); } }));
+    }
+  }
+
+  /** ON THE CRASH, in gold, where the damage is about to land; off the crash prints nothing. */
+  async showTiming(ev) {
+    if (ev.result !== 'on') return;
+    const v = this.actors.get(ev.who);
+    this.sfx('crash_big', 'cymbal');
+    this.shakeFor(2, scaleMs(100));
+    const label = this.add.text(Math.round(WIDTH / 2) - 24, 64, 'ON THE CRASH', { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#f8d820', resolution: 1 }).setOrigin(0.5, 0.5).setDepth(DEPTH.fx + 5);
+    label.setShadow(1, 1, '#141018', 0, false, true);
+    this.tweens.add({ targets: label, y: 56, alpha: 0, duration: scaleMs(700), delay: scaleMs(250), onComplete: () => label.destroy() });
+    if (v && v.c.side === 'party') await this.wait(60);
+  }
+
+  /**
+   * Stage business a script asks for (`{ type: 'stage', fx }`): things that happen on the stage and are not an
+   * attack. `leg`: Lucky's leg crosses the stage to the pedalboard and turns a knob (the set at the Belt).
+   */
+  async playStage(ev) {
+    if (ev.fx === 'leg') {
+      const lucky = this.actors.get('lucky');
+      if (!lucky) return;
+      const y = lucky.root.y - 4;
+      const x1 = lucky.root.x - 8;
+      const x0 = 150;
+      const hasLeg = this.textures.exists('obj_long_leg');
+      const segs = [];
+      const steps = Math.max(1, Math.ceil((x1 - x0) / 16));
+      this.sfx('squelch');
+      for (let i = 0; i < steps; i++) {
+        const x = x1 - 16 * (i + 1);
+        const last = i === steps - 1;
+        const seg = hasLeg ? this.add.image(x, y, 'obj_long_leg', last ? 1 : 0).setOrigin(0, 1).setDepth(DEPTH.party + 1)
+          : this.add.rectangle(x, y, 16, 4, 0xff5fd2, 1).setOrigin(0, 1).setDepth(DEPTH.party + 1);
+        segs.push(seg);
+        await this.frames(2);
+      }
+      this.sfx('fuzz_click', 'cursor');
+      await this.wait(260);
+      for (const seg of segs.reverse()) { seg.destroy(); await this.frames(1); }
+      this.sfx('slime_pop');
+    } else if (ev.fx === 'dust') {
+      for (let i = 0; i < 14; i++) {
+        const d = this.add.rectangle(16 + ((i * 53) % 224), -4, 1, 2, 0xc8ccd4, 1).setDepth(DEPTH.fx);
+        this.tweens.add({ targets: d, y: 150, duration: scaleMs(700 + (i % 5) * 90), delay: scaleMs(i * 30), onComplete: () => d.destroy() });
+      }
+      this.shakeFor(1, scaleMs(300));
     }
   }
 

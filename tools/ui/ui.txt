@@ -641,3 +641,141 @@ ppPwPpp.
 ...p....
 ...p....
 ........
+
+# --- Chapter 2 additions (appended; regions above keep their atlas positions) ---
+# The beat row for a drummer in the party: a pip per beat, a cymbal on the crash beat, and the groove pips.
+region icon_beat_off: 6x6
+.kkkk.
+kssssk
+kseesk
+kseesk
+kssssk
+.kkkk.
+
+region icon_beat_on: 6x6
+.kkkk.
+kwwwwk
+kwwwLk
+kwwwLk
+kwLLLk
+.kkkk.
+
+region icon_crash_off: 6x6
+......
+.kkkk.
+kmdddk
+.kkkk.
+..kk..
+..kk..
+
+region icon_crash_on: 6x6
+y....y
+.kkkk.
+kwyyyk
+.kkkk.
+y.kk.y
+..kk..
+
+region icon_groove_off: 4x4
+.kk.
+kssk
+kssk
+.kk.
+
+region icon_groove_on: 4x4
+.kk.
+kwgk
+kgGk
+.kk.
+
+# Status icons, 8x8, in the style of icon_dazed.
+region icon_melting:
+...k....
+..kLk...
+..kLk.k.
+.kLmmkLk
+kLmmmmkk
+kLmmmdk.
+kmmmddk.
+.kkkkk..
+
+region icon_hiding:
+.kk..kk.
+kwwkkwwk
+kkwkkkwk
+kkkkkkkk
+kooyyook
+kooyyook
+kooooook
+kkkkkkkk
+
+region icon_confused:
+.kkkkk..
+kuuuuuk.
+kkkkkuuk
+.kuukuuk
+.kukkuk.
+..kuuk..
+..kkkk..
+..kuuk..
+
+region icon_targeted:
+..rrrr..
+.rkkkkr.
+rk....kr
+rk.rr.kr
+rk.rr.kr
+rk....kr
+.rkkkkr.
+..rrrr..
+
+region icon_stunned:
+....kkk.
+...kyyk.
+..kyyk..
+.kyyykk.
+..kkyyk.
+..kyyk..
+.kyyk...
+.kkk....
+
+region icon_hold_space:
+.kkkkkk.
+kyyyyyyk
+.kkkkkk.
+.kjjjjk.
+kjwjjjJk
+kjjjjJJk
+.kjjJJk.
+..kkkk..
+
+# Skill tree nodes: a guitar pick, owned (green), open (white outline), and a padlock for locked.
+region node_owned:
+.kkkkkk.
+kgwgggGk
+kgggggGk
+kgggggGk
+.kgggGk.
+.kggGGk.
+..kgGk..
+...kk...
+
+region node_open:
+.kkkkkk.
+kwwwwwwk
+kwkkkkwk
+kwk..kwk
+.kwkkwk.
+.kwkkwk.
+..kwwk..
+...kk...
+
+region node_locked:
+..kkkk..
+.kmmmmk.
+.kmkkmk.
+.km..mk.
+kkkkkkkk
+kLmkkmdk
+kmmmmmdk
+kkkkkkkk

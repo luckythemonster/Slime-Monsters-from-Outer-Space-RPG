@@ -10,11 +10,17 @@
  * @property {string} icon   ui atlas frame (falls back to text)
  * @property {object} [mods] stat modifiers: atkMult, defMult, defAdd, spdAdd
  * @property {boolean} [bad] true for debuffs (POP! removes one BUFF, i.e. !bad)
+ * @property {boolean} [sticky] survives KO and "cure everything" effects; only a cure that names it removes it
+ * @property {boolean} [untargetable] the holder cannot be chosen as a target (HIDING, BURROWED)
+ * @property {boolean} [skipsTurn] the holder's turn is skipped while it lasts (DAZED, STUNNED)
+ * @property {string} [immuneAs] an immunity to this other status blocks it too (STUNNED is DAZED by another name)
  */
 
 /** @type {Record<string, StatusDef>} */
 export const STATUS = {
-  DAZED: { name: 'DAZED', turns: 1, tick: 'turn', icon: 'icon_dazed', bad: true },
+  DAZED: { name: 'DAZED', turns: 1, tick: 'turn', icon: 'icon_dazed', bad: true, skipsTurn: true },
+  // The Riot Drone's ZAP: DAZED under another name. Whatever blocks DAZED (the sunglasses) blocks it.
+  STUNNED: { name: 'STUNNED', turns: 1, tick: 'turn', icon: 'icon_stunned', bad: true, skipsTurn: true, immuneAs: 'DAZED' },
   DEAF: { name: 'DEAF', turns: 3, tick: 'round', icon: 'icon_deaf', bad: true },
   OUT_OF_TUNE: { name: 'OUT OF TUNE', turns: 3, tick: 'round', icon: 'icon_outoftune', bad: true },
   TEMPO_DOWN: { name: 'TEMPO DOWN', turns: 3, tick: 'round', icon: 'icon_tempo_down', bad: true, cancels: 'TEMPO_UP' },
@@ -26,6 +32,25 @@ export const STATUS = {
   DEADPAN: { name: 'DEADPAN', turns: 3, tick: 'round', icon: 'icon_deadpan', bad: false, mods: { defMult: 1.5 } },
   BASS_DOWN: { name: 'BASS DOWN', turns: 3, tick: 'round', icon: 'icon_bass_down', bad: true, mods: { atkMult: 0.75 } },
   BASS_UP: { name: 'BASS UP', turns: 3, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
+  // Chapter 2 (docs/chapters/CH02_DESIGN.md "Statuses"). MELTING is a field status: the map puts it on Phoenix at
+  // the start of every fight there. DEF x0.75 here; the 5% drip at the end of each round is in BattleModel.endRound.
+  MELTING: { name: 'MELTING', turns: 0, tick: 'never', icon: 'icon_melting', bad: true, sticky: true, mods: { defMult: 0.75 } },
+  // No turn, cannot be targeted, does not count as standing. Ends on a scripted rally.
+  HIDING: { name: 'HIDING', turns: 0, tick: 'never', icon: 'icon_hiding', bad: true, sticky: true, untargetable: true },
+  // Can be targeted; the turn is spent. Ends on a scripted rally.
+  CONFUSED: { name: 'CONFUSED', turns: 0, tick: 'never', icon: 'icon_confused', bad: true, sticky: true },
+  // An enemy has a lock on this member (telegraphed skills). Cleared when the shot fires or the lock breaks.
+  TARGETED: { name: 'TARGETED', turns: 0, tick: 'never', icon: 'icon_targeted', bad: true, sticky: true },
+  // The Seed Drill under the mud between its lock and its strike.
+  BURROWED: { name: 'BURROWED', turns: 0, tick: 'never', icon: 'icon_hiding', bad: false, sticky: true, untargetable: true },
+  // Diego's Hold Space: the holder takes half damage.
+  HOLD_SPACE: { name: 'HOLD SPACE', turns: 2, tick: 'round', icon: 'icon_hold_space', bad: false, dmgTakenMult: 0.5 },
+  // The Scarecrow Unit's Yield Review, on its allies.
+  YIELD_UP: { name: 'YIELD UP', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
+  // PRACTICE, tier 1 (docs/PROGRESSION.md). Banter: the enemy's ATK is down 20%.
+  HECKLED: { name: 'HECKLED', turns: 3, tick: 'round', icon: 'icon_bass_down', bad: true, mods: { atkMult: 0.8 } },
+  // Flying Squirrel: flattened. The next PHYS hit on the holder misses, and that spends it.
+  FLAT: { name: 'FLAT', turns: 0, tick: 'never', icon: 'icon_hiding', bad: false },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 
@@ -50,7 +75,7 @@ export function hasStatus(c, id) {
 export function applyStatus(c, id, turns) {
   const def = STATUS[id];
   if (!def) return false;
-  if (c.immune && c.immune.includes(id)) return false;
+  if (c.immune && (c.immune.includes(id) || (def.immuneAs && c.immune.includes(def.immuneAs)))) return false;
   if (!c.status) c.status = [];
   if (def.cancels && hasStatus(c, def.cancels)) {
     removeStatus(c, def.cancels);
@@ -72,12 +97,15 @@ export function removeStatus(c, id) {
   return true;
 }
 
-/** Remove every status (optionally only debuffs). Returns the removed ids. */
-export function clearStatuses(c, { onlyBad = false } = {}) {
+/**
+ * Remove every status (optionally only debuffs). Sticky statuses (MELTING, HIDING, CONFUSED, TARGETED) stay unless
+ * `sticky` is passed: a KO or a Shared Aura does not dry Phoenix off. Returns the removed ids.
+ */
+export function clearStatuses(c, { onlyBad = false, sticky = false } = {}) {
   if (!c.status) return [];
   const removed = [];
   c.status = c.status.filter((s) => {
-    const drop = s.id !== 'KO' && (!onlyBad || STATUS[s.id].bad);
+    const drop = s.id !== 'KO' && (!onlyBad || STATUS[s.id].bad) && (sticky || !STATUS[s.id].sticky);
     if (drop) removed.push(s.id);
     return !drop;
   });
@@ -113,5 +141,17 @@ export function statusMods(c) {
 
 /** Buff ids (not bad) a combatant carries, for POP!'s "removes one buff". */
 export function buffs(c) {
-  return (c.status || []).filter((s) => !STATUS[s.id].bad && s.id !== 'ON_HOLD').map((s) => s.id);
+  return (c.status || []).filter((s) => !STATUS[s.id].bad && !STATUS[s.id].sticky && s.id !== 'ON_HOLD').map((s) => s.id);
+}
+
+/** True when a status with the given flag (`untargetable`, `skipsTurn`) is on the combatant. */
+export function hasFlag(c, flag) {
+  return !!(c && c.status && c.status.some((s) => STATUS[s.id] && STATUS[s.id][flag]));
+}
+
+/** Product of every `dmgTakenMult` the combatant carries (Hold Space). */
+export function damageTakenMult(c) {
+  let m = 1;
+  for (const s of (c && c.status) || []) if (STATUS[s.id] && STATUS[s.id].dmgTakenMult !== undefined) m *= STATUS[s.id].dmgTakenMult;
+  return m;
 }

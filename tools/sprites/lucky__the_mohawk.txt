@@ -1,0 +1,35 @@
+# Gear layer: The Mohawk on Lucky's map sprite. The cop's glued green mohawk, worn like a hat: a fin over the
+# middle antenna from the front and the back, a crest from the side. On the puddle it stands up on its own.
+name: lucky__the_mohawk
+layer: lucky
+frame: 16x24
+palette:
+  . = transparent
+  k = #141018     # outline
+  g = #39ff8a     # glued green, one shade too bright
+  G = #1c8c48     # shade
+  l = #c8ccd4     # the glue line
+
+piece fin: 6x5
+.kkkk.
+kggggk
+kggggk
+kgGGgk
+kgGGgk
+
+piece crest: 11x3
+.k.k.k.k.k.
+kgkgkgkgkgk
+kgggggggGGk
+
+piece afloat: 4x4
+.kk.
+kggk
+kgGk
+kllk
+
+place: frames: 0 1 2 3 4 5 11 12 13 14 15 16  piece: fin     at: 5,0
+place: frames: 17                             piece: fin     at: 5,1
+place: frames: 9                              piece: fin     at: 5,3
+place: frames: 6 7 8                          piece: crest   at: 2,0
+place: frames: 10                             piece: afloat  at: 2,15

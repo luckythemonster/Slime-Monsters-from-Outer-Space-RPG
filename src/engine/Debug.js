@@ -34,7 +34,7 @@ export function markReady(scene) {
   readyResolve();
 }
 
-const SCENE_PRIORITY = ['GameOver', 'Freefall', 'Battle', 'Menu', 'Explore', 'Title', 'Boot'];
+const SCENE_PRIORITY = ['GameOver', 'Freefall', 'Parking', 'Battle', 'Menu', 'Explore', 'Title', 'Boot'];
 
 /**
  * @param {Phaser.Game} game
@@ -137,6 +137,17 @@ export function installDebug(game) {
     autoAdvance(v) { if (services.ui) services.ui.setAutoAdvance(v); },
     get chooseIndex() { return services.ui ? services.ui.chooseIndex : 0; },
     set chooseIndex(v) { if (services.ui) services.ui.chooseIndex = v; },
+    /**
+     * Force the answer of every timed action (GUITAR SWING, Crash): 'on' | 'off' | null. Unset, a timed action
+     * lands on the crash under autoAdvance and is judged on the real clock otherwise.
+     */
+    beat: null,
+    /** Resolve the parking scene at once: 'clean' | 'bumps' | 'bajonka'. null plays it (?fast=1 parks it); 'play' always plays it. */
+    parking: null,
+    /** Options (TIMING, volumes, text speed) and the game-over count: engine/Settings.js. */
+    get settings() { return services.settings; },
+    /** The running battle scene (its `model`, `clock`, `hud`), or null. */
+    get battle() { return services.battle || null; },
     waitFor,
     steps,
     snapshot() {

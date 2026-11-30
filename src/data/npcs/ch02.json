@@ -1,0 +1,12 @@
+{
+  "promoter": { "name": "Promoter", "portrait": "promoter", "blip": "C3" },
+  "agent_a": { "name": "Agent", "portrait": "agent_a", "blip": "B3" },
+  "agent_b": { "name": "Agent", "blip": "A3" },
+  "farmer": { "name": "Farmer", "blip": "E3" },
+  "farmer_weld": { "name": "Farmer", "portrait": "farmer_weld", "blip": "D3" },
+  "farmer_tap": { "name": "Bartender", "blip": "C4" },
+  "farmer_kid": { "name": "Kid", "blip": "A5" },
+  "croprot": { "name": "Crop Rotation", "blip": "F3" },
+  "guard": { "name": "Guard", "portrait": "guard", "blip": "G3" },
+  "toll": { "name": "TOLL", "portrait": "toll", "window": "ff", "blip": "C5" }
+}

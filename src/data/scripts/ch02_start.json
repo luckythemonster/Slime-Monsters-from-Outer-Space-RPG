@@ -1,8 +1,37 @@
 {
   "ch02_start": [
-    { "camera": { "fade": "out", "ms": 300 } },
-    { "caption": "CHAPTER 2\nGIG IN THE POTATO BELT", "ms": 2400, "style": "flyer" },
-    { "caption": "TO BE CONTINUED", "ms": 1800 },
-    { "title": true }
+    { "set": { "chapter": 2, "flags.ch2Started": true, "meter": 0 } },
+    { "party": { "heal": true } },
+    { "caption": "THE NEXT MORNING", "ms": 2000, "style": "tape" },
+    { "say": "It's two in the afternoon.", "who": "lucky" },
+    { "say": "My brain thinks that's morning for a band.", "who": "phoenix" },
+    { "teleport": { "map": "apartment", "x": 13, "y": 9, "facing": "left", "fade": false } },
+    { "sprite": { "who": "player", "sheet": "lucky_rage" } },
+    { "anim": { "who": "player", "key": "lucky_rage_puddle", "wait": false } },
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 3, "y": 6, "facing": "down", "ghost": true } },
+    { "music": "unpaid_bills" },
+    { "camera": { "fade": "in", "ms": 600 } },
+    { "say": "Morning. Lucky slept in the bin. The bin is still magenta.", "who": "narrator" },
+    { "if": "vars.quitResponse == 0", "then": [
+      { "say": "My brain thinks you yelled at a man for being scared. My brain also thinks you meant it. It is not sure those cancel out.", "who": "phoenix" }
+    ], "else": [
+      { "if": "vars.quitResponse == 1", "then": [
+        { "say": "My brain thinks you asked for one more show. My brain thinks that is the only time I have heard you ask for anything.", "who": "phoenix" }
+      ], "else": [
+        { "say": "My brain thinks 'weather event' was funny. My brain thinks you said it so you would not say the other thing.", "who": "phoenix" }
+      ] }
+    ] },
+    { "say": "...I know.", "who": "lucky", "portrait": "lucky_deflated" },
+    { "sfx": "slime_pop" },
+    { "set": { "flags.luckyRageLocked": false } },
+    { "sprite": { "who": "player", "sheet": "lucky" } },
+    { "anim": { "who": "player", "key": "lucky_reform", "wait": true } },
+    { "move": { "who": "player", "path": "L" } },
+    { "say": "The color goes down on its own.", "who": "narrator" },
+    { "say": "My brain thinks the tour is today. My brain thinks we are two people.", "who": "phoenix" },
+    { "say": "We have a van.", "who": "lucky" },
+    { "say": "We have keys.", "who": "phoenix" },
+    { "despawn": "phoenix" },
+    { "save": { "auto": true } }
   ]
 }

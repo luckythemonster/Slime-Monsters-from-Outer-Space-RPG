@@ -1,7 +1,7 @@
 # Slime Monsters from Outer Space: the RPG
 
-You are building a 12-chapter SNES-style JRPG with Lucky. Chapter 1 is shipped on `main`. The job now is the
-rest of the game, one chapter at a time. Lucky calls you Clode.
+You are building a 12-chapter SNES-style JRPG with Lucky. Chapters 1 and 2 are shipped on `main`. The job now is
+the rest of the game, one chapter at a time. Lucky calls you Clode.
 
 ## Read these first, in this order
 
@@ -21,11 +21,12 @@ Then, as needed: `docs/PROGRESSION.md` (levels, skill trees and equipment for th
 ```
 npm install
 npm run dev                 # play at http://localhost:5173 (?fast=1 skips fades)
-npm test                    # everything; about 15 minutes
+npm test                    # everything; about 35 minutes
 npm test -- --chapter 2     # the fast tests, the build, and one chapter's suites
 node tests/data.test.mjs    # fast: every id in every data file resolves
 node tests/battle.test.mjs  # fast: the battle model and every scripted battle
 node tests/gear.mjs         # browser: equipment drawn on the map and battle sprites
+node tests/chapter2.mjs     # browser: one chapter's honest playthrough (chapter2_wrong.mjs is its twin)
 python3 tools/gen_assets.py --check       # validate the ASCII art
 python3 tools/regen_assets.py .           # regenerate art, keep only PNGs whose pixels changed
 ```
@@ -67,7 +68,8 @@ The browser tests need Playwright and Chrome. A single suite reuses the last bui
 2. **Build.** After Lucky approves, build in slices that each end green: engine extensions, then maps and
    cutscenes, then battles, then art and music, then the playthrough tests.
 3. **Prove.** Every chapter ships with an honest playthrough test and a wrong-path twin, like
-   `tests/chapter1.mjs` and `tests/chapter1_wrong.mjs`. All earlier chapters' tests stay green.
+   `tests/chapter2.mjs` and `tests/chapter2_wrong.mjs`, on the shared driver in `tests/lib/harness.mjs`. All
+   earlier chapters' tests stay green.
 4. **Hand over.** One pull request per slice or per chapter. The description says what a player now sees, the
    calls you made, the defaults you used, and what you verified.
 
