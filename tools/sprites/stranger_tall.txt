@@ -1,11 +1,12 @@
-# The tall stranger (Diego seed): 16x32, thick-rimmed glasses, gray beanie, long black coat, red Strat case on his back. idle 2.
+# The tall stranger (Diego seed): 16x32, brown skin, long white hair, thick-rimmed glasses, gray beanie,
+# long black coat, red Strat case on his back. idle 2.
 name: stranger_tall
 frame: 16x32
 palette:
   . = transparent
   k = #141018     # outline
-  f = #f0c8a0     # skin
-  F = #c89060     # skin shadow
+  f = #7c4c2c     # skin
+  F = #48281c     # skin shadow
   w = #f8f8f8     # thick-rimmed lenses
   t = #30303c     # coat
   T = #1c0c2c     # coat shadow
@@ -14,6 +15,7 @@ palette:
   s = #5c6068     # gray beanie
   r = #d83030     # red Strat case
   R = #6c2828     # case shadow
+  h = #f8f8f8     # long white hair
 anim: idle  frames: 0 1  fps: 2
 anim: idle_down  frames: 0  fps: 1
 anim: idle_up  frames: 0  fps: 1
@@ -31,18 +33,18 @@ frame 0: idle a
 ...kssssssssk...
 ...kssssssssk...
 ...kkkkkkkkkk...
-...kffffffffk...
+..khffffffffhk..
 ..kkkkkkkkkkkk..
 ..kwwkkffkwwkk..
 ..kkkkkffkkkkk..
-...kffffffffk...
-...kFffkkffFk...
-....kFffffFk....
-.rrrrkkkkkkrrrr.
-krrkkttttttkkrrk
-krrkttttttttkrrk
-krrkttttttttkrrk
-krrkttttttttkrrk
+..khffffffffhk..
+..khFffkkffFhk..
+..khhFffffFhhk..
+.rrrkhhkkhhkrrr.
+krrkhhtttthhkrrk
+krrkhtttttthkrrk
+krrkhtttttthkrrk
+krrkhtttttthkrrk
 kRRkTttttttTkRRk
 kRRkTttttttTkRRk
 kkkkTTTTTTTTkkkk
@@ -65,18 +67,18 @@ frame 1: idle b (blink)
 ...kssssssssk...
 ...kssssssssk...
 ...kkkkkkkkkk...
-...kffffffffk...
+..khffffffffhk..
 ..kkkkkkkkkkkk..
 ..kkkkkffkkkkk..
 ..kkkkkffkkkkk..
-...kffffffffk...
-...kFffkkffFk...
-....kFffffFk....
-.rrrrkkkkkkrrrr.
-krrkkttttttkkrrk
-krrkttttttttkrrk
-krrkttttttttkrrk
-krrkttttttttkrrk
+..khffffffffhk..
+..khFffkkffFhk..
+..khhFffffFhhk..
+.rrrkhhkkhhkrrr.
+krrkhhtttthhkrrk
+krrkhtttttthkrrk
+krrkhtttttthkrrk
+krrkhtttttthkrrk
 kRRkTttttttTkRRk
 kRRkTttttttTkRRk
 kkkkTTTTTTTTkkkk
@@ -100,18 +102,18 @@ frame 2: bob
 ...kssssssssk...
 ...kssssssssk...
 ...kkkkkkkkkk...
-...kffffffffk...
+..khffffffffhk..
 ..kkkkkkkkkkkk..
 ..kwwkkffkwwkk..
 ..kkkkkffkkkkk..
-...kffffffffk...
-...kFffkkffFk...
-....kFffffFk....
-.rrrrkkkkkkrrrr.
-krrkkttttttkkrrk
-krrkttttttttkrrk
-krrkttttttttkrrk
-krrkttttttttkrrk
+..khffffffffhk..
+..khFffkkffFhk..
+..khhFffffFhhk..
+.rrrkhhkkhhkrrr.
+krrkhhtttthhkrrk
+krrkhtttttthkrrk
+krrkhtttttthkrrk
+krrkhtttttthkrrk
 kRRkTttttttTkRRk
 kRRkTttttttTkRRk
 kkkkTTTTTTTTkkkk

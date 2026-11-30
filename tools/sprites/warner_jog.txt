@@ -9,7 +9,7 @@ palette:
   f = #f0c8a0     # skin
   F = #c89060     # skin shadow
   w = #f8f8f8     # eye white / tee
-  h = #7c4c2c     # hair
+  h = #d83030     # shaggy red hair, beard
   b = #7c4c2c     # bag strap
   g = #3c8c40     # jacket
   G = #1c8c48     # jacket shadow
@@ -17,6 +17,7 @@ palette:
   J = #24386c     # jeans, far leg
   B = #48281c     # stick bag
   y = #f0dcb0     # drumsticks
+  H = #a84838     # hair and beard shade
 anim: walk_down  frames: 0 1 0 2  fps: 8
 anim: walk_up    frames: 3 4 3 5  fps: 8
 anim: walk_left  frames: 6 7 6 8  fps: 8
@@ -28,17 +29,17 @@ anim: idle_right frames: 6  fps: 1  flipX: true
 
 frame 0: down stand (stick in hand)
 ................
-.....kkkkkk.....
-...kkhhhhhhkk...
+....kkkkkkkk....
+..kkhhhhhhhhkk..
 ..khhhhhhhhhhk..
 .khhhhhhhhhhhhk.
-.khhffffffffhhk.
+.khhhfhffhfhhhk.
 .khffkkffkkffhk.
 .khffwkffwkffhk.
-.kkffffffffffkk.
-..kFfffkkfffFky.
-..kFFffffffFFky.
-...kkffffffkkk..
+.khhffffffffhhk.
+..khhhfkkfhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
 .kggggwwwwggggk.
 ykggkgwwwwgkggk.
 ykGGkgwwwwgkGGk.
@@ -57,13 +58,13 @@ frame 1: down step a (stick in the air)
 ..y.khhhhhhkk...
 .y..hhhhhhhhhk..
 y...hhhhhhhhhhk.
-.khhffffffffhhk.
+.khhhfhffhfhhhk.
 .khffkkffkkffhk.
 .khffwkffwkffhk.
-.kkffffffffffkk.
-..kFfffkkfffFky.
-..kFFffffffFFky.
-...kkffffffkkk..
+.khhffffffffhhk.
+..khhhfkkfhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
 .kggggwwwwggggk.
 .kffkgwwwwgkggk.
 .kkkkgwwwwgkGGk.
@@ -83,13 +84,13 @@ y....kkkkkk.....
 y..kkhhhhhhkk...
 y.khhhhhhhhhhk..
 ykhhhhhhhhhhhhk.
-ykhhffffffffhhk.
+ykhhhfhffhfhhhk.
 .khffkkffkkffhk.
 .khffwkffwkffhk.
-.kkffffffffffkk.
-..kFfffkkfffFky.
-..kFFffffffFFky.
-...kkffffffkkk..
+.khhffffffffhhk.
+..khhhfkkfhhhky.
+..khhhhhhhhhhky.
+...kkHHHHHHkkk..
 .kggggwwwwggggk.
 .kggkgwwwwgkggk.
 .kGGkgwwwwgkGGk.
@@ -106,16 +107,16 @@ ykhhffffffffhhk.
 
 frame 3: up stand
 ................
-.....kkkkkk.....
-...kkhhhhhhkk...
+....kkkkkkkk....
+..kkhhhhhhhhkk..
 ..khhhhhhhhhhk..
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
-.kkhhhhhhhhhhkk.
-..kFhhhhhhhhFky.
-..kkffffffffkky.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
 ...kkggggggkkk..
 .kggggggbbggggk.
 .kggkggbbgggkggk
@@ -138,9 +139,9 @@ frame 4: up step a
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
-.kkhhhhhhhhhhkk.
-..kFhhhhhhhhFky.
-..kkffffffffkky.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
 ...kkggggggkkk..
 .kggggggbbggggk.
 .kggkggbbgggkffk
@@ -164,9 +165,9 @@ frame 5: up step b
 .khhhhhhhhhhhhky
 .khhhhhhhhhhhhk.
 .khhhhhhhhhhhhk.
-.kkhhhhhhhhhhkk.
-..kFhhhhhhhhFky.
-..kkffffffffkky.
+.khhhhhhhhhhhhk.
+..khhHhhhHhhhky.
+..kkHfHhfHHfkky.
 ...kkggggggkkk..
 .kggggggbbggggk.
 .kggkggbbgggkggk
@@ -184,16 +185,16 @@ frame 5: up step b
 
 frame 6: left stand
 ................
-.....kkkkkk.....
-...kkhhhhhhkk...
+....kkkkkkkk....
+..kkhhhhhhhhkk..
 ..khhhhhhhhhhk..
 .khhhhhhhhhhhhk.
-.kfffhhhhhhhhhk.
+.khfhhhhhhhhhhk.
 .kkkffhhhhhhhhk.
 .kwkffhhhhhhhhk.
-.kfffffhhhhhhkk.
-..kkfffFhhhhky..
-..kFFffFkkkkky..
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
 ...kkkkggggkkk..
 ...kkggggggkbk..
 ..kggkgggggkBBk.
@@ -213,12 +214,12 @@ frame 7: left step a (stride)
 ..y.khhhhhhkk...
 .y..hhhhhhhhhk..
 y...hhhhhhhhhhk.
-.kfffhhhhhhhhhk.
+.khfhhhhhhhhhhk.
 .kkkffhhhhhhhhk.
 .kwkffhhhhhhhhk.
-.kfffffhhhhhhkk.
-..kkfffFhhhhky..
-..kFFffFkkkkky..
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
 ...kkkkggggkkk..
 ...kkggggggkbk..
 ..kggkgggggkBBk.
@@ -239,12 +240,12 @@ y....kkkkkk.....
 y..kkhhhhhhkk...
 y.khhhhhhhhhhk..
 ykhhhhhhhhhhhhk.
-ykfffhhhhhhhhhk.
+ykhfhhhhhhhhhhk.
 .kkkffhhhhhhhhk.
 .kwkffhhhhhhhhk.
-.kfffffhhhhhhkk.
-..kkfffFhhhhky..
-..kFFffFkkkkky..
+.kfffhhhhhhhhhk.
+..kkfhhhhhhhky..
+..khHHHHkkkkky..
 ...kkkkggggkkk..
 ...kkggggggkbk..
 ..kggkgggggkBBk.

@@ -5,12 +5,12 @@ frame: 16x16
 palette:
   . = transparent # 
   k = #141018     # outline
-  f = #f0c8a0     # skin
-  F = #c89060     # skin shadow
+  f = #7c4c2c     # skin
+  F = #48281c     # skin shadow
   w = #f8f8f8     # lenses / pickguard
   s = #5c6068     # gray beanie
   S = #9aa0a8     # beanie highlight
-  h = #48281c     # long hair / boots
+  h = #f8f8f8     # long white hair
   t = #30303c     # coat
   T = #1c0c2c     # coat shadow
   p = #24386c     # jeans
@@ -18,6 +18,7 @@ palette:
   r = #d83030     # the red Strat
   R = #6c2828     # Strat shadow
   c = #f0dcb0     # maple neck
+  b = #48281c     # boots
 anim: walk_down  frames: 0 1 0 2  fps: 8
 anim: walk_up    frames: 3 4 3 5  fps: 8
 anim: walk_left  frames: 6 7 6 8  fps: 8
@@ -96,7 +97,7 @@ kttkkhhcchhkkttk
 ...kppTTTTppk...
 ..kppkkkkkkppk..
 .kppk......kppk.
-khhk........khhk
+kbbk........kbbk
 kkkk........kkkk
 
 frame 4: up step a
@@ -112,9 +113,9 @@ kttkkkkkkkkkkffk
 ...ktRrrrrRtk...
 ...ktTRRRRTtk...
 ...kppTTTTppkkk.
-..kppkkkkkkkpphk
-.kppk.......khhk
-khhk........kkkk
+..kppkkkkkkkppbk
+.kppk.......kbbk
+kbbk........kkkk
 kkkk............
 
 frame 5: up step b
@@ -130,9 +131,9 @@ kttkkrrccrrkkk..
 ...ktRrrrrRtk...
 ...ktTRRRRTtk...
 .kkkppTTTTppk...
-khppkkkkkkkppk..
-khhk.......kppk.
-kkkk........khhk
+kbppkkkkkkkppk..
+kbbk.......kppk.
+kkkk........kbbk
 ............kkkk
 
 frame 6: left stand
@@ -148,8 +149,8 @@ frame 6: left stand
 kkkkkkkkkkkkttkk
 kwwkfkhhttttttpk
 kkkffkhtttTTpppk
-.kFfkhtttTTkpnhk
-.kkkkttkkkkkkkhk
+.kFfkhtttTTkpnbk
+.kkkkttkkkkkkkbk
 kffttttk.....kk.
 kkkkkkkk........
 
@@ -165,8 +166,8 @@ frame 7: left step a (the arm tucks, the knee comes up)
 .ksssskRrrrRkkk.
 kkkkkkkkkkkkttk.
 kwwkfkhhttttttkk
-kkkffkhtttTTpphk
-.kFfkhttkTTkpphk
+kkkffkhtttTTppbk
+.kFfkhttkTTkppbk
 .kkkkkttfkkkkkk.
 .....kkkk.......
 ................
@@ -184,7 +185,7 @@ frame 8: left step b (the arm reaches)
 kkkkkkkkkkkkttkk
 kwwkfkhhttttttpk
 kkkffkhtttTTpnnk
-.kFfkhttTTTkkhhk
+.kFfkhttTTTkkbbk
 kkkkkttkkkkk.kk.
 kfftttk.........
 kkkkkkk.........

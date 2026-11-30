@@ -1,6 +1,6 @@
 # Diego: the very tall stranger from stranger_tall, now in the band. 16x32, feet on the bottom row.
-# Gray beanie, thick-rimmed glasses, long dark hair past the shoulders, long black coat, jeans, boots,
-# and the red Strat case slung on his back (strap across the chest, the neck over his left shoulder).
+# Brown skin, long white hair past the shoulders, gray beanie, thick-rimmed glasses, long black coat, jeans,
+# boots, and the red Strat case slung on his back (strap across the chest, the neck over his left shoulder).
 # peace: he leans his head and throws two fingers. potato: he bites a raw glowing potato like an apple.
 # panic: hands up, lenses wide (no visa).
 name: diego
@@ -8,12 +8,12 @@ frame: 16x32
 palette:
   . = transparent # 
   k = #141018     # outline
-  f = #f0c8a0     # skin
-  F = #c89060     # skin shadow / raw potato
+  f = #7c4c2c     # skin
+  F = #48281c     # skin shadow
   w = #f8f8f8     # thick-rimmed lenses
   s = #5c6068     # gray beanie
   S = #9aa0a8     # beanie highlight
-  h = #48281c     # long hair / boots
+  h = #f8f8f8     # long white hair
   t = #30303c     # long coat
   T = #1c0c2c     # coat shadow
   p = #24386c     # jeans
@@ -22,6 +22,9 @@ palette:
   R = #6c2828     # case shadow
   c = #f0dcb0     # potato highlight
   g = #39ff8a     # potato glow
+  H = #c8ccd4     # hair shade
+  b = #48281c     # boots
+  P = #c89060     # raw potato
 anim: walk_down  frames: 0 1 0 2  fps: 8
 anim: walk_up    frames: 3 4 3 5  fps: 8
 anim: walk_left  frames: 6 7 6 8  fps: 8
@@ -47,9 +50,9 @@ frame 0: down stand
 ..khkkkffkkkhk..
 ..khffffffffhkk.
 ..khFffkkffFhkrk
-..khhFffffFhhkrk
-.kkkhhkkkkhhkkrk
-kttkhhttttrhkttk
+..khHFffffFhHkrk
+.kkkhHkkkkhHkkrk
+kttkhHttttrhkttk
 kttkhttttrthkttk
 kttkhtttrtthkttk
 kttktttrttttkttk
@@ -64,8 +67,8 @@ kffkrTttttTTkffk
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....khhkkhhk....
-....khhkkhhk....
+....kbbkkbbk....
+....kbbkkbbk....
 ....kkkkkkkk....
 
 frame 1: down step a (right foot lifted)
@@ -81,9 +84,9 @@ frame 1: down step a (right foot lifted)
 ..khkkkffkkkhk..
 ..khffffffffhkk.
 ..khFffkkffFhkrk
-..khhFffffFhhkrk
-.kkkhhkkkkhhkkrk
-kttkhhttttrhkttk
+..khHFffffFhHkrk
+.kkkhHkkkkhHkkrk
+kttkhHttttrhkttk
 kttkhttttrthkttk
 kttkhtttrtthkttk
 kttktttrttttkttk
@@ -96,10 +99,10 @@ kffkTrtttttTkTTk
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....kppkkhhk....
-....kppkkhhk....
-....khhkkkkk....
-....khhk........
+....kppkkbbk....
+....kppkkbbk....
+....kbbkkkkk....
+....kbbk........
 ....kkkk........
 
 frame 2: down step b (left foot lifted)
@@ -115,9 +118,9 @@ frame 2: down step b (left foot lifted)
 ..khkkkffkkkhk..
 ..khffffffffhkk.
 ..khFffkkffFhkrk
-..khhFffffFhhkrk
-.kkkhhkkkkhhkkrk
-kttkhhttttrhkttk
+..khHFffffFhHkrk
+.kkkhHkkkkhHkkrk
+kttkhHttttrhkttk
 kttkhttttrthkttk
 kttkhtttrtthkttk
 kttktttrttttkttk
@@ -130,10 +133,10 @@ kffkrTttttTTkkk.
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....khhkkppk....
-....khhkkppk....
-....kkkkkhhk....
-........khhk....
+....kbbkkppk....
+....kbbkkppk....
+....kkkkkbbk....
+........kbbk....
 ........kkkk....
 
 frame 3: up stand
@@ -143,15 +146,15 @@ frame 3: up stand
 ...kSsssssssk...
 ...kssssssssk...
 ..kkkkkkkkkkkk..
-..khhhhhhhhhhk..
-..khhhhhhhhhhk..
-..khhhhhhhhhhk..
-..khhhhhhhhhhk..
-.kkhhhhhhhhhhk..
-krrkhhhhhhhhhk..
-krrrkhhhhhhhhk..
-.krrrkhhhhhhkkk.
-kkkrrrkhhhhkkttk
+..khhhhhhhhhHk..
+..khhhhhhhhhHk..
+..khhhhhhhhhHk..
+..khhhhhhhhhHk..
+.kkhhhhhhhhhHk..
+krrkhhhhhhhhHk..
+krrrkhhhhhhhHk..
+.krrrkhhhhhHkkk.
+kkkrrrkhhhHkkttk
 kttkrrrkkkkkkttk
 kttkkrrrrrrrkttk
 kttkkrrrrrrrkttk
@@ -166,8 +169,8 @@ kffkTkRRRRRkkffk
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....khhkkhhk....
-....khhkkhhk....
+....kbbkkbbk....
+....kbbkkbbk....
 ....kkkkkkkk....
 
 frame 4: up step a
@@ -177,15 +180,15 @@ frame 4: up step a
 ...kSsssssssk...
 ...kssssssssk...
 ..kkkkkkkkkkkk..
-..khhhhhhhhhhk..
-..khhhhhhhhhhk..
-..khhhhhhhhhhk..
-..khhhhhhhhhhk..
-.kkhhhhhhhhhhk..
-krrkhhhhhhhhhk..
-krrrkhhhhhhhhk..
-.krrrkhhhhhhkkk.
-kkkrrrkhhhhkkttk
+..khhhhhhhhhHk..
+..khhhhhhhhhHk..
+..khhhhhhhhhHk..
+..khhhhhhhhhHk..
+.kkhhhhhhhhhHk..
+krrkhhhhhhhhHk..
+krrrkhhhhhhhHk..
+.krrrkhhhhhHkkk.
+kkkrrrkhhhHkkttk
 kttkrrrkkkkkkttk
 kttkkrrrrrrrkttk
 kttkkrrrrrrrkttk
@@ -198,10 +201,10 @@ kffkkRrrrrrRkTTk
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....kppkkhhk....
-....kppkkhhk....
-....khhkkkkk....
-....khhk........
+....kppkkbbk....
+....kppkkbbk....
+....kbbkkkkk....
+....kbbk........
 ....kkkk........
 
 frame 5: up step b
@@ -211,15 +214,15 @@ frame 5: up step b
 ...kSsssssssk...
 ...kssssssssk...
 ..kkkkkkkkkkkk..
-..khhhhhhhhhhk..
-..khhhhhhhhhhk..
-..khhhhhhhhhhk..
-..khhhhhhhhhhk..
-.kkhhhhhhhhhhk..
-krrkhhhhhhhhhk..
-krrrkhhhhhhhhk..
-.krrrkhhhhhhkkk.
-kkkrrrkhhhhkkttk
+..khhhhhhhhhHk..
+..khhhhhhhhhHk..
+..khhhhhhhhhHk..
+..khhhhhhhhhHk..
+.kkhhhhhhhhhHk..
+krrkhhhhhhhhHk..
+krrrkhhhhhhhHk..
+.krrrkhhhhhHkkk.
+kkkrrrkhhhHkkttk
 kttkrrrkkkkkkttk
 kttkkrrrrrrrkttk
 kttkkrrrrrrrkttk
@@ -232,10 +235,10 @@ kffkTkRRRRRkkkk.
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....khhkkppk....
-....khhkkppk....
-....kkkkkhhk....
-........khhk....
+....kbbkkppk....
+....kbbkkppk....
+....kkkkkbbk....
+........kbbk....
 ........kkkk....
 
 frame 6: left stand
@@ -245,17 +248,17 @@ frame 6: left stand
 ...kSsssssssk...
 ...kssssssssk...
 ..kkkkkkkkkkkk..
-...kfffhhhhhk...
-..kkkkkkhhhhk...
-..kwwkffhhhhkkk.
-..kkkkffhhhhkrrk
-..kfffffhhhhkrrk
-...kkfffhhhhkrk.
-....kFffhhhhkrk.
-.....kkkhhhhkrk.
-....kttthhhhkrrk
-...kkttkthhhkrrk
-...kttktthhkrrrk
+...kfffhhhhHk...
+..kkkkkkhhhHk...
+..kwwkffhhhHkkk.
+..kkkkffhhhHkrrk
+..kfffffhhhHkrrk
+...kkfffhhhHkrk.
+....kFffhhhHkrk.
+.....kkkhhhHkrk.
+....kttthhhHkrrk
+...kkttkthhHkrrk
+...kttktthHkrrrk
 ...kttkttthkrrrk
 ...kttkttttkrrrk
 ...kTTktttTkRrrk
@@ -268,8 +271,8 @@ frame 6: left stand
 .....kppkppk....
 .....kppkppk....
 .....kppkppk....
-.....khhkhhk....
-.....khhkhhk....
+.....kbbkbbk....
+.....kbbkbbk....
 .....kkkkkkk....
 
 frame 7: left step a (near leg forward)
@@ -279,17 +282,17 @@ frame 7: left step a (near leg forward)
 ...kSsssssssk...
 ...kssssssssk...
 ..kkkkkkkkkkkk..
-...kfffhhhhhk...
-..kkkkkkhhhhk...
-..kwwkffhhhhkkk.
-..kkkkffhhhhkrrk
-..kfffffhhhhkrrk
-...kkfffhhhhkrk.
-....kFffhhhhkrk.
-.....kkkhhhhkrk.
-....kttthhhhkrrk
-...kkttkthhhkrrk
-...kttktthhkrrrk
+...kfffhhhhHk...
+..kkkkkkhhhHk...
+..kwwkffhhhHkkk.
+..kkkkffhhhHkrrk
+..kfffffhhhHkrrk
+...kkfffhhhHkrk.
+....kFffhhhHkrk.
+.....kkkhhhHkrk.
+....kttthhhHkrrk
+...kkttkthhHkrrk
+...kttktthHkrrrk
 ...kttkttthkrrrk
 ...kTTkttttkrrrk
 ...kffktttTkRrrk
@@ -302,8 +305,8 @@ frame 7: left step a (near leg forward)
 ....kppk.knnk...
 ...kppk...knnk..
 ...kppk...knnk..
-..khhhk...khhk..
-..khhhk...khhk..
+..kbbbk...kbbk..
+..kbbbk...kbbk..
 ..kkkkk...kkkk..
 
 frame 8: left step b (far leg forward)
@@ -313,17 +316,17 @@ frame 8: left step b (far leg forward)
 ...kSsssssssk...
 ...kssssssssk...
 ..kkkkkkkkkkkk..
-...kfffhhhhhk...
-..kkkkkkhhhhk...
-..kwwkffhhhhkkk.
-..kkkkffhhhhkrrk
-..kfffffhhhhkrrk
-...kkfffhhhhkrk.
-....kFffhhhhkrk.
-.....kkkhhhhkrk.
-....kttthhhhkrrk
-...kkttkthhhkrrk
-...kttktthhkrrrk
+...kfffhhhhHk...
+..kkkkkkhhhHk...
+..kwwkffhhhHkkk.
+..kkkkffhhhHkrrk
+..kfffffhhhHkrrk
+...kkfffhhhHkrk.
+....kFffhhhHkrk.
+.....kkkhhhHkrk.
+....kttthhhHkrrk
+...kkttkthhHkrrk
+...kttktthHkrrrk
 ...kttkttthkrrrk
 ...kttkttttkrrrk
 ....kTTkttTkRrrk
@@ -336,8 +339,8 @@ frame 8: left step b (far leg forward)
 ....knnk.kppk...
 ...knnk...kppk..
 ...knnk...kppk..
-..khhhk...khhk..
-..khhhk...khhk..
+..kbbbk...kbbk..
+..kbbbk...kbbk..
 ..kkkkk...kkkk..
 
 frame 9: peace a (the arm comes up)
@@ -353,9 +356,9 @@ kttkkwwkffkwwkk.
 kttkhkkkffkkkhk.
 kttkhffffffffhkk
 kttkhFFkkkkfFhkr
-kttkhhFffffFhhkr
-kttkhhkkkkhhkkrk
-kttkhhttttrhkttk
+kttkhHFffffFhHkr
+kttkhHkkkkhHkkrk
+kttkhHttttrhkttk
 kttkhttttrthkttk
 kttkhtttrtthkttk
 kTTktttrttttkttk
@@ -370,8 +373,8 @@ kTTktttrttttkttk
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....khhkkhhk....
-....khhkkhhk....
+....kbbkkbbk....
+....kbbkkbbk....
 ....kkkkkkkk....
 
 frame 10: peace b (two fingers)
@@ -387,9 +390,9 @@ kttkkwwkffkwwkk.
 kttkhkkkffkkkhk.
 kttkhffffffffhkk
 kttkhFFkkkkfFhkr
-kttkhhFffffFhhkr
-kttkhhkkkkhhkkrk
-kttkhhttttrhkttk
+kttkhHFffffFhHkr
+kttkhHkkkkhHkkrk
+kttkhHttttrhkttk
 kttkhttttrthkttk
 kttkhtttrtthkttk
 kTTktttrttttkttk
@@ -404,8 +407,8 @@ kTTktttrttttkttk
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....khhkkhhk....
-....khhkkhhk....
+....kbbkkbbk....
+....kbbkkbbk....
 ....kkkkkkkk....
 
 frame 11: potato a (a raw potato, held like an apple)
@@ -421,12 +424,12 @@ frame 11: potato a (a raw potato, held like an apple)
 ..khkkkffkkkhk..
 ..khffffffffhkk.
 ..khFffkkffFhkrk
-..khhFffffFhhkrk
-.kkkhhkkkkhhkkrk
-kttkhhkkkkrhkttk
-kttkhkccFFkhkttk
-kttkkkcFgFkhkttk
-ktttttkFFkttkttk
+..khHFffffFhHkrk
+.kkkhHkkkkhHkkrk
+kttkhHkkkkrhkttk
+kttkhkccPPkhkttk
+kttkkkcPgPkhkttk
+ktttttkPPkttkttk
 kTTTTTkffktTkTTk
 .kkkkkkkktttkTTk
 ...krTttttTTkffk
@@ -438,8 +441,8 @@ kTTTTTkffktTkTTk
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....khhkkhhk....
-....khhkkhhk....
+....kbbkkbbk....
+....kbbkkbbk....
 ....kkkkkkkk....
 
 frame 12: potato b (the bite)
@@ -454,9 +457,9 @@ frame 12: potato b (the bite)
 ..kkwwkffkwwkk..
 ..khkkkffkkkhk..
 ..khfkkkkkkfhkk.
-..khFkccFgkFhkrk
-..khhkcFFFkhhkrk
-.kkkhkkFFkkhkkrk
+..khFkccPgkFhkrk
+..khHkcPPPkhHkrk
+.kkkhkkPPkkhkkrk
 kttkhkffktrhkttk
 kttkkttktrthkttk
 kttttkttrtthkttk
@@ -472,8 +475,8 @@ kTTTkttrttttkttk
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....khhkkhhk....
-....khhkkhhk....
+....kbbkkbbk....
+....kbbkkbbk....
 ....kkkkkkkk....
 
 frame 13: panic (hands up, eyes wide)
@@ -489,9 +492,9 @@ ktkkwwkffkwwkktk
 ktkkwwkffkwwkktk
 ktkhffffffffhktk
 ktkhFfkkkkffhktk
-ktkhhFkkkkFhhktk
-ktkkhhkkkkhhkktk
-kttkhhttttrhkttk
+ktkhHFkkkkFhHktk
+ktkkhHkkkkhHkktk
+kttkhHttttrhkttk
 kttkhttttrthkttk
 kkkkhtttrtthkkkk
 ...ktttrttttk...
@@ -506,6 +509,6 @@ kkkkhtttrtthkkkk
 ....kppkkppk....
 ....kppkkppk....
 ....kppkkppk....
-....khhkkhhk....
-....khhkkhhk....
+....kbbkkbbk....
+....kbbkkbbk....
 ....kkkkkkkk....
