@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import * as F from '../src/engine/battle/formulas.js';
 import { makeRng } from '../src/engine/battle/rng.js';
 import { STATUS, applyStatus, removeStatus, hasStatus, tickRound, statusMods, statusId } from '../src/engine/battle/statuses.js';
-import { BattleModel } from '../src/engine/battle/BattleModel.js';
+import { BattleModel, PASSIVES, LOCK_IN_MULT } from '../src/engine/battle/BattleModel.js';
 import { decide, aiContext } from '../src/engine/battle/BattleAI.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
 import { partySeed, levelStats, buildBattle, applyResults } from '../src/engine/battle/setup.js';
@@ -225,7 +225,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 37, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 8): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 49, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 8 + 12 PRACTICE riffs): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1158,6 +1158,196 @@ group('ch2: the beat (timed riffs, armor, locks)', (check) => {
   check(hasStatus(drill, 'BURROWED') && sd.targetable('enemy').length === 0 && sd.commands('lucky').find((c) => c.id === 'strum').disabled, 'Burrow: under the mud, nothing to hit');
   sd.act(drill.uid, sd.decide(drill));
   check(!hasStatus(drill, 'BURROWED') && sd.targetable('enemy').length === 1 && sd.events.some((e) => e.type === 'damage' && e.target === 'lucky' && e.amount > 0), 'it comes up under the member it locked');
+});
+
+// ---------------------------------------------------------------------------------------------
+group('ch2: PRACTICE (the fourteen tier 1 nodes)', (check) => {
+  const practice = readJson(path.join(DATA, 'practice.json'));
+  const dmgOn = (m, from, uid) => m.events.slice(from).filter((e) => e.type === 'damage' && !e.miss && (!uid || e.target === uid));
+  const big = ['toll_booth']; // 700 HP: nothing here ends the fight early
+
+  // Every node teaches a riff that names it back, or is a passive the model knows.
+  let nodes = 0;
+  for (const [who, branches] of Object.entries(practice.members)) {
+    for (const b of branches) for (const n of b.nodes) {
+      nodes += 1;
+      if (n.riff) check(!!riffs[n.riff] && riffs[n.riff].node === n.id && riffs[n.riff].who === who, `${n.id}: riff ${n.riff} names the node and ${who}`);
+      else check(PASSIVES.includes(n.passive), `${n.id}: passive ${n.passive} is one the model knows`);
+    }
+  }
+  check(nodes === 14, `fourteen tier 1 nodes: ${nodes}`);
+
+  // A node riff is not in the RIFF list until its node is owned.
+  const plain = model({ party: [seed('lucky', 9)], enemyIds: big, rng: calmRng });
+  check(!plain.knownRiffs(plain.find('lucky')).includes('play_fast'), 'Play Fast is not known without the node');
+  plain.start();
+  check(plain.act('lucky', { cmd: 'riff', riff: 'play_fast' }) === false, 'and cannot be played without it');
+
+  // Play Fast: three hits, 5 AMP.
+  const pf = model({ party: [seed('lucky', 9, { nodes: ['play_fast'] })], enemyIds: ['toll_booth', 'folded_arms'], rng: calmRng });
+  pf.start();
+  check(pf.knownRiffs(pf.find('lucky')).includes('play_fast') && pf.riffMenu('lucky').some((r) => r.id === 'play_fast' && r.cost === 5), 'Play Fast is in the list at 5 AMP');
+  let from = pf.events.length; let amp = pf.find('lucky').amp;
+  pf.act('lucky', { cmd: 'riff', riff: 'play_fast' });
+  check(dmgOn(pf, from).length === 3 && pf.find('lucky').amp === amp - 5, `Play Fast: three hits (${dmgOn(pf, from).length}), 5 AMP`);
+
+  // Palm Mute: Lucky is TUNING until their next turn comes round.
+  const pm = model({ party: [seed('lucky', 9, { nodes: ['palm_mute'] })], enemyIds: big, rng: calmRng });
+  pm.start();
+  from = pm.events.length;
+  pm.act('lucky', { cmd: 'riff', riff: 'palm_mute' });
+  check(pm.find('lucky').tuning === true && dmgOn(pm, from).length === 1, 'Palm Mute hits and leaves Lucky TUNING');
+  for (let i = 0; i < 6; i++) { const t = pm.advance(); if (!t) break; if (t.actor.id === 'lucky') break; pm.act(t.actor.uid, pm.decide(t.actor)); }
+  check(pm.find('lucky').tuning === false, 'the TUNING ends when Lucky is up again');
+
+  // This One's Called: +10 Toon on top of the riff's own, and the next riff anyone plays is free.
+  const toc = model({ party: [seed('lucky', 9, { nodes: ['this_ones_called'] }), seed('phoenix', 9)], enemyIds: big, rng: calmRng });
+  toc.start();
+  const meter0 = toc.meter;
+  toc.act('lucky', { cmd: 'riff', riff: 'this_ones_called' });
+  check(toc.meter >= meter0 + 10 && toc.freeRiff === true, `This One's Called: Toon ${meter0} -> ${toc.meter}, the next riff is free`);
+  check(toc.riffMenu('phoenix').every((r) => r.cost === 0), 'the RIFF list shows it: every cost reads 0');
+  amp = toc.find('phoenix').amp;
+  toc.act('phoenix', { cmd: 'riff', riff: 'root_note' });
+  check(toc.find('phoenix').amp === amp && toc.freeRiff === false, 'Root Note cost nothing, and only that one');
+  toc.find('phoenix').acted = false;
+  toc.act('phoenix', { cmd: 'riff', riff: 'root_note' });
+  check(toc.find('phoenix').amp === amp - riffs.root_note.amp, 'the riff after it costs AMP again');
+
+  // Banter: ATK down 20% for 3 rounds.
+  const bn = model({ party: [seed('lucky', 9, { nodes: ['banter'] })], enemyIds: big, rng: calmRng });
+  bn.start();
+  const booth = bn.find('toll_booth');
+  const atk0 = bn.eff(booth).atk;
+  bn.act('lucky', { cmd: 'riff', riff: 'banter', target: 'toll_booth' });
+  check(hasStatus(booth, 'HECKLED') && bn.eff(booth).atk === Math.max(1, Math.floor(booth.atk * 0.8)) && bn.eff(booth).atk < atk0, `Banter: ATK ${atk0} -> ${bn.eff(booth).atk}`);
+  bn.endRound(); bn.endRound(); bn.endRound();
+  check(!hasStatus(booth, 'HECKLED'), 'it wears off after three rounds');
+
+  // Long Leg: cures OUT OF TUNE, gives 4 AMP, keeps the turn, once a round, never on Lucky.
+  const ll = model({ party: [seed('lucky', 9, { nodes: ['long_leg'] }), seed('phoenix', 9)], enemyIds: big, rng: calmRng });
+  ll.start();
+  const ph = ll.find('phoenix');
+  ll.inflict(ph, 'OUT_OF_TUNE', 3); ph.amp = 2;
+  check(!ll.targetsFor('lucky', 'riff', 'long_leg').targets.includes('lucky') && ll.targetsFor('lucky', 'riff', 'long_leg').targets.includes('phoenix'), 'Long Leg reaches a bandmate, never Lucky');
+  check(ll.act('lucky', { cmd: 'riff', riff: 'long_leg', target: 'phoenix' }) === true, 'Long Leg plays');
+  check(!hasStatus(ph, 'OUT_OF_TUNE') && ph.amp === 6, `OUT OF TUNE is gone and Phoenix has 6 AMP (${ph.amp})`);
+  check(ll.find('lucky').acted === false && ll.extraTurn === 'lucky', 'it does not end the turn');
+  const again = ll.advance();
+  check(!!again && again.actor.id === 'lucky' && again.needsInput === true, 'the turn comes straight back to Lucky');
+  check(ll.riffMenu('lucky').some((r) => r.id === 'long_leg' && r.disabled && r.reason === 'once a round'), 'the list grays it: once a round');
+  check(ll.act('lucky', { cmd: 'riff', riff: 'long_leg', target: 'phoenix' }) === false, 'a second Long Leg in the round is refused');
+  ll.act('lucky', { cmd: 'strum', target: 'toll_booth' });
+  check(ll.find('lucky').acted === true, 'the STRUM after it ends the turn');
+  ll.beginRound();
+  check(!ll.riffMenu('lucky').find((r) => r.id === 'long_leg').disabled, 'it is back next round');
+
+  // Flying Squirrel: the next PHYS hit misses, and that spends it. A NOISE hit does not.
+  const fs = model({ party: [seed('lucky', 9, { nodes: ['flying_squirrel'] })], enemyIds: ['dev_cop', 'folded_arms'], rng: calmRng });
+  fs.start();
+  fs.act('lucky', { cmd: 'riff', riff: 'flying_squirrel' });
+  const lk = fs.find('lucky');
+  check(hasStatus(lk, 'FLAT'), 'Flying Squirrel: Lucky is FLAT');
+  let hp = lk.hp;
+  fs.act('folded_arms', { cmd: 'skill', skill: 'phone', target: ['lucky'] });
+  check(lk.hp < hp && hasStatus(lk, 'FLAT'), 'a NOISE hit lands and leaves it on');
+  hp = lk.hp; from = fs.events.length;
+  fs.act('dev_cop', { cmd: 'skill', skill: 'baton', target: ['lucky'] });
+  check(lk.hp === hp && !hasStatus(lk, 'FLAT') && fs.events.slice(from).some((e) => e.type === 'damage' && e.miss), 'the next PHYS hit goes over, and FLAT is spent');
+  fs.find('dev_cop').acted = false;
+  fs.act('dev_cop', { cmd: 'skill', skill: 'baton', target: ['lucky'] });
+  check(lk.hp < hp, 'the one after that lands');
+
+  // Walking Line: +20 POW for each use in a row, three times; anything else breaks the streak.
+  const wl = model({ party: [seed('phoenix', 9, { nodes: ['walking_line'] })], enemyIds: big, rng: calmRng });
+  wl.start();
+  const walk = () => { const p = wl.find('phoenix'); p.acted = false; p.amp = p.maxAmp; wl.meter = 0; const f = wl.events.length; wl.act('phoenix', { cmd: 'riff', riff: 'walking_line', target: 'toll_booth' }); return dmgOn(wl, f)[0].amount; };
+  const w = [walk(), walk(), walk(), walk(), walk()];
+  check(w[0] < w[1] && w[1] < w[2] && w[2] < w[3] && w[3] === w[4], `Walking Line climbs three times and stops: ${w.join(', ')}`);
+  wl.find('phoenix').acted = false; wl.act('phoenix', { cmd: 'tune' });
+  check(walk() === w[0], 'a TUNE between two of them starts it over');
+
+  // Lock In: +30% when Phoenix acts directly after the drummer.
+  const li = model({ party: [seed('lucky', 9), seed('phoenix', 9, { nodes: ['lock_in'] }), seed('warner', 9)], enemyIds: big, rng: calmRng });
+  li.start();
+  const strumAfter = (who) => { const p = li.find('phoenix'); p.acted = false; li.meter = 0; li.lastActed = who; const f = li.events.length; li.act('phoenix', { cmd: 'strum', target: 'toll_booth' }); return dmgOn(li, f)[0].amount; };
+  const afterLucky = strumAfter('lucky'); const afterWarner = strumAfter('warner');
+  check(afterWarner > afterLucky && Math.abs(afterWarner / afterLucky - LOCK_IN_MULT) < 0.06, `Lock In: ${afterLucky} after Lucky, ${afterWarner} after the drummer`);
+  const li2 = model({ party: [seed('phoenix', 9), seed('warner', 9)], enemyIds: big, rng: calmRng });
+  li2.start(); li2.lastActed = 'warner'; li2.meter = 0; from = li2.events.length;
+  li2.act('phoenix', { cmd: 'strum', target: 'toll_booth' });
+  check(dmgOn(li2, from)[0].amount === afterLucky, 'without the node there is no bonus');
+
+  // Tupperware (the riff): 25% back, and every status off, MELTING included.
+  const tw = model({ party: [seed('phoenix', 9, { nodes: ['tupperware'], status: ['MELTING'] })], enemyIds: big, rng: calmRng });
+  tw.start();
+  const tp = tw.find('phoenix');
+  tw.inflict(tp, 'OUT_OF_TUNE', 3); tp.hp = 10;
+  tw.act('phoenix', { cmd: 'riff', riff: 'in_the_tupperware' });
+  check(!hasStatus(tp, 'MELTING') && !hasStatus(tp, 'OUT_OF_TUNE') && tp.hp === 10 + Math.floor(tp.maxHp * 0.25), `Tupperware: dry, in tune, HP ${tp.hp}`);
+
+  // Second Opinion: My Brain Thinks reads the enemy's next move, and that is the move that happens.
+  const so = model({ party: [seed('lucky', 9), seed('phoenix', 9, { nodes: ['second_opinion'] })], enemyIds: ['riot_drone'], rng: makeRng(11) });
+  so.start();
+  from = so.events.length;
+  so.act('phoenix', { cmd: 'riff', riff: 'my_brain_thinks', target: 'riot_drone' });
+  const planEv = so.events.slice(from).find((e) => e.type === 'plan');
+  const drone = so.find('riot_drone');
+  check(!!planEv && planEv.who === 'riot_drone' && planEv.move === 'Lock On' && planEv.targets.length === 1, `Second Opinion says the next move: ${planEv && planEv.move} at ${planEv && planEv.targets}`);
+  check(so.events.slice(from).some((e) => e.type === 'text' && /^Next: Lock On, at /.test(e.text)), 'and says it in words');
+  const planned = drone.plan;
+  const decided = so.decide(drone);
+  check(!!planned && decided === planned && drone.plan === null, 'the drone does what was read');
+  so.act('riot_drone', decided);
+  check(!!drone.lock && drone.lock.target === planEv.targets[0], 'the lock lands on the member it named');
+  const so2 = model({ party: [seed('phoenix', 9)], enemyIds: ['riot_drone'], rng: makeRng(11) });
+  so2.start(); from = so2.events.length;
+  so2.act('phoenix', { cmd: 'riff', riff: 'my_brain_thinks', target: 'riot_drone' });
+  check(!so2.events.slice(from).some((e) => e.type === 'plan'), 'without the node My Brain Thinks reads nothing ahead');
+
+  // Sustain: POW 90 now, and again at the top of the next round, free.
+  const su = model({ party: [seed('diego', 9, { nodes: ['sustain'] })], enemyIds: big, rng: calmRng });
+  su.start();
+  const dg = su.find('diego');
+  from = su.events.length; amp = dg.amp;
+  su.act('diego', { cmd: 'riff', riff: 'sustain', target: 'toll_booth' });
+  check(dmgOn(su, from).length === 1 && dg.amp === amp - 5 && !!dg.echo, 'Sustain hits once and keeps ringing');
+  from = su.events.length; amp = dg.amp;
+  su.endRound(); su.beginRound();
+  check(dmgOn(su, from, 'toll_booth').length === 1 && dg.amp === amp && dg.echo === null, 'the note hits again next round and costs nothing');
+  from = su.events.length;
+  su.endRound(); su.beginRound();
+  check(dmgOn(su, from, 'toll_booth').length === 0, 'and only once');
+
+  // Bend: POW 130 and a 40% OUT OF TUNE.
+  const b1 = model({ party: [seed('diego', 9, { nodes: ['bend'] })], enemyIds: big, rng: calmRng });
+  b1.start(); b1.act('diego', { cmd: 'riff', riff: 'bend', target: 'toll_booth' });
+  const b2 = model({ party: [seed('diego', 9, { nodes: ['bend'] })], enemyIds: big, rng: knockRng });
+  b2.start(); b2.act('diego', { cmd: 'riff', riff: 'bend', target: 'toll_booth' });
+  check(!hasStatus(b1.find('toll_booth'), 'OUT_OF_TUNE') && hasStatus(b2.find('toll_booth'), 'OUT_OF_TUNE') && riffs.bend.pow === 130 && riffs.bend.status.chance === 40, 'Bend: the 40% roll decides OUT OF TUNE');
+
+  // Grounding: DAZED and TEMPO DOWN come off the whole band.
+  const gr = model({ party: [seed('lucky', 9), seed('phoenix', 9), seed('diego', 9, { nodes: ['grounding'] })], enemyIds: big, rng: calmRng });
+  gr.start();
+  gr.inflict(gr.find('lucky'), 'DAZED', 1); gr.inflict(gr.find('phoenix'), 'TEMPO_DOWN', 3);
+  gr.act('diego', { cmd: 'riff', riff: 'grounding' });
+  check(!hasStatus(gr.find('lucky'), 'DAZED') && !hasStatus(gr.find('phoenix'), 'TEMPO_DOWN'), 'Grounding cures DAZED and TEMPO DOWN on the band');
+
+  // Raw Potato: 40% back, free, once a fight.
+  const rp = model({ party: [seed('diego', 9, { nodes: ['raw_potato'] })], enemyIds: big, rng: calmRng });
+  rp.start();
+  const d2 = rp.find('diego');
+  d2.hp = 5; amp = d2.amp;
+  rp.act('diego', { cmd: 'riff', riff: 'raw_potato' });
+  check(d2.hp === 5 + Math.floor(d2.maxHp * 0.4) && d2.amp === amp, `Raw Potato: HP ${d2.hp}, no AMP spent`);
+  d2.acted = false; d2.hp = 5;
+  check(rp.act('diego', { cmd: 'riff', riff: 'raw_potato' }) === false && d2.hp === 5 && rp.riffMenu('diego').some((r) => r.id === 'raw_potato' && r.reason === 'once a fight'), 'a second potato in the fight is refused');
+
+  // The bridge carries a member's nodes from the save into the fight.
+  const st = ch2State({ level: 9 });
+  st.party.get('phoenix').nodes = ['tupperware'];
+  const bridged = buildBattle({ state: st, data, encounterId: 'ch02_gnats', rng: makeRng(3), fieldStatus: MELT });
+  check(bridged.knownRiffs(bridged.find('phoenix')).includes('in_the_tupperware'), 'a node in the save is a riff in the fight');
 });
 
 // ---------------------------------------------------------------------------------------------

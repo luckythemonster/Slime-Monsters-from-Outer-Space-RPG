@@ -9,9 +9,11 @@ import { EQUIP_SLOTS } from '../engine/Party.js';
 import { riffs as RIFFS } from '../engine/battle/data.js';
 import { runOptions } from '../ui/Options.js';
 
-const TOP_ITEMS = ['Items', 'Riffs', 'Equip', 'Status', 'Save', 'Options', 'Quit'];
+/** PRACTICE joins the list when its first tier opens (Chapter 2); Chapter 1's menu is as it shipped. */
+const TOP_ITEMS = ['Items', 'Riffs', 'Practice', 'Equip', 'Status', 'Save', 'Options', 'Quit'];
+const PRACTICE_FROM_CHAPTER = 2;
 /** Every row has a hint, so the hint window under the menu is never blank. Save's depends on the dog. */
-const TOP_HINTS = { Items: 'Use what is in the bag.', Riffs: 'What the band can play.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Options: 'Timing, volume, text.', Quit: 'Back to the title.' };
+const TOP_HINTS = { Items: 'Use what is in the bag.', Riffs: 'What the band can play.', Practice: 'Spend chops. Learn things.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Options: 'Timing, volume, text.', Quit: 'Back to the title.' };
 const SLOT_LABEL = { instrument: 'Inst', rig: 'Rig', wear: 'Wear', sticker: 'Stkr' };
 const SLOT_COLS = 26; // w 234 fits once ListMenu clamps x
 
@@ -47,14 +49,16 @@ export default class MenuScene extends Phaser.Scene {
     let selected = 0;
     while (!this.closed) {
       const dog = this.nearbySave();
-      const items = TOP_ITEMS.map((label) => (label === 'Save' ? { label, disabled: !dog, hint: dog ? 'Bajonka is here.' : 'Find the dog' } : { label, hint: TOP_HINTS[label] }));
-      const idx = await this.ui.menu(items, { x: 48, y: 60, cancelable: true, selected });
+      const rows = TOP_ITEMS.filter((label) => label !== 'Practice' || (this.state.chapter || 1) >= PRACTICE_FROM_CHAPTER);
+      const items = rows.map((label) => (label === 'Save' ? { label, disabled: !dog, hint: dog ? 'Bajonka is here.' : 'Find the dog' } : { label, hint: TOP_HINTS[label] }));
+      const idx = await this.ui.menu(items, { x: 48, y: rows.length > 7 ? 54 : 60, cancelable: true, selected });
       if (this.closed) return;
       if (idx < 0) { this.close(); return; }
       selected = idx;
-      switch (TOP_ITEMS[idx]) {
+      switch (rows[idx]) {
         case 'Items': await this.items(); break;
         case 'Riffs': await this.riffs(); break;
+        case 'Practice': await this.ui.runPractice(this.state, () => this.closed); break;
         case 'Equip': await this.equip(); break;
         case 'Status': await this.status(); break;
         case 'Save': await this.save(dog); return;
@@ -119,7 +123,9 @@ export default class MenuScene extends Phaser.Scene {
   async riffs() {
     const lines = this.state.party.members.map((m) => {
       // characters.json lists riff ids; riffs.json carries the names the battle RIFF list shows, level-gated the same way.
-      const riffs = (this.state.party.def(m.id).riffs || []).filter((id) => RIFFS[id] && RIFFS[id].kind === 'riff' && (RIFFS[id].level || 1) <= this.state.party.levelOf(m.id) && (!RIFFS[id].flag || !!this.state.flags[RIFFS[id].flag]));
+      const riffs = (this.state.party.def(m.id).riffs || []).filter((id) => RIFFS[id] && RIFFS[id].kind === 'riff' && !RIFFS[id].node && (RIFFS[id].level || 1) <= this.state.party.levelOf(m.id) && (!RIFFS[id].flag || !!this.state.flags[RIFFS[id].flag]));
+      // Riffs learned on the PRACTICE page (riffs.json `node`) follow the kit.
+      for (const [id, r] of Object.entries(RIFFS)) if (r.kind === 'riff' && r.node && r.who === m.id && (m.nodes || []).includes(r.node)) riffs.push(id);
       return `${this.state.party.def(m.id).name}: ${riffs.length ? riffs.map((id) => RIFFS[id].name || id).join(', ') : 'no riffs yet'}`;
     });
     await this.ui.say({ text: lines.join('\n'), who: 'narrator' });

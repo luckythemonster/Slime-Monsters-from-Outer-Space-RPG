@@ -13,7 +13,7 @@ export const COMMANDS = new Set([
   'say', 'choice', 'if', 'set', 'inc', 'give', 'take', 'party', 'move', 'face', 'teleport',
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
-  'insert', 'title', 'card', 'moneyTick', 'word', 'toast',
+  'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice',
 ]);
 
 const END = Symbol('end');
@@ -411,6 +411,11 @@ export class EventRunner {
    * {"card": {"lines": ["SLIME MONSTERS", "FROM OUTER SPACE"], "sub": "CHAPTER 2: ...", "pattern": "space", "sprite": "obj_van_small",
    *  "ms": 3600, "skipAfter": 1200}}: a title card with a background and a sprite crossing it (the Chapter 2 card).
    */
+  /** {"practice": true}: open the PRACTICE page (the first chop opens it once; after that it is in the pause menu). */
+  async cmd_practice() {
+    if (this.ui && typeof this.ui.runPractice === 'function') await this.ui.runPractice(this.state);
+  }
+
   async cmd_card(arg) {
     const opts = { ...arg };
     if (typeof opts.sub === 'string') opts.sub = this.text(opts.sub);

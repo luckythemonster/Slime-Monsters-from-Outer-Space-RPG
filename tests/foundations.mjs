@@ -2,7 +2,7 @@
 // Foundations test (docs/ROADMAP.md): what every later chapter stands on, in a real browser.
 //   1. A version 1 save from the end of Chapter 1 (tests/fixtures/save_ch1_end_v1.json, made by a real playthrough
 //      before save version 2 existed) is put in localStorage. CONTINUE on the title screen hands it to Chapter 2's
-//      entry script: the chapter card, TO BE CONTINUED (until Chapter 2 is built), the title again.
+//      entry script: THE NEXT MORNING, then the apartment, and the page moves on with the band.
 //   2. The same save, loaded: gear sits in the new slots, the Pothole Invoice and the crowd bank are there, and
 //      saving it again writes version 2.
 //   3. The seeded Chapter 2 start (tests/fixtures/ch02_start.json) loads through __slime.loadSave, the way a
@@ -160,24 +160,38 @@ async function main() {
     });
     await ev(() => window.__slime.press('down'));   // New Game → Continue
     await ev(() => window.__slime.press('confirm'));
-    await waitFn(() => window.__titles >= 1 && window.__slime.scene() === 'Title' && window.__cards.some((t) => /TO BE CONTINUED/.test(t)), null, 30_000).catch(async (err) => {
+    await ev(() => window.__slime.autoAdvance(true)); // the opening's dialogue plays itself
+    await waitFn(() => window.__slime.scene() === 'Explore' && window.__slime.idle() && window.__slime.snapshot().map === 'apartment' && window.__slime.snapshot().flags.ch2Started === true, null, 30_000).catch(async (err) => {
       await shot('foundations_handoff_stuck');
       const where = await ev(() => ({ scene: window.__slime.scene(), titles: window.__titles, cards: window.__cards, ui: window.__slime.services.ui.debugState(), errors: window.__slime.lastErrors }));
-      throw new Error(`the Chapter 2 hand-off did not come back to the title: ${JSON.stringify(where)} (${err.message.split('\n')[0]})`);
+      throw new Error(`the Chapter 2 hand-off did not reach the apartment: ${JSON.stringify(where)} (${err.message.split('\n')[0]})`);
     });
     const cards = await ev(() => window.__cards);
-    check('CONTINUE on a finished Chapter 1 shows the Chapter 2 card, then TO BE CONTINUED', cards.length === 2 && /CHAPTER 2/.test(cards[0]) && /GIG IN THE POTATO BELT/.test(cards[0]) && /TO BE CONTINUED/.test(cards[1]), cards);
-    check('and comes back to the title', (await scene()) === 'Title', await scene());
-    // The hand-off is for that one CONTINUE. A New Game straight after it must be a new game, not the card again.
-    await ev(() => { window.__cards.length = 0; });
+    const opened = await ev(() => window.__slime.snapshot());
+    check('CONTINUE on a finished Chapter 1 opens Chapter 2: THE NEXT MORNING, then the apartment', cards[0] === 'THE NEXT MORNING' && opened.chapter === 2 && opened.flags.ch1Complete === true, { cards, chapter: opened.chapter });
+    const moved = await ev(() => JSON.parse(window.localStorage.getItem('smfos.save.2')));
+    check('the page it came from moved on with the band: a version 2 save at the start of Chapter 2', moved.version === 2 && moved.chapter === 2 && moved.map === 'apartment', { version: moved.version, chapter: moved.chapter, map: moved.map });
+    await page.waitForTimeout(200);
+    await shot('foundations_ch2_opening');
+    // A New Game from a fresh title screen is a new game, with no chapter card. The old page goes back first.
+    await ev((raw) => { window.__slime.autoAdvance(false); window.localStorage.setItem('smfos.save.2', raw); }, v1Raw);
+    await page.goto(url, { waitUntil: 'load', timeout: READY_TIMEOUT_MS });
+    await waitFn(() => window.__slime && window.__slime.isReady, null, READY_TIMEOUT_MS);
+    await ev(() => {
+      window.__cards = [];
+      window.__slime.game.events.on('poststep', () => {
+        const top = window.__slime.services.ui.debugState().top;
+        if (top && top.type === 'caption' && top.text && window.__cards[window.__cards.length - 1] !== top.text) window.__cards.push(top.text);
+      });
+    });
     await waitFn(() => { const top = window.__slime.services.ui.debugState().top; return !!top && top.type === 'menu' && top.state === 'open' && top.selected === 0; });
     await ev(() => window.__slime.press('confirm'));   // the cursor rests on New Game
     await waitFn(() => window.__slime.scene() === 'Explore' && window.__slime.snapshot().map === 'pod_bay', null, 15_000);
     await page.waitForTimeout(600);
-    check('New Game after the Chapter 2 card starts Chapter 1 in the pod bay, with no chapter card', (await scene()) === 'Explore' && (await ev(() => window.__cards.length)) === 0 && (await ev(() => window.__slime.snapshot().flags.ch1Complete)) !== true, await ev(() => ({ cards: window.__cards, map: window.__slime.snapshot().map })));
-    check('the old save in PAGE 2 was not rewritten by looking at it', (await ev(() => window.localStorage.getItem('smfos.save.2'))) === v1Raw);
+    check('New Game starts Chapter 1 in the pod bay, with no chapter card', (await scene()) === 'Explore' && (await ev(() => window.__cards.length)) === 0 && (await ev(() => window.__slime.snapshot().flags.ch1Complete)) !== true, await ev(() => ({ cards: window.__cards, map: window.__slime.snapshot().map })));
+    check('the old save in PAGE 2 was not rewritten by a New Game', (await ev(() => window.localStorage.getItem('smfos.save.2'))) === v1Raw);
     await page.waitForTimeout(200);
-    await shot('foundations_title_after_ch2_card');
+    await shot('foundations_new_game');
 
     // ---- 2. the same version 1 save, loaded and saved again ------------------------------------------
     await ev(() => { window.__slime.textInstant(true); window.__slime.autoAdvance(true); });

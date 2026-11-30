@@ -298,6 +298,9 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   const flatText = (t) => String(t || '').replace(/[\n\f]+/g, ' ').replace(/\s+/g, ' ').trim();
   const seenLine = (who, text) => seen.some((l) => l.who === who && l.text.includes(text));
   const seenIndex = (who, text) => seen.findIndex((l) => l.who === who && l.text.includes(text));
+  /** `(top, probe) => key` for the PRACTICE page, and every state of the page the driver saw. */
+  let onPractice = null;
+  const practiceSeen = [];
   const handleUi = async (p) => {
     const top = p.ui.top;
     if (!top) { await sleep(POLL_MS); return; }
@@ -316,6 +319,10 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
         if (key !== lastCard) { lastCard = key; cards.push({ type: 'insert', sprite: top.sprite, page: top.page, lines: top.lines || [], map: p.snap.map }); }
         await press('confirm');
       } else await sleep(20);
+    } else if (top.type === 'practice') {
+      // The PRACTICE page: the test's brain names one key at a time; with no brain the page is closed.
+      if (top.state === 'open') { practiceSeen.push({ member: top.member, chops: top.chops, cell: top.cell, rows: top.rows, branches: top.branches, help: top.help }); await press(onPractice ? onPractice(top, p) : 'cancel'); }
+      await sleep(40);
     } else if (top.type === 'card') {
       const key = 'card';
       if (key !== lastCard) { lastCard = key; cards.push({ type: 'card', map: p.snap.map }); }
@@ -502,6 +509,8 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   return {
     ev, probe, press, shot, screenshots, uiPlan, menus, seen, cards, seenLine, seenIndex, battleLog, drive, driveIdle, walk, goTo, interact, fight, at, pos, boot, title,
     set onBattleMenu(fn) { onBattleMenu = fn; },
+    set onPractice(fn) { onPractice = fn; },
+    practiceSeen,
     log,
   };
 }

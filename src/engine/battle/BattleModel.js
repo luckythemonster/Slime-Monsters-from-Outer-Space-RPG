@@ -24,7 +24,7 @@ export const EVENT_TYPES = [
   'start', 'round', 'setlist', 'turn', 'text', 'say', 'caption', 'toast', 'anim', 'damage', 'heal', 'amp', 'meter', 'toon',
   'transform', 'status', 'ko', 'join', 'leave', 'spawn', 'scan', 'word', 'background', 'uiTear', 'lockInput', 'prompt',
   'music', 'sfx', 'shake', 'flash', 'wait', 'win', 'lose', 'flee', 'reward', 'levelup', 'mood', 'skip',
-  'timing', 'lock', 'lockBreak', 'rally', 'groove', 'stage',
+  'timing', 'lock', 'lockBreak', 'rally', 'groove', 'stage', 'plan',
 ];
 
 export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
@@ -33,6 +33,10 @@ export const ROSTER_ORDER = ['lucky', 'phoenix', 'brian', 'diego', 'ryan', 'warn
 const NOISE_WORDS = ['pop', 'kraaang', 'krathoom', 'doom', 'crack', 'thud'];
 /** Toon a timed action adds when it lands on the crash (docs/chapters/CH02_DESIGN.md "The beat"). */
 export const TOON_ON_CRASH = 6;
+/** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
+export const PASSIVES = ['lock_in', 'second_opinion'];
+/** Lock In: Phoenix's bonus when their action follows the drummer's. */
+export const LOCK_IN_MULT = 1.3;
 
 export class BattleModel {
   /**
@@ -70,6 +74,14 @@ export class BattleModel {
     this.bestHit = 0;
     /** Party uids that played a RIFF this round (Diego's Nice Phrasing answers them). */
     this.riffedThisRound = new Set();
+    /** `uid:riff` for each once-a-round riff played this round (Long Leg). */
+    this.usedThisRound = new Set();
+    /** This One's Called: the next riff anyone in the band plays costs no AMP. */
+    this.freeRiff = false;
+    /** A riff that keeps the turn (Long Leg) names its player here; `advance()` hands the turn back. */
+    this.extraTurn = null;
+    /** The last combatant to act (Lock In asks whether it was the drummer). */
+    this.lastActed = null;
     this.events = [];
     this.warnings = [];
     this.log = [];
@@ -124,6 +136,8 @@ export class BattleModel {
       acted: false, tuning: false, usedRows: new Set(), hit100: !!seed.hit100, noCrit: !!seed.noCrit,
       onHit: seed.onHit || null, toonPerAction: seed.toonPerAction || 0, selfOutOfTune: seed.selfOutOfTune || 0,
       present: true, guest: !!seed.guest, autoAi: seed.autoAi || null,
+      /** PRACTICE: the nodes owned, the once-a-fight riffs spent, Walking Line's streak, Sustain's echo. */
+      nodes: [...(seed.nodes || [])], usedOnce: new Set(), lastRiff: null, rampN: 0, echo: null,
     };
     if (c.ko) { c.hp = 0; c.status = c.status.filter((s) => s.id !== 'KO'); }
     if (c.form && c.forms && c.forms[c.form]) { c.sprite = c.forms[c.form].sheet || c.sprite; c.size = c.forms[c.form].size || c.size; }
@@ -210,7 +224,24 @@ export class BattleModel {
   knownRiffs(c) {
     const riffs = this.data.riffs || {};
     // A riff with `flag` is learned in the story (GUITAR SWING, in the Riot Solo), not at a level.
-    return (c.riffs || []).filter((id) => riffs[id] && riffs[id].kind === 'riff' && (riffs[id].level || 1) <= (c.level || 1) && (!riffs[id].flag || !!this.flags[riffs[id].flag]));
+    const base = (c.riffs || []).filter((id) => riffs[id] && riffs[id].kind === 'riff' && !riffs[id].node && (riffs[id].level || 1) <= (c.level || 1) && (!riffs[id].flag || !!this.flags[riffs[id].flag]));
+    // A riff with `node` is bought on the PRACTICE page: it is known when its member owns that node.
+    const owned = c.nodes || [];
+    const bought = owned.length ? Object.keys(riffs).filter((id) => riffs[id].kind === 'riff' && riffs[id].node && riffs[id].who === c.id && owned.includes(riffs[id].node)) : [];
+    return [...base, ...bought];
+  }
+
+  /** True when a party member owns a PRACTICE node. */
+  hasNode(c, id) { return !!(c && c.nodes && c.nodes.includes(id)); }
+
+  /** What a riff costs this member right now (This One's Called makes the next one free). */
+  riffCost(c, r) { return this.freeRiff && c.side === 'party' ? 0 : (r.amp || 0); }
+
+  /** Why a once-a-round or once-a-fight riff cannot be played again yet, or null. */
+  onceReason(c, r) {
+    if (r.once === 'fight' && c.usedOnce && c.usedOnce.has(r.id || r.name)) return 'once a fight';
+    if (r.once === 'round' && this.usedThisRound.has(`${c.uid}:${r.id || r.name}`)) return 'once a round';
+    return null;
   }
 
   /** Command window entries with disabled reasons. */
@@ -242,10 +273,12 @@ export class BattleModel {
     const c = this.find(uid);
     const deaf = hasStatus(c, 'DEAF');
     return this.knownRiffs(c).map((id) => {
-      const r = this.data.riffs[id];
-      const cost = r.amp || 0;
+      const r = { id, ...this.data.riffs[id] };
+      const cost = this.riffCost(c, r);
       let reason = null;
       if (deaf) reason = 'DEAF';
+      else if (this.onceReason(c, r)) reason = this.onceReason(c, r);
+      else if (r.notSelf && this.living('party').length < 2) reason = 'nobody to reach';
       else if (c.amp < cost) reason = `needs ${cost} AMP`;
       else if (r.money && this.money - this.moneySpent < r.money) reason = `needs $${r.money}`;
       else if (r.timed && !this.drummer()) reason = 'needs a drummer';
@@ -330,7 +363,7 @@ export class BattleModel {
     const mode = move.target || 'enemy';
     if (mode === 'enemy') return { mode, targets: this.targetable('enemy').map((e) => e.uid) };
     if (mode === 'allEnemies' || mode === 'all') return { mode: 'allEnemies', targets: this.targetable('enemy').map((e) => e.uid) };
-    if (mode === 'ally') return { mode, targets: this.living('party').map((e) => e.uid) };
+    if (mode === 'ally') return { mode, targets: this.living('party').filter((e) => !move.notSelf || e !== c).map((e) => e.uid) };
     if (mode === 'party') return { mode, targets: this.living('party').map((e) => e.uid) };
     if (mode === 'self') return { mode, targets: [c.uid] };
     return { mode, targets: this.targetable('enemy').map((e) => e.uid) };
@@ -394,13 +427,33 @@ export class BattleModel {
     this.round += 1;
     for (const c of this.combatants) c.acted = false;
     this.riffedThisRound = new Set();
+    this.usedThisRound = new Set();
     this.order = this.rollOrder();
     this.turnIndex = -1;
     this.current = null;
     this.emit({ type: 'round', n: this.round });
     this.emit({ type: 'setlist', order: this.getTurnOrder() });
+    this.ringEchoes();
     this.hook('onRound', this.round);
     this.checkEnd();
+  }
+
+  /** Sustain: the note played last round is still going. It hits again, free, at the top of this one. */
+  ringEchoes() {
+    for (const c of this.party()) {
+      const echo = c.echo;
+      if (!echo || echo.round > this.round) continue;
+      c.echo = null;
+      if (!this.isAlive(c) || this.ended) continue;
+      const r = this.moveFor(c, echo.riff);
+      let t = this.find(echo.target);
+      if (!t || !this.isAlive(t) || hasFlag(t, 'untargetable')) t = this.targetable('enemy')[0] || null;
+      if (!r || !t) continue;
+      this.text(`${c.name}'s note is still going.`);
+      this.emit({ type: 'anim', who: c.uid, key: r.anim || 'riff' });
+      this.applyMove(c, { ...r, echo: false }, [t], 'riff');
+      this.checkEnd();
+    }
   }
 
   endRound() {
@@ -430,6 +483,15 @@ export class BattleModel {
       if (this.ended) return null;
       // A script asked the player something: nothing moves until the scene answers it (see prompt()).
       if (this.pendingPrompt) return { actor: null, needsInput: false, prompt: this.pendingPrompt };
+      if (this.extraTurn) {
+        // Long Leg does not end the turn: the same member chooses again.
+        const again = this.find(this.extraTurn);
+        this.extraTurn = null;
+        if (again && this.isAlive(again) && !again.acted) {
+          this.current = again;
+          return { actor: again, needsInput: again.side === 'party' && again.controllable && !again.auto && !this.inputLocked };
+        }
+      }
       this.turnIndex += 1;
       if (this.turnIndex >= this.order.length) {
         this.endRound();
@@ -489,9 +551,44 @@ export class BattleModel {
       if (t && this.isAlive(t) && !hasFlag(t, 'untargetable')) return { cmd: 'skill', skill: actor.lock.fire, target: [t.uid], locked: true };
       this.breakLock(actor, { silent: true });
     }
+    if (actor.plan) {
+      // Second Opinion read this turn ahead of time. It happens as read, unless whoever it was aimed at is gone.
+      const plan = actor.plan;
+      actor.plan = null;
+      const aimed = [].concat(plan.target || []).map((u) => this.find(u));
+      if (aimed.every((t) => t && this.isAlive(t) && !hasFlag(t, 'untargetable'))) return plan;
+    }
     if (actor.side === 'enemy' || actor.auto) return AI.decide(this, actor, this.rng);
     const targets = this.living('enemy');
     return targets.length ? { cmd: 'strum', target: this.rng.pick(targets).uid } : { cmd: 'tune' };
+  }
+
+  /**
+   * Second Opinion (Phoenix, BRAIN): decide an enemy's next move now, say it, and hold it to that. A locked enemy's
+   * next move is already known: the shot.
+   */
+  planFor(enemy) {
+    if (!enemy || enemy.side !== 'enemy' || !this.isAlive(enemy)) return null;
+    let plan = enemy.plan;
+    if (!plan) {
+      if (enemy.lock) plan = { cmd: 'skill', skill: enemy.lock.fire, target: [enemy.lock.target], locked: true };
+      else {
+        plan = AI.decide(this, enemy, this.rng);
+        if (plan && plan.cmd === 'skill' && !(plan.target && plan.target.length)) {
+          const move = this.moveFor(enemy, plan.skill);
+          const picked = AI.resolveTargets(this, enemy, plan.mode || (move && move.target) || 'random', move);
+          plan = { ...plan, target: picked.map((t) => t.uid) };
+        }
+        enemy.plan = plan;
+      }
+    }
+    const move = plan && plan.skill ? this.moveFor(enemy, plan.skill) : null;
+    const name = (move && move.name) || (plan && plan.cmd) || '...';
+    const aimed = [].concat((plan && plan.target) || []).map((u) => this.find(u)).filter(Boolean);
+    const at = aimed.length === 1 ? aimed[0].name : (aimed.length > 1 ? 'the band' : null);
+    this.emit({ type: 'plan', who: enemy.uid, move: name, targets: aimed.map((t) => t.uid) });
+    this.text(at ? `Next: ${name}, at ${at}.` : `Next: ${name}.`);
+    return plan;
   }
 
   // ---- actions ---------------------------------------------------------------------------------
@@ -507,6 +604,9 @@ export class BattleModel {
     if (!this.isAlive(actor)) { this.warn(`act: ${uid} cannot act`); return false; }
     const a = { ...action };
     this.log.push({ round: this.round, who: uid, action: a });
+    // Lock In (Phoenix, BASS): acting directly after the drummer is worth 30%.
+    const prev = this.lastActed ? this.find(this.lastActed) : null;
+    actor.lockedIn = actor.side === 'party' && this.hasNode(actor, 'lock_in') && !!prev && prev !== actor && !!(prev.traits && prev.traits.drummer);
     let ok = true;
     switch (a.cmd) {
       case 'strum': ok = this.doStrum(actor, a); break;
@@ -521,8 +621,17 @@ export class BattleModel {
       case 'wait': this.text(`${actor.name} waits.`); break;
       default: this.warn(`act: unknown cmd ${a.cmd}`); ok = false;
     }
-    if (!ok) return false;
-    actor.acted = true;
+    if (!ok) { actor.lockedIn = false; return false; }
+    if (actor.lockedIn && ['strum', 'riff', 'sync', 'noise'].includes(a.cmd)) this.text(`${actor.name} locks in.`);
+    actor.lockedIn = false;
+    // A riff that keeps the turn (Long Leg) leaves the member up; anything else ends it.
+    if (this.extraTurn !== actor.uid) { actor.acted = true; this.lastActed = actor.uid; }
+    // Walking Line counts uses in a row: any other action breaks the streak.
+    if (actor.side === 'party' && this.extraTurn !== actor.uid) {
+      const played = a.cmd === 'riff' ? a.riff : null;
+      if (played !== actor.lastRiff) actor.rampN = 0;
+      actor.lastRiff = played;
+    }
     if (actor.lostLock && a.cmd === 'skill') actor.lostLock = false; // the turn after a broken lock has been spent (Bump)
     if (actor.side === 'party') {
       if (actor.auto) {
@@ -562,10 +671,19 @@ export class BattleModel {
     const r = this.moveFor(actor, a.riff);
     if (!r || r.kind !== 'riff') { this.warn(`riff: unknown ${a.riff}`); return false; }
     if (hasStatus(actor, 'DEAF')) { this.text(`${actor.name} can't hear the riff.`); return false; }
-    if (actor.amp < (r.amp || 0)) { this.text('Not enough AMP.'); return false; }
+    // A PRACTICE riff is only playable by the member who owns its node.
+    if (r.node && actor.side === 'party' && !this.hasNode(actor, r.node)) { this.warn(`riff: ${actor.id} has not learned ${r.id}`); return false; }
+    const once = this.onceReason(actor, r);
+    if (once) { this.text(`${r.name}: ${once}.`); return false; }
+    const cost = this.riffCost(actor, r);
+    if (actor.amp < cost) { this.text('Not enough AMP.'); return false; }
     if (r.timed && !this.drummer()) { this.text('Nobody is keeping time.'); return false; }
+    if (r.notSelf && !this.living('party').some((c) => c !== actor)) return false;
     if (r.money) { if (this.money - this.moneySpent < r.money) return false; this.moneySpent += r.money; }
-    this.changeAmp(actor, -(r.amp || 0));
+    if (this.freeRiff && actor.side === 'party') { this.freeRiff = false; if (r.amp) this.text('That one is on the house.'); }
+    this.changeAmp(actor, -cost);
+    if (r.once === 'fight') actor.usedOnce.add(r.id);
+    if (r.once === 'round') this.usedThisRound.add(`${actor.uid}:${r.id}`);
     // A timed riff (docs/chapters/CH02_DESIGN.md "The beat"): the scene judged the press against the crash and
     // passes the answer in. On the crash it is a crit, always; off it, it is never one.
     const timing = r.timed ? (a.timing === 'on' ? 'on' : 'off') : null;
@@ -576,10 +694,38 @@ export class BattleModel {
     for (const piece of this.equipped(actor)) {
       if (piece.selfOutOfTune && this.rng.chance(piece.selfOutOfTune)) this.inflict(actor, 'OUT_OF_TUNE', 3, `${actor.name}'s pedalboard crackles.`);
     }
-    const targets = this.targetsForMove(actor, r, a.target);
+    let targets = this.targetsForMove(actor, r, a.target);
+    if (r.notSelf) targets = targets.filter((t) => t !== actor);
+    if (r.notSelf && !targets.length) targets = this.living('party').filter((c) => c !== actor).slice(0, 1);
     let move = r;
     if (r.bandBonus && [...this.riffedThisRound].some((uid) => uid !== actor.uid)) move = { ...r, pow: Math.floor((r.pow * (100 + r.bandBonus)) / 100) };
-    const res = this.applyMove(actor, move, targets, 'riff', { timing });
+    // Walking Line: each use in a row adds to the POW, up to `ramp.max` times.
+    if (r.ramp) {
+      const n = actor.lastRiff === r.id ? Math.min(r.ramp.max, actor.rampN + 1) : 0;
+      actor.rampN = n;
+      if (n > 0) move = { ...move, pow: move.pow + r.ramp.add * n };
+    }
+    let res;
+    if (r.scatter) {
+      // Play Fast: `scatter` hits, each on a random enemy still standing.
+      res = { hits: 0, crits: 0, kos: 0, best: 0 };
+      for (let i = 0; i < r.scatter; i++) {
+        const pool = this.targetable('enemy');
+        if (!pool.length) break;
+        const one = this.applyMove(actor, move, [this.rng.pick(pool)], 'riff', { timing });
+        res.hits += one.hits; res.crits += one.crits; res.kos += one.kos; res.best = Math.max(res.best, one.best);
+      }
+    } else res = this.applyMove(actor, move, targets, 'riff', { timing });
+    if (r.shed) {
+      // Tupperware: every status comes off, MELTING included. A lock on Phoenix is the drone's, and stays.
+      for (const id of clearStatuses(actor)) this.emit({ type: 'status', target: actor.uid, status: id, on: false });
+      if (removeStatus(actor, 'MELTING')) this.emit({ type: 'status', target: actor.uid, status: 'MELTING', on: false });
+      this.updateMood(actor);
+    }
+    if (r.selfTuning) actor.tuning = true;
+    if (r.freeNextRiff) this.freeRiff = true;
+    if (r.echo && targets[0]) actor.echo = { riff: r.id, target: targets[0].uid, round: this.round + 1 };
+    if (r.keepTurn) this.extraTurn = actor.uid;
     this.riffedThisRound.add(actor.uid);
     if (timing === 'on') { this.onBeatCount += 1; this.addToon(TOON_ON_CRASH, 'crash'); }
     if (r.id === 'guitar_swing' && res.best > this.bestSwing) this.bestSwing = res.best;
@@ -797,6 +943,7 @@ export class BattleModel {
       if (move.scan) {
         this.emit({ type: 'scan', target: target.uid, info: { name: target.name, hp: target.hp, maxHp: target.maxHp, weak: target.weak || [], resist: target.resist || [], text: target.scan || '' } });
         if (target.scan) this.say('phoenix', target.scan, { portrait: 'phoenix_deadpan' });
+        if (this.hasNode(actor, 'second_opinion')) this.planFor(target);
         continue;
       }
       if (source === 'sync' && move.healPct) {
@@ -847,6 +994,16 @@ export class BattleModel {
     const alwaysHit = !!timing || !!move.alwaysHit || gear.some((g) => g.hit100) || !!actor.hit100;
     const noCrit = !!move.noCrit || gear.some((g) => g.noCrit) || !!actor.noCrit;
     const hitPct = F.hitChance({ attSpd: ea.spd, tgtSpd: et.spd, accMod: move.acc || 0, outOfTune: hasStatus(actor, 'OUT_OF_TUNE'), alwaysHit });
+    // Flying Squirrel: flat on the floor, the next PHYS hit goes over. That spends it.
+    if (hasStatus(target, 'FLAT') && [].concat(move.freq || actor.freq || 'PHYS').includes('PHYS')) {
+      removeStatus(target, 'FLAT');
+      this.emit({ type: 'status', target: target.uid, status: 'FLAT', on: false });
+      this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source });
+      this.emit({ type: 'sfx', name: 'miss' });
+      this.text(`It goes over ${target.name}.`);
+      return { hit: false, crit: false, dmg: 0, ko: false };
+    }
+    if (actor.lockedIn) extraMult *= LOCK_IN_MULT;
     if (!timing && !this.rng.chance(hitPct)) {
       this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source });
       this.emit({ type: 'sfx', name: 'miss' });

@@ -63,6 +63,7 @@ export function partySeed(data, id, member = {}, opts = {}) {
     sprite: def.battleSprite || `${id}_battle`, mapSprite: def.sprite || id, size: 32, portrait: def.portrait || id,
     moodSheets: def.moodSheets || null, altSheets: def.altSheets || null,
     status: (member.status || []).filter((s) => s !== 'KO'), guest: !!opts.guest,
+    nodes: [...(member.nodes || [])],
   };
 }
 

@@ -44,6 +44,7 @@ async function main() {
     if (l0 === 'Slap it') return 0;
     if (l0 === 'BUY') return labels.indexOf('LEAVE');
     if (l0 === 'Let Bajonka park it') return 1;
+    if (l0.startsWith('Learn ')) return 0;
     notes.push(`menu with no policy: ${JSON.stringify(labels)}; picked 0`);
     return 0;
   };
@@ -82,6 +83,19 @@ async function main() {
     { name: 'ch2_25_title_end', when: (p) => p.scene === 'Title' && p.snap.flags.ch2Complete === true && !!menu(p) },
   ];
   const d = makeDriver(game, { defaultPick, makePlan: ch2Plan, wants: WANTS, notes });
+  // PRACTICE: whenever the page is open, each member with a chop spends it on one node, by walking the cursor there.
+  const LEARN = { lucky: { node: 'long_leg', row: 1, col: 2, slot: 0 }, phoenix: { node: 'tupperware', row: 1, col: 1, slot: 0 }, diego: { node: 'raw_potato', row: 1, col: 1, slot: 1 } };
+  d.onPractice = (top, p) => {
+    const need = Object.keys(LEARN).filter((id) => { const m = member(p.snap, id); return !!m && m.chops >= 1 && !(m.nodes || []).includes(LEARN[id].node); });
+    if (!need.length) return 'cancel';
+    const who = need.includes(top.member) ? top.member : need[0];
+    if (top.member !== who) return top.row === -1 ? 'right' : 'up';
+    const w = LEARN[who];
+    if (top.row < w.row) return 'down';
+    if (top.row > w.row) return 'up';
+    if (top.col !== w.col || top.slot !== w.slot) return 'right';
+    return 'confirm';
+  };
   const { ev, press, drive, driveIdle, goTo, interact, fight, at, pos, seen, seenLine, seenIndex, cards, battleLog, uiPlan } = d;
 
   const fixture = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch02_start.json'), 'utf8'));
@@ -167,8 +181,23 @@ async function main() {
     p = await fight('duster', 'cleared_ch02_duster');
     p = await fight('sprinklers', 'cleared_ch02_sprinklers');
     p = await goTo(8, 27, 'down the ramp');
-    check('S11 the ramp\'s two chokepoint fights are cleared; level 9 and the first chop', p.snap.flags.cleared_ch02_duster === true && p.snap.flags.cleared_ch02_sprinklers === true && member(p.snap, 'lucky').level === 9 && member(p.snap, 'lucky').chops === 1 && member(p.snap, 'diego').chops === 1, { lvl: member(p.snap, 'lucky').level, chops: member(p.snap, 'lucky').chops, flags: p.snap.flags });
-    check('S11 Warner has no chops and is level 9 with Lucky', member(p.snap, 'warner').chops === 0, member(p.snap, 'warner'));
+    check('S11 the ramp\'s two chokepoint fights are cleared; level 9', p.snap.flags.cleared_ch02_duster === true && p.snap.flags.cleared_ch02_sprinklers === true && member(p.snap, 'lucky').level === 9, { lvl: member(p.snap, 'lucky').level, flags: p.snap.flags });
+    {
+      const first = d.practiceSeen[0] || {};
+      check('S11 the first chop opens PRACTICE once: Lucky\'s three branches, tier 1 open, tiers 2 to 4 locked', p.snap.flags.practiceSeen === true && first.member === 'lucky' && first.chops === 1 && (first.branches || []).join() === 'GUITAR,VOICE,SLIME' && (first.rows || []).join('|') === 'x x x|oo oo oo|ll ll ll|ll ll ll|l l l', first);
+      check('S11 the page says what Long Leg does before it is bought', d.practiceSeen.some((x) => x.cell && x.cell.id === 'long_leg' && x.cell.state === 'open' && /Does not end the turn/.test(x.help.replace(/\n/g, ' '))), d.practiceSeen.filter((x) => x.cell && x.cell.id === 'long_leg').slice(0, 1));
+      check('S11 the page asked before it took the chop: [Learn Long Leg] / [Not yet]', d.menus.some((x) => x.labels[0] === 'Learn Long Leg' && x.labels[1] === 'Not yet' && x.pick === 0), d.menus.filter((x) => /^Learn/.test(x.labels[0])));
+      check('S11 one chop each, spent: Long Leg, Tupperware, Raw Potato', ['lucky', 'phoenix', 'diego'].every((id) => member(p.snap, id).chops === 0 && member(p.snap, id).nodes.join() === LEARN[id].node), ['lucky', 'phoenix', 'diego'].map((id) => [id, member(p.snap, id).chops, member(p.snap, id).nodes]));
+      check('S11 SYNTH and TALK are closed columns', d.practiceSeen.some((x) => x.member === 'phoenix' && x.branches.join() === 'BASS,BRAIN,SYNTH' && x.rows.every((r) => r.split(' ')[2] === 'l')) && d.practiceSeen.some((x) => x.member === 'diego' && x.branches.join() === 'STRAT,VIBES,TALK'), null);
+    }
+    check('S11 Warner has no chops and no tree', member(p.snap, 'warner').chops === 0 && !d.practiceSeen.some((x) => x.member === 'warner'), member(p.snap, 'warner'));
+    // The page is in the pause menu from here on, between Riffs and Equip.
+    uiPlan.push({ match: (l) => l[0] === 'Items', pick: (l) => l.indexOf('Practice') }, { match: (l) => l[0] === 'Items', pick: 'cancel' });
+    const pagesBefore = d.practiceSeen.length;
+    await press('menu');
+    p = await driveIdle('the pause menu: PRACTICE, and out');
+    check('S11 the pause menu: Items, Riffs, Practice, Equip, Status, Save, Options, Quit', d.menus.some((x) => x.labels.join() === 'Items,Riffs,Practice,Equip,Status,Save,Options,Quit'), d.menus.filter((x) => x.labels[0] === 'Items').map((x) => x.labels.join()));
+    check('S11 PRACTICE opens from the pause menu and shows Long Leg learned', d.practiceSeen.length > pagesBefore && d.practiceSeen[pagesBefore].member === 'lucky' && d.practiceSeen[pagesBefore].chops === 0 && d.practiceSeen[pagesBefore].rows[1] === 'oo oo xo', d.practiceSeen[pagesBefore]);
     p = await interact(10, 27, 'the Promoter');
     check('S11 the Promoter at the door', seenLine('promoter', "Load-in's through there. Play like something's chasing you."), null);
     p = await goTo(8, 29, 'into the barn');
@@ -196,7 +225,7 @@ async function main() {
     check('S16 won on the crash: riotWon, GUITAR SWING kept, a number', p.snap.flags.riotWon === true && p.snap.flags.guitarSwing === true && p.snap.vars.bestSwing > 100 && battleLog.some((b) => b.id === 'ch02_riot_solo' && b.entry === 'guitar_swing'), { best: p.snap.vars.bestSwing });
     check('S16 the boss cannot be bailed from', battleLog.filter((b) => b.id === 'ch02_riot_solo').every((b) => b.bail === true), null);
     levels.afterBoss = member(p.snap, 'lucky').level;
-    check('S16 level 10 after the boss', member(p.snap, 'lucky').level === 10 && member(p.snap, 'lucky').chops === 2, member(p.snap, 'lucky'));
+    check('S16 level 10 after the boss, and a second chop to spend', member(p.snap, 'lucky').level === 10 && member(p.snap, 'lucky').chops === 1 && member(p.snap, 'lucky').nodes.join() === 'long_leg', member(p.snap, 'lucky'));
     check('S17 "Hey... is that a dog?" then MEANWHILE, the wall, THUD', cards.some((c) => c.type === 'caption' && c.text === 'MEANWHILE') && seenLine('guard', 'Hey... is that a dog?') && p.snap.flags.dogAsked === true && p.snap.flags.bajonkaSummon === true, cards.filter((c) => c.type === 'caption'));
     check('S18 "Show\'s over! Load out!"; Diego crawls and Warner jogs', seenLine('lucky', "Show's over! Load out!") && (p.followers.find((f) => f.id === 'diego') || {}).sheet === 'diego_crawl' && (p.followers.find((f) => f.id === 'warner') || {}).sheet === 'warner_jog', p.followers);
     check('S18 Lucky pocketed the number', has(p.snap, 'damage_number') && seenLine('narrator', `A number is lying on the stage where it landed: ${p.snap.vars.bestSwing}.`), p.snap.inventory);
@@ -238,6 +267,7 @@ async function main() {
     const end = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
     levels.end = (end.party.find((m) => m.id === 'lucky') || {}).level;
     check('END the save on page 1: chapter 2, ch2Complete', end.chapter === 2 && end.flags.ch2Complete === true, { chapter: end.chapter });
+    check('END the nodes learned are in the save', ['lucky', 'phoenix', 'diego'].every((id) => (end.party.find((m) => m.id === id).nodes || []).join() === LEARN[id].node), end.party.map((m) => [m.id, m.chops, m.nodes]));
     check('END Diego and Warner are in the band', end.party.map((m) => m.id).join(',') === 'lucky,phoenix,diego,warner', end.party.map((m) => m.id));
     check('END the potatoes and the eviction warning are in the bag', end.inventory.some((e) => e.id === 'raw_cosmic_potatoes') && end.inventory.some((e) => e.id === 'eviction_warning'), end.inventory.map((e) => e.id));
     check('END vars.crowdBank is between 120 and 140', end.vars.crowdBank >= 120 && end.vars.crowdBank <= 140, end.vars.crowdBank);

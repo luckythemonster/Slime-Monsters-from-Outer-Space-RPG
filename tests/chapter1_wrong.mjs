@@ -591,12 +591,14 @@ async function main() {
     // ---- the driver -----------------------------------------------------------------------------------
     let freefallSteered = false;
     let onBattleMenu = null; // one-shot hook while a command menu is open (THE SET hold)
-    const drive = async (label, pred, { timeout = STEP_TIMEOUT_MS, allowGameOver = false } = {}) => {
+    // `predFirst`: test the predicate before any UI is handled (for a stop on the title menu, which is always "busy").
+    const drive = async (label, pred, { timeout = STEP_TIMEOUT_MS, allowGameOver = false, predFirst = false } = {}) => {
       const t0 = Date.now();
       let last = null;
       while (Date.now() - t0 < timeout) {
         const p = await probe();
         last = p;
+        if (predFirst && pred(p)) return p;
         if (!p.uiBusy) lastSeenKey = null; // a new box may repeat the last line word for word (a second press, twin objects)
         if (p.scene === 'GameOver') {
           if (pred(p)) return p;
@@ -725,7 +727,10 @@ async function main() {
       await check('title menu: New Game / Continue', !!menu(p) && menu(p).labels[0] === 'New Game' && menu(p).labels[1] === 'Continue', menu(p));
       await press('down');
       p = await probe();
-      await check('CONTINUE is grayed without a save: the cursor stays on New Game', !!menu(p) && menu(p).selected === 0, menu(p));
+      await check('CONTINUE is grayed without a save: the cursor steps over it', !!menu(p) && menu(p).selected !== 1 && menu(p).labels[menu(p).selected] === 'Options', menu(p));
+      await press('up');
+      p = await probe();
+      await check('and steps back over it to New Game', !!menu(p) && menu(p).selected === 0, menu(p));
       await press('cancel');
       p = await probe();
       await check('cancel on the title menu does nothing', !!menu(p) && p.scene === 'Title', { scene: p.scene, menu: menu(p) });
@@ -750,7 +755,9 @@ async function main() {
       await check('Game Over returns to the title; still no save page', p.scene === 'Title' && p.saves.every((v) => !v), { saves: p.saves });
       await press('down');
       p = await probe();
-      await check('CONTINUE still grayed after a Game Over with no save', !!menu(p) && menu(p).selected === 0, menu(p));
+      await check('CONTINUE still grayed after a Game Over with no save', !!menu(p) && menu(p).selected !== 1, menu(p));
+      await press('up');
+      p = await probe();
       choice.title = 0;
       await press('confirm');
       p = await driveIdle('NEW GAME after a Game Over');
@@ -1090,11 +1097,12 @@ async function main() {
       await check('RAGE: vars.quitResponse 0, the RAGE line, Ryan gone, luckyRageLocked', p.snap.vars.quitResponse === 0 && seen.some((t) => t.text.includes("You don't get to be scared")) && party(p.snap) === 'lucky,phoenix' && p.snap.flags.luckyRageLocked === true, { vars: p.snap.vars, party: party(p.snap) });
       const terrorCaps = runs(seen.slice(quitBefore).filter((t) => t.who === 'ryan_caption').map((t) => t.text)).join('|');
       await check('the stage fright quit: [Every person… looking at me.] [The guy in denim…] [I didn\'t let go.] [It didn\'t matter.], "I quit.", no complicity line', terrorCaps === "[Every person in this room was looking at me.]|[The guy in denim says we suck.]|[I didn't let go.]|[It didn't matter.]" && seen.slice(quitBefore).some((t) => t.who === 'ryan' && t.text === 'I quit.') && !seen.slice(quitBefore).some((t) => t.who === 'narrator' && /let go|Weather doesn't choose/.test(t.text)), { terrorCaps, narrator: seen.slice(quitBefore).filter((t) => t.who === 'narrator').map((t) => t.text) });
-      // CONTINUE on the finished chapter runs Chapter 2's entry script (the card, TO BE CONTINUED) and returns to the
-      // title: it no longer drops the band back in the rubble. The rubble page itself is read through the debug loader.
+      // The chapter ends on the title screen. CONTINUE from there is Chapter 2 (tests/chapter2.mjs plays it); this
+      // suite stops on the title and reads the rubble page through the debug loader.
       const titlesBefore = p.titleSeen;
-      p = await drive('CS-17 stinger → PAGE 1 → Title → CONTINUE → ch02_start → Title', (q) => q.scene === 'Title' && q.titleSeen >= titlesBefore + 2 && q.snap.flags.ch1Complete === true, { allowGameOver: true, timeout: 120_000 });
-      await check('the chapter end saved page 1; CONTINUE handed it to Chapter 2 and came back to the title with the save untouched', p.slot === 1 && p.snap.map === 'palmers_rubble' && p.snap.flags.ch1Complete === true && p.snap.chapter === 1, { slot: p.slot, map: p.snap.map, chapter: p.snap.chapter });
+      p = await drive('CS-17 stinger → PAGE 1 → Title', (q) => q.scene === 'Title' && q.titleSeen >= titlesBefore + 1 && !!menu(q) && q.snap.flags.ch1Complete === true, { allowGameOver: true, timeout: 120_000, predFirst: true });
+      const page1 = await ev(() => window.__slime.state.peekSave(1));
+      await check('the chapter end saved page 1 in the rubble and came to the title', p.scene === 'Title' && !!page1 && page1.map === 'palmers_rubble' && p.snap.flags.ch1Complete === true && p.snap.chapter === 1, { page1, chapter: p.snap.chapter });
       p = await loadSlot(1, 'page 1 through the debug loader');
       await check('page 1 is the rubble: Bajonka with the clipboard, Lucky rage-locked', p.snap.map === 'palmers_rubble' && !!ent(p, 'bajonka') && p.player.sheet === 'lucky_rage', { pos: pos(p), sheet: p.player && p.player.sheet });
 
@@ -1117,8 +1125,8 @@ async function main() {
         await check(`quit response ${k} on [Let go]: [That wasn't the goo.] [That was me.], then the complicity line right after the comic line`, letGoCaps === "[Every person in this room was looking at me.]|[The guy in denim says we suck.]|[That wasn't the goo.]|[That was me.]" && lineIdx >= 0 && complicityIdx === lineIdx + 1, { letGoCaps, lineIdx, complicityIdx, after: seen.slice(before).slice(Math.max(0, lineIdx), lineIdx + 3).map((t) => `${t.who}: ${t.text}`) });
         if (k === 1) await check('PLEAD: the deflated walk, then the rage lock', p.snap.flags.luckyRageLocked === true && seen.slice(before).some((t) => t.portrait === 'lucky_deflated'), seen.slice(before).map((t) => t.portrait));
         const titles2 = p.titleSeen;
-        p = await drive(`CS-17 ${k}: DECLINE → Title → CONTINUE → ch02_start → Title`, (q) => q.scene === 'Title' && q.titleSeen >= titles2 + 2, { allowGameOver: true, timeout: 120_000 });
-        await check(`quit response ${k}: declining the last clipboard still ends the chapter on the title; CONTINUE takes the newest finished page into Chapter 2`, seen.some((t) => t.text.includes('The clipboard does not move')) && p.snap.map === 'palmers_rubble' && p.snap.flags.ch1Complete === true, { map: p.snap.map, flags: p.snap.flags.ch1Complete });
+        p = await drive(`CS-17 ${k}: DECLINE → Title`, (q) => q.scene === 'Title' && q.titleSeen >= titles2 + 1 && !!menu(q), { allowGameOver: true, timeout: 120_000, predFirst: true });
+        await check(`quit response ${k}: declining the last clipboard still ends the chapter on the title`, seen.some((t) => t.text.includes('The clipboard does not move')) && p.scene === 'Title' && p.snap.flags.ch1Complete === true, { scene: p.scene, flags: p.snap.flags.ch1Complete });
         p = await loadSlot(1, `back to the rubble page for the next response (${k})`);
       }
       choice.quit = 1;

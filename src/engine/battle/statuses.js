@@ -47,6 +47,10 @@ export const STATUS = {
   HOLD_SPACE: { name: 'HOLD SPACE', turns: 2, tick: 'round', icon: 'icon_hold_space', bad: false, dmgTakenMult: 0.5 },
   // The Scarecrow Unit's Yield Review, on its allies.
   YIELD_UP: { name: 'YIELD UP', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
+  // PRACTICE, tier 1 (docs/PROGRESSION.md). Banter: the enemy's ATK is down 20%.
+  HECKLED: { name: 'HECKLED', turns: 3, tick: 'round', icon: 'icon_bass_down', bad: true, mods: { atkMult: 0.8 } },
+  // Flying Squirrel: flattened. The next PHYS hit on the holder misses, and that spends it.
+  FLAT: { name: 'FLAT', turns: 0, tick: 'never', icon: 'icon_hiding', bad: false },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 

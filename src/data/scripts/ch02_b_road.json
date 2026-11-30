@@ -147,7 +147,8 @@
     ] },
     { "if": "!flags.practiceSeen && level('lucky') >= 9", "then": [
       { "set": { "flags.practiceSeen": true } },
-      { "toast": "CHOP +1. PRACTICE is in the menu.", "tip": true }
+      { "toast": "CHOP +1. PRACTICE is in the menu.", "tip": true },
+      { "practice": true }
     ] }
   ],
 
