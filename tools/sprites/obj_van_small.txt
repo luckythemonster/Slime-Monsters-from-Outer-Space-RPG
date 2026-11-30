@@ -1,0 +1,56 @@
+# The spiral van, tiny, flying right (the title card, the descent). Two frames of thruster flicker.
+name: obj_van_small
+frame: 32x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # flame core
+  L = #c8ccd4     # roof / sill
+  d = #5c6068     # wheels / thruster
+  s = #30303c     # thruster shade
+  u = #6c7890     # body
+  g = #39ff8a     # the spiral
+  G = #1c8c48     # drip
+  a = #142050     # glass
+  j = #3c5c9c     # glint
+  b = #a84838     # rust
+  y = #f8d820     # headlight / flame
+  o = #e88830     # flame
+  r = #d83030     # flame tip
+anim: idle  frames: 0 1  fps: 10
+
+frame 0: flame a
+................................
+................................
+............kkkkkkkkkkkkkkk.....
+...........kLLLLLLLLLLLLLLLkk...
+...........kuuuukkkkkkukkkkujk..
+.....oy.kk.kuuuukaajakukaakuujk.
+...ooyykLk.kuggukaaaakukaakuuLk.
+rooyywwkdLkkguugkkkkkkukkkkuuuk.
+..ooyywkddLkgguguuuuuuuuuuuuuyk.
+.....oyksdkkugguuuuuuuuuuuuuuuk.
+.......ksk.kuGuuubuuuuuuuuubuuk.
+........kk.kLLLLLLLLLLLLLLLLLLk.
+...........kkkkkkkkkkkkkkkkkkkk.
+.............kddk........kddk...
+..............kk..........kk....
+................................
+
+frame 1: flame b
+................................
+................................
+............kkkkkkkkkkkkkkk.....
+...........kLLLLLLLLLLLLLLLkk...
+...........kuuuukkkkkkukkkkujk..
+........kk.kuuuukaajakukaakuujk.
+.r..ooykLk.kuggukaaaakukaakuuLk.
+..ooyywkdLkkguugkkkkkkukkkkuuuk.
+....oyykddLkgguguuuuuuuuuuuuuyk.
+......oksdkkugguuuuuuuuuuuuuuuk.
+.......ksk.kuGuuubuuuuuuuuubuuk.
+........kk.kLLLLLLLLLLLLLLLLLLk.
+...........kkkkkkkkkkkkkkkkkkkk.
+.............kddk........kddk...
+..............kk..........kk....
+................................

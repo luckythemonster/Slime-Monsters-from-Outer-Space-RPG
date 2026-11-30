@@ -26,6 +26,8 @@ anim: hurt  frames: 7  fps: 1  repeat: 0
 anim: ko  frames: 8  fps: 1  repeat: 0
 anim: win  frames: 9 10  fps: 4
 variant: phoenix_battle_plaster  swap: s=#d8d8e0,S=#f0f0f4,z=#a0a0b0,h=#d8d8e0,e=#a0a0b0,j=#d8d8e0,J=#a0a0b0
+# melting in the Potato Belt's humidity: lenses fogged white, the slime glossier, a wet sheen on the hoodie
+variant: phoenix_battle_melt     swap: S=#f8f8f8,w=#e8f0ff,s=#bcd0ec,z=#6c7890
 
 frame 0: idle a
 ..........kkkkkkkkkk............

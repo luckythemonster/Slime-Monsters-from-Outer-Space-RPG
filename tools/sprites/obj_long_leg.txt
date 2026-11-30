@@ -1,0 +1,35 @@
+# Lucky's leg, a lot of it (the Riot Solo, round 3). Frame 0 tiles left to right. Frame 1 is the end of it:
+# the boot, toe to the left, the leg running off the right edge.
+name: obj_long_leg
+frame: 16x8
+palette:
+  . = transparent
+  k = #141018     # outline
+  L = #c8ccd4     # boot shine
+  d = #5c6068     # sole
+  p = #ff5fd2     # pink slime
+  P = #ff9ae6     # pink highlight
+  D = #b0308c     # pink shadow
+  e = #1c0c2c     # boot
+anim: idle  frames: 0  fps: 1
+anim: toe   frames: 1  fps: 1
+
+frame 0: segment (tileable)
+................
+kkkkkkkkkkkkkkkk
+PPPPPPPPPPPPPPPP
+pppppppppppppppp
+pppppppppppppppp
+DDDDDDDDDDDDDDDD
+kkkkkkkkkkkkkkkk
+................
+
+frame 1: toe end
+..kkkkk.........
+.keeeeekkkkkkkkk
+keLLeeekPPPPPPPP
+keeeeeekpppppppp
+keeeeeekpppppppp
+kddddeekDDDDDDDD
+.kkkkkkkkkkkkkkk
+................

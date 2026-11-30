@@ -1,0 +1,1260 @@
+# Orbital Route 4: the starfield, the two-lane orbital road, the toll plaza, a grain hauler's hull
+# and the inside of the van. 16x16.
+# Ground tiles (space, road, plaza concrete, hull plating, van carpet and wall panels) are opaque and
+# edge-free so they repeat. Road furniture, signs, the booth, the gate and the van's contents have
+# transparent surroundings for the deco layer; plaza_roof and plaza_roof_light are for the over layer.
+# The road runs west to east: plaza_gate is drawn as an arm crossing the lane top to bottom.
+# The lane_corner_* and lane_inner_* tiles carry the white edge line around a bend.
+name: space
+tile: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # white
+  L = #c8ccd4     # gray light
+  m = #9aa0a8     # gray mid
+  d = #5c6068     # gray dark
+  s = #30303c     # shadow
+  N = #bcd0ec     # snow
+  S = #8ca4cc     # snow shadow
+  u = #6c7890     # slush
+  p = #ff5fd2     # pink
+  P = #ff9ae6     # pink light
+  D = #b0308c     # pink dark
+  g = #39ff8a     # green
+  G = #1c8c48     # green dark
+  c = #40e0f0     # cyan
+  e = #1c0c2c     # eternity
+  a = #142050     # navy
+  j = #3c5c9c     # denim
+  J = #24386c     # denim dark
+  i = #f0c8a0     # skin
+  t = #c89060     # skin shadow / tan
+  h = #7c4c2c     # brown
+  H = #48281c     # brown dark
+  b = #a84838     # brick
+  B = #6c2828     # brick dark
+  l = #cc6c50     # brick light
+  y = #f8d820     # yellow
+  o = #e88830     # orange
+  r = #d83030     # red
+  v = #3c8c40     # dumpster green
+  C = #f0dcb0     # cream
+
+tile void:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeekeeeeeeeeee
+eeeeeeeeeeeekeee
+eeeeeeeeeeeeeeee
+ekeeeeeeeeeeeeee
+eeeeeeeekkeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeke
+eeekeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeekeeeee
+eeeeeeeeeeeeeeee
+ekeeeeeeeeeeeeee
+eeeeeekeeeeeeeee
+eeeeeeeeeeeeekee
+eeeeeeeeeeeeeeee
+
+tile stars_a:
+solid: true
+eeeeeeeeeeeeeeee
+eeeweeeeeeeeeeee
+eeeeeeeeeeeekeee
+eeeeeeeeeeeeeeee
+ekeeeeeeeeNeeeee
+eeeeeeeeeeeeeeee
+eeeeeeceeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeaee
+eekeeeeeeeeeeeee
+eeeeeeeeeweeeeee
+eeeeeeeeeeeeeeee
+eeeSeeeeeeeeeeee
+eeeeeeeeeeeeepee
+eeeeeekeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile stars_b:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeNeeeee
+eeeeeeeeeeeeeeee
+eeeSeeeeeeeeeeee
+eeeeeeeeeeeeeeke
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeSeeeee
+eeeeeeeeeSwSeeee
+eDeeeeeeeeSeeeee
+eeeeeeeeeeeeeeee
+eeeeekeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeceeeeeeeeeweee
+eeeeeeeeeeeeeeee
+
+tile stars_c:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeepeeeeeeeee
+eeeeeeeeeeeeeNee
+eeeeeeeeeeeeeeee
+eeweeeeeeeeeeeee
+eeeeeeeeeekeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeSeeeeeeee
+eeeeeeeeeeeeeece
+eeeeeeeeeeeeeeee
+eeeakeeeeeeeeeee
+eeeeeeeeeweeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeDee
+
+tile nebula_a:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeweeee
+aeeeeeeeeeaeaeae
+eeeeeeeeeeeaaaaa
+aaaeaeeeaaaaDaDa
+aaeawaeaaDaDDDaD
+DaDaaaaaDDpDDDpD
+DDaDaaaDDDDDaDDD
+pDDDDDDDpDDaPaDD
+aDDDDDDDaaaaaaaD
+DaDDDDDaaeaeaeaa
+aaaDaaaweeeeeeea
+aaaaaaaeeeeeeeee
+eaeaeaeeeeeeeeee
+eeNeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile nebula_b:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeNeeeeeeeeee
+eeaeaeaeaeeeeeee
+eeeaaaaaeeeeeeee
+aaaaDaDaaaaeaeee
+aDaDDDaDaaeaeaea
+DDpDDDpDDwDaaaaa
+DDDDaDDDDDaDaaaD
+pDDPDaDDpDDDDDDD
+aaaaaaaDaDDDDDDD
+aeaeaeaaDaDDDDDa
+eeeeeeeaaaaDawaa
+eeeeeeeeaaaaaaae
+eeeeeeeeeaeaeaee
+eeeeeeeeeeaeeeee
+eeeeeeeeeeeeeeee
+
+tile lane:
+solid: false
+ssssssssssssssss
+ssdsssssssssssss
+ssssssssssesssss
+ssssssdsssssssss
+ssssssssssssssds
+sessssssssssssss
+ssssssssssdsssss
+ssssdsssssssssss
+ssssssssssssssss
+sssssssssssessss
+sdssssssssssssss
+sssssssdssssssss
+ssssssssssssssss
+sssesssssssssdss
+ssssssssssssssss
+sssssssssdssssss
+
+tile lane_dash:
+solid: false
+ssssssssssssssss
+ssdsssssssssssss
+ssssssssssesssss
+ssssssdsssssssss
+ssssssssssssssds
+sessssssssssssss
+ssssssssssdsssss
+sssyyyyyyyyyysss
+sssyyyyyyyyyosss
+sssssssssssessss
+sdssssssssssssss
+sssssssdssssssss
+ssssssssssssssss
+sssesssssssssdss
+ssssssssssssssss
+sssssssssdssssss
+
+tile lane_edge_n:
+solid: false
+dddddddddddddddd
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+ssssssdsssssssss
+ssssssssssssssds
+sessssssssssssss
+ssssssssssdsssss
+ssssdsssssssssss
+ssssssssssssssss
+sssssssssssessss
+sdssssssssssssss
+sssssssdssssssss
+ssssssssssssssss
+sssesssssssssdss
+ssssssssssssssss
+sssssssssdssssss
+
+tile lane_edge_s:
+solid: false
+ssssssssssssssss
+ssdsssssssssssss
+ssssssssssesssss
+ssssssdsssssssss
+ssssssssssssssds
+sessssssssssssss
+ssssssssssdsssss
+ssssdsssssssssss
+ssssssssssssssss
+sssssssssssessss
+sdssssssssssssss
+sssssssdssssssss
+ssssssssssssssss
+LLLLLLLLLLLLLLLL
+wwwwwwwwwwwwwwww
+dddddddddddddddd
+
+tile lane_v:
+solid: false
+ssssssssssssssss
+sssssessssdsssss
+sdssssssssssssss
+sssssssssssssess
+sssssssdssssssss
+ssssssssssssssss
+sssdssssssssssss
+sssssssssssdssss
+ssssssssssssssss
+sssssssssssssssd
+ssesssdsssssssss
+sssssssssessssss
+ssssssssssssssss
+sssssssssssssdss
+ssssdsssssssssss
+ssssssssssssssss
+
+tile lane_edge_w:
+solid: false
+dwLsssssssssssss
+dwLssessssdsssss
+dwLsssssssssssss
+dwLssssssssssess
+dwLssssdssssssss
+dwLsssssssssssss
+dwLdssssssssssss
+dwLssssssssdssss
+dwLsssssssssssss
+dwLssssssssssssd
+dwLsssdsssssssss
+dwLssssssessssss
+dwLsssssssssssss
+dwLssssssssssdss
+dwLsdsssssssssss
+dwLsssssssssssss
+
+tile lane_edge_e:
+solid: false
+sssssssssssssLwd
+sssssessssdssLwd
+sdsssssssssssLwd
+sssssssssssssLwd
+sssssssdsssssLwd
+sssssssssssssLwd
+sssdsssssssssLwd
+sssssssssssdsLwd
+sssssssssssssLwd
+sssssssssssssLwd
+ssesssdssssssLwd
+sssssssssesssLwd
+sssssssssssssLwd
+sssssssssssssLwd
+ssssdssssssssLwd
+sssssssssssssLwd
+
+tile shoulder:
+solid: false
+mdssdsssmdssdsss
+dssdsssmdssdsssm
+ssdsssmdssdsssmd
+sdsssmdssdsssmds
+dsssmdssdsssmdss
+sssmdssdsssmdssd
+ssmdssdsssmdssds
+smdssdsssmdssdss
+mdssdsssmdssdsss
+dssdsssmdssdsssm
+ssdsssmdssdsssmd
+sdsssmdssdsssmds
+dsssmdssdsssmdss
+sssmdssdsssmdssd
+ssmdssdsssmdssds
+smdssdsssmdssdss
+
+tile exit_arrow:
+solid: false
+ssssssssssssssss
+ssdsssssssssssss
+sswwssssssesssss
+sswwwsdsssssssss
+ssswwwssssssssds
+sesswwwsssssssss
+ssssswwwssdwssss
+ssssdswwwsswssss
+ssssssswwwswssss
+sssssssswwwwssss
+sdssssssswwLssss
+sssswwwwwwwLssss
+ssssLLLLLLLLssss
+sssesssssssssdss
+ssssssssssssssss
+sssssssssdssssss
+
+tile plaza_floor:
+solid: false
+mmmmmmmmmmmmmmmd
+mLmmmmmmmmmmmmmd
+mmmmmmmmmLmmmmmd
+mmmmmmmmmmmmmmmd
+mmmmdmmmmmmmmmmd
+mmmmmmmmmmmmLmmd
+mmmmmmmmmmmmmmmd
+mmmmmmmLmmmmmmmd
+mmmmmmmmmmmmmmmd
+mmLmmmmmmmmdmmmd
+mmmmmmmmmmmmmmmd
+mmmmmmmmmmmmmmmd
+mmmmmmLmmmmmmmmd
+mmmmmmmmmmmmLmmd
+mmmmmmmmmmmmmmmd
+dddddddddddddddd
+
+tile plaza_narrow:
+solid: false
+mmmmmmmmmmmmmmmd
+yssmmmmyyssmmmmy
+yyssmmmmyyssmmmd
+myyssmmmmyyssmmd
+mmyyssmmmmyyssmd
+mmmyyssmmmmyyssd
+mmmmyyssmmmmyyss
+smmmmyyssmmmmyys
+smmmmyyssmmmmyys
+mmLmyyssmmmdyyss
+mmmyyssmmmmyyssd
+mmyyssmmmmyyssmd
+myyssmLmmyyssmmd
+yyssmmmmyyssLmmd
+yssmmmmyyssmmmmy
+dddddddddddddddd
+
+tile hauler_hull:
+solid: true
+lllllllllllllllB
+lbbbbbbbbbbbbbbB
+lbLbbbbbbbbbbLbB
+lbBbbbbbbbbbbBbB
+lbbbbbbbbbbbbbbB
+lbCCCCCCbbCCCbbB
+lbbiCCibbbbibbbB
+lbbbbbbbbbbbbbbB
+lbbbbbbBbbbbbbbB
+lbbbbbBBbbbbbbbB
+lbbCbbbbbCCCCCbB
+lbbbbbbbbbiCibbB
+lbbbbbbbbbbbbbbB
+lbLbbbbbbbbbbLbB
+lbBbbbbbbbbbbBbB
+BBBBBBBBBBBBBBBB
+
+tile hauler_hull_b:
+solid: true
+lllllllllllllllB
+lbbbbbbbbbbbbbbB
+lbLbbbbbbbbbbLbB
+lbBbbbbbbbbbbBbB
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+CCBBBBCBBCBBBBBC
+CCBBBBCBBCBBBBBC
+CCBBBBCBBCBBBBBC
+CCCCCCCCCCCCCCCC
+iiiiiiiiiiiiiiii
+lbbbbbbbbBbbbbbB
+lbbbbbbbbbbbbbbB
+lbLbbbbbbbbbbLbB
+lbBbbbbbbbbbbBbB
+BBBBBBBBBBBBBBBB
+
+tile van_floor:
+solid: false
+HHHHHHHHHHHHHHHH
+HHhHHHHHHsHHHHHH
+HHHHHHhHHHHHHhHH
+HsHHHHHHHHHHHHHH
+HHHHhHHHHHHsHHHH
+HHHHHHHHhHHHHHHh
+HHhHHHHHHHHHHHHH
+HHHHHsHHHHHHhHHH
+HHHHHHHHHHHHHHHH
+hHHHHHHHHhHHHHsH
+HHHsHHHHHHHHHHHH
+HHHHHHhHHHHHhHHH
+HHHHHHHHHHsHHHHH
+HhHHHHHHHHHHHHHH
+HHHHHhHHHHHHHhHH
+HHHHHHHHsHHHHHHH
+
+tile van_floor_b:
+solid: false
+HHHHHHHHHHHHHHHH
+HHhHHHHHHsHHHHHH
+HHHHHHhHHHHHHhHH
+HsHHHssssHHHHHHH
+HHHHsHHHssHsHHHH
+HHHsHesHHHsHHHHh
+HHhsHsHHeHsHHHHH
+HHHsHHHHsHsshHHH
+HHHHsHesHHHsHHHH
+hHHHssHHHHssHHsH
+HHHsHHsssssHHHHH
+HHHHHHhHHHHHhHHH
+HHHHHHHHHHsHsHHH
+HhHHHHHHHHHsHsHH
+HHHHHhHHHHHHshHH
+HHHHHHHHsHHHHHHH
+
+tile van_wall:
+solid: true
+dddddddddddddddd
+ssssssssssssssss
+edssedssedssedss
+edssedssedssedss
+edssedssedssedss
+edssedssedssedss
+edssedssedssedss
+edssedssedssedss
+edssedssedssedss
+edssedssedssedss
+edssedssedssedss
+edssedssedssedss
+edssedssedssedss
+eeeeeeeeeeeeeeee
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+
+tile van_wall_window:
+solid: true
+dddddddddddddddd
+ssssssssssssssss
+edssekkkkkksedss
+edskkLLLLLLkkdss
+edkLLkkkkkkddkss
+edkLkeeeweekdkss
+ekLkeeeeeeeekdks
+ekLkeweeeeeekdks
+ekLkeeeeeceekdks
+ekLkeeeeeeeekdks
+edkLkeeNeeekdkss
+edkddkkkkkkddkss
+edskkddddddkkdss
+eeeeekkkkkkeeeee
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+
+tile van_wall_door:
+solid: true
+kkkkkkkkkkkkkkkk
+kuuuuuuuuuuuuuuk
+kukkkkkkkkkkkkdk
+kukeeeweeeeeekdk
+kukeeeeeeeeeekdk
+kukeeeeeeeweekdk
+kukkkkkkkkkkkkdk
+kudddddddddddddk
+kuddddddddddLLdk
+kuddddddddddkkdk
+kudddddddddddddk
+kudddddddddddddk
+kudssssssssssddk
+kudddddddddddddk
+kkkkkkkkkkkkkkkk
+yykkyykkyykkyykk
+
+tile van_dark:
+solid: true
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+
+tile buoy:
+solid: true
+................
+.......yy.......
+......kyyk......
+.....kywwyk.....
+.....kyywyk.....
+......kkkk......
+......kLdk......
+.....kkkkkk.....
+....kyoooolk....
+...kyooooooolk..
+...kwwwwwwwLLk..
+...koooooooolk..
+....koooollk....
+.....kkkkkk.....
+......kcck......
+.......kk.......
+
+tile guardrail_h:
+solid: true
+................
+................
+................
+................
+................
+kkkkkkkkkkkkkkkk
+LLLLLLLLLLLLLLLL
+mmmommmmmmmommmm
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+..kmdk....kmdk..
+..kmdk....kmdk..
+..kmdk....kmdk..
+..kmdk....kmdk..
+..kkkk....kkkk..
+................
+
+tile guardrail_v:
+solid: true
+.....kLmdk......
+.....kLmdk......
+.....kLmdk......
+....kkLmdkk.....
+....kdLodsk.....
+....kkLmdkk.....
+.....kLmdk......
+.....kLmdk......
+.....kLmdk......
+.....kLmdk......
+.....kLmdk......
+....kkLmdkk.....
+....kdLodsk.....
+....kkLmdkk.....
+.....kLmdk......
+.....kLmdk......
+
+tile sign_green_l:
+solid: true
+.kkkkkkkkkkkkkkk
+kwwwwwwwwwwwwwww
+kwvvvvvvvvvvvvvv
+kwvwwwwwvwwwwvvv
+kwvvvvvvvvvvvvvv
+kwvwwwvwwwwwwwvv
+kwvvvvvvvvvvvvvv
+kwvwwwwvwwvvvvvv
+kwGGGGGGGGGGGGGG
+kwwwwwwwwwwwwwww
+.kkkkkkkkkkkkkkk
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kkkk......
+
+tile sign_green_r:
+solid: true
+kkkkkkkkkkkkkkk.
+wwwwwwwwwwwwwwwk
+vvvvvvvvvvvvvvwk
+wwwvwwwvvvvvvvwk
+vvvvvvvvvvwvvvwk
+wwwwvwwvvvvwvvwk
+vvvvvvvvwwwwwvwk
+wwvwwwvvvvvwvvwk
+GGGGGGGGGGwGGGwk
+wwwwwwwwwwwwwwwk
+kkkkkkkkkkkkkkk.
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kkkk......
+
+tile sign_small:
+solid: true
+................
+...kkkkkkkkkk...
+...kjjjjjjjjk...
+...kwwwwwwwwk...
+...kwddwdddwk...
+...kwwwwwwwwk...
+...kwdddwddwk...
+...kwwwwwwLLk...
+...kkkkkkkkkk...
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kkkk......
+
+tile billboard_l:
+solid: true
+.kkkkkkkkkkkkkkk
+kddddddddddddddd
+kdCCCCCCCCCCCCCC
+kdCCrrCCrrCCCCCC
+kdCrrrrrrrrCCCCC
+kdCrwrrrrrrCCCCC
+kdCrrrrrrrBCCCCC
+kdCCrrrrrBCCCCCC
+kdCCCrrrBCCCCCCC
+kdCCCCrBCCCCCCCC
+kdCCCCCCCCCCCCCC
+kddddddddddddddd
+.kkkkkkkkkkkkkkk
+....kLdk........
+....kcck........
+.....cc.........
+
+tile billboard_r:
+solid: true
+kkkkkkkkkkkkkkk.
+dddddddddddddddk
+CCCCCCCCCCCCCCdk
+CCCCCCCCCCCCCCdk
+CBBBCBBCBBBBCCdk
+CBBBCBBCBBBBCCdk
+CCCCCCCCCCCCCCdk
+CBBBBCBBBCBBCCdk
+CBBBBCBBBCBBCCdk
+CCCCCCCCCCCCCCdk
+CCttttCtttCCCCdk
+dddddddddddddddk
+kkkkkkkkkkkkkkk.
+........kLdk....
+........kcck....
+.........cc.....
+
+tile asteroid_thumb:
+solid: true
+................
+.kkkkkk...kk....
+.kttttk..kiik...
+.ktkktk..kiik...
+.kttttk..kitk...
+.kkkkkk.kiiitk..
+...kh...kitittk.
+...khkkkkkttttk.
+..kLmmmmmmmkkkk.
+.kLmmmdmmmmmddk.
+.kmmmmmmmmsmmdk.
+kLmmsmmmmmmmmddk
+kmmmmmmmdmmmmddk
+.kmmmdmmmmmmddk.
+..kddmmmmddddk..
+...kkkkkkkkkk...
+
+tile rest_area:
+solid: true
+.kkkkkkkkkkkkkk.
+kjjjjjjjjjjjjjjk
+kJJJJJJJJJJJJJJk
+kkkkkkkkkkkkkkkk
+kCkLLLLLLLLLLkCk
+kCkddddddddddkCk
+kkkkkkkkkkkkkkkk
+krrrrrrrrrrrrrrk
+krwrwwrwrwwrwrrk
+krrrrrrrrrrrrrBk
+kkkkkkkkkkkkkkkk
+kCkddddddddddkCk
+kCkkkkkkkkkkkkCk
+kCCCCCCCCCCCCCtk
+kttttttttttttttk
+kkkkkkkkkkkkkkkk
+
+tile plaza_booth_top:
+solid: true
+................
+......kkkk......
+.....krwrrk.....
+.....krrrBk.....
+..kkkkkkkkkkkk..
+.kLLLLLLLLLLLLk.
+.kmmmmmmmmmmmdk.
+kkkkkkkkkkkkkkkk
+kCCCCCCCCCCCCCtk
+kCkkkkkkkkkkCCtk
+kCkdkdkdkdkkCCtk
+kCkdkdkdkdkkCCtk
+kCkdkdkdkdkkCCtk
+kCkkkkkkkkkkCCtk
+kCCCCCCCCCCCCCtk
+kjjjjjjjjjjjjjJk
+
+tile plaza_booth:
+solid: true
+kjjjjjjjjjjjjjJk
+kJJJJJJJJJJJJJJk
+kCCCCCCCCCCCCCtk
+kCCkkkkkkCCCCCtk
+kCCkLLLLkCCyyCtk
+kCCkLkkLkCCyyCtk
+kCCkLLLLkCCCCCtk
+kCCkkkkkkCCCCCtk
+kCCCCCCCCCCCCCtk
+kCCCkkkkkkCCCCtk
+kCCCkeeeekCCCCtk
+kCCCkkkkkkCCCCtk
+kCCCCCCCCCCCCCtk
+kttttttttttttttk
+kddddddddddddddk
+kkkkkkkkkkkkkkkk
+
+tile plaza_gate:
+solid: true
+....kkkkkkkk....
+....kLmmmmdk....
+....kLmrrmdk....
+....kkkkkkkk....
+......krrk......
+......krBk......
+......kwwk......
+......kwLk......
+......krrk......
+......krBk......
+......kwwk......
+......kwLk......
+......krrk......
+......krBk......
+......kwwk......
+......kkkk......
+
+tile plaza_gate_open:
+solid: false
+....kkkkkkkk....
+....kLmmmmdk....
+....kLmggmdk....
+....kkkkkkkk....
+......krrk......
+......kwLk......
+......kkkk......
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+tile plaza_gate_broken:
+solid: false
+....kkkkkkkk....
+....kLmmmmdk....
+....kLmssmdk....
+....kkkkkkkk....
+......krrk......
+......kwBk......
+.......kwk......
+........k.......
+................
+...kk.....r.....
+..krwk.....k....
+...kk....kwk....
+..........k.....
+.....w.......r..
+............kk..
+................
+
+tile plaza_pillar:
+solid: true
+...kkkkkkkkkk...
+...kLLLLLLmdk...
+...kkkkkkkkkk...
+....kLmmmmdk....
+....kLmmmmdk....
+....kLmmmmdk....
+....kLmmmmdk....
+....kLmmmmdk....
+....kLmmmmdk....
+....kLmmmmdk....
+....kyykyykk....
+....kykyykyk....
+....kLmmmmdk....
+...kkkkkkkkkk...
+...kLmmmmmddk...
+...kkkkkkkkkk...
+
+tile cone:
+solid: true
+................
+................
+................
+................
+.......kk.......
+......kyok......
+......kyok......
+.....kyoobk.....
+.....kwwwLk.....
+....kyoooobk....
+....kyoooobk....
+...kyoooooobk...
+..kkkkkkkkkkkk..
+..koooooooobbk..
+..kkkkkkkkkkkk..
+................
+
+tile kiosk:
+solid: true
+................
+...kkkkkkkkkk...
+..kLLLLLLLLLdk..
+..kLkkkkkkkkdk..
+..kLkgggggGkdk..
+..kLkgGGgGGkdk..
+..kLkgggggGkdk..
+..kLkkkkkkkkdk..
+..kLmmmrmmymdk..
+..kkkkkkkkkkkk..
+....kLmmmmdk....
+....kLmkkmdk....
+....kLmmmmdk....
+....kLmmmmdk....
+...kLmmmmmmdk...
+...kkkkkkkkkk...
+
+tile van_seat:
+solid: true
+................
+.....kkkkkk.....
+....kSjjjjJk....
+....kjjjjjJk....
+.....kkddkk.....
+..kkkkkkkkkkkk..
+.kSjjSjjjjJjjJk.
+.kSjjSjjjjJjjJk.
+.kjjjSjLLjJjjJk.
+.kjjjSjLmjJjjJk.
+.kjjjSjjjjJjjJk.
+.kjjjSjjjtJjjJk.
+.kjJJJJJJJJJJJk.
+.kkkkkkkkkkkkkk.
+...kddk..kddk...
+...kkkk..kkkk...
+
+tile van_wheel:
+solid: true
+................
+kkkkkkkkkkkkkkkk
+uuuuuuuuuuuuuuuu
+dddddddddddddddd
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+sssskmmmmmksssss
+scskmmkkkmmksysr
+sskmmkssskmmksss
+sskmkssssskmksss
+eekmkkkkkkkmkeee
+kkkmmmkdkmmmkkkk
+..kdk.kdk.kdk...
+...kdkkdkkdk....
+....kdddddk.....
+.....kkkkk......
+
+tile van_dash:
+solid: true
+..kkkkkkkkkkkk..
+kkkccccccwccckkk
+uukcaaaccwccckuu
+ddkcccccwwccckdd
+ddkcaaawcwacckdd
+kkkcccwcccwcckkk
+sskccwcccccwckss
+sskkkkkkkkkkkkss
+ssssskddksssssss
+ssssssssssssssss
+eeeeeeeeeeeeeeee
+kkkkkkkkkkkkkkkk
+................
+................
+................
+................
+
+tile van_tape_deck:
+solid: true
+................
+kkkkkkkkkkkkkkkk
+uuuuuuuuuuuuuuuu
+dddddddddddddddd
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+skkkkkkkkkkkksss
+skCkwkCCkwkCksys
+skkkkkkkkkkkksss
+ssLLsLLsLLsLLsrs
+eeeeeeeeeeeeeeee
+kkkkkkkkkkkkkkkk
+................
+................
+................
+................
+
+tile van_bench:
+solid: true
+................
+kkkkkkkkkkkkkkkk
+SSSSSSSSSSSSSSSS
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjJjjjjjjjJjjjj
+jjjjjjjjjjjjjjjj
+JJJJJJJJJJJJJJJJ
+kkkkkkkkkkkkkkkk
+SjjjjjjjjjjjjjjJ
+jjjjjjjjjjjjjjjJ
+jjjjjjjLLjjjjjjJ
+JJJJJJJJJJJJJJJJ
+kkkkkkkkkkkkkkkk
+skssssssssssssks
+kkkkkkkkkkkkkkkk
+
+tile van_amp:
+solid: true
+................
+.kkkkkkkkkkkkkk.
+.kssssssssssssk.
+.ksLsLsLsLssrsk.
+.kkkkkkkkkkkkkk.
+.kththththththk.
+.khththththtthk.
+oooooooyyooooooo
+bbbbbbbyybbbbbbb
+.khththththtthk.
+.kththththththk.
+.khththththtthk.
+.kththththththk.
+.kssssssssssssk.
+.kkkkkkkkkkkkkk.
+..kk........kk..
+
+tile van_hardware:
+solid: true
+................
+..k.........kk..
+.kLk.......kLmk.
+..kLk.....kLmk..
+...kLk...kLmk...
+....kLk.kLmk....
+.....kLkLmk.....
+......kLmk......
+.....kLmkLk.....
+....kLmk.kLk....
+...kLmk...kLk...
+..kLmk.kkkkkLk..
+.kLmk.kddddddkk.
+.kkk.kdLdddddsk.
+.....kkkkkkkkkk.
+................
+
+tile van_cups:
+solid: true
+.........kkkkkk.
+.kkkkkk.kwwwwwLk
+kwwwwwLkkkkkkkkk
+kkkkkkkk.kCCCik.
+.kCCCik..khhhHk.
+.khhhHk..khhhHk.
+.khhhkkkkkkCCik.
+.kCCkwwwwwLkik..
+..kCkkkkkkkkkk..
+..kkkkCCCik.....
+.....khhhHk.....
+.....khhhHk.....
+.....kCCCik.....
+......kCik......
+......kkkk......
+................
+
+tile van_cup_holder:
+solid: true
+................
+.....kkkkk......
+....kthhhhkk....
+...kthhhhhhhk...
+...kthhkhhhhk...
+...khhkhkhhHk...
+...khhhhhhHHk...
+..kkkhhhhHHkkk..
+..kLLkkkkkkddk..
+..kLmmmmmmmmdk..
+..kLmmmmmmmmdk..
+..kmmmmmmmmddk..
+..kkddddddddkk..
+...kkkkkkkkkk...
+................
+................
+
+tile van_snare_case:
+solid: false
+................
+.....kkkkkk.....
+...kkuuuuuukk...
+..kuuddddddddk..
+.kuddddddddddsk.
+.kuddpPddddddsk.
+kuddddpddddddssk
+kLdddddkkdddddLk
+kLddddkddkddddLk
+kudddddkkdddddsk
+kuddddddddddddsk
+.kudddddddddssk.
+.kddddddddddssk.
+..kddsssssssssk.
+...kkssssssskk..
+.....kkkkkkk....
+
+tile van_bag:
+solid: true
+......kkkk......
+.....kk..kk.....
+....kkkkkkkk....
+..kkssssssssk...
+.kssssLLLLssssk.
+.ksssLssssLsssk.
+ksssLsssssssLssk
+ksssLssyssssLssk
+ksssssssssssssek
+kssssskkkksssssk
+kssssksssskssssk
+ksssskssssksseek
+.kssskkkkkkssek.
+.kssssssssseeek.
+..kkssssssseekk.
+....kkkkkkkkk...
+
+tile plaza_roof:
+solid: false
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+yykkyykkyykkyykk
+ykkyykkyykkyykky
+kkyykkyykkyykkyy
+kkkkkkkkkkkkkkkk
+................
+................
+
+tile plaza_roof_light:
+solid: false
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+yykkyykkyykkyykk
+ykkyykkyykkyykky
+kkyykkyykkyykkyy
+kkkkkkkkkkkkkkkk
+....kywwwwyk....
+.....kyyyyk.....
+
+# extra: outer corners of a bend (the road is inside the two lines)
+tile lane_corner_nw:
+solid: false
+dddddddddddddddd
+dwwwwwwwwwwwwwww
+dwLLLLLLLLLLLLLL
+dwLsssdsssssssss
+dwLsssssssssssds
+dwLsssssssssssss
+dwLsssssssdsssss
+dwLsdsssssssssss
+dwLsssssssssssss
+dwLssssssssessss
+dwLsssssssssssss
+dwLssssdssssssss
+dwLsssssssssssss
+dwLesssssssssdss
+dwLsssssssssssss
+dwLssssssdssssss
+
+tile lane_corner_ne:
+solid: false
+dddddddddddddddd
+wwwwwwwwwwwwwwwd
+LLLLLLLLLLLLLLwd
+ssssssdssssssLwd
+sssssssssssssLwd
+sesssssssssssLwd
+ssssssssssdssLwd
+ssssdssssssssLwd
+sssssssssssssLwd
+sssssssssssesLwd
+sdsssssssssssLwd
+sssssssdsssssLwd
+sssssssssssssLwd
+sssesssssssssLwd
+sssssssssssssLwd
+sssssssssdsssLwd
+
+tile lane_corner_sw:
+solid: false
+dwLsssssssssssss
+dwLsssssssssssss
+dwLsssssssesssss
+dwLsssdsssssssss
+dwLsssssssssssds
+dwLsssssssssssss
+dwLsssssssdsssss
+dwLsdsssssssssss
+dwLsssssssssssss
+dwLssssssssessss
+dwLsssssssssssss
+dwLssssdssssssss
+dwLsssssssssssss
+dwLLLLLLLLLLLLLL
+dwwwwwwwwwwwwwww
+dddddddddddddddd
+
+tile lane_corner_se:
+solid: false
+sssssssssssssLwd
+ssdssssssssssLwd
+ssssssssssessLwd
+ssssssdssssssLwd
+sssssssssssssLwd
+sesssssssssssLwd
+ssssssssssdssLwd
+ssssdssssssssLwd
+sssssssssssssLwd
+sssssssssssesLwd
+sdsssssssssssLwd
+sssssssdsssssLwd
+sssssssssssssLwd
+LLLLLLLLLLLLLLwd
+wwwwwwwwwwwwwwwd
+dddddddddddddddd
+
+# extra: inner corners of a bend (only the corner block carries the line)
+tile lane_inner_nw:
+solid: false
+dwLsssssssssssss
+wwLsssssssssssss
+LLLsssssssesssss
+ssssssdsssssssss
+ssssssssssssssds
+sessssssssssssss
+ssssssssssdsssss
+ssssdsssssssssss
+ssssssssssssssss
+sssssssssssessss
+sdssssssssssssss
+sssssssdssssssss
+ssssssssssssssss
+sssesssssssssdss
+ssssssssssssssss
+sssssssssdssssss
+
+tile lane_inner_ne:
+solid: false
+sssssssssssssLwd
+ssdssssssssssLww
+ssssssssssessLLL
+ssssssdsssssssss
+ssssssssssssssds
+sessssssssssssss
+ssssssssssdsssss
+ssssdsssssssssss
+ssssssssssssssss
+sssssssssssessss
+sdssssssssssssss
+sssssssdssssssss
+ssssssssssssssss
+sssesssssssssdss
+ssssssssssssssss
+sssssssssdssssss
+
+tile lane_inner_sw:
+solid: false
+ssssssssssssssss
+ssdsssssssssssss
+ssssssssssesssss
+ssssssdsssssssss
+ssssssssssssssds
+sessssssssssssss
+ssssssssssdsssss
+ssssdsssssssssss
+ssssssssssssssss
+sssssssssssessss
+sdssssssssssssss
+sssssssdssssssss
+ssssssssssssssss
+LLLesssssssssdss
+wwLsssssssssssss
+dwLssssssdssssss
+
+tile lane_inner_se:
+solid: false
+ssssssssssssssss
+ssdsssssssssssss
+ssssssssssesssss
+ssssssdsssssssss
+ssssssssssssssds
+sessssssssssssss
+ssssssssssdsssss
+ssssdsssssssssss
+ssssssssssssssss
+sssssssssssessss
+sdssssssssssssss
+sssssssdssssssss
+ssssssssssssssss
+sssesssssssssLLL
+sssssssssssssLww
+sssssssssdsssLwd

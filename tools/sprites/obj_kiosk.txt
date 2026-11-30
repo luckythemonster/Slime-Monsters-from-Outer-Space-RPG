@@ -1,0 +1,41 @@
+# A validation kiosk on the toll plaza: a green-on-navy readout, a slot, a ticket half out. PARK TO VALIDATE.
+name: obj_kiosk
+frame: 16x24
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # the ticket
+  L = #c8ccd4     # housing light
+  m = #9aa0a8     # housing
+  d = #5c6068     # housing shade
+  g = #39ff8a     # readout text
+  a = #142050     # readout
+  j = #3c5c9c     # a blue band
+  r = #d83030     # a lamp
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+................
+....kkkkkkkk....
+...kLLLLLLLmk...
+..kLkkkkkkkkmk..
+..kLkaggggakmk..
+..kLkaaaaaakmk..
+..kLkaggaaakmk..
+..kLkaaaaaakmk..
+..kLkkkkkkkkmk..
+..kLmmmmmrmmdk..
+..kLmkkkkkkmdk..
+..kLmkwwwwkmdk..
+...kkkwmmwkkk...
+.....kwwwwk.....
+.....kwmmwk.....
+.....kkwkwk.....
+.....kLmkdk.....
+.....kjjjjk.....
+.....kLmmdk.....
+.....kLmmdk.....
+...kkkLmmdkkk...
+..kLLmmmmmmddk..
+..kmmmmmmmdddk..
+..kkkkkkkkkkkk..

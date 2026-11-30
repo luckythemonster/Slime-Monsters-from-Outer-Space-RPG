@@ -569,7 +569,172 @@ SFX.rail_clack = function rail_clack(s, { when, volume, pitch, dest }) {
   return 1.5; // gate 1.3 s + 0.2 s release
 };
 
-/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions. */
+// ---------------------------------------------------------------------------
+// Chapter 2, the Potato Belt (docs/chapters/CH02_DESIGN.md "Audio"). Every recipe
+// starts at `when` and is silent by the duration it returns.
+// ---------------------------------------------------------------------------
+
+/** Thruster (the van lifts): an igniter spark, then a welded-on rocket catching and holding for a second. */
+SFX.thruster = function thruster(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.03, volume: 0.45 * volume, filter: { type: 'highpass', freq: 2500 }, dest });
+  s.tone({ wave: 'sawtooth', freq: 70 * pitch, slideFrom: 28 * pitch, slideTime: 0.22, when, duration: 0.95, volume: 0.3 * volume, env: E(0.05, 0.15, 0.8, 0.12), vibrato: { rate: 31, depth: 55 }, dest });
+  s.noise({ when: when + 0.02, duration: 0.95, volume: 0.42 * volume, filter: { type: 'bandpass', freq: 250 * pitch, freqTo: 1100 * pitch, sweep: 0.3, Q: 0.6 }, env: E(0.18, 0.2, 0.75, 0.12), dest });
+  s.noise({ mode: 'short', playbackRate: 0.35 * pitch, rateTo: 0.8 * pitch, rateTime: 0.3, when: when + 0.02, duration: 0.9, volume: 0.07 * volume, filter: { type: 'lowpass', freq: 1800 }, env: E(0.15, 0.2, 0.7, 0.1), dest });
+  return 1.15;
+};
+
+/** Door, soft: a timid knock. Two knuckle taps, the second quieter; higher and far lighter than `door`. */
+SFX.door_soft = function door_soft(s, { when, volume, pitch, dest }) {
+  for (const [t, v] of [[0, 1], [0.14, 0.75]]) {
+    s.tone({ wave: 'triangle', freq: 250 * pitch, slideFrom: 340 * pitch, slideTime: 0.025, when: when + t, duration: 0.035, volume: 0.32 * v * volume, env: E(0.001, 0.03, 0.15, 0.03), dest });
+    s.noise({ when: when + t, duration: 0.02, volume: 0.14 * v * volume, filter: { type: 'bandpass', freq: 1500 * pitch, Q: 1 }, dest });
+  }
+  return 0.25;
+};
+
+/** Toll chime: a bureaucratic two-note chime, C5 then F5. Equal lengths, flat tops, no warmth. */
+SFX.toll_chime = function toll_chime(s, { when, volume, pitch, dest }) {
+  for (const [i, f] of [[0, 523.25], [1, 698.46]]) {
+    s.tone({ wave: 'pulse', duty: 0.25, freq: f * pitch, when: when + i * 0.2, duration: 0.17, volume: 0.2 * volume, env: E(0.002, 0.03, 0.85, 0.02), dest });
+    s.tone({ wave: 'triangle', freq: f * 2 * pitch, when: when + i * 0.2, duration: 0.17, volume: 0.14 * volume, env: E(0.002, 0.12, 0.3, 0.03), dest });
+  }
+  return 0.45;
+};
+
+/** Bonk (the van bumps a hull): a dull thump, then a huge hollow tank ringing on four partials that do not agree. */
+SFX.bonk_hull = function bonk_hull(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 55 * pitch, slideFrom: 150 * pitch, slideTime: 0.04, when, duration: 0.12, volume: 0.55 * volume, env: E(0.001, 0.1, 0.2, 0.05), dest });
+  s.noise({ when, duration: 0.03, volume: 0.3 * volume, filter: { type: 'lowpass', freq: 1500 }, dest });
+  for (const [f, v, d] of [[98, 0.28, 0.6], [163, 0.18, 0.5], [262, 0.11, 0.38], [417, 0.06, 0.25]]) {
+    s.tone({ wave: 'sine', freq: f * pitch, when, duration: d, volume: v * volume, env: E(0.002, d, 0, 0.04), dest });
+  }
+  s.noise({ mode: 'short', playbackRate: 0.45 * pitch, when, duration: 0.18, volume: 0.1 * volume, filter: { type: 'bandpass', freq: 900, Q: 2 }, dest });
+  return 0.75;
+};
+
+/** Validate (the parking ticket): the stamp's arm, the stamp, and one approving beep on A6. */
+SFX.validate = function validate(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.025, volume: 0.4 * volume, filter: { type: 'bandpass', freq: 2200, Q: 0.8 }, dest });
+  s.tone({ wave: 'triangle', freq: 80 * pitch, slideFrom: 190 * pitch, slideTime: 0.03, when: when + 0.045, duration: 0.06, volume: 0.6 * volume, env: E(0.001, 0.05, 0.2, 0.03), dest });
+  s.noise({ when: when + 0.045, duration: 0.05, volume: 0.4 * volume, filter: { type: 'lowpass', freq: 1400 }, dest });
+  s.tone({ wave: 'pulse', duty: 0.5, freq: 1760 * pitch, when: when + 0.2, duration: 0.11, volume: 0.22 * volume, env: E(0.002, 0.02, 0.9, 0.02), dest });
+  return 0.38;
+};
+
+/** Squelch, big (the van lands in deep mud): `squelch` an octave down and three times as long, with three slow bubbles after. */
+SFX.squelch_big = function squelch_big(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 42 * pitch, slideFrom: 130 * pitch, slideTime: 0.07, when, duration: 0.22, volume: 0.6 * volume, env: E(0.001, 0.18, 0.25, 0.06), dest });
+  s.tone({ wave: 'pulse', duty: 0.5, freq: 60 * pitch, slideFrom: 520 * pitch, slideTime: 0.4, when: when + 0.02, duration: 0.42, volume: 0.36 * volume, env: E(0.01, 0.25, 0.5, 0.08), vibrato: { rate: 24, depth: 80 }, dest });
+  s.noise({ when, duration: 0.45, volume: 0.3 * volume, filter: { type: 'lowpass', freq: 900 * pitch, freqTo: 180 * pitch, sweep: 0.45 }, dest });
+  for (let i = 0; i < 3; i++) {
+    s.tone({ wave: 'sine', freq: (150 - i * 22) * pitch, slideFrom: (70 - i * 8) * pitch, slideTime: 0.05, when: when + 0.42 + i * 0.1, duration: 0.05, volume: 0.28 * volume, env: E(0.004, 0.04, 0.3, 0.03), dest });
+  }
+  return 0.78;
+};
+
+/** Fuzz click (the pedal goes on): a footswitch click, then a quarter second of A2 + E3 through the wave shaper. */
+SFX.fuzz_click = function fuzz_click(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'pulse', duty: 0.25, freq: 2400 * pitch, when, duration: 0.006, volume: 0.3 * volume, env: E(0.001, 0.005, 0.3, 0.01), dest });
+  s.noise({ when, duration: 0.012, volume: 0.35 * volume, filter: { type: 'bandpass', freq: 3000, Q: 1 }, dest });
+  s.tone({ wave: 'triangle', freq: 90 * pitch, slideFrom: 160 * pitch, slideTime: 0.02, when, duration: 0.025, volume: 0.35 * volume, env: E(0.001, 0.02, 0.2, 0.02), dest });
+  const ctx = s.ctx;
+  const out = ctx.createGain();
+  out.gain.value = 0.42 * volume;
+  out.connect(dest || s.dest);
+  const shaper = makeDistortion(ctx, 90, out);
+  const t = when + 0.07;
+  const env = E(0.002, 0.12, 0.5, 0.06);
+  let last = null;
+  for (const [f, det] of [[110, -9], [164.81, 9]]) { // A2 E3
+    last = s.tone({ wave: 'sawtooth', freq: f * pitch, when: t, duration: 0.24, volume: 0.3, env, detune: det, dest: shaper });
+  }
+  s.noise({ when: t, duration: 0.24, volume: 0.06, filter: { type: 'highpass', freq: 3000 }, env, dest: shaper });
+  if (last) last.onended = () => { try { shaper.disconnect(); out.disconnect(); } catch (_) { /* noop */ } };
+  return 0.42;
+};
+
+/** Lock on (a Riot Drone picks someone): a targeting whine rising two octaves, then two blips on E7. */
+SFX.lock_on = function lock_on(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'pulse', duty: 0.125, freq: 2093 * pitch, slideFrom: 520 * pitch, slideTime: 0.42, when, duration: 0.44, volume: 0.2 * volume, env: E(0.03, 0.1, 0.85, 0.03), vibrato: { rate: 14, depth: 30 }, dest });
+  s.tone({ wave: 'sawtooth', freq: 1046.5 * pitch, slideFrom: 260 * pitch, slideTime: 0.42, when, duration: 0.44, volume: 0.08 * volume, env: E(0.03, 0.1, 0.85, 0.03), dest });
+  for (let i = 0; i < 2; i++) {
+    s.tone({ wave: 'pulse', duty: 0.5, freq: 2637 * pitch, when: when + 0.5 + i * 0.09, duration: 0.045, volume: 0.28 * volume, env: E(0.001, 0.02, 0.8, 0.015), dest });
+  }
+  return 0.72;
+};
+
+/** ZAP (the stun blast): a snap, two voices falling four octaves with a 55 Hz shake, and a metallic crackle after them. */
+SFX.zap = function zap(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.02, volume: 0.5 * volume, filter: { type: 'highpass', freq: 3000 }, dest });
+  s.tone({ wave: 'sawtooth', freq: 180 * pitch, slideFrom: 3200 * pitch, slideTime: 0.2, when, duration: 0.22, volume: 0.32 * volume, env: E(0.001, 0.12, 0.5, 0.04), vibrato: { rate: 55, depth: 220 }, dest });
+  s.tone({ wave: 'pulse', duty: 0.125, freq: 270 * pitch, slideFrom: 4800 * pitch, slideTime: 0.2, when: when + 0.01, duration: 0.21, volume: 0.2 * volume, env: E(0.001, 0.12, 0.5, 0.04), vibrato: { rate: 55, depth: 220 }, dest });
+  s.noise({ mode: 'short', playbackRate: 3 * pitch, rateTo: 0.7 * pitch, rateTime: 0.3, when, duration: 0.32, volume: 0.22 * volume, filter: { type: 'bandpass', freq: 3500, freqTo: 900, sweep: 0.3, Q: 1.2 }, dest });
+  return 0.42;
+};
+
+/** Roof boom (EXECUTE BREACH): the roof detonates inward. A crack, a 34 Hz boom under a falling roar, then nine pieces of roof landing. */
+SFX.roof_boom = function roof_boom(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.03, volume: 0.45 * volume, filter: { type: 'highpass', freq: 1500 }, dest });
+  s.tone({ wave: 'sine', freq: 34 * pitch, slideFrom: 120 * pitch, slideTime: 0.12, when, duration: 0.6, volume: 0.75 * volume, env: E(0.002, 0.45, 0.25, 0.2), dest });
+  s.tone({ wave: 'triangle', freq: 68 * pitch, slideFrom: 240 * pitch, slideTime: 0.1, when, duration: 0.35, volume: 0.3 * volume, env: E(0.002, 0.3, 0.2, 0.1), dest });
+  s.noise({ when, duration: 0.7, volume: 0.35 * volume, filter: { type: 'lowpass', freq: 2400, freqTo: 300, sweep: 0.6 }, env: E(0.005, 0.7, 0, 0.05), dest });
+  const debris = [0.22, 0.31, 0.37, 0.48, 0.56, 0.69, 0.78, 0.93, 1.02];
+  debris.forEach((t, i) => {
+    const v = (1 - i * 0.08) * volume;
+    s.noise({ mode: 'short', playbackRate: 0.9 + (i % 4) * 0.35, when: when + t, duration: 0.03, volume: 0.2 * v, filter: { type: 'bandpass', freq: 2200 + (i % 3) * 700, Q: 1.5 }, dest });
+    s.tone({ wave: 'triangle', freq: (90 + (i % 3) * 25) * pitch, slideFrom: 200 * pitch, slideTime: 0.02, when: when + t, duration: 0.035, volume: 0.22 * v, env: E(0.001, 0.03, 0.2, 0.02), dest });
+  });
+  return 1.25;
+};
+
+/** Rifle clatter: a rifle dropped on concrete. The stock lands under six metal hits, each sooner and quieter. */
+SFX.rifle_clatter = function rifle_clatter(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 120 * pitch, slideFrom: 220 * pitch, slideTime: 0.03, when, duration: 0.05, volume: 0.4 * volume, env: E(0.001, 0.04, 0.2, 0.03), dest });
+  const hits = [0, 0.14, 0.24, 0.31, 0.36, 0.395];
+  hits.forEach((t, i) => {
+    const v = (1 - i * 0.14) * volume;
+    s.noise({ mode: 'short', playbackRate: (1.1 + (i % 3) * 0.45) * pitch, when: when + t, duration: 0.035, volume: 0.3 * v, filter: { type: 'bandpass', freq: 2600 + (i % 2) * 1200, Q: 2 }, dest });
+    s.tone({ wave: 'triangle', freq: (i % 2 ? 1250 : 880) * pitch, when: when + t, duration: 0.02, volume: 0.22 * v, env: E(0.001, 0.015, 0.2, 0.02), dest });
+    s.noise({ when: when + t, duration: 0.012, volume: 0.3 * v, filter: { type: 'highpass', freq: 2500 }, dest });
+  });
+  return 0.5;
+};
+
+/** Clipboard slap: a wet slap (a bright smack over a falling, wobbling pulse), then the clipboard skittering away in three clicks. */
+SFX.clipboard_slap = function clipboard_slap(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.06, volume: 0.6 * volume, filter: { type: 'bandpass', freq: 3200 * pitch, freqTo: 800 * pitch, sweep: 0.05, Q: 0.8 }, dest });
+  s.tone({ wave: 'pulse', duty: 0.5, freq: 160 * pitch, slideFrom: 700 * pitch, slideTime: 0.06, when, duration: 0.07, volume: 0.3 * volume, env: E(0.002, 0.05, 0.4, 0.03), vibrato: { rate: 30, depth: 60 }, dest });
+  [0.17, 0.25, 0.3].forEach((t, i) => {
+    const v = (1 - i * 0.25) * volume;
+    s.noise({ when: when + t, duration: 0.015, volume: 0.3 * v, filter: { type: 'bandpass', freq: 1800, Q: 1.2 }, dest });
+    s.tone({ wave: 'triangle', freq: (520 + i * 90) * pitch, when: when + t, duration: 0.018, volume: 0.25 * v, env: E(0.001, 0.014, 0.2, 0.02), dest });
+  });
+  return 0.42;
+};
+
+/** Phone buzz (FINAL NOTICE): two 320 ms vibrations on a hard surface, a 165 Hz motor with the table rattling along. */
+SFX.phone_buzz = function phone_buzz(s, { when, volume, pitch, dest }) {
+  const env = E(0.01, 0.03, 0.9, 0.03);
+  for (let i = 0; i < 2; i++) {
+    const t = when + i * 0.5;
+    s.tone({ wave: 'pulse', duty: 0.25, freq: 165 * pitch, when: t, duration: 0.32, volume: 0.22 * volume, env, vibrato: { rate: 38, depth: 35 }, dest });
+    s.tone({ wave: 'sawtooth', freq: 82.5 * pitch, when: t, duration: 0.32, volume: 0.14 * volume, env, dest });
+    s.noise({ mode: 'short', playbackRate: 0.35 * pitch, when: t, duration: 0.32, volume: 0.06 * volume, filter: { type: 'bandpass', freq: 1600, Q: 1.5 }, env, dest });
+  }
+  return 0.95;
+};
+
+/** Crash, big: a big crash cymbal. The stick, a wide wash, and two metallic layers under a 1.7 s tail (`cymbal` is 0.65 s). */
+SFX.crash_big = function crash_big(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 300 * pitch, slideFrom: 520 * pitch, slideTime: 0.02, when, duration: 0.03, volume: 0.25 * volume, env: E(0.001, 0.025, 0.2, 0.02), dest });
+  s.noise({ when, duration: 1.7, volume: 0.42 * volume, filter: { type: 'highpass', freq: 4200 }, dest });
+  s.noise({ when, duration: 0.5, volume: 0.3 * volume, filter: { type: 'bandpass', freq: 2600, Q: 0.6 }, dest });
+  s.noise({ mode: 'short', playbackRate: 1.9 * pitch, when, duration: 0.9, volume: 0.12 * volume, filter: { type: 'bandpass', freq: 6500, Q: 1.2 }, dest });
+  s.noise({ mode: 'short', playbackRate: 2.7 * pitch, when, duration: 1.3, volume: 0.07 * volume, filter: { type: 'bandpass', freq: 9000, Q: 1.5 }, dest });
+  return 1.85;
+};
+
+/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
   'level_up', 'item', 'door', 'sneeze', 'feedback', 'drum_hit', 'cymbal', 'ko', 'flee', 'save',
@@ -578,6 +743,8 @@ export const SFX_NAMES = Object.freeze([
   'thud_word', 'thud_low', 'van_keys', 'tear', 'toon_up', 'gears', 'splash', 'phone_ring', 'click', 'drone_whine', 'power_chord', 'hair_back', 'rubble',
   'chair', 'jukebox_1', 'jukebox_2', 'jukebox_3', 'jukebox_4', 'wind',
   'rail_chime', 'pa_ding', 'rail_clack',
+  'thruster', 'door_soft', 'toll_chime', 'bonk_hull', 'validate', 'squelch_big', 'fuzz_click', 'lock_on', 'zap', 'roof_boom',
+  'rifle_clatter', 'clipboard_slap', 'phone_buzz', 'crash_big',
 ]);
 
 export default SFX;

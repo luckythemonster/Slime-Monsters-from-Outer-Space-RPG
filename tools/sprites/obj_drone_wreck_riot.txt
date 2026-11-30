@@ -1,0 +1,53 @@
+# A Vanguard riot drone, down: an armored sphere split along the plating, the sensor dark, the crack sparking.
+name: obj_drone_wreck_riot
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # spark core
+  L = #c8ccd4     # rivets
+  m = #9aa0a8     # armor light
+  d = #5c6068     # armor
+  s = #30303c     # armor shade
+  j = #3c5c9c     # riot band
+  J = #24386c     # band shade
+  B = #6c2828     # sensor, dead
+  y = #f8d820     # sparks
+  r = #d83030     # sensor flicker
+anim: idle  frames: 0 1  fps: 4
+
+frame 0: sparks a
+........y.w.y...
+.........y.y....
+.......kk.w.....
+.....kkddkk.....
+....kmdddkdk....
+...kkkkmddkdk...
+..kkBBkmdkdddk..
+..kkBBkmddkddk..
+.kjkkkkddddkssk.
+.kJJLjjjdddsssk.
+..kdJJJJLjjjsk..
+..kdddddJJJJLk..
+...kddddssssk...
+kk..kddssssk.kkk
+kdk..kkkkkk.kdsk
+.kk.........kkk.
+
+frame 1: sparks b
+................
+................
+..y....kk.....y.
+.....kkddkk..w..
+....kmdddkdky...
+...kkkkmddkdk.y.
+..kkrBkmdkdddk..
+..kkBBkmddkddk..
+.kjkkkkddddkssk.
+.kJJLjjjdddsssk.
+..kdJJJJLjjjsk..
+..kdddddJJJJLk..
+...kddddssssk...
+kk..kddssssk.kkk
+kdk..kkkkkk.kdsk
+.kk.........kkk.

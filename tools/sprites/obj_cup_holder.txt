@@ -1,0 +1,32 @@
+# The van's cup holder. There is a potato in it.
+name: obj_cup_holder
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  m = #9aa0a8     # holder light
+  d = #5c6068     # cup holder
+  s = #30303c     # holder wall
+  t = #c89060     # potato
+  h = #7c4c2c     # potato shade
+  H = #48281c     # eyes
+  C = #f0dcb0     # potato light
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+................
+......kkkk......
+.....kttttk.....
+....kCCCtttk....
+...kCCCCttttk...
+...ktCCtttHtk...
+..kttttHtttttk..
+...ktHttttthhk..
+..kktttttthhhk..
+.kmmkttthhhhddk.
+kmmkkkthhhhkkddk
+ksmmkkkkkkkkddsk
+ksssmdddddddsssk
+kssssssssssssssk
+.kkkkkkkkkkkkkk.
+................

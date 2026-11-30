@@ -1,0 +1,55 @@
+# Lucky's pedalboard: one big orange fuzz pedal and nothing else. on: the LED.
+name: obj_pedal_fuzz
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # LED core
+  L = #c8ccd4     # knob mark / footswitch / jack
+  d = #5c6068     # footswitch shade
+  s = #30303c     # board
+  p = #ff5fd2     # a pink stripe
+  D = #b0308c     # stripe shade
+  B = #6c2828     # LED off
+  l = #cc6c50     # fuzz shade
+  y = #f8d820     # fuzz light / LED glow
+  o = #e88830     # the fuzz
+  r = #d83030     # LED on
+anim: idle  frames: 0  fps: 1
+anim: on    frames: 1  fps: 1
+
+frame 0: off
+................
+................
+................
+................
+.kkkkkkkkkkkkkk.
+ksskkkkkkkkkkssk
+ksskykkoooBBkssk
+ksskykLoooookssk
+ksskyoooooookssk
+ksskyppppppDkssk
+ksskyooLLLookssk
+kssklldddddlkssk
+ksskkkkkkkkkkLsk
+kkkkkkkkkkkkkkkk
+................
+................
+
+frame 1: on
+................
+................
+................
+................
+.kkkkkkkkkkkkkk.
+ksskkkkkkkkkkssk
+ksskykkooyrwkssk
+ksskykLoooyykssk
+ksskyoooooookssk
+ksskyppppppDkssk
+ksskyooLLLookssk
+kssklldddddlkssk
+ksskkkkkkkkkkLsk
+kkkkkkkkkkkkkkkk
+................
+................

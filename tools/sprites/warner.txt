@@ -14,6 +14,7 @@ palette:
   g = #3c8c40     # jacket
   G = #1c8c48     # jacket shadow
   j = #3c5c9c     # jeans
+  J = #24386c     # jeans, far leg
   b = #7c4c2c     # bag strap
   B = #48281c     # stick bag
   y = #f0dcb0     # drumsticks
@@ -23,6 +24,11 @@ anim: idle_down   frames: 0 1  fps: 2
 anim: idle_up     frames: 2 3  fps: 2
 anim: idle_left   frames: 4 5  fps: 2
 anim: idle_right  frames: 4 5  fps: 2  flipX: true
+anim: walk_down   frames: 0 6 0 7  fps: 8
+anim: walk_up     frames: 2 8 2 9  fps: 8
+anim: walk_left   frames: 4 10 4 11  fps: 8
+anim: walk_right  frames: 4 10 4 11  fps: 8  flipX: true
+anim: stick_spin  frames: 12 13  fps: 6
 
 frame 0: down a
 ................
@@ -179,3 +185,211 @@ skkkffhhhhhhhhk.
 .....kjjkjjk....
 .....kkkkkkk....
 .....kkkkkkk....
+
+frame 6: down step a (right foot lifted)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhffffffffhhk.
+.khffkkffkkffhk.
+.khffwiffwiffhk.
+.kkffffffffffkk.
+..kFfffkkfffFky.
+..kFFffffffFFky.
+...kkffffffkkk..
+.kggggwwwwggggk.
+.kggkgwwwwgkggk.
+.kggkgwwwwgkggk.
+.kGGkgGwwGgkggk.
+.kffkgGGGGgkGGk.
+..kkkgGGGGgkffk.
+....kjjjjjjkkk..
+....kjjjjjjk....
+....kjjkkkkk....
+....kjjkkkkk....
+....kkkk........
+....kkkk........
+
+frame 7: down step b (left foot lifted)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhffffffffhhk.
+.khffkkffkkffhk.
+.khffwiffwiffhk.
+.kkffffffffffkk.
+..kFfffkkfffFky.
+..kFFffffffFFky.
+...kkffffffkkk..
+.kggggwwwwggggk.
+.kggkgwwwwgkggk.
+.kggkgwwwwgkggk.
+.kggkgGwwGgkGGk.
+.kGGkgGGGGgkffk.
+.kffkgGGGGgkkk..
+..kkkjjjjjjk....
+....kjjjjjjk....
+....kkkkkjjk....
+....kkkkkjjk....
+........kkkk....
+........kkkk....
+
+frame 8: up step a
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.kkhhhhhhhhhhkk.
+..kFhhhhhhhhFky.
+..kkffffffffkky.
+...kkggggggkkk..
+.kggggggbbggggk.
+.kggkggbbgggkggk
+.kggkgbbBBggkggk
+.kGGkgbBBBBgkggk
+.kffkgGBBBBgkGGk
+..kkkgGGGGGgkffk
+....kjjjjjjkkkk.
+....kjjjjjjk....
+....kjjkkkkk....
+....kjjkkkkk....
+....kkkk........
+....kkkk........
+
+frame 9: up step b
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.khhhhhhhhhhhhk.
+.kkhhhhhhhhhhkk.
+..kFhhhhhhhhFky.
+..kkffffffffkky.
+...kkggggggkkk..
+.kggggggbbggggk.
+.kggkggbbgggkggk
+.kggkgbbBBggkggk
+.kggkgbBBBBgkGGk
+.kGGkgGBBBBgkffk
+.kffkgGGGGGgkkkk
+..kkkjjjjjjk....
+....kjjjjjjk....
+....kkkkkjjk....
+....kkkkkjjk....
+........kkkk....
+........kkkk....
+
+frame 10: left step a (near leg forward)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.kfffhhhhhhhhhk.
+.kkkffhhhhhhhhk.
+.kwiffhhhhhhhhk.
+.kfffffhhhhhhkk.
+..kkfffFhhhhky..
+..kFFffFkkkkky..
+...kkkkggggkkk..
+...kkggggggkbk..
+..kggkgggggkBBk.
+..kggkgggggkBBk.
+..kggkgGGGgkBBk.
+.kGGkkgGggGgkkk.
+.kffkkgGGGGgk...
+..kkkkjjjjjjk...
+.....kjjjjjjk...
+....kjjjkJJJk...
+...kjjk...kJJk..
+...kkkk...kkkk..
+...kkkk...kkkk..
+
+frame 11: left step b (far leg forward)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.kfffhhhhhhhhhk.
+.kkkffhhhhhhhhk.
+.kwiffhhhhhhhhk.
+.kfffffhhhhhhkk.
+..kkfffFhhhhky..
+..kFFffFkkkkky..
+...kkkkggggkkk..
+...kkggggggkbk..
+..kggkgggggkBBk.
+..kggkgggggkBBk.
+..kggkgGGGgkBBk.
+...kGGkGggGgkkk.
+...kffkGGGGgk...
+...kkkkjjjjjk...
+.....kjjjjjjk...
+....kJJJkjjjk...
+...kJJk...kjjk..
+...kkkk...kkkk..
+...kkkk...kkkk..
+
+frame 12: stick_spin a
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhffffffffhhk.
+.khffkkffkkffhk.
+.khffwiffwiffhk.
+.kkffffffffffkk.
+..kFkffkkffkFky.
+..kFFffffffFFky.
+...kkffffffkkk..
+.kggggwwwwggggk.
+.kggkgwwwwgkggk.
+.kggkgwwwwgkggk.
+.kggkgGwwGgkggky
+.kGGkgGGGGgkGGy.
+.kffkgGGGGgkffk.
+..kkkjjjjjjkyk..
+....kjjjjjjy....
+....kjjkkjyk....
+....kjjkkjjk....
+....kkkkkkkk....
+....kkkkkkkk....
+
+frame 13: stick_spin b
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khhhhhhhhhhhhk.
+.khhffffffffhhk.
+.khffkkffkkffhk.
+.khffwiffwiffhk.
+.kkffffffffffkk.
+..kFkffkkffkFky.
+..kFFffffffFFky.
+...kkffffffkkk..
+.kggggwwwwggggk.
+.kggkgwwwwgkggk.
+.kggkgwwwwykggk.
+.kggkgGwwGgyggk.
+.kGGkgGGGGgkyGk.
+.kffkgGGGGgkffk.
+..kkkjjjjjjkkky.
+....kjjjjjjk...y
+....kjjkkjjk....
+....kjjkkjjk....
+....kkkkkkkk....
+....kkkkkkkk....

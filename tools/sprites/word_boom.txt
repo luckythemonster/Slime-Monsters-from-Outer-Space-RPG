@@ -1,0 +1,63 @@
+# BOOM -- hit word, tall orange caps burning down to brick, red rim and drop.
+name: word_boom
+frame: 56x24
+palette:
+  . = transparent
+  w = #d83030     # red rim and drop
+  F = #e88830     # orange fill
+  O = #a84838     # low burn
+  Y = #f8d820     # hot corner
+anim: idle  frames: 0  fps: 1
+anim: swing  frames: 1 0  fps: 8  repeat: 0
+
+frame 0: idle
+........................................................
+........................................................
+........................................................
+........................................................
+...wwwwwwwwwww..............wwwwwwwwww..................
+...wYFFFFFFFFww.wwwwwwwwww.wwYFFFFFFFwwwwwww....wwwww...
+...wFFFFFFFFFFwwwYFFFFFFFwwwYFFFFFFFFFwwYFFww..wwYFFww..
+...wFFFFFFFFFFwwYFFFFFFFFFwwFFFFFFFFFFwwFFFFwwwwYFFFww..
+...wFFFwwwwFFFwwFFFFFFFFFFwwFFFwwwwFFFwwFFFFFwwYFFFFww..
+...wFFFwwwwFFFwwFFFwwwwFFFwwFFFwwwwFFFwwFFFFFFFFFFFFww..
+...wFFFFFFFFFwwwFFFwwwwFFFwwFFFww.wFFFwwFFFFFFFFFFFFww..
+...wFFFFFFFFFwwwFFFww.wFFFwwFFFww.wFFFwwFFFFFFFFFFFFww..
+...wFFFFFFFFFwwwFFFww.wFFFwwFFFww.wFFFwwFFFFFFFFwFFFww..
+...wFFFwwwwFFFwwFFFww.wFFFwwFFFww.wFFFwwFFFwFFFFwFFFww..
+...wOOOwwwwOOOwwOOOww.wOOOwwOOOww.wOOOwwOOOwwwwwwOOOww..
+...wOOOwwwwOOOwwOOOww.wOOOwwOOOwwwwOOOwwOOOwwwwwwOOOww..
+...wOOOOOOOOOOwwOOOwwwwOOOwwOOOOOOOOOOwwOOOww...wOOOww..
+...wOOOOOOOOOOwwOOOOOOOOOOwwOOOOOOOOOOwwOOOww...wOOOww..
+...wOOOOOOOOOwwwOOOOOOOOOOwwwOOOOOOOOwwwOOOww...wOOOww..
+...wwwwwwwwwwwwwwOOOOOOOOwwwwwwwwwwwwwwwOOOww...wOOOww..
+....wwwwwwwwwww.wwwwwwwwwwww.wwwwwwwwwwwwwwww...wwwwww..
+.................wwwwwwwwww.............wwwww....wwwww..
+........................................................
+........................................................
+
+frame 1: swing / impact
+F..........................YY..........................F
+.Y....................................................Y.
+........................................................
+................wwwwwwwwww.............wwwww....wwwww...
+...wwwwwwwwwww.wwYFFFFFFFww.wwwwwwwwww.wYFFww..wwYFFww..
+...wYFFFFFFFFwwwYFFFFFFFFFwwwYFFFFFFFwwwFFFFwwwwYFFFww..
+...wFFFFFFFFFFwwFFFFFFFFFFwwYFFFFFFFFFwwFFFFFwwYFFFFww..
+...wFFFFFFFFFFwwFFFwwwwFFFwwFFFFFFFFFFwwFFFFFFFFFFFFww..
+...wFFFwwwwFFFwwFFFwwwwFFFwwFFFwwwwFFFwwFFFFFFFFFFFFww..
+...wFFFwwwwFFFwwFFFww.wFFFwwFFFwwwwFFFwwFFFFFFFFFFFFww..
+...wFFFwwwwFFFwwFFFww.wFFFwwFFFww.wFFFwwFFFFFFFFFFFFww..
+F..wFFFFFFFFFwwwFFFww.wFFFwwFFFww.wFFFwwFFFFFFFFwFFFww.F
+F..wFFFFFFFFFwwwFFFww.wFFFwwFFFww.wFFFwwFFFwFFFFwFFFww.F
+...wFFFFFFFFFwwwFFFww.wFFFwwFFFww.wFFFwwFFFwwwwwwFFFww..
+...wOOOwwwwOOOwwOOOww.wOOOwwOOOww.wOOOwwOOOwwwwwwOOOww..
+...wOOOwwwwOOOwwOOOww.wOOOwwOOOww.wOOOwwOOOww...wOOOww..
+...wOOOww.wOOOwwOOOwwwwOOOwwOOOww.wOOOwwOOOww...wOOOww..
+...wOOOwwwwOOOwwOOOOOOOOOOwwOOOwwwwOOOwwOOOww...wOOOww..
+...wOOOOOOOOOOwwOOOOOOOOOOwwOOOOOOOOOOwwOOOww...wOOOww..
+...wOOOOOOOOOOwwwOOOOOOOOwwwOOOOOOOOOOwwOOOww...wOOOww..
+...wOOOOOOOOOwwwwwwwwwwwwwwwwOOOOOOOOwwwwwwww...wwwwww..
+...wwwwwwwwwwwww.wwwwwwwwww.wwwwwwwwwwwwwwwww....wwwww..
+.Y..wwwwwwwwwww..............wwwwwwwwww...............Y.
+F..........................YY..........................F

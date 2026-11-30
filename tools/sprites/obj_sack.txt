@@ -1,0 +1,30 @@
+# A burlap sack of seed, tied at the neck, stenciled with a small Vanguard chevron.
+name: obj_sack
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  J = #24386c     # the stencil
+  t = #c89060     # burlap
+  h = #7c4c2c     # burlap shade
+  H = #48281c     # twine
+  C = #f0dcb0     # burlap light
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+................
+......kkkk......
+.....kCtCtk.....
+......kHHk......
+....kkCCttkk....
+...kCCttttthk...
+..kCCtttttttthk.
+..kCttJtttJtthk.
+.kCCttJtttJttthk
+.kCttttJtJtttthk
+.kCtttttJttttthk
+.kCttttttttthhhk
+.kttthttttthhhhk
+..khhhhhhhhhhhk.
+...kkkkkkkkkkk..
+................

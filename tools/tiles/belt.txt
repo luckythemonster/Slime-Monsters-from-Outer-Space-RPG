@@ -1,0 +1,1483 @@
+# The Potato Belt: the descent strip, the trench, the ramp, the underground barn, the breached barn
+# and the loading dock. Yellow smog, glowing green crops, mud, rust and work-light yellow. 16x16.
+# Ground tiles (mud, earth walls, crop rows, planks, silo plate, barn and dock floors and walls, sky)
+# are opaque and edge-free so they repeat. Props (pipes, stakes, rails, the trough, the swap table,
+# doors, barrels, slabs, lasers, the harvester pieces) have transparent surroundings for the deco
+# layer. fog, work lights, dust, the searchlight patch and sky_hole are for the over layer.
+# The crops are leafy plants: fronds only, nothing round and nothing potato-shaped.
+# valve sits on a vertical pipe run. stage_edge is the west lip of the stage (stage to the east).
+# sky_hole hangs torn roof plate from the north edge; sky_hole_s/_w/_e are the other three sides.
+name: belt
+tile: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # white
+  L = #c8ccd4     # gray light
+  m = #9aa0a8     # gray mid
+  d = #5c6068     # gray dark
+  s = #30303c     # shadow
+  u = #6c7890     # slush
+  p = #ff5fd2     # pink
+  P = #ff9ae6     # pink light
+  g = #39ff8a     # green
+  G = #1c8c48     # green dark
+  e = #1c0c2c     # eternity
+  i = #f0c8a0     # skin
+  t = #c89060     # skin shadow / tan
+  h = #7c4c2c     # brown
+  H = #48281c     # brown dark
+  b = #a84838     # brick
+  B = #6c2828     # brick dark
+  l = #cc6c50     # brick light
+  y = #f8d820     # yellow
+  o = #e88830     # orange
+  r = #d83030     # red
+  v = #3c8c40     # dumpster green
+  C = #f0dcb0     # cream
+
+tile mud:
+solid: false
+hhhhhhhhhhhhhhhh
+hhHHHhhhhhhhhhhh
+hhhHHHHhhhhtthhh
+hhhhHHhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+htthhhhhhHHhhhhh
+hhhhhhhhHHHHHhhh
+hhhhhhhhhhHHHhhH
+hhhhhhhhhhhhhhhh
+hhhHHhhhhhhhtthh
+HhhhHHHhhhhhhhhh
+hhhhhHhhhhhhhhhh
+hhhhhhhhhhHHhhhh
+hhtthhhhhhhHHHhh
+hhhhhhhhhhhhHhhh
+hhhhhHHhhhhhhhhh
+
+tile mud_b:
+solid: false
+hhhhhhhhhhhHHhhh
+hhhhhhhtthhhHHHh
+hHHhhhhhhhhhhhhh
+hhHHHhhhhhhhhhhh
+hhhHhhhhHHhhhhhh
+hhhhhhhHHHHhhtth
+hhhhhhhhhHHhhhhh
+hhtthhhhhhhhhhhh
+hhhhhhhhhhhhHHhh
+hhhhhhhhhhhhhHHH
+hhhhHHhhdhhhhhhh
+hhhhhHHHhhhhhhhh
+hhhhhhHhhhhtthhh
+hhhhhhhhhhhhhhhh
+htthhhhhHHhhhhhh
+hhhhhhhhhHHHhhhh
+
+tile mud_rut:
+solid: false
+hhtHHHhhhhtHHHhh
+hhhHeHhhhhhHeHhh
+hhtHHHhhhhtHHHhh
+hhhHeHhhthhHeHhh
+hhtHHHhhhhtHHHhh
+hhhHeHhhhhhHeHhH
+hhtHHHhhhhtHHHhh
+HhhHeHhhhhhHeHhh
+hhtHHHhhhhtHHHhh
+hhhHeHhHhhhHeHhh
+hhtHHHhhhhtHHHhh
+hhhHeHhhhhhHeHhh
+hhtHHHhhhhtHHHhh
+hhhHeHhhhhhHeHht
+hhtHHHhhhhtHHHhh
+hhhHeHhhhhhHeHhh
+
+tile puddle:
+solid: false
+hhhhhhhhhhhhhhhh
+hhHHHhhhhhhhhhhh
+hhhHHHHHHHhtthhh
+hhhHGGGGGGHHhhhh
+hhHGGGGGGGGGHhhh
+htHGGvvGGGGGGHhh
+hHGGvgGGGGGGGHhh
+hHGGGGGGGvvGGHhH
+hHGGGGGGGGGGGHhh
+hhHGGGGGGGGGHthh
+HhhHHGGGGGGHhhhh
+hhhhhHHHHHHhhhhh
+hhhhhhhhhhHHhhhh
+hhtthhhhhhhHHHhh
+hhhhhhhhhhhhHhhh
+hhhhhHHhhhhhhhhh
+
+tile trench_wall:
+solid: true
+HHHHHHHHHHHHHHHH
+HHHhhHHHHHHHHHHH
+HHHHHHHHHHhhhHHH
+eeHHHHHHHHHHHHHe
+HHHHHHHeeHHHHHHH
+HHhHHHHHHHHHHHHH
+HHHHHHHHHHHHdHHH
+HHHHHhhhHHHHHHHH
+HHHHHHHHHHHHHHHH
+HeeeHHHHHHHHHHhH
+HHHHHHHHHeeHHHHH
+HHHHHHHHHHHHHHHH
+hhHHHHHdHHHHHHHh
+HHHHHHHHHHHHeeHH
+HHHHhhHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+
+tile trench_wall_top:
+solid: true
+hhhhhhhhhhhhhhhh
+thhtthhhthhhtthh
+hhhhhhhhhhhhhhhh
+eeeeeeeeeeeeeeee
+HHtHHHHHHHtHHHHH
+HHtHHHHtHHHtHHHH
+HHHtHHHtHHHtHHHH
+HHHtHHHHtHHHHHHH
+HHHHHHHHtHHHHHHH
+HeeeHHHHHHHHHHhH
+HHHHHHHHHeeHHHHH
+HHHHHHHHHHHHHHHH
+hhHHHHHdHHHHHHHh
+HHHHHHHHHHHHeeHH
+HHHHhhHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+
+tile crop_a:
+solid: true
+HHHHHHHHHHHHHHHH
+HHHgHHHHHHHHgHHH
+HgHggHgHHgHggHgH
+HggggHgHHgHgggHH
+gGgggggHHggggGgg
+HgGgGggHHggGgGgH
+HgGgGgGHHGgGgGgH
+HHGgGGHHHHGGgGHH
+HHGGGGHHHHGGGGHH
+HHHGGHHHHHHGGHHH
+HhhHHhhHHhhHHhhH
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+eeeeeeeeeeeeeeee
+eeHeeeeeeeHeeeee
+HHHHHHHHHHHHHHHH
+
+tile crop_b:
+solid: true
+HHHHHHHHHHHHHHHH
+HHHHwHHHHHHHHwHH
+HgHHggHgHgHHggHg
+HggHggHgHggHggHH
+HgGggggHHggggGgH
+HgGgGggHHggGgGgH
+HgGgGgGHHGgGgGgH
+HHGgGGHHHHGGgGHH
+HHGGGGHHHHGGGGHH
+HHHGGHHHHHHGGHHH
+HhhHHhhHHhhHHhhH
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+eeeeeeeeeeeeeeee
+eeeeeHeeeeeeeHee
+HHHHHHHHHHHHHHHH
+
+tile crop_eye:
+solid: true
+HHHHHHHHHHHHHHHH
+HHHgHHHHHHHHgHHH
+HgHggHgHHgHggHgH
+HggggHgHHgkkkgHH
+gGgggggHHgwwwkgg
+HgGgGggHHgwkwkgH
+HgGgGgGHHGgkkGgH
+HHGgGGHHHHGGgGHH
+HHGGGGHHHHGGGGHH
+HHHGGHHHHHHGGHHH
+HhhHHhhHHhhHHhhH
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+eeeeeeeeeeeeeeee
+eeHeeeeeeeHeeeee
+HHHHHHHHHHHHHHHH
+
+tile plank:
+solid: false
+tttttttttttttttt
+ttitttttttthhttt
+tttttttttttttttt
+HHHHHHHHHHHHHHHH
+tttttHtttttttttt
+thhtdHdttttttitt
+tttttHtttttttttt
+HHHHHHHHHHHHHHHH
+tttttttttttttHtt
+ttttitttttthdHdt
+tttttthhtttttHtt
+HHHHHHHHHHHHHHHH
+tttttttttHtttttt
+tthttttdtHdttttt
+tttttttttHttthht
+HHHHHHHHHHHHHHHH
+
+tile plank_b:
+solid: false
+tttttttttttttttt
+ttitttttttthhttt
+tttttttttttttttt
+HHHHHHHHHHHHHHHH
+tttttHtttttttttt
+thhtdHdtteeeHttt
+tttttHteeeekeett
+HHHHHHHHHHHHHHHH
+tttttttttttttHtt
+ttttitttttthtHtt
+tttttthhtttttHtt
+HHHHHHHHHHHHHHHH
+tttttttttHtttttt
+tthttttdtHdttttt
+tttttttttHttthht
+HHHHHHHHHHHHHHHH
+
+tile landing:
+solid: false
+tttttttttttttttt
+ttitttttttthhttt
+ttttttttttttttdt
+tttthhttttttttdt
+tttttttttttttttt
+HHHHHHHHHHHHHHHH
+tttttttHtttttttt
+thhttdtHtdtttitt
+tttttttHtttttttt
+ttttttttttthhttt
+tttttttttttttttt
+kkkkkkkkkkkkkkkk
+LLLLLLLLLLLLLLLL
+mmdmmmmmmmdmmmmm
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+
+tile silo_plate:
+solid: false
+BBBBBBBBBBBBBBBe
+BlBBBBBBBBBBBlBe
+BBBbbbBBBBBBBBBe
+BBbbbBBBBBBBBBBe
+BBBbBBBBBbbBBBBe
+BBBBBBBBBBbbbBBe
+BBBBBBBBBBBbBBBe
+BBBBBBBBBBBBBBBe
+BBBHHBBBBBBBBBBe
+BBBBHHHBBBBBBBBe
+BBBBBHBBBBBbbBBe
+BBBBBBBBBBbbBBBe
+BBBBBBBbBBBBBBBe
+BBBBBBBBBBBBBBBe
+BlBBBBBBBBBBBlBe
+eeeeeeeeeeeeeeee
+
+tile silo_plate_b:
+solid: false
+BBBBBBBBBBBBBBBe
+BlBBBBBBBBBBBlBe
+BBBBBBBBbBBBBBBe
+BBBBBBBbbbBBBBBe
+BBbBBBBBbBBBBBBe
+BBBBBBBBBBBBBBBe
+BlBBlBBlBBlBBlBe
+eeeeeeeeeeeeeeee
+bbbbbbbbbbbbbbbe
+BBBBBBBBBBBBBBBe
+BBBBBBBBBBBHBBBe
+BBbbBBBBBBHHHBBe
+BbbbbBBBBBBHBBBe
+BBbbBBBBBBBBBBBe
+BlBBBBBBBBBBBlBe
+eeeeeeeeeeeeeeee
+
+tile silo_wall:
+solid: true
+llllllllllllllll
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bCbbbbbbbCbbbbbb
+bBbbbbbbbBbbbbbb
+bBbbbbbbbbbbbbbb
+BBBBBBBBBBBBBBBB
+eeeeeeeeeeeeeeee
+llllllllllllllll
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbCbbbbbbbCbb
+bbbbbBbbbbbbbBbb
+bbbbbbbbbbbbbBbb
+BBBBBBBBBBBBBBBB
+eeeeeeeeeeeeeeee
+
+tile silo_wall_top:
+solid: true
+kkkkkkkkkkkkkkkk
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+eeeeeeeeeeeeeeee
+llllllllllllllll
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbCbbbbbbbCbb
+bbbbbBbbbbbbbBbb
+bbbbbbbbbbbbbBbb
+BBBBBBBBBBBBBBBB
+eeeeeeeeeeeeeeee
+
+tile barn_floor:
+solid: false
+hhhhhhhhhhhhhhhh
+hhhhtthhhhhhhHhh
+hhhhhhthhhhhhhhh
+hHhhhhhhhhhthhhh
+hhhhhhhhhhtyhhhh
+hhhhhhhhhthhhhhh
+hhthhhhhhhhhhhhh
+hhhtthhhhhhhhHhh
+hhhhhhhhhhhhhhhh
+hhhhhhhHhhhhtthh
+hhhhhhhhhhhhhhth
+hthhhhhhhhhhhhhh
+hhtthhhhthhhhhhh
+hhhhhhhhhtyhhhhh
+hhhhhHhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+tile barn_floor_b:
+solid: false
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhthhhh
+hhHhhhhhhhtthhhh
+hhhhhhhhhhhhhhhh
+hhhhhthhhhhhhhhh
+hhhhtyhhhhhhhhHh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhdhhhhh
+htthhhhhhhhhhhhh
+hhhthhhhhhhhhhhh
+hhhhhhhhhhhhthhh
+hhhhhhhHhhhtthhh
+hhhhhhhhhhhhhhhh
+hhhhthhhhhhhhhhh
+hhhhhtthhhhhhHhh
+hhhhhhhhhhhhhhhh
+
+tile pit_floor:
+solid: false
+HHHHHHHHHHHHHHHH
+HHHHHHhHHHHHHHHH
+HHeeHHHHHHHHeHHH
+HHHeeHHHHHHeeHHH
+HHHHHHHHHhHHHHHH
+HhHHHHHHHHHHHHHH
+HHHHHHeeHHHHHHhH
+HHHHHHHeeHHHHHHH
+HHHhHHHHHHHHHHHH
+HHHHHHHHHHHeeHHH
+eHHHHHHHHHHHeeHH
+eeHHHHhHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHeeHHHHHHhHH
+HHHHHHeeHHHHHHHH
+HHhHHHHHHHHHHHHH
+
+tile barn_wall:
+solid: true
+lbbBlbbBlbbBlbbB
+lbbBlbbBlbbBlbbB
+lbbBlbBBlbbBlbbB
+lbbBlbBBlbbBlbbB
+lbbBlbbBlbbBlBbB
+lbbBlbbBlbbBlBBB
+lbbBlbbBlbbBlbBB
+lbbBlbbBlbbBlbbB
+lBbBlbbBlbbBlbbB
+lBBBlbbBlbbBlbbB
+lbBBlbbBlbbBlbbB
+dbbddbbddbbddbbd
+eeeeeeeeeeeeeeee
+lbbBlbbBlbbBlbbB
+lbbBlbbBlBbBlbbB
+lbbBlbbBlBBBlbbB
+
+tile barn_wall_top:
+solid: true
+kkkkkkkkkkkkkkkk
+dddddddddddddddd
+eeeeeeeeeeeeeeee
+lbbBlbBBlbbBlbbB
+kkkkkkkkkkkkkkkk
+LLLLLLkLmkLLLLLL
+mmmmmmkLmkmmmmmm
+ddddddkLmkdddddd
+kkkkkkkkkkkkkkkk
+leBelebelebelebe
+lbBBlbbBlbbBlbbB
+dbbddbbddbbddbbd
+eeeeeeeeeeeeeeee
+lbbBlbbBlbbBlbbB
+lbbBlbbBlBbBlbbB
+lbbBlbbBlBBBlbbB
+
+tile pallet:
+solid: false
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thdhhdHethdhhdHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thhhhhHeHHHHHHHe
+HHHHHHHethhhhhHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thdhhdHethdhhdHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+
+tile pallet_b:
+solid: false
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thdhhdHethdhhdHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+thhhhhHeHHHHHHHe
+HHHHHHHethhhhhHe
+thhhhhHethhhhhHe
+thhhhteethhhhhHe
+thhhteeethhhhhHe
+thhHeeeethhhhhHe
+thheeeeethhhhhHe
+thteeeeethdhhdHe
+thheeeeethhhhhHe
+thHeeeeethhhhhHe
+
+tile dock_floor:
+solid: false
+dddddddddddddddd
+ddmddddddddddddd
+dddddddddddsdddd
+dddddddddddddddd
+dddhhddddddddddd
+ddhhhhdddddddmdd
+dddhhddddddddddd
+dddddddddsdddddd
+ddddddddddssdddd
+dmddddddddddsddd
+dddddddddddddddd
+dddsdddddddddddd
+dddddddddddhhddd
+dddddddddddhdddd
+ddddddddmddddddd
+dddddddddddddddd
+
+tile dock_floor_b:
+solid: false
+dddddddddddddddd
+dddddddddhhddddd
+ddddddddhhhhdddd
+ddsddddddhhddmdd
+dddsdddddddddddd
+ddddsddddddddddd
+dmdddsdddddddddd
+dddddssddddddddd
+dddddddsdddddddd
+dddddddddddddddd
+ddhdddddmddddsdd
+dhhhdddddddddddd
+ddhddddddddddddd
+dddddddddddddmdd
+dddddsdddddddddd
+dddddddddddddddd
+
+tile dock_wall:
+solid: true
+mmmmmmmmmmmmmmmm
+dddddddddddddddd
+sssssssssssssssk
+sssssssssssssssk
+ssdssssssssdsssk
+sssssssussssssse
+sssssssussssssse
+ssssssssssssssse
+kkkkkkkkkkkkkkkk
+sssssssssssssssk
+ssdssssssssdsssk
+sssssssssssssssk
+sssussssssssssse
+sssusssssssbssse
+sssssssssssbssse
+kkkkkkkkkkkkkkkk
+
+tile dock_ramp:
+solid: false
+LLLLLLLLLLLLLLLL
+mmmdmmmmmmmdmmmm
+mmmmmmmmmmmmmmmm
+ssssssssssssssss
+LLLLLLLLLLLLLLLL
+mmmdmmmmmmmdmmmm
+mmmmmmmmmmmmmmmm
+ssssssssssssssss
+LLLLLLLLLLLLLLLL
+mmmdmmmmmmmdmmmm
+mmmmmmmmmmmmmmmm
+ssssssssssssssss
+LLLLLLLLLLLLLLLL
+mmmdmmmmmmmdmmmm
+mmmmmmmmmmmmmmmm
+ssssssssssssssss
+
+tile breach_light:
+solid: false
+tttttttttttttttt
+ttthtttttttittwt
+tttttttttttttttt
+ttttttwttttttttt
+tihtttttttthtttt
+tttttttttttttttt
+tttttttttittttth
+ttwttttttttttttt
+ttttttthtttttttt
+ttttttttttttwttt
+thttittttttttttt
+tttttttttttttttt
+tttttttttthttttt
+ttttwttttttttitt
+tttttttttttttttt
+ttttttttihtttttt
+
+tile splinter:
+solid: false
+thhhhhHethhhhhHe
+thhhhhHethhttHHe
+thdhhdHeeeetHHee
+thhhheeeekeeeeHe
+thhtteeHHekthhHe
+thtHeeeeeeetthHe
+ttHeeketteeHHHHe
+HHeeeettHeethhHe
+theeetthhHeehhHe
+thheHthhhhHeehHe
+thhhettHhhheeeee
+thhhheeeHthhheke
+thhhhhHeetthhhee
+thdhhdHethHHhdHe
+thhhhhHethhhhhHe
+thhhhhHethhhhhHe
+
+tile smog:
+solid: true
+oooooooooooooooo
+oooooooooooooooo
+ooyoyoyooooooooo
+oooyoooooooooooo
+yoyoyyyoyoyoyoyo
+oyoyoyoyoyoyoyoy
+yyyyyyyyyyyyyoyy
+oyyyoyyyoyoyoyoy
+yyyyyyyyyyyyyyyy
+yyoyyyoyyyyyyyyy
+yyyyyoyyyyyyyyyy
+oyoyoyoyoyoyoyoy
+yoyoyoyoyoyoyyyo
+oooooooooyoyoyoo
+ooooooooooyoyoyo
+oooooooooooooooo
+
+tile smog_b:
+solid: true
+oooooooooooooooo
+oooooooooooooooo
+lolooooooolooolo
+oooooooooooooool
+lllolololololllo
+olololololololol
+lllllolllollllll
+olllolololllolll
+llllllllllllllll
+llolllllllolllol
+lollllllllllloll
+olololololololol
+lololllolllololo
+ooooolololoooooo
+oolooolololooooo
+oooooooooooooooo
+
+tile field_far:
+solid: true
+GGGGGGGGGGGGGGGG
+gGggGgggGggGgggG
+HHHHHHHHHHHHHHHH
+gggGgggGgGggGggg
+HHHHHHHHHHHHHHHH
+ggGgggGgggGggGgg
+GGGGGGGGGGGGGGGG
+HHHHHHHHHHHHHHHH
+gGgggGggGgggGggg
+GGGGGGGGGGGGGGGG
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+gggGgggGggGgggGg
+gGgggGgggGggGggg
+GGGGGGGGGGGGGGGG
+HHHHHHHHHHHHHHHH
+
+tile field_near:
+solid: true
+HHHHHHHHHHHHHHHH
+HgHHHgHHHgHHHgHH
+gggHgggHgggHgggH
+gGggGgggGggggGgg
+GgGGgGGGgGGGGgGG
+HGGHHGGHHGGHHGGH
+HHHHHHHHHHHHHHHH
+eeeeeeeeeeeeeeee
+HHHHHHHHHHHHHHHH
+HHHgHHHgHHHgHHHg
+HgggHgggHgggHggg
+ggGgggGggggGgggG
+GGgGGGgGGGGgGGGg
+GHHGGHHGGHHGGHHG
+HHHHHHHHHHHHHHHH
+eeeeeeeeeeeeeeee
+
+tile trench_dark:
+solid: true
+eeeeeeeeeeeeeeee
+eeeekeeeeeeeeeee
+eeeeeeeeeeHeeeee
+ekkeeeeeeeeeeeke
+eeeeeeeeeeeeeeee
+eeeeeeHHeeeeeeee
+eeeeeeeeeeeekeee
+eeeeeeeeeeeeeeee
+eekeeeeeeeeeeeee
+eeeeeeeeekkeeeee
+eeeeeeeeeeeeeeHe
+Heeeeeeeeeeeeeee
+eeeeekeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeHeekee
+eeeeeeeeeeeeeeee
+
+tile black:
+solid: true
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+
+tile pipe_h:
+solid: true
+................
+................
+................
+......kkkk......
+kkkkkkkLdkkkkkkk
+LLLLLLkLdkLLLLLL
+mmmmmmkLdkmmmmmm
+mmbmmmkLdkmmmmmm
+ddbdddkLdkddbddd
+ddddddkLdkdddddd
+kkkkkkkLdkkkkkkk
+......kkkk......
+................
+................
+................
+................
+
+tile pipe_v:
+solid: true
+....kLmmddk.....
+....kLmmddk.....
+....kLmmddk.....
+....kLmbbdk.....
+....kLmmddk.....
+....kLmmddk.....
+...kkkkkkkkk....
+...kLLLLLLLk....
+...kdddddddk....
+...kkkkkkkkk....
+....kLmmddk.....
+....kLmmddk.....
+....kLmmddk.....
+....kLmmbdk.....
+....kLmmddk.....
+....kLmmddk.....
+
+tile valve:
+solid: true
+....kLmmddk.....
+....kLmmddk.....
+....kLmmddk.....
+....kkkkkkk.....
+....krrrrrk.....
+...krrkkkrrk....
+...krkkrkkrk....
+...krkrwrkrk....
+...krkdrdkrk....
+...krrkkkrBk....
+....krrrBBk.....
+....kkkkkkk.....
+....kLmmddk.....
+....kLmmbdk.....
+....kLmmddk.....
+....kLmmddk.....
+
+tile stake:
+solid: true
+................
+................
+................
+.......kk.......
+......kthkkkkkk.
+......kthkCCCCk.
+......kthkCrCCk.
+......kthkCCddk.
+......kthkkkkkk.
+......kthk......
+......kthk......
+......kthk......
+.....HkthkH.....
+....HHHkkHHH....
+................
+................
+
+tile post:
+solid: true
+......kkkk......
+......kthk......
+.kkkkkkthkkkkkk.
+.ktttttCCtttthk.
+.khhhhhCChhhhHk.
+.kkkkkkthkkkkkk.
+..C...kthk......
+..C...kthk......
+..t...kthk......
+......kthk......
+......kthk......
+......kthk......
+......kthk......
+......kthk......
+.....HkthkH.....
+....HHHkkHHH....
+
+tile boot:
+solid: true
+................
+................
+....kkkkkk......
+....kLmmmdk.....
+....kLmmmdk.....
+....kdkkkdk.....
+....kLmmmdk.....
+....kLmrmdk.....
+....kLmmmdkkk...
+....kLmmmmmmdk..
+....kLmymmmmmdk.
+...HkddddddddkH.
+..HHHHkkkkkkHHH.
+.HhhHHHHHHHHHhHH
+..HHHHHHHHHHHH..
+................
+
+tile red_light:
+solid: true
+......kkkk......
+...r.krwrrk.r...
+.....krrrBk.....
+..r..krrrBk..r..
+....kkkkkkkk....
+.....kddddk.....
+......kkkk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+.....kkkkkk.....
+
+tile rail_l:
+solid: true
+..C.............
+..t.............
+..C.............
+..t.............
+..C.............
+.kkkk...........
+.kthk...........
+.kthk...........
+.kthk...........
+.kthk...........
+.kthk...........
+.kkkk...........
+..C.............
+..t.............
+..C.............
+..t.............
+
+tile rail_r:
+solid: true
+.............C..
+.............t..
+.............C..
+.............t..
+.............C..
+...........kkkk.
+...........khtk.
+...........khtk.
+...........khtk.
+...........khtk.
+...........khtk.
+...........kkkk.
+.............C..
+.............t..
+.............C..
+.............t..
+
+tile beam:
+solid: true
+...kthhhhhHHk...
+...kthhhhhHHk...
+...kthhHhhHHk...
+...kthhHhhHHk...
+...kthhhhhHHk...
+...kthhhhhHHk...
+...kkkkkkkkkk...
+...kLmmmmmmdk...
+...kkkkkkkkkk...
+...kthhhhhHHk...
+...kthhhhHHHk...
+...kthhhhHHHk...
+...kthhhhhHHk...
+...kthHhhhHHk...
+...kthHhhhHHk...
+...kthhhhhHHk...
+
+tile trough:
+solid: true
+................
+................
+................
+kkkkkkkkkkkkkkkk
+LLLLLLLLLLLLLLLL
+ssssssssssssssss
+ssssssssssssssss
+kkkkkkkkkkkkkkkk
+LLLLLLLLLLLLLLLL
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmbmmmmdmmmmmbmd
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+..kdk......kdk..
+..kkk......kkk..
+
+tile trough_tap:
+solid: true
+......kkkk......
+......kyok......
+......kyok......
+kkkkkkkLdkkkkkkk
+LLLLLLkLdkLLLLLL
+sssssskLdkkkksss
+sssssskkkkLdksss
+kkkkkkkkkkkkkkkk
+LLLLLLLLLLLLLLLL
+mmmmmmmdmmmmmmmd
+mmmmmmmdmmmmmmmd
+mmbmmmmdmmmmmbmd
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+..kdk......kdk..
+..kkk......kkk..
+
+tile swap_table:
+solid: true
+................
+................
+................
+................
+kkkkkkkkkkkkkkkk
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+kkkkkkkkkkkkkkkk
+..kdk......kdk..
+..kdk......kdk..
+..kdkkkkkkkkdk..
+..kdk......kdk..
+..kdk......kdk..
+..kkk......kkk..
+
+tile swap_table_gear:
+solid: true
+...........kkkk.
+.kkkkkk....kCCk.
+.kdsdsk....kCCk.
+.ksdsdk.....kHk.
+kkdsdskkkkkkkHkk
+LksdsdkLyyLykLkL
+LkkkkkkyoykyoHkL
+LLLLLLLkkLLkkHkL
+mmmmmmmmmmmmmmmm
+kkkkkkkkkkkkkkkk
+..kdk......kdk..
+..kdk......kdk..
+..kdkkkkkkkkdk..
+..kdk......kdk..
+..kdk......kdk..
+..kkk......kkk..
+
+tile stage_edge:
+solid: false
+.........e.ekHht
+..........e.kHht
+.........e.ekHht
+..........e.kHdt
+.........e.ekHht
+..........e.kHht
+.........e.ekHht
+..........e.kHht
+.........e.ekHht
+..........e.kHht
+.........e.ekHht
+..........e.kHht
+.........e.ekHdt
+..........e.kHht
+.........e.ekHht
+..........e.kHht
+
+tile stage_steps:
+solid: false
+kkkkkkkkkkkkkkkk
+khHHHkthhHkitttt
+khHHHkthhHkitttt
+khHdHkthdHkittdt
+khHHHkthhHkitttt
+khHHHkthhHkitttt
+khHHHkthhHkitttt
+kHHHHkthhHkitttt
+khHHHkHHHHkitttt
+khHHHkthhHkhhhhh
+khHHHkthhHkitttt
+khHHHkthhHkitttt
+khHdHkthdHkittdt
+khHHHkthhHkitttt
+khHHHkthhHkitttt
+kkkkkkkkkkkkkkkk
+
+tile flyer_floor:
+solid: false
+................
+................
+................
+......kkkkkk....
+....kkwwwwwCk...
+...kwwpppppwCk..
+...kwwwwwwwwCk..
+...kwkkwkkkwCk..
+..kwwwdddwwwCk..
+..kwkdddddkwCk..
+..kwwwdddwwCCk..
+..kwkkwkkwCCk...
+..kCCCCCCCkk....
+...kkkkkkk......
+................
+................
+
+tile barn_door:
+solid: false
+kkkkkkkkkkkkkkkk
+khhhhhhhhhhhhhHk
+kHkkkkkkkkkkkkHk
+khkeeeeeeeeeekHk
+khkeeeeeeeeeekHk
+khkeekkkkkkeekHk
+khkeekkkkkkeekHk
+khkeekkkkkkeekHk
+khkeekkkkkkeekHk
+khkeekkkkkkeekHk
+khkeeeeeeeeeekHk
+khkeeeeeeeeeekHk
+khkHHHHHHHHHHkHk
+khkhhhhhhhhhhkHk
+khkthhthhthhtkHk
+kkkkkkkkkkkkkkkk
+
+tile hall_door:
+solid: false
+kkkkkkkkkkkkkkkk
+kmmmmmmmmmmmmmdk
+kmkkkkkkkkkkkkdk
+kmkeeeeeeeeeekdk
+kmkeeeeeeeeeekdk
+kmkeekkkkkkeekdk
+kmkeekkkkkkeekdk
+kmkeekkkkkkeekdk
+kmkeekkkkkkeekdk
+kmkeekkkkkkeekdk
+kmkeekkkkkkeekdk
+kmkeekkkkkkeekdk
+kmkeeeeeeeeeekdk
+kmkeeeeeeeeeekdk
+kdkssssssssssksk
+kkkkkkkkkkkkkkkk
+
+tile hall_door_closed:
+solid: true
+kkkkkkkkkkkkkkkk
+kmmmmmmmmmmmmmdk
+kmkkkkkkkkkkkkdk
+kmkeeeeeeeeeekdk
+kmkeeeeeeeeeekdk
+kmLLekkkkkkeLLdk
+kmkmLLkkkkLLmkdk
+kmkeemLkkLmeekdk
+kmkeekkyykkeekdk
+kmkeekkyokkeekdk
+kmkeeLLkkLLeekdk
+kmkLLmkkkkmLLkdk
+kmLmeeeeeeeemLdk
+kmkeeeeeeeeeekdk
+kdkssssssssssksk
+kkkkkkkkkkkkkkkk
+
+tile barrel:
+solid: true
+................
+....kkkkkkkk....
+..kkllllllbbkk..
+..klbbbbbbbbBk..
+..kBkkkkkkkkBk..
+..klbbbbbbbBBk..
+..kdddddddddsk..
+..klbbbbbbbBBk..
+..klbbBbbbbBBk..
+..klbbbbbbbBBk..
+..klbbbbBbbBBk..
+..kdddddddddsk..
+..klbbbbbbbBBk..
+..klbbbbbbbBBk..
+...kkBBBBBBkk...
+.....kkkkkk.....
+
+tile slab:
+solid: true
+................
+................
+................
+....kkkkkkkkkkk.
+...kbBlbbBlbbBlk
+...kbBlbbBlbbBk.
+..kbBlbbBkbbBlk.
+..kbBlbbBlbbBk..
+.kbBlbbBlbbBlk..
+.kbBlbbBlbbBk...
+kbBlbbBlbbBlk...
+kkBlkbBlkkBk....
+..kk.kkk..k.....
+................
+................
+................
+
+tile slab_b:
+solid: true
+................
+................
+..kkkkkkk.......
+..kbBlbbBkkkk...
+...kbBlbbBlbbk..
+...kbBlbbBlbbk..
+....kbBlbbBlbbk.
+....kbBlkkBlbbk.
+.....kbBkkbBlbbk
+.....kbBlbbBlbbk
+......kbBlbkklk.
+......kkBlk..k..
+........kk......
+................
+................
+................
+
+tile laser_h:
+solid: true
+................
+................
+................
+rrrrrPrrrrrrrrrr
+................
+................
+................
+................
+rrrrrrrrrrrPrrrr
+................
+................
+................
+................
+rrPrrrrrrrrrrrrr
+................
+................
+
+tile harv_body:
+solid: true
+mmmmmmmmmmmmmmms
+mdddddddddddddds
+mdLddddddddddLds
+mdsddddddddddsds
+mdddddddddddddds
+mddddddbddddddds
+mddddddbddddddds
+mdddddddddddddds
+mdddddddddddddds
+mddddddddddbddds
+mdddddddddddddds
+mdddddddddddddds
+mdLddddddddddLds
+mdsddddddddddsds
+mdddddddddddddds
+ssssssssssssssss
+
+tile harv_body_b:
+solid: true
+mmmmmmmmmmmmmmms
+mdddddddddddddds
+mdLddddddddddLds
+mdsddddddddddsds
+kkkkkkkkkkkkkkkk
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCrCCCCC
+tttttttttttttttt
+kkkkkkkkkkkkkkkk
+mdddddddddddddds
+mddkkkkkkkkkddds
+mdddddddddddddds
+mddkkkkkkkkkddds
+mdddddddddddddds
+mdddddddddddddds
+ssssssssssssssss
+
+tile harv_thresher:
+solid: true
+kkkkkkkkkkkkkkkk
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+sssLmddssssLmdds
+ssssLmddssssLmdd
+dssssLmddssssLmd
+ddssssLmddssssLm
+mddssssLmddssssL
+LmddssssLmddssss
+sLmddssssLmddsss
+ssLmddssssLmddss
+sssLmddssssLmdds
+ssssLmddssssLmdd
+kkkkkkkkkkkkkkkk
+LkLkLkLkLkLkLkLk
+L.L.L.L.L.L.L.L.
+
+tile harv_exhaust:
+solid: true
+........LL......
+......LmLLm.....
+.....mLLmmLd....
+......mmLmdd....
+.....dmmdmd.....
+......dmmd......
+....kkkkkkkk....
+....kLmmmmdk....
+....kkkkkkkk....
+.....kLmmdk.....
+.....kLmmdk.....
+.....kykykk.....
+.....kkykyk.....
+.....kLmmdk.....
+.....kLmmdk.....
+.....kLmmdk.....
+
+tile harv_light:
+solid: true
+mmmmmmmmmmmmmmms
+mdddddddddddddds
+mdLdkkkkkkkkdLds
+mdskLLLLLLLmksds
+mdkLkkkkkkkkmkds
+mdkLkrrrrrrkmkds
+mdkLkrwPrrrkmkds
+mdkLkrPrrrrkmkds
+mdkLkrrrrrBkmkds
+mdkLkrrrrBBkmkds
+mdkLkkkkkkkkmkds
+mddkmmmmmmmdkdds
+mdLdkkkkkkkkdLds
+mdsddddddddddsds
+mdddddddddddddds
+ssssssssssssssss
+
+tile harv_tread:
+solid: true
+kkkkkkkkkkkkkkkk
+dsdsdsdsdsdsdsds
+kkkkkkkkkkkkkkkk
+eeeeeekkkkeeeeee
+eeeekkddddkkeeee
+eeeekdmmmmdkeeee
+eeekdmdkkdmdkeee
+eeekdmkLLkmdkeee
+eeekdmkLmkmdkeee
+eeekdmdkkdmdkeee
+eeeekdmmmmdkeeee
+eeeekkddddkkeeee
+eeeeeekkkkeeeeee
+kkkkkkkkkkkkkkkk
+dddsdddsdddsddds
+kkk.kkk.kkk.kkk.
+
+tile fog_a:
+solid: false
+gGG.G...G.G.gGgG
+.G.........G.g.G
+G.........G.G.g.
+................
+G...........G.G.
+.G..............
+G.g.G.G.......G.
+.G.G.G.........G
+gGg.g.G.G.G.G.G.
+.G...G..........
+..G...G.........
+................
+..G.G.G.........
+.G.G.G..........
+G.gGg.G.........
+.G.G.G.........G
+
+tile fog_b:
+solid: false
+G.g.gGgGg.G.G.G.
+.G.G.G.G.G......
+......G.G.G.....
+................
+........G.......
+................
+......G.G.G.....
+.......G.G.G....
+G.G.G.G.gGgGgGg.
+.........G.G.g.G
+........G.gGg.G.
+...........G....
+........G.......
+.....G..........
+..G.g.g.G.......
+...G.G.G........
+
+tile work_light:
+solid: false
+.......kk.......
+.......kk.......
+......kkkk......
+.....kddddk.....
+....kdyyyydk....
+....kywwwwyk....
+....kywwwwyk....
+.....kyyyyk.....
+......kkkk......
+.....y.y.y......
+....y.......y...
+...y...y.y...y..
+..y...........y.
+.y...y..y..y...y
+................
+y...y...y..y....
+
+tile light_string:
+solid: false
+................
+................
+k..............k
+.kk..........kk.
+..kkk......kkk..
+.kyyk.kkkk.kyyk.
+.kywk..kk..kwyk.
+..kk..kyyk..kk..
+......kywk......
+.......kk.......
+................
+................
+................
+................
+................
+................
+
+tile dust:
+solid: false
+................
+....C...........
+................
+............w...
+................
+.......t........
+................
+..C.............
+...........C....
+................
+................
+.....w..........
+..............t.
+................
+.........C......
+................
+
+tile searchlight:
+solid: false
+r.r.r.r.r.r.r.r.
+.r...r...r...r..
+r.r.r.r.r.r.r.r.
+................
+r.r.r.r.r.r.r.r.
+.r...r...r...r..
+r.r.r.r.r.r.r.r.
+................
+r.r.r.r.r.r.r.r.
+.r...r...r...r..
+r.r.r.r.r.r.r.r.
+................
+r.r.r.r.r.r.r.r.
+.r...r...r...r..
+r.r.r.r.r.r.r.r.
+................
+
+tile sky_hole:
+solid: false
+kkkkkkkkkkkkkkkk
+bBBBbBBBbBBBbBBB
+bBBBbBBBbBBBbBBB
+bBBBbBBBbBBBbBBB
+bBBBBkBBbBBkBBBB
+BBkBkoBBbBkokBBB
+kkoko.kBBko.okBk
+...o...kk.....ko
+o.y.y.o.o.y.y.o.
+.......o........
+..y...y...y...y.
+................
+y...y...y...y.y.
+................
+................
+................
+
+# extra: the torn plate along the other three sides of the hole
+tile sky_hole_s:
+solid: false
+................
+................
+................
+y...y...y...y.y.
+................
+..y...y...y...y.
+.......o........
+o.y.y.o.o.y.y.o.
+...o...kk.....ko
+kkoko.kBBko.okBk
+BBkBkoBBbBkokBBB
+bBBBBkBBbBBkBBBB
+bBBBbBBBbBBBbBBB
+bBBBbBBBbBBBbBBB
+bBBBbBBBbBBBbBBB
+kkkkkkkkkkkkkkkk
+
+tile sky_hole_w:
+solid: false
+kbbbbBk.o...y...
+kBBBBBk.........
+kBBBBko.y.y.....
+kBBBBBko........
+kbbbBko.y...y...
+kBBBko..........
+kBBBBBk.o.y.....
+kBBBBBBk.o......
+kbbbbbBko...y...
+kBBBBBk.........
+kBBBBko.y.y.....
+kBBBko..........
+kbbbBko.y...y...
+kBBBBBk.........
+kBBBBBBko.y.y...
+kBBBBBko........
+
+tile sky_hole_e:
+solid: false
+...y...o.kBbbbbk
+.........kBBBBBk
+.....y.y.okBBBBk
+........okBBBBBk
+...y...y.okBbbbk
+..........okBBBk
+.....y.o.kBBBBBk
+......o.kBBBBBBk
+...y...okBbbbbbk
+.........kBBBBBk
+.....y.y.okBBBBk
+..........okBBBk
+...y...y.okBbbbk
+.........kBBBBBk
+...y.y.okBBBBBBk
+........okBBBBBk
+
+# Invisible and solid, for the deco layer: the pallet stage is a step up, so the map walls it off except at the steps.
+tile block:
+solid: true
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................

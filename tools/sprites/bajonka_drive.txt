@@ -1,0 +1,54 @@
+# Bajonka in the driver's seat, seen from behind: ears and the back of her head over the seat back,
+# both paws up on the wheel. 16x16. Her paws do not reach the pedals. Frame b: she turns the wheel a
+# notch (one paw up, one paw down).
+name: bajonka_drive
+frame: 16x16
+palette:
+  . = transparent # 
+  k = #141018     # outline
+  w = #f8f8f8     # white coat / paws
+  c = #f0dcb0     # cream spots
+  d = #5c6068     # steering wheel
+  s = #30303c     # seat back
+  S = #5c6068     # seat highlight
+anim: idle        frames: 0 1  fps: 2
+anim: idle_down   frames: 0 1  fps: 2
+anim: idle_up     frames: 0 1  fps: 2
+anim: idle_left   frames: 0 1  fps: 2
+anim: idle_right  frames: 0 1  fps: 2  flipX: true
+
+frame 0: paws up a
+................
+....k......k....
+...kck....kwk...
+.kkccckkkkwwwkk.
+kdkccwwwwwwwwkdk
+kwkwwwwwwwwwwkwk
+kwkwcccccccwwkwk
+kdkkkkkkkkkkkkdk
+kdkSssssssssskdk
+.kkSssssssssskk.
+..kSsssssssssk..
+..ksssssssssSk..
+..ksssssssssSk..
+..kssssssssssk..
+..kkkkkkkkkkkk..
+...kk......kk...
+
+frame 1: paws up b (the wheel turns)
+................
+....k......k....
+...kck....kwk...
+.kkccckkkkwwwkk.
+kwkccwwwwwwwwkdk
+kwkwwwwwwwwwwkdk
+kdkwcccccccwwkwk
+kdkkkkkkkkkkkkwk
+kdkSssssssssskdk
+.kkSssssssssskk.
+..kSsssssssssk..
+..ksssssssssSk..
+..ksssssssssSk..
+..kssssssssssk..
+..kkkkkkkkkkkk..
+...kk......kk...

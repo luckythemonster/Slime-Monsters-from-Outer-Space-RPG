@@ -37,6 +37,11 @@ import band_monsters from './band_monsters.js';
 // Chapter 1, the Blue Line: the train and the record store stereo
 import blue_line from './blue_line.js';
 import dollar_bin from './dollar_bin.js';
+// Chapter 2, the Potato Belt: the trench, CROP ROTATION in the barn, the parking minigame, orbit
+import ch02_belt from './ch02_belt.js';
+import ch02_barn from './ch02_barn.js';
+import ch02_parking from './ch02_parking.js';
+import ch02_broke_orbit from './ch02_broke_orbit.js';
 
 export const SONGS = Object.freeze({
   title, snow, battle,
@@ -45,6 +50,7 @@ export const SONGS = Object.freeze({
   rhythm_achieved, plaster_dust, win_sting, level_up, game_over,
   band_spud_nothin, band_they_came_from_the_sky, band_hunger, band_red_star_vanguard, band_eclipse_of_liberation, band_monsters,
   blue_line, dollar_bin,
+  ch02_belt, ch02_barn, ch02_parking, ch02_broke_orbit,
 });
 
 export const ALIASES = Object.freeze({

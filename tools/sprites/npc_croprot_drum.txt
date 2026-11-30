@@ -1,0 +1,182 @@
+# CROP ROTATION, the opening band: the one who plays a feed drum. Red bandana, beard, overalls, a
+# banded steel feed barrel in front of him and a stick in each fist. idle: the sticks trade. 16x24.
+name: npc_croprot_drum
+frame: 16x24
+palette:
+  . = transparent # 
+  k = #141018     # outline / pupils
+  f = #f0c8a0     # skin
+  F = #c89060     # skin shadow
+  w = #f8f8f8     # eye white
+  j = #3c5c9c     # overalls
+  J = #24386c     # overalls shadow
+  b = #48281c     # boots
+  m = #9aa0a8     # bolted-on metal
+  M = #5c6068     # metal shade
+  l = #c8ccd4     # metal highlight
+  h = #7c4c2c     # hair / beard
+  r = #d83030     # bandana
+  s = #3c8c40     # shirt
+  u = #6c7890     # feed drum
+  n = #f0dcb0     # sticks
+anim: idle        frames: 0 1  fps: 2
+anim: idle_down   frames: 0 1  fps: 2
+anim: idle_up     frames: 2 3  fps: 2
+anim: idle_left   frames: 4 5  fps: 2
+anim: idle_right  frames: 4 5  fps: 2  flipX: true
+
+frame 0: down a (left stick up)
+................
+.....kkkkkk.....
+....krrrrrrk....
+...krrrrrrrrk...
+...krrrrrrrrk...
+...khffffffhk...
+...kfkkffkkfk...
+...kfwkffwkfk...
+.n.khffffffhk...
+.n.khhkkkkhhk...
+kfk.khhhhhhk....
+ksk..kkkkkk.....
+ksskssjssjsskkkk
+.kkkkjjjjjjkkssk
+....kkkkkkkknffk
+....MMMMMMMMnkk.
+....mmmmmmmM....
+....MMMMMMMM....
+..kuukkkkkkuMk..
+..kuuuuuuuuuMk..
+..klllllllllmk..
+..kuuuuuuuuuMk..
+..kuuuuuuuuuMk..
+..kkkkkkkkkkkk..
+
+frame 1: down b (right stick up)
+................
+.....kkkkkk.....
+....krrrrrrk....
+...krrrrrrrrk...
+...krrrrrrrrk...
+...khffffffhk...
+...kfkkffkkfk...
+...kfwkffwkfk...
+...khffffffhk.n.
+...khhkkkkhhk.n.
+....khhhhhhk.kfk
+.....kkkkkk..ksk
+kkkkssjssjsskssk
+ksskkjjjjjjkkkk.
+kffnkkkkkkkk....
+.kknMMMMMMMM....
+....mmmmmmmM....
+....MMMMMMMM....
+..kuukkkkkkuMk..
+..kuuuuuuuuuMk..
+..klllllllllmk..
+..kuuuuuuuuuMk..
+..kuuuuuuuuuMk..
+..kkkkkkkkkkkk..
+
+frame 2: up a
+................
+.....kkkkkk.....
+....krrrrrrk....
+...krrrrrrrrk...
+...krrrrrrrrkk..
+...khhhhhhhhrrk.
+...khhhhhhhhkrk.
+...khhhhhhhhk...
+.n.khhhhhhhhk...
+.n.kkhhhhhhkk...
+kfk.kFffffFk....
+ksk..kkkkkk.....
+kssksjssssjskkkk
+.kkkksjssjskkssk
+....kssjjsskkffk
+....kjjjjjjk.kk.
+....kJjjjjJk....
+....kjjjjjjk....
+..kukjjjjjjkMk..
+..kukjjkkjjkMk..
+..klkjjkkjjkmk..
+..kukbbkkbbkMk..
+..kukbbkkbbkMk..
+..kkkkkkkkkkkk..
+
+frame 3: up b
+................
+.....kkkkkk.....
+....krrrrrrk....
+...krrrrrrrrk...
+...krrrrrrrrkk..
+...khhhhhhhhrrk.
+...khhhhhhhhkrk.
+...khhhhhhhhk...
+...khhhhhhhhk.n.
+...kkhhhhhhkk.n.
+....kFffffFk.kfk
+.....kkkkkk..ksk
+kkkksjssssjskssk
+ksskksjssjskkkk.
+kffkkssjjssk....
+.kk.kjjjjjjk....
+....kJjjjjJk....
+....kjjjjjjk....
+..kukjjjjjjkMk..
+..kukjjkkjjkMk..
+..klkjjkkjjkmk..
+..kukbbkkbbkMk..
+..kukbbkkbbkMk..
+..kkkkkkkkkkkk..
+
+frame 4: left a
+................
+.......kkkkkk...
+......krrrrrrk..
+.....krrrrrrrrk.
+.....krrrrrrrrkk
+.....kffffhhhhrr
+.....kkkffhhhhkr
+..n..kwkffhhhhk.
+...nkfffffhhhhk.
+...kfkhhhfhhhhk.
+....kskhhhhhhk..
+....ksskkkkkk...
+.....kkksjssskk.
+...kkkkkjjjjssk.
+.kknffskjjjjssk.
+kMMMkkkkjjjjjsk.
+kmmm...kJjjjjJk.
+kkMMMMkkjjjjjjk.
+kuuuuuMkjjjjjjk.
+kuuuuuMkjjkjjk..
+kllllmmkjjkjjk..
+kuuuuuMkbbkbbk..
+kuuuuuMkbbkbbk..
+kkkkkkkkkkkkkk..
+
+frame 5: left b
+................
+.......kkkkkk...
+......krrrrrrk..
+.....krrrrrrrrk.
+.....krrrrrrrrkk
+.....kffffhhhhrr
+.....kkkffhhhhkr
+.....kwkffhhhhk.
+....kfffffhhhhk.
+.....khhhfhhhhk.
+......khhhhhhk..
+.......kkkkkk...
+.kkkkkkssjssskk.
+.nnffsskjjjjssk.
+.kkkkkkkjjjjssk.
+kMMM.ksskjjjjsk.
+kmmm..kkJjjjjJk.
+kkMMMMkkjjjjjjk.
+kuuuuuMkjjjjjjk.
+kuuuuuMkjjkjjk..
+kllllmmkjjkjjk..
+kuuuuuMkbbkbbk..
+kuuuuuMkbbkbbk..
+kkkkkkkkkkkkkk..

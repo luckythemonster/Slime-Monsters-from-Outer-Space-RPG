@@ -1,0 +1,55 @@
+# A section of grain hauler hull, the size of a city block: riveted plate, a cream stripe, a grain hatch, a vent.
+# Tiles left to right (plate seams every 32 px, rivets every 4).
+name: obj_hauler
+frame: 64x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # stripe chips
+  L = #c8ccd4     # rim / rivets
+  m = #9aa0a8     # plate light
+  d = #5c6068     # hull plate
+  s = #30303c     # seams / shade
+  j = #3c5c9c     # registry blocks
+  t = #c89060     # stripe shade / scuffs
+  b = #a84838     # rust
+  B = #6c2828     # rust dark
+  y = #f8d820     # grain
+  o = #e88830     # grain shade
+  r = #d83030     # registry mark
+  C = #f0dcb0     # the stripe
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+mmmLmmmLmmmLmmmLmmmLmmmLmmmLmmmLmmmLmmmLmmmLmmmLmmmLmmmLmmmLmmmL
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+mmmmmmmmmmmmmmmsmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmsmmmmmmmmmmmmmmmm
+dddddddddddddddsmddddddddddddddddddddddddddddddsmddddddddddddddd
+dLdddLdddLdddLdsmLdddLdddLdddLdddLdddLdddLdddLdsmLdddLdddLdddLdd
+dsdddsdddsdddsdsmsdddsdddbdddsdddsdddsdddbdddsdsmsdddsdddbdddsdd
+dddddddddddddddsmddddddddbdddddddddddddddBdddddsmddddddddddddddd
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCttCCCCCCCCCCCCCCCCCCCCCCCwwCCCCCCC
+CCCCjjjCjjCjjjjCCjCCCCrrrCCCCCCCCCCCCCCCCCCCCCCCCCCCtCCCCCCCCCCC
+CCCCjjjCjjCjjjjCCjCCCCrrrCCCCCCCCCwwCCCCCCCCCtCCCCCCCCCCCCCCCCCC
+CCCCjjjCjjCjjjjCCjCCCCrrrCCCCCCCCCCCwCCCtCCCCCCCCCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCttCCCCCCCCCCCCCCCCCCttCCCC
+tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+mmmmmmmmmmmmmmmsmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmsmmmmmmmmmmmmmmmm
+dddddddddddddddsmdddddkkkkkkkkkkkkkkdddddddddddsmdddkkkkkkkkkddd
+dddddddddddddddsmdddddkyyoyyyoyyyoykdddddddddddsmdddksmsmsmskddd
+dddddddddddddddsmdddddkyyyoyyyoyyyokdddddddddddsmdddksmsmsmskddd
+dLdddLdddLdddLdsmLdddLkoyyyoyyyoyyykdLdddLdddLdsmLddksmsmsmskLdd
+dsdddsdddbdddsdsmsdddskkkkkkkkkkkkkkdsdddsdddbdsmsddkkkkkkkkksdd
+dddddddddBdddddsmddddddddddddddddddddddddddddbdsmddddddddddddddd
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+sssdsssdsssdsssdsssdsssdsssdsssdsssdsssdsssdsssdsssdsssdsssdsssd
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk

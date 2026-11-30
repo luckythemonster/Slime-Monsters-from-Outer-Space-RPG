@@ -1,0 +1,52 @@
+# A gear crate in the trench: plank sides, a cross brace, tin corners. open: the lid is off and there is straw.
+name: obj_crate
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  L = #c8ccd4     # tin corners
+  d = #5c6068     # tin shade
+  t = #c89060     # plank light
+  h = #7c4c2c     # plank
+  H = #48281c     # inside
+  y = #f8d820     # straw
+  C = #f0dcb0     # lid light
+anim: idle    frames: 0  fps: 1
+anim: closed  frames: 0  fps: 1
+anim: open    frames: 1  fps: 1
+
+frame 0: closed
+................
+..kkkkkkkkkkkk..
+.kLCCCCCCCCCCLk.
+.ktttttkktttttk.
+.kthhhhhhhhhhtk.
+.kkkkkkkkkkkkkk.
+.kLLtttttttttLk.
+.kLhtthhhhhhhhk.
+.kthhtthhhhhhhk.
+.kthhhtthhhhhhk.
+.kthhhhhtthhhhk.
+.kthhhhhhtthhhk.
+.kthhhhhhhtthdk.
+.kLhhhhhhhhhddk.
+.kkkkkkkkkkkkkk.
+................
+
+frame 1: open
+............kkk.
+..kkkkkkkkkkktCk
+.kttttttttttkhtk
+.kkHHyHHHHyHHkkk
+.kkHyHHyyHHyHkk.
+.kkkkkkkkkkkkkk.
+.kLLtttttttttLk.
+.kLhtthhhhhhhhk.
+.kthhtthhhhhhhk.
+.kthhhtthhhhhhk.
+.kthhhhhtthhhhk.
+.kthhhhhhtthhhk.
+.kthhhhhhhtthdk.
+.kLhhhhhhhhhddk.
+.kkkkkkkkkkkkkk.
+................

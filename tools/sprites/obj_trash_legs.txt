@@ -1,0 +1,67 @@
+# A trash can on the dock. legs: the lid is gone and two armored legs stick out of the top.
+# A guard. Folded. He is breathing. He is filed.
+name: obj_trash_legs
+frame: 16x24
+palette:
+  . = transparent
+  k = #141018     # outline
+  L = #c8ccd4     # can light / knee pads
+  m = #9aa0a8     # can
+  d = #5c6068     # can ribs / boot soles
+  s = #30303c     # can shade / armor
+  j = #3c5c9c     # shin guards
+  J = #24386c     # shin shade
+anim: idle  frames: 0  fps: 1
+anim: legs  frames: 1  fps: 1
+
+frame 0: plain
+................
+................
+................
+................
+................
+................
+......kkkk......
+....kkkLLkkk....
+..kkLLLLLLmmkk..
+.kLLLLmmmmmmddk.
+.kkkkkkkkkkkkkk.
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kddddddddddk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kddddddddddk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kdsssssssssk..
+...kkkkkkkkkk...
+
+frame 1: legs
+.kkkk......kkkk.
+kddddk....kddddk
+kssssk....kssssk
+.kkssk....ksskk.
+..kssk....kssk..
+..kjjk....kjjk..
+..kjJk....kjJk..
+...kLLk..kLLk...
+...kssk..kssk...
+.kkksskkkksskkk.
+.kLLLLmmmmmmddk.
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kddddddddddk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kddddddddddk..
+..kLmdmmdmmdsk..
+..kLmdmmdmmdsk..
+..kdsssssssssk..
+...kkkkkkkkkk...

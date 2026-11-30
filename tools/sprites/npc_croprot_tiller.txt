@@ -1,0 +1,185 @@
+# CROP ROTATION, the opening band: the one who plays a tiller like an upright bass. Cap on backwards,
+# overalls; the tiller stands on its tines, red engine at the hip, handle up past the shoulder. idle b:
+# a pluck, and the tines turn a notch. 16x24.
+name: npc_croprot_tiller
+frame: 16x24
+palette:
+  . = transparent # 
+  k = #141018     # outline / pupils
+  f = #f0c8a0     # skin
+  F = #c89060     # skin shadow
+  w = #f8f8f8     # eye white
+  j = #3c5c9c     # overalls
+  J = #24386c     # overalls shadow
+  b = #48281c     # boots
+  M = #5c6068     # metal shade
+  l = #c8ccd4     # metal highlight
+  h = #30303c     # hair
+  c = #3c8c40     # cap
+  C = #1c8c48     # cap shade
+  s = #9aa0a8     # shirt
+  S = #5c6068     # shirt shadow
+  r = #d83030     # tiller engine
+  R = #6c2828     # engine shade
+  n = #f0dcb0     # handle
+anim: idle        frames: 0 1  fps: 2
+anim: idle_down   frames: 0 1  fps: 2
+anim: idle_up     frames: 2 3  fps: 2
+anim: idle_left   frames: 4 5  fps: 2
+anim: idle_right  frames: 4 5  fps: 2  flipX: true
+
+frame 0: down a
+................
+.....kkkkkk.....
+....kcccccCk....
+...kccccccCCk...
+...kccccccCCk...
+...khffffffhk...
+...kfkkffkkfkkk.
+...kfwkffwkfknk.
+...kffffffffknk.
+...kFffkkfkffkk.
+....kFffffFkknk.
+.....kkkkkk.knk.
+..kkssjssjssknk.
+.ksskjjjjjjkknk.
+.kkkkkkkkjjkknk.
+.kSSsssffkjkkkkk
+.kkkkkkkkjJkrrrk
+....kjjjjjjkrRRk
+....kjjjjjjkkkkk
+....kjjkkjjklklk
+....kjjkkjjkkMk.
+....kbbkkbbklklk
+....kbbkkbbkk.k.
+....kkkkkkkk....
+
+frame 1: down b (pluck, the tines turn)
+................
+.....kkkkkk.....
+....kcccccCk....
+...kccccccCCk...
+...kccccccCCk...
+...khffffffhk...
+...kfkkffkkfkkk.
+...kfwkffwkfknk.
+...kffffffffknk.
+...kFffkkffFknk.
+....kFffffkffkk.
+.....kkkkkkkknk.
+..kkssjssjssknk.
+.ksskjjjjjjkknk.
+.ksskjjjjjjkknk.
+.kkkkkkkkjjkkkkk
+.kSSsssffkJkrrrk
+..kkkkkkkjjkrRRk
+....kjjjjjjkkkkk
+....kjjkkjjkklk.
+....kjjkkjjklMlk
+....kbbkkbbkklk.
+....kbbkkbbk.k..
+....kkkkkkkk....
+
+frame 2: up a
+................
+.....kkkkkk.....
+....kcccccCk....
+...kccccccCCk...
+..kCCCCCCCCCCk..
+...kkhhhhhhkk...
+.kkkhhhhhhhhk...
+.knkhhhhhhhhk...
+.knkhhhhhhhhk...
+.kkffkhhhhhkk...
+.knkkFffffFk....
+.knk.kkkkkk.....
+.knksjssssjskk..
+.knkksjssjskssk.
+.knkkssjjsskssk.
+kkkkkjjjjjjkSSk.
+krrrkJjjjjJkffk.
+krRRkjjjjjjkkk..
+kkkkkjjjjjjk....
+klklkjjkkjjk....
+.kMkkjjkkjjk....
+klklkbbkkbbk....
+.k.kkbbkkbbk....
+....kkkkkkkk....
+
+frame 3: up b
+................
+.....kkkkkk.....
+....kcccccCk....
+...kccccccCCk...
+..kCCCCCCCCCCk..
+...kkhhhhhhkk...
+.kkkhhhhhhhhk...
+.knkhhhhhhhhk...
+.knkhhhhhhhhk...
+.knkkhhhhhhkk...
+.kkffkffffFk....
+.knkkkkkkkk.....
+.knksjssssjskk..
+.knkksjssjskssk.
+.knkkssjjsskssk.
+kkkkkjjjjjjkSSk.
+krrrkJjjjjJkffk.
+krRRkjjjjjjkkk..
+kkkkkjjjjjjk....
+.klkkjjkkjjk....
+klMlkjjkkjjk....
+.klkkbbkkbbk....
+..k.kbbkkbbk....
+....kkkkkkkk....
+
+frame 4: left a
+................
+.......kkkkkk...
+......kCccccck..
+.....kCCcccccck.
+.....kccccccCCCC
+.....kffffhhhkkk
+.kkk.kkkffhhhhk.
+.knk.kwkffhhhhk.
+.knkkfffffhhhhk.
+.kkffkkfffhhhhk.
+.knkk.kFffffhk..
+.knk...kkkkkk...
+.knk.kkssjssskk.
+.knkksskjjjjssk.
+.knkkkkkjjjjssk.
+kkkkffsskjjjjSk.
+krrrkkkkJjjjjJk.
+krRRkkkkjjjjjjk.
+kkkkk..kjjjjjjk.
+klklk..kjjkjjk..
+.kMk...kjjkjjk..
+klklk..kbbkbbk..
+.k.k...kbbkbbk..
+.......kkkkkkk..
+
+frame 5: left b
+................
+.......kkkkkk...
+......kCccccck..
+.....kCCcccccck.
+.....kccccccCCCC
+.....kffffhhhkkk
+.kkk.kkkffhhhhk.
+.knk.kwkffhhhhk.
+.knkkfffffhhhhk.
+.knk.kkfffhhhhk.
+.kkffkkFffffhk..
+.knkk..kkkkkk...
+.knk.kkssjssskk.
+.knkksskjjjjssk.
+.knkksskjjjjssk.
+kkkkkkkkjjjjjSk.
+krrkffsskjjjjJk.
+krRRkkkkjjjjjjk.
+kkkkk..kjjjjjjk.
+.klk...kjjkjjk..
+klMlk..kjjkjjk..
+.klk...kbbkbbk..
+..k....kbbkbbk..
+.......kkkkkkk..

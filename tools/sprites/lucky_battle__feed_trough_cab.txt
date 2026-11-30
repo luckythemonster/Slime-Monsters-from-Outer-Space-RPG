@@ -1,0 +1,28 @@
+# Gear layer: the Feed Trough Cab on the floor in front of Lucky's battle sprite. A galvanized trough stood on
+# end with a speaker cut into it: rolled rim, ribs, rust, one green lamp. Nothing on the ko frame.
+name: lucky_battle__feed_trough_cab
+layer: lucky_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  L = #c8ccd4     # the rolled rim
+  m = #9aa0a8     # galvanized steel
+  d = #5c6068     # steel shade, ribs
+  s = #30303c     # the cone
+  b = #a84838     # rust
+  g = #39ff8a     # it is on
+
+piece cab: 8x9
+.kkkkkk.
+kLLLLLLk
+kkkkkkkk
+kmmkkmdk
+kmksskgk
+kmksskdk
+kbmkkmdk
+kmdmdmdk
+kkkkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10 11 13  piece: cab  at: 0,23
+place: frames: 12                          piece: cab  at: 0,23
