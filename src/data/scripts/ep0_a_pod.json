@@ -125,6 +125,7 @@
   ],
 
   "ep0_pod_viewport": [
+    { "scene": "viewport", "data": {} },
     { "say": "One billboard says WORK IS LOVE. Lucky has never seen it turned off.", "who": "narrator" },
     { "if": "flags.viewportRead", "then": [
       { "say": "Somewhere under that is a storage unit with my name on it. Was.", "who": "lucky" }

@@ -738,7 +738,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     services.ui.closeAll();
-    for (const k of ['Battle', 'Menu', 'Freefall', 'Parking']) {
+    for (const k of ['Battle', 'Menu', 'Freefall', 'Viewport', 'Parking']) {
       if (this.scene.isActive(k) || this.scene.isPaused(k) || this.scene.isSleeping(k)) this.scene.stop(k);
     }
     this.scene.start(key, data);
