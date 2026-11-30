@@ -21,7 +21,7 @@ Then, as needed: `docs/PROGRESSION.md` (levels, skill trees and equipment for th
 ```
 npm install
 npm run dev                 # play at http://localhost:5173 (?fast=1 skips fades)
-npm test                    # everything; about 15 minutes
+npm test                    # everything; about 35 minutes
 npm test -- --chapter 2     # the fast tests, the build, and one chapter's suites
 node tests/data.test.mjs    # fast: every id in every data file resolves
 node tests/battle.test.mjs  # fast: the battle model and every scripted battle
