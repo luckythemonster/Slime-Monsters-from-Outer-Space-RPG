@@ -9,7 +9,8 @@ import Window from './Window.js';
 import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, wrapWords, DEPTH as UI_DEPTH } from './theme.js';
 import { UI_KEY } from './atlas.js';
 import { services } from '../engine/services.js';
-import { scaleMs } from '../config.js';
+import { scaleMs, WIDTH } from '../config.js';
+import { STATUS } from '../engine/battle/statuses.js';
 
 // DESIGN.md "Battle HUD pixel map". The RIFF/ITEM/NOISE submenu is wider than the map's x 8..160
 // (riff names are 15 characters plus a right-aligned cost) and sits at y 84..144 so the hover hint in
@@ -24,14 +25,20 @@ export const LAYOUT = {
   status: { x: 112, y: 160, w: 136, h: 56, rowH: 12, nameX: 116, iconX: 170, hpX: 220, ampX: 244 }, // icon 170 (map says 174) keeps 2 px clear of a 5-char HP
   submenu: { x: 8, y: 84, w: 176, h: 60, rows: 4 },
   rewards: { x: 40, y: 52, w: 176, h: 120 },
+  // The beat lamp (docs/chapters/CH02_DESIGN.md "UI and presentation"): four 6x6 pips under the SETLIST strip,
+  // the first a cymbal; GROOVE pips under it in the Riot Solo. During a timed action it doubles at the centre.
+  lamp: { x: 100, y: 18, pip: 6, gap: 3, grooveY: 27, bigY: 84 },
 };
+const LAMP_COLORS = { off: 0x30303c, on: 0xf8f8f8, crash: 0xf8d820, crashOff: 0x7c4c2c, groove: 0x39ff8a };
 const METER_FRAMES = ['meter_seg_pink', 'meter_seg_green', 'meter_seg_purple', 'meter_seg_black'];
 
 const DEPTH = { base: 400, text: 402, cursor: 403, strip: 404, message: 405, menu: 410, rewards: 420 };
 const MOOD = { pink: '#ff5fd2', magenta: '#ff1aa0', purple: '#a050c0', beige: '#e8c890' };
 const LEVEL_COLORS = [0xff5fd2, 0x39ff8a, 0xa050c0, 0x141018];
 const AUTO_MS = 60;
-const PARTY_COLORS = { lucky: 0xff5fd2, phoenix: 0x8c8ca0, brian: 0x40c0ff, ryan: 0xb02828 };
+/** Which status a party row shows when a member has several: first match wins, anything unlisted before MELTING. */
+const STATUS_RANK = ['KO', 'TARGETED', 'HIDING', 'CONFUSED', 'STUNNED', 'DAZED'];
+const PARTY_COLORS = { lucky: 0xff5fd2, phoenix: 0x8c8ca0, brian: 0x40c0ff, ryan: 0xb02828, diego: 0xd83030, warner: 0xf8d820 };
 
 /** Columns of 8 px text that fit a window of width `w` with the usual 8 px padding. */
 const colsIn = (w) => Math.floor((w - 16) / CHAR_W);
@@ -312,11 +319,88 @@ export default class BattleHUD {
         icon: null,
       });
     }
+    this.buildLamp();
     this.setMeter(this.model.meter, this.model.toonLevel);
     this.setVisible(false);
   }
 
+  // ---- the beat lamp ----------------------------------------------------------------------------
+
+  buildLamp() {
+    const s = this.scene;
+    const L = LAYOUT.lamp;
+    this.lamp = { pips: [], groove: [], grooveMax: 0, big: false, shown: false, beat: -1, band: null, label: null };
+    for (let i = 0; i < 4; i++) {
+      // Atlas frames when the ui sheet has them, flat pips otherwise.
+      const frames = i === 0 ? ['icon_crash_off', 'icon_crash_on'] : ['icon_beat_off', 'icon_beat_on'];
+      const art = frames.every((f) => hasFrame(s, f));
+      const obj = art ? s.add.image(0, 0, UI_KEY, frames[0]).setOrigin(0, 0) : s.add.rectangle(0, 0, L.pip, L.pip, LAMP_COLORS.off, 1).setOrigin(0, 0);
+      obj.setDepth(DEPTH.strip).setVisible(false);
+      this.lamp.pips.push({ obj, art, frames });
+    }
+    this.lamp.band = s.add.rectangle(0, L.bigY - 6, WIDTH, 34, 0x10101c, 0.85).setOrigin(0, 0).setDepth(DEPTH.message + 2).setVisible(false);
+    this.lamp.label = s.add.text(WIDTH / 2, L.bigY + 16, 'CRASH', textStyle(COLORS.yellow)).setOrigin(0.5, 0).setDepth(DEPTH.message + 4).setVisible(false);
+    this.layoutLamp();
+  }
+
+  layoutLamp() {
+    const L = LAYOUT.lamp;
+    const big = this.lamp.big;
+    const scale = big ? 2 : 1;
+    const step = (L.pip + L.gap) * scale;
+    const x0 = big ? Math.round((WIDTH - (4 * L.pip * scale + 3 * L.gap * scale)) / 2) : L.x;
+    const y = big ? L.bigY : L.y;
+    this.lamp.pips.forEach((p, i) => { p.obj.setPosition(x0 + i * step, y).setScale(scale).setDepth(big ? DEPTH.message + 4 : DEPTH.strip); });
+    this.lamp.band.setVisible(big && this.lamp.shown);
+    this.lamp.label.setVisible(big && this.lamp.shown);
+  }
+
+  /** Double the lamp at the centre of the screen for a timed action (and put it back). */
+  setLampBig(on) {
+    this.lamp.big = !!on;
+    this.layoutLamp();
+  }
+
+  /**
+   * Light the lamp from the beat clock's reading (`{ beat, beatsPerBar }`), or hide it (`null`: no drummer on stage).
+   * The live pip is white; the crash pip is gold for its beat.
+   */
+  setLamp(info) {
+    const lamp = this.lamp;
+    const show = !!info && this.visible !== false;
+    if (lamp.shown !== show) {
+      lamp.shown = show;
+      for (const p of lamp.pips) p.obj.setVisible(show);
+      for (const g of lamp.groove) g.setVisible(show);
+      this.layoutLamp();
+    }
+    if (!show) return;
+    // A bar of three (or five) lights its beats across the same four pips: the crash is always the first.
+    const beat = Math.min(3, Math.floor((info.beat * 4) / Math.max(1, info.beatsPerBar)));
+    if (beat === lamp.beat) return;
+    lamp.beat = beat;
+    lamp.pips.forEach((p, i) => {
+      const live = i === beat;
+      if (p.art) p.obj.setFrame(p.frames[live ? 1 : 0]);
+      else p.obj.setFillStyle(i === 0 ? (live ? LAMP_COLORS.crash : LAMP_COLORS.crashOff) : (live ? LAMP_COLORS.on : LAMP_COLORS.off), 1);
+    });
+  }
+
+  /** GROOVE pips under the lamp (the Riot Solo): `value` of `max` lit. */
+  setGroove(value, max = 3) {
+    const s = this.scene;
+    const L = LAYOUT.lamp;
+    const lamp = this.lamp;
+    while (lamp.groove.length < max) {
+      const i = lamp.groove.length;
+      lamp.groove.push(s.add.rectangle(L.x + 2 + i * 8, L.grooveY, 5, 3, LAMP_COLORS.off, 1).setOrigin(0, 0).setDepth(DEPTH.strip).setVisible(lamp.shown));
+    }
+    lamp.grooveValue = value;
+    lamp.groove.forEach((g, i) => g.setFillStyle(i < value ? LAMP_COLORS.groove : LAMP_COLORS.off, 1));
+  }
+
   setVisible(v) {
+    this.visible = !!v;
     for (const w of this.windows) w.setVisible(v);
     this.meterG.setVisible(v); this.meterLabel.setVisible(v);
     for (const t of this.meterTiles) t.setVisible(v);
@@ -443,7 +527,9 @@ export default class BattleHUD {
       row.hp.setText(`${c.hp}/${c.maxHp}`).setColor(color).setVisible(true);
       row.amp.setText(c.auto ? 'AU' : String(c.amp)).setColor(color).setVisible(true);
       // x 174: the first status icon (8×8), else the hand on the active row.
-      const st = (c.status || []).map((s) => s.id).concat(c.tuning ? ['TUNING'] : []).concat(c.ko ? ['KO'] : [])[0];
+      // One icon fits: what is about to happen to the member (a lock) or what they cannot do outranks the weather.
+      const rank = (id) => { const i = STATUS_RANK.indexOf(id); return i >= 0 ? i : (id === 'MELTING' ? STATUS_RANK.length + 1 : STATUS_RANK.length); };
+      const st = (c.status || []).map((s) => s.id).concat(c.tuning ? ['TUNING'] : []).concat(c.ko ? ['KO'] : []).sort((x, y) => rank(x) - rank(y))[0];
       const frame = st && this.statusIcon(st);
       if (frame) row.icon = this.scene.add.image(LAYOUT.status.iconX, row.y, UI_KEY, frame).setOrigin(0, 0).setDepth(DEPTH.text);
       else if (st) row.icon = this.scene.add.text(LAYOUT.status.iconX, row.y, st === 'TUNING' ? 'T' : st[0], textStyle(COLORS.yellow)).setDepth(DEPTH.text);
@@ -451,16 +537,18 @@ export default class BattleHUD {
     });
   }
 
-  /** ui atlas frame for a status id, or null. */
+  /** ui atlas frame for a status id (the status table names it), or null. */
   statusIcon(id) {
-    const frame = id === 'KO' ? 'icon_ko' : (id === 'TUNING' ? null : `icon_${String(id).toLowerCase().replace(/_/g, id === 'OUT_OF_TUNE' || id === 'ON_HOLD' ? '' : '_')}`);
+    const frame = id === 'KO' ? 'icon_ko' : (id === 'TUNING' ? null : ((STATUS[id] && STATUS[id].icon) || `icon_${String(id).toLowerCase()}`));
     return frame && hasFrame(this.scene, frame) ? frame : null;
   }
 
   // ---- message strip / enemy name / scan ------------------------------------------------------
 
-  showMessage(text) {
+  /** `{ tip: true }` prints the line in onboarding beige (how-to lines: "Confirm on the crash."). */
+  showMessage(text, { tip = false } = {}) {
     if (!text) return this.clearMessage();
+    this.msgText.setColor(tip ? MOOD.beige : COLORS.text);
     // The strip's bottom edge stays at y 158; extra rows grow upward, away from the command window.
     const L = LAYOUT.message;
     const lines = wrapMessage(text);

@@ -20,6 +20,8 @@ export const STAT_KEYS = ['hp', 'amp', 'atk', 'def', 'spd', 'lck'];
  */
 export const EQUIP_SLOTS = ['instrument', 'rig', 'wear', 'sticker'];
 const EMPTY_EQUIP = () => ({ instrument: null, rig: null, wear: null, sticker: null });
+/** The first level that pays a chop (a skill point for the PRACTICE page). */
+export const CHOPS_FROM_LEVEL = 9;
 
 /**
  * Base stats of a character definition at a level (before equipment): `growth` per stat is a number
@@ -76,7 +78,19 @@ export class Party {
   def(id) { return this.defs[id]; }
 
   /** Current level of a member (0 if not in the party). */
-  level(id) { const m = this.get(id); return m ? m.level : 0; }
+  level(id) { return this.has(id) ? this.levelOf(id) : 0; }
+
+  /**
+   * The level a member plays at. A character with `levelFrom` (Warner: "lucky") is pinned to that member's level
+   * while they are in the band, and earns no XP of their own.
+   */
+  levelOf(id) {
+    const m = this.get(id);
+    if (!m) return 1;
+    const from = (this.defs[id] || {}).levelFrom;
+    const src = from && from !== id ? this.get(from) : null;
+    return src ? src.level : m.level;
+  }
 
   /**
    * Add a character at full HP/AMP. Returns the member (existing one if already present).
@@ -137,7 +151,7 @@ export class Party {
   /** Full derived stats (maxHp, maxAmp, atk, def, spd, lck) including equipment. */
   stats(id) {
     const member = this.get(id);
-    const level = member ? member.level : 1;
+    const level = member ? this.levelOf(id) : 1;
     const base = this.baseStats(id, level);
     const bonus = member ? this.equipBonus(member) : {};
     const out = {};
@@ -170,18 +184,23 @@ export class Party {
   addXp(id, amount) {
     const m = this.get(id);
     if (!m) return null;
+    if ((this.defs[id] || {}).levelFrom) return null; // pinned to someone else's level
     const before = this.stats(id);
     m.xp += amount;
     const newLevel = this.levelForXp(m.xp);
     if (newLevel <= m.level) return null;
     const from = m.level;
     m.level = newLevel;
+    // Chops (docs/PROGRESSION.md): one per level from level 9, for the members who have a tree.
+    let chops = 0;
+    if ((this.defs[id] || {}).earnsChops) for (let l = from + 1; l <= newLevel; l++) if (l >= CHOPS_FROM_LEVEL) chops += 1;
+    m.chops = (m.chops || 0) + chops;
     const after = this.stats(id);
     const gains = {};
     for (const k of STAT_KEYS) gains[k] = after[k] - before[k];
     m.hp = Math.min(after.maxHp, m.hp + gains.hp);
     m.amp = Math.min(after.maxAmp, m.amp + gains.amp);
-    return { id, from, to: newLevel, gains };
+    return { id, from, to: newLevel, gains, chops };
   }
 
   /** Grant XP to every living member. Returns the list of level-ups. */

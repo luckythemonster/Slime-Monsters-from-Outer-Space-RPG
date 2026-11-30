@@ -13,7 +13,7 @@ export const COMMANDS = new Set([
   'say', 'choice', 'if', 'set', 'inc', 'give', 'take', 'party', 'move', 'face', 'teleport',
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
-  'insert', 'title',
+  'insert', 'title', 'card', 'moneyTick', 'word', 'toast',
 ]);
 
 const END = Symbol('end');
@@ -220,8 +220,16 @@ export class EventRunner {
     });
   }
 
-  async cmd_choice(options, cmd, ctx) {
-    const idx = await this.ui.choice(options.map((o) => this.text(o.text)), { cancelIndex: cmd.cancelIndex ?? -1 });
+  /**
+   * {"choice": [{"text", "then", "disabled": true, "hint": "...", "if": "<condition>"}]}. A `disabled` option is drawn
+   * gray and cannot be chosen; its `hint` shows under the menu ([Read it], on the clipboard). An option whose `if`
+   * is false is left out.
+   */
+  async cmd_choice(all, cmd, ctx) {
+    const options = all.filter((o) => o.if === undefined || evaluate(o.if, this.state));
+    const rich = options.some((o) => o.disabled || o.hint);
+    const rows = options.map((o) => (rich ? { label: this.text(o.text), disabled: !!o.disabled, hint: o.hint ? this.text(o.hint) : undefined } : this.text(o.text)));
+    const idx = await this.ui.choice(rows, { cancelIndex: cmd.cancelIndex ?? -1 });
     const opt = options[idx];
     if (opt && opt.then) return this.exec(opt.then, ctx);
     return undefined;
@@ -260,6 +268,16 @@ export class EventRunner {
       this.state.addMoney(arg.money);
       await this.toast(arg.toast || `Got $${arg.money}!`);
     }
+    // {"give": {"chops": 1, "who": ["lucky", "phoenix", "diego"]}}: skill points (docs/PROGRESSION.md), to members in the band.
+    if (arg.chops) {
+      for (const id of [].concat(arg.who || [])) { const m = this.state.party.get(id); if (m) m.chops = (m.chops || 0) + arg.chops; }
+      if (arg.toast !== false) await this.toast(arg.toast || `CHOP +${arg.chops}.`);
+    }
+    // {"give": {"word": "squelch"}}: a NOISE word collected from a set piece (GameState.words).
+    if (arg.word && !this.state.words.includes(arg.word)) {
+      this.state.words.push(arg.word);
+      await this.toast(arg.toast || `New NOISE word: ${String(arg.word).toUpperCase()}.`);
+    }
   }
 
   async cmd_take(arg) {
@@ -267,12 +285,19 @@ export class EventRunner {
     if (arg.money) this.state.addMoney(-arg.money);
   }
 
+  /** {"party": {"add": "diego", "levelFrom": "lucky", "toast": "..."}}: `levelFrom` joins at that member's level and XP. */
   async cmd_party(arg) {
     if (arg.add) {
       const was = this.state.party.has(arg.add);
-      this.state.party.add(arg.add);
+      const m = this.state.party.add(arg.add);
       const def = this.characters[arg.add];
       if (!was) {
+        const src = arg.levelFrom ? this.state.party.get(arg.levelFrom) : null;
+        if (src && m) {
+          m.level = src.level; m.xp = src.xp;
+          const st = this.state.party.stats(m.id);
+          m.hp = st.maxHp; m.amp = st.maxAmp;
+        }
         await this.toast(arg.toast || `${def ? def.name : arg.add} joined the band!`);
         if (def && def.onJoin && this.scripts[def.onJoin]) await this.run(def.onJoin);
       }
@@ -343,9 +368,15 @@ export class EventRunner {
     else if (opts.text) await this.ui.say({ text: opts.text, who: 'narrator' });
   }
 
+  /** {"music": "id"} / {"music": null} / {"music": {"volume": 0.3}} (duck the playing song; 1 restores it). */
   cmd_music(id) {
     const a = this.audio;
     if (!a) return;
+    if (id && typeof id === 'object') {
+      if (id.volume !== undefined && typeof a.setMusicLevel === 'function') a.setMusicLevel(Number(id.volume), { ramp: id.ramp ?? 0.3 });
+      if (id.id !== undefined) this.cmd_music(id.id);
+      return;
+    }
     // AudioEngine fades are in seconds (ARCHITECTURE §7), like every other playMusic/stopMusic caller.
     if (id === null || id === undefined || id === '') { if (typeof a.stopMusic === 'function') a.stopMusic({ fade: 0.3 }); }
     else if (typeof a.playMusic === 'function') a.playMusic(id, { fade: 0.3 });
@@ -371,7 +402,60 @@ export class EventRunner {
 
   async cmd_scene(key, cmd) {
     const sceneKey = key.charAt(0).toUpperCase() + key.slice(1);
-    await this.explore.runSpecialScene(sceneKey, cmd.data || {});
+    const result = await this.explore.runSpecialScene(sceneKey, cmd.data || {});
+    // A scene may hand back flags and vars to set ({ set: { "flags.bajonkaParked": true } }): the parking scene does.
+    if (result && typeof result === 'object' && result.set) for (const [path, value] of Object.entries(result.set)) this.state.set(path, value);
+  }
+
+  /**
+   * {"card": {"lines": ["SLIME MONSTERS", "FROM OUTER SPACE"], "sub": "CHAPTER 2: ...", "pattern": "space", "sprite": "obj_van_small",
+   *  "ms": 3600, "skipAfter": 1200}}: a title card with a background and a sprite crossing it (the Chapter 2 card).
+   */
+  async cmd_card(arg) {
+    const opts = { ...arg };
+    if (typeof opts.sub === 'string') opts.sub = this.text(opts.sub);
+    if (PARAMS.fast) { opts.ms = Math.min(opts.ms || 3600, 300); opts.skipAfter = 0; }
+    if (typeof this.ui.card === 'function') await this.ui.card(opts);
+    else await this.ui.caption([...(opts.lines || []), opts.sub || ''].filter(Boolean).join('\n'), opts.ms || 2400, { style: 'flyer' });
+  }
+
+  /**
+   * {"moneyTick": {"to": 4, "label": "AUTOPAY"}}: the money counter is shown top right and ticks down to `to`,
+   * on screen. Nothing happens when the band already holds `to` or less.
+   */
+  async cmd_moneyTick(arg) {
+    const to = Math.max(0, Number(arg.to) || 0);
+    const from = this.state.money;
+    if (from <= to) return;
+    const ui = this.ui;
+    const show = (n) => { if (typeof ui.status === 'function') ui.status(`${arg.label ? `${arg.label} ` : ''}$${n}`); };
+    show(from);
+    await this.delay(500);
+    const steps = Math.min(24, from - to);
+    for (let i = 1; i <= steps; i++) {
+      const n = Math.round(from - ((from - to) * i) / steps);
+      this.state.money = n;
+      show(n);
+      this.sfx('cursor');
+      await this.delay(70);
+    }
+    this.state.money = to;
+    show(to);
+    await this.delay(900);
+    if (typeof ui.status === 'function') ui.status(null);
+  }
+
+  /**
+   * {"word": {"word": "squelch", "x": 6, "y": 8, "ms": 900, "shake": 300}}: an SFX word lands on the map as an
+   * object (Toon 2 and up: sound effects are things). Tile coordinates; it bounces in, holds and is gone.
+   */
+  async cmd_word(arg) {
+    if (typeof this.explore.showWord === 'function') await this.explore.showWord(arg);
+  }
+
+  /** {"toast": "text", "tip": true}: a top notification on its own (how-to lines are `tip`). */
+  async cmd_toast(text, cmd) {
+    await this.toast(text, cmd.tip ? { tip: true } : undefined);
   }
 
   // ---- saving (E13) -----------------------------------------------------------------------------

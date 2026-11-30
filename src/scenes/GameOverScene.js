@@ -12,6 +12,8 @@ export default class GameOverScene extends Phaser.Scene {
 
   init(data) {
     this.message = (data && data.text) || 'The band broke up.';
+    // Counted outside the save (engine/Settings.js): Lucky has something to say about it on the next load.
+    if (services.settings) services.settings.noteBreakup();
     this.ready = false;
     this.done = false;
   }

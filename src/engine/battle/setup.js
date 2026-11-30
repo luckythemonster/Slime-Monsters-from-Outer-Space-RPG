@@ -43,7 +43,7 @@ export function equipBonus(equipment, equip = {}) {
 export function partySeed(data, id, member = {}, opts = {}) {
   const def = data.characters[id];
   if (!def) throw new Error(`partySeed: unknown character "${id}"`);
-  const level = member.level || def.startLevel || 1;
+  const level = opts.level || member.level || def.startLevel || 1;
   const base = levelStats(def, level);
   const equip = { instrument: null, rig: null, wear: null, sticker: null, ...(def.equip || {}), ...(member.equip || {}) };
   const eb = equipBonus(data.equipment || {}, equip);
@@ -54,11 +54,12 @@ export function partySeed(data, id, member = {}, opts = {}) {
     id, uid: id, name: def.name || id, level, xp: member.xp ?? ((data.xpTable || [0])[level - 1] || 0),
     maxHp: stats.hp, maxAmp: stats.amp, hp: member.hp ?? stats.hp, amp: member.amp ?? stats.amp,
     atk: stats.atk, def: stats.def, spd: stats.spd, lck: stats.lck,
-    equip, immune: eb.immune, hit100: eb.hit100, noCrit: eb.noCrit, onHit: eb.onHit,
+    equip, immune: [...eb.immune, ...(def.immune || []).filter((s) => !eb.immune.includes(s))], hit100: eb.hit100, noCrit: eb.noCrit, onHit: eb.onHit,
     toonPerAction: eb.toonPerAction, selfOutOfTune: eb.selfOutOfTune,
     freq: eb.freq || def.freq || 'PHYS', riffs: [...(def.riffs || [])], syncs: [...(def.syncs || [])],
     traits: { ...(def.traits || {}) }, auto: !!def.auto, minHp: def.minHp || 0, controllable: !def.auto,
-    fixedLevel: !!def.fixedLevel, form, forms: def.forms || null,
+    // A member pinned to someone else's level (Warner, to Lucky's) earns no XP of their own.
+    fixedLevel: !!def.fixedLevel || !!def.levelFrom, form, forms: def.forms || null, autoAi: def.autoAi || null,
     sprite: def.battleSprite || `${id}_battle`, mapSprite: def.sprite || id, size: 32, portrait: def.portrait || id,
     moodSheets: def.moodSheets || null, altSheets: def.altSheets || null,
     status: (member.status || []).filter((s) => s !== 'KO'), guest: !!opts.guest,
@@ -76,18 +77,31 @@ export function partySeed(data, id, member = {}, opts = {}) {
  * @param {object} [o.scripts] script factories (default BATTLE_SCRIPTS)
  * @param {boolean} [o.ambush] enemy touched the player from behind
  * @param {number} [o.meter] starting meter override
+ * @param {{id: string, who: string}|null} [o.fieldStatus] the map's field status (MELTING on Phoenix in the Belt)
  */
-export function buildBattle({ state, data, encounterId, encounter = null, rng = makeRng(), scripts = BATTLE_SCRIPTS, ambush = false, meter = undefined }) {
+export function buildBattle({ state, data, encounterId, encounter = null, rng = makeRng(), scripts = BATTLE_SCRIPTS, ambush = false, meter = undefined, fieldStatus = null }) {
   const enc = { ...(encounter || (data.encounters || {})[encounterId] || { name: encounterId, enemies: [] }) };
   if (ambush) enc.ambush = true;
   const forms = enc.forms || {};
-  const party = state.party.members.map((m) => partySeed(data, m.id, m, { form: forms[m.id] }));
+  // A member with `levelFrom` (Warner) fights at that member's level, whatever their own record says.
+  const levelOf = (m) => (typeof state.party.levelOf === 'function' ? state.party.levelOf(m.id) : m.level);
+  const party = state.party.members.map((m) => partySeed(data, m.id, m, { form: forms[m.id], level: levelOf(m) }));
   for (const g of enc.guests || []) if (!party.some((p) => p.id === g)) party.push(partySeed(data, g, {}, { form: forms[g], guest: true }));
+  // Per-encounter overrides (docs/chapters/CH02_DESIGN.md "Guests at Lucky's level"): `auto` hands a member to the
+  // AI for this fight only (Warner in the Riot Solo), `minHp` floors their HP.
+  for (const seed of party) {
+    if ((enc.auto || []).includes(seed.id)) { seed.auto = true; seed.controllable = false; }
+    if (enc.minHp && enc.minHp[seed.id] !== undefined) seed.minHp = enc.minHp[seed.id];
+    // The map's field status opens every fight fought on it, and so does an encounter's own `status` table.
+    const opening = [...((enc.status || {})[seed.id] || [])];
+    if (fieldStatus && fieldStatus.who === seed.id) opening.push(fieldStatus.id);
+    for (const id of opening) if (!seed.status.includes(id) && seed.hp > 0) seed.status.push(id);
+  }
   const inventory = state.inventory.list().filter((e) => (e.def.type || 'consumable') === 'consumable').map((e) => ({ id: e.id, qty: e.qty }));
   const script = enc.script && scripts[enc.script] ? scripts[enc.script]() : null;
   const startMeter = meter !== undefined ? meter : (enc.toonStart !== undefined && enc.toonStart !== null ? enc.toonStart : (state.meter || 0));
   const bundle = { ...data, makeSeed: (id, member = {}, opts = {}) => partySeed(data, id, member, opts) };
-  return new BattleModel({ encounter: enc, encounterId, party, data: bundle, inventory, rng, meter: startMeter, flags: state.flags, script, money: state.money });
+  return new BattleModel({ encounter: enc, encounterId, party, data: bundle, inventory, rng, meter: startMeter, flags: state.flags, vars: state.vars, words: state.words, script, money: state.money });
 }
 
 /**
@@ -110,6 +124,8 @@ export function applyResults(state, model) {
     m.amp = c.amp;
     m.status = c.ko ? ['KO'] : [];
   }
+  // The number Lucky pockets (docs/GAGS_FOURTH_WALL.md "It's a number"): the best GUITAR SWING the player has landed.
+  if (model.bestSwing > (state.vars.bestSwing || 0)) state.set('vars.bestSwing', model.bestSwing);
   for (const id of model.itemsUsed) state.inventory.remove(id, 1);
   if (model.moneySpent) state.spendMoney(model.moneySpent);
   const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed] };
@@ -122,7 +138,7 @@ export function applyResults(state, model) {
     }
     for (const m of party.members) {
       const def = party.def(m.id) || {};
-      if (def.fixedLevel) continue;
+      if (def.fixedLevel || def.levelFrom) continue;
       const up = party.addXp(m.id, r.xp);
       if (up) {
         const s = party.stats(m.id);

@@ -24,6 +24,9 @@ export function aiContext(model, actor) {
     meter: model.meter,
     toonLevel: model.toonLevel,
     acted: !!actor.acted,
+    slot: actor.slot | 0,
+    lostLock: !!actor.lostLock,
+    locked: !!actor.lock,
     flags: model.flags || {},
     every: (n) => n > 0 && model.round % n === 0,
     partyHas: (status) => model.living('party').some((c) => hasStatus(c, normalize(status))),
@@ -72,8 +75,15 @@ export function pickRow(model, actor, rows, rng) {
  * Modes: random | enemy | lowestHp | highestAtk | notRyan | self | all | allEnemies | ally | party | randomAny.
  */
 export function resolveTargets(model, actor, mode, move = {}, rng = model.rng) {
-  const opponents = model.living(actor.side === 'party' ? 'enemy' : 'party');
+  // Nobody aims at a member HIDING behind the 4x10 or at a drill that has gone under.
+  const opponents = model.targetable(actor.side === 'party' ? 'enemy' : 'party');
   const friends = model.living(actor.side);
+  if (typeof mode === 'string' && mode.startsWith('who:')) {
+    const t = opponents.find((c) => c.id === mode.slice(4) || c.uid === mode.slice(4));
+    if (t) return [t];
+    const pick = rng.pick(opponents);
+    return pick ? [pick] : [];
+  }
   switch (mode) {
     case 'self':
       return [actor];
@@ -93,6 +103,26 @@ export function resolveTargets(model, actor, mode, move = {}, rng = model.rng) {
       let best = null;
       for (const c of opponents) if (!best || model.eff(c).atk > model.eff(best).atk) best = c;
       return best ? [best] : [];
+    }
+    // The Riot Drones: whoever on stage has the highest ATK and no lock on them yet (anyone, once all are locked).
+    case 'highestAtkUnlocked': {
+      const free = opponents.filter((c) => !hasStatus(c, 'TARGETED'));
+      let best = null;
+      for (const c of (free.length ? free : opponents)) if (!best || model.eff(c).atk > model.eff(best).atk) best = c;
+      return best ? [best] : [];
+    }
+    // The actor's own side, without the actor (the Scarecrow Unit's Yield Review); the actor alone if nobody else is left.
+    case 'allies': {
+      const others = friends.filter((c) => c !== actor);
+      return others.length ? others : [actor];
+    }
+    // `count` different opponents at random (the Thresher Arm's Thresh hits two).
+    case 'randomN': {
+      const pool = [...opponents];
+      const out = [];
+      const n = Math.max(1, move.count || 2);
+      while (pool.length && out.length < n) out.push(pool.splice(rng.int(0, pool.length - 1), 1)[0]);
+      return out;
     }
     case 'notRyan': {
       const pool = opponents.filter((c) => !c.auto);

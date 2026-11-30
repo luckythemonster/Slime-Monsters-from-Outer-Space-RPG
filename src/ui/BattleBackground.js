@@ -145,6 +145,58 @@ const PATTERNS = {
     px(ctx, ox + 46, 0, PAL.chrome, 2, TILE);                    // grab pole
     px(ctx, ox + 48, 0, '#9aa0a8', 1, TILE);
   },
+  /** The trench (Chapter 2): mud below, green fog in bands that drift, a row of glowing crops along the top. */
+  trench(ctx, phase, ox) {
+    const mud = ['#48281c', '#7c4c2c', '#48281c', '#30303c'];
+    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+      const band = (Math.floor((x + y * 2) / 6)) % 4;
+      px(ctx, ox + x, y, mud[band]);
+    }
+    for (let x = 0; x < TILE; x += 8) { px(ctx, ox + x + 2, 2, '#1c8c48', 4, 5); px(ctx, ox + x + 3, 1, '#39ff8a', 2, 3); }
+    // fog: dithered green bands sliding sideways, 2 px a phase
+    for (let band = 0; band < 3; band++) {
+      const y0 = 18 + band * 16;
+      for (let y = 0; y < 7; y++) for (let x = (y + band) % 2; x < TILE; x += 2) {
+        const sx = (x + phase * 2 * (band % 2 ? -1 : 1) + TILE * 8) % TILE;
+        if ((Math.floor(sx / 8) + band) % 3 !== 0) px(ctx, ox + x, y0 + y, y < 2 || y > 4 ? '#1c8c48' : '#39ff8a');
+      }
+    }
+  },
+  /** The underground barn: rusted plate, weld seams, and hard work lights that flicker a little. */
+  barn(ctx, phase, ox) {
+    const rust = ['#6c2828', '#a84838', '#6c2828', '#48281c'];
+    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) px(ctx, ox + x, y, rust[(Math.floor(x / 16) + Math.floor(y / 16)) % 4]);
+    for (let i = 0; i < TILE; i += 16) { px(ctx, ox + i, 0, PAL.outline, 1, TILE); px(ctx, ox, i, PAL.outline, TILE, 1); }
+    for (let y = 4; y < TILE; y += 16) for (let x = 4; x < TILE; x += 16) px(ctx, ox + x, y, '#cc6c50', 2, 2);
+    // one work light per tile: a lamp and a cone that breathes with the phase
+    const lit = phase % 4 === 3 ? '#e88830' : '#f8d820';
+    px(ctx, ox + 30, 0, PAL.outline, 4, 3);
+    px(ctx, ox + 31, 3, lit, 2, 2);
+    for (let y = 5; y < 30; y += 2) for (let x = 32 - Math.floor(y / 3); x < 32 + Math.floor(y / 3); x += 2) px(ctx, ox + x + (y % 4 === 1 ? 1 : 0), y, lit);
+  },
+  /** The barn with the roof gone: yellow smog through a ragged hole, dust coming down, a red searchlight sweeping. */
+  barn_breach(ctx, phase, ox) {
+    const smog = ['#e88830', '#f8d820', '#e88830', '#cc6c50'];
+    for (let y = 0; y < 28; y++) px(ctx, ox, y, smog[Math.floor(y / 7) % 4], TILE, 1);
+    const r = prng(53);
+    for (let x = 0; x < TILE; x += 4) { const d = 22 + Math.floor(r() * 10); px(ctx, ox + x, d, '#48281c', 4, TILE - d); px(ctx, ox + x, d, PAL.outline, 4, 1); }
+    for (let y = 36; y < TILE; y += 12) px(ctx, ox, y, '#6c2828', TILE, 1);
+    // the searchlight: a dithered red bar that crosses the tile once every eight phases
+    const sx = (phase * 8) % TILE;
+    for (let y = 0; y < TILE; y += 2) for (let k = 0; k < 6; k += 2) px(ctx, ox + ((sx + k + Math.floor(y / 4)) % TILE), y + (k % 4 === 0 ? 0 : 1), '#d83030');
+    for (let i = 0; i < 10; i++) px(ctx, ox + Math.floor(r() * TILE), (Math.floor(r() * TILE) + phase * 5) % TILE, '#c8ccd4');
+  },
+  /** Orbit: a starfield that slides by, slowly. The Toll Booth is fought here. */
+  space(ctx, phase, ox) {
+    px(ctx, ox, 0, '#0c0814', TILE, TILE);
+    const r = prng(67);
+    for (let i = 0; i < 26; i++) {
+      const x = (Math.floor(r() * TILE) + TILE - phase * (i % 3 === 0 ? 2 : 1)) % TILE;
+      const y = Math.floor(r() * TILE);
+      px(ctx, ox + x, y, ['#f4f4f4', '#40e0f0', '#ff9ae6'][i % 3], i % 7 === 0 ? 2 : 1, i % 7 === 0 ? 2 : 1);
+    }
+    for (let x = 0; x < TILE; x += 2) px(ctx, ox + x, 40 + Math.round(3 * Math.sin(x / 9)), x % 4 === 0 ? '#6a2a8a' : '#3a1050', 2, 3);
+  },
   palmers_roof_peel(ctx, phase, ox) {
     const r = prng(31 + phase);
     for (let y = 0; y < TILE; y++) px(ctx, ox, y, PAL.sky[Math.min(2, Math.floor(y / 24))], TILE, 1);
@@ -157,7 +209,7 @@ const PATTERNS = {
 };
 
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 

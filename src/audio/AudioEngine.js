@@ -199,6 +199,31 @@ export class AudioEngine {
     cur.seq.stop({ fade });
   }
 
+  /**
+   * The playing song's own clock for the beat lamp and the timing judge (engine/battle/BeatClock.js):
+   * `{ time, barDur, beatsPerBar, bpm, id }` in seconds, or null when nothing is playing. `time` is what the
+   * listener is hearing now: the context's output latency is taken off when the browser reports one.
+   */
+  beatInfo() {
+    const cur = this.current;
+    if (!cur || !cur.seq || !cur.seq.isPlaying) return null;
+    const seq = cur.seq;
+    const c = seq.compiled;
+    const ctx = this.context;
+    if (!c || !ctx || !(c.stepDur > 0)) return null;
+    const latency = Number.isFinite(ctx.outputLatency) ? ctx.outputLatency : 0;
+    return {
+      id: cur.id, bpm: c.bpm, time: ctx.currentTime - seq.startTime - latency,
+      barDur: c.stepDur * c.stepsPerBar, beatsPerBar: Math.max(1, Math.round(c.stepsPerBar / c.stepsPerBeat)),
+    };
+  }
+
+  /** Duck or restore the playing song without touching the music volume setting ({"music": {"volume": 0.3}}). */
+  setMusicLevel(level = 1, { ramp = 0.3 } = {}) {
+    if (this.current && this.current.seq) this.current.seq.setVolume(Math.max(0, level), { ramp: this.offline ? 0 : ramp });
+    return this;
+  }
+
   /** True while any song is playing or still fading out. */
   get isMusicPlaying() { return !!this.current || this._fading.size > 0; }
 

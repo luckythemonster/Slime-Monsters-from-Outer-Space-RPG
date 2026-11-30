@@ -8,6 +8,7 @@ import ExploreScene from './scenes/ExploreScene.js';
 import BattleScene from './scenes/BattleScene.js';
 import MenuScene from './scenes/MenuScene.js';
 import FreefallScene from './scenes/FreefallScene.js';
+import ParkingScene from './scenes/ParkingScene.js';
 import GameOverScene from './scenes/GameOverScene.js';
 import UIScene from './scenes/UIScene.js';
 
@@ -35,7 +36,7 @@ export const config = {
   },
 
   // UI is last so it always renders on top (scene array order = render order).
-  scene: [BootScene, TitleScene, ExploreScene, BattleScene, MenuScene, FreefallScene, GameOverScene, UIScene],
+  scene: [BootScene, TitleScene, ExploreScene, BattleScene, MenuScene, FreefallScene, ParkingScene, GameOverScene, UIScene],
 };
 
 async function waitForPixelFont() {

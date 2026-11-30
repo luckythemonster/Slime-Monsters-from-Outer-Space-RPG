@@ -6,6 +6,7 @@ import { loadData, manifestFile } from '../engine/Data.js';
 import { GameState } from '../engine/GameState.js';
 import { Input } from '../engine/Input.js';
 import { makeAudioShim, isAudioEngine } from '../engine/Audio.js';
+import { Settings } from '../engine/Settings.js';
 import { PARAMS, PIXEL_FONT, WIDTH, HEIGHT } from '../config.js';
 import { registerAtlasFrames, hasUiFrames, UI_KEY, REQUIRED_FRAMES } from '../ui/atlas.js';
 
@@ -53,6 +54,10 @@ export default class BootScene extends Phaser.Scene {
     services.state = new GameState(data);
     services.input = new Input(this.game);
     services.audio = await createAudio(this);
+    // Options (TIMING, volumes, text speed) live in localStorage under smfos.settings, outside the save.
+    services.settings = new Settings();
+    services.settings.onChange = applySettings;
+    applySettings(services.settings.values);
 
     this.scene.launch('UI');
     const ui = this.scene.get('UI');
@@ -89,6 +94,12 @@ export default class BootScene extends Phaser.Scene {
     g.generateTexture('__blank', 16, 24);
     g.destroy();
   }
+}
+
+/** Volumes: step 8 of 10 is the engine's own default mix (music 0.7, sfx 0.8). */
+function applySettings(values) {
+  const a = services.audio;
+  if (a && typeof a.setVolume === 'function') a.setVolume(Math.min(1, (0.7 * values.music) / 8), Math.min(1, (0.8 * values.sfx) / 8));
 }
 
 /**

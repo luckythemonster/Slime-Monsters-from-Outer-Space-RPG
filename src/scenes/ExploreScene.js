@@ -62,6 +62,8 @@ export default class ExploreScene extends Phaser.Scene {
     /** Song id (or null for silence) that was current when a sub-scene was launched; undefined = none pending. */
     this.musicBeforeSub = undefined;
     this.ambientTimer = null;
+    this.deadline = null;
+    this.stepCount = 0;
     /** Glints and the talk bubble (InteractHints.js); rebuilt with every start of the scene. */
     this.hints = new InteractHints(this);
   }
@@ -101,11 +103,26 @@ export default class ExploreScene extends Phaser.Scene {
     // under a black camera: the old chapter's last map is loaded but never shown, and its enter hooks do not run.
     const chapterEntry = d.chapterEntry && data.scripts[d.chapterEntry] ? d.chapterEntry : null;
     if (chapterEntry) this.cameras.main.fadeOut(1, 0, 0, 0);
-    services.ui.fade('in', scaleMs(FADE_MS)).then(() => {
+    services.ui.fade('in', scaleMs(FADE_MS)).then(async () => {
       this.transitioning = false;
-      if (chapterEntry) this.runner.run(chapterEntry, { hook: 'chapter' });
-      else this.enterMap();
+      if (chapterEntry) { this.runner.run(chapterEntry, { hook: 'chapter' }); return; }
+      await this.breakupLine();
+      this.enterMap();
     });
+  }
+
+  /**
+   * "The band broke up." (docs/GAGS_FOURTH_WALL.md): the first thing Lucky says after a save is loaded behind a game
+   * over. From Chapter 2 on; Chapter 1 stays as it shipped. The count lives outside the save (engine/Settings.js)
+   * and is copied into `vars.breakups` here.
+   */
+  async breakupLine() {
+    const settings = services.settings;
+    const n = settings ? settings.takeBreakup() : 0;
+    if (!n) return;
+    this.state.set('vars.breakups', Math.max(n, this.state.vars.breakups || 0));
+    if ((this.state.chapter || 1) < 2 || !this.state.party.has('lucky') || !this.gameData.scripts.ch02_breakup_line) return;
+    await this.runner.run('ch02_breakup_line', { hook: 'load' });
   }
 
   /** Scene shutdown: Phaser destroys the display list itself, so only drop references here. */
@@ -122,6 +139,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.mapDef = null;
     this.overlay = null;
     this.lights = [];
+    this.deadline = null;
     this.fx = { shake: null, objects: [] };
     if (this.textures.exists(SNAP_KEY)) this.textures.remove(SNAP_KEY);
   }
@@ -157,7 +175,9 @@ export default class ExploreScene extends Phaser.Scene {
 
     const leader = this.state.party.members[0];
     const chars = this.gameData.characters.characters;
-    const sprite = this.playerSheet(leader && chars[leader.id] ? chars[leader.id].sprite : 'lucky');
+    // A vehicle map (`"playerSheet": "van_map"`) draws the band as what it is riding in: one tile of collision,
+    // whatever the frame size. Such a map also sets `"followers": false`.
+    const sprite = def.playerSheet || this.playerSheet(leader && chars[leader.id] ? chars[leader.id].sprite : 'lucky');
     this.player = new Entity(this, {
       id: 'player', type: 'player', sprite, behavior: 'idle',
       x: x ?? def.spawn.x, y: y ?? def.spawn.y, facing: facing || def.spawn.facing,
@@ -175,7 +195,55 @@ export default class ExploreScene extends Phaser.Scene {
     if (def.music) audioCall('playMusic', def.music, { fade: 0.5 });
     else audioCall('stopMusic', { fade: 0.5 });
     this.startAmbient(def.ambient);
+    this.stepCount = 0;
+    this.refreshDeadline();
     this.events.emit('mapload', mapId);
+  }
+
+  /**
+   * The map's field status when its condition holds (`"fieldStatus": { "id": "MELTING", "who": "phoenix",
+   * "condition": "flags.melting" }`): every battle fought here opens with it, and the member's follower wears
+   * `sheet` (`phoenix_melt`).
+   */
+  fieldStatus() {
+    const fs = this.mapDef && this.mapDef.fieldStatus;
+    if (!fs || !fs.id || !fs.who) return null;
+    if (fs.condition && !evaluate(fs.condition, this.state)) return null;
+    return fs;
+  }
+
+  /**
+   * The sheet a follower walks in: a gait a script set for them (`flags.gait_<id>`: Diego crawling out of the
+   * raid), else the map's field-status sheet, else their own.
+   */
+  followerSheet(id) {
+    const chars = this.gameData.characters.characters;
+    const base = chars[id] ? chars[id].sprite : id;
+    const gait = this.state.flags[`gait_${id}`];
+    if (typeof gait === 'string' && gait && this.manifest && this.manifest[gait]) return gait;
+    const fs = this.fieldStatus();
+    if (fs && fs.who === id && fs.sheet && this.manifest && this.manifest[fs.sheet]) return fs.sheet;
+    return base;
+  }
+
+  /**
+   * The deadline tag (docs/chapters/CH02_DESIGN.md "UI and presentation"): a small label at the top right of the
+   * map, shown while `vars.deadlineLabel` is set. Chapter 2 shows EVICTION: PENDING; Chapter 3 makes it count.
+   */
+  refreshDeadline() {
+    const label = this.state.vars.deadlineLabel;
+    const text = label ? `${label}${this.state.vars.deadlineValue !== undefined && this.state.vars.deadlineValue !== '' ? `: ${this.state.vars.deadlineValue}` : ''}` : '';
+    if (!text) {
+      if (this.deadline) { this.deadline.back.destroy(); this.deadline.text.destroy(); this.deadline = null; }
+      return;
+    }
+    if (this.deadline && this.deadline.text.active && this.deadline.text.text === text) return;
+    if (this.deadline) { this.deadline.back.destroy(); this.deadline.text.destroy(); }
+    const w = text.length * 8 + 8;
+    const back = this.add.rectangle(WIDTH - 4 - w, 4, w, 12, 0x10101c, 0.9).setOrigin(0, 0).setScrollFactor(0).setDepth(DEPTH.OVER + 40).setStrokeStyle(1, 0xd83030);
+    const t = this.add.text(WIDTH - w, 6, text, { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ff5a5a', resolution: 1 }).setScrollFactor(0).setDepth(DEPTH.OVER + 41);
+    back.isFx = true; t.isFx = true;
+    this.deadline = { back, text: t };
   }
 
   /**
@@ -297,6 +365,7 @@ export default class ExploreScene extends Phaser.Scene {
     }
     this.refreshOverlay();
     this.refreshFollowers();
+    this.refreshDeadline();
   }
 
   spawnEntity(def) {
@@ -350,7 +419,6 @@ export default class ExploreScene extends Phaser.Scene {
    */
   refreshFollowers() {
     if (!this.player || !this.mapDef) return;
-    const chars = this.gameData.characters.characters;
     const want = this.followersEnabled ? this.state.party.members.slice(1).map((m) => m.id) : [];
     for (const f of [...this.followers]) {
       if (want.includes(f.memberId)) continue;
@@ -363,11 +431,18 @@ export default class ExploreScene extends Phaser.Scene {
       if (!f) {
         const prev = i === 0 ? this.player : this.followers[i - 1] || this.player;
         f = new Entity(this, {
-          id, type: 'follower', sprite: chars[id] ? chars[id].sprite : id,
+          id, type: 'follower', sprite: this.followerSheet(id),
           x: prev.tileX, y: prev.tileY, facing: prev.facing,
         });
         f.memberId = id;
+        f.wantSheet = f.sheet;
         this.followers.splice(i, 0, f);
+      } else if (!this.runner.running) {
+        // The gait or the weather changed (a flag a script set): the follower changes into it. A sheet a script
+        // swapped by hand is left alone until then.
+        const want = this.followerSheet(id);
+        if (f.wantSheet !== want) f.setSheet(want);
+        f.wantSheet = want;
       }
       const other = this.entities.get(id);
       const shadowed = !!other && other !== f;
@@ -516,6 +591,9 @@ export default class ExploreScene extends Phaser.Scene {
   onEntityStep(entity) {
     if (entity === this.player) {
       this.state.setPosition(this.mapId, entity.tileX, entity.tileY, entity.facing);
+      // `"stepSfx": { "id": "squelch", "every": 4 }`: the mud says so every fourth step.
+      const ss = this.mapDef && this.mapDef.stepSfx;
+      if (ss && ss.id && !this.runner.running && (++this.stepCount % Math.max(1, ss.every || 1)) === 0) audioCall('sfx', ss.id, { volume: ss.volume ?? 0.5 });
       if (this.inputLocked) return; // scripts, transitions and an engagement in progress own the player
       for (const z of this.zones) {
         const inside = entity.tileX >= z.x && entity.tileX < z.x + (z.w || 1) && entity.tileY >= z.y && entity.tileY < z.y + (z.h || 1);
@@ -594,6 +672,25 @@ export default class ExploreScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * An SFX word lands on the map as an object ({"word": {"word": "squelch", "x", "y", "ms", "shake"}}): Toon 2
+   * and up, sound effects are things. Tile coordinates (default: over the player). It drops in, holds and goes.
+   */
+  async showWord({ word = 'thud', x, y, ms = 900, shake = 0, sfx = null } = {}) {
+    const key = `word_${word}`;
+    const px = (x ?? this.player.tileX) * TILE + TILE / 2;
+    const py = (y ?? this.player.tileY) * TILE;
+    const obj = this.textures.exists(key)
+      ? this.add.image(px, py - 48, key, 0).setOrigin(0.5, 1)
+      : this.add.text(px, py - 48, String(word).toUpperCase(), { fontFamily: PIXEL_FONT, fontSize: '16px', color: '#f8f8f8', resolution: 1 }).setOrigin(0.5, 1);
+    obj.setDepth(DEPTH.OVER + 5);
+    if (sfx !== false) audioCall('sfx', sfx || { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big' }[word] || 'thud');
+    await new Promise((resolve) => this.tweens.add({ targets: obj, y: py, duration: scaleMs(260), ease: 'Bounce.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: resolve }));
+    if (shake) this.shake(scaleMs(shake), 0.02);
+    await new Promise((resolve) => this.time.delayedCall(scaleMs(ms), resolve));
+    obj.destroy();
+  }
+
   // ---- sub-scenes --------------------------------------------------------------------------------
 
   /**
@@ -607,7 +704,7 @@ export default class ExploreScene extends Phaser.Scene {
     services.ui.closeAll();
     audioCall('sfx', 'kraaang');
     await services.ui.fade('out', scaleMs(200));
-    return this.runSub('Battle', { encounterId, encounter, background: this.mapDef.battleBackground || 'street', ambush: !!ambush });
+    return this.runSub('Battle', { encounterId, encounter, background: this.mapDef.battleBackground || 'street', ambush: !!ambush, fieldStatus: this.fieldStatus() });
   }
 
   /** Launch a special scene (e.g. 'Freefall') and sleep until it calls back. */
@@ -641,7 +738,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     services.ui.closeAll();
-    for (const k of ['Battle', 'Menu', 'Freefall']) {
+    for (const k of ['Battle', 'Menu', 'Freefall', 'Parking']) {
       if (this.scene.isActive(k) || this.scene.isPaused(k) || this.scene.isSleeping(k)) this.scene.stop(k);
     }
     this.scene.start(key, data);
