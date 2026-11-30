@@ -25,7 +25,7 @@ Cutscene ids (CS-nn) are script ids in `src/data/scripts/ep0.json`; battle ids (
 | 0 | Title | 1 | `TitleScene` | Skyline, contrail, billboard glitch; NEW GAME / CONTINUE | 1 |
 | 1 | Pod bay | 1→3 | `pod_bay` | CS-01 `ep0_pod_intro`, CS-02 `ep0_speaker` (SQUELCH), CS-03 `ep0_eject` | 3 |
 | 2 | Freefall | 3 | `FreefallScene` | 24 s steerable descent, slime sunglasses, 5 WORK IS LOVE billboards | 1 |
-| 3 | Alley | 2→1 | `alley` | CS-04 `ep0_crash` (KRATHOOM, CRASH tips dumpsters, pothole line, grievances, aura, "Beats the day job"); **B-1 `alley_drone`** tutorial, Phoenix joins round 2 | 6 |
+| 3 | Alley | 2→1 | `alley` | CS-04 `ep0_crash` (KRATHOOM, CRASH tips dumpsters, pothole line, grievances, aura, "Beats the day job"); **B-1 `alley_drone`** tutorial, Phoenix joins round 2 (the drone cannot fall before that) | 6 |
 | 4 | Street, first pass | 1 | `street_cedar` (day, hub closed) | Only the apartment door opens; one-line refusals elsewhere | 2 |
 | 5 | Apartment & the signal | 2 | `apartment`, `rooftops`, `garage_north` | CS-05 `ep0_signal` (border bend, montage, Ryan freezes, END PART 1, ONE WEEK LATER), CS-06 `ep0_week_later` | 5 |
 | 6 | Hub open | 1 | `street_cedar` (day) | Day enemies: **B-2 `hub_slush`**, **B-3 `hub_scooters`** (chokepoints), **B-4 `hub_goose`**, **B-5 `hub_analyst`**, **B-6 `hub_billboard`** (optional static mini-boss); café and pawn open | 8 |
