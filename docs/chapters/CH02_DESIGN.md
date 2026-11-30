@@ -172,8 +172,8 @@ the crate holds a Rebar Corn Dog and $6).
 
 ### `ch02_ramp` 16x30
 A steep plank ramp going down, drawn as a tall map the player descends north to south, under strings of work
-lights. The mud gives way to rusted silo plate. Phoenix's follower sheet leaves a gray drip trail here
-(cosmetic, `obj_drip`).
+lights. The mud gives way to rusted silo plate. Phoenix walks it, and every Belt map, on the MELTING palette
+(`phoenix_melt`): a palette variant, so whatever Phoenix is wearing stays on.
 **NPCs.** Bajonka at the top (1,3) with a snare drum on her head (`bajonka_snare`): the save point. "She is
 carrying the snare. She is also carrying the clipboard. Do not ask where." A farmer on a smoke break (10,12):
 "Sixteen hours on the thresher. Then this. This is the good part." A kid farmer (5,20): "Is the pink one the
@@ -266,7 +266,8 @@ free, because it has to arrive twice as an event (scenes 6 and 13) and it cannot
    `say lucky` "The room is feeling loud." *(new)* / `say diego` "Right on." *(new)*
 5. `give the_mohawk` (toast "Got The Mohawk. It is evidence. It can be worn."); `party add diego` at Lucky's
    level and XP; toast "Diego joined."; `set flags.diegoJoined`.
-6. `say phoenix` "My brain thinks we still don't have a" and the line is cut by `sfx door_soft`, twice. -> CS2-03.
+6. `say phoenix` "My brain thinks we still don't have a" and the line is cut by `sfx door_soft` (two soft taps).
+   -> CS2-03.
 
 ### CS2-03 `ch02_door_warner` Toon 0
 1. The door again. Warner, stick bag, looking at his shoes.
@@ -554,11 +555,11 @@ van is behind them." Toon 0. Count-in by Lucky.
 - Reward: 75 XP fixed, $6. It leaves a sprinkler head: "It still turns. It is looking for a lawn."
 - If the Toll Booth was fought first, the same three toasts fire there instead, keyed on `flags.beatTaught`.
 
-**`ch02_toll_booth` THE TOLL BOOTH (optional mini-boss).** One enemy, 64 px, HP 520. Party of four, all
+**`ch02_toll_booth` THE TOLL BOOTH (optional mini-boss).** One enemy, 64 px, HP 700. Party of four, all
 controlled. `noFlee`. Toon 0. Losable.
 - `onStart`: `say toll` "PLEASE HAVE YOUR DEMOGRAPHIC READY." Diego is HIDING: `say diego` "No visa, man. It's a
-  toll AUTHORITY." *(new)* He comes out on the first on-the-crash Crash: `say diego` "Okay. Okay. It's a booth."
-  *(new)*
+  toll AUTHORITY." *(new)* He comes out on the first on-the-crash Crash, or on round 5 if there has not been
+  one: `say diego` "Okay. Okay. It's a booth." *(new)*
 - Moves: Gate Arm (PHYS 110, single); Exact Change (NOISE 70, single, and the band loses $1); Lane Closed
   (TEMPO DOWN on all, which fails while Warner stands: text "Warner holds the beat. The lane stays open.");
   Out of Order (self DAZED every fourth round, the opening).
@@ -576,7 +577,8 @@ Lucky's).
 - `onRound(3)`: **the leg.** `anim lucky long_leg`; a pink leg (`obj_long_leg`) stretches across the stage to
   the pedalboard and turns a knob, then snaps back. Text "Lucky's leg crosses the stage and turns a knob. Lucky
   does not look down." Everyone gains 4 AMP.
-- End of round 3, or the PIT at 0 HP: text "The beams groan. Dust comes down." -> `win`. THE PIT's `ko` frame is
+- THE PIT cannot fall before the leg: its HP stops at 1 until round 3. After the leg, the finale: at the end of
+  round 3 or 4, or the PIT at 0 HP, text "The beams groan. Dust comes down." -> `win`. THE PIT's `ko` frame is
   hands and farm tools in the air.
 - THE PIT's moves do small PHYS damage to one member (Stage Dive, 40). A wipe stands everyone back up at 1 HP.
 - **The crowd bank.** `vars.crowdBank` gains 40, plus 5 for each timed action that landed on the crash during
@@ -617,10 +619,11 @@ The one rule: **Lucky only hits hard on Warner's crash.**
   Phoenix is CONFUSED and Diego is HIDING, the fight is lost. After it, the normal rule.
 - **Win.** The third drone falls: text "The song ends on a wall of feedback." -> `win`.
 - Reward: 115 XP fixed, $0 ("There is no door money."). GUITAR SWING stays in Lucky's riff list.
-- **Tuning targets** (level 9, a mid-budget guitar): on the crash every time, the fight ends in round 6 to 8
-  with Lucky above 30% HP and no item used. A geared Lucky at Toon 2 destroys a drone in one swing, as in the
-  comic. Off the crash for the whole fight, it ends around round 12 if it is won at all, and is lost more often
-  than not without items. With TIMING: AUTO it plays like the first case.
+- **Tuning** (level 9, a mid-budget guitar, 200 simulated fights a case): on the crash every time, the fight is
+  won every time in about 6 rounds with Lucky above 80% HP and no item used. A drone takes two or three swings on
+  the crash: the fight is tuned for its length, not for the comic's one-swing kill. At level 8 in starter gear it
+  is won 94 times in 100, in about 8 rounds. Off the crash for the whole fight it runs 17 to 19 rounds and is won
+  1 time in 10 without items and about half the time with them. With TIMING: AUTO it plays like the first case.
 
 **Loss handling.** `onLose: gameover` on `ch02_toll_booth` and `ch02_riot_solo`. Game Over offers the last
 initialed page: the curb autosave, the stage autosave, or the silent autosave at the breach.
@@ -659,7 +662,7 @@ Stats at level 8: 74 / 12 / 15 / 12 / 15 / 8. Per level: HP 6, ATK 1.5, DEF 1, S
 | Hold the Beat | passive | n/a | n/a | The band cannot be TEMPO DOWNed while he stands. |
 
 Commands: STRUM (sticks, PHYS), RIFF, NOISE, ITEM, TUNE, BAIL. Equipment: Drumsticks and a Rat Fight tee,
-locked.
+locked. He cannot be DAZED or STUNNED: the lamp is his, and a drummer who loses a turn takes the beat with him.
 
 ### Lucky and Phoenix
 - Lucky learns **GUITAR SWING** in the Riot Solo (a story node on GUITAR) and keeps it. Outside the boss it
@@ -694,6 +697,16 @@ drawn locked with the chapter that opens them. A node needs one owned node in th
 There is no respec in this chapter. The page first opens itself, once, when the first chop arrives
 (`flags.practiceSeen`): toast "CHOP +1. PRACTICE is in the menu."
 
+The page is a grid (`src/ui/PracticePanel.js`, rules in `src/engine/Practice.js`, data in
+`src/data/practice.json`). The top row is the member: left and right change it. Under it, a guitar pick for each
+node: green when owned, white when open, a padlock when locked. The window below says what the cursor is on, what
+it costs, and why not. Confirm on an open node the member can pay for asks **[Learn it] / [Not yet]**, because
+the chop does not come back. The row joins the pause menu when the save reaches Chapter 2.
+
+In the model a node is either a riff (`riffs.json`, with the node's id in `node`) or a passive the model knows
+by name. Long Leg does not end Lucky's turn: the command window comes back. Second Opinion decides the enemy's
+next move at the moment Phoenix reads it, says it ("Next: Lock On, at Lucky."), and the enemy is held to it.
+
 Tier 1, as specified in PROGRESSION, all fourteen nodes:
 
 | Who | Branch | Node | Cost / effect |
@@ -721,16 +734,16 @@ Diego's TALK branch are drawn as closed columns.
 
 | id | Enemy | px | HP | ATK | DEF | SPD | XP | $ | Weak / resist | Phoenix's scan |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `sprinkler` | Sprinkler Drone | 32 | 170 | 12 | 8 | 12 | 11 | 3 | HIGH / PHYS | "My brain thinks it is the reason I am like this." |
-| `scarecrow` | Scarecrow Unit | 48 | 300 | 14 | 10 | 6 | 24 | 6 | NOISE / LOW | "My brain thinks it scares the workers. The crows are fine." |
-| `gnat` x3 | Glow Gnat | 32 | 100 | 11 | 5 | 14 | 7 ea | 2 ea | PHYS / NOISE | "My brain thinks they should not glow. Nothing here should glow." |
-| `seed_drill` x2 | Seed Drill | 32 | 210 | 14 | 12 | 9 | 12 ea | 4 ea | LOW / HIGH | "My brain thinks it is planting something. In us." |
-| `duster` | Crop Duster | 32 | 240 | 13 | 7 | 13 | 9 | 5 | LOW / PHYS | "My brain thinks that powder is not organic." |
-| `thresher` | Thresher Arm (optional) | 64 | 620 | 16 | 13 | 5 | 26 | 9 | NOISE / PHYS | "My brain thinks there is a whole harvester attached to that." |
-| `hose` | Feral Hose (optional) | 32 | 380 | 13 | 6 | 11 | 20 | 5 | HIGH / LOW | "My brain thinks it used to have a job." |
-| `toll_booth` | The Toll Booth (optional) | 64 | 520 | 15 | 14 | 4 | 60 | 12 | NOISE / PHYS | "My brain thinks it takes cards. My brain thinks it took ours." |
+| `sprinkler` | Sprinkler Drone | 32 | 230 | 17 | 8 | 12 | 11 | 3 | HIGH / PHYS | "My brain thinks it is the reason I am like this." |
+| `scarecrow` | Scarecrow Unit | 48 | 320 | 17 | 10 | 6 | 24 | 6 | NOISE / LOW | "My brain thinks it scares the workers. The crows are fine." |
+| `gnat` x3 | Glow Gnat | 32 | 120 | 14 | 5 | 14 | 7 ea | 2 ea | PHYS / NOISE | "My brain thinks they should not glow. Nothing here should glow." |
+| `seed_drill` x2 | Seed Drill | 32 | 250 | 17 | 12 | 9 | 12 ea | 4 ea | LOW / HIGH | "My brain thinks it is planting something. In us." |
+| `duster` | Crop Duster | 32 | 290 | 16 | 7 | 13 | 9 | 5 | LOW / PHYS | "My brain thinks that powder is not organic." |
+| `thresher` | Thresher Arm (optional) | 64 | 700 | 17 | 13 | 5 | 26 | 9 | NOISE / PHYS | "My brain thinks there is a whole harvester attached to that." |
+| `hose` | Feral Hose (optional) | 32 | 520 | 20 | 6 | 11 | 20 | 5 | HIGH / LOW | "My brain thinks it used to have a job." |
+| `toll_booth` | The Toll Booth (optional) | 64 | 700 | 20 | 14 | 4 | 60 | 12 | NOISE / PHYS | "My brain thinks it takes cards. My brain thinks it took ours." |
 | `the_pit` | THE PIT (the set) | 64 | 300 | 6 | 0 | 8 | n/a | n/a | NOISE / n/a | "My brain thinks they like us. My brain thinks that is the dangerous part." |
-| `riot_drone` x3 | Vanguard Riot Drone | 48 | 260 | 15 | 14 | 10 | n/a | n/a | n/a; ARMORED | "My brain thinks we missed a time signature change." |
+| `riot_drone` x3 | Vanguard Riot Drone | 48 | 480 | 16 | 14 | 10 | n/a | n/a | n/a; ARMORED | "My brain thinks we missed a time signature change." |
 
 Ten entries in `enemies.json`. On-map groups: `ch02_gnats` (three gnats, 21 XP), `ch02_seed_drills` (two drills,
 24 XP), `ch02_duster` (a duster and two gnats, 23 XP), `ch02_sprinklers` (two sprinklers, 22 XP). The four
@@ -740,7 +753,8 @@ chokepoint fights pay 90 XP and $29 between them.
 one. The crops cannot be attacked. The farmers are the crowd and are never fought.
 
 **Moves.**
-- **Sprinkler Drone** (Brute): Spray (NOISE 80, single); Mist (all, 30% TEMPO DOWN, which Warner blocks).
+- **Sprinkler Drone** (Brute): Spray (NOISE 80, single); Mist (NOISE 40 on all, 30% TEMPO DOWN, which Warner
+  blocks).
 - **Scarecrow Unit** (Caller): Loitering Notice (NOISE 90, 40% OUT OF TUNE); Yield Review (ATK up on its allies
   for 2 rounds); Stare (single, 30% DAZED). A post with a clipboard for a face and a Vanguard armband.
 - **Glow Gnat** (Swarm): Bite (PHYS 70); Swarm (PHYS 50 on all) only while three are alive.
@@ -886,8 +900,10 @@ variants, `sprinkler_b`, `gnat_b`, `seed_drill_b`, `duster_b`, `hose_b`, `scarec
   `icon_hiding`, `icon_confused`, `icon_targeted`, the PRACTICE node frames (owned, open, locked), the deadline
   tag.
 
-Every sheet stays inside the shared 32-color palette and 16 colors. Every design is original. Diego matches the
-tall stranger already in the build; Warner matches his Chapter 1 sheet.
+Every sheet stays inside the shared 32-color palette and 16 colors. Every design is original. Diego has brown
+skin and long white hair under the gray beanie *(canon, Lucky)*, and the tall stranger in Chapter 1 is drawn the
+same way. Warner has shaggy red hair and a beard *(canon, Lucky)*, on the map, behind the kit and in his
+portraits. Every Diego portrait is cropped at the bridge of the nose: he is too tall for the box.
 
 ### Data files
 Maps: nine new files and one edited (`apartment`). Scripts: `ch02_a_morning.json`, `ch02_b_road.json`,
@@ -932,11 +948,15 @@ already has. A Chapter 1 save made before this work loads and continues.
   `state.chapter` 2, `flags.ch2Complete`, Diego and Warner in the party, the potatoes and the eviction warning
   in the inventory, `vars.crowdBank` between 120 and 140, money at most 4, `luckyRageLocked` false, the word
   SQUELCH, zero console errors.
-- `tests/chapter2_wrong.mjs`: every branch. All three `quitResponse` lines. The door before both have joined.
-  The toll paid with $0, paid with $6, clipped and won, clipped and lost. The parking scene clean, bumped and
-  handed to Bajonka. Every NPC and interactable. Every map edge. Off the crash for the whole boss (the mercy
-  rally fires on rounds 5 and 8). The boss lost and retried from the breach autosave. [Read it] cannot be
-  chosen. Money already under $4 at the stinger.
+- `tests/chapter2_wrong.mjs`: every branch. All three `quitResponse` lines. The apartment before and after the
+  knock. The toll refused, paid with $0, $3, $6 and $14, clipped and won, clipped and lost. The parking scene
+  clean, bumped, handed to Bajonka and played. The Thresher Arm and the Feral Hose refused and fought. The set
+  and the whole boss off the crash (the mercy rally). The boss lost and retried from the breach autosave, with
+  Lucky's line about the breakup. [Read it], asked for and not reachable. Money already under $4 at the
+  stinger, and the last clipboard declined. One timed riff judged on the real clock, on the crash and off it.
+  The Options page. PRACTICE with nothing to spend and with [Not yet]. Long Leg keeping the turn. Everything
+  that talks on every map, and every map edge. Each section starts from the Chapter 2 start save with the real
+  end-of-chapter flags up to the place it needs.
 - `tests/battle.test.mjs`: the Riot Solo with a seeded RNG: on the crash crits and breaks a lock, off it does
   not, the rally order, the mercy rounds, the loss before the rally. The set cannot be lost. MELTING and the
   Tupperware. The telegraph. Each tier 1 node.
@@ -950,7 +970,7 @@ already has. A Chapter 1 save made before this work loads and continues.
 
 ## Build slices
 
-Each ends green and is its own pull request.
+Each ends green. They are the commits of one pull request.
 
 1. **Engine.** E2-1 to E2-12 and E2-15 to E2-20, on dev maps and dev encounters, with `battle.test` coverage.
 2. **Maps and cutscenes.** Every map and CS2 script, walkable end to end with placeholder fights.

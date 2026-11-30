@@ -7,8 +7,11 @@ gets built, what each chapter needs from the engine, and what has to be remember
 
 - **Shipped:** Chapter 1, "Coagulation". Pod bay to the rubble of Palmer's, about 70 minutes. It ends on
   `flags.ch1Complete`, a save, and a return to the title screen.
+- **Shipped:** Chapter 2, "Gig in the Potato Belt". The morning after to the potato in the cup holder, about 65
+  minutes. It ends on `flags.ch2Complete`, a save, and a return to the title screen. The band is four.
 - **In place:** Foundations (below).
-- **Next:** Chapter 2. The brief is `docs/chapters/CH02_BRIEF.md`. The first step is the design spec.
+- **Next:** Chapter 3, "The Merch Table Incident". Its brief is not written yet. The first step is
+  `docs/chapters/CH03_BRIEF.md`, then the design spec.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -36,8 +39,9 @@ Size is relative effort: how many new systems and bespoke scenes the chapter nee
 What every chapter after the first stands on. Details are in `docs/ARCHITECTURE.md`, sections 6.1 and 6.2.
 
 1. **Chapter boundaries.** `src/engine/Chapters.js` is the one table: each chapter's complete flag and entry
-   script. CONTINUE on a save with `flags.ch1Complete` runs `ch02_start`. Until Chapter 2 is built that script
-   shows the chapter card and TO BE CONTINUED, then returns to the title.
+   script. CONTINUE on a save with `flags.ch1Complete` runs `ch02_start`, and one with `flags.ch2Complete` runs
+   `ch03_start`. Until Chapter 3 is built that script shows the chapter card and TO BE CONTINUED, then returns
+   to the title.
 2. **Save versioning.** The save is `version: 2`. `migrateSave` steps an older save up on load. An old save is
    never refused. `tests/fixtures/save_ch1_end_v1.json` is a real version 1 save from the end of Chapter 1.
 3. **A way to start anywhere.** `tests/fixtures/chNN_start.json`, one per chapter start, built from a real
@@ -110,9 +114,15 @@ Lucky still has to decide. The beats themselves are in the bible and are not rep
 
 ### Chapter 2: Gig in the Potato Belt
 
-Brief: `docs/chapters/CH02_BRIEF.md`. Fourth-wall gags for the chapter (THE NEXT MORNING, Diego's cropped portrait,
-the win sting, the Toll Booth, the skip button, nothing respawns, 312 (DAMAGE), the band broke up) are in
-`docs/GAGS_FOURTH_WALL.md`; the spec places them.
+Shipped. Brief: `docs/chapters/CH02_BRIEF.md`. Spec, as built: `docs/chapters/CH02_DESIGN.md`. Fourth-wall gags
+for the chapter (THE NEXT MORNING, Diego's cropped portrait, the win sting, the Toll Booth, the skip button,
+nothing respawns, 312 (DAMAGE), the band broke up) are in `docs/GAGS_FOURTH_WALL.md`, and all eight are in.
+
+- **Built here, used later:** the beat clock, the lamp and timed riffs; TIMING in Options; telegraphed locks;
+  HIDING, CONFUSED and the rally; field statuses from the map; guests pinned to Lucky's level; a minigame scene
+  (`ParkingScene`); the title card and the phone insert; the deadline tag; PRACTICE and tier 1.
+- **Tests:** `tests/chapter2.mjs`, `tests/chapter2_wrong.mjs`. Chapter 3 starts from
+  `tests/fixtures/ch03_start.json`.
 
 ### Chapter 3: The Merch Table Incident / Eat the Rich
 
@@ -230,7 +240,17 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | Zerkel Pit Tape (key item, optional) | Ch 1, Extreme Noise on the gig night | nothing yet | the band's own live tape, bought for $3 |
 | Mystery 7-inch (key item, optional) | Ch 1, the Completist | nothing yet | |
 | Tinny Ride Cymbal | Ch 1 | Ch 6 (saved), Ch 10 (hung on the wire) | never pays off mechanically, on purpose |
-| `vars.crowdBank` | every gig: Ch 1 banks 80 (Zerkel Pit 40, Palmer's 40) | Ch 12 Phase 3 | |
+| `vars.crowdBank` | every gig: Ch 1 banks 80 (Zerkel Pit 40, Palmer's 40); Ch 2 banks 40 to 60 (the set, by how much of it was on the crash) | Ch 12 Phase 3 | |
+| Raw Cosmic Potatoes (key item) | Ch 2, the dock | Ch 3 (the merch) | VANGUARD PROPERTY; the door money |
+| Eviction Warning (key item), `flags.evictionWarned`, `vars.deadlineLabel` / `deadlineValue` | Ch 2, orbit | Ch 3 (the clock goes live) | the tag reads EVICTION: PENDING until then |
+| Warner in the party (pinned to Lucky's level, no chops) | Ch 2, the door | Ch 3 (he leaves at the dock) | |
+| `flags.bajonkaSummon` | Ch 2, the dock | Ch 3 (the BAJONKA command) | planted, not built |
+| `flags.clipboardSlapped` | Ch 2, the dock | Ch 3 (signed blind), Ch 7 (read) | [Read it] is on the prompt, gray |
+| The word SQUELCH (`state.words`) | Ch 2, the descent | every chapter | |
+| GUITAR SWING (`flags.guitarSwing`) | Ch 2, the Riot Solo | every chapter with a drummer on stage | |
+| The POTATO BELT sticker, The Mohawk | Ch 2, the barn and the door | every chapter until the collision takes what is not worn | |
+| `flags.tollClipped`, `flags.bajonkaParked`, `vars.parkTries` | Ch 2, the road | optional lines later | |
+| `smfos.settings` (TIMING, volumes, text speed) and `smfos.meta` | Ch 2, Options | every later rhythm system | kept on the machine, outside the save |
 | Little Guy | Ch 3 | cup holder to the end; Ch 11 goes with Diego | |
 | Contract signed unread | Ch 3 | Ch 7 (Lucky reads every page) | |
 | The XXX-666 | Ch 4 seen, Ch 5 slip, Ch 10 burnt out | Ch 11 STICKY-R | thirteenth of a baker's dozen |
