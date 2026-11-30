@@ -35,6 +35,7 @@ src/
     UIScene.js              overlay scene above Explore/Battle: dialogue box, choice menu, captions
     MenuScene.js            pause menu (Items / Riffs / Equip / Status / Save)
     FreefallScene.js        special full-screen cutscene (Planet California → Minneapolis)
+    ViewportScene.js        special full-screen cutscene: the pod bay viewport, Planet California turning
     GameOverScene.js
   engine/
     GameState.js            flags, party, inventory, money, playtime; save/load; new game
