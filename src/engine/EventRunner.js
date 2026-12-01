@@ -5,6 +5,7 @@ import { services } from './services.js';
 import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
 import { runShop } from './Shop.js';
+import { slotRows } from './SaveSlots.js';
 import { wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 
@@ -22,8 +23,6 @@ const END = Symbol('end');
 export const SAVE_PROMPT = 'INITIAL HERE?';
 /** Clipboard menu geometry: a 240 px window at x 8 holds 8 px pad + 10 px cursor gutter + 26 x 8 px columns (= 234 <= 240). */
 export const PROMPT_COLS = 26;
-/** Slot hint window: 240 px wide, 28 columns, at most two rows (ListMenu wraps hints). */
-const HINT_COLS = 28;
 
 /** Pick the command key out of a command object. */
 export function commandKey(cmd) {
@@ -483,26 +482,8 @@ export class EventRunner {
     }
   }
 
-  /** One menu row per save page (slot) for the clipboard prompt. */
-  slotRows() {
-    const rows = [];
-    const chars = this.characters;
-    for (let slot = 1; slot <= SAVE_SLOTS; slot++) {
-      const peek = this.state.peekSave(slot);
-      if (!peek) { rows.push({ label: `PAGE ${slot}  - unsigned -`, hint: 'Nobody has initialed this page.' }); continue; }
-      const mins = Math.floor((peek.playtimeMs || 0) / 60000);
-      const time = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
-      const lv = peek.level;
-      const map = (services.data && services.data.maps && services.data.maps[peek.map] && services.data.maps[peek.map].name) || peek.map || '?';
-      const names = (peek.party || []).map((id) => (chars[id] ? chars[id].name : id)).join(' ');
-      const full = `${map} - ${names}`;
-      rows.push({
-        label: `PAGE ${slot}  CH${peek.chapter || 1} ${time}${lv ? ` LV${lv}` : ''}`,
-        hint: wrapWords(full, HINT_COLS).length <= 2 ? full : map, // longer than the two hint rows: the map name alone
-      });
-    }
-    return rows;
-  }
+  /** One menu row per save page (slot) for the clipboard prompt (SaveSlots.js). */
+  slotRows() { return slotRows(this.state); }
 
   /**
    * {"save": true} / {"save": {"prompt": "INITIAL HERE TO…"}} → the clipboard prompt; {"save": {"auto": true}}

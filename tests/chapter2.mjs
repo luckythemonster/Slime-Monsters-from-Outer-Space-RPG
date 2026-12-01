@@ -31,8 +31,9 @@ async function main() {
     if (!ok) { failures.push(`${name}${detail !== undefined ? ` (${JSON.stringify(detail)})` : ''}`); log(`FAIL ${name} ${detail !== undefined ? JSON.stringify(detail) : ''}`); }
   };
 
-  const defaultPick = (labels) => {
+  const defaultPick = (labels, m) => {
     const l0 = labels[0] || '';
+    if (/^PAGE 1 /.test(l0) && m) return m.selected; // CONTINUE's page list: the cursor starts on the newest page
     const row = (re) => labels.findIndex((l) => re.test(l));
     if (l0 === 'New Game') return labels.indexOf('Continue');
     if (/^INITIAL HERE/.test(l0)) return row(/^PAGE 1/);

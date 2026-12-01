@@ -1,0 +1,40 @@
+// SaveSlots: one menu row per save page, shared by the clipboard (EventRunner `save`) and the title's CONTINUE.
+import { services } from './services.js';
+import { wrapWords } from '../ui/theme.js';
+import { SAVE_SLOTS } from '../config.js';
+
+/** Slot hint window: 240 px wide, 28 columns, at most two rows (ListMenu wraps hints). */
+const HINT_COLS = 28;
+
+/**
+ * @param {import('./GameState.js').default} state
+ * @param {{ disableEmpty?: boolean }} [opts] disableEmpty grays the unsigned pages (nothing to load there)
+ * @returns {{ label: string, hint: string, disabled?: boolean }[]} SAVE_SLOTS rows, page 1 first
+ */
+export function slotRows(state, { disableEmpty = false } = {}) {
+  const data = services.data || {};
+  const chars = (data.characters && data.characters.characters) || {};
+  const rows = [];
+  for (let slot = 1; slot <= SAVE_SLOTS; slot++) {
+    const peek = state.peekSave(slot);
+    if (!peek) { rows.push({ label: `PAGE ${slot}  - unsigned -`, hint: 'Nobody has initialed this page.', disabled: disableEmpty || undefined }); continue; }
+    const mins = Math.floor((peek.playtimeMs || 0) / 60000);
+    const time = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+    const lv = peek.level;
+    const map = (data.maps && data.maps[peek.map] && data.maps[peek.map].name) || peek.map || '?';
+    const names = (peek.party || []).map((id) => (chars[id] ? chars[id].name : id)).join(' ');
+    const full = `${map} - ${names}`;
+    rows.push({
+      label: `PAGE ${slot}  CH${peek.chapter || 1} ${time}${lv ? ` LV${lv}` : ''}`,
+      hint: wrapWords(full, HINT_COLS).length <= 2 ? full : map, // longer than the two hint rows: the map name alone
+    });
+  }
+  return rows;
+}
+
+/** Pages that hold a save, in page order. */
+export function savedSlots(state) {
+  const out = [];
+  for (let slot = 1; slot <= SAVE_SLOTS; slot++) if (state.hasSave(slot)) out.push(slot);
+  return out;
+}

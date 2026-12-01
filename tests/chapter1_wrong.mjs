@@ -457,8 +457,9 @@ async function main() {
     // ---- UI driving ---------------------------------------------------------------------------------
     const uiPlan = [];
     const choice = { title: 1, eject: 1, flyer: 2, juke: 2, hold: 1, quit: 1, yesNo: 1, clipboard: 'decline', nap: 0, zerkel: 0 }; // hold: THE SET's [Keep fighting it] 0 / [Let go] 1
-    const defaultPick = (labels) => {
+    const defaultPick = (labels, m) => {
       const l0 = labels[0] || '';
+      if (/^PAGE 1 /.test(l0) && m) return m.selected; // CONTINUE's page list: the cursor starts on the newest page
       if (l0 === 'New Game') return choice.title;
       if (l0 === 'EJECT') return choice.eject;
       if (l0 === 'Nap') return choice.nap;
@@ -487,7 +488,7 @@ async function main() {
     const pickFor = (m) => {
       const head = uiPlan[0];
       if (head && head.match(m.labels)) { uiPlan.shift(); return typeof head.pick === 'function' ? head.pick(m.labels) : head.pick; }
-      return defaultPick(m.labels);
+      return defaultPick(m.labels, m);
     };
     const navList = async (m, idx) => {
       if (idx === 'cancel') { await press('cancel'); return; }

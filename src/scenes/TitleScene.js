@@ -5,6 +5,7 @@ import { markReady } from '../engine/Debug.js';
 import { audioCall } from '../engine/Audio.js';
 import { nextChapterEntry } from '../engine/Chapters.js';
 import { runOptions } from '../ui/Options.js';
+import { slotRows, savedSlots } from '../engine/SaveSlots.js';
 import { PIXEL_FONT, WIDTH, PARAMS, FADE_MS, SAVE_SLOTS, scaleMs } from '../config.js';
 
 const FONT = { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ffffff', resolution: 1, align: 'center' };
@@ -43,6 +44,19 @@ export default class TitleScene extends Phaser.Scene {
     return best;
   }
 
+  /**
+   * The page CONTINUE loads. With one page initialed (or `?slot=N`) that page, no menu. With more, a list of
+   * every page, unsigned ones grayed, the cursor on the most recent. Returns 0 on cancel.
+   * @param {number} latest the most recently initialed page
+   */
+  async pickSlot(latest) {
+    const state = services.state;
+    if (PARAMS.slot || savedSlots(state).length < 2) return latest;
+    const rows = slotRows(state, { disableEmpty: true });
+    const idx = await services.ui.menu(rows, { x: 8, y: 112, width: 240, cancelable: true, selected: latest - 1 });
+    return idx >= 0 && idx < SAVE_SLOTS && state.hasSave(idx + 1) ? idx + 1 : 0;
+  }
+
   /** Menu loop: Continue is disabled without a save; cancel does nothing. */
   async showMenu() {
     const state = services.state;
@@ -50,13 +64,20 @@ export default class TitleScene extends Phaser.Scene {
       const slot = this.continueSlot();
       const hasSave = slot > 0;
       // Both rows carry a hint so the hint window under the menu is never blank.
-      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: hasSave ? `Page ${slot}` : 'No save' }, { label: 'Options', hint: 'Timing, volume, text.' }];
+      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : savedSlots(state).length > 1 ? 'Pick a page.' : `Page ${slot}` }, { label: 'Options', hint: 'Timing, volume, text.' }];
       const idx = await services.ui.menu(items, { x: 72, y: 124, cancelable: false });
       if (this.closed) return;
       if (idx === 2) { await runOptions(services.ui, services.settings, () => this.closed); continue; }
       if (idx === 0) { state.newGame(); await this.startExplore(); return; }
+      if (idx !== 1 || !hasSave) continue;
+      // More than one page initialed: the player picks which. One page: nothing to choose, it loads.
+      const pick = await this.pickSlot(slot);
+      if (this.closed) return;
+      if (!pick) continue; // cancel: back to the title menu
       // A save that finished its chapter does not resume in the rubble: it starts the next chapter's entry script.
-      if (idx === 1 && hasSave) { state.load(slot); await this.startExplore(nextChapterEntry(state)); return; }
+      state.load(pick);
+      await this.startExplore(nextChapterEntry(state));
+      return;
     }
   }
 

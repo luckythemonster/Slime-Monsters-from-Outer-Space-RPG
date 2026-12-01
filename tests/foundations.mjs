@@ -223,6 +223,39 @@ async function main() {
       && ['van_keys', 'tour_itinerary', 'tinny_ride_cymbal', 'pothole_invoice'].every((id) => c.inventory.some((e) => e.id === id)) && c.flags.ch1Complete === true && c.flags.luckyRageLocked === true, { party: c.party.map((m) => [m.id, m.level]), inventory: c.inventory.map((e) => e.id) });
     check('vars.quitResponse came with it (Chapter 2 reads it once)', [0, 1, 2].includes(c.vars.quitResponse), c.vars);
 
+    // ---- 4. CONTINUE with two pages initialed asks which one -----------------------------------------
+    // PAGE 2 holds the version 1 save and PAGE 3 the resave from section 2 (the newer one). A fresh boot.
+    await ev(() => { window.__slime.textInstant(false); window.__slime.autoAdvance(false); });
+    await page.goto(url, { waitUntil: 'load', timeout: READY_TIMEOUT_MS });
+    await waitFn(() => window.__slime && window.__slime.isReady, null, READY_TIMEOUT_MS);
+    const topMenu = () => ev(() => { const t = window.__slime.services.ui.debugState().top; return t && t.type === 'menu' && t.state === 'open' ? t : null; });
+    const waitMenu = (first) => waitFn((f) => { const t = window.__slime.services.ui.debugState().top; return !!t && t.type === 'menu' && t.state === 'open' && t.labels[0].startsWith(f); }, first);
+    await waitMenu('New Game');
+    await ev(() => window.__slime.press('down'));
+    await ev(() => window.__slime.press('confirm'));
+    await waitMenu('PAGE 1');
+    let pick = await topMenu();
+    check('CONTINUE with two pages opens a page list, the cursor on the newest page', pick && pick.labels.length === 3 && /^PAGE 1 +- unsigned -/.test(pick.labels[0]) && /^PAGE 2 +CH1 /.test(pick.labels[1]) && /^PAGE 3 +CH1 /.test(pick.labels[2]) && pick.selected === 2, pick);
+    await shot('foundations_continue_pages');
+    await ev(() => window.__slime.press('up'));
+    await ev(() => window.__slime.press('up')); // PAGE 1 is unsigned: the cursor skips it
+    pick = await topMenu();
+    check('the unsigned page cannot be picked', pick && pick.selected !== 0, pick && pick.selected);
+    await ev(() => window.__slime.press('cancel'));
+    await waitMenu('New Game');
+    check('cancel goes back to the title menu, nothing loaded', (await scene()) === 'Title');
+    await ev(() => window.__slime.press('down'));
+    await ev(() => window.__slime.press('confirm'));
+    await waitMenu('PAGE 1');
+    pick = await topMenu();
+    if (pick.selected !== 1) await ev((dir) => window.__slime.press(dir), pick.selected > 1 ? 'up' : 'down');
+    pick = await topMenu();
+    check('the cursor moves to PAGE 2', pick && pick.selected === 1, pick && pick.selected);
+    await ev(() => window.__slime.press('confirm'));
+    await ev(() => window.__slime.autoAdvance(true));
+    await waitFn(() => window.__slime.scene() === 'Explore' && window.__slime.services.state.slot === 2 && window.__slime.snapshot().flags.ch1Complete === true, null, 30_000);
+    check('CONTINUE loads the page picked, not the newest', (await ev(() => window.__slime.services.state.slot)) === 2);
+
     const lastErrors = await ev(() => window.__slime.lastErrors);
     check('__slime.lastErrors is empty', Array.isArray(lastErrors) && lastErrors.length === 0, lastErrors);
     report.ok = errors.length === 0;
