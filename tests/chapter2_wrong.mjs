@@ -77,8 +77,9 @@ async function main() {
 
   // What the driver answers when no plan covers a menu. Sections push one-shot plans for the branch they are on.
   const choice = { toll: 'Pay the toll', narrow: "Don't", fight: 'No', set: 'Start the set', van: 'Get in', learn: 'Not yet', save: 'DECLINE', shop: 'LEAVE' };
-  const defaultPick = (labels) => {
+  const defaultPick = (labels, m) => {
     const l0 = labels[0] || '';
+    if (/^PAGE 1 /.test(l0) && m) return m.selected; // CONTINUE's page list: the cursor starts on the newest page
     const at = (label) => Math.max(0, labels.indexOf(label));
     if (l0 === 'New Game') return labels.indexOf('Continue');
     if (/^INITIAL HERE/.test(l0) || labels.includes('DECLINE')) return choice.save === 'DECLINE' ? labels.indexOf('DECLINE') : labels.findIndex((l) => /^PAGE 1/.test(l));

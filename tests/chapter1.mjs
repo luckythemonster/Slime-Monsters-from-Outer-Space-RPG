@@ -317,8 +317,9 @@ async function main() {
     const uiPlan = [];
     let titleChoice = 1;
     let eternityChoices = 0; // THE SET's [Keep fighting it] / [Let go] windows seen
-    const defaultPick = (labels) => {
+    const defaultPick = (labels, m) => {
       const l0 = labels[0] || '';
+      if (/^PAGE 1 /.test(l0) && m) return m.selected; // CONTINUE's page list: the cursor starts on the newest page
       if (l0 === 'New Game') return titleChoice;
       if (l0 === 'EJECT') return 0;
       if (l0 === 'Nap') return 0;
@@ -336,7 +337,7 @@ async function main() {
     const pickFor = (m) => {
       const head = uiPlan[0];
       if (head && head.match(m.labels)) { uiPlan.shift(); return typeof head.pick === 'function' ? head.pick(m.labels) : head.pick; }
-      return defaultPick(m.labels);
+      return defaultPick(m.labels, m);
     };
     /** Move the list cursor to `idx` (down wraps and skips disabled rows) then confirm. */
     const navList = async (m, idx) => {
