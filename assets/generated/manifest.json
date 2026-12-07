@@ -4702,6 +4702,109 @@
     ],
     "of": "backup_cop_b"
   },
+  "kurt_map": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 48,
+    "frames": 9,
+    "names": [
+      "down, hand up",
+      "down, the strum, the chord folds",
+      "down, hand up, the fold settling",
+      "up, hand up",
+      "up, the strum, the chord folds",
+      "up, hand up, the fold settling",
+      "left, hand up",
+      "left, the strum, the chord folds",
+      "left, hand up, the fold settling"
+    ],
+    "anims": [
+      {
+        "key": "kurt_map_walk_down",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "kurt_map_walk_up",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "kurt_map_walk_left",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "kurt_map_walk_right",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "kurt_map_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "kurt_map_idle_up",
+        "frames": [
+          3
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "kurt_map_idle_left",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "kurt_map_idle_right",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
   "lucky": {
     "type": "spritesheet",
     "frameWidth": 16,
