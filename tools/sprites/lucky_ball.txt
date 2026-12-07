@@ -1,6 +1,6 @@
 # Lucky rolled up for the drop (DESIGN.md pod_bay, CS-01..CS-03): a 16x16 compressed ball of the
 # same pink slime, feet on the bottom row. It is Lucky's head sat on the floor - the three
-# left-leaning green-tipped spikes, the side-eye, the sneer and the green drip - with the body
+# left-leaning green-tipped spikes, the three eyes, the sneer and the green drip - with the body
 # squashed into the shading rows underneath. Idle pulses between round and squished; walking is
 # one rolling loop (spikes go top, left, bottom, right - the ball bumps up when it rolls over
 # them), used for every facing; pseudopod shoots an arm up the full frame to slap the intercom,
@@ -32,9 +32,9 @@ frame 0: ball, front
 .kpgpkpgpkpgpk..
 .kppppppppppppk.
 .kpPPppppppppgk.
-.kppkkppppkkpgk.
-.kppwwppppwwpgk.
-.kppkwppppkwpGk.
+.kppkkpkkpkkpgk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpGk.
 .kpppppppppppdk.
 .kppppppkkkppdk.
 .kppkkkppppppdk.
@@ -51,9 +51,9 @@ frame 1: ball, front, squished (spikes splay)
 .kgppkpgpkppgk..
 .kppppppppppppk.
 .kpPPppppppppgk.
-.kppkkppppkkpgk.
-.kppwwppppwwpgk.
-.kppkwppppkwpGk.
+.kppkkpkkpkkpgk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpGk.
 .kpppppppppppdk.
 .kppppppkkkppdk.
 .kppkkkppppppdk.
@@ -68,9 +68,9 @@ frame 2: roll, spikes left
 ................
 ..kppppppppppppk
 ..kpPPppppppppgk
-.kpppkkppppkkpgk
-kggppwwppppwwpgk
-.kpppkwppppkwpGk
+.kpppkkpkkpkkpgk
+kggppwwpwwpwwpgk
+.kpppkwpkwpkwpGk
 .kppppppppppppdk
 kggppppppkkkppdk
 .kpppkkkppppppdk
@@ -83,9 +83,9 @@ kggppdppppppdppk
 frame 3: roll, spikes under (bumped up)
 .kppppppppppppk.
 .kpPPppppppppgk.
-.kppkkppppkkpgk.
-.kppwwppppwwpgk.
-.kppkwppppkwpGk.
+.kppkkpkkpkkpgk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpGk.
 .kpppppppppppdk.
 .kppppppkkkppdk.
 .kppkkkppppppdk.
@@ -104,9 +104,9 @@ frame 4: roll, spikes right
 ................
 kppppppppppppk..
 kpPPppppppppgk..
-kppkkppppkkpgpk.
-kppwwppppwwpgggk
-kppkwppppkwpGpk.
+kppkkpkkpkkpgpk.
+kppwwpwwpwwpgggk
+kppkwpkwpkwpGpk.
 kpppppppppppdpk.
 kppppppkkkppdggk
 kppkkkppppppdpk.
@@ -212,9 +212,9 @@ frame 10: ball, left side
 .kkkkkpgpkpgpkk.
 .kppppppppppppk.
 .kpPpppppppppdk.
-.kpkkppppppppdk.
-.kpwwppppppppdk.
-.kpkwppppppppdk.
+.kkkpkkpkkpppdk.
+.kwwpwwpwwpppdk.
+.kkwpkwpkwpppdk.
 .kpppppppppppdk.
 .kkppppppppppdk.
 .kkkpppppppppdk.
@@ -231,9 +231,9 @@ frame 11: ball, left side, squished
 .kkkkkpgpkppgk..
 .kppppppppppppk.
 .kpPpppppppppdk.
-.kpkkppppppppdk.
-.kpwwppppppppdk.
-.kpkwppppppppdk.
+.kkkpkkpkkpppdk.
+.kwwpwwpwwpppdk.
+.kkwpkwpkwpppdk.
 .kpppppppppppdk.
 .kkppppppppppdk.
 .kkkpppppppppdk.

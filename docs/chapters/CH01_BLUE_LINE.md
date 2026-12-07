@@ -428,7 +428,7 @@ Original designs, on the shared palette, 16 colors or fewer per sheet.
 `bike_hook`. The open door is the object `obj_door_open`.
 
 **`minneapolis` additions (13).** `en_sign_1..4` (EXTREME NOISE in white 3x5 letters on near-black, pink tape tabs),
-`en_window`, `mural_a..c` (the city holding hands; `mural_c` has the slime), `shutter`, `laundry_l/r`, `taqueria_l/r`.
+`en_window`, `mural_a..c` (the city holding hands; `mural_c` has the slime, three eyes and all), `shutter`, `laundry_l/r`, `taqueria_l/r`.
 The door is `door_shop`; the bus shelter, lamps, snow, sidewalk and street are reused.
 
 **`interiors` additions (15).** `wall_black_top`, `wall_black`, `shirt_wall_a/b`, `flyer_wall_a..c`, `zine_rack_a/b`,

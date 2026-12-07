@@ -1,6 +1,7 @@
 # Lucky — neon pink punk slime monster from Planet California. 16x24, feet on the bottom row.
-# Three left-leaning slime spikes with green glowing tips, side-eye, sneer, studded belt,
-# dark boots, green knuckles and a green drip down the right side of the head.
+# Three left-leaning slime spikes with green glowing tips, three eyes in a row giving side-eye, sneer,
+# studded belt, dark boots, green knuckles and a green drip down the right side of the head.
+# From the side all three eyes still show, crowded up against the edge Lucky is facing.
 name: lucky
 frame: 16x24
 palette:
@@ -43,9 +44,9 @@ frame 0: down stand
 .kpgpkpgpkpgpk..
 .kppppppppppppk.
 .kpPPpppppppppk.
-.kppkkppppkkppk.
-.kppwwppppwwpgk.
-.kppkwppppkwpgk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
 .kpppppppppppGk.
 .kppppppkkkppdk.
 ..kppkkkpppppk..
@@ -69,9 +70,9 @@ frame 1: down step a (right foot lifted)
 .kpgpkpgpkpgpk..
 .kppppppppppppk.
 .kpPPpppppppppk.
-.kppkkppppkkppk.
-.kppwwppppwwpgk.
-.kppkwppppkwpgk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
 .kpppppppppppGk.
 .kppppppkkkppdk.
 ..kppkkkpppppk..
@@ -95,9 +96,9 @@ frame 2: down step b (left foot lifted)
 .kpgpkpgpkpgpk..
 .kppppppppppppk.
 .kpPPpppppppppk.
-.kppkkppppkkppk.
-.kppwwppppwwpgk.
-.kppkwppppkwpgk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
 .kpppppppppppGk.
 .kppppppkkkppdk.
 ..kppkkkpppppk..
@@ -199,9 +200,9 @@ frame 6: left stand
 ..kkkkpgpkpgpkk.
 .kppppppppppppk.
 .kpPpppppppppdk.
-.kpkkppppppppdk.
-.kpwwppppppppdk.
-.kpkwppppppppdk.
+.kkkpkkpkkpppdk.
+.kwwpwwpwwpppdk.
+.kkwpkwpkwpppdk.
 .kpppppppppppdk.
 .kkppppppppppdk.
 ..kkpppppppppk..
@@ -225,9 +226,9 @@ frame 7: left step a (near leg forward)
 ..kkkkpgpkpgpkk.
 .kppppppppppppk.
 .kpPpppppppppdk.
-.kpkkppppppppdk.
-.kpwwppppppppdk.
-.kpkwppppppppdk.
+.kkkpkkpkkpppdk.
+.kwwpwwpwwpppdk.
+.kkwpkwpkwpppdk.
 .kpppppppppppdk.
 .kkppppppppppdk.
 ..kkpppppppppk..
@@ -251,9 +252,9 @@ frame 8: left step b (far leg forward)
 ..kkkkpgpkpgpkk.
 .kppppppppppppk.
 .kpPpppppppppdk.
-.kpkkppppppppdk.
-.kpwwppppppppdk.
-.kpkwppppppppdk.
+.kkkpkkpkkpppdk.
+.kwwpwwpwwpppdk.
+.kkwpkwpkwpppdk.
 .kpppppppppppdk.
 .kkppppppppppdk.
 ..kkpppppppppk..
@@ -280,8 +281,8 @@ frame 9: melt a (slumping)
 ..kpgpkpgpkpgpk.
 .kppppppppppppk.
 .kpPpppppppppdk.
-.kppkkppppkkpdk.
-.kpkwkppppkwkdk.
+.kppkkpkkpkkpdk.
+.kppkwpkwpkwpdk.
 .kpppppppppppdk.
 .kppppkkkkpppdk.
 .kpppppppppppdk.
@@ -317,8 +318,8 @@ frame 10: melt b (puddle)
 .......k...k....
 ......kgk.kgk...
 .kkkkkpgpkpgpkk.
-.kpwwpppppppwwpk
-kppkwppppppkwppk
+.kpwwppwwpppwwpk
+kppkwppkwppkwppk
 kpPpppppppppppdk
 kppppkkkkppppppk
 kkkkkkkkkkkkkkkk
@@ -329,9 +330,9 @@ frame 11: reform pop (overshoot: thin and tall, arms flung up)
 kkkpgpkpgppgpkkk
 kgkppppppppppkgk
 kpkpPPpppppppkpk
-kpkpkkppppkkpkpk
-kpkpwwppppwwpkpk
-kpkpkwppppkwpkpk
+kpkpkkpkkpkkpkpk
+kpkpwwpwwpwwpkpk
+kpkpkwpkwpkwpkpk
 kpkppppppppppkpk
 kpkppppkkkppdkpk
 kpkkppppppppkkpk
@@ -355,9 +356,9 @@ frame 12: channel a (right arm raised, glowing green)
 .kpgpkpgpkpgkggk
 .kppppppppppkggk
 .kpPPpppppppkggk
-.kppkkppppkkkggk
-.kppwwppppwwkggk
-.kppkwppppkwkggk
+.kppkkpkkpkkkggk
+.kppwwpwwpwwkggk
+.kppkwpkwpkwkggk
 .kppppppppppkggk
 .kppppppkkkpkggk
 ..kppkkkppppkggk
@@ -381,9 +382,9 @@ frame 13: channel b (arm flaring, white-hot core)
 .kpgpkpgpkpgkwwk
 .kppppppppppkwgk
 .kpPPpppppppkgwk
-.kppkkppppkkkwgk
-.kppwwppppwwkgwk
-.kppkwppppkwkwgk
+.kppkkpkkpkkkwgk
+.kppwwpwwpwwkgwk
+.kppkwpkwpkwkwgk
 .kppppppppppkgwk
 .kppppppkkkpkwgk
 ..kppkkkppppkggk
@@ -407,9 +408,9 @@ frame 14: bristle a (spikes straight up and spread, brows down)
 .kgpkkpgpkkpgpk.
 .kppppppppppppk.
 .kpPPpppppppppk.
-.kpkkpppppppkkk.
-.kppkwppppkwppk.
-.kppwwppppwwpgk.
+.kpkkppkkpppkkk.
+.kppkwpkwpkwppk.
+.kppwwpwwpwwpgk.
 .kpppppppppppGk.
 .kpppppkkkkppdk.
 ..kppkkkpppppk..
@@ -433,9 +434,9 @@ kgk...kgk...kgk.
 kgpkkkpgpkkkpgk.
 .kppppppppppppk.
 .kpPPpppppppppk.
-.kpkkpppppppkkk.
-.kppkwppppkwppk.
-.kppwwppppwwpgk.
+.kpkkppkkpppkkk.
+.kppkwpkwpkwppk.
+.kppwwpwwpwwpgk.
 .kpppppppppppGk.
 .kpppppkkkkppdk.
 ..kppkkkpppppk..
@@ -459,9 +460,9 @@ frame 16: stomp a (foot up)
 .kpgpkpgpkpgpk..
 .kppppppppppppk.
 .kpPPpppppppppk.
-.kppkkppppkkppk.
-.kppwwppppwwpgk.
-.kppkwppppkwpgk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
 .kpppppppppppGk.
 .kppppppkkkppdk.
 ..kppkkkpppppk..
@@ -486,9 +487,9 @@ frame 17: stomp b (down, squashed, impact)
 .kpgpkpgpkpgpk..
 .kppppppppppppk.
 .kpPPpppppppppk.
-.kppkkppppkkppk.
-.kppwwppppwwpgk.
-.kppkwppppkwpgk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
 .kpppppppppppGk.
 .kppppppkkkppdk.
 ..kppkkkpppppk..

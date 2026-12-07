@@ -145,9 +145,9 @@ palette: ...
 piece front: 10x5                               # a small drawing
 k........k
 kkkkkkkkkk
-kceekkceek
-keeekkeeek
-.kkk..kkk.
+kcekcekcek
+keekeekeek
+.kk.kk.kk.
 place: frames: 0 1 2 11  piece: front  at: 3,4  # stamped on these frames, top-left corner at x,y
 place: frames: 14 15     piece: front  at: 3,5
 ```

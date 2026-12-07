@@ -150,6 +150,8 @@ async function main() {
     const menuTop = () => ev(() => { const t = window.__slime.services.ui.debugState().top; return t ? { type: t.type, state: t.state, selected: t.selected, items: t.items } : null; });
     const waitMenu = (n) => waitFn((n) => { const t = window.__slime.services.ui.debugState().top; return !!t && t.type === 'menu' && t.state === 'open' && t.items === n; }, n);
     const CYAN = [64, 224, 240, 255];     // the lens glint
+    const WHITE = [248, 248, 248, 255];   // the white of an eye
+    const EYES = [4, 7, 10];              // Lucky has three: the x of each on the map sheet, on row 6 of frame 0
     const same = (a, b) => Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i]);
 
     await page.goto(url, { waitUntil: 'load', timeout: READY_TIMEOUT_MS });
@@ -164,6 +166,9 @@ async function main() {
     let p = await look('player', [0, 4, 6]);
     check('Lucky starts on the plain sheet (the Beat-Up Guitar is not drawn on the map)', p.sheet === 'lucky' && p.tex === 'lucky', p);
     check('no lens on the plain sheet', !same(p.px, CYAN), p.px);
+    let eyes = [];
+    for (const x of EYES) eyes.push((await look('player', [0, x, 6])).px);
+    check('Lucky has three eyes on the plain sheet', eyes.every((c) => same(c, WHITE)), eyes);
 
     await ev(() => window.__slime.give('slime_sunglasses', 1));
     await page.waitForTimeout(100);
@@ -196,6 +201,9 @@ async function main() {
     check('back on the map Lucky is drawn in the sunglasses', p.tex === 'lucky+slime_sunglasses', p);
     check('the sheet scripts see is still lucky', p.sheet === 'lucky', p);
     check('the lens glint is where the eye was', same(p.px, CYAN), p.px);
+    eyes = [];
+    for (const x of EYES) eyes.push((await look('player', [0, x, 6])).px);
+    check('three lenses, a glint over each eye', eyes.every((c) => same(c, CYAN)), eyes);
     check('the idle animation belongs to the dressed sheet', p.anim === 'lucky+slime_sunglasses_idle_down' || p.anim === 'lucky+slime_sunglasses_idle_up', p);
     await shot('gear_map_sunglasses');
 
@@ -272,6 +280,8 @@ async function main() {
     check('Lucky fights in the sunglasses with the pedalboard and the Telecaster', a.tex === 'lucky_battle+slime_sunglasses+fried_pedalboard+thrift_telecaster' && a.base === 'lucky_battle', a);
     check('lens, orange body and a pedal are in the battle frame', same(a.px[0], CYAN) && same(a.px[1], [232, 136, 48, 255]) && same(a.px[2], [57, 255, 138, 255]), a.px);
     check('the battle idle is the dressed sheet\'s', /^lucky_battle\+.*_idle$/.test(a.anim || ''), a.anim);
+    const lenses = await actor('lucky', [[9, 8], [14, 8], [19, 8]]);
+    check('three lenses in battle, a glint over each eye', lenses.px.every((c) => same(c, CYAN)), lenses.px);
     let ph = await actor('phoenix', [[12, 21], [10, 22]]);
     check('Phoenix with the Trash Bag has no bass, and the vest shows', ph.tex === 'phoenix_battle+denim_vest' && same(ph.px[0], [60, 92, 156, 255]), ph);
     await page.waitForTimeout(400);
