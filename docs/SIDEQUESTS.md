@@ -78,7 +78,8 @@ CONFUSED, and in a fight with beige in it the beige pushes them half as hard.
 
 ## Chapter by chapter
 
-One or two a chapter. A chapter with two locations gets one in each. Only the Chapter 8 row is canon.
+One or two a chapter. A chapter with two locations gets one in each. The cat, VALET and THE VFW are canon. Every
+other row is proposal.
 
 | Ch | Sidequest | What you do | Pays |
 |---|---|---|---|
