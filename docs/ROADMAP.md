@@ -12,6 +12,8 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **In place:** Foundations (below).
 - **Next:** Chapter 3, "The Merch Table Incident". Its brief is not written yet. The first step is
   `docs/chapters/CH03_BRIEF.md`, then the design spec.
+- **Queued for the shipped chapters:** two optional retrofits, the tab on the hydrant flyer (Chapter 1) and VALET
+  (Chapter 2). Both are specced in `docs/SIDEQUESTS.md` under "Retrofits to the shipped chapters".
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -183,6 +185,11 @@ nothing respawns, 312 (DAMAGE), the band broke up) are in `docs/GAGS_FOURTH_WALL
 - **New:** Sludge Duel II. Winning by damage is a game over with its own card. The real win is matching Kurt:
   slow-beat input, Phoenix's drone, Diego's COMMUNE, and Sticky's job is to not play. Kurt becomes the vehicle.
 - **Plants:** the zine pull-quote on the bulletin feed. Lucky does not see it. Phoenix closes the feed.
+- **Optional:** THE VFW, the first landing once Kurt is the vehicle. David is at the board. It writes
+  `flags.metDavid`. It needs a strip below the battle frame, which Chapter 12 needs anyway. See
+  `docs/SIDEQUESTS.md`.
+- **In hand:** `kurt_map`, Kurt as the vehicle (`tools/sprites/kurt_map.txt`, 32x48, the same anims as
+  `van_map`). Nothing uses it yet.
 
 ### Chapter 9: Planet California
 
@@ -190,6 +197,7 @@ nothing respawns, 312 (DAMAGE), the band broke up) are in `docs/GAGS_FOURTH_WALL
   mid-sentence. Rebuttals heal him. The roof: commands grey out one by one, then come back, and the count-in is
   the timing window. Bajonka's first invoice is debited on screen.
 - **Reads:** the pod-bay slap from Chapter 1. `vars.billboardsTagged` from the freefall, if it is cheap to honor.
+  The tab from the hydrant flyer: with it, the line under LUCKY: COME HOME (bible, "Under the billboard").
 - **Never cut:** UNIT 3. NOW LEASING. The missing billboard and the four bolts. The clipping left on the carpet.
 - **Lucky decides:** whether invoices take real money (bible open question 4).
 
@@ -250,6 +258,9 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | GUITAR SWING (`flags.guitarSwing`) | Ch 2, the Riot Solo | every chapter with a drummer on stage | |
 | The POTATO BELT sticker, The Mohawk | Ch 2, the barn and the door | every chapter until the collision takes what is not worn | |
 | `flags.tollClipped`, `flags.bajonkaParked`, `vars.parkTries` | Ch 2, the road | optional lines later | |
+| Tab (NO) (key item, optional) | Ch 1, the hydrant; or Ch 5, the stairwell | Ch 5, Ch 9 (the line under the billboard), Ch 10 (the hydrant) | never leaves; see `docs/SIDEQUESTS.md` |
+| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` | Ch 2, the trench (VALET) | Ch 9 (optional line) | |
+| `flags.metDavid` | Ch 8, the VFW (optional) | Ch 11 (the last postcard), Ch 12 (the airlock) | default: not met |
 | `smfos.settings` (TIMING, volumes, text speed) and `smfos.meta` | Ch 2, Options | every later rhythm system | kept on the machine, outside the save |
 | Little Guy | Ch 3 | cup holder to the end; Ch 11 goes with Diego | |
 | Contract signed unread | Ch 3 | Ch 7 (Lucky reads every page) | |
@@ -280,17 +291,17 @@ Use the bible's Default until Lucky answers. Ask again when the chapter's spec i
 
 | Before | Question | Where |
 |---|---|---|
+| Ch 3 | Which sidequests live, and whether they are flyers | `docs/SIDEQUESTS.md` |
 | Ch 4 | The rascal's origin (it changes Greg's first scene) | bible open question 6 |
+| Ch 8 | Whether the VFW is ever required | `docs/SIDEQUESTS.md` |
 | Ch 9 | Do invoices take real money | bible 4 |
 | Ch 10 | The second boss; Ryan's one caption; where STICKY-R happens | bible 1, 2, 5 |
 | Ch 10 | Trace of Mom; backing out mid-fight; the cymbal answer; the lady in the summon | rider doc |
 | Ch 10 | A cultural read of the ceremony | rider doc, "Before this ships" |
-| Ch 11 | Diego's postcards; how David gets there | bible 7, 8 |
+| Ch 11 | Diego's postcards | bible 7 |
 | Ch 12 | How Greg's bass reaches the yacht | bible 3 |
 | Any time | Zerkel Pit as a playable gig in Chapter 1 | bible 9 |
 
-Question 8 has an early version: if David should be met before the last chapter, a VFW gig has to exist by
-Chapter 8 or 9. Raise it when Chapter 8 is specced.
 
 ## Cutting
 

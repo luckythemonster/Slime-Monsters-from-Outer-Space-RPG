@@ -71,7 +71,7 @@ This is the game's fourth honest fight: Palmer's cannot be lost, the Sludge Duel
 
 *(canon, Lucky)* David is human. He is the sound guy from the VFW. He plays guitar at the end.
 
-- **Where he comes from (proposal).** Diego's road trip. The last postcard is from a VFW hall, Veterans of Foreign Worlds: "The sound guy here is the best guitarist I've ever heard, man. He's never played a show. He just turns other people up." Diego moved to synth, so the guitar chair was his to fill. At the airlock, "I brought one" means a vibe and a guitarist.
+- **Where he comes from (proposal).** Diego's road trip. The last postcard is from a VFW hall, Veterans of Foreign Worlds: "The sound guy here is the best guitarist I've ever heard, man. He's never played a show. He just turns other people up." Diego moved to synth, so the guitar chair was his to fill. At the airlock, "I brought one" means a vibe and a guitarist. The band can also have met him already: the VFW is an optional gig in Chapter 8, and he is at the board *(canon, Lucky; see `docs/SIDEQUESTS.md`)*. Then the postcard is Diego going back.
 - **Slot.** A guest for the last chapter, the way Alibi is in Chapter 10. *(canon, Lucky)*
 - **Voice.** He talks like a sound guy: check, levels, less of everything. He has spent years making other bands sound good.
 - **The handoff.** Lucky has not touched the hubcap guitar since the fence. At the load-in they hold it out. David: "What's it tuned to?" Lucky: "Loud." He looks at the nuclear amplifier: "Is this up to code?" Nobody answers. Then Lucky, at the mic, asks the oldest singer question there is: "Can I get more me?" David: "You've got all of you." *(new)*
