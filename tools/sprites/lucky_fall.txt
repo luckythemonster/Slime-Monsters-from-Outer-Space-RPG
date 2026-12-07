@@ -1,6 +1,7 @@
 # Lucky, freefall (DESIGN.md E22 / FreefallScene): a flattened streaking slime blob seen from above, spikes
-# trailing up, side-eye and sneer on the leading face, studded belt along the bottom. glide 2, bank_left 1,
-# bank_right 1 (mirrored), then the same four with the Spiky Slime Sunglasses on. 24x16, origin centre.
+# trailing up, three eyes giving side-eye and a sneer on the leading face, studded belt along the bottom.
+# glide 2, bank_left 1, bank_right 1 (mirrored), then the same four with the Spiky Slime Sunglasses on
+# (three lenses on one bar). 24x16, origin centre.
 name: lucky_fall
 frame: 24x16
 palette:
@@ -30,9 +31,9 @@ frame 0: glide a
 ..kkpppkkkpppkkkpppkk...
 .kppppppppppppppppppppk.
 kpPPppppppppppppppppppdk
-kpPpppkkppppppkkppppppdk
-kppppkwwkppppkwwkpppppGk
-kppppkkwkppppkkwkppppggk
+kpPpkkppppkkppppkkppppdk
+kppkwwkppkwwkppkwwkpppGk
+kppkkwkppkkwkppkkwkppggk
 kppppppppppppppppppppgGk
 kpppppppkkkkpppppppppddk
 .kpppppppppppppppppppdk.
@@ -48,9 +49,9 @@ frame 1: glide b
 ..kkpppkkkpppkkkpppkk...
 .kppppppppppppppppppppk.
 kpPPppppppppppppppppppdk
-kpPpppkkppppppkkppppppdk
-kppppkwwkppppkwwkpppppgk
-kppppkkwkppppkkwkppppgGk
+kpPpkkppppkkppppkkppppdk
+kppkwwkppkwwkppkwwkpppgk
+kppkkwkppkkwkppkkwkppgGk
 kppppppppppppppppppppGgk
 kpppppppkkkkpppppppppddk
 .kpppppppppppppppppppdk.
@@ -65,11 +66,11 @@ frame 2: bank left
 ..kkpppk.kpgpk.kkgk.....
 .kppppppkkpppkkkpgpk....
 kpPPpppppppppppppppkk...
-kpPpppkkppppppppppppppk.
-kppppkwwppppppkkppppppdk
-kppppkkwkppppkwwppppppdk
-kpppppppkppppkkwkpppppGk
-kpppppppppppppppkppppggk
+kpPpkkppppkkppppppppppk.
+kppkwwpppkwwppppkkppppdk
+kppkkwkppkkwkppkwwppppdk
+kpppppkpppppkppkkwkpppGk
+kpppppppppppppppppkppggk
 .kppppppkkkkpppppppppgGk
 .kdelelepppppppppppppddk
 ..kkddddlelelelepppppdk.
@@ -83,11 +84,11 @@ frame 3: bank right
 .....kgkk.kpgpk.kpppkk..
 ....kpgpkkkpppkkppppppk.
 ...kkpppppppppppppppPPpk
-.kppppppppppppppkkpppPpk
-kdppppppkkppppppwwkppppk
-kdppppppwwkppppkwkkppppk
-kGpppppkwkkppppkpppppppk
-kggppppkpppppppppppppppk
+.kppppppppppkkppppkkpPpk
+kdppppkkppppwwkpppwwkppk
+kdppppwwkppkwkkppkwkkppk
+kGpppkwkkppkpppppkpppppk
+kggppkpppppppppppppppppk
 kGgpppppppppkkkkppppppk.
 kddpppppppppppppeleledk.
 .kdpppppelelelelddddkk..
@@ -102,10 +103,10 @@ frame 4: glide shades a
 ..kkpppkkkpppkkkpppkk...
 .kppppppppppppppppppppk.
 kpPPppppppppppppppppppdk
-kpPppkkkkkkkkkkkkpppppdk
-kppppkeeeekkeeeekpppppGk
-kppppkceeekkceeekppppggk
-kppppkkkkkkkkkkkkppppgGk
+kpkkkkkkkkkkkkkkkkkkppdk
+kpkeeeekkeeeekkeeeekppGk
+kpkceeekkceeekkceeekpggk
+kpkkkkkkkkkkkkkkkkkkpgGk
 kpppppppkkkkpppppppppddk
 .kpppppppppppppppppppdk.
 .kdelelelelelelelelelek.
@@ -120,10 +121,10 @@ frame 5: glide shades b
 ..kkpppkkkpppkkkpppkk...
 .kppppppppppppppppppppk.
 kpPPppppppppppppppppppdk
-kpPppkkkkkkkkkkkkpppppdk
-kppppkeeeekkeeeekpppppgk
-kppppkceeekkceeekppppgGk
-kppppkkkkkkkkkkkkppppGgk
+kpkkkkkkkkkkkkkkkkkkppdk
+kpkeeeekkeeeekkeeeekppgk
+kpkceeekkceeekkceeekpgGk
+kpkkkkkkkkkkkkkkkkkkpGgk
 kpppppppkkkkpppppppppddk
 .kpppppppppppppppppppdk.
 .kdelelelelelelelelelek.
@@ -137,12 +138,12 @@ frame 6: bank left shades
 ..kkpppk.kpgpk.kkgk.....
 .kppppppkkpppkkkpgpk....
 kpPPpppppppppppppppkk...
-kpPppkkkppppppppppppppk.
-kppppkeekkkkkkkkppppppdk
-kppppkceeekkeeeekpppppdk
-kppppkkkeekkceeekpppppGk
-kpppppppkkkkkkkkkppppggk
-.kppppppkkkkppppkppppgGk
+kpkkkkkkkkkkkkppppppppk.
+kpkeeeekkeeeekkkkkkkppdk
+kpkceeekkceeekkeeeekppdk
+kpkkkkkkkkkkkkkceeekppGk
+kpppppppppppppkkkkkkpggk
+.kppppppkkkkpppppppppgGk
 .kdelelepppppppppppppddk
 ..kkddddlelelelepppppdk.
 ....kkkkddddddddlelelek.
@@ -155,12 +156,12 @@ frame 7: bank right shades
 .....kgkk.kpgpk.kpppkk..
 ....kpgpkkkpppkkppppppk.
 ...kkpppppppppppppppPPpk
-.kppppppppppppppkkkppPpk
-kdppppppkkkkkkkkeekppppk
-kdpppppkeeeekkeeeckppppk
-kGpppppkeeeckkeekkkppppk
-kggppppkkkkkkkkkpppppppk
-kGgppppkppppkkkkppppppk.
+.kppppppppkkkkkkkkkkkkpk
+kdppkkkkkkkeeeekkeeeekpk
+kdppkeeeekkeeeckkeeeckpk
+kGppkeeeckkkkkkkkkkkkkpk
+kggpkkkkkkpppppppppppppk
+kGgpppppppppkkkkppppppk.
 kddpppppppppppppeleledk.
 .kdpppppelelelelddddkk..
 .kelelelddddddddkkkk....

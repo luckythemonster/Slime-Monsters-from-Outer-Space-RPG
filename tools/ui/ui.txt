@@ -481,7 +481,7 @@ kkkk
 region setlist_party:
 ..kkkk..
 .kppppk.
-kpwppwpk
+kpwpwpwk
 kppppppk
 kpkppkpk
 .kppppk.

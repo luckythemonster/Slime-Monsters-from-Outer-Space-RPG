@@ -88,6 +88,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   add a second band on Planet California. `docs/design-proposals/` still names him in old text. That text is
   not canon.
 - **Lucky's Mom is never on screen.** Dad is human. Lucky is half human.
+- **Lucky has three eyes.** Every drawing of Lucky shows all three: sprites, portraits, icons, anything new.
+  What Lucky wears over them has a lens for each. The Spiky Slime Sunglasses have three.
 - **No real people.** No real musician, politician or public figure appears as a character or gets invented
   dialogue. The game uses original stand-ins, already written in the bible. Do not add a name or a likeness that
   points at a real person.

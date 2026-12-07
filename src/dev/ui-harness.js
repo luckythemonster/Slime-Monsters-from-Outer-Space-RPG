@@ -58,7 +58,7 @@ PIECES.win_r = flipH(PIECES.win_l);
 
 const SLIME_ROWS = [
   '................', '................', '......PPPP......', '....PPPPPPPP....', '...PLLPPPPPPP...',
-  '..PPLPPPPPPPPP..', '..PPPPPPPPPPPP..', '.PPPPPPPPPPPPPP.', '.PPPKKPPPPKKPPP.', '.PPPKSPPPPKSPPP.',
+  '..PPLPPPPPPPPP..', '..PPPPPPPPPPPP..', '.PPPPPPPPPPPPPP.', '.PPKKPPKKPPKKPP.', '.PPKSPPKSPPKSPP.',
   '.PPPPPPPPPPPPPP.', '.PPPPPPMMMPPPPP.', '.PPPPPPPPPPPPPP.', '.PPPPPPPPPPPPPM.', '..MMMMMMMMMMMM..', '................',
 ];
 

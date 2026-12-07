@@ -1,5 +1,6 @@
-# Gear layer: the Spiky Slime Sunglasses on Lucky's map sprite. Dark lenses, a cyan glint, a spike at each
-# end of the bar (the same shades as lucky_fall). Nothing shows from behind. On the puddle they float.
+# Gear layer: the Spiky Slime Sunglasses on Lucky's map sprite. Three dark lenses, one over each eye, a cyan
+# glint in each, a spike at each end of the bar (the same shades as lucky_fall). Nothing shows from behind.
+# On the puddle they float.
 name: lucky__slime_sunglasses
 layer: lucky
 frame: 16x24
@@ -12,19 +13,19 @@ palette:
 piece front: 10x5
 k........k
 kkkkkkkkkk
-kceekkceek
-keeekkeeek
-.kkk..kkk.
+kcekcekcek
+keekeekeek
+.kk.kk.kk.
 
-piece side: 8x4
-kkkkkkkk
-kceek...
-keeek...
-.kkk....
+piece side: 12x4
+kkkkkkkkkkkk
+.cekcekcek..
+.eekeekeek..
+.kk.kk.kk...
 
 piece puddle: 13x2
-kcekkkkkkkcek
-keek....keek.
+kcekkcekkkcek
+keekkeekkeek.
 
 place: frames: 0 1 2 11 12 13 16  piece: front  at: 3,4
 place: frames: 14 15 17           piece: front  at: 3,5

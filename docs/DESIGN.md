@@ -635,7 +635,7 @@ Key items (never sold, never used from the menu): Flyer (blank, until posted), B
 
 | Piece | On the map | In battle |
 |---|---|---|
-| Spiky Slime Sunglasses | dark lenses with a cyan glint, front and side; they float on the puddle | the same, with the arm along the head; they stay on through a hit |
+| Spiky Slime Sunglasses | three dark lenses, one over each eye, with a cyan glint in each, front and side; they float on the puddle | the same, with the arm along the head; they stay on through a hit |
 | Price-Tag Leather Jacket | black, open at the front, sleeves pushed up; one yellow pixel of tag at the hem. On Phoenix it goes over the hoodie, with a silver zip | body and sleeves; the tag hangs at the back hem. On Phoenix, zip and tag, under the bass |
 | Denim Vest | blue, no sleeves, one white patch on the chest and a bigger one on the back | body only, the arms stay bare; the patch on the back. On Phoenix, straps over the hoodie |
 | Thrift Telecaster | — | Lucky's guitar goes orange with a cream neck |
@@ -916,6 +916,8 @@ Not cuttable: `title`, `battle`, `four_dollars`, `pocket`, `rhythm_achieved`. Cu
 ## Content inventory
 
 Names are the `name:` keys in `tools/sprites`, `tools/tiles`, `tools/ui`; animation keys are `<sheet>_<anim>`. Sheets marked **(shipped)** already exist in the repo and are the reference for style.
+
+**Lucky has three eyes** on every sheet and in every portrait. From the front they sit in a row, and the side-eye is all three looking the same way. From the side all three still show, crowded up against the edge Lucky is facing. A mood variant is a palette swap of the same drawing, so it has them too. Eyewear has a lens for each eye.
 
 ### Overworld sprites (16×24 unless noted)
 
