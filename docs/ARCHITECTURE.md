@@ -280,7 +280,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"face": {"who": "lucky", "dir": "up"}}` / `{"face": {"who":"ryan","toward":"player"}}` | Facing. |
 | `{"teleport": {"map": "apartment", "x": 5, "y": 6, "facing": "down"}}` | Change map with fade. |
 | `{"spawn": {"id": "ryan", "sprite": "ryan", "x": 1, "y": 5, "facing": "right"}}` / `{"despawn": "ryan"}` | Temporary entities for cutscenes. |
-| `{"sprite": {"who": "ryan", "sheet": "ryan_eternity"}}` / `{"anim": {"who": "ryan", "key": "ryan_drum", "wait": false}}` | Swap sheet / play animation. |
+| `{"sprite": {"who": "ryan", "sheet": "ryan_eternity"}}` / `{"anim": {"who": "ryan", "key": "ryan_drum", "wait": false}}` | Swap sheet / play animation. A waited-on `anim` (no `"wait": false`) on an entity that is still on a scripted `move` starts when the move ends. |
 | `{"emote": {"who": "lucky", "type": "!"}}` | Emote bubble: `! ? … ♪ ♥ zzz`. |
 | `{"camera": {"shake": 400, "intensity": 0.01}}` / `{"camera": {"flash": 200, "color": "#ffffff"}}` / `{"camera": {"fade": "out", "ms": 400}}` / `{"camera": {"pan": {"x":..,"y":..,"ms":..}}}` / `{"camera": {"follow": "player"}}` | Camera effects. |
 | `{"wait": 500}` | Milliseconds. |
@@ -545,7 +545,7 @@ small window above the box's top-left. Pages advance on `confirm`; `confirm` dur
 ```js
 explore.entities            // Map<id, Entity>; 'player' is always present
 entity.walkPath(path, { speed: 'walk' | 'run' })   // → Promise, tile steps 'U','D','L','R','.'
-entity.face(dir); entity.setSheet(sheetName); entity.playAnim(key, { wait })  // → Promise when wait
+entity.face(dir); entity.setSheet(sheetName); entity.playAnim(key, { wait })  // → Promise when wait; a waited-on call mid-walkPath starts when the path ends
 entity.sheet / entity.texSheet                    // the sheet named / the texture drawn (with gear layers, section 3.1)
 explore.dressSheet(sheet, entityOrDef)            // → texture key for a party member's sheet with their gear on
 entity.drop({ from, ms, shadow })                 // → Promise, resolves on impact (the {"drop"} command)

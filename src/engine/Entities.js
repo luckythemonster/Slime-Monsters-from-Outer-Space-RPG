@@ -84,6 +84,8 @@ export class Entity extends Phaser.GameObjects.Sprite {
     this.targetX = def.x;
     this.targetY = def.y;
     this.idlePending = false;
+    /** The scripted walk in progress, if any (walkPath); a waited-on playAnim holds for it. */
+    this.pathDone = null;
     this.emoteObj = null;
     this.emoteTimer = null;
     /** Tiles wide the sprite is centred on (E15). */
@@ -292,6 +294,9 @@ export class Entity extends Phaser.GameObjects.Sprite {
    */
   playAnim(key, { wait = true } = {}) {
     if (!this.scene.anims.exists(key)) { console.warn(`[entities] unknown animation "${key}"`); return Promise.resolve(); }
+    // An animation the script waits on, asked for mid-walk, starts when the walk ends. A step that finished
+    // after it began would swap it for the idle pose, and the wait would never end (CRASH in the alley).
+    if (wait && this.pathDone) return this.pathDone.then(() => (this.scene && this.active ? this.playAnim(key, { wait }) : undefined));
     key = this.dressedAnim(key);
     // A finished step defers its idle to the next preUpdate; an explicit animation must not be clobbered by it.
     this.idlePending = false;
@@ -399,7 +404,13 @@ export class Entity extends Phaser.GameObjects.Sprite {
    * @param {string} path
    * @param {{speed?: 'walk'|'run', ghost?: boolean}} [opts]
    */
-  async walkPath(path, { speed = 'walk', ghost = this.ghost } = {}) {
+  walkPath(path, opts) {
+    const done = this.walkSteps(path, opts).finally(() => { if (this.pathDone === done) this.pathDone = null; });
+    this.pathDone = done; // what a waited-on playAnim holds for
+    return done;
+  }
+
+  async walkSteps(path, { speed = 'walk', ghost = this.ghost } = {}) {
     for (const ch of String(path)) {
       if (!this.scene || !this.active) return;
       if (ch === '.') { await this.pause(stepMs(speed)); continue; }
