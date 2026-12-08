@@ -21,7 +21,7 @@ import { dressedSheet } from '../engine/Gear.js';
 import BattleHUD from '../ui/BattleHUD.js';
 import BattleBackground from '../ui/BattleBackground.js';
 import { spawnDamage } from '../ui/DamageText.js';
-import { COLORS, textStyle } from '../ui/theme.js';
+import { COLORS, readMs, textStyle } from '../ui/theme.js';
 import { UI_KEY } from '../ui/atlas.js';
 import { CAPTION_BOX } from '../ui/DialogueBox.js';
 
@@ -674,7 +674,7 @@ export default class BattleScene extends Phaser.Scene {
         await this.ui.say({ who: 'ryan_caption', text: ev.text });
         break;
       case 'toast':
-        this.ui.toast(ev.text, scaleMs(1400), { tip: !!ev.tip });
+        this.ui.toast(ev.text, scaleMs(readMs(ev.text, 1400)), { tip: !!ev.tip });
         break;
       case 'anim':
         await this.playAnim(ev.who, ev.key);

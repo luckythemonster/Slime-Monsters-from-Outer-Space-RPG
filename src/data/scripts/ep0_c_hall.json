@@ -14,7 +14,7 @@
     { "face": { "who": "ryan", "dir": "right" } },
     { "face": { "who": "player", "toward": "ryan" } },
     { "say": "My brain thinks that's structurally impossible.", "who": "phoenix" },
-    { "say": "That's Ryan.", "who": "brian" },
+    { "say": "That's the drummer.", "who": "brian" },
     { "face": { "who": "ryan", "dir": "down" } },
     { "anim": { "who": "ryan", "key": "ryan_nod", "wait": true } },
     { "wait": 400 },

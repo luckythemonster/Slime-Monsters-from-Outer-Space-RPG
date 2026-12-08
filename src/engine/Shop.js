@@ -12,8 +12,12 @@
 //
 // Every field is optional. Prices come from items.json / equipment.json `price`.
 import { evaluate } from './Conditions.js';
+import { expandVars } from './TextVars.js';
 
 const QTY_MAX = 9;
+/** Row widths in columns. 26 is the widest a list can be (w 234, inside the 8..248 window). */
+const BUY_COLS = 25;
+const SELL_COLS = 26;
 
 /** Normalise a shops.json entry into one shape. */
 export function normalizeShop(id, def = {}) {
@@ -66,6 +70,24 @@ export function stockFor(shop, state) {
 }
 
 const pad = (s, n) => (s.length >= n ? s.slice(0, n) : s + ' '.repeat(n - s.length));
+/**
+ * One shop row, `cols` wide: the name on the left, the price flush right, at least one space between. A name
+ * that does not fit is cut at a word when that keeps two thirds of the room, and inside the last word when it
+ * does not (two Left-Behind instruments have to stay two rows). `cut` says so: the row's hint then opens with
+ * the whole name.
+ */
+export function shopRow(name, price, cols) {
+  name = String(name);
+  const n = cols - String(price).length - 1;
+  if (name.length <= n) return { label: `${pad(name, n + 1)}${price}`, cut: false };
+  let head = name.slice(0, n - 1);
+  const words = head.split(' ');
+  if (words.length > 1 && name[n - 1] !== ' ') {
+    const atWord = words.slice(0, -1).join(' ');
+    if (atWord.length * 3 >= n * 2) head = atWord;
+  }
+  return { label: `${pad(`${head.trimEnd()}…`, n + 1)}${price}`, cut: true };
+}
 const money = (n) => `$${n}`;
 
 /**
@@ -82,7 +104,8 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
   const shop = normalizeShop(shopId, def);
   const inv = state.inventory;
   const defOf = (id) => inv.def(id);
-  const nameOf = (id) => (defOf(id) ? defOf(id).name : id);
+  // A name can carry a variable ("{var:bestSwing} (DAMAGE)"): lists and toasts show it filled in.
+  const nameOf = (id) => expandVars(defOf(id) ? defOf(id).name : id, state);
   const sfx = (n) => { try { audio && audio.sfx && audio.sfx(n); } catch { /* audio never breaks a shop */ } };
   const status = () => { if (typeof ui.status === 'function') ui.status(`${money(state.money)}`); };
 
@@ -118,7 +141,8 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
       const rows = ids.map((id) => {
         const d = defOf(id) || { name: id, desc: '' };
         const price = buyPrice(d);
-        return { id, price, label: `${pad(d.name, 20)}${pad(money(price), 5)}`, hint: `${d.desc || ''}`, disabled: price > state.money };
+        const row = shopRow(nameOf(id), money(price), BUY_COLS);
+        return { id, price, label: row.label, hint: `${row.cut ? `${nameOf(id)}. ` : ''}${d.desc || ''}`, disabled: price > state.money };
       });
       const i = await ui.menu(rows, { x: 8, y: 32, cancelable: true, selected: sel });
       if (i < 0) return;
@@ -145,11 +169,13 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
       const rows = entries.map((e) => {
         const price = sellPrice(shop, e.id, e.def);
         const refused = price === null;
-        // 22 name columns + 4 price columns = 26 (w 234, inside the 8..248 window); the quantity lives in the hint.
+        // The quantity lives in the hint.
+        const row = shopRow(nameOf(e.id), refused ? '--' : money(price), SELL_COLS);
+        const whole = row.cut ? `${nameOf(e.id)}. ` : '';
         return {
           id: e.id, price, qty: e.qty,
-          label: `${pad(e.def.name, 22)}${pad(refused ? '--' : money(price), 4)}`,
-          hint: refused ? "Won't take that." : `x${e.qty} in the bag. Sells for ${money(price)} each.`,
+          label: row.label,
+          hint: refused ? `${whole}Won't take that.` : `${whole}x${e.qty} in the bag. Sells for ${money(price)} each.`,
           disabled: refused,
         };
       });
