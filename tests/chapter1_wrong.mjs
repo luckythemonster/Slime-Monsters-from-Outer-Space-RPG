@@ -482,6 +482,7 @@ async function main() {
       if (l0 === 'Fight it' || l0 === 'Answer it' || l0 === 'Fight about it') return 1; // leave it / walk away
       if (l0 === 'Shop') return labels.length - 1; // Bye
       if (/^Buy it/.test(l0)) return 1; // Leave it
+      if (l0 === 'Tear one off') return 1; // Leave it: the tab is optional, and a sweep leaves the flyer whole
       notes.push(`menu with no policy: ${JSON.stringify(labels)}; cancelled`);
       return 'cancel';
     };
@@ -1412,6 +1413,16 @@ async function main() {
       await warp('street_cedar', 10, 14, 'down');
       r = await interact('the hydrant after No');
       await check("the hydrant flyer: SHE'S AT EXTREME NOISE. SHE'S FINE.", r.texts.some((t) => t.text.includes("SHE'S AT EXTREME NOISE")), r.texts.map((t) => t.text));
+      // the tab: offered and left, then torn, then gone. It is a key item with one line on it and no use in this chapter.
+      await check('the tab: offered, left, and still on the flyer', r.texts.some((t) => t.text.includes('Nobody has taken one.')) && !has(r.p.snap, 'no_tab') && !r.p.snap.flags.noTabTaken, { texts: r.texts.map((t) => t.text), inv: r.p.snap.inventory });
+      const tabBefore = { money: r.p.snap.money, xp: r.p.snap.party.map((m) => m.xp).join(',') };
+      pick((l) => l[0] === 'Tear one off', 0);
+      r = await interact('the hydrant, a tab torn off');
+      await check('the tab torn: Tab (NO) in the bag, "we are not cat people." / "We\'re not anything people."', qty(r.p.snap, 'no_tab') === 1 && r.p.snap.flags.noTabTaken === true
+        && r.texts.some((t) => t.who === 'phoenix' && t.text === 'My brain thinks we are not cat people.') && r.texts.some((t) => t.who === 'lucky' && t.text === "We're not anything people."), { texts: r.texts, inv: r.p.snap.inventory });
+      await check('the tab pays nothing: no money, no XP', r.p.snap.money === tabBefore.money && r.p.snap.party.map((m) => m.xp).join(',') === tabBefore.xp, { before: tabBefore, money: r.p.snap.money });
+      r = await interact('the hydrant after the tab');
+      await check('the hydrant after: (One tab is gone.), no second offer, still one tab', r.texts.some((t) => t.text === '(One tab is gone.)') && !r.texts.some((t) => t.text.includes('Nobody has taken one.')) && qty(r.p.snap, 'no_tab') === 1, { texts: r.texts.map((t) => t.text), inv: r.p.snap.inventory });
       // Lake St platform, toward City Sound: car 2, gangway B, car 3, the FORTY MINUTES card
       await flags({ visited_city_sound_hall: false, railCardCorrected: false });
       await warp('lake_street', 38, 10, 'right');

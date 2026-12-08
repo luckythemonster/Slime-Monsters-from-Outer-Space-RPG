@@ -172,6 +172,23 @@
         { "say": "A flyer taped to the hydrant.\nLOST: CAT. ANSWERS TO 'NO.'\n(Underneath: SHE'S AT EXTREME NOISE. SHE'S FINE.)", "who": "narrator" }
       ], "else": [
         { "say": "A flyer taped to the hydrant.\nLOST: CAT. ANSWERS TO 'NO.'", "who": "narrator" }
+      ] },
+      { "if": "flags.noTabTaken", "then": [
+        { "say": "(One tab is gone.)", "who": "narrator" }
+      ], "else": [
+        { "say": "Tear-off tabs along the bottom. A phone number, seven times. Nobody has taken one.", "who": "narrator" },
+        { "choice": [
+          { "text": "Tear one off", "then": [
+            { "sfx": "tear" },
+            { "give": { "item": "no_tab", "qty": 1 } },
+            { "set": { "flags.noTabTaken": true } },
+            { "if": "party.has('phoenix')", "then": [
+              { "say": "My brain thinks we are not cat people.", "who": "phoenix" },
+              { "say": "We're not anything people.", "who": "lucky" }
+            ] }
+          ] },
+          { "text": "Leave it", "then": [] }
+        ], "cancelIndex": 1 }
       ] }
     ] }
   ],
