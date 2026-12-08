@@ -167,20 +167,22 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 4. On return (the Freefall scene calls back): `teleport alley 9 8 facing:down` (the crater; `alley.onFirstEnter` runs CS-04).
 
 ### CS-04 `ep0_crash` (`alley.onFirstEnter`) — Toon 2 → 1
-1. `sprite player lucky` (back from the ball); black; `music null`; ambient `wind`; `camera fade in 400` on Phoenix at (12,6) with the trash bag (`phoenix` sheet, `trash_bag` frame).
+1. `sprite player lucky` (back from the ball), then hidden (`setEntity player visible:false`): Lucky is not in the alley yet. Black; `music null`; ambient `wind`; `camera fade in 400` on Phoenix at (12,6) with the trash bag (`phoenix` sheet, `trash_bag` frame).
 2. `say phoenix` "{speed:slow}…"
-3. `sfx crash`; `camera shake 900 0.03`; `camera flash 120`; `spawn crater sprite:crater 9 8`; `spawn crash_fx sprite:crash_word 10 4` (Toon 2: CRASH is an object); `move crash_fx "RRR" wait:true` — each dumpster it passes swaps to `dumpster_down` (`sprite dumpster_1 dumpster_down` ×4 between steps); `despawn crash_fx`.
-4. `sprite player lucky_puddle`; `wait 900`; `anim phoenix phoenix_glasses_push wait:true`.
-5. `say phoenix portrait:phoenix_tired` "My brain thinks you're going to have to pay the city for that pothole." `give item:pothole_invoice` (toast "Got Pothole Invoice. $1,400. It cannot be paid.").
-6. `anim player lucky_reform wait:true` (`sfx slime_pop` ×3 — pop-pop-pop); `sprite player lucky`.
-7. `say lucky` "My dad runs Demographic Alignment for the Vanguard. He thinks a personality is a market segment." / `say lucky` "Planet California is one billboard with a dental plan." / `say lucky` "My old band's still back there. Or they're not. I didn't check."
-8. `face phoenix toward:player`; `say phoenix` "I came here for college. The economy fell over. Rent didn't." / `say phoenix` "I'm a permanent resident of the Midwest now. It's a medical condition."
-9. `spawn aura sprite:aura_link 10 7`; `sfx feedback`; `say narrator` "They are made of the same stuff."; `despawn aura`.
-10. `say lucky` "I want to make the loudest, most obnoxious noise possible until this whole empire gets a migraine."
-11. `say phoenix` "Beats the day job."
-12. `sfx drone_whine`; `spawn drone sprite:drone_map 21 2`; `move drone "LLLLLLLDDD" speed:run wait:true`; `say drone` "ASSET LOCATED. INITIATING RETRIEVAL. PLEASE HOLD FOR A REPRESENTATIVE."; `emote player !`.
-13. `battle alley_drone onLose:gameover`; onWin: `despawn drone`; `spawn drone_wreck sprite:drone_wreck 14 8`; `party add phoenix` (her `onJoin` script equips Trash Bag + Hoodie); `set flags.metPhoenix, droneDefeated, phoenixJoined`.
-14. `say phoenix` "Come on. I've got a bin you can sleep in."; `music pothole`; **[EXT]** autosave to the active slot (`{"save":{"auto":true}}`; fallback: no autosave before City Sound). Phoenix trails the player from here.
+3. **The fall.** `sfx fall_whistle`; **[EXT E24]** `drop player sheet:lucky_fall anim:lucky_fall_glide_shades from:192 ms:900` — a shadow grows on (9,8) while the whistle falls; Lucky, flat and in the sunglasses from the freefall, is off screen for the first half and streaks in over the second.
+4. **KRATHOOM.** On impact: `sprite player lucky` + `anim player lucky_puddle` (a splat, no standing frame between); `spawn crater` at (9,8), not solid yet, glowing; `spawn krathoom_fx sprite:word_krathoom 9 7` over the splat (Toon 2: the impact word is an object); `sfx krathoom` + `sfx crash`; `camera flash 120`; `anim krathoom_fx word_krathoom_swing`; `camera shake 600 0.04` (6 px); `despawn krathoom_fx`.
+5. **CRASH.** `spawn crash_fx sprite:word_crash 9 6` out of the crater; `move crash_fx "RRRRRR" speed:run wait:false`; as it passes, the dumpsters at (10,5) and (12,5) come down (`spawn dumpster_3/4 sprite:obj_dumpster_tipped`), each with `sfx crash` and `camera shake 200 0.03`; it rolls straight through Phoenix, who doesn't flinch, and stops at (15,6), clear of them; `anim crash_fx word_crash_swing wait:true`; `despawn crash_fx`.
+6. Lucky stays a puddle; `wait 900`; `anim phoenix phoenix_glasses_push wait:true`.
+7. `say phoenix portrait:phoenix_tired` "My brain thinks you're going to have to pay the city for that pothole." `give item:pothole_invoice` (toast "Got Pothole Invoice. $1,400. It cannot be paid.").
+8. `anim player lucky_reform wait:true` (`sfx slime_pop` ×3 — pop-pop-pop); `face player down`; `move player "D"` out of the crater to (9,9); the crater becomes solid and interactable (`spawn crater … script:ep0_alley_crater solid:true`).
+9. `say lucky` "My dad runs Demographic Alignment for the Vanguard. He thinks a personality is a market segment." / `say lucky` "Planet California is one billboard with a dental plan." / `say lucky` "My old band's still back there. Or they're not. I didn't check."
+10. `face phoenix toward:player`; `say phoenix` "I came here for college. The economy fell over. Rent didn't." / `say phoenix` "I'm a permanent resident of the Midwest now. It's a medical condition."
+11. `spawn aura sprite:aura_link 10 7`; `sfx feedback`; `say narrator` "They are made of the same stuff."; `despawn aura`.
+12. `say lucky` "I want to make the loudest, most obnoxious noise possible until this whole empire gets a migraine."
+13. `say phoenix` "Beats the day job."
+14. `sfx drone_whine`; `spawn drone sprite:drone_map 21 2`; `move drone "LLLLLLLDDD" speed:run wait:true`; `say drone` "ASSET LOCATED. INITIATING RETRIEVAL. PLEASE HOLD FOR A REPRESENTATIVE."; `emote player !`.
+15. `battle alley_drone onLose:gameover`; onWin: `despawn drone`; `spawn drone_wreck sprite:drone_wreck 14 8`; `party add phoenix` (her `onJoin` script equips Trash Bag + Hoodie); `set flags.metPhoenix, droneDefeated, phoenixJoined`.
+16. `say phoenix` "Come on. I've got a bin you can sleep in."; `music pothole`; **[EXT]** autosave to the active slot (`{"save":{"auto":true}}`; fallback: no autosave before City Sound). Phoenix trails the player from here.
 
 ### CS-05 `ep0_signal` (interact, bass amp) — Toon 2
 1. `move phoenix` beside the amp (path computed from her position, `wait:true`); `say phoenix` "We need a drummer. I could put a flyer up at the coffee shop…"
@@ -881,6 +883,7 @@ Not cuttable: `title`, `battle`, `four_dollars`, `pocket`, `rhythm_achieved`. Cu
 | `eject` | pulse 50% buzz A2 200 ms, then noise 500 ms swell |
 | `static_burst` | white noise 350 ms, volume gated on/off every 2 frames |
 | `crash` | noise 400 ms at 1.0 + triangle C1 300 ms |
+| `fall_whistle` | sine slide C7→C5 over 900 ms with 9 Hz vibrato, a soft 12.5% pulse an octave down (Lucky drops into the alley) |
 | `pedal_stomp` | triangle thump + pulse click, 30 ms |
 | `unplug` | pulse 50% C4 20 ms + noise 15 ms (POP) |
 | `coffee_spill` | noise low-volume 400 ms "pour" |
@@ -1014,6 +1017,7 @@ Everything the design needs beyond `docs/ARCHITECTURE.md` as written, consolidat
 | E21 | Status-driven and HP-driven battle-sheet swaps for Lucky (`_rage`, `_deflated`, `_bruised`, `_flare`) | `BattleScene` | Only the `ko` frame changes. |
 | E22 | `FreefallScene` steering, billboard painting, `vars.billboardsTagged`, skippable after 8 s | `FreefallScene` | 12 s non-interactive autoscroll, `billboardsTagged = 5`. |
 | E23 | Menu `menu` key gains `KeyC`; `KeyM` mute and `KeyF` fullscreen toggles | `config.js` / `main.js` | Esc only. |
+| E24 | `drop` script command: an entity falls onto its own tile from above the screen with a growing shadow (Lucky's crash landing in CS-04) | `EventRunner` / `Entities` | Lucky appears on the crater already a puddle as KRATHOOM lands. |
 
 Tests: `tests/battle.test.mjs` must cover E1–E5 (each scripted battle end to end with a seeded RNG, including the round-8 and wipe backstops of The Chorus and the round-6 backstop of THE SET); `tests/data.test.mjs` validates every id in this document resolves.
 

@@ -151,8 +151,8 @@ object under several ids. `audio.playMusic('hub')` plays `west_bank`, `hasSong('
 | `level_up` | Level up | 160, 4/4 | 1 | 1.5 | **no** | — | C5→C7 arpeggio with an echo, crash on the top. |
 | `game_over` | Game over | 50, 5/4 | 1 | 6.0 | **no** | `gameover` | The dental_plan jingle in C minor at half speed. |
 
-Chapter 1 SFX (40 after the original 20): `caption_tick`, `count_click`, `stick_click`, `eject`, `static_burst`, `crash`,
-`pedal_stomp`, `coffee_spill`, `sparks`, `roof_peel`, `wall_blow`, `mohawk_pop`, `intercom_buzz` (2 s; retrigger while
+Chapter 1 SFX (41 after the original 20): `caption_tick`, `count_click`, `stick_click`, `eject`, `static_burst`, `crash`,
+`fall_whistle` (0.9 s slide whistle C7→C5 as Lucky drops into the alley), `pedal_stomp`, `coffee_spill`, `sparks`, `roof_peel`, `wall_blow`, `mohawk_pop`, `intercom_buzz` (2 s; retrigger while
 Dad talks), `glitch`, `thud`, `door_slam`, `unplug`, `pop_x3`, `amp_hum`, `krathoom`, `doom` / `crack` / `thud_word`
 (the three Eternity words: 40 / 50 / 30 Hz thumps with noise tails; `thud_low` is DESIGN.md's name for `thud_word`),
 `van_keys`, `tear`, `toon_up`, `gears`, `splash`, `phone_ring`, `click`, `drone_whine`, `power_chord`, `hair_back`,

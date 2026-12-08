@@ -7,6 +7,12 @@
       }
     },
     {
+      "setEntity": {
+        "id": "player",
+        "visible": false
+      }
+    },
+    {
       "music": null
     },
     {
@@ -26,11 +32,62 @@
       "who": "phoenix"
     },
     {
+      "sfx": "fall_whistle"
+    },
+    {
+      "drop": {
+        "who": "player",
+        "sheet": "lucky_fall",
+        "anim": "lucky_fall_glide_shades",
+        "from": 192,
+        "ms": 900,
+        "shadow": true
+      }
+    },
+    {
+      "sprite": {
+        "who": "player",
+        "sheet": "lucky"
+      }
+    },
+    {
       "anim": {
         "who": "player",
         "key": "lucky_puddle",
         "wait": false
       }
+    },
+    {
+      "spawn": {
+        "id": "crater",
+        "sprite": "obj_crater",
+        "x": 9,
+        "y": 8,
+        "facing": "down",
+        "type": "object",
+        "solid": false
+      }
+    },
+    {
+      "anim": {
+        "who": "crater",
+        "key": "obj_crater_glow",
+        "wait": false
+      }
+    },
+    {
+      "spawn": {
+        "id": "krathoom_fx",
+        "sprite": "word_krathoom",
+        "x": 9,
+        "y": 7,
+        "facing": "down",
+        "solid": false,
+        "type": "object"
+      }
+    },
+    {
+      "sfx": "krathoom"
     },
     {
       "sfx": "crash"
@@ -41,10 +98,26 @@
       }
     },
     {
+      "anim": {
+        "who": "krathoom_fx",
+        "key": "word_krathoom_swing",
+        "wait": false
+      }
+    },
+    {
+      "camera": {
+        "shake": 600,
+        "intensity": 0.04
+      }
+    },
+    {
+      "despawn": "krathoom_fx"
+    },
+    {
       "spawn": {
         "id": "crash_fx",
         "sprite": "word_crash",
-        "x": 4,
+        "x": 9,
         "y": 6,
         "facing": "right",
         "solid": false,
@@ -61,7 +134,7 @@
     },
     {
       "camera": {
-        "shake": 300,
+        "shake": 200,
         "intensity": 0.03
       }
     },
@@ -83,7 +156,7 @@
     },
     {
       "camera": {
-        "shake": 300,
+        "shake": 200,
         "intensity": 0.03
       }
     },
@@ -105,7 +178,7 @@
     },
     {
       "camera": {
-        "shake": 300,
+        "shake": 200,
         "intensity": 0.03
       }
     },

@@ -5,6 +5,7 @@
 // of its tile row and it is centred on `w` tiles (`"w": 2` for a 32 px wide sheet); its solid
 // footprint is `w`×1 tiles unless `"footprint": [w, h]` (h rows counted upward from the feet row).
 // Scripted `move`s are "ghost" moves (no collision) so CRASH can slide through dumpsters.
+// Scripted `drop`s fall onto the entity's own tile from above the screen (Lucky's crash landing).
 import Phaser from 'phaser';
 import { TILE, DEPTH, DIRS, PIXEL_FONT, stepMs, scaleMs } from '../config.js';
 
@@ -83,6 +84,8 @@ export class Entity extends Phaser.GameObjects.Sprite {
     this.targetX = def.x;
     this.targetY = def.y;
     this.idlePending = false;
+    /** The scripted walk in progress, if any (walkPath); a waited-on playAnim holds for it. */
+    this.pathDone = null;
     this.emoteObj = null;
     this.emoteTimer = null;
     /** Tiles wide the sprite is centred on (E15). */
@@ -291,6 +294,9 @@ export class Entity extends Phaser.GameObjects.Sprite {
    */
   playAnim(key, { wait = true } = {}) {
     if (!this.scene.anims.exists(key)) { console.warn(`[entities] unknown animation "${key}"`); return Promise.resolve(); }
+    // An animation the script waits on, asked for mid-walk, starts when the walk ends. A step that finished
+    // after it began would swap it for the idle pose, and the wait would never end (CRASH in the alley).
+    if (wait && this.pathDone) return this.pathDone.then(() => (this.scene && this.active ? this.playAnim(key, { wait }) : undefined));
     key = this.dressedAnim(key);
     // A finished step defers its idle to the next preUpdate; an explicit animation must not be clobbered by it.
     this.idlePending = false;
@@ -398,7 +404,13 @@ export class Entity extends Phaser.GameObjects.Sprite {
    * @param {string} path
    * @param {{speed?: 'walk'|'run', ghost?: boolean}} [opts]
    */
-  async walkPath(path, { speed = 'walk', ghost = this.ghost } = {}) {
+  walkPath(path, opts) {
+    const done = this.walkSteps(path, opts).finally(() => { if (this.pathDone === done) this.pathDone = null; });
+    this.pathDone = done; // what a waited-on playAnim holds for
+    return done;
+  }
+
+  async walkSteps(path, { speed = 'walk', ghost = this.ghost } = {}) {
     for (const ch of String(path)) {
       if (!this.scene || !this.active) return;
       if (ch === '.') { await this.pause(stepMs(speed)); continue; }
@@ -422,6 +434,56 @@ export class Entity extends Phaser.GameObjects.Sprite {
 
   pause(ms) {
     return new Promise((resolve) => { if (this.scene) this.scene.time.delayedCall(ms, resolve); else resolve(); });
+  }
+
+  /**
+   * Fall onto the current tile from `from` px above it (the `drop` script command: Lucky's crash
+   * landing). The sprite draws over the whole map while airborne and accelerates like a dropped
+   * thing (Quad.easeIn); with `shadow` a pixel shadow grows on the landing tile. Whole pixels only.
+   * Resolves on impact with the entity back on its tile.
+   * @param {{from?: number, ms?: number, shadow?: boolean}} [opts]
+   * @returns {Promise<void>}
+   */
+  drop({ from = 176, ms = 600, shadow = true } = {}) {
+    const scene = this.scene;
+    if (!scene || !this.active) return Promise.resolve();
+    const land = this.pixelFor(this.tileX, this.tileY);
+    const height = Math.max(0, Math.round(from));
+    const g = shadow ? scene.add.graphics().setDepth(DEPTH.DECO + 0.5) : null;
+    const drawShadow = (p) => {
+      if (!g) return;
+      const half = 2 + Math.round(5 * p); // 2 px → 7 px half-width as the faller closes in
+      g.clear();
+      g.fillStyle(0x141018, 0.2 + 0.4 * p);
+      g.fillRect(land.x - half + 2, land.y - 4, half * 2 - 4, 1);
+      g.fillRect(land.x - half, land.y - 3, half * 2, 2);
+      g.fillRect(land.x - half + 2, land.y - 1, half * 2 - 4, 1);
+    };
+    this.setVisible(true);
+    this.x = land.x;
+    this.y = land.y - height;
+    this.setDepth(DEPTH.OVER - 1);
+    drawShadow(0);
+    return new Promise((resolve) => {
+      const fall = { p: 0 };
+      let landed = false;
+      const finish = () => {
+        if (landed) return;
+        landed = true;
+        if (g) g.destroy();
+        if (this.active) this.setTile(this.tileX, this.tileY);
+        resolve();
+      };
+      scene.tweens.add({
+        targets: fall,
+        p: 1,
+        duration: scaleMs(ms),
+        ease: 'Quad.easeIn',
+        onUpdate: () => { this.y = Math.round(land.y - height * (1 - fall.p)); drawShadow(fall.p); },
+        onComplete: finish,
+        onStop: finish,
+      });
+    });
   }
 
   // ---- behaviors ---------------------------------------------------------------------------------
