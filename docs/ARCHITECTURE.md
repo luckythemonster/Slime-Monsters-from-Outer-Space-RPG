@@ -16,7 +16,7 @@ Everything a build agent needs to know about module layout, data formats, and co
 | Audio | 100% synthesized at runtime via WebAudio (`src/audio/`). No audio files. |
 | Font | Press Start 2P (`assets/fonts/`, OFL) at 8px via Phaser `Text` with `fontFamily: '"Press Start 2P"'`. Load the font (FontFace API) before the Title scene renders text. |
 | Language | Plain ES modules, JSDoc types, no TypeScript, no bundler plugins. 2-space indent, semicolons, single quotes. |
-| Persistence | `localStorage` only (key `smfos.save.<slot>`). |
+| Persistence | `localStorage` only (key `smfos.save.<slot>`; Options and the game-over count under `smfos.settings` and `smfos.meta`). |
 | Tests | Node + Playwright (global install) in `tests/`. `npm test` runs everything. Zero console errors is a hard requirement. |
 
 ## 2. Directory layout
@@ -26,68 +26,112 @@ index.html                  entry page (loads /src/main.js, @font-face)
 vite.config.js
 src/
   main.js                   Phaser.Game config + scene list; installs debug API
-  config.js                 WIDTH, HEIGHT, TILE, key bindings, text speeds, colors
+  config.js                 WIDTH, HEIGHT, TILE, key bindings, walk speeds, depths, SAVE_SLOTS, URL params (PARAMS), scaleMs
   scenes/
-    BootScene.js            load manifest + generated PNGs + font; register animations
-    TitleScene.js           title screen, New Game / Continue
+    BootScene.js            load manifest + generated PNGs + font; register animations; fill the services registry
+    TitleScene.js           title screen: New Game / Continue / Options
     ExploreScene.js         overworld: loads a map, player, NPCs, triggers, enemies-on-map
     BattleScene.js          presentation layer for engine/battle/BattleModel
-    UIScene.js              overlay scene above Explore/Battle: dialogue box, choice menu, captions
-    MenuScene.js            pause menu (Items / Riffs / Equip / Status / Save)
+    UIScene.js              overlay scene above Explore/Battle: dialogue box, menus, captions, toasts (section 12.2)
+    MenuScene.js            pause menu (Items / Riffs / Practice / Equip / Status / Save / Options / Quit; Practice from Chapter 2)
     FreefallScene.js        special full-screen cutscene (Planet California → Minneapolis)
     ViewportScene.js        special full-screen cutscene: the pod bay viewport, Planet California turning
-    GameOverScene.js
+    ParkingScene.js         the parking minigame, two variants: the van and the combine (section 5.1, `scene`)
+    GameOverScene.js        the game-over jingle and screen; confirm returns to Title
   engine/
-    GameState.js            flags, party, inventory, money, playtime; save/load; new game
+    services.js             the shared service registry (section 12.1)
+    Data.js                 static data registry: every JSON under src/data and the generated art, bundled by Vite
+    GameState.js            flags, party, inventory, money, playtime; save/load; migration; new game
     Party.js                character instances, stats, XP, level-ups, equipment effects
     Inventory.js
     EventRunner.js          interprets event scripts (section 5)
     Conditions.js           tiny expression evaluator for "condition" strings (section 5.3)
+    TextVars.js             `{var:name}` text markup, shared by the dialogue box, the runner and the data tests
     MapLoader.js            map JSON (section 4) → Phaser tilemap layers + entity objects
     Entities.js             Player / NPC / MapEnemy sprite classes (grid-aware movement)
     Gear.js                 gear layers: what a party member has equipped, drawn on their sprite (section 3.1)
     Input.js                unified keyboard + gamepad → logical actions
+    Audio.js                a silent shim with the AudioEngine method names, and a guarded call
+    Shop.js                 BUY / SELL / LEAVE over `src/data/shops.json`
+    SaveSlots.js            one menu row per save page, for the clipboard and the title's CONTINUE
+    Settings.js             Options values and the game-over count (`smfos.settings`, `smfos.meta`), outside the save
+    Practice.js             PRACTICE: the skill-tree rules (section 8.2). Pure, no Phaser
     Chapters.js             the chapter table: each chapter's complete flag and entry script (section 6.2)
     InteractHints.js        the tell on unread objects (breath on sprites, pink glint on tiles) and the bubble over what CONFIRM opens (`flags.looked_<map>_<id>`)
     BreathFilter.js         the breathing-matter filter: whole-pixel row wave and a palette-cycling 1 px halo
     Debug.js                window.__slime API (section 9)
     battle/
-      BattleModel.js        PURE rules: turn order, damage, riffs, items, meter, status, AI. No Phaser.
+      BattleModel.js        PURE rules: turn order, damage, riffs, items, meter, status. No Phaser.
+      BattleAI.js           enemy and AUTO-ally decisions from each combatant's `ai` rows
+      BeatClock.js          the beat clock and the timing judge (section 8.1)
+      formulas.js           damage, hit and crit math; every random number is passed in
+      statuses.js           status effects and their durations
+      rng.js                seeded RNG (mulberry32)
+      setup.js              GameState ⇄ model: `buildBattle`, `applyResults`
+      data.js               the battle data bundle for the browser (the registry plus riffs and shops)
       scripts/              scripted mid-battle events keyed by encounter `script` (hooks into the model):
         index.js            merges the chapters' tables into BATTLE_SCRIPTS; a duplicate key throws
-        ch01.js             one module per chapter (ch02.js, ch03.js, ...). Chapter 1 keeps its ep0_ keys
-      formulas.js
+        ch01.js             one module per chapter (ch02.js, ...). Chapter 1 keeps its ep0_ keys
   ui/
+    theme.js                pixel font, palette, text speeds, depths, key map, `wrapWords`, `readMs`
+    atlas.js                registers the generated `ui` atlas regions as frames
     Window.js               SNES window frame (9-slice from generated 'ui' sheet)
     DialogueBox.js          typewriter text, name tag, portrait, choices, markup
-    ListMenu.js             cursor-driven vertical/grid menus
-    BattleHUD.js
+    ListMenu.js             cursor-driven vertical/grid menus with a hint window
+    Toast.js                the small notification window at the top centre
     Caption.js              title cards ("ONE MONTH LATER")
+    Card.js                 a title card with a background and a moving sprite (the Chapter 2 card)
+    InsertWindow.js         the insert window: a sprite, a narrator line, or pages on the sprite's own screen
+    Options.js              the Options page (TIMING, MUSIC, SFX, TEXT SPEED)
+    Practice.js             runs the PRACTICE page
+    PracticePanel.js        draws the PRACTICE grid
+    BattleHUD.js
+    BattleBackground.js     generated battle backdrops
+    DamageText.js           battle damage digits
   audio/
     AudioEngine.js          owns AudioContext (from Phaser's sound manager), master gain, SFX, music switching
     Synth.js                voices: pulse (12.5/25/50% duty), triangle, noise, saw; envelopes
     Sequencer.js            pattern/order player with lookahead scheduling
-    songs/<id>.js           one song per file, format in section 7
+    songs/<id>.js           one song per file, format in section 7; songs/index.js registers them
     sfx.js                  named SFX recipes
   data/
     characters.json  riffs.json  items.json  equipment.json  enemies.json  encounters.json
+    shops.json  practice.json  start.json (where a new game begins and what it holds)
     maps/<mapId>.json
-    scripts/<scriptId>.json
+    scripts/<file>.json     several scripts to a file (section 5)
+    npcs/<file>.json        speakers: name, portrait, window family, blip
+  dev/
+    ui-harness.js           the page `tests/ui.mjs` drives
 tools/
   gen_assets.py             ASCII → PNG + manifest
+  regen_assets.py           runs gen_assets.py, then puts back every PNG whose pixels did not change
   sprites/<name>.txt        sprite sheets (section 3.1)
   tiles/<tileset>.txt       tilesets (section 3.2)
   ui/<name>.txt             window frames, cursors, icons
+  palettes.md               the shared 32-color palette
+  render_song.mjs  audio_to_midi.py  midi_to_song.py    song tooling (`src/audio/README.md`)
+  phaser_api_digest.py      builds `docs/PHASER_API_DIGEST.md`
 assets/
   generated/                committed output of gen_assets.py
   fonts/
 tests/
-  run.mjs                   runs all tests below
-  smoke.mjs                 boots the built game headless, zero errors
-  battle.test.mjs           BattleModel unit tests (pure Node)
-  data.test.mjs             validates every JSON file against the contracts (ids resolve, tiles exist)
-  gear.mjs                  Playwright: equipment is drawn on the map and battle sprites (section 3.1)
-  playthrough.mjs           Playwright: full Chapter 1 run via the debug API, screenshots
+  run.mjs                   runs every suite below, in order; `--chapter N` runs the fast tests, the build and one chapter's suites
+  data.test.mjs             pure Node: validates every JSON file against the contracts (ids resolve, tiles exist), gear, canon, saves
+  battle.test.mjs           pure Node: BattleModel unit tests and every scripted battle, seeded
+  smoke.mjs                 builds, boots the built game headless, zero errors
+  foundations.mjs           an old save through CONTINUE, the chapter hand-off, the seeded starts
+  gear.mjs                  equipment is drawn on the map and battle sprites (section 3.1)
+  explore.mjs               walking, collision, dialogue, exits, saves
+  extensions.mjs            the engine and UI extensions, on the dev maps
+  content_a.mjs  content_b.mjs  content_c.mjs    Chapter 1 walkthroughs, by section
+  chapter1.mjs  chapter1_wrong.mjs               Chapter 1: the honest playthrough and its wrong-path twin
+  chapter2.mjs  chapter2_wrong.mjs               Chapter 2: the same pair
+  battle.mjs                real battles through the command windows
+  audio.mjs                 the audio engine (`audio-harness.html`)
+  ui.mjs                    the UI service, with real key events (`ui-harness.html`)
+  lib/harness.mjs           the shared browser driver for the chapter suites from Chapter 2 on (section 9)
+  fixtures/                 seeded chapter starts and the version 1 save; `make.mjs` rebuilds the starts (section 6.2)
+  screenshots/              written by the browser suites; not committed
 docs/
 ```
 
@@ -269,37 +313,38 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | Command | Meaning |
 |---|---|
 | `{"say": "text", "who": "phoenix", "portrait": "phoenix_tired"}` | Dialogue box. `who` = character id (name tag + default portrait) or `"narrator"` (caption-style box, no tag) or `"ryan_caption"` (Ryan's rigid square internal caption). `portrait` optional override. `"window": "tip"` is the onboarding window: beige rule and text, no tag, no portrait, no blips; every tutorial and how-to line uses it (`"ff"` and `"caption"` force the other two families). Text markup: `\n` newline, `{pause:300}`, `{speed:fast|slow|instant}`, `{color:pink}` … `{/color}`, `{shake}` … `{/shake}`. Box auto-paginates on overflow. |
-| `{"choice": [{"text": "Yes", "then": [ … ]}, {"text": "No", "then": [ … ]}]}` | Choice menu under the dialogue box. An option may carry `"if"` (hidden when false), or `"disabled": true` with a `"hint"`: it is drawn gray and the cursor steps over it ([Read it]). |
+| `{"choice": [{"text": "Yes", "then": [ … ]}, {"text": "No", "then": [ … ]}], "cancelIndex": 1}` | Choice menu under the dialogue box. An option may carry `"if"` (hidden when false), or `"disabled": true` with a `"hint"`: it is drawn gray and the cursor steps over it ([Read it]). `cancelIndex` is the option `cancel` picks; without it the menu cannot be cancelled. |
 | `{"if": "<condition>", "then": [ … ], "else": [ … ]}` | Branch (section 5.3). |
 | `{"set": {"flags.metPhoenix": true, "vars.coffeeCount": 2}}` | Assign into GameState. Dotted paths. |
 | `{"inc": {"vars.coffeeCount": 1}}` | Increment. |
-| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"give": {"chops": 1, "who": ["lucky", "phoenix"]}}` / `{"give": {"word": "squelch"}}` / `{"take": …}` | Inventory & money. `"equip": "lucky"` puts a piece of equipment straight on that member (what it replaces goes in the bag). `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. |
+| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"give": {"chops": 1, "who": ["lucky", "phoenix"]}}` / `{"give": {"word": "squelch"}}` / `{"take": …}` | Inventory & money. `"equip": "lucky"` puts a piece of equipment straight on that member (what it replaces goes in the bag). `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. `chops` go to the members named in `who` who are in the band (`"toast": false` gives them silently). A `word` joins `state.words` once. |
 | `{"party": {"add": "phoenix"}}` / `{"party": {"remove": "brian"}}` / `{"party": {"heal": true}}` | Party roster. `"levelFrom": "lucky"` on an add brings the member in at that member's level and XP. `"toast"` overrides the join line. |
-| `{"move": {"who": "phoenix", "path": "LLUU", "wait": true, "speed": "walk|run"}}` | Walk an entity (`"player"` allowed). `path` chars `U D L R` and `.` (pause one step). |
+| `{"move": {"who": "phoenix", "path": "LLUU", "wait": true, "speed": "walk|run"}}` | Walk an entity (`"player"` allowed). `path` chars `U D L R` and `.` (pause one step). A scripted move ignores collision; `"collide": true` opts back in. |
 | `{"drop": {"who": "player", "sheet": "lucky_fall", "anim": "lucky_fall_glide_shades", "from": 192, "ms": 900, "shadow": true}}` | Fall onto the entity's own tile from `from` px above (default 176), accelerating over `ms` (default 600). `sheet`/`anim` optional, for the airborne pose. The faller draws over the whole map and a pixel shadow grows on the landing tile (`"shadow": false` to skip). Makes the entity visible. Waits for impact unless `"wait": false`. |
 | `{"face": {"who": "lucky", "dir": "up"}}` / `{"face": {"who":"ryan","toward":"player"}}` | Facing. |
-| `{"teleport": {"map": "apartment", "x": 5, "y": 6, "facing": "down"}}` | Change map with fade. |
+| `{"teleport": {"map": "apartment", "x": 5, "y": 6, "facing": "down"}}` | Change map with fade. `"fade": false` cuts instead (a script that has already faded the camera out). |
 | `{"spawn": {"id": "ryan", "sprite": "ryan", "x": 1, "y": 5, "facing": "right"}}` / `{"despawn": "ryan"}` | Temporary entities for cutscenes. |
 | `{"sprite": {"who": "ryan", "sheet": "ryan_eternity"}}` / `{"anim": {"who": "ryan", "key": "ryan_drum", "wait": false}}` | Swap sheet / play animation. A waited-on `anim` (no `"wait": false`) on an entity that is still on a scripted `move` starts when the move ends. |
 | `{"emote": {"who": "lucky", "type": "!"}}` | Emote bubble: `! ? … ♪ ♥ zzz`. |
-| `{"camera": {"shake": 400, "intensity": 0.01}}` / `{"camera": {"flash": 200, "color": "#ffffff"}}` / `{"camera": {"fade": "out", "ms": 400}}` / `{"camera": {"pan": {"x":..,"y":..,"ms":..}}}` / `{"camera": {"follow": "player"}}` | Camera effects. |
+| `{"camera": {"shake": 400, "intensity": 0.01}}` / `{"camera": {"flash": 200, "color": "#ffffff"}}` / `{"camera": {"fade": "out", "ms": 400}}` / `{"camera": {"pan": {"x":..,"y":..,"ms":..}}}` / `{"camera": {"follow": "player"}}` | Camera effects. Three more are counted in frames: `{"camera": {"bend": 60}}` (the screen border waves), `{"camera": {"tear": 6, "frames": 6}}` (the panel tears by that many px and snaps back), `{"camera": {"mosaic": 10}}` (pixelate out and back). |
 | `{"wait": 500}` | Milliseconds. |
-| `{"caption": "ONE MONTH LATER", "ms": 1800}` | Title card over black. |
+| `{"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"}` | Title card over black. `style` is `plain` (the default), `tape` or `flyer`. |
 | `{"music": "rehearsal"}` / `{"music": null}` / `{"sfx": "squelch"}` | Audio. `{"music": {"volume": 0.4, "ramp": 0.5}}` moves the level of the song that is playing without restarting it. |
 | `{"battle": "encounterId", "onWin": [ … ], "onLose": "gameover" | [ … ]}` | Run a battle; continue after. |
-| `{"scene": "freefall", "data": {}}` | Run a special scene (`freefall`, `parking`); resume after it calls back. What the scene hands back under `set` is written into GameState (`flags.parked`, `vars.parkTries`). |
-| `{"save": true}` | Open the save prompt (Bajonka). |
-| `{"shop": "pawnshop"}` | Open a shop (`src/data/shops.json`). |
+| `{"scene": "freefall", "data": {}}` | Run a special scene (`freefall`, `viewport`, `parking`); resume after it calls back. The key is the scene's own key in lower case. `data` is handed to the scene. `"variant"` on the command is shorthand for `data.variant`: `{"scene": "parking", "variant": "combine"}`. What the scene hands back under `set` is written into GameState. `ParkingScene` has two variants, `van` (the default) and `combine`, with the same rules on a fixed 60 Hz step, and each writes its own record: `flags.parked`, `flags.bajonkaParked`, `vars.parkTries` for the van; `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` for the combine. |
+| `{"save": true}` | Open the save prompt (Bajonka). `{"save": {"prompt": "…"}}` changes the line on the clipboard. `{"save": {"auto": true}}` saves silently to the active page (`?slot=N`, else the last page initialed, else page 1) and writes the map to `vars.lastAutosave`. |
+| `{"shop": "pawnshop"}` | Open a shop (`src/data/shops.json`). A list row is built by `shopRow(name, price, cols)` in `src/engine/Shop.js`: the name on the left, the price flush right. A name that does not fit is cut at a word, or inside its last word when a word cut would leave less than two thirds of the room, and the row's hint opens with the whole name. A `{var:name}` in an item's name is filled in. |
 | `{"run": "otherScriptId"}` | Call another script (returns when done). |
 | `{"label": "x"}` / `{"goto": "x"}` | Local jumps within the same script. |
 | `{"end": true}` | Stop the script early. |
 | `{"setEntity": {"id": "cop_a", "behavior": "idle"}}` | Tweak a live entity. |
 | `{"gameover": "text"}` | Straight to Game Over. |
 | `{"card": {"lines": ["CHAPTER 2", "GIG IN THE POTATO BELT"], "sub": "…", "pattern": "space", "sprite": "van_map", "ms": 3600, "skipAfter": 1200}}` | A title card with a background and a sprite crossing it. Modal like `caption`. |
+| `{"insert": {"sprite": "obj_flyer", "frame": 0, "text": "GIG TONIGHT…"}}` | The insert window: a centred 128×72 window showing the sprite. With `text` a narrator line opens under it and confirm closes both; without, confirm closes the window. The string form `{"insert": "obj_flyer"}` is the sprite alone. |
 | `{"insert": {"sprite": "obj_phone", "screen": {"x": 12, "y": 23, "w": 72, "h": 92}, "pages": [["FINAL", "NOTICE"], ["…"]]}}` | The insert window drawn bare at 1x with text on the sprite's own screen. Confirm turns the page. |
 | `{"moneyTick": {"to": 4, "label": "AUTOPAY"}}` | Count the band fund down (never up) to `to` in the status window. Does nothing when there is already less. |
 | `{"word": {"word": "boom", "x": 14, "y": 11, "ms": 700, "shake": 900, "sfx": "roof_boom"}}` | An SFX word as an object on the map (`word_<id>`), at a tile. |
-| `{"toast": "text", "tip": true}` | A toast from a script. `tip` draws it in the tutorial beige. |
+| `{"toast": "text", "tip": true}` | A toast from a script. `tip` draws it in the tutorial beige. Every script toast, the ones `give` and `party` raise included, holds for `readMs(text)` (`src/ui/theme.js`): 1.2 s for a short line, longer for a long one, never past 4 s. |
 | `{"practice": true}` | Open the PRACTICE page (the first chop does, once). |
 | `{"title": true}` / `{"title": {"fade": 1000}}` | Chapter end: fade to black (default 1000 ms, honours `?fast=1`), close every widget, stop Explore and its sub-scenes and start Title with CONTINUE enabled — the page the preceding `save` initialed is the most recent save, so it is what CONTINUE loads, or where its page list puts the cursor when more than one page is initialed (`src/engine/SaveSlots.js` builds the rows for both menus). Ends the script. |
 
@@ -330,7 +375,7 @@ operators `! && || == != < <= > >= + -`, parentheses, numbers, single-quoted str
                "chops": 0, "nodes": [], "breath": null } ],   // skill points, owned tree nodes, Lucky's Breath pool (docs/PROGRESSION.md)
   "roster": ["lucky", "phoenix", "ryan"],      // everyone who has ever joined (for menus/story)
   "inventory": [ { "id": "pizza_slice", "qty": 2 } ],
-  "meter": 0,                                  // shared party meter carried between battles? (design decides; default resets)
+  "meter": 0,                                  // the Toon meter carried into the next battle: half of where a win or a flee left it, 0 after a loss; an encounter's toonStart overrides it
   "words": [],                                 // NOISE words collected from set pieces (Chapter 1's three come by Toon level)
   "stickers": [],                              // the sticker sheet: stickers owned and not on an instrument
   "scrap": 0,                                  // the Disc 2 currency
@@ -338,7 +383,7 @@ operators `! && || == != < <= > >= + -`, parentheses, numbers, single-quoted str
   "savedAt": "2026-10-08T00:00:00Z"
 }
 ```
-`GameState` is a plain object + helper methods; scenes never mutate it except through `GameState` / `Party` / `Inventory` APIs. `localStorage` keys: `smfos.save.1..3`, `smfos.settings`.
+`GameState` is a plain object + helper methods; scenes never mutate it except through `GameState` / `Party` / `Inventory` APIs. `localStorage` keys: `smfos.save.1..3`, `smfos.settings`, `smfos.meta`.
 
 Equipment slots are `instrument`, `rig` (the amp, the pedals), `wear` and `sticker` (the first sticker slot on the instrument). `vars.crowdBank` counts the crowd at every gig; the last boss reads it.
 
@@ -352,7 +397,7 @@ Equipment slots are `instrument`, `rig` (the amp, the pedals), `wear` and `stick
 
 ### 6.2 Chapters
 
-`src/engine/Chapters.js` is the one table of chapters: number, title, `completeFlag`, `entry` script. A chapter ends by setting its complete flag, saving, and running `{"title": true}`. When CONTINUE loads a save whose chapter is complete, `TitleScene` asks `nextChapterEntry(state)` and starts Explore with that script as `chapterEntry`: the camera stays black, the old map's enter hooks do not run, and the entry script owns the hand-off (the card, the first map, `state.chapter`). Start data is one-shot: Explore clears it in `init`, because Phaser would hand the same object back on the next start. Until Chapter 2 is built, `ch02_start` shows the chapter card and TO BE CONTINUED and returns to the title; the save is untouched.
+`src/engine/Chapters.js` is the one table of chapters: number, title, `completeFlag`, `entry` script. A chapter ends by setting its complete flag, saving, and running `{"title": true}`. When CONTINUE loads a save whose chapter is complete, `TitleScene` asks `nextChapterEntry(state)` and starts Explore with that script as `chapterEntry`: the camera stays black, the old map's enter hooks do not run, and the entry script owns the hand-off (the card, the first map, `state.chapter`). Start data is one-shot: Explore clears it in `init`, because Phaser would hand the same object back on the next start. The table ends one chapter past the last one built. That chapter's entry (`ch03_start`) shows the chapter card and TO BE CONTINUED and returns to the title; the save is untouched.
 
 From Chapter 2 on, maps, scripts, NPC files, encounters, battle-script keys and songs carry the chapter prefix (`ch02_`, `ch03_`, ...). Chapter 1's data keeps `ep0_`.
 
@@ -390,12 +435,14 @@ beat lamp and the timed riffs read it. `audio.setMusicLevel(level, { ramp })` mo
 
 ## 8. Battle model contract
 
-`BattleModel` is pure JS: `new BattleModel({ party, enemies, rules, rng })`, `model.getTurnOrder()`, `model.act(actorId, action)`,
-`model.enemyDecide(enemyId)`, `model.events` (an array of presentation events emitted per action:
+`BattleModel` is pure JS: `new BattleModel({ encounter, encounterId, party, enemies, data, inventory, rng, meter, flags, vars, words, script, money })`
+(`buildBattle` in `setup.js` assembles it from GameState), `model.start()`, `model.getTurnOrder()`, `model.advance()` (the next actor, or null when
+the battle has ended), `model.act(uid, action)`, `model.decide(actor)` (the AI's action for an enemy, an AUTO ally or a locked-input member),
+`model.drain()` (takes the pending presentation events, emitted per action:
 `{ type: 'damage', target, amount, crit }`, `{ type: 'text', text }`, `{ type: 'anim', who, key }`, `{ type: 'meter', value }`,
 `{ type: 'transform', who, sheet }`, `{ type: 'status', target, status, on }`, `{ type: 'ko', who }`, `{ type: 'win' }`, `{ type: 'lose' }`, `{ type: 'flee' }`,
 `{ type: 'prompt', options, resolve, answered }`).
-`BattleScene` drains events and animates them one by one. Scripted battles register hooks:
+`BattleScene` calls `drain()` and animates the events one by one. Scripted battles register hooks:
 `{ onStart(model), onTurnStart(model, actor), onAction(model, actor, action), onToon(model, level), onHpBelow(model, who, pct), onRound(model, n),
 onDefeat(model, who), onLeave(model, who, how), onWipe(model) }` returning events to inject (e.g. Ryan's transformation). `onDefeat` fires before an
 enemy is marked KO (a script may `leave` it instead); `onLeave` fires after a flee / off-panel removal and before the end check, so a script may set
@@ -456,30 +503,41 @@ Installed by `src/engine/Debug.js` on `window.__slime`:
 ```js
 window.__slime = {
   ready,                        // Promise resolved when TitleScene is up
+  isReady,                      // the same, as a boolean
   game, state: GameState,
-  scene: () => activeSceneKey,  // 'Title' | 'Explore' | 'Battle' | 'Menu' | 'Freefall' | 'Parking' | 'GameOver'
+  services,                     // the registry (section 12.1)
+  scene: () => activeSceneKey,  // 'Boot' | 'Title' | 'Explore' | 'Menu' | 'Battle' | 'Parking' | 'Viewport' | 'Freefall' | 'GameOver', or null
+  explore(),                    // the Explore scene while it is running, else null
+  idle(),                       // true when no widget is open, no script is running, the player is still and input is not locked
+  waitIdle(timeoutMs = 5000),
   newGame(), load(slot), save(slot),
   loadSave(obj),                // start from a save object of any version (tests/fixtures/chNN_start.json)
-  warp(mapId, x, y),            // from anywhere in Explore
+  warp(mapId, x, y, facing),    // from anywhere in Explore
   setFlag(path, value), give(itemId, qty), setMoney(n), addParty(id), removeParty(id),
   startBattle(encounterId, {ambush}), // resolves with 'win' | 'lose' | 'flee'; ambush: true → enemies act first in round 1
   runScript(scriptId),          // resolves when done
   press(action),                // 'up','down','left','right','confirm','cancel','menu','run' — simulated key tap
   hold(action, ms),
+  toggle(name),                 // the toggles the keyboard has (mute, fullscreen)
+  muted,                        // whether the audio engine is muted
+  camera(fx),                   // the {"camera": …} effects, by hand
   textInstant(bool),            // typewriter off
   autoAdvance(bool),            // dialogue advances itself; choices pick the first option unless chooseIndex is set
   chooseIndex: 0,
   beat: null,                   // 'on' | 'off' forces every timed riff; null judges it on the clock (and lands it under autoAdvance)
-  parking: null,                // 'clean' | 'bumps' | 'bajonka' resolves the parking scene at once; null plays it
+  parking: null,                // 'clean' | 'bumps' | 'bajonka' resolves the parking scene at once, in either variant; null plays it
+                                // (?fast=1 parks it); 'play' always plays it
   settings,                     // services.settings: Options values and the game-over count (smfos.settings, smfos.meta)
   battle,                       // the running BattleScene (its model, clock and hud), or null
   waitFor(predicate, timeoutMs),
-  snapshot(),                   // { map, x, y, flags, party, inventory, money }; in Explore also entities, followers, overlay, lights and hints: { talk, glints, breathing, breath }
+  steps(n),                     // wait n game steps
+  snapshot(),                   // { scene, map, x, y, flags, party, inventory, money }; in Explore also entities, followers, overlay, lights and hints: { talk, glints, breathing, breath }
   lastErrors: []                // console errors captured
 };
 ```
-URL params: `?debug=1` (overlay with map/x/y/fps), `?fast=1` (instant text, 4× transitions; it also parks the van by itself after two
-seconds), `?mute=1`, `?slot=N`.
+URL params: `?debug=1` (overlay with map/x/y/fps), `?fast=1` (fades, waits and transitions run four times faster through `scaleMs` in
+`src/config.js`, captions and cards are cut short, and the parking scene parks itself after two seconds; the typewriter is not changed:
+tests turn it off with `textInstant`), `?mute=1`, `?slot=N`.
 
 The browser suites from Chapter 2 on share one driver, `tests/lib/harness.mjs`: it opens the built game, probes what the player can see,
 walks by shortest path one key press a tile (`goTo`, `interact`, `fight`), answers menus from a plan, and plays battles through the real
@@ -491,13 +549,13 @@ command windows with a brain the test supplies.
 Boot → Title ⇄ (New/Continue) → Explore ──(exit)──► Explore (same scene, swaps map)
                                    │ interact/overlap → EventRunner (locks input, drives UIScene)
                                    │ enemy touch / {"battle"} → Battle (Explore sleeps; UIScene stays for text)
-                                   │ {"scene":"freefall"} → Freefall → back
+                                   │ {"scene":"freefall" | "viewport" | "parking"} → that scene → back
                                    │ menu key → MenuScene (overlay; Explore paused)
 Battle ──win──► Explore (resume, rewards shown) ──lose──► GameOver → Title
 Explore ──{"title"} (chapter end, after a save)──► Title (CONTINUE loads that save and starts the next chapter's entry script, 6.2)
 ```
 `UIScene` is launched once after Boot and never stopped; it exposes `ui.say()`, `ui.choice()`, `ui.caption()`,
-`ui.fade()` returning Promises. Explore and Battle are the only scenes that read gameplay input; `Input.js`
+`ui.fade()` returning Promises. Explore, Battle and the special scenes (Freefall, Viewport, Parking) are the only scenes that read gameplay input; `Input.js`
 exposes `justPressed(action)`, `isDown(action)`, plus a `scene.input.keyboard` fallback for menus.
 
 ## 11. Conventions that keep this SNES
@@ -513,10 +571,11 @@ exposes `justPressed(action)`, `isDown(action)`, plus a `scene.input.keyboard` f
 ### 12.1 Services registry (`src/engine/services.js`)
 
 ```js
-export const services = { game: null, state: null, audio: null, ui: null, input: null };
+export const services = { game: null, state: null, audio: null, ui: null, input: null, settings: null };
 ```
 `BootScene` fills every slot before starting `Title`. Everything else imports `services` instead of
-reaching through `scene.scene.get(...)`. `services.state` is the live `GameState` instance.
+reaching through `scene.scene.get(...)`. `services.state` is the live `GameState` instance. Boot also sets
+`services.data` (the registry from `Data.js`), and `BattleScene` sets `services.battle` while a fight is running.
 
 ### 12.2 UI service (implemented by `UIScene`, registered as `services.ui`)
 
@@ -528,7 +587,9 @@ ui.say({ text, who, portrait, name, window }) // dialogue box; who → character
                                            // who 'narrator' = plain box; who 'ryan_caption' = square caption style; portrait key optional
 ui.choice(options /* string[] */, { cancelIndex = -1, x, y })  // → index (or cancelIndex on cancel)
 ui.menu(items /* {label, disabled?, hint?}[] */, { x, y, width, columns = 1, cancelable = true, selected = 0 }) // → index | -1
-ui.caption(text, ms = 1500)                // centered title card over black
+ui.caption(text, ms = 1500, { style })     // centered title card over black; style 'plain' | 'tape' | 'flyer'
+ui.card(opts) / ui.insert(opts)            // the {"card"} and {"insert"} script commands
+ui.status(text | null)                     // small persistent window, top right (the shop's money)
 ui.toast(text, ms = 1200, { tip })         // small top notification ("Got Pizza Slice!"); tip: true = onboarding beige
 ui.fade('out' | 'in', ms = 400, color = 0x000000)
 ui.flash(ms = 150, color = 0xffffff)
@@ -554,7 +615,7 @@ explore.spawnEntity(def) / explore.despawnEntity(id)
 explore.changeMap(mapId, x, y, facing)            // → Promise (fade out, load, fade in)
 explore.lockInput(bool)
 explore.startBattle(encounterId, { ambush })      // → Promise<'win' | 'lose' | 'flee'>  (launches Battle, sleeps Explore)
-explore.runSpecialScene(key, data)                // → Promise (e.g. 'Freefall')
+explore.runSpecialScene(key, data)                // → Promise of what the scene handed to onDone ('Freefall', 'Viewport', 'Parking')
 explore.camera(effectObj)                         // same object shape as the {"camera": …} script command
 explore.gameOver(text) / explore.toTitle()        // close widgets, stop sub-scenes and Explore, start GameOver / Title
 ```
@@ -575,8 +636,7 @@ touch (section 4): a blocked step by the player into an enemy, or by an enemy in
 `this.scene.launch('Battle', { encounterId, encounter, background, ambush, onDone })` then sleeps.
 `ambush` (the enemy touched the player from behind) makes `BattleModel` give the enemies round 1; a scripted
 `{"battle"}` started by an enemy touch carries it through `ctx.ambush`.
-BattleScene must call `onDone('win' | 'lose' | 'flee')` after its own fade-out and stop itself. Until the real
-battle exists, `BattleScene` is a stub that shows the encounter name and auto-resolves `win` after 600 ms.
+BattleScene calls `onDone('win' | 'lose' | 'flee')` after its own fade-out and stops itself.
 
 ### 12.5 Audio
 

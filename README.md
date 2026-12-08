@@ -7,8 +7,10 @@ enslaved by trillionaire cannibals. Early Final Fantasy battles, Chrono
 Trigger set pieces, Earthbound's sense of humor. Based on the comic, which is
 based on the band.
 
-This branch contains the **vertical slice**: Chapter 1, "Coagulation", from
-the escape pod leaving the Vanguard to the destruction of Palmer's.
+Twelve chapters are planned. Two are playable: Chapter 1, "Coagulation", from
+the escape pod leaving the Vanguard to the destruction of Palmer's, and
+Chapter 2, "Gig in the Potato Belt", from the morning after to a potato in a
+cup holder. `docs/ROADMAP.md` has the plan for the rest.
 
 ## Play it
 
@@ -33,8 +35,8 @@ Open the URL Vite prints (http://localhost:5173). The game renders at
 A standard gamepad also works (d-pad to move, A confirm, B cancel, Start menu).
 
 Saves live in the browser's localStorage (three slots). Bajonka the dog is the
-save point from City Sound onward, and the game autosaves before every
-scripted battle.
+save point from City Sound onward, and the game autosaves at set points along
+the way, before the fights that can end a run.
 
 ## Build a static copy
 
@@ -54,15 +56,17 @@ npm test
 
 This runs, in order: the pure-data tests (maps, scripts, items, enemies,
 encounters, speaker registry), the battle model tests, a Vite build plus a
-headless boot smoke test, the gameplay tests (movement, dialogue, saves,
-battles, Chapter 1 content, the honest Chapter 1 playthrough and its
-wrong-path twin: every branch, loss, refusal and map edge), the audio tests,
-and the UI tests. The headless
-tests drive the built game in Chromium through Playwright using the debug API
-on `window.__slime`, and write screenshots to `tests/screenshots/`.
+headless boot smoke test, the Foundations and gear checks, the gameplay tests
+(movement, dialogue, saves, battles, Chapter 1 content), an honest playthrough
+of each chapter and its wrong-path twin (every branch, loss, refusal and map
+edge), the audio tests, and the UI tests. It takes about 45 minutes.
+`npm test -- --chapter 2` runs the fast tests, the build and one chapter's
+suites. The headless tests drive the built game in Chromium through Playwright
+using the debug API on `window.__slime`, and write screenshots to
+`tests/screenshots/`.
 
-Append `?fast=1` to the dev URL to skip fades and speed up text, which is what
-the tests use.
+Append `?fast=1` to the dev URL to shorten fades and waits, which is what the
+tests use.
 
 ## How it is built
 
@@ -88,10 +92,12 @@ no third-party asset packs.
 
 ## Docs
 
-- `docs/STORY_BIBLE.md`: the saga, Chapter 1 beat by beat, and the open
-  questions about later chapters.
-- `docs/DESIGN.md`: the vertical slice spec (scenes, maps, battles, cutscenes,
-  UI, audio cues).
+- `docs/ROADMAP.md`: the plan for the whole game and what is next.
+- `docs/STORY_BIBLE.md`: the saga, every chapter beat by beat, and the open
+  questions.
+- `docs/DESIGN.md`: the Chapter 1 spec (scenes, maps, battles, cutscenes,
+  UI, audio cues). Later chapters have their own under `docs/chapters/`.
+- `docs/SIDEQUESTS.md`: the optional content, chapter by chapter.
 - `docs/ARCHITECTURE.md`: the binding contracts for map JSON, event scripts,
   save format, song format, battle model, and the debug API.
 - `docs/comic-outlines/`: the comic plots the game is drawn from.

@@ -8,7 +8,7 @@ The binding contract is `docs/ARCHITECTURE.md` §7; this file is the practical g
 | `AudioEngine.js` | The front door: `playMusic`, `stopMusic`, `sfx`, `setVolume`, `mute`, `resume`, `registerSong`. One per game (`services.audio`). |
 | `Sequencer.js` | Plays one song object with lookahead scheduling; exposes beat position and `tick` events. |
 | `Synth.js` | Voice factory: pulse (12.5/25/50 %), triangle, sawtooth, sine, noise, and the five drums. |
-| `sfx.js` | The 20 named sound-effect recipes. |
+| `sfx.js` | The named sound-effect recipes. |
 | `songs/<id>.js` | One song per file, registered in `songs/index.js`. |
 
 ## Wiring it up

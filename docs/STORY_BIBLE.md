@@ -93,6 +93,8 @@
 
 **Boss — THE SET AT PALMER'S.** The venue is the enemy and you want to kill it. Targets: the Undercover Cop (backup round 3; cops never die) and a CROWD HOSTILITY "mood" enemy. Ryan plays every turn, uncontrolled. At the threshold, the one choice Ryan gets all game, **[Keep fighting it] / [Let go]** *(canon, Lucky)*. [Let go] arms The Eternity at once and plays beat 25. [Keep fighting it] holds the possession for two more rounds — the cop's backup arrives, the raid starts, Ryan's captions get shorter — and then it fires anyway, unchosen; beat 25 plays the same. Either way the set cannot be lost once it fires. The difference is who let go: the branch is remembered (`eternityChoice`) and picks which quit scene plays in beat 27. The quit only stings if the player let go; the other branch is the horror of it not mattering. (The slice has the choice.)
 
+**Optional: the tab.** *(canon, Lucky; wording is new)* The cat flyer on the hydrant has tear-off tabs. "A phone number, seven times. Nobody has taken one." The band can take one: "My brain thinks we are not cat people." / "We're not anything people." It is a key item, the Tab (NO), and nothing reads it until Chapter 5. After, the flyer says one tab is gone. See `docs/SIDEQUESTS.md`.
+
 **Stinger:** beat 28 — no drummer, no guitarist, a stolen van, a tour tomorrow.
 
 ### Chapter 2 — Gig in the Potato Belt
@@ -114,6 +116,8 @@
 10. Orbit. Diego, eating a raw potato: "Honestly, guys? Great first gig. The energy was very grounding." Eviction warning: the phone reads FINAL NOTICE, and the landlord's autopay takes the band fund down to four dollars. *(new)*
 
 **Boss — VANGUARD RIOT DRONES ×3, "The Riot Solo" (Toon 3).** Warner's crash flashes on a visible beat. Diego starts HIDING ("Whoa. Bad vibes. No visa."); Phoenix starts CONFUSED ("My brain thinks we missed a time signature change."); Lucky's GUITAR SWING only crits on the crash. Survive round one as guitar and drums, then rally the others by staying on the beat. The song does not stop between the set and the boss. A player who never finds the crash gets Phoenix back on round 5 and Diego on round 8, and can still lose.
+
+**Optional: VALET.** *(canon, Lucky; wording is new)* The scarecrow post in the trench has a flyer on it: DRIVER WANTED. COMBINE, CLASS 9. MUST PARK. PAYS: STICKER. Tear a tab and Phoenix remembers the sun: "My brain thinks I said the sun. Out loud. You were there." A farmer at the south end: "You the driver? She's double-parked over the south field. I get docked at shift change." The combine is the size of a fortress, it hovers, and the gap is between two silos. It cannot be failed, and Bajonka can park it. Clean: "Huh." Bumped: "Those were already there.", which is Phoenix's own line from orbit. If the dog parked it, the farmer hands the sticker to the dog. The sticker: MY OTHER VAN IS A COMBINE. The second of three parkings; the third is in Chapter 9. See `docs/SIDEQUESTS.md`.
 
 **Stinger:** "My brain thinks we need to start selling merch." A Sharpie'd potato in the cup holder: "We are all slime."
 

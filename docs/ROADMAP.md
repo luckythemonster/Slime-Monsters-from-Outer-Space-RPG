@@ -12,8 +12,8 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **In place:** Foundations (below).
 - **Next:** Chapter 3, "The Merch Table Incident". Its brief is not written yet. The first step is
   `docs/chapters/CH03_BRIEF.md`, then the design spec.
-- **Queued for the shipped chapters:** two optional retrofits, the tab on the hydrant flyer (Chapter 1) and VALET
-  (Chapter 2). Both are specced in `docs/SIDEQUESTS.md` under "Retrofits to the shipped chapters".
+- **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
+  (Chapter 2). Both are built. They are described in `docs/SIDEQUESTS.md` under "In the shipped chapters".
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -51,8 +51,8 @@ What every chapter after the first stands on. Details are in `docs/ARCHITECTURE.
 4. **Naming.** Chapter 1's data uses the `ep0_` prefix. From Chapter 2 on use `ch02_`, `ch03_` and so on for
    maps, scripts, NPC files, encounters, battle-script keys and songs.
 5. **Scripted battles by chapter.** `src/engine/battle/scripts/` holds one module per chapter and an index.
-6. **Tests by chapter.** `npm test -- --chapter 2` runs the fast tests, the build, the Foundations test and that
-   chapter's suites. The full run stays the gate for a merge.
+6. **Tests by chapter.** `npm test -- --chapter 2` runs the fast tests, the build, the Foundations test, the gear
+   check and that chapter's suites. The full run stays the gate for a merge.
 7. **The crowd bank.** `vars.crowdBank` counts the crowd at every gig. Chapter 1 banks 40 at Zerkel Pit and 40 at
    Palmer's. The ending pays it out (see Chapter 12).
 8. **The Pothole Invoice.** A key item. Phoenix's pothole line hands it over in the alley. It rides in the
@@ -122,7 +122,10 @@ nothing respawns, 312 (DAMAGE), the band broke up) are in `docs/GAGS_FOURTH_WALL
 
 - **Built here, used later:** the beat clock, the lamp and timed riffs; TIMING in Options; telegraphed locks;
   HIDING, CONFUSED and the rally; field statuses from the map; guests pinned to Lucky's level; a minigame scene
-  (`ParkingScene`); the title card and the phone insert; the deadline tag; PRACTICE and tier 1.
+  (`ParkingScene`, with a `variant` for each vehicle); the title card and the phone insert; the deadline tag;
+  PRACTICE and tier 1.
+- **Optional:** VALET, the flyer on the scarecrow post. A combine, two silos, a sticker. See
+  `docs/SIDEQUESTS.md`.
 - **Tests:** `tests/chapter2.mjs`, `tests/chapter2_wrong.mjs`. Chapter 3 starts from
   `tests/fixtures/ch03_start.json`.
 
@@ -258,8 +261,9 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | GUITAR SWING (`flags.guitarSwing`) | Ch 2, the Riot Solo | every chapter with a drummer on stage | |
 | The POTATO BELT sticker, The Mohawk | Ch 2, the barn and the door | every chapter until the collision takes what is not worn | |
 | `flags.tollClipped`, `flags.bajonkaParked`, `vars.parkTries` | Ch 2, the road | optional lines later | |
-| Tab (NO) (key item, optional) | Ch 1, the hydrant; or Ch 5, the stairwell | Ch 5, Ch 9 (the line under the billboard), Ch 10 (the hydrant) | never leaves; see `docs/SIDEQUESTS.md` |
-| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` | Ch 2, the trench (VALET) | Ch 9 (optional line) | |
+| Tab (NO) (key item `no_tab`, `flags.noTabTaken`; optional) | Ch 1, the hydrant; or Ch 5, the stairwell | Ch 5, Ch 9 (the line under the billboard), Ch 10 (the hydrant) | never leaves; see `docs/SIDEQUESTS.md` |
+| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`, the MY OTHER VAN IS A COMBINE sticker | Ch 2, the trench (VALET) | Ch 9 (optional line) | |
+| `flags.parkSkipSeen` | the first parking Bajonka is offered | Ch 9 (the third parking: the skip line is not said again) | |
 | `flags.metDavid` | Ch 8, the VFW (optional) | Ch 11 (the last postcard), Ch 12 (the airlock) | default: not met |
 | `smfos.settings` (TIMING, volumes, text speed) and `smfos.meta` | Ch 2, Options | every later rhythm system | kept on the machine, outside the save |
 | Little Guy | Ch 3 | cup holder to the end; Ch 11 goes with Diego | |
