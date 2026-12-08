@@ -59,7 +59,7 @@ encounters, speaker registry), the battle model tests, a Vite build plus a
 headless boot smoke test, the Foundations and gear checks, the gameplay tests
 (movement, dialogue, saves, battles, Chapter 1 content), an honest playthrough
 of each chapter and its wrong-path twin (every branch, loss, refusal and map
-edge), the audio tests, and the UI tests. It takes about 45 minutes.
+edge), the audio tests, and the UI tests. It takes about 35 minutes.
 `npm test -- --chapter 2` runs the fast tests, the build and one chapter's
 suites. The headless tests drive the built game in Chromium through Playwright
 using the debug API on `window.__slime`, and write screenshots to
