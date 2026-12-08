@@ -244,6 +244,7 @@ group('gear', (check) => {
     band_sticker: 'too small to draw',
     work_gloves: 'too small to draw',
     potato_belt_sticker: 'too small to draw',
+    my_other_van_sticker: 'too small to draw',
   };
   const dressed = Object.entries(chars).filter(([, c]) => layers.some(([, e]) => e.layerOf === c.battleSprite));
   check(dressed.map(([id]) => id).sort().join(',') === 'lucky,phoenix', `gear is drawn for Lucky and Phoenix (got ${dressed.map(([id]) => id)})`);
@@ -786,7 +787,7 @@ group('canon (chapter 2)', (check) => {
   const riffs = readJson(path.join(DATA, 'riffs.json'));
   const ch2Enemies = [...new Set(Object.entries(encounters).filter(([id]) => id.startsWith('ch02_')).flatMap(([, e]) => (e.enemies || []).map((x) => (typeof x === 'string' ? x : x.id))))];
   for (const id of ch2Enemies) walk(enemies[id], `enemies.${id}`);
-  for (const id of ['the_mohawk', 'left_behind_offset', 'left_behind_thunderbird', 'feed_trough_cab', 'work_gloves', 'potato_belt_sticker', 'red_strat', 'warner_sticks', 'rat_fight_tee']) walk(equipment[id], `equipment.${id}`);
+  for (const id of ['the_mohawk', 'left_behind_offset', 'left_behind_thunderbird', 'feed_trough_cab', 'work_gloves', 'potato_belt_sticker', 'my_other_van_sticker', 'red_strat', 'warner_sticks', 'rat_fight_tee']) walk(equipment[id], `equipment.${id}`);
   for (const id of ['tupperware', 'rebar_corn_dog', 'raw_cosmic_potatoes', 'eviction_warning', 'damage_number']) walk(items[id], `items.${id}`);
   for (const [id, r] of Object.entries(riffs)) if (['diego', 'warner'].includes(r.who) || r.node || r.flag === 'guitarSwing') walk(r, `riffs.${id}`);
   for (const id of ['diego', 'warner']) walk(characters.characters[id], `characters.${id}`);

@@ -172,6 +172,7 @@ async function main() {
     p = await fight('seed_drills', 'cleared_ch02_seed_drills');
     p = await goTo(29, 1, 'north through the trench');
     check('S10 the two chokepoint fights in the trench are cleared', p.snap.flags.cleared_ch02_gnats === true && p.snap.flags.cleared_ch02_seed_drills === true, p.snap.flags);
+    check('S10 the honest road walks past the post: no tab, no combine, no sticker', !p.snap.flags.ch02_valetTaken && !p.snap.flags.ch02_valetDone && !has(p.snap, 'my_other_van_sticker'), { flags: p.snap.flags, inv: p.snap.inventory });
     p = await goTo(29, 0, 'onto the ramp');
     p = await driveIdle('the ramp');
 

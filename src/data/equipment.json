@@ -2,7 +2,7 @@
   "beatup_guitar": { "name": "Beat-Up Guitar", "slot": "instrument", "who": ["lucky"], "freq": "HIGH", "bonus": { "atk": 3 }, "price": 0, "sell": 0, "desc": "Three strings and a dream. ATK +3, HIGH." },
   "thrift_telecaster": { "name": "Thrift Telecaster", "slot": "instrument", "who": ["lucky"], "freq": "HIGH", "bonus": { "atk": 6, "lck": 2 }, "price": 26, "desc": "Someone's divorce. ATK +6, LCK +2, HIGH." },
   "trash_bag": { "name": "Trash Bag", "slot": "instrument", "who": ["phoenix"], "freq": "PHYS", "bonus": { "atk": 2 }, "onHit": { "status": "SLIMED", "chance": 10, "turns": 4 }, "price": 0, "desc": "Heavy. ATK +2, PHYS, 10% SLIMED." },
-  "beatup_bass": { "name": "Beat-Up Bass", "slot": "instrument", "who": ["phoenix"], "freq": "LOW", "bonus": { "atk": 4 }, "price": 0, "desc": "Four strings, three frets. ATK +4, LOW." },
+  "beatup_bass": { "name": "Beat-Up Bass", "slot": "instrument", "who": ["phoenix"], "freq": "LOW", "bonus": { "atk": 4 }, "price": 0, "desc": "Four strings. Three work. ATK +4, LOW." },
   "pbass_copy": { "name": "P-Bass Copy", "slot": "instrument", "who": ["phoenix"], "freq": "LOW", "bonus": { "atk": 7, "def": 1 }, "price": 24, "desc": "Not a Fender. ATK +7, DEF +1, LOW." },
   "drumsticks": { "name": "Drumsticks", "slot": "instrument", "who": ["ryan"], "freq": "PHYS", "bonus": { "atk": 3 }, "locked": true, "price": 0, "desc": "They hover. ATK +3, PHYS." },
   "brians_strat": { "name": "Brian's Strat", "slot": "instrument", "who": ["brian"], "freq": "HIGH", "bonus": { "atk": 5 }, "locked": true, "price": 0, "desc": "Pristine. ATK +5, HIGH." },
@@ -22,6 +22,7 @@
   "feed_trough_cab": { "name": "Feed-Trough Cab", "slot": "rig", "who": ["lucky", "phoenix"], "bonus": { "amp": 4 }, "strumAmp": 3, "price": 52, "desc": "A cab in a trough. AMP +4. STRUM gives 3 AMP." },
   "work_gloves": { "name": "Work Gloves", "slot": "wear", "who": ["lucky", "phoenix"], "bonus": { "def": 3 }, "price": 18, "desc": "Sixteen hours on the thresher. DEF +3." },
   "potato_belt_sticker": { "name": "POTATO BELT", "slot": "sticker", "bonus": {}, "moneyPct": 10, "price": 0, "desc": "A sticker. So it remembers. +10% money from fights." },
+  "my_other_van_sticker": { "name": "MY OTHER VAN IS A COMBINE", "slot": "sticker", "bonus": { "def": 2 }, "price": 0, "desc": "A bumper sticker. The van did not earn it. DEF +2." },
   "red_strat": { "name": "Red Strat", "slot": "instrument", "who": ["diego"], "freq": "HIGH", "bonus": { "atk": 6 }, "locked": true, "price": 0, "desc": "Red. His. ATK +6, HIGH." },
   "warner_sticks": { "name": "Drumsticks", "slot": "instrument", "who": ["warner"], "freq": "PHYS", "bonus": { "atk": 4 }, "locked": true, "price": 0, "desc": "One is chewed. ATK +4, PHYS." },
   "rat_fight_tee": { "name": "Rat Fight Tee", "slot": "wear", "who": ["warner"], "bonus": { "def": 2 }, "locked": true, "price": 0, "desc": "They made four posters and one shirt. DEF +2." }
