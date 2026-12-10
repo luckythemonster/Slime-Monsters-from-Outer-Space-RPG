@@ -6,7 +6,7 @@ import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
 import { runShop } from './Shop.js';
 import { slotRows } from './SaveSlots.js';
-import { wrapWords } from '../ui/theme.js';
+import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 
 /** Every command key the runner understands (data tests validate scripts against this). */
@@ -187,8 +187,10 @@ export class EventRunner {
 
   text(s) { return expandVars(s, this.state); }
 
+  /** A toast stays up long enough to be read (readMs). */
   async toast(text, opts) {
-    if (this.ui && typeof this.ui.toast === 'function') await this.ui.toast(this.text(text), undefined, opts);
+    const line = this.text(text);
+    if (this.ui && typeof this.ui.toast === 'function') await this.ui.toast(line, readMs(line), opts);
   }
 
   sfx(name) {
@@ -413,20 +415,22 @@ export class EventRunner {
 
   async cmd_scene(key, cmd) {
     const sceneKey = key.charAt(0).toUpperCase() + key.slice(1);
-    const result = await this.explore.runSpecialScene(sceneKey, cmd.data || {});
+    // `variant` on the command is shorthand for data.variant ({"scene": "parking", "variant": "combine"}).
+    const data = cmd.variant ? { ...(cmd.data || {}), variant: cmd.variant } : (cmd.data || {});
+    const result = await this.explore.runSpecialScene(sceneKey, data);
     // A scene may hand back flags and vars to set ({ set: { "flags.bajonkaParked": true } }): the parking scene does.
     if (result && typeof result === 'object' && result.set) for (const [path, value] of Object.entries(result.set)) this.state.set(path, value);
+  }
+
+  /** {"practice": true}: open the PRACTICE page (the first chop opens it once; after that it is in the pause menu). */
+  async cmd_practice() {
+    if (this.ui && typeof this.ui.runPractice === 'function') await this.ui.runPractice(this.state);
   }
 
   /**
    * {"card": {"lines": ["SLIME MONSTERS", "FROM OUTER SPACE"], "sub": "CHAPTER 2: ...", "pattern": "space", "sprite": "obj_van_small",
    *  "ms": 3600, "skipAfter": 1200}}: a title card with a background and a sprite crossing it (the Chapter 2 card).
    */
-  /** {"practice": true}: open the PRACTICE page (the first chop opens it once; after that it is in the pause menu). */
-  async cmd_practice() {
-    if (this.ui && typeof this.ui.runPractice === 'function') await this.ui.runPractice(this.state);
-  }
-
   async cmd_card(arg) {
     const opts = { ...arg };
     if (typeof opts.sub === 'string') opts.sub = this.text(opts.sub);

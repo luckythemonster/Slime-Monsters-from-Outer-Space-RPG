@@ -1144,12 +1144,12 @@ export class BattleModel {
     return ok;
   }
 
-  /** Lucky's palette as HUD: 'rage' while BRISTLING, 'deflated' below 25%, 'bruised' at KO. */
+  /** Lucky's palette as HUD: 'rage' while BRISTLING or locked magenta on the map, 'deflated' below 25%, 'bruised' at KO. */
   updateMood(c) {
     if (!c || !c.moodSheets) return;
     let mood = 'calm';
     if (c.ko) mood = 'bruised';
-    else if (hasStatus(c, 'BRISTLING') || this.flags.luckyRage) mood = 'rage';
+    else if (hasStatus(c, 'BRISTLING') || this.flags.luckyRageLocked) mood = 'rage';
     else if (c.hp * 4 < c.maxHp) mood = 'deflated';
     if (c.mood !== mood) {
       c.mood = mood;

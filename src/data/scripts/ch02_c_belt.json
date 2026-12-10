@@ -47,7 +47,54 @@
   ],
 
   "ch02_trench_post": [
-    { "say": "A scarecrow post with no scarecrow. The post is empty. That is worse.", "who": "narrator" }
+    { "say": "A scarecrow post with no scarecrow. The post has a flyer on it. That is not better.", "who": "narrator" },
+    { "if": "flags.ch02_valetDone", "then": [
+      { "say": "DRIVER WANTED. COMBINE, CLASS 9. MUST PARK. PAYS: STICKER.\n(Stamped across it: POSITION FILLED.)", "who": "narrator" }
+    ], "else": [
+      { "if": "flags.ch02_valetTaken", "then": [
+        { "say": "DRIVER WANTED. COMBINE, CLASS 9. MUST PARK. PAYS: STICKER. ASK AT THE SOUTH END.\n(One tab is gone.)", "who": "narrator" }
+      ], "else": [
+        { "say": "DRIVER WANTED. COMBINE, CLASS 9. MUST PARK. PAYS: STICKER. ASK AT THE SOUTH END.", "who": "narrator" },
+        { "choice": [
+          { "text": "Tear a tab", "then": [
+            { "sfx": "tear" },
+            { "set": { "flags.ch02_valetTaken": true } },
+            { "say": "My brain thinks I said the sun. Out loud. You were there.", "who": "phoenix" }
+          ] },
+          { "text": "Leave it", "then": [] }
+        ], "cancelIndex": 1 }
+      ] }
+    ] }
+  ],
+
+  "ch02_valet_farmer": [
+    { "face": { "who": "valet_farmer", "toward": "player" } },
+    { "if": "flags.ch02_valetDone", "then": [
+      { "say": "Shift change. Nobody got docked. First time this season.", "who": "farmer" },
+      { "end": true }
+    ] },
+    { "say": "You the driver? She's double-parked over the south field. I get docked at shift change.", "who": "farmer" },
+    { "choice": [
+      { "text": "Park it", "then": [
+        { "say": "A combine, class 9. It is the size of a fortress. It hovers. The gap is between two silos.", "who": "narrator" },
+        { "scene": "parking", "variant": "combine" },
+        { "if": "flags.bajonkaValet", "then": [
+          { "say": "The farmer looks at the combine. He looks at the dog. He hands the sticker to the dog.", "who": "narrator" }
+        ], "else": [
+          { "if": "vars.valetTries == 0", "then": [
+            { "say": "Huh.", "who": "farmer" }
+          ], "else": [
+            { "say": "Those were already there.", "who": "farmer" },
+            { "if": "flags.parked && !flags.bajonkaParked && vars.parkTries > 0", "then": [
+              { "emote": { "who": "phoenix", "type": "!" } },
+              { "wait": 500 }
+            ] }
+          ] }
+        ] },
+        { "give": { "item": "my_other_van_sticker", "qty": 1, "toast": "Got MY OTHER VAN IS A COMBINE. A sticker. It goes on the instrument." } }
+      ] },
+      { "text": "Not yet", "then": [] }
+    ], "cancelIndex": 1 }
   ],
 
   "ch02_trench_ruts": [

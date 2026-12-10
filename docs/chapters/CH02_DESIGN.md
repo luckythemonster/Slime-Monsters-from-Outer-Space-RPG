@@ -43,7 +43,7 @@ first-time reader.
 | 7 | The toll | 1 | `ch02_lanes` | CS2-08 `ch02_toll` (pay, or clip it: **`ch02_toll_booth`**, optional mini-boss) | 1 (+4) |
 | 8 | Parking | 2 | `ParkingScene` | CS2-09 `ch02_parking` (the sun line; the minigame; Bajonka can park it) | 2 |
 | 9 | The Belt | 1 | `ch02_descent` | CS2-10 `ch02_descent` (harvesters; "gentrified"; SQUELCH; "don't make me drive back") | 2 |
-| 10 | Humidity | 2 | `ch02_trench` | CS2-11 `ch02_humidity` (MELTING; the Tupperware line); **`ch02_welcome`** (first fight as four); three on-map fights | 11 |
+| 10 | Humidity | 2 | `ch02_trench` | CS2-11 `ch02_humidity` (MELTING; the Tupperware line); **`ch02_welcome`** (first fight as four); three on-map fights; optional: VALET, the flyer on the post | 11 |
 | 11 | The ramp | 1 | `ch02_ramp` | CS2-12 `ch02_ramp_top` (the snare on her head); save; two on-map fights; the Promoter at the door | 6 |
 | 12 | Load-in | 1 | `ch02_barn` | CS2-13 `ch02_loadin` (CROP ROTATION; "I am going to bite someone."); the swap table; the farmers | 7 |
 | 13 | The khakis | 2 | `ch02_barn` | CS2-14 `ch02_khakis` ("audit a mosh pit"; no visa; the sun) | 2 |
@@ -77,7 +77,8 @@ ch02_barn  ch02_loadin -> loadedIn ; ch02_khakis -> sawKhakis ; stage [Start the
 ch02_dock  ch02_promoter -> clipboardSlapped (+raw_cosmic_potatoes) -> ch02_orbit -> evictionWarned
   (+eviction_warning; money falls to 4) -> ch02_stinger -> ch2Complete -save-> TITLE
 Side flags (never gate the spine): ch02_tupperwareTaken, cleared_<enemyId>, trig_<map>_<id>, tollClipped,
-bajonkaParked, vars.parkTries, vars.setOnBeat, practiceSeen, sawCropRotation, boughtAtSwap.
+bajonkaParked, vars.parkTries, vars.setOnBeat, practiceSeen, sawCropRotation, boughtAtSwap, ch02_valetTaken,
+ch02_valetDone, bajonkaValet, vars.valetTries, parkSkipSeen.
 ```
 
 ## Maps
@@ -161,13 +162,29 @@ wall with three valves. A red light at the north end marks the silo. Mud tiles s
 sound (`squelch` every fourth step).
 **Interactables.** The crops: "They glow. They hum. One of them is looking at you. Do not hit the crops." A
 valve: "IRRIGATION: ON. HUMIDITY: YES." A boot in the mud: "A boot. Size: cybernetic." A Vanguard stake:
-"SECTOR 4. YIELD IS LOYALTY." A scarecrow post with no scarecrow: "The post is empty. That is worse." Tire ruts:
-"Other vans. Other bands. The ruts go in. Fewer come out." The fog: Phoenix: "My brain thinks I am 9% trench."
+"SECTOR 4. YIELD IS LOYALTY." A scarecrow post with no scarecrow (24,6): "The post has a flyer on it. That is
+not better." The flyer is VALET, below. Tire ruts: "Other vans. Other bands. The ruts go in. Fewer come out." The
+fog: Phoenix: "My brain thinks I am 9% trench."
 **Enemies.** `ch02_welcome` (scripted, a trigger band four tiles north of the van, once): two Sprinkler Drones
 and a Scarecrow Unit. `gnats` Glow Gnats x3, `wander` at the first bend, in the chokepoint. `seed_drills` Seed
 Drill x2, `patrol` across the narrows before the north exit, in the chokepoint. `thresher` Thresher Arm,
 `static`, hanging into a side pocket of the trench over a crate: "It's idling. Fight it?" [Yes / No] (optional;
 the crate holds a Rebar Corn Dog and $6).
+**Optional: VALET.** *(canon, Lucky; wording is new)* The chapter's sidequest, and the second of the game's three
+parkings. The flyer on the post (`ch02_trench_post`): "DRIVER WANTED. COMBINE, CLASS 9. MUST PARK. PAYS: STICKER."
+[Tear a tab] / [Leave it]. Tear: `sfx tear`; `set flags.ch02_valetTaken`; `say phoenix` "My brain thinks I said
+the sun. Out loud. You were there." With a tab gone the flyer reads "ASK AT THE SOUTH END." and "(One tab is
+gone.)" With the job done it is stamped POSITION FILLED. A farmer (`valet_farmer`, the `npc_farmer_tiller_b`
+sheet) stands at (10,19) from `flags.ch02_valetTaken` on, script `ch02_valet_farmer`: "You the driver? She's
+double-parked over the south field. I get docked at shift change." [Park it] / [Not yet]. [Park it]: `say
+narrator` "A combine, class 9. It is the size of a fortress. It hovers. The gap is between two silos."; `scene
+parking variant:combine` (see **Parking**). After: parked clean on the first try, the farmer, "Huh." Parked after
+bumps, the farmer, "Those were already there.", and if Phoenix said that line in orbit Phoenix gets a "!" and
+says nothing. Bajonka parked it: `say narrator` "The farmer looks at the combine. He looks at the dog. He hands
+the sticker to the dog." Then `give my_other_van_sticker` (toast "Got MY OTHER VAN IS A COMBINE. A sticker. It
+goes on the instrument."). Afterward the farmer says "Shift change. Nobody got docked. First time this season."
+It pays no XP and no money. The window closes when the band takes the stage: after the breach the trench is not
+reachable.
 **Triggers.** `onFirstEnter` -> CS2-11.
 
 ### `ch02_ramp` 16x30
@@ -787,9 +804,10 @@ Warning** ("FINAL NOTICE. PAST DUE: $2,112. It cannot be paid from here.").
 | The Mohawk | wear | any | LCK +4. "It is evidence." | n/a | Diego, at the door |
 | Left-Behind Offset | instrument | Lucky | ATK +9, HIGH | 58 | swap table |
 | Left-Behind Thunderbird | instrument | Phoenix | ATK +10, LOW | 58 | swap table |
-| Feed-Trough Cab | rig | any | AMP +4; STRUM gives +3 AMP instead of +2 | 52 | swap table |
-| Work Gloves | wear | any | DEF +3 | 18 | swap table |
+| Feed-Trough Cab | rig | Lucky, Phoenix | AMP +4; STRUM gives +3 AMP instead of +2 | 52 | swap table |
+| Work Gloves | wear | Lucky, Phoenix | DEF +3 | 18 | swap table |
 | POTATO BELT (sticker) | sticker | any | +10% money from fights | n/a | the welding-arm worker, after the khakis scene, if spoken to: "For your guitar. So it remembers." |
+| MY OTHER VAN IS A COMBINE (sticker) | sticker | any | DEF +2. "A bumper sticker. The van did not earn it." | n/a | VALET, from the farmer |
 | Red Strat | instrument | Diego | ATK +6, HIGH; locked | n/a | fixed |
 | Drumsticks, Rat Fight Tee | instrument, wear | Warner | ATK +4 PHYS, DEF +2; locked | n/a | fixed |
 
@@ -829,19 +847,28 @@ player who saved kept four dollars.
   starfield; also the title card and the Toll Booth).
 
 ### Parking (`ParkingScene`)
-A bespoke scene like `FreefallScene`, launched by `{"scene": "parking"}`.
-- Top-down. Two grain haulers, one above and one below a gap 40 px wide. The van (32x16 here) starts to the
-  left of the gap, pointing right.
-- Zero gravity: each tap of a direction adds 1 px per frame of velocity on that axis, to a cap of 3, and
-  nothing slows the van but the opposite tap. Hold cancel to fire the retro (it halves both velocities once a
-  second).
-- Parked means the van is fully inside the outlined space with both velocities at zero for 500 ms.
-- Touching a hauler: the word **BONK** (the existing `word_bonk`), the van bounces back at 1 px per frame,
-  `vars.parkTries` goes up by one. After three: "Let Bajonka park it? [Yes] / [No]". [No] resets the count and
-  asks again after three more.
+A bespoke scene like `FreefallScene`, launched by `{"scene": "parking"}`. It has two variants. The rules are the
+same in both.
+- **The van** (the default; CS2-09). Top-down, over the stars. Two grain haulers, one above and one below a gap
+  40 px wide, and a third behind it. The van (32x16 here) starts to the left of the gap, pointing right, and
+  the space opens to the left.
+- **The combine** (`"variant": "combine"`; VALET). Top-down, over a field drawn from the `belt` tileset. The
+  combine is 64x32 and starts in the top left. The space is 72x48, between two silos, and opens upward.
+- Zero gravity: each tap of a direction adds 1 px per step of velocity on that axis, to a cap of 3, and
+  nothing slows the vehicle but the opposite tap. Hold cancel to fire the retro (it halves both velocities once
+  a second). The scene steps on a fixed 60 Hz clock, so the drift is the same on every display.
+- Parked means the vehicle is fully inside the outlined space with both velocities at zero for 500 ms. The
+  outline's open edge turns green while the vehicle is lined up with it.
+- Touching a hull: the word **BONK** (the existing `word_bonk`), the vehicle bounces back at 1 px per step,
+  and the variant's count goes up by one (`vars.parkTries`; `vars.valetTries`). After three: "Let Bajonka park
+  it? [Yes] / [No]". [No] resets the count and asks again after three more. The first time the question is
+  asked in a game, Lucky says "Parking gets a skip button?" (`flags.parkSkipSeen`). It is said once.
+- Each variant writes its own record: `flags.parked`, `flags.bajonkaParked`, `vars.parkTries` for the van;
+  `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` for the combine.
 - No timer. No damage. No fail state. About 30 to 60 seconds. Under `?fast=1` the scene parks itself in 2
   seconds.
-- Debug: `__slime.parking = 'clean' | 'bumps' | 'bajonka'` resolves the scene at once for tests.
+- Debug: `__slime.parking = 'clean' | 'bumps' | 'bajonka'` resolves the scene at once for tests, in either
+  variant. `'play'` lets a test play it by hand under `?fast=1`.
 
 ## Audio
 
@@ -872,17 +899,18 @@ with `"musicContinue": true` keeps the playing song if it is already that song. 
 `diego` (16x32, from `stranger_tall`: full walk in four directions, `peace`, `crawl`, `potato`), `warner` (walk
 frames added to the existing sheet, `stick_toss`), `phoenix_melt` (the walk set, drooping), `van_map` (32x24,
 four directions, thruster flicker), `bajonka_snare`, `bajonka_sleep`, `npc_farmer_tiller`, `npc_farmer_weld`,
-`npc_farmer_auger`, `npc_farmer_sprayer` (two palette variants each), `npc_croprot` (three frames: rake, drum,
-tiller), `npc_agent_a`, `npc_agent_b`, `npc_guard`, `npc_promoter`, and map sprites for the enemies:
+`npc_farmer_auger`, `npc_farmer_sprayer` (two palette variants each), `npc_croprot_rake`, `npc_croprot_drum`,
+`npc_croprot_tiller`, `npc_agent_a`, `npc_agent_b`, `npc_guard`, `npc_promoter`, and map sprites for the enemies:
 `sprinkler_map`, `gnat_map`, `seed_drill_map`, `duster_map`, `scarecrow_map`.
 
 ### Objects
 `obj_van` (48x32, on the curb and at the dock, doors open and closed), `obj_van_small` (the title card and the
 descent), `obj_toll_booth` (32x32), `obj_kiosk`, `obj_hauler` (parking), `obj_thresher_arm` (32x48),
-`obj_hose`, `obj_crate`, `obj_valve`, `obj_cab_4x10`, `obj_pedal_fuzz`, `obj_monitor`, `obj_long_leg` (a
-tileable segment and a toe), `obj_searchlight`, `obj_roof_slab`, `obj_drone_wreck_riot`, `obj_trash_legs`,
+`obj_hose`, `obj_crate`, `obj_cab_4x10`, `obj_pedal_fuzz`, `obj_monitor`, `obj_long_leg` (a
+tileable segment and a toe), `obj_roof_slab`, `obj_drone_wreck_riot`, `obj_trash_legs`,
 `obj_rifle`, `obj_sack`, `obj_clipboard_mud`, `obj_tupperware`, `obj_phone` (96x128), `obj_potato_sharpie`
-(32x32), `obj_cup_holder`.
+(32x32), `obj_cup_holder`, `obj_combine` (64x32, two frames) and `obj_silo` (48x48) for VALET. The valves and
+the searchlight are `belt` tiles.
 
 ### Battle sprites (32x32 unless noted)
 `diego_battle` (idle, attack, riff, hurt, ko, win, hide), `warner_battle` (idle with a crash frame, attack,
@@ -899,7 +927,7 @@ variants, `sprinkler_b`, `gnat_b`, `seed_drill_b`, `duster_b`, `hose_b`, `scarec
   tiles), `belt` (mud, trench wall, crop rows in three frames, pipe, valve, plank, silo plate, work light,
   pallet stage, trough, barrels, breach and sky-hole tiles, harvester pieces: about 48 tiles). The curb reuses
   `minneapolis`.
-- UI atlas: `icon_beat_off`, `icon_beat_on`, `icon_crash_off`, `icon_crash_on`, `icon_groove`, `icon_melting`,
+- UI atlas: `icon_beat_off`, `icon_beat_on`, `icon_crash_off`, `icon_crash_on`, `icon_groove_off`, `icon_groove_on`, `icon_melting`,
   `icon_hiding`, `icon_confused`, `icon_targeted`, the PRACTICE node frames (owned, open, locked), the deadline
   tag.
 
@@ -921,7 +949,7 @@ Each has a fallback so a slice can end green without it.
 | # | Extension | Fallback |
 |---|---|---|
 | E2-1 | **Chapter start.** `ch02_start` becomes scene 1 and sets `state.chapter = 2`. `Chapters.js` gains Chapter 3's stub entry. `set` accepts the top-level `chapter` path. | none; required |
-| E2-2 | **Beat clock, lamp, timed actions.** As under Battle additions. The sequencer already reports its position; there is no lamp in the HUD today. | Timed actions resolve `on` and the lamp is not drawn: the fights still work |
+| E2-2 | **Beat clock, lamp, timed actions.** As under Battle additions. The sequencer already reports its position. | Timed actions resolve `on` and the lamp is not drawn: the fights still work |
 | E2-3 | **Options page** with TIMING, volumes and text speed, stored in `smfos.settings`. | TIMING only, as a URL parameter |
 | E2-4 | **Debug**: `__slime.beat`, `__slime.parking`. | none; tests need them |
 | E2-5 | **Field statuses** from the map, with the follower sheet swap. | The battle script applies MELTING in `onStart` |
@@ -929,7 +957,7 @@ Each has a fallback so a slice can end green without it.
 | E2-7 | **Telegraphed skills** and TARGETED, with the red line in `BattleScene`. | A text line names the target the turn before |
 | E2-8 | **Guests at Lucky's level**; per-encounter `auto` and `minHp` overrides. | Warner as a fixed-level member, like Ryan |
 | E2-9 | **Vehicle maps**: `"playerSheet"` and `"followers": false` on a map; a 32x24 player frame on one tile of collision. | A 16x16 van |
-| E2-10 | **`ParkingScene`** and the `parking` key for `{"scene"}`. | CS2-09 plays the line and the kiosk with no scene (cut 4) |
+| E2-10 | **`ParkingScene`** and the `parking` key for `{"scene"}`, with `variant` on the command. | CS2-09 plays the line and the kiosk with no scene (cut 4) |
 | E2-11 | **`countIn: "warner"`** and **`musicContinue`**; `{"music": {"volume"}}`. | Lucky's count; the song restarts at the boss |
 | E2-12 | **Words from `state.words`** in the NOISE menu. | SQUELCH unlocked by flag in the riff data |
 | E2-13 | **PRACTICE**: the page, chops on level-up from 9, the tier gate, fourteen nodes and their effects. | Chops accrue and the page ships before Chapter 3 (see cuts) |
@@ -948,12 +976,14 @@ already has. A Chapter 1 save made before this work loads and continues.
 
 - `tests/chapter2.mjs`: an honest playthrough from `tests/fixtures/ch02_start.json` to the stinger. It walks
   every map, fights the chokepoint fights with real inputs, plays the boss on the crash, and checks at the end:
-  `state.chapter` 2, `flags.ch2Complete`, Diego and Warner in the party, the potatoes and the eviction warning
+  `state.chapter` 2, `flags.ch2Complete`, no tab off the post, Diego and Warner in the party, the potatoes and the eviction warning
   in the inventory, `vars.crowdBank` between 120 and 140, money at most 4, `luckyRageLocked` false, the word
   SQUELCH, zero console errors.
 - `tests/chapter2_wrong.mjs`: every branch. All three `quitResponse` lines. The apartment before and after the
   knock. The toll refused, paid with $0, $3, $6 and $14, clipped and won, clipped and lost. The parking scene
-  clean, bumped and handed to Bajonka, then played badly by hand: three bumps, the skip prompt, the dog. The Thresher Arm and the Feral Hose refused and fought. The set
+  clean, bumped and handed to Bajonka, then played badly by hand: three bumps, the skip prompt, the dog. VALET:
+  the post left and torn, the farmer refused, the combine parked clean, with bumps and by Bajonka, the sticker's
+  DEF +2, no XP and no money, the van's record untouched, and the skip line said once a game. The Thresher Arm and the Feral Hose refused and fought. The set
   and the whole boss off the crash (the mercy rally). The boss lost and retried from the breach autosave, with
   Lucky's line about the breakup. [Read it], asked for and not reachable. Money already under $4 at the
   stinger, and the last clipboard declined. One timed riff judged on the real clock, on the crash and off it.
@@ -968,7 +998,8 @@ already has. A Chapter 1 save made before this work loads and continues.
 - A text sweep in `tests/data.test.mjs` for the canon rules: no Chapter 2 string contains "jar", names anyone
   from Lucky's old band, or gives Ryan a line; the only string that contains his name is Warner's cut-off line.
 - A new seeded start, `tests/fixtures/ch03_start.json`, made from the real end of `tests/chapter2.mjs`.
-- `npm test -- --chapter 2` runs the fast tests, the build, Foundations and the two Chapter 2 suites. The full
+- `npm test -- --chapter 2` runs the fast tests, the build, Foundations, the gear check and the two Chapter 2
+  suites. The full
   run stays the gate.
 
 ## Build slices
@@ -1000,7 +1031,8 @@ Each ends green. They are the commits of one pull request.
   green, and the old seeded save must still load.
 - **Length.** The estimate is 66 minutes. If a first playthrough runs past 80, cut in the order below.
 
-**Cuts, in order.** The brief's four, with two of this spec's own ahead of the last.
+**Cuts, in order.** VALET first, then the brief's four, with two of this spec's own ahead of the last.
+0. VALET. The post goes back to "The post is empty. That is worse."
 1. The Toll Booth fight. The plaza keeps its staffed lane. The chop it paid goes to the Thresher Arm.
 2. CROP ROTATION's set. They are standing by the stage when the band walks in.
 3. Ordinary encounters down to three (the gnats, the drills, the sprinklers). The XP moves to the Welcome.
@@ -1062,4 +1094,5 @@ Rows for the roadmap's carry-over ledger, added when the chapter is built.
 | GUITAR SWING, chops, tier 1 nodes | the boss; level 9 on | every chapter; Ch 12 (David) |
 | The POTATO BELT sticker, The Mohawk | the barn; the door | every chapter until the collision takes what is not worn |
 | `flags.tollClipped`, `flags.bajonkaParked`, `vars.parkTries` | the road | optional lines later |
+| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`, the MY OTHER VAN IS A COMBINE sticker | VALET | Ch 9 (VALIDATION, one line) |
 | `smfos.settings` TIMING | Options | every later rhythm system |

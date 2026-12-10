@@ -10590,6 +10590,28 @@
       }
     ]
   },
+  "obj_combine": {
+    "type": "spritesheet",
+    "frameWidth": 64,
+    "frameHeight": 32,
+    "frames": 2,
+    "names": [
+      "hover a",
+      "hover b"
+    ],
+    "anims": [
+      {
+        "key": "obj_combine_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_contract": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -11475,6 +11497,26 @@
         ],
         "fps": 12,
         "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_silo": {
+    "type": "spritesheet",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_silo_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
         "flipX": false
       }
     ]

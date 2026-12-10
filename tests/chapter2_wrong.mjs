@@ -17,7 +17,7 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ROOT, openGame, makeDriver, ch2Plan, idleOnMap, menu, has, qty, party, member, ent, sleep, GameOverSignal } from './lib/harness.mjs';
+import { ROOT, openGame, makeDriver, ch2Plan, idleOnMap, menu, has, qty, party, member, ent, levelsOf, sleep, GameOverSignal } from './lib/harness.mjs';
 
 const START = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch02_start.json'), 'utf8'));
 const END = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json'), 'utf8'));
@@ -76,7 +76,7 @@ async function main() {
   check('every flag the real chapter sets has a place in this suite\'s table', unknown.length === 0, unknown);
 
   // What the driver answers when no plan covers a menu. Sections push one-shot plans for the branch they are on.
-  const choice = { toll: 'Pay the toll', narrow: "Don't", fight: 'No', set: 'Start the set', van: 'Get in', learn: 'Not yet', save: 'DECLINE', shop: 'LEAVE' };
+  const choice = { toll: 'Pay the toll', narrow: "Don't", fight: 'No', set: 'Start the set', van: 'Get in', learn: 'Not yet', save: 'DECLINE', shop: 'LEAVE', tab: 'Leave it', valet: 'Not yet' };
   const defaultPick = (labels, m) => {
     const l0 = labels[0] || '';
     if (/^PAGE 1 /.test(l0) && m) return m.selected; // CONTINUE's page list: the cursor starts on the newest page
@@ -92,6 +92,8 @@ async function main() {
     if (l0.startsWith('Learn ')) return at(choice.learn);
     if (labels.includes('LEAVE')) return at(choice.shop);
     if (l0 === 'Let Bajonka park it') return 1;
+    if (l0 === 'Tear a tab') return at(choice.tab);
+    if (l0 === 'Park it') return at(choice.valet);
     if (l0 === 'Items') return 'cancel';
     if (/^x1\s/.test(l0)) return 0;                                   // how many: one
     if (labels.some((l) => /\$\d+\s*$/.test(l))) return 'cancel';     // a shelf, with nothing more to buy
@@ -443,6 +445,116 @@ async function main() {
       p = await sweep('D the ramp');
       await edges('D the ramp');
       p = await thereAndBack('D the ramp and the trench', [7, 0], 'ch02_trench', [29, 0]);
+    });
+
+    // ==== D2: VALET, the flyer on the scarecrow post (docs/SIDEQUESTS.md) =====================================
+    await section('D2 VALET', async () => {
+      const sticker = 'my_other_van_sticker';
+      const POST = [24, 6], FARMER = [10, 19];
+      const trench = (label, extra = {}) => setup(label, { through: 'trench', map: 'ch02_trench', x: 24, y: 8, ...extra });
+      /** Walk up to the farmer and say yes; hand back once the parking scene has the keys. */
+      const takeTheWheel = async (label) => {
+        choice.valet = 'Park it';
+        let p = await goTo(FARMER[0], FARMER[1] - 1, `${label}: to the farmer`);
+        if (p.player.facing !== 'down') { await press('down'); p = await driveIdle(`${label}: turn`); }
+        await press('confirm');
+        p = await drive(`${label}: the south field`, (x) => x.scene === 'Parking' && !x.uiBusy, { timeout: 60_000 });
+        choice.valet = 'Not yet';
+        return p;
+      };
+
+      // The post: leave it, then tear a tab.
+      let p = await trench('D2 the post');
+      check('D2 nobody is waiting by the van before the tab is torn', !ent(p, 'valet_farmer'), p.entities.map((e) => e.id));
+      let n = seen.length;
+      let m = d.menus.length;
+      p = await interact(POST[0], POST[1], 'D2 the post, left');
+      check('D2 the post has a flyer: DRIVER WANTED, and [Leave it] leaves it', since(n, 'narrator', 'The post has a flyer on it. That is not better.') && since(n, 'narrator', 'DRIVER WANTED. COMBINE, CLASS 9. MUST PARK. PAYS: STICKER.') && d.menus.slice(m).some((x) => x.labels[0] === 'Tear a tab') && !p.snap.flags.ch02_valetTaken && !ent(p, 'valet_farmer'), seen.slice(n).map((l) => l.text));
+      choice.tab = 'Tear a tab';
+      n = seen.length;
+      p = await interact(POST[0], POST[1], 'D2 the post, torn');
+      choice.tab = 'Leave it';
+      check('D2 [Tear a tab]: the job is taken, Phoenix said the sun out loud, a farmer is waiting at the south end', p.snap.flags.ch02_valetTaken === true && since(n, 'phoenix', 'My brain thinks I said the sun. Out loud. You were there.') && !!ent(p, 'valet_farmer'), seen.slice(n).map((l) => l.text));
+      n = seen.length; m = d.menus.length;
+      p = await interact(POST[0], POST[1], 'D2 the post, after');
+      check('D2 the flyer after: one tab is gone, and it does not ask again', since(n, 'narrator', '(One tab is gone.)') && !d.menus.slice(m).some((x) => x.labels[0] === 'Tear a tab'), seen.slice(n).map((l) => l.text));
+
+      // The farmer: not yet.
+      n = seen.length;
+      p = await interact(FARMER[0], FARMER[1], 'D2 the farmer, not yet');
+      check('D2 the farmer: "You the driver?", and [Not yet] parks nothing', since(n, 'farmer', "You the driver? She's double-parked over the south field. I get docked at shift change.") && !p.snap.flags.ch02_valetDone && !has(p.snap, sticker), seen.slice(n).map((l) => l.text));
+
+      // Parked three ways. The scene hands back its own flags and leaves the van's record alone.
+      const ways = [
+        ['clean', {}, (q) => q.snap.flags.bajonkaValet === false && q.snap.vars.valetTries === 0, ['farmer', 'Huh.']],
+        ['bumps', { vars: { parkTries: 2 }, flags: { parked: true, bajonkaParked: false } }, (q) => q.snap.flags.bajonkaValet === false && q.snap.vars.valetTries > 0, ['farmer', 'Those were already there.']],
+        ['bajonka', {}, (q) => q.snap.flags.bajonkaValet === true, ['narrator', 'He hands the sticker to the dog.']],
+      ];
+      for (const [mode, extra, ok, [who, line]] of ways) {
+        p = await trench(`D2 ${mode}`, { ...extra, flags: { ...(extra.flags || {}), ch02_valetTaken: true } });
+        const van = { parked: p.snap.flags.parked, baj: p.snap.flags.bajonkaParked, tries: p.snap.vars.parkTries };
+        await ev((x) => { window.__slime.parking = x; }, mode);
+        choice.valet = 'Park it';
+        n = seen.length;
+        p = await interact(FARMER[0], FARMER[1], `D2 the farmer, ${mode}`);
+        choice.valet = 'Not yet';
+        check(`D2 VALET ${mode}: done, the right line, the sticker`, p.snap.map === 'ch02_trench' && p.snap.flags.ch02_valetDone === true && ok(p) && since(n, who, line) && qty(p.snap, sticker) === 1, { flags: { done: p.snap.flags.ch02_valetDone, baj: p.snap.flags.bajonkaValet }, tries: p.snap.vars.valetTries, said: seen.slice(n).map((l) => l.text) });
+        check(`D2 VALET ${mode}: the van's own parking record is untouched`, p.snap.flags.parked === van.parked && p.snap.flags.bajonkaParked === van.baj && p.snap.vars.parkTries === van.tries, { before: van, after: { parked: p.snap.flags.parked, baj: p.snap.flags.bajonkaParked, tries: p.snap.vars.parkTries } });
+        check(`D2 VALET ${mode}: no XP and no money (the level table does not move)`, p.snap.money === 14 && p.snap.party.every((x) => x.id === 'warner' || x.level === 8), { money: p.snap.money, levels: levelsOf(p.snap) });
+        if (mode === 'clean') {
+          n = seen.length; m = d.menus.length;
+          p = await interact(FARMER[0], FARMER[1], 'D2 the farmer, after');
+          check('D2 the farmer after: shift change, and he does not ask again', since(n, 'farmer', 'Shift change. Nobody got docked.') && !d.menus.slice(m).some((x) => x.labels[0] === 'Park it') && qty(p.snap, sticker) === 1, seen.slice(n).map((l) => l.text));
+          n = seen.length;
+          p = await interact(POST[0], POST[1], 'D2 the post, filled');
+          check('D2 the flyer when the job is done: POSITION FILLED', since(n, 'narrator', 'POSITION FILLED'), seen.slice(n).map((l) => l.text));
+          const def = await ev((id) => {
+            const pt = window.__slime.state.party;
+            const m = pt.get('lucky');
+            const was = m.equip.sticker;
+            m.equip.sticker = null;
+            const bare = pt.stats('lucky').def;
+            pt.equip('lucky', id);
+            const worn = { on: m.equip.sticker, def: pt.stats('lucky').def, bare };
+            m.equip.sticker = was;
+            return worn;
+          }, sticker);
+          check('D2 the sticker goes on the instrument: DEF +2', def.on === sticker && def.def === def.bare + 2, def);
+        }
+      }
+
+      // Played for real, and badly: the combine into a silo three times, the skip button, the dog.
+      for (const [label, extra, saysIt] of [['first skip', { parked: true, bajonkaParked: false }, true], ['second skip', { parked: true, bajonkaParked: false, parkSkipSeen: true }, false]]) {
+        p = await trench(`D2 played, ${label}`, { flags: { ...extra, ch02_valetTaken: true }, vars: { parkTries: 0 } });
+        await ev(() => { window.__slime.parking = 'play'; });
+        uiPlan.push({ match: (l) => l[0] === 'Let Bajonka park it', pick: 0 });
+        n = seen.length;
+        p = await takeTheWheel(`D2 played, ${label}`);
+        const sc = await ev(() => {
+          const s = window.__slime.game.scene.getScene('Parking');
+          let dir = null;
+          for (const [name, dx, dy] of [['left', -1, 0], ['right', 1, 0], ['up', 0, -1], ['down', 0, 1]]) {
+            let x = s.x, y = s.y;
+            for (let i = 0; i < 300 && !dir; i++) { x += dx; y += dy; if (s.hitsHull(x, y)) dir = name; }
+          }
+          return { dir, variant: s.v.vehicle.key, w: s.v.vehicle.w, h: s.v.vehicle.h, gap: s.v.space.w, hulls: s.v.hulls.length };
+        });
+        check(`D2 the scene is the combine's: 64x32, a gap 72 px wide between two silos`, sc.variant === 'obj_combine' && sc.w === 64 && sc.h === 32 && sc.gap === 72 && !!sc.dir, sc);
+        for (let i = 0; i < 500 && sc.dir; i++) {
+          const q = await d.probe();
+          if (q.scene !== 'Parking' || q.uiBusy) break;
+          await ev((k) => window.__slime.services.input.simulate(k), sc.dir);
+          await sleep(50);
+        }
+        p = await drive(`D2 three bumps → the skip → Bajonka parks it (${label})`, (x) => idleOnMap(x) && x.snap.map === 'ch02_trench', { timeout: 120_000 });
+        check(`D2 played badly (${label}): three bumps, Bajonka parks it, the sticker goes to the dog`, p.snap.flags.ch02_valetDone === true && p.snap.flags.bajonkaValet === true && p.snap.vars.valetTries >= 3 && since(n, 'narrator', 'He hands the sticker to the dog.') && has(p.snap, sticker), { tries: p.snap.vars.valetTries, baj: p.snap.flags.bajonkaValet, said: seen.slice(n).map((l) => l.text) });
+        check(`D2 "Parking gets a skip button?" is said once a game (${label}: ${saysIt ? 'said' : 'not again'})`, since(n, 'lucky', 'Parking gets a skip button?') === saysIt && p.snap.flags.parkSkipSeen === true, seen.slice(n).filter((l) => l.who === 'lucky').map((l) => l.text));
+      }
+      await ev(() => { window.__slime.parking = null; });
+
+      // The window closes when the band takes the stage: the farmer's job is only ever in the trench before the set.
+      p = await trench('D2 the honest road', {});
+      check('D2 a band that never tore the tab has no farmer, no flags and no sticker', !ent(p, 'valet_farmer') && !p.snap.flags.ch02_valetTaken && !p.snap.flags.ch02_valetDone && !has(p.snap, sticker), p.snap.flags);
     });
 
     // ==== E: the barn: the swap table, the set off the crash, the boss off the crash, the boss lost ============

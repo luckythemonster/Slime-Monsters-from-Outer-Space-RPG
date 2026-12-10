@@ -1,0 +1,91 @@
+# A combine, class 9, seen from above, nose to the right: the header, the cab, the grain tank, the engine deck.
+# It hovers on four pods. VALET parks it (ParkingScene, variant "combine"). Two frames: the pods and the reel flicker.
+name: obj_combine
+frame: 64x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # grain glint
+  L = #c8ccd4     # plate highlight / teeth
+  m = #9aa0a8     # hull plate
+  d = #5c6068     # plate shade
+  s = #30303c     # grille / deep shade
+  C = #f0dcb0     # the stripe
+  y = #f8d820     # grain / hover glow
+  o = #e88830     # grain shade / glow
+  r = #d83030     # marker lights
+  b = #a84838     # rust
+  B = #6c2828     # rust dark
+  a = #142050     # cab glass
+  j = #3c5c9c     # glint
+  g = #39ff8a     # crop in the teeth
+  G = #1c8c48     # crop shade
+anim: idle  frames: 0 1  fps: 8
+
+frame 0: hover a
+...................................................kkkkkkkkkkLL.
+...................................................kmssLmddskk..
+......kkkkkkkkkk..............kkkkkkkkkk...........kmsLmddsskLL.
+......kdssssssdk..............kdssssssdk...........kmLmddssLkk..
+......kdsyyyysdkkkkkkkkkkkkkkkkkkkkkkkkkk..........kmmddssLmkLL.
+......kdssssssdkLLLLLLLLLLLLLLLLLLLLLLdddk.........kmddssLmdkkg.
+...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kmdssLmddkLL.
+...kLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLk.....kmssLmddskk..
+...kLmmmLmmmLmmmLbmmLmmmLmmmLmmmbmmmLmmmLmmmLk.....kmsLmddsskLL.
+...kCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCk.....kmLmddssLkG..
+...kmmmmmmmmmmmmmkkkkkkkkkkkkkkkmkkkkkkkkkkkmk.....kmmddssLmkLL.
+kkkkmmkkkkkkkkkkmkoooooooooooookmkjjjjjjjjjkmkkkkkkkmddssLmdkk..
+kddkmbkddddddddkmkyoyyyyyyoyyyykmkaajaaaaaakrkmmmmmkmdssLmddkLL.
+ksskmbksssssssskmkyywyyyyyyywyykmkajaaaaaaakmkdddddkmssLmddskkgg
+ksokmBkddddddddkmkyyyyoyyyyoyyykmkaaaaaaaaakbkssssskmsLmddsskLL.
+ksskmmkssbbsssskmkyyyyyyyyyyyyykmkLLLLLLLLLkmkdddddkmLmddssLkk..
+ksskmmkddddddddkmkyyyyyoyyyyoyykmkdddddddddkmkssssskmmddssLmkLL.
+ksykmmksssssBsskmkyyyyyyywyyyyykmkaaaaaaaaakmkdddddkmddssLmdkG..
+ksskmmkddddddddkmkyyoyyyyyyyyyykmkaaaaaaaaakmkdddddkmdssLmddkLL.
+kddkmmksssssssskmkyyyyyyoyyyyoykmkaaaaaaajakrkssssskmssLmddskk..
+kkkkmmkkkkkkkkkkmkyyyyyyyyyyyyykmkaaaaaaaaakmkkkkkkkmsLmddsskLL.
+...kmmmmmmmmmmmmmkkkkkkkkkkkkkkkmkkkkkkkkkkkmk.....kmLmddssLkk..
+...kCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCk.....kmmddssLmkLg.
+...kdmmmdmmmdmmmbmmmdmmmdmmmdmmmdmmmdmmmdmmmdk.....kmddssLmdkk..
+...kdddddddddddddddddddddddddddddddddddddddddk.....kmdssLmddkLL.
+...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kmssLmddskG..
+......kdssssssdk..............kdssssssdk...........kmsLmddsskLL.
+......kdsyyyysdk..............kdsyyyysdk...........kmLmddssLkkg.
+......kdssssssdk..............kdssssssdk...........kmmddssLmkLL.
+......kkkkkkkkkk..............kkkkkkkkkk...........kmddssLmdkk..
+...................................................kmdssLmddkLL.
+...................................................kkkkkkkkkkk..
+
+frame 1: hover b
+...................................................kkkkkkkkkkLL.
+...................................................kmLmddssLkk..
+......kkkkkkkkkk..............kkkkkkkkkk...........kmmddssLmkLL.
+......kdssssssdk..............kdssssssdk...........kmddssLmdkk..
+......kdsoooosdkkkkkkkkkkkkkkkkkkkkkkkkkk..........kmdssLmddkLL.
+......kdssssssdkLLLLLLLLLLLLLLLLLLLLLLdddk.........kmssLmddskkg.
+...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kmsLmddsskLL.
+...kLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLk.....kmLmddssLkk..
+...kLmmmLmmmLmmmLbmmLmmmLmmmLmmmbmmmLmmmLmmmLk.....kmmddssLmkLL.
+...kCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCk.....kmddssLmdkG..
+...kmmmmmmmmmmmmmkkkkkkkkkkkkkkkmkkkkkkkkkkkmk.....kmdssLmddkLL.
+kkkkmmkkkkkkkkkkmkoooooooooooookmkjjjjjjjjjkmkkkkkkkmssLmddskk..
+kddkmbkddddddddkmkyoyyyyyyoyyyykmkaajaaaaaakrkmmmmmkmsLmddsskLL.
+ksskmbksssssssskmkyywyyyyyyywyykmkajaaaaaaakmkdddddkmLmddssLkkgg
+ksykmBkddddddddkmkyyyyoyyyyoyyykmkaaaaaaaaakbkssssskmmddssLmkLL.
+ksskmmkssbbsssskmkyyyyyyyyyyyyykmkLLLLLLLLLkmkdddddkmddssLmdkk..
+ksskmmkddddddddkmkyyyyyoyyyyoyykmkdddddddddkmkssssskmdssLmddkLL.
+ksokmmksssssBsskmkyyyyyyywyyyyykmkaaaaaaaaakmkdddddkmssLmddskG..
+ksskmmkddddddddkmkyyoyyyyyyyyyykmkaaaaaaaaakmkdddddkmsLmddsskLL.
+kddkmmksssssssskmkyyyyyyoyyyyoykmkaaaaaaajakrkssssskmLmddssLkk..
+kkkkmmkkkkkkkkkkmkyyyyyyyyyyyyykmkaaaaaaaaakmkkkkkkkmmddssLmkLL.
+...kmmmmmmmmmmmmmkkkkkkkkkkkkkkkmkkkkkkkkkkkmk.....kmddssLmdkk..
+...kCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCk.....kmdssLmddkLg.
+...kdmmmdmmmdmmmbmmmdmmmdmmmdmmmdmmmdmmmdmmmdk.....kmssLmddskk..
+...kdddddddddddddddddddddddddddddddddddddddddk.....kmsLmddsskLL.
+...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....kmLmddssLkG..
+......kdssssssdk..............kdssssssdk...........kmmddssLmkLL.
+......kdsoooosdk..............kdsoooosdk...........kmddssLmdkkg.
+......kdssssssdk..............kdssssssdk...........kmdssLmddkLL.
+......kkkkkkkkkk..............kkkkkkkkkk...........kmssLmddskk..
+...................................................kmsLmddsskLL.
+...................................................kkkkkkkkkkk..

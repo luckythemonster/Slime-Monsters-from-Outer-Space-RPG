@@ -44,7 +44,8 @@ wording are proposal.)*
 
 **What is built.** The hydrant on Cedar says LOST: CAT. ANSWERS TO 'NO.' The cat is in the dollar bin at Extreme
 Noise (`cat_no`, `flags.foundNo`): "You say 'No.' It looks up." / "It has been found. It does not want to be."
-Afterward the flyer has a second hand on it: SHE'S AT EXTREME NOISE. SHE'S FINE.
+Afterward the flyer has a second hand on it: SHE'S AT EXTREME NOISE. SHE'S FINE. The flyer has
+tear-off tabs, and one can be taken: the Tab (NO), a key item (`no_tab`, `flags.noTabTaken`).
 
 **What she is for.** She is the opposite of Bajonka. The dog stays and is never thanked. The cat left, is fine, and
 it was never about whoever is looking. That is what Lucky has to accept at the fence, and the cat gets there first,
@@ -55,7 +56,7 @@ every chapter. Bajonka and the cat never acknowledge each other.
 
 | Ch | Where | What happens |
 |---|---|---|
-| 1 | the hydrant on Cedar | Built, plus the tab. See Retrofits. |
+| 1 | the hydrant on Cedar | Built, with the tab. See "In the shipped chapters". |
 | 5 | the apartment, mid-embargo | She comes in through the claymore crater in the kitchen and walks the shelf over the PANOPTICON meter. The one verb is NO. It costs decibels, so the player whispers it. She answers to it at any volume. Bajonka and Pete both watch her and neither moves: the only truce in the Cold War. She leaves by the same hole. Nobody stops her. |
 | 5 | the stairwell | Papered with the same flyer, each copy more tired. STILL LOST. STILL 'NO.' / IF FOUND, DO NOT TELL HER I ASKED. *(new)* These have tabs too, so a save that left Chapter 1 without one can take it here. Puddle Lucky can pour under the downstairs door: a food bowl with NO on it, a wall of flyers, nobody home. |
 | 7 | the debris field | Optional gag inside LOST AND FOUND. The hydrant is floating, flyer still taped on. A third line, in the second hand: STILL FINE. *(new)* |
@@ -84,7 +85,7 @@ other row is proposal.
 | Ch | Sidequest | What you do | Pays |
 |---|---|---|---|
 | 1 | ANSWERS TO 'NO.' | The cat. Above. | the tab |
-| 2 | VALET | DRIVER WANTED. Phoenix parks a combine the size of a fortress. See Retrofits. *(canon, Lucky)* | a sticker |
+| 2 | VALET | DRIVER WANTED. Phoenix parks a combine the size of a fortress. Built. See "In the shipped chapters". *(canon, Lucky)* | a sticker |
 | 3 | OVERDUE | The Library. Phoenix has had a book out since college. Sneak the stacks under the NOISE meter and reshelve it before the Librarian reads the date stamp. Caught: a LATE FEE (see PAST DUE). | the SHHHH sticker |
 | 3 | SMALL PLATES | The mansion. The canapés know what a gala is. Diego talks a tray off the table. A fight won on TALK alone. | the chop fight |
 | 4 | THE LOT | The bands that missed the bracket are playing off a generator in the parking lot. A flatbed and a sky, again. The generator's fuel is the clock. In a chapter about selling out, this is where they don't. | the chop fight; crowd; a sticker |
@@ -159,58 +160,68 @@ been collecting the Vanguard's fine print all game. At the wedding the dowry tra
 it adds one COMMUNE line in Sludge Duel II. Diego: "We have your record, man." *(new)* Kurt: one note. In Chapter
 4, Kurt's merch table is still set up next to the bracket board, unstaffed, with an honor box and one shirt size.
 
-## Retrofits to the shipped chapters
+## In the shipped chapters
 
-*(canon, Lucky: both go in. The specs are proposal.)* Both are optional, neither moves a fight, a price or a level,
-and a save made before them still loads.
+*(canon, Lucky: both are in. The wording is proposal.)* Both are built. Both are optional. Neither moves a fight, a
+price or a level, and a save made before them still loads.
 
 ### The tab (Chapter 1)
 
 `npc_street_hydrant` in `src/data/scripts/ep0_b_street.json`. In the two branches that show the cat flyer (not the
 mohawk branch), after the flyer text:
 
-1. Once, while `!flags.noTabTaken`: `say narrator` "Tear-off tabs along the bottom. A phone number, seven times.
-   Nobody has taken one." *(new)* `choice` [Tear one off] / [Leave it].
-2. Tear: `give no_tab`; `set flags.noTabTaken`; `say phoenix` "My brain thinks we are not cat people." / `say
-   lucky` "We're not anything people." *(new)*
-3. After, the flyer text gains a last line: "(One tab is gone.)" *(new)*
+1. While `!flags.noTabTaken`: `say narrator` "Tear-off tabs along the bottom. A phone number, seven times. Nobody
+   has taken one." *(new)* `choice` [Tear one off] / [Leave it]. Cancel leaves it. The offer is there every time
+   the flyer is read until a tab is taken.
+2. Tear: `sfx tear`; `give no_tab`; `set flags.noTabTaken`. With Phoenix in the band: `say phoenix` "My brain
+   thinks we are not cat people." / `say lucky` "We're not anything people." *(new)*
+3. After, the flyer has one more page: "(One tab is gone.)" *(new)* There is no second offer.
 
 `no_tab` in `src/data/items.json`, a key item: name "Tab (NO)", description "A phone number and one word. The word
-is NO." *(new)* It never leaves the inventory, like the invoice.
+is NO." *(new)* It never leaves the inventory, like the invoice. No shop takes it.
 
-Nothing reads it until Chapter 5. The TABS menu page is not part of this retrofit. It arrives with the first
-chapter whose spec takes the frame.
+Nothing reads it until Chapter 5. The TABS menu page is not built. It arrives with the first chapter whose spec
+takes the frame. Until then the pause menu does not list it: Items shows what can be used, and a key item
+cannot.
 
-Tests: the wrong-path twin tears the tab; the honest playthrough leaves it; `tests/data.test.mjs` resolves the id.
+Tests: `tests/chapter1_wrong.mjs` leaves the tab, tears it, and reads the flyer again. Its sweeps leave it.
+`tests/chapter1.mjs` ends without it. `tests/data.test.mjs` resolves the id.
 
 ### VALET (Chapter 2)
 
-The second of three parkings: the van (built), a combine, a golem (Chapter 9).
+The second of three parkings: the van, a combine, a golem (Chapter 9). The spec is in
+`docs/chapters/CH02_DESIGN.md`, in the trench's map, CS2-11 and section 5.
 
-- **The flyer.** On the scarecrow post in `ch02_trench`. Its line today is "The post is empty. That is worse." It
-  becomes: "The post has a flyer on it. That is not better." / "DRIVER WANTED. COMBINE, CLASS 9. MUST PARK. PAYS:
-  STICKER." *(new)* [Tear a tab] / [Leave it]. Tear: `set flags.ch02_valetTaken`. Phoenix: "My brain thinks I said
-  the sun. Out loud. You were there." *(new)*
-- **The farmer.** One new NPC at the south end of the trench by the van, on an existing farmer sheet, shown on
-  `flags.ch02_valetTaken && !flags.ch02_valetDone`. "You the driver? She's double-parked over the south field. I
-  get docked at shift change." *(new)*
+- **The flyer.** On the scarecrow post in `ch02_trench` (24,6). "A scarecrow post with no scarecrow. The post has
+  a flyer on it. That is not better." / "DRIVER WANTED. COMBINE, CLASS 9. MUST PARK. PAYS: STICKER." *(new)*
+  [Tear a tab] / [Leave it]. Tear: `set flags.ch02_valetTaken`. Phoenix: "My brain thinks I said the sun. Out
+  loud. You were there." *(new)* With a tab gone the flyer reads "ASK AT THE SOUTH END." and "(One tab is gone.)"
+  With the job done it is stamped POSITION FILLED. *(new)*
+- **The farmer.** One NPC at the south end of the trench (10,19), on the `npc_farmer_tiller_b` sheet, shown from
+  `flags.ch02_valetTaken` on. "You the driver? She's double-parked over the south field. I get docked at shift
+  change." *(new)* [Park it] / [Not yet]. He stays after the job: "Shift change. Nobody got docked. First time
+  this season." *(new)*
 - **The scene.** `{"scene": "parking", "variant": "combine"}`. The same `ParkingScene` and the same rules: no
-  timer, no damage, no fail state. The vehicle is a combine, 64x32. The gap is 72 px, between two silos. It
-  hovers, so it drifts exactly like the van did in orbit, and it is twice as long. Bumps count in
-  `vars.valetTries`. After three: "Let Bajonka park it? [Yes] / [No]", and [Yes] sets `flags.bajonkaValet`.
+  timer, no damage, no fail state. The vehicle is a combine, 64x32, over a field. The gap is 72 px, between two
+  silos, and it opens upward. It hovers, so it drifts exactly like the van did in orbit, and it is twice as long.
+  Bumps count in `vars.valetTries`. After three: "Let Bajonka park it? [Yes] / [No]", and [Yes] sets
+  `flags.bajonkaValet`. Lucky's "Parking gets a skip button?" is said once a game, so a band that already heard
+  it in orbit does not hear it again.
 - **After.** Clean on the first try: the farmer, "Huh." *(new)* After bumps: "Those were already there." It is
-  Phoenix's own line from orbit, and Phoenix notices. *(new)* Bajonka parked it: the farmer hands the sticker to
-  the dog.
+  Phoenix's own line from orbit. If Phoenix said it there, Phoenix gets a "!" and says nothing. *(new)* Bajonka
+  parked it: "The farmer looks at the combine. He looks at the dog. He hands the sticker to the dog." *(new)*
 - **The sticker.** `my_other_van_sticker` in `src/data/equipment.json`: "MY OTHER VAN IS A COMBINE", slot
   `sticker`, `bonus` DEF +2. "A bumper sticker. The van did not earn it." *(new)*
 - **Window.** From the first step into the trench until the band takes the stage. After the breach the trench is
   not reachable and the job is gone.
-- **Writes** `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`. **Read by** Chapter 9's VALIDATION,
-  for one line.
-- **Art.** `obj_combine` (64x32, top-down) and a silo for the scene. No new NPC sheet.
+- **Writes** `flags.ch02_valetTaken`, `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`. The van's
+  own record (`flags.parked`, `flags.bajonkaParked`, `vars.parkTries`) is not touched. **Read by** Chapter 9's
+  VALIDATION, for one line.
+- **Art.** `obj_combine` (64x32, top-down, two frames) and `obj_silo` (48x48). No new NPC sheet.
 - **Budget.** No XP and no money, so Chapter 2's level table does not move.
-- **Tests.** `tests/chapter2_wrong.mjs` takes the job, bumps three times and lets Bajonka park it.
-  `__slime.parking` resolves the variant the way it resolves the van. The honest playthrough walks past the post.
+- **Tests.** `tests/chapter2_wrong.mjs`, section D2: the post left and torn, the farmer refused, the combine
+  parked clean, with bumps, and by Bajonka, then played badly twice for the skip line. `__slime.parking` resolves
+  the variant the way it resolves the van. The honest playthrough walks past the post.
 - **Cut order.** First in Chapter 2's list, ahead of the Toll Booth.
 
 ## What it needs from the engine
@@ -218,7 +229,7 @@ The second of three parkings: the van (built), a combine, a golem (Chapter 9).
 | Thing | First needed | Notes |
 |---|---|---|
 | A key item given from a `choice` on an interactable | Ch 1, the tab | exists |
-| A `variant` on `{"scene": "parking"}` | Ch 2, VALET | reused in Ch 9 with Kurt as the vehicle |
+| A `variant` on `{"scene": "parking"}` | Ch 2, VALET | exists; reused in Ch 9 with Kurt as the vehicle |
 | The TABS page on the pause menu | the first chapter that takes the frame | a list of key items of one kind, with a strike-through state |
 | A strip below the battle frame | Ch 8, the VFW | Chapter 12 needs it anyway for David's row |
 | A verb with a decibel cost in the field | Ch 5, NO. | the PANOPTICON meter already charges every action |

@@ -1,0 +1,67 @@
+# A grain silo seen from above, on its concrete pad: a ribbed dome, a cap, a ladder, a hatch.
+# The pad is the whole frame, so the frame is what the combine bumps (ParkingScene, variant "combine").
+name: obj_silo
+frame: 48x48
+palette:
+  . = transparent
+  k = #141018     # outline
+  L = #c8ccd4     # pad highlight / cap
+  m = #9aa0a8     # concrete pad
+  d = #5c6068     # pad shade / thrown shadow
+  s = #30303c     # bolts / hatch
+  l = #cc6c50     # dome, lit
+  b = #a84838     # dome
+  B = #6c2828     # dome, shade / ribs
+  C = #f0dcb0     # ladder
+  y = #f8d820     # hatch light
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLdk
+kLmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdk
+kLmsmmmmdmmmmmmmmmmmdmmmmmmmmmmmdmmmmmmmmmmmsmdk
+kLmmmmmmmmmmmmmmmmkkkkkkkkkkkkmmmmmmmmmmmmmmmmdk
+kLmmmmmmmmmmmmmkkkkllllBBllllkkkkmmmmmmmmmmmmmdk
+kLmmmmmmmmmmmkkklllllllBBlllbbbbkkkmmmmmmmmmmmdk
+kLmmmmmmmmmmkklllllllllBBllbbbbbbbkkmmmmmmmmmmdk
+kLmmmmmmmmmkkllllllllllBBlbbbbbbbbbkkmmmmmmmmmdk
+kLmmmmmmmmkllllllllbbbbBBbbbbbbbbbbbbkmmmmmmmmdk
+kLmmmmmmmkBlllllbbbbbbbBBbbbbbbbbbbbbBkmmmmmmmdk
+kLmmmmmmkllBlllbbbbbbbbllbbbbbbbbbbbBbbkmddmmmdk
+kLmmmmmkklllBlbbbbbllllllllllbbbbbbBbbbkkdddmmdk
+kLmmmmkklllllBbbbllbbbbBBbbbbllbbbBbbbbbkkddmmdk
+kLmmmmklllllkkkkkkkbbbbBBbbbbblBbBbbbbbbbkdddmdk
+kLmmmkkllllbkyyssskbbbbBBbbbbbbbBbbbbbbbbkkddmdk
+kLmmmkllllbbkssssskbbbbBBbbbbbbBbBbbbbbbbbkddmdk
+kLmmmkllllbbkssssskbbbbBBbbbbbBbbBBbbbbbbbkddddk
+kLmmkkllllbbkssssskbbbbbbbbbbBbbbbBbbbbbbbkkdddk
+kLmmkllllbbbkkkkkkkBbbbkkbbbBbbbbbbBbbbbbbBkdddk
+kLmmkllllbbblbbbbbbbbkkLLkkbbbbbbbbBbbbbbBBkdddk
+kLmmkllllbbblbbbbbbbkLLLLLdkbbbbbbbBbbbbBBBkdddk
+kLmmkllllbbblbbbbbbbkLLLLddkbbbbbbbBbbbBBBBkdddk
+kLmmkBBBBBBllBBBBBbkLLLLddddkbBBBBBBBBBBBBBkdddk
+kLmmkBBBBBBllBBBBBbkLLLdddddkbBBBBBBBBBBBBBkdddk
+kLmmkllllbbblbbbbbbbkLdddddkbbbbbbbBbbbBBBBkdddk
+kLmmklllbbbblbbbbbbbkddddddkbbbCCCCBbbbBBBBkdddk
+kLmmkllbbbbblbbbbbbbbkkddkkbbbbCkkCBbbbBBBBkdddk
+kLmmklbbbbbblbbbbbbBbbbkkbbbBbbCCCCBbbbBBBBkdddk
+kLmmkkbbbbbbblbbbbBbbbbbbbbbbBbCkkCbbbBBBBkkdddk
+kLmmmkbbbbbbbllbbBbbbbbBBbbbbbBCCCCbbbBBBBkddddk
+kLmmmkbbbbbbbbBbBbbbbbbBBbbbbbbCkkCbbbBBBBkddmdk
+kLmmmkkbbbbbbbbBbbbbbbbBBbbbbbbCCCCbbBBBBkkddmdk
+kLmmmmkbbbbbbbBbBBbbbbbBBbbbbbBCkkCbBBBBBkdddmdk
+kLmmmmkkbbbbbBbbbBBbbbbBBbbbbBBCCCCBBBBBkkddmmdk
+kLmmmmmkkbbbBbbbbbbBBBBBBBBBBbbCkkCBBBBkkdddmmdk
+kLmmmmmmkbbBbbbbbbbbbbbBBbbbbbbCCCCBBBBkdddmmmdk
+kLmmmmmmmkBbbbbbbbbbbbbBBbbbbbbCkkCBBBkdddmmmmdk
+kLmmmmmmmmkbbbbbbbbbbbbBBbbbbBBCCCCBBkdddmmmmmdk
+kLmmmmmmmmmkkbbbbbbbbbBBBBBBBBBCkkCkkddddmmmmmdk
+kLmmmmmmmmmmkkbbbbbbbBBBBBBBBBBCCCkkddddmmmmmmdk
+kLmmmmmmmmmddkkkbbbbBBBBBBBBBBBBkkkdddmmmmmmmmdk
+kLmmmmmmmmmddddkkkkBBBBBBBBBBkkkkddddmmmmmmmmmdk
+kLmmmmmmmmmmddddddkkkkkkkkkkkkddddddmmmmmmmmmmdk
+kLmsmmmmmmdmmmdddddddddddddddddddddmmmmmmmmmsmdk
+kLmmmmmmmmmmmmmmmddddddddddddddmmmmmmmmmmmmmmmdk
+kddddddddddddddddddddddddddddddddddddddddddddddk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk

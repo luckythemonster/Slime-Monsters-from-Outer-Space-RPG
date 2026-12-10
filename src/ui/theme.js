@@ -67,6 +67,14 @@ export function textStyle(color = COLORS.text, extra = {}) {
 }
 
 /**
+ * How long a line of notification text stays up: `base` ms for a short line, more for a long one so it can
+ * be read (about 20 characters a second), never past 4 s.
+ */
+export function readMs(text, base = 1200) {
+  return Math.min(4000, Math.max(base, 300 + 50 * String(text ?? '').length));
+}
+
+/**
  * Word-wrap plain text to `cols` monospace columns, at most `maxLines` lines (the rest is dropped; a
  * single word longer than a line is cut). Explicit '\n' always breaks. Used by toasts and menu hints.
  * @returns {string[]}

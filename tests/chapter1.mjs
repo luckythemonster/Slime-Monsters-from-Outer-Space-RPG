@@ -866,6 +866,7 @@ async function main() {
     }, { predFirst: true }); // the card is on screen while the UI is busy: the predicate has to see every frame
     check('S13 CONTINUE on the finished chapter starts Chapter 2: THE NEXT MORNING, then the apartment', cardsSeen.includes('THE NEXT MORNING') && p.snap.chapter === 2 && p.snap.map === 'apartment', { cardsSeen, chapter: p.snap.chapter, map: p.snap.map });
     check('S13 ch1Complete, van keys + itinerary + the Tinny Ride he left', p.snap.flags.ch1Complete === true && has(p.snap, 'van_keys') && has(p.snap, 'tour_itinerary') && has(p.snap, 'tinny_ride_cymbal'), p.snap.inventory);
+    check('S13 the honest road never tore a tab off the hydrant flyer', !p.snap.flags.noTabTaken && !has(p.snap, 'no_tab'), p.snap.inventory);
     check('S13 the final clipboard page (saveCount 4) went to PAGE 2 and CONTINUE loaded it', p.snap.vars.saveCount === 4 && p.slot === 2, { vars: p.snap.vars, slot: p.slot });
     check('S13 the title screen came up for the round trip, the chapter end and every retry', p.titleSeen === 2 + report.retries, { titleSeen: p.titleSeen, retries: report.retries });
     check('S13 Chapter 2 opens with the band of two and the rage lock let go', party(p.snap) === 'lucky,phoenix' && p.snap.flags.luckyRageLocked === false, { party: party(p.snap), locked: p.snap.flags.luckyRageLocked });

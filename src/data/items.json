@@ -122,6 +122,12 @@
     "price": 0,
     "desc": "FARE CITATION: $35. It cannot be paid either."
   },
+  "no_tab": {
+    "name": "Tab (NO)",
+    "type": "key",
+    "price": 0,
+    "desc": "A phone number and one word. The word is NO."
+  },
   "mystery_7inch": {
     "name": "Mystery 7-inch",
     "type": "key",

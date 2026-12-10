@@ -96,6 +96,7 @@
     { "id": "boot", "type": "object", "x": 11, "y": 16, "script": "ch02_trench_boot", "solid": true },
     { "id": "stake", "type": "object", "x": 3, "y": 15, "script": "ch02_trench_stake", "solid": true },
     { "id": "post", "type": "object", "x": 24, "y": 6, "script": "ch02_trench_post", "solid": true },
+    { "id": "valet_farmer", "type": "npc", "sprite": "npc_farmer_tiller_b", "x": 10, "y": 19, "facing": "down", "behavior": "idle", "script": "ch02_valet_farmer", "condition": "flags.ch02_valetTaken" },
     { "id": "ruts", "type": "object", "x": 9, "y": 14, "script": "ch02_trench_ruts", "solid": false },
     { "id": "fog", "type": "object", "x": 26, "y": 7, "script": "ch02_trench_fog", "solid": false },
     { "id": "red_light", "type": "object", "x": 32, "y": 1, "script": "ch02_trench_red_light", "solid": true },

@@ -246,7 +246,8 @@
     { "say": "The mic was the bar's. He is not going to mention the mic.", "who": "narrator" }
   ],
   "npc_palmers_stranger": [
-    { "say": "Good vibes in here. Dense.", "who": "stranger_tall" }
+    { "say": "This ceiling has a heavy aura, man.", "who": "stranger_tall" },
+    { "say": "Good vibes in here, though. Dense.", "who": "stranger_tall" }
   ],
   "npc_palmers_denim": [
     { "say": "Double denim. Arms crossed. He has not uncrossed them since he came in.", "who": "narrator" },
