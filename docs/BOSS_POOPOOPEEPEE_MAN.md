@@ -88,7 +88,7 @@ Earl, who has not spoken all fight: "Yep, that's the list."
 - **At 100%.** He takes the biggest breath in the game. The screen holds. Then he scats. Flawless, fast bebop: SHOO-BE-DOO, BIP, ZAZ, SKEE-BOP as objects, thrown at the party on swung eighths. As far as he is concerned this is the thing he promised.
 - **Swing.** Clean on-the-beat inputs miss. The dodge window sits late, on the back third of the beat. The player learns to play late on purpose here, which is what Alibi has to learn in Chapter 10.
 - **Earl.** Holds the root under all of it and never drops a bar. He is the only fixed point in the fight, so his bass line is the tell for where the swing sits.
-- **Sticky.** Sticky cannot swing either. Its 13/8 lands inside his phrases at random and knocks syllables out of the air. The defect is the party's best defense.
+- **Sticky.** Sticky cannot swing either. His 13/8 lands inside his phrases at random and knocks syllables out of the air. The defect is the party's best defense.
 - **TALK.** After the first chorus Diego's TALK gains one entry: "Which greats?" It plays the joke. He is so pleased somebody finally asked that he loses his place in the form, and IMMINENT empties.
 - **The win.** Every name on the list costs him a turn. [That's enough] or the end of the list brings the judges' buzzer. He leaves happy.
 

@@ -1,6 +1,6 @@
 # Subplot: The Rider (Bajonka and Lucky)
 
-Status: proposal. Everything here is *(new)* until Lucky says otherwise. Written against `docs/comic-outlines/` at commit 6966d9b and the patched `STORY_BIBLE.md` (Bajonka's Chapter 9 rescue; Lucky counts the band in).
+Status: Lucky has decided Bajonka's birthplace (Phuket) and Fuck It Island, that she speaks as a human for the one night, that Lucky cannot attack her, the Thai Buddhist (Central-pattern) ceremony, the Soy Boys at the wedding, the curfew before the wedding night, that the marriage holds, that it grants a new summon power, and that the night falls in Chapter 10. Those are tagged *(canon, Lucky)*. Everything else, including every line of dialogue and every mechanic, is proposal and tagged *(new)* or *(proposal)*.
 
 ## One line
 
@@ -8,17 +8,18 @@ The one who never left asks for one thing. She asks the only way she can: in wri
 
 ## What it is about
 
-Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Bajonka is the only name in the character table that reads "Ch 1 to end." She has been at every save point. The subplot makes Lucky look at her.
+Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Bajonka is the only one in the character table who was there before Chapter 1. She has been at every save point. The subplot makes Lucky look at her.
 
 ## Canon it hangs on
 
+- **She is Lucky's dog, as much as Jonka can be anyone's.** *(canon, Lucky)* Lucky rescued her before the game, from Fuck It Island. She loves Phoenix too. So "I can't marry a dog" is said about Lucky's own dog, and the one being asked is the one who took her in.
 - **She never speaks as a dog.** So the proposal is paperwork. A contract rider is the gig word for a wish list, and venues always get the rider slightly wrong.
 - **The band agreement grows a page per save** (`contractPages = 3 + saveCount` in the slice). The player has been initialing it all game without reading it.
 - **The clipboard arc.** Slapped away (Ch 2), signed blind (Ch 3), read (Ch 7). Reading is the unlock.
 - **Asking the universe.** Lucky asked for a drummer and got Brian. Warner showed up a year late. The universe delivers, late and adjacent.
 - **"Next: Princess Bajonka vs. Pete."** The Issue 4 caption. The word "Princess" is already hers.
 - **Color is the HUD.** Beige is Dad.
-- **She broke the beam.** *(canon, Lucky)* In Chapter 9 the one who comes for Lucky on Dad's roof is Bajonka, in a stolen billboard. Nobody from Lucky's old life shows. The rider is the first thing she has ever asked for in return.
+- **She broke the beam.** *(canon, Lucky)* In Chapter 9 the one who comes for Lucky on Dad's roof is Bajonka, in a stolen billboard. Nobody from Lucky's old life shows. Lucky got her off Fuck It Island; she gets Lucky off the roof. The rider is the first thing she has ever asked for in return.
 - **The unwinnable pair.** Palmer's cannot be lost. The Sludge Duel cannot be won. This is the third one.
 
 ## New pieces it needs
@@ -31,11 +32,11 @@ Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Baj
 
 1. **Seeds, Disc 1.** The agreement Bajonka drops on the snare has a last page headed RIDER; inspecting it: "Lucky does not read it." Her Ch 4 playable sequence opens on the title card PRINCESS BAJONKA VS. PETE. In Ch 5 Lucky builds the Sanctuary out of her fur and calls it biomass.
 2. **READ (Ch 7 on).** After Lucky reads the Promoter's clipboard, Bajonka's save prompt gains a fourth option: READ. The rider has one item: management requests the hand of the party of the first part in marriage.
-3. **The first no.** Lucky: "I can't marry a dog. I'm half human." A beige edge appears on Lucky's HUD, the first time outside Dad's office. Phoenix: "My brain thinks that is new information." Diego: "Which half, man?" Lucky, after a beat too long: "...Dad's." The beige edge holds. Phoenix: "My brain thinks your dad married a rainbow." Lucky has no answer. The objection is hypocrisy on arrival: Lucky exists because a human married across the line Lucky is now drawing, and they are drawing it in his voice.
+3. **The first no.** Lucky: "I can't marry a dog. I'm half human." A beige edge appears on Lucky's HUD, the first time since the pod bay. Phoenix: "My brain thinks that is new information." Diego: "Which half, man?" Lucky, after a beat too long: "...Dad's." The beige edge holds. Phoenix: "My brain thinks your dad married a rainbow." Lucky has no answer. The objection is hypocrisy on arrival: Lucky exists because a human married across the line Lucky is now drawing, and they are drawing it in his voice.
 4. **The amendment.** Bajonka takes the clipboard back. She crosses nothing out. She adds a line: ONE (1) NIGHT AS A LADY. She sets the rider on the amp and sneezes into the input jack. The wave rolls out the way it did in Chapter 1.
 5. **Delivery (Chapter 10, the night after the fence, before the prison gig).** *(canon, Lucky)* Camp on Kurt's shoulder. Title card: PRINCESS BAJONKA. A full magical transformation at Toon 4, then a hard drop to Toon 0. On the couch sits an elderly Thai woman with reading glasses and the clipboard. The universe converted her age out of dog years. She is Thai because Bajonka was born in Phuket, Thailand. *(canon, Lucky)* The nameplate reads KHUN BAJONKA. She sneezes. The text box opens and stays empty for as long as every silence she has ever held. Then she speaks. *(canon, Lucky: she speaks as a human; the lines below are proposal)* Her first words: "I have notes."
 6. **Notes.** One per band member, the way a manager gives them after a set. Phoenix: "My brain had questions when we met her. My brain chose not to ask them. My brain would like to ask them now." Her note for Phoenix: "Your brain is right more often than you let it be." Diego finally asks how she tied those knots without thumbs: "Practice." Sticky: "Four-four is not coming. Stop waiting for it." Kurt, who is the venue: "Hold still." Lucky gets no note. Lucky gets the clipboard. Everyone treats her exactly as they always have: as the most competent person present.
-7. **The license.** She holds out the clipboard. It is a marriage license with her half filled in. NAME: Bajonka. OCCUPATION: Management. PLACE OF BIRTH: Phuket, Thailand. Lucky's half is blank. Lucky: "You're from Phuket?" Khun Bajonka: "Nobody asked." Phoenix: "My brain thinks she was at my back door before you landed, and neither of us asked her one question." Diego: "Phuket's closer than Anozira, man." The universe did not get this rider wrong. It is the first order it has ever filled correctly. The band had the wrong picture, because the band never asked.
+7. **The license.** She holds out the clipboard. It is a marriage license with her half filled in. NAME: Bajonka. OCCUPATION: Management. PLACE OF BIRTH: Phuket, Thailand. Lucky's half is blank. Lucky has only ever called the place Fuck It Island, and reads its real name here for the first time. Lucky: "Phuket. ...I thought it was Fuck It Island." Khun Bajonka: "Nobody asked." *(canon, Lucky)* Phoenix: "My brain thinks she was at my back door before you landed, and neither of us asked her one question." Diego: "Phuket's closer than Anozira, man." The universe did not get this rider wrong. It is the first order it has ever filled correctly. The band had the wrong picture, because the band never asked.
 8. **The choice.** INITIAL HERE? **[I do] / [I can't]**
 
 **Her voice.** Short and itemized, the way she has always worked. She states; she does not ask. She will say what and when and never how, so speaking explains nothing the silence was protecting. She speaks the game's language plainly; nothing about the way she talks is the joke. She sneezes in both forms.
@@ -134,6 +135,7 @@ READ is optional. If the player never uses it, nothing happens, the summon stays
 2. **Backing out mid-fight.** *Default:* no. Like Ryan's choice, it is made once. *Alternative:* when the EXCUSE list is empty, the last entry is not "..." but "I do."
 3. **The cymbal answer.** *Default:* she says "You could build another guitar," in the [I do] branch only. *Alternative:* Lucky asks and she lets the question go, and Chapter 6 stays unexplained forever. *What changes:* whether obliging her earns the one thing the game has been withholding.
 4. **The lady in the summon.** *Default:* Khun Bajonka appears in the SPOUSAL PRIVILEGE cut-in, one turn at a time, for the rest of the game. *Alternative:* the dog only; the lady was one night and is never seen again. *What changes:* whether the wish was a visit or a door left open.
+5. **The license line, now that Lucky was there.** *Answered (Lucky):* the rescue was before the game, from Fuck It Island. Lucky has only ever called the place Fuck It Island and reads the real name for the first time on the license: "Phuket. ...I thought it was Fuck It Island." / "Nobody asked." The exchange is in beat 7. The band's wrong picture includes Lucky.
 
 ## Before this ships
 

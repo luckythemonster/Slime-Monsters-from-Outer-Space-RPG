@@ -1,5 +1,7 @@
 # Chapter 2 brief: Gig in the Potato Belt
 
+Chapter 2 is shipped. This brief is what the spec was written from. What was built, including VALET and the BAJONKA plant, is `docs/chapters/CH02_DESIGN.md`.
+
 What Chapter 2 has to be. The design spec (`docs/chapters/CH02_DESIGN.md`) is written from this, in the shape of
 `docs/DESIGN.md`, and Lucky approves it before any code.
 
