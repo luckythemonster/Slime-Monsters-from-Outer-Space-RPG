@@ -197,6 +197,144 @@ const PATTERNS = {
     }
     for (let x = 0; x < TILE; x += 2) px(ctx, ox + x, 40 + Math.round(3 * Math.sin(x / 9)), x % 4 === 0 ? '#6a2a8a' : '#3a1050', 2, 3);
   },
+  /** Cedar Avenue at night (the hub, the curb outside the Towers): brick with a grid of windows, a few lit, one
+   *  flicking on and off with the phase, and snow coming down at a slant. The overworld's brick, glass and snow. */
+  cedar(ctx, phase, ox) {
+    const brick = ['#a84838', '#6c2828', '#cc6c50'];
+    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+      const row = Math.floor(y / 4);
+      const mortar = y % 4 === 3 || (x + (row % 2) * 4) % 8 === 7;
+      px(ctx, ox + x, y, mortar ? brick[1] : ((x * 7 + y * 3) % 11 === 0 ? brick[2] : brick[0]));
+    }
+    // four windows a tile, 16 px apart, each a dark frame with glass: lit (yellow) or dark (navy)
+    const lit = [true, false, false, true];
+    for (let i = 0; i < 4; i++) {
+      const wx = 3 + (i % 2) * 32 + (i >> 1) * 16, wy = 6 + (i >> 1) * 32;
+      const on = i === 2 ? phase >= 4 : lit[i];
+      px(ctx, ox + wx, wy, PAL.outline, 12, 14);
+      px(ctx, ox + wx + 1, wy + 1, on ? '#f8d820' : '#142050', 10, 12);
+      px(ctx, ox + wx + 1, wy + 7, PAL.outline, 10, 1);
+      px(ctx, ox + wx + 6, wy + 1, PAL.outline, 1, 12);
+      if (on) px(ctx, ox + wx + 2, wy + 2, '#f0dcb0', 2, 2);
+      else px(ctx, ox + wx + 2, wy + 2, '#3c5c9c', 1, 3);
+      px(ctx, ox + wx - 1, wy + 14, '#e8f0ff', 14, 2);               // snow on the sill
+    }
+    // snow: falls 4 px and drifts 2 px a phase, so the 8 phases loop over one tile
+    const r = prng(83);
+    for (let i = 0; i < 18; i++) {
+      const x = (Math.floor(r() * TILE) + phase * 2) % TILE, y = (Math.floor(r() * TILE) + phase * 8) % TILE;
+      px(ctx, ox + x, y, i % 3 ? '#e8f0ff' : '#bcd0ec', i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
+    }
+  },
+  /** Lake Street: a row of shopfronts in snow. Each has a sign over the door, and the signs buzz through the neon. */
+  lake_street(ctx, phase, ox) {
+    px(ctx, ox, 0, '#1c0c2c', TILE, TILE);
+    for (let s = 0; s < 2; s++) {
+      const sx = ox + s * 32;
+      px(ctx, sx, 4, '#30303c', 32, 40);                              // the facade
+      px(ctx, sx + 31, 4, PAL.outline, 1, 40);
+      const neon = PAL.neon[(s * 3 + Math.floor(phase / 2)) % PAL.neon.length];
+      px(ctx, sx + 4, 7, PAL.outline, 24, 8);                         // the sign
+      px(ctx, sx + 5, 8, s === 0 ? '#141018' : '#24386c', 22, 6);
+      for (let x = 7; x < 25; x += 4) px(ctx, sx + x, 10, (x + phase) % 8 < 6 ? neon : '#5c6068', 3, 2);
+      if (s === 0) { px(ctx, sx + 4, 7, '#ff5fd2', 2, 2); px(ctx, sx + 26, 7, '#ff5fd2', 2, 2); } // pink tape tabs
+      px(ctx, sx + 2, 18, PAL.outline, 28, 3);                        // awning
+      for (let x = 2; x < 30; x += 4) px(ctx, sx + x, 18, s === 0 ? '#d83030' : '#3c8c40', 2, 3);
+      px(ctx, sx + 4, 22, PAL.outline, 14, 18);                       // shop window
+      px(ctx, sx + 5, 23, (phase + s * 3) % 8 === 0 ? '#f0dcb0' : '#f8d820', 12, 16);
+      px(ctx, sx + 5, 33, '#e88830', 12, 6);
+      px(ctx, sx + 20, 24, PAL.outline, 8, 16);                       // door
+      px(ctx, sx + 21, 25, '#48281c', 6, 15);
+      px(ctx, sx + 25, 32, '#f8d820', 1, 1);
+    }
+    px(ctx, ox, 44, '#e8f0ff', TILE, 4);                              // the snowbank, lumpy on top
+    for (let x = 0; x < TILE; x += 8) px(ctx, ox + x + 2, 43, '#e8f0ff', 4, 1);
+    for (let y = 48; y < TILE; y++) px(ctx, ox, y, y % 4 === 0 ? '#bcd0ec' : '#9aa0a8', TILE, 1); // sidewalk
+    for (let x = 0; x < TILE; x += 16) px(ctx, ox + x, 48, '#5c6068', 1, 16);
+    const r = prng(89);
+    for (let i = 0; i < 12; i++) {
+      const x = (Math.floor(r() * TILE) + TILE - phase) % TILE, y = (Math.floor(r() * 44) + phase * 4) % 44;
+      px(ctx, ox + x, y, '#e8f0ff');
+    }
+  },
+  /** The Hard Luck Café's corkboard: flyers pinned over cork, tear-off tabs that lift in the draft from the door. */
+  corkboard(ctx, phase, ox) {
+    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) px(ctx, ox + x, y, (x * 5 + y * 3) % 7 === 0 ? '#7c4c2c' : '#c89060');
+    const flyers = [[2, 3, 18, 22, '#f8f8f8'], [24, 6, 16, 20, '#ff9ae6'], [44, 2, 18, 24, '#f0dcb0'], [8, 34, 20, 24, '#39ff8a'], [34, 36, 22, 22, '#f8f8f8']];
+    flyers.forEach(([x, y, w, h, col], i) => {
+      px(ctx, ox + x + 1, y + 1, '#48281c', w, h);                    // shadow
+      px(ctx, ox + x, y, col, w, h);
+      px(ctx, ox + x + 2, y + 3, PAL.outline, w - 4, 2);              // a headline
+      for (let l = 7; l < h - 8; l += 3) px(ctx, ox + x + 2, y + l, '#5c6068', w - 6 - (l % 2) * 4, 1);
+      px(ctx, ox + x + Math.floor(w / 2) - 1, y - 1, i % 2 ? '#d83030' : '#40e0f0', 2, 2); // the pin
+      // tear-off tabs along the bottom; one of them lifts on alternate phases
+      for (let t = 1; t < w - 2; t += 4) {
+        const lift = (t + i + phase) % 8 === 0 ? 1 : 0;
+        if (i === 0 && t === 5) continue;                             // a tab is already gone
+        px(ctx, ox + x + t, y + h - 5 - lift, col, 3, 5);
+        px(ctx, ox + x + t + 1, y + h - 4 - lift, '#5c6068', 1, 3);
+      }
+    });
+  },
+  /** Extreme Noise: a bin of records seen from above, spines in rows. A sleeve rides up out of the bin and drops back. */
+  record_bins(ctx, phase, ox) {
+    const sleeves = ['#141018', '#f8f8f8', '#ff5fd2', '#30303c', '#f8d820', '#3c5c9c', '#d83030', '#39ff8a', '#9aa0a8', '#e88830'];
+    const r = prng(97);
+    for (let row = 0; row < 2; row++) {
+      const y0 = row * 32;
+      px(ctx, ox, y0, '#48281c', TILE, 32);                           // the bin
+      px(ctx, ox, y0 + 28, '#7c4c2c', TILE, 4);
+      px(ctx, ox, y0 + 31, PAL.outline, TILE, 1);
+      const pulled = (phase + row * 4) % 8;                           // which sleeve is being flipped
+      for (let i = 0; i < 16; i++) {
+        const col = sleeves[Math.floor(r() * sleeves.length)];
+        const up = i === pulled * 2 ? 6 : (i === pulled * 2 + 1 ? 2 : 0);
+        px(ctx, ox + i * 4, y0 + 6 - up, PAL.outline, 4, 22 + up);
+        px(ctx, ox + i * 4 + 1, y0 + 7 - up, col, 3, 21 + up);
+        if (col === '#141018') px(ctx, ox + i * 4 + 2, y0 + 10 - up, '#5c6068', 1, 4);
+      }
+      px(ctx, ox + 22, y0 + 1, PAL.outline, 20, 6);                   // the divider card
+      px(ctx, ox + 23, y0 + 2, '#f8f8f8', 18, 4);
+      for (let x = 25; x < 40; x += 4) px(ctx, ox + x, y0 + 3, PAL.outline, 3, 2);
+    }
+  },
+  /** Up north: pines on snow under a dark sky, snow drifting down past them. Ryan's garage is somewhere in there. */
+  pines(ctx, phase, ox) {
+    for (let y = 0; y < TILE; y++) px(ctx, ox, y, y < 20 ? '#1c0c2c' : (y < 40 ? '#142050' : '#24386c'), TILE, 1);
+    const tree = (cx, base, hgt) => {
+      for (let k = 0; k < hgt; k++) {
+        const half = Math.floor((k % 8) / 2) + Math.floor(k / 8) + 1;
+        px(ctx, ox + ((cx - half + TILE) % TILE), base - hgt + k, '#1c8c48', 1, 1);
+        for (let d = -half; d <= half; d++) px(ctx, ox + ((cx + d + TILE) % TILE), base - hgt + k, d === -half ? '#3c8c40' : '#1c8c48');
+        if (k % 8 === 7) for (let d = -half; d <= half; d += 2) px(ctx, ox + ((cx + d + TILE) % TILE), base - hgt + k, '#e8f0ff');
+      }
+      px(ctx, ox + cx, base, '#48281c', 1, 3);
+    };
+    tree(12, 50, 30); tree(40, 54, 38); tree(58, 48, 22);
+    px(ctx, ox, 52, '#e8f0ff', TILE, 12);
+    for (let x = 0; x < TILE; x += 6) px(ctx, ox + x, 56 + (x % 4), '#bcd0ec', 3, 1);
+    const r = prng(101);
+    for (let i = 0; i < 16; i++) {
+      const x = (Math.floor(r() * TILE) + phase) % TILE, y = (Math.floor(r() * TILE) + phase * 8) % TILE;
+      px(ctx, ox + x, y, '#f8f8f8');
+    }
+  },
+  /** Over the rooftops: water towers and chimneys against a dusk sky, the PRODUCTIVITY billboard glowing behind. */
+  rooftops(ctx, phase, ox) {
+    for (let y = 0; y < TILE; y++) px(ctx, ox, y, PAL.sky[Math.min(2, Math.floor(y / 14))], TILE, 1);
+    const glow = phase % 4 === 1 ? '#f8d820' : '#e88830';            // the billboard, far off, flickering
+    px(ctx, ox + 34, 10, PAL.outline, 22, 12);
+    px(ctx, ox + 35, 11, glow, 20, 10);
+    px(ctx, ox + 37, 14, '#d83030', 6, 4);
+    px(ctx, ox + 45, 13, PAL.outline, 8, 1); px(ctx, ox + 45, 16, PAL.outline, 6, 1);
+    px(ctx, ox + 40, 22, PAL.outline, 1, 8); px(ctx, ox + 50, 22, PAL.outline, 1, 8);
+    px(ctx, ox, 42, '#141018', TILE, 22);                             // roofline
+    px(ctx, ox + 4, 34, '#141018', 14, 8); px(ctx, ox + 24, 30, '#141018', 8, 12); px(ctx, ox + 50, 36, '#141018', 10, 6);
+    px(ctx, ox + 6, 24, '#30303c', 10, 10); px(ctx, ox + 5, 22, '#30303c', 12, 2); // water tower
+    px(ctx, ox + 7, 34, '#30303c', 1, 2); px(ctx, ox + 14, 34, '#30303c', 1, 2);
+    for (let x = 2; x < TILE; x += 10) px(ctx, ox + x, 46 + (x % 3) * 4, (x + phase * 3) % 20 < 10 ? '#f8d820' : '#142050', 3, 3); // windows
+    for (let x = 0; x < TILE; x += 2) px(ctx, ox + x, 42, '#e8f0ff');
+  },
   palmers_roof_peel(ctx, phase, ox) {
     const r = prng(31 + phase);
     for (let y = 0; y < TILE; y++) px(ctx, ox, y, PAL.sky[Math.min(2, Math.floor(y / 24))], TILE, 1);
@@ -208,10 +346,17 @@ const PATTERNS = {
   },
 };
 
-const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6 };
+const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
+export const BACKGROUND_ALIASES = ALIASES;
+
+/** Paint one phase of a background into a 2D context at x `ox` (the 64x64 tile; for previews and tests). */
+export function paintBackground(ctx, id, phase = 0, ox = 0) {
+  const r = ALIASES[id] || id;
+  (PATTERNS[r] || PATTERNS.street)(ctx, phase, ox);
+}
 
 /** Texture key for a background id (baked on first use). */
 export function ensureBackgroundTexture(scene, id) {

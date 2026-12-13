@@ -4,7 +4,7 @@
   "tileset": "pines",
   "music": "northern_garage",
   "ambient": null,
-  "battleBackground": "street",
+  "battleBackground": "pines",
   "followers": false,
   "encounters": { "rate": 0, "pool": [] },
   "legend": {

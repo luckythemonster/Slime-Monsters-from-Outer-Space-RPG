@@ -4,7 +4,7 @@
   "tileset": "minneapolis",
   "music": "snow",
   "ambient": null,
-  "battleBackground": "street",
+  "battleBackground": "lake_street",
   "followers": true,
   "overlay": { "color": "#182850", "alpha": 0.45, "depth": 50, "condition": "!flags.lakeStreetDaytime" },
   "lights": [ { "x": 8, "y": 8 }, { "x": 24, "y": 8 }, { "x": 10, "y": 7 }, { "x": 11, "y": 7 }, { "x": 12, "y": 7 }, { "x": 13, "y": 7 }, { "x": 11, "y": 8 }, { "x": 14, "y": 8 }, { "x": 27, "y": 8 }, { "x": 28, "y": 8 } ],

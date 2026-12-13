@@ -4,7 +4,7 @@
   "tileset": "minneapolis",
   "music": "west_bank",
   "ambient": null,
-  "battleBackground": "street",
+  "battleBackground": "cedar",
   "onEnter": "ep0_street_enter",
   "followers": true,
   "overlay": {

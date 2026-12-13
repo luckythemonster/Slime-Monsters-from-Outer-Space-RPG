@@ -260,7 +260,7 @@ Maps are authored as ASCII rows with a legend, so humans and agents can draw the
   "tileset": "minneapolis",          // manifest tileset name
   "music": "snow",                    // song id, or null
   "ambient": "wind",                  // optional looping SFX id (re-fired 300 ms before the recipe's reported end)
-  "battleBackground": "street",       // default battle backdrop for on-map encounters
+  "battleBackground": "alley",        // the battle background for every fight that starts on this map
   "legend": { "#": "brick_wall", ".": "snow", "=": "sidewalk", "D": "dumpster", "W": "window_lit" },
   "layers": {
     "ground": [ "################", "#..............#", … ],   // required; ' ' = empty
@@ -291,6 +291,7 @@ Rules:
 - Touching an enemy of any behavior starts its encounter: the player stepping into its tile, the enemy stepping into the player's, a `chase` enemy reaching the tile next to the player, or `confirm` facing it. An enemy with a `script` fights through it (its flavor line, `{"battle"}` and the `onWin` flags); one without runs `encounter` directly and honours `setOnWin` / `onDefeat`. Touched from behind (the enemy's facing equals the player's when the enemy made contact) the battle launches with `ambush: true` (enemies act first in round 1). After BAIL the enemy idles 2 s.
 - `exit` entities teleport on overlap with a fade. `trigger` entities run `script` on overlap (`once` sets `flags.trig_<mapId>_<id>` automatically).
 - `type: "save"` entities are Bajonka save points: interacting opens the save prompt (and plays the sneeze).
+- `battleBackground` names a pattern in `src/ui/BattleBackground.js`, and it is what every fight started on the map is fought in front of, so the battle looks like where it started. An encounter names its own `background` only when it is a set piece with a `script` (the AUDITION, THE SET, the Toll Booth); roaming and scripted-roaming fights leave it out and take the map's. `tests/data.test.mjs` holds both rules, and every map outside the dev maps has a background of its own.
 - Maps may list `"encounters": { "rate": 0, "pool": [] }` for FF-style random battles, but Chapter 1 uses on-map enemies only (`rate: 0`).
 - `"playerSheet": "van_map"` draws the player as another sheet on that map (the van on the orbital lanes). `"followers": false` hides the band behind it.
 - `"fieldStatus": { "id": "MELTING", "who": "phoenix", "sheet": "phoenix_melt", "condition": "flags.melting" }` is a status the map itself puts on a member: every fight started on the map opens with it, and that member walks the map on `sheet`. `sheet` should be a palette variant, so gear layers stay on.

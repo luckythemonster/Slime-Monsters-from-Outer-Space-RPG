@@ -4,7 +4,7 @@
   "tileset": "minneapolis",
   "music": "ask_the_universe",
   "ambient": null,
-  "battleBackground": "street",
+  "battleBackground": "rooftops",
   "followers": false,
   "encounters": {
     "rate": 0,

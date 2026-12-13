@@ -73,6 +73,11 @@ the game where a number goes up that the band did not earn.
 up, and it is the vocal. Lucky asked for more guitar. There is a guitar case under the board. Inspect it: "The
 latches have dust on them." *(new)* He does not play, does not join and does not ask where they are headed.
 
+**The board log.** *(canon, Lucky: the name is an easter egg)* A spiral notebook on the board: every act David has
+mixed, one line each, in his handwriting, a fader and a number. One line, years back: W. O. WILLIAMS. VOX. Under
+the number he wrote: "Didn't need it." Nobody reads it out and nothing explains it. It is not Sledge's name and no
+one connects the two.
+
 **Pays.** Nine in the crowd bank. The sticker VETERANS OF FOREIGN WORLDS. The band wins the meat raffle: one ham.
 The chapter ends broke, with a ham.
 
