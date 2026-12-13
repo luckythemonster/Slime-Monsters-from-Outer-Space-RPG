@@ -574,6 +574,7 @@ async function main() {
     await press('confirm'); p = await driveIdle('bajonka cameo 1');
     await press('confirm'); p = await driveIdle('bajonka cameo 2');
     check('S3 Bajonka cameo on the crate (flags.bajonkaSeen)', p.snap.flags.bajonkaSeen === true, p.snap.flags);
+    check('S3 Lucky pets their dog: "Hey, sweet girl!"', seenLine('narrator', 'Lucky pets her.') && seenLine('lucky', 'Hey, sweet girl!'), seen.filter((l) => l.map === 'alley').slice(-6));
     p = await walk('DLLLLLLLLLLLLLLLLLL', 'alley west exit');
     check('S4 alley west exit → street_cedar (38,12)', p.snap.map === 'street_cedar' && at(p, 38, 12), pos(p));
 

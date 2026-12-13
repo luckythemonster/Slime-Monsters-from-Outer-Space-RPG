@@ -510,17 +510,21 @@
       "if": "flags.droneDefeated",
       "then": [
         {
-          "say": "A dog. She has been there the whole time.",
+          "if": "!flags.bajonkaSeen",
+          "then": [
+            {
+              "say": "A dog. She has been there the whole time.",
+              "who": "narrator"
+            }
+          ]
+        },
+        {
+          "say": "Lucky pets her.",
           "who": "narrator"
         },
         {
-          "if": "flags.bajonkaSeen",
-          "then": [
-            {
-              "say": "That dog's been by the back door since I started here. My brain thinks she's the landlord.",
-              "who": "phoenix"
-            }
-          ]
+          "say": "Hey, sweet girl!",
+          "who": "lucky"
         },
         {
           "set": {

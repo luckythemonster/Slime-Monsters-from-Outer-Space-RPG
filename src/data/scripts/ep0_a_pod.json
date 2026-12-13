@@ -101,7 +101,7 @@
   ],
 
   "ep0_pod_pod1": [
-    { "say": "POD 1. RESERVED — MANAGEMENT. It has a cup holder.", "who": "narrator" },
+    { "say": "POD 1. RESERVED — MANAGEMENT. The berth is empty. The clamps are open.", "who": "narrator" },
     { "if": "flags.pod1Read", "then": [
       { "say": "Nobody in management has ever needed to escape anything.", "who": "lucky" }
     ] },

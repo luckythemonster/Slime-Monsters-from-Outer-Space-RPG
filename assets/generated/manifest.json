@@ -19066,56 +19066,60 @@
         "index": 6,
         "solid": false
       },
-      "pod_frame_l": {
+      "pod_berth_empty": {
         "index": 7,
         "solid": true
       },
-      "pod_frame_r": {
+      "pod_frame_l": {
         "index": 8,
         "solid": true
       },
-      "conduit": {
+      "pod_frame_r": {
         "index": 9,
         "solid": true
       },
-      "vent": {
+      "conduit": {
         "index": 10,
-        "solid": false
+        "solid": true
       },
-      "warning_stripe": {
+      "vent": {
         "index": 11,
         "solid": false
       },
-      "window_stars_a": {
+      "warning_stripe": {
         "index": 12,
-        "solid": true
+        "solid": false
       },
-      "window_stars_b": {
+      "window_stars_a": {
         "index": 13,
         "solid": true
       },
-      "intercom_mount": {
+      "window_stars_b": {
         "index": 14,
         "solid": true
       },
-      "eject_mount": {
+      "intercom_mount": {
         "index": 15,
         "solid": true
       },
-      "vending_corp": {
+      "eject_mount": {
         "index": 16,
         "solid": true
       },
-      "plaque": {
+      "vending_corp": {
         "index": 17,
         "solid": true
       },
-      "catwalk": {
+      "plaque": {
         "index": 18,
+        "solid": true
+      },
+      "catwalk": {
+        "index": 19,
         "solid": false
       },
       "catwalk_rail": {
-        "index": 19,
+        "index": 20,
         "solid": true
       }
     }
