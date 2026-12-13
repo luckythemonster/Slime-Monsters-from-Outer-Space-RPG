@@ -12,9 +12,9 @@ import { services } from '../engine/services.js';
 import { scaleMs, WIDTH } from '../config.js';
 import { STATUS } from '../engine/battle/statuses.js';
 
-// DESIGN.md "Battle HUD pixel map". The RIFF/ITEM/NOISE submenu is wider than the map's x 8..160
-// (riff names are 15 characters plus a right-aligned cost) and sits at y 84..144 so the hover hint in
-// the message strip (y 144) stays visible — a documented deviation.
+// DESIGN.md "Battle HUD pixel map". The RIFF/ITEM/NOISE submenu is x 8..184 (riff names are 15 characters plus a
+// right-aligned cost) and sits over the stage at y 24..84, so the audience and the hover hint in the message strip
+// (y 144) both stay in view.
 export const LAYOUT = {
   setlistY: 4,
   meter: { x: 152, y: 14, w: 96, h: 8, segments: 4, labelX: 152, labelY: 4 },
@@ -23,7 +23,7 @@ export const LAYOUT = {
   message: { x: 8, y: 144, w: 240, h: 14 },
   command: { x: 8, y: 160, w: 104, h: 56, cols: 2, rowH: 16, pad: 8, colW: 48 },
   status: { x: 112, y: 160, w: 136, h: 56, rowH: 12, nameX: 116, iconX: 170, hpX: 220, ampX: 244 }, // icon 170 (map says 174) keeps 2 px clear of a 5-char HP
-  submenu: { x: 8, y: 84, w: 176, h: 60, rows: 4 },
+  submenu: { x: 8, y: 24, w: 176, h: 60, rows: 4 }, // over the stage, so the audience stays in view while you pick
   rewards: { x: 40, y: 52, w: 176, h: 120 },
   // The beat lamp (docs/chapters/CH02_DESIGN.md "UI and presentation"): four 6x6 pips under the SETLIST strip,
   // the first a cymbal; GROOVE pips under it in the Riot Solo. During a timed action it doubles at the centre.
@@ -210,7 +210,7 @@ class CursorMenu {
   }
 }
 
-/** Target picker: the hand cursor 4 px left of a combatant sprite. */
+/** Target picker: the hand cursor 4 px left of a combatant sprite, level with its middle. */
 class TargetPicker {
   constructor(hud, targets, { onHover = null } = {}) {
     this.hud = hud;
@@ -234,7 +234,7 @@ class TargetPicker {
   place() {
     const t = this.targets[this.i];
     if (!t || !this.cursor) return;
-    this.cursor.setPosition(Math.round(t.x - t.w / 2 - 4 - 8), Math.round(t.y - t.h / 2 - 4));
+    this.cursor.setPosition(Math.max(0, Math.round(t.x - t.w / 2 - 4 - 8)), Math.round(t.y - 4)); // level with the middle of the sprite, clear of the stage lip
     if (this.onHover) this.onHover(t);
   }
 
@@ -625,11 +625,10 @@ export default class BattleHUD {
   async listMenu(entries, { selected = 0 } = {}) {
     const L = LAYOUT.submenu;
     const items = entries.map((e) => (e.divider ? { divider: true, label: e.label } : { ...e, right: e.right ?? (e.cost !== undefined ? e.cost : (e.qty !== undefined ? `x${e.qty}` : null)) }));
-    // A description or reason that wraps makes the message strip taller; the submenu sits that much higher so the
-    // strip never slides under it.
-    const extra = Math.max(0, ...items.map((it) => Math.max(wrapMessage(it.desc).length, wrapMessage(it.reason).length) - 1));
+    // The submenu sits over the stage (y 24..84) and the message strip above the command windows grows upward from
+    // y 158 by at most two rows, so a long description never reaches the list.
     const menu = new CursorMenu(this, {
-      x: L.x, y: L.y - extra * LINE_H, w: L.w, h: L.h, items, cols: 1, rows: L.rows, selected, cancelable: true,
+      x: L.x, y: L.y, w: L.w, h: L.h, items, cols: 1, rows: L.rows, selected, cancelable: true,
       onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else if (it.desc) this.showMessage(it.desc); else this.clearMessage(); },
     });
     this.activeMenu = menu;

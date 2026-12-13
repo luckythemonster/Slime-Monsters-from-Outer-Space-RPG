@@ -4,7 +4,7 @@
   "tileset": "minneapolis",
   "music": "snow",
   "ambient": null,
-  "battleBackground": "street",
+  "battleBackground": "cedar",
   "onFirstEnter": "ch02_curb_van",
   "followers": true,
   "encounters": { "rate": 0, "pool": [] },

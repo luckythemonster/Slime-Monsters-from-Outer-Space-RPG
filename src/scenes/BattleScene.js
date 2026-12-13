@@ -27,8 +27,13 @@ import { CAPTION_BOX } from '../ui/DialogueBox.js';
 
 const FRAME = 1000 / 60;
 const DEPTH = { bg: 0, word: 90, enemy: 100, party: 110, fx: 200, icons: 210, burst: 900 };
-const FEET_Y = 144;
-const KIT = { x: 228, y: 144 };
+// The stage and the audience (DESIGN.md "Battle HUD pixel map"): the band plays on a stage across the top of the
+// screen and the enemies stand in the audience below it, the command windows under them.
+const FEET_Y = 144;          // the audience's feet line
+const STAGE_Y = 84;          // the front line of the stage: the band's feet, the lip under them
+const RISER_X = 160;         // the drummer's riser, upstage, clear of Ryan's caption (x 8..136)
+const RISER_Y = 64;
+const STEP = 8;              // the active member steps this far downstage, toward the audience
 const WORD_SHEETS = {
   pop: 'word_pop', kraaang: 'word_kraaang', krathoom: 'word_krathoom', doom: 'word_doom', crack: 'word_crack', thud: 'word_thud', pow: 'word_pow', thwap: 'word_thwap', bonk: 'word_bonk',
   squelch: 'word_squelch', zap: 'word_zap', boom: 'word_boom', click: 'word_click', smash: 'word_smash',
@@ -91,6 +96,7 @@ export default class BattleScene extends Phaser.Scene {
       this.clock = this.makeClock(enc);
       this.bg = new BattleBackground(this, enc.background || this.backgroundId, { depth: DEPTH.bg });
       this.bg.setToonLevel(this.model.toonLevel);
+      this.drawStage();
       for (const c of this.model.combatants) this.makeActor(c);
       this.layoutEnemies(true);
       this.hud = new BattleHUD(this, this.model);
@@ -351,15 +357,34 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * Diagonal party column: slot i centre x 212 − 4i, feet y 72 + 28i. The drummer sits at slot 3 (the kit): AUTO
-   * Ryan in Chapter 1, Warner from Chapter 2 whether the player has him or not. The other three take 0..2.
+   * The band on the stage. The drummer is on the riser upstage, x 160, feet y 64: AUTO Ryan in Chapter 1, Warner
+   * from Chapter 2 whether the player has him or not. The others stand on the front line, feet y 84. With no
+   * drummer: one at x 128; two at 104 and 152; three with the first (Lucky) centre at 128, then 72 and 184. With the
+   * drummer, the front line opens around the riser so nobody stands in front of the kit: 104, then 48, then 208.
    */
   partySlot(c) {
     const members = this.model.party().filter((m) => m.present);
     const atKit = (m) => m.auto || !!(m.traits && m.traits.drummer);
-    if (atKit(c)) return { x: 212 - 4 * 3, y: 72 + 28 * 3 };
-    const i = Math.min(2, members.filter((m) => !atKit(m)).indexOf(c));
-    return { x: 212 - 4 * i, y: 72 + 28 * i };
+    if (atKit(c)) return { x: RISER_X, y: RISER_Y };
+    const front = members.filter((m) => !atKit(m));
+    const n = Math.min(3, Math.max(1, front.length));
+    const xs = members.some(atKit) ? [104, 48, 208].slice(0, n) : { 1: [128], 2: [104, 152], 3: [128, 72, 184] }[n];
+    const i = Math.max(0, Math.min(xs.length - 1, front.indexOf(c)));
+    return { x: xs[i], y: STAGE_Y };
+  }
+
+  /** Where an actor stands right now: the active party member is STEP px downstage of their mark. */
+  homeX(view) { return view.baseX; }
+  homeY(view) { return view.baseY + (view.stepped ? STEP : 0); }
+
+  /** The stage lip: a wooden edge the width of the screen under the band's feet, 4 px, plank seams every 16 px. */
+  drawStage() {
+    const g = this.add.graphics().setDepth(DEPTH.bg + 1);
+    g.fillStyle(0x7c4c2c, 1); g.fillRect(0, STAGE_Y, WIDTH, 3);
+    g.fillStyle(0xcc6c50, 1); g.fillRect(0, STAGE_Y, WIDTH, 1);
+    g.fillStyle(0x48281c, 1); for (let x = 12; x < WIDTH; x += 16) g.fillRect(x, STAGE_Y + 1, 1, 2);
+    g.fillStyle(0x141018, 1); g.fillRect(0, STAGE_Y + 3, WIDTH, 1);
+    this.stageLip = g;
   }
 
   placeActor(view) {
@@ -368,25 +393,25 @@ export default class BattleScene extends Phaser.Scene {
       const s = this.partySlot(c);
       view.baseX = s.x; view.baseY = s.y;
     }
-    // The Eternity (64×64) is drawn centred at (200, 120) over slots 2–3.
-    if (c.form === 'eternity') { view.baseX = 200; view.baseY = 152; view.root.setDepth(DEPTH.party + 5); }
-    view.root.setPosition(view.baseX - (view.stepped ? 8 : 0), view.baseY);
+    // The Eternity (64×64) towers over the riser, feet on the front line.
+    if (c.form === 'eternity') { view.baseX = RISER_X; view.baseY = STAGE_Y; view.root.setDepth(DEPTH.party + 5); }
+    view.root.setPosition(this.homeX(view), this.homeY(view));
   }
 
   /**
-   * Enemy zone x 8..152, feet line y 144 (DESIGN.md "Battle HUD pixel map"): 32 px ×1 at x 80; ×2 at
-   * 48/112; ×3 at 36/80/124; 48 px ×1 at 80; 48+32 at 64/124; 64 px at 72; 64+48 at 56/120. Other
-   * mixes spread evenly around x 80.
+   * The audience: x 8..248, feet line y 144 (DESIGN.md "Battle HUD pixel map"), centred on x 128 below the stage.
+   * 32 px ×1 at x 128; ×2 at 80/176; ×3 at 62/128/194; 48 px ×1 at 128; 48+32 at 104/194; 64 px at 128; 64+48 at
+   * 92/188. Other mixes spread evenly around x 128, at most 64 px apart.
    */
   layoutEnemies(instant = false) {
     const list = this.model.enemies().filter((c) => c.present && !c.ko && !c.fled && !c.offPanel);
     const sizes = list.map((c) => c.size || 32);
-    const known = { '32': [80], '32,32': [48, 112], '32,32,32': [36, 80, 124], '48': [80], '48,32': [64, 124], '64': [72], '64,48': [56, 120], '48,32,32': [40, 92, 132], '48,48,48': [32, 80, 128], '32,48,32': [28, 80, 132], '48,48': [48, 112] };
+    const known = { '32': [128], '32,32': [80, 176], '32,32,32': [62, 128, 194], '48': [128], '48,32': [104, 194], '64': [128], '64,48': [92, 188], '48,32,32': [68, 146, 206], '48,48,48': [56, 128, 200], '32,48,32': [50, 128, 206], '48,48': [80, 176] };
     let centers = known[sizes.join(',')];
     if (!centers) {
       const n = Math.max(1, list.length);
-      const spacing = Math.min(48, Math.floor(136 / n));
-      centers = list.map((_, i) => Math.round(80 + (i - (n - 1) / 2) * spacing));
+      const spacing = Math.min(64, Math.floor(224 / n));
+      centers = list.map((_, i) => Math.round(128 + (i - (n - 1) / 2) * spacing));
     }
     list.forEach((c, i) => {
       const view = this.actors.get(c.uid);
@@ -402,7 +427,7 @@ export default class BattleScene extends Phaser.Scene {
   setActiveActor(uid) {
     for (const v of this.actors.values()) {
       const on = v.uid === uid && v.c.side === 'party';
-      if (v.stepped !== on) { v.stepped = on; v.root.x = v.baseX - (on ? 8 : 0); }
+      if (v.stepped !== on) { v.stepped = on; v.root.y = this.homeY(v); }
     }
     if (this.hud) this.hud.setActive(uid);
   }
@@ -820,9 +845,9 @@ export default class BattleScene extends Phaser.Scene {
       const p = spawnDamage(this, x, top, { amount: ev.amount, crit: ev.crit });
       await this.frames(4);
       if (spr && spr.clearTint) { spr.clearTint(); spr.setTintMode(Phaser.TintModes.MULTIPLY); }
-      v.root.x = v.baseX - (v.stepped ? 8 : 0) + 2; await this.frames(1);
-      v.root.x = v.baseX - (v.stepped ? 8 : 0) - 2; await this.frames(1);
-      v.root.x = v.baseX - (v.stepped ? 8 : 0);
+      v.root.x = this.homeX(v) + 2; await this.frames(1);
+      v.root.x = this.homeX(v) - 2; await this.frames(1);
+      v.root.x = this.homeX(v);
       this.hud.refreshStatus();
       await Promise.race([p, this.wait(T.hit)]);
     } else {
@@ -879,9 +904,9 @@ export default class BattleScene extends Phaser.Scene {
     const v = this.actors.get(ev.who);
     this.sfx('crash_big', 'cymbal');
     this.shakeFor(2, scaleMs(100));
-    const label = this.add.text(Math.round(WIDTH / 2) - 24, 64, 'ON THE CRASH', { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#f8d820', resolution: 1 }).setOrigin(0.5, 0.5).setDepth(DEPTH.fx + 5);
+    const label = this.add.text(Math.round(WIDTH / 2) - 24, 112, 'ON THE CRASH', { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#f8d820', resolution: 1 }).setOrigin(0.5, 0.5).setDepth(DEPTH.fx + 5);
     label.setShadow(1, 1, '#141018', 0, false, true);
-    this.tweens.add({ targets: label, y: 56, alpha: 0, duration: scaleMs(700), delay: scaleMs(250), onComplete: () => label.destroy() });
+    this.tweens.add({ targets: label, y: 104, alpha: 0, duration: scaleMs(700), delay: scaleMs(250), onComplete: () => label.destroy() });
     if (v && v.c.side === 'party') await this.wait(60);
   }
 
@@ -895,7 +920,7 @@ export default class BattleScene extends Phaser.Scene {
       if (!lucky) return;
       const y = lucky.root.y - 4;
       const x1 = lucky.root.x - 8;
-      const x0 = 150;
+      const x0 = x1 - 54; // the pedalboard, down the stage to Lucky's left
       const hasLeg = this.textures.exists('obj_long_leg');
       const segs = [];
       const steps = Math.max(1, Math.ceil((x1 - x0) / 16));

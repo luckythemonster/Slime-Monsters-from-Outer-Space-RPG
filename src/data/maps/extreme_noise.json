@@ -4,7 +4,7 @@
   "tileset": "interiors",
   "music": "dollar_bin",
   "ambient": null,
-  "battleBackground": "street",
+  "battleBackground": "extreme_noise",
   "onEnter": "ep0_extreme_enter",
   "followers": true,
   "encounters": { "rate": 0, "pool": [] },

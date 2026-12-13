@@ -5,7 +5,6 @@
       "dev_cop",
       "dev_cop"
     ],
-    "background": "street",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -27,7 +26,6 @@
     "enemies": [
       "slush"
     ],
-    "background": "street",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -37,7 +35,6 @@
     "enemies": [
       "goose"
     ],
-    "background": "street",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -56,7 +53,6 @@
       {},
       {}
     ],
-    "background": "street",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -66,7 +62,6 @@
     "enemies": [
       "analyst"
     ],
-    "background": "street",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -76,7 +71,6 @@
     "enemies": [
       "billboard"
     ],
-    "background": "street",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -88,7 +82,6 @@
       "analyst"
     ],
     "scan": "My brain thinks they bill in fifteen-minute increments.",
-    "background": "street",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -100,7 +93,6 @@
       "goose"
     ],
     "scan": "My brain thinks they're married.",
-    "background": "street",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -110,7 +102,6 @@
     "enemies": [
       "fare"
     ],
-    "background": "train",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -120,7 +111,6 @@
     "enemies": [
       "unattended_bag"
     ],
-    "background": "train",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -132,7 +122,6 @@
       "pigeon"
     ],
     "scan": "My brain thinks they have monthly passes.",
-    "background": "train",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -143,7 +132,6 @@
       "fare_senior",
       "fare_trainee"
     ],
-    "background": "train",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -153,7 +141,6 @@
     "enemies": [
       "all_hands"
     ],
-    "background": "train",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -163,7 +150,6 @@
     "enemies": [
       "completist"
     ],
-    "background": "street",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -282,7 +268,6 @@
     ],
     "fixedXp": 21,
     "scan": "My brain thinks they should not glow. Nothing here should glow.",
-    "background": "trench",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -294,7 +279,6 @@
       "seed_drill"
     ],
     "fixedXp": 24,
-    "background": "trench",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -304,7 +288,6 @@
     "enemies": [
       "thresher"
     ],
-    "background": "trench",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -318,7 +301,6 @@
     ],
     "fixedXp": 23,
     "fixedMoney": 9,
-    "background": "trench",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -330,7 +312,6 @@
       "sprinkler"
     ],
     "fixedXp": 22,
-    "background": "trench",
     "music": "battle",
     "canFlee": true,
     "script": null
@@ -340,7 +321,6 @@
     "enemies": [
       "hose"
     ],
-    "background": "trench",
     "music": "battle",
     "canFlee": true,
     "script": null
