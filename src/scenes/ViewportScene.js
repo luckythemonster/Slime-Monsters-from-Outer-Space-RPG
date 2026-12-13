@@ -14,11 +14,15 @@
 //              light from the top left, a cyan atmosphere rim on the lit limb
 //   lights     230 billboard lights on the land, a few turning over at any moment; one at Los Angeles
 //              is the WORK IS LOVE board, big enough to see from orbit, and it never turns off
-//   timing     6.5 s: 4.2 s turn (ease-out, 3° overshoot), slow push-in, hold; skippable with
-//              confirm or cancel after 0.4 s; 0.6 s under ?fast=1
+//   captions   the narrator, typed out on a dark panel under the frame: `data.captions` is a list of
+//              { at, text } (ms on the full-length clock, `\n` between the two 30-character lines);
+//              each holds until the next one starts, the last until the end
+//   timing     11 s: 5 s turn (ease-out, 3° overshoot), slow push-in, hold; skippable with
+//              confirm or cancel after 0.4 s; 0.6 s under ?fast=1, captions on the same scaled clock
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { WIDTH, HEIGHT, PARAMS } from '../config.js';
+import { textStyle, COLORS, LINE_H, FONT_SIZE } from '../ui/theme.js';
 
 const KEY = '__vp_canvas';
 
@@ -117,8 +121,10 @@ function tables() {
 }
 
 // ---------------------------------------------------------------- the viewport frame
-const WX0 = 14, WY0 = 10, WX1 = 242, WY1 = 198, WR = 14;   // the glass
-const PX = 128, PY = 104;                                    // the planet's centre
+const WX0 = 14, WY0 = 10, WX1 = 242, WY1 = 188, WR = 14;   // the glass
+const PX = 128, PY = 98;                                     // the planet's centre
+const CAP_Y = 198;                                           // the caption panel: y 198..223, under the frame
+const FULL_MS = 11000, SPIN_MS = 5000, TYPE_MS = 25;         // the full-length clock; one character per 25 ms
 const glassDist = (x, y) => {                                // >0 outside the rounded glass, in px
   const cx = Math.min(Math.max(x, WX0 + WR), WX1 - WR), cy = Math.min(Math.max(y, WY0 + WR), WY1 - WR);
   return Math.hypot(x - cx, y - cy) - WR;
@@ -144,8 +150,13 @@ export default class ViewportScene extends Phaser.Scene {
   init(data) {
     this.onDone = data && data.onDone;
     this.fast = !!PARAMS.fast;
-    this.totalMs = this.fast ? 600 : 6500;
-    this.spinMs = this.fast ? 300 : 4200;
+    this.totalMs = this.fast ? 600 : FULL_MS;
+    this.spinMs = this.fast ? 300 : SPIN_MS;
+    const scale = this.totalMs / FULL_MS;
+    this.captions = ((data && data.captions) || []).map((c) => ({ at: Math.round((c.at || 0) * scale), text: String(c.text || '') }))
+      .sort((a, b) => a.at - b.at);
+    this.captionIndex = -1;
+    this.captionText = '';
     this.skipAfterMs = this.fast ? 100 : 400;
     this.elapsed = 0;
     this.finished = false;
@@ -164,7 +175,10 @@ export default class ViewportScene extends Phaser.Scene {
     this.dot = new Float32Array(WIDTH * HEIGHT);
     this.frameLayer = this.buildFrame();
     this.add.image(0, 0, KEY).setOrigin(0, 0).setDepth(0);
+    this.caption = this.add.text(WIDTH / 2, CAP_Y + 3, '', textStyle(COLORS.text, { align: 'center', lineSpacing: LINE_H - FONT_SIZE - 2 }))
+      .setOrigin(0.5, 0).setDepth(1);
     this.draw();
+    this.updateCaption();
     services.ui.fade('in', this.fast ? 40 : 250);
     this.scene.bringToTop('UI');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { if (this.textures.exists(KEY)) this.textures.remove(KEY); });
@@ -176,6 +190,7 @@ export default class ViewportScene extends Phaser.Scene {
     for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) {
       const d = glassDist(x + 0.5, y + 0.5), i = y * WIDTH + x;
       if (d <= 0) continue;
+      if (y >= CAP_Y) { layer[i] = y === CAP_Y ? C.gray_dark : C.outline; continue; } // the caption panel
       const lit = (WX0 + WX1) / 2 - x + (WY0 + WY1) / 2 - y; // top-left light: positive up-left
       if (d <= 1) layer[i] = C.outline;
       else if (d <= 3) layer[i] = lit > 40 ? C.gray_light : lit > -40 ? C.gray_mid : C.gray_dark;
@@ -286,9 +301,21 @@ export default class ViewportScene extends Phaser.Scene {
     if (this.finished) return;
     this.elapsed += Math.min(delta, 50);
     this.draw();
+    this.updateCaption();
     const input = services.input;
     if (this.elapsed >= this.skipAfterMs && (input.justPressed('cancel') || input.justPressed('confirm'))) { this.finish(); return; }
     if (this.elapsed >= this.totalMs) this.finish();
+  }
+
+  /** The narrator: the caption whose time has come, typed out a character at a time. */
+  updateCaption() {
+    let k = -1;
+    for (let j = 0; j < this.captions.length; j++) if (this.elapsed >= this.captions[j].at) k = j;
+    if (k < 0) return;
+    const c = this.captions[k];
+    if (k !== this.captionIndex) { this.captionIndex = k; this.captionText = c.text; }
+    const shown = this.fast ? c.text : c.text.slice(0, Math.floor((this.elapsed - c.at) / TYPE_MS) + 1);
+    if (this.caption.text !== shown) this.caption.setText(shown);
   }
 
   async finish() {
