@@ -205,8 +205,9 @@ A save that missed a chapter can still finish: each credit has a second spot one
 D. NIXON. Greg: "Oh. That's just what I put on things." *(new)* Phoenix: "My brain thinks... no. I think you're
 Dale Nixon." *(new)* It lands beside Phoenix's last-line arc on purpose.
 
-**The last line.** The rascal plucks itself, once, a root note Greg did not play. Greg: "I play the root notes. It
-plays the rest. I just sign for it." *(new)* The credit was the creature's all along.
+**The last line.** The rascal plucks itself, once, and it is not a root note: a shriek of feedback. Greg: "I play
+the root notes. When I let go, it does what I do." *(new)* That is GREGGIN', Phoenix's last move
+(`docs/PROGRESSION.md`), and with the whole set of credits it gets one more hit.
 
 **Missed.** The case is blank. Greg's lines are as the bible has them. Nobody finds out.
 
