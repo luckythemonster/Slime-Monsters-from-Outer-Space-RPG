@@ -170,7 +170,7 @@ bought, spent with Toon. Chapter 4 is the thin one, which is why tier 2 opens th
 | 8 | SLOW BEAT | DRONE | COMMUNE | REST (not playing, as a move) | Kurt is the vehicle |
 | 9 | COUNT IN | COWARD, SIR | STAMPED (the visa; no more HIDING) | | invoices |
 | 10 | CALL THE CHANGE; WE ARE ALL SLIME | | | carries the burnt-out XXX-666 | SPOUSAL PRIVILEGE, or the BAJONKA command struck through; word: WHIRRR-CLANK-SQUEEEAAAK; tier 4 opens |
-| 11 | CLEAR; MIC CHECK: STAGE DIVE, more Breath, split lines, MIGRAINE | | gone; postcards | STICKY-R: DOWNBEAT | |
+| 11 | CLEAR; MIC CHECK: STAGE DIVE, more Breath, split lines, ON PURPOSE, MIGRAINE | | gone; postcards | STICKY-R: DOWNBEAT | |
 | 12 | the voice; PASTEL at the fourth-wall break | the rascal: WRESTLE, THE PLUMBING, GREGGIN'; I THINK | MODULATION, SONIC MISSILES | | David; They Came from the Sky |
 
 ## The trees
@@ -205,6 +205,8 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
   while Lucky is clear.
 - **CLEAR** (Ch 11 to the fourth-wall break): no crits, and every color effect is off, which is Inner Truth,
   RESOLVE and SLIMED on crit. Everything else works, as the bible says.
+- **ON PURPOSE** (Ch 11, MIC CHECK, Sledge): once a fight Lucky names one thing on the other side, a shield, a
+  buff, a summoned add or a bar, and it breaks. No roll. It is given, not bought. It works while Lucky is clear.
 - **MIGRAINE** cannot be bought. It is learned in the cave by the two-press route and spends all of Lucky's
   Breath.
 
