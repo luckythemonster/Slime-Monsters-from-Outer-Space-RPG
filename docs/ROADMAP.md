@@ -59,7 +59,7 @@ What every chapter after the first stands on. Details are in `docs/ARCHITECTURE.
    inventory to the credits.
 9. **`docs/chapters/`.** One brief and one design spec per chapter live here.
 10. **Progression groundwork.** From `docs/PROGRESSION.md`: the level 5 riff is Headache, `xpTable` runs to 50,
-    stats grow past level 8 on the late rates, members carry `chops`, `nodes` and `breath`, the state carries
+    stats grow past level 8 on the late rates, members carry `chops` (jammies, on screen), `nodes` and `breath`, the state carries
     `words`, `stickers` and `scrap`, and equipment has INSTRUMENT, RIG, WEAR and a sticker slot.
 11. **Onboarding.** The beige onboarding window: `window: "tip"` on a `say`, `tip` on a `give`, and
     `toast(text, { tip: true })` in a battle script. Every tutorial and how-to line uses it until the Chapter 12
@@ -139,6 +139,9 @@ nothing respawns, 312 (DAMAGE), the band broke up) are in `docs/GAGS_FOURTH_WALL
   moves in. Alibi's first contempt. Lucky signs a contract without reading it.
 - **Party change:** Warner leaves at the dock. Sticky joins and stays for good.
 - **Watch:** two bosses and two full locations in one chapter. Split the build at the dock.
+- **Carry in:** the skill point is a jammy on screen. Chapters 1 and 2 still print CHOP and CHOPS (the PRACTICE
+  page, the menu hint, the toasts in `ch02_b_road.json` and `EventRunner.js`). Rename what the player reads; the
+  save field and the code stay `chops`.
 
 ### Chapter 4: Battle of the Bands
 
@@ -223,7 +226,7 @@ nothing respawns, 312 (DAMAGE), the band broke up) are in `docs/GAGS_FOURTH_WALL
   Soy Boys. STICKY-R. Postcards from Diego at each save point. The optional MIC CHECK side quest: see
   `docs/SIDEQUEST_MIC_CHECK.md`.
 - **Absent:** Diego, so no TALK.
-- **Lucky decides:** bible open questions 7 and 8.
+- **Lucky decides:** bible open question 7.
 
 ### Chapter 12: The Elephant in the Room
 
@@ -232,7 +235,6 @@ nothing respawns, 312 (DAMAGE), the band broke up) are in `docs/GAGS_FOURTH_WALL
   The Golden Throne. The fourth-wall break. The ending is V1, "Roll Him Up", with V3's banked crowd underneath:
   `vars.crowdBank` is the Phase 3 damage. The collage behind the elephant deliberately breaks the palette rule.
 - **Reads:** everything. MIGRAINE if MIC CHECK was done. Where Bajonka sits depends on the rider.
-- **Lucky decides:** bible open questions 3 and 6.
 - **Art rule:** the photo collage is implied, never named, and uses no real person's likeness.
 
 ## Carry-over ledger
@@ -254,7 +256,7 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `vars.crowdBank` | every gig: Ch 1 banks 80 (Zerkel Pit 40, Palmer's 40); Ch 2 banks 40 to 60 (the set, by how much of it was on the crash) | Ch 12 Phase 3 | |
 | Raw Cosmic Potatoes (key item) | Ch 2, the dock | Ch 3 (the merch) | VANGUARD PROPERTY; the door money |
 | Eviction Warning (key item), `flags.evictionWarned`, `vars.deadlineLabel` / `deadlineValue` | Ch 2, orbit | Ch 3 (the clock goes live) | the tag reads EVICTION: PENDING until then |
-| Warner in the party (pinned to Lucky's level, no chops) | Ch 2, the door | Ch 3 (he leaves at the dock) | |
+| Warner in the party (pinned to Lucky's level, no jammies) | Ch 2, the door | Ch 3 (he leaves at the dock) | |
 | `flags.bajonkaSummon` | Ch 2, the dock | Ch 3 (the BAJONKA command) | planted, not built |
 | `flags.clipboardSlapped` | Ch 2, the dock | Ch 3 (signed blind), Ch 7 (read) | [Read it] is on the prompt, gray |
 | The word SQUELCH (`state.words`) | Ch 2, the descent | every chapter | |
@@ -278,12 +280,12 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |
 | The rider: yes or no | Ch 10 | Ch 11 (the ring, the salute), Ch 12 (where Bajonka sits), the summon | |
 | MIC CHECK done | Ch 11 | Ch 12 MIGRAINE | Lucky sings either way |
-| Chops and owned nodes, per member | every chapter from Ch 2 | every chapter | see `docs/PROGRESSION.md` |
+| Jammies (`chops`) and owned nodes, per member | every chapter from Ch 2 | every chapter | see `docs/PROGRESSION.md` |
 | The sticker sheet | Ch 2 on | every chapter | clipped to the Band Agreement; survives the collision |
 | SCRAP | Ch 7 on | Ch 7 to 12 (WELD) | not money; never invoiced |
-| Lucky's GUITAR nodes | Ch 2 to 10 | Ch 12 (David's kit) | chops refunded the morning Lucky goes clear |
+| Lucky's GUITAR nodes | Ch 2 to 10 | Ch 12 (David's kit) | jammies refunded the morning Lucky goes clear |
 | Phoenix's BASS nodes | Ch 2 on | Ch 12 (the rascal) | transposed to the synth in between |
-| Postcards read | Ch 11 | Ch 12 (Diego's chops at the airlock) | |
+| Postcards read | Ch 11 | Ch 12 (Diego's jammies at the airlock) | |
 | `vars.bestSwing`, key item 312 (DAMAGE) | Ch 2, the Riot Solo | Ch 3 (rent), Ch 12 (fuel) | named for the player's real number |
 | `vars.breakups` (game overs) | any | Lucky's first line on load; Ch 11 (Phoenix) | |
 | `flags.sting138` | Ch 10, the Retention Unit | every win after | the win sting in 13/8 for good |
@@ -296,15 +298,15 @@ Use the bible's Default until Lucky answers. Ask again when the chapter's spec i
 | Before | Question | Where |
 |---|---|---|
 | Ch 3 | Which sidequests live, and whether they are flyers | `docs/SIDEQUESTS.md` |
-| Ch 4 | The rascal's origin (it changes Greg's first scene) | bible open question 6 |
 | Ch 8 | Whether the VFW is ever required | `docs/SIDEQUESTS.md` |
 | Ch 9 | Do invoices take real money | bible 4 |
 | Ch 10 | The second boss; Ryan's one caption; where STICKY-R happens | bible 1, 2, 5 |
 | Ch 10 | Trace of Mom; backing out mid-fight; the cymbal answer; the lady in the summon | rider doc |
 | Ch 10 | A cultural read of the ceremony | rider doc, "Before this ships" |
 | Ch 11 | Diego's postcards | bible 7 |
-| Ch 12 | How Greg's bass reaches the yacht | bible 3 |
-| Any time | Zerkel Pit as a playable gig in Chapter 1 | bible 9 |
+| Ch 3 | The BAJONKA summon: built or not | bible 11 |
+| Ch 6 | Which planet breaks in the collision | bible 12 |
+| Any time | Whether the Zerkel Pit lot becomes walkable | bible 9 |
 
 
 ## Cutting

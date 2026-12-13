@@ -57,7 +57,7 @@ He looks at the hubcap guitar: "You won't need that."
 
 - **[Bring it].** At the back of the cave stands a figure at full magenta with a guitar: every color Lucky lost, as loud as the game gets. Every hit Lucky lands makes both of them louder. The fight can be won. When the figure drops, the face is Lucky's, in beige: the human half, Dad's side. *(canon, Lucky)* Results screen: YOU WON. YOU GOT: NOTHING. Ignis, outside: "Again?" The cave can be re-entered.
 - **[Leave it].** The same figure, the same volume. Lucky has no attack. At the bottom of the menu is one entry that has never been there: a plain line of talk, at normal size. It takes two presses. *(canon, Lucky)*
-  - Lucky: "You can turn down." It is what Brian, Dad and the Librarian have all said to Lucky. The figure gets louder.
+  - Lucky: "You can turn down." It is what every room has said to Lucky since Room 4. The figure gets louder.
   - Lucky: "I can hear you." It stops.
   - In the silence the figure says one word, in small text: "...Check." It is a mic check. It has been as loud as the game gets for twelve chapters, and what it wanted to know was whether anything was coming through.
   - Lucky: "I've got you." It sits down. It is Lucky.

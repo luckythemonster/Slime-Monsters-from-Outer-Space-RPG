@@ -27,8 +27,8 @@ After the rubble of Palmer's the only thing left to grow is the numbers.
 2. **Levels buy numbers. The story buys verbs.** Every chapter hands the band something new to do, for free,
    at a beat the bible already has. A player who never opens the tree screen still gets a new verb every
    chapter.
-3. **Trees are per instrument, and tiers open with the story.** Chops cannot buy past the tier the chapter has
-   opened, so no tree can be finished early. There are fewer chops than nodes, so no tree set can be finished at
+3. **Trees are per instrument, and tiers open with the story.** Jammies cannot buy past the tier the chapter has
+   opened, so no tree can be finished early. There are fewer jammies than nodes, so no tree set can be finished at
    all.
 4. **Nothing you learned is lost. It moves.** Phoenix's bass lines transpose to the synth and come home on the
    rascal. Lucky's guitar goes to David. Diego's Strat riffs modulate.
@@ -62,7 +62,7 @@ costs 90, level 38 to 39 costs 540). Extend it from 20 entries to 50. Nothing in
 - The slice's rule holds for the whole game: ordinary fights stay dead and scripted fights pay most of the XP.
   Total XP is finite, so the curve is paced by the story and cannot be broken by grinding. Optional content adds
   about 30% per chapter.
-- Trunk is tuned for level 37. A full clear arrives at 42 or 43.
+- Trunk is tuned for level 38. A full clear arrives at 42 or 43.
 - Chapter 6 pays one level. The Sludge Duel pays nothing, because nothing in it matters.
 
 ### Stats
@@ -95,10 +95,10 @@ Riff POW stays under 300 for the whole game. The numbers grow through ATK. The k
 
 - **Lucky, Phoenix, Diego, Sticky** level. Everyone in the band gets full XP, on stage or not, including the solo
   fights in Chapter 5.
-- **A member who joins** arrives at Lucky's level with the chops for it unspent: Diego in Chapter 2, Sticky in
+- **A member who joins** arrives at Lucky's level with the jammies for it unspent: Diego in Chapter 2, Sticky in
   Chapter 3.
 - **Diego's road trip.** He comes back in Chapter 12 at Lucky's level. Each postcard read in Chapter 11 is one
-  chop waiting for him at the airlock.
+  jammy waiting for him at the airlock.
 - **Guests do not level.** Warner, Alibi, Shannon and David sit at Lucky's level when they arrive and have fixed
   kits. Alibi's QUANTIZED STRIKE hits for 88 at any level, which is strong in a hub fight and weak against a
   boss. It only knows how to be right.
@@ -126,12 +126,12 @@ Lucky at the chapter's end level with an on-budget instrument.
 The slice's rule stays: an ordinary fight costs 15 to 30% of the party's HP pool. The bosses with no HP bar
 (THE FINGER, Sludge Duel II, the rider, the Retention Unit) ignore the boss column.
 
-## Chops
+## Jammies
 
-A **chop** is a skill point. Each member earns one per level from level 9 on. Most chapters also have one
-optional fight that pays one chop to everyone on stage (THE TOLL BOOTH is Chapter 2's). There are ten.
+A **jammy** is a skill point. *(canon, Lucky: the name)* The save field is `chops`, and so are the code's names for it; only what the player reads says jammy. Each member earns one per level from level 9 on. Most chapters also have one
+optional fight that pays one jammy to everyone on stage (THE TOLL BOOTH is Chapter 2's). There are ten.
 
-Chops are spent on the PRACTICE page of the pause menu. A node needs its tier open and one node owned in the
+Jammies are spent on the PRACTICE page of the pause menu. A node needs its tier open and one node owned in the
 tier below it on the same branch.
 
 | Tier | Opens | Cost per node | Nodes per branch |
@@ -142,12 +142,16 @@ tier below it on the same branch.
 | 3 | Chapter 7 | 3 | 2 |
 | 4 | Chapter 10 | 4 | 1 |
 
-A branch costs 16 chops and a member has three branches: 48. The critical path earns 30 by the finale. A full
+A branch costs 16 jammies and a member has three branches: 48. The critical path earns 30 by the finale. A full
 clear with every optional fight earns 45. So a player finishes about two branches of three, and nobody finishes
 all three. A branch that arrives late opens its tiers no earlier than the table says and no faster than one a
 chapter: Diego's TALK at Chapters 3, 4, 7 and 10, Phoenix's SYNTH at 7, 8, 9 and 10.
 
 Nodes marked ★ are story nodes. They cost nothing, arrive at a bible beat and cannot be missed.
+
+**A build is a setlist.** *(canon, Lucky)* From Chapter 9, when the invoices start, Bajonka will refund one
+branch at any save: REARRANGEMENT, 1 @ $5, debited on screen. Every jammy in that branch comes back and its
+bought nodes close. Story nodes stay.
 
 ## What each chapter adds
 
@@ -185,7 +189,7 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 | **★** | Ch 2 GUITAR SWING. Ch 7 the hubcap guitar. Ch 8 SLOW BEAT. Ch 12: the branch is David's. | Ch 7 TERMS & CONDITIONS. Ch 9 COUNT IN. Ch 10 CALL THE CHANGE. Ch 11 MIC CHECK. | Ch 3 SPLATTER. Ch 5 PUDDLE. Ch 6 RESOLVE. Ch 10 WE ARE ALL SLIME. Ch 11 CLEAR. Ch 12 PASTEL. |
 
 - **GUITAR** is locked from the collision until the hubcap guitar is forged, and for good from the morning Lucky
-  goes clear. The help line: "Lucky hasn't touched it." That morning every chop spent on GUITAR comes back, to
+  goes clear. The help line: "Lucky hasn't touched it." That morning every jammy spent on GUITAR comes back, to
   spend on VOICE and SLIME. The nodes are not erased: in Chapter 12 they are David's kit, exactly as the player
   built it. "What's it tuned to?" / "Loud." *(canon, Lucky: the refund)*
 - **VOICE** runs on AMP in Disc 1 and on **Breath** from Chapter 7. Breath is a second pool, Lucky's only: it
@@ -240,7 +244,7 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 
 - **NO VISA.** Diego starts any fight against Vanguard law HIDING, as in the Riot Solo, until a bandmate lands a
   hit on the beat. STAMPED in Chapter 9 removes it for good.
-- **TALK is gone for Chapter 11**, as the bible says. The chops are not refunded. The player should miss him.
+- **TALK is gone for Chapter 11**, as the bible says. The jammies are not refunded. The player should miss him.
 - **MODULATION** (Ch 12): every STRAT riff can be played at any frequency, chosen at use. SONIC MISSILES adds a
   POW 60 splash to each. Nothing bought on the Strat is wasted on the synthesizer.
 
@@ -377,7 +381,7 @@ David carries the hubcap guitar at whatever mark the player welded, through the 
 - **Fried Pedalboard** (shipped). The pattern for everything a departing member leaves: good, with a catch.
 - **Vanguard Badge** (Ch 9, "Expense it"). WEAR. The best DEF in the game and a dental plan (regen 5% a round).
   Toon gains are halved while anyone wears it and the TOON label turns beige. It can be worn. The game does not
-  comment.
+  comment. *(canon, Lucky)*
 - **The Tinny Ride Cymbal** is never equipment and never a node. It never pays off mechanically, on purpose.
 
 ## What changes in the Chapter 1 build
@@ -391,32 +395,29 @@ Small, and all of it belongs in the roadmap's Foundations pull request with the 
 3. **Growth past level 8.** `Party.levelStats` takes one growth number per stat. It needs a second set from
    level 9, or full per-level arrays generated by a script in `tools/`. Phoenix's ATK array stops at 20 entries
    today, so their ATK would freeze at 33 from level 21.
-4. **Save format.** New per member: `chops`, `nodes` (owned node ids), `breath`. New on the state: `words`,
+4. **Save format.** New per member: `chops` (jammies), `nodes` (owned node ids), `breath`. New on the state: `words`,
    `stickers`, `scrap`. Riffs with a `level` keep working as tier 0. A Chapter 1 save migrates with nothing to
    grant.
 5. **Slots.** `accessory` becomes `rig` and `wear`. The migration moves whatever is equipped to its new slot,
    and an equipped Band Sticker onto the instrument.
-6. **Nothing else in Chapter 1 is rebalanced.** No fight, price or level in the slice moves.
+6. **Nothing else in Chapter 1 is rebalanced.** No fight, price or level in the slice moves. *(canon, Lucky)*
 
-Add a row to the roadmap's carry-over ledger for each: chops and nodes (every chapter), the sticker sheet,
+Add a row to the roadmap's carry-over ledger for each: jammies and nodes (every chapter), the sticker sheet,
 SCRAP (Ch 7 on), Lucky's GUITAR nodes (written Ch 2 to 10, read by David in Ch 12), Phoenix's BASS nodes
-(read by the rascal in Ch 12), postcards read (Ch 11, read as Diego's chops in Ch 12).
+(read by the rascal in Ch 12), postcards read (Ch 11, read as Diego's jammies in Ch 12).
 
 ## Decisions (Lucky)
 
-1. **Lucky's guitar chops come back.** The morning Lucky goes clear, every chop spent on GUITAR is refunded, and
+1. **Lucky's guitar jammies come back.** The morning Lucky goes clear, every jammy spent on GUITAR is refunded, and
    David still plays the nodes in Chapter 12.
 2. **The collision takes** instruments, RIGs, unworn gear and money. WEAR and the sticker sheet survive.
 3. **We Are All Slime is given.** It is a story node at the fence in Chapter 10, not a purchase. SLIME's tier 4
    node is Pour instead.
+4. **Chapter 1 stays as shipped.** It ends at level 7 or 8 and is tier zero. Nothing in it is flattened.
+5. **A build is a setlist.** From Chapter 9, Bajonka refunds a branch at a save for an invoice.
+6. **The Vanguard Badge is wearable.** Strong, beige, unremarked.
+7. **The skill point is a jammy.**
 
 ## Open questions for Lucky
 
-1. **Chapter 1's pace.** *Default:* leave the slice alone; it ends at level 7 or 8 and is tier zero. *Alternative:*
-   flatten it to end at level 5 and move Wall of Sound and KRATHOOM to Chapter 2. *What changes:* a save
-   migration that takes levels away, and every Chapter 1 fight re-tuned.
-2. **Respec.** *Default:* from Chapter 9, Bajonka refunds a branch at a save for an invoice: REARRANGEMENT, 1 @
-   $5. *Alternative:* choices are permanent. *What changes:* whether a build is a commitment or a setlist.
-3. **The Vanguard Badge.** *Default:* wearable, strong, beige, unremarked. *Alternative:* a key item only.
-   *What changes:* whether the player can take Dad's deal a little.
-4. **The currency's name.** *Default:* chops. *Alternative:* anything Lucky would actually say at rehearsal.
+None open.
