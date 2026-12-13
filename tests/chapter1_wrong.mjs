@@ -1540,9 +1540,22 @@ async function main() {
               reachable = false; break;
             }
             await place(adj.x, adj.y, adj.facing);
+            // The viewport's narrator is captions inside the scene, not a dialogue box: collect them while it runs.
+            const captioned = (opts.captioned || []).includes(e.id);
+            if (captioned) {
+              await ev(() => {
+                const seen = window.__vpSeen = [];
+                window.__slime.waitFor(() => {
+                  const v = window.__slime.viewport();
+                  if (v && v.caption && seen[seen.length - 1] !== v.caption) seen.push(v.caption);
+                  return !v && seen.length > 0;
+                }, 60_000).catch(() => {});
+              });
+            }
             const r = await interact(`${map}:${e.id} press ${n + 1}`, { timeout: 60_000 });
-            if (!r.opened) silent = true;
-            texts.push(r.texts.map((t) => `${t.who}: ${t.text}`));
+            const caps = captioned ? await ev(() => window.__vpSeen.map((c) => `narrator: ${c.replace(/\n/g, ' ')}`)) : [];
+            if (!r.opened && !caps.length) silent = true;
+            texts.push([...caps, ...r.texts.map((t) => `${t.who}: ${t.text}`)]);
             p = r.p;
             if (!p.idle) still = false;
           }
@@ -1558,7 +1571,7 @@ async function main() {
         return results;
       };
       await setup({ flags: [], map: 'pod_bay', x: 7, y: 10, facing: 'up' });
-      await sweep('pod_bay', [7, 10, 'up'], [], { order: ['eject', 'guitar_case', 'nameplate', 'pod1', 'vending', 'plaque', 'viewport', 'viewport_b', 'rail_w', 'rail_e', 'speaker'], tag: 'Dad talking: EJECT refused, then the speaker' });
+      await sweep('pod_bay', [7, 10, 'up'], [], { order: ['eject', 'guitar_case', 'nameplate', 'pod1', 'vending', 'plaque', 'viewport', 'viewport_b', 'rail_w', 'rail_e', 'speaker'], captioned: ['viewport', 'viewport_b'], tag: 'Dad talking: EJECT refused, then the speaker' });
       let p = await probe();
       await check('pod bay: the speaker got slimed during the sweep; EJECT then offers the choice', p.snap.flags.podSpeakerSlapped === true, p.snap.flags);
       await place(7, 11, 'left');
