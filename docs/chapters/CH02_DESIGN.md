@@ -620,7 +620,7 @@ The one rule: **Lucky only hits hard on Warner's crash.**
 - **GUITAR SWING** (3 AMP, PHYS, POW 120, timed): the guitar body swung like a bat. On the crash: a crit. Off
   it: an ordinary hit, halved by the armor.
 - **Drone turns.** A drone with no lock uses Lock On (telegraph). A drone with a lock fires **ZAP** (the word
-  ZAP as an object; POW 170; STUNNED 1) at the member it locked. Round 1 is scripted so nobody is hit three
+  ZAP as an object; POW 140; STUNNED 1) at the member it locked. Round 1 is scripted so nobody is hit three
   times at once: drone A locks Lucky, drone B locks Phoenix, drone C is still descending and locks Warner in
   round 2. After that each drone locks whoever on stage has the highest ATK and is not already locked. An
   on-the-crash swing at a drone breaks its lock.
@@ -629,18 +629,21 @@ The one rule: **Lucky only hits hard on Warner's crash.**
   - GROOVE 1: Phoenix snaps back. `say phoenix` "...Oh. It's in four." *(new)* CONFUSED ends.
   - The first drone destroyed, or GROOVE 3: Diego peeks out from behind the amp.
     `say diego` "That was actually a really nice phrasing, man." HIDING ends.
-  - **Mercy.** If the player never finds the crash, Phoenix comes back on round 5 and Diego on round 8, with
+  - **Mercy.** If the player never finds the crash, Phoenix comes back on round 3 and Diego on round 6, with
     the same lines. The fight is then long and honest, and it can still be lost.
 - `onDefeat(drone)`: the word **SMASH** (`word_smash`); text "It comes apart on the one."
 - **Loss.** Before the rally Lucky is the only member who can keep the band alive: if Lucky is KO'd while
   Phoenix is CONFUSED and Diego is HIDING, the fight is lost. After it, the normal rule.
 - **Win.** The third drone falls: text "The song ends on a wall of feedback." -> `win`.
 - Reward: 115 XP fixed, $0 ("There is no door money."). GUITAR SWING stays in Lucky's riff list.
-- **Tuning** (level 9, a mid-budget guitar, 200 simulated fights a case): on the crash every time, the fight is
-  won every time in about 6 rounds with Lucky above 80% HP and no item used. A drone takes two or three swings on
-  the crash: the fight is tuned for its length, not for the comic's one-swing kill. At level 8 in starter gear it
-  is won 94 times in 100, in about 8 rounds. Off the crash for the whole fight it runs 17 to 19 rounds and is won
-  1 time in 10 without items and about half the time with them. With TIMING: AUTO it plays like the first case.
+- **Tuning** (level 9, a mid-budget guitar, 200 simulated fights a case, DIFFICULTY: NORMAL). The fight is tuned for
+  a player who finds some crashes, not all of them. On the crash every time, it is won every time in about 5 rounds
+  with Lucky above 85% HP and no item used. Half the swings on the crash wins about 97 times in 100, in about 9
+  rounds; a third of them about 92 times in 100. A drone takes two swings on the crash: the fight is tuned for its
+  length, not for the comic's one-swing kill. At level 8 in starter gear, on the crash, it is won every time in
+  about 6 rounds. Off the crash for the whole fight it runs about 14 rounds and is won about 3 times in 4 without
+  items and 9 in 10 with them. On EASY a player who never finds the crash wins it every time. On HARD a player on
+  the crash every time still wins it every time, in about 6 rounds. With TIMING: AUTO it plays like the first case.
 
 **Loss handling.** `onLose: gameover` on `ch02_toll_booth` and `ch02_riot_solo`. Game Over offers the last
 initialed page: the curb autosave, the stage autosave, or the silent autosave at the breach.
@@ -760,7 +763,7 @@ Diego's TALK branch are drawn as closed columns.
 | `hose` | Feral Hose (optional) | 32 | 520 | 20 | 6 | 11 | 20 | 5 | HIGH / LOW | "My brain thinks it used to have a job." |
 | `toll_booth` | The Toll Booth (optional) | 64 | 700 | 20 | 14 | 4 | 60 | 12 | NOISE / PHYS | "My brain thinks it takes cards. My brain thinks it took ours." |
 | `the_pit` | THE PIT (the set) | 64 | 300 | 6 | 0 | 8 | n/a | n/a | NOISE / n/a | "My brain thinks they like us. My brain thinks that is the dangerous part." |
-| `riot_drone` x3 | Vanguard Riot Drone | 48 | 480 | 16 | 14 | 10 | n/a | n/a | n/a; ARMORED | "My brain thinks we missed a time signature change." |
+| `riot_drone` x3 | Vanguard Riot Drone | 48 | 400 | 16 | 14 | 10 | n/a | n/a | n/a; ARMORED | "My brain thinks we missed a time signature change." |
 
 Ten entries in `enemies.json`. On-map groups: `ch02_gnats` (three gnats, 21 XP), `ch02_seed_drills` (two drills,
 24 XP), `ch02_duster` (a duster and two gnats, 23 XP), `ch02_sprinklers` (two sprinklers, 22 XP). The four
@@ -830,8 +833,8 @@ player who saved kept four dollars.
   the live pip is white; the crash pip is gold for its beat. During a timed action the lamp doubles in size at
   the centre of the screen over a 2 px dark band, with the word CRASH under it, and the result prints where the
   damage will: ON THE CRASH in gold or a plain hit. Three GROOVE pips sit under it in the boss only.
-- **Options.** A new entry on the title menu and in the pause menu: TIMING (NORMAL / WIDE / AUTO), MUSIC and
-  SFX volume, TEXT SPEED. Stored in `localStorage` under `smfos.settings`, outside the save. The page has one
+- **Options.** A new entry on the title menu and in the pause menu: TIMING (NORMAL / WIDE / AUTO), DIFFICULTY
+  (EASY / NORMAL / HARD; see `docs/ARCHITECTURE.md`), MUSIC and SFX volume, TEXT SPEED. Stored in `localStorage` under `smfos.settings`, outside the save. The page has one
   blank row at the bottom. It does nothing.
 - **Four live commands.** The turn strip, the party HUD rows and the command window are checked with four
   controlled members and three enemies. The HUD already draws four rows; this is the first time all four take
@@ -1096,3 +1099,4 @@ Rows for the roadmap's carry-over ledger, added when the chapter is built.
 | `flags.tollClipped`, `flags.bajonkaParked`, `vars.parkTries` | the road | optional lines later |
 | `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`, the MY OTHER VAN IS A COMBINE sticker | VALET | Ch 2 (the belt); VALIDATION is cut |
 | `smfos.settings` TIMING | Options | every later rhythm system |
+| `smfos.settings` DIFFICULTY | Options | every later battle: each spec's tuning is for NORMAL |

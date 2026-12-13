@@ -1351,7 +1351,7 @@
     "battleSprite": "riot_drone_b",
     "size": 48,
     "stats": {
-      "hp": 480,
+      "hp": 400,
       "atk": 16,
       "def": 14,
       "spd": 10
@@ -1372,7 +1372,7 @@
       "zap": {
         "name": "ZAP",
         "freq": "NOISE",
-        "pow": 170,
+        "pow": 140,
         "word": "zap",
         "status": {
           "id": "STUNNED",

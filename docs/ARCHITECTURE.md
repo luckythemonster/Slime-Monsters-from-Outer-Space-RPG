@@ -82,7 +82,7 @@ src/
     Caption.js              title cards ("ONE MONTH LATER")
     Card.js                 a title card with a background and a moving sprite (the Chapter 2 card)
     InsertWindow.js         the insert window: a sprite, a narrator line, or pages on the sprite's own screen
-    Options.js              the Options page (TIMING, MUSIC, SFX, TEXT SPEED)
+    Options.js              the Options page (TIMING, DIFFICULTY, MUSIC, SFX, TEXT SPEED)
     Practice.js             runs the PRACTICE page
     PracticePanel.js        draws the PRACTICE grid
     BattleHUD.js
@@ -466,6 +466,12 @@ loop treats a `{ prompt }` turn as "answer, then continue" (a safety net: the ev
   encounter's `bpm` when no song is running (muted, headless). `clock.judge(mode)` compares a press with the nearest crash (the downbeat):
   `normal` is 90 ms either side, `wide` 180, `auto` always lands. The mode is TIMING in Options (`services.settings`, kept in
   `localStorage` under `smfos.settings`, outside the save).
+- **Difficulty.** DIFFICULTY in Options (`services.settings.difficulty`: `easy`, `normal`, `hard`; default `normal`)
+  is handed to `buildBattle({ difficulty })` and on to the `BattleModel`. `src/engine/battle/difficulty.js` holds the
+  table: EASY 70% enemy HP and 70% enemy damage, HARD 125% and 120%, NORMAL the game as tuned. It scales an enemy's
+  max HP when it is made (a mid-fight spawn included) and the damage an enemy's attack does to the band. Nothing
+  else moves: XP, money, drops, statuses, scripted damage, HP floors and the timing window are the same on every
+  setting. It is kept on the machine, not in the save, so it can be changed at any time, mid-chapter included.
 - **Timed riffs.** A riff with `"timed": true` needs a drummer on stage (`traits.drummer`). After the target is chosen the scene waits up
   to two bars for confirm and passes `timing: 'on' | 'off'` in the action. The model does not roll it: on the crash it always hits and is a
   crit; off it, it always hits and is never one. On the crash also adds `TOON_ON_CRASH` and counts in `model.onBeatCount`.

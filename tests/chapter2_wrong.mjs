@@ -587,7 +587,7 @@ async function main() {
       const bank0 = p.snap.vars.crowdBank;
       const rally = { phoenix: null, diego: null, rounds: 0, onTheCrashFrom: null };
       // Nobody swings: Lucky tunes and eats, so the only way Phoenix and Diego come back is the mercy rule. The band is
-      // level 11 and Lucky wears the sunglasses (ZAP cannot stun them), so that it lives to see round 8 every time.
+      // level 11 and Lucky wears the sunglasses (ZAP cannot stun them), so that it lives to see round 6 every time.
       planFn = (b) => {
         if (b.id !== 'ch02_riot_solo') return ch2Plan(b);
         if (rally.phoenix !== null && rally.diego !== null) {
@@ -613,7 +613,7 @@ async function main() {
       planFn = ch2Plan;
       const snapNow = await ev(() => window.__slime.state.snapshot());
       check('E the set cannot be lost, and off the crash it banks the floor: 40', snapNow.flags.setPlayed === true && snapNow.vars.crowdBank === bank0 + 40 && snapNow.vars.setOnBeat === 0, { bank: [bank0, snapNow.vars.crowdBank], onBeat: snapNow.vars.setOnBeat });
-      check('E the mercy rally, with nobody on the crash: Phoenix is back on round 5 and Diego on round 8', rally.phoenix !== null && rally.phoenix >= 5 && rally.phoenix <= 6 && rally.diego !== null && rally.diego >= 8 && rally.diego <= 9, rally);
+      check('E the mercy rally, with nobody on the crash: Phoenix is back on round 3 and Diego on round 6', rally.phoenix !== null && rally.phoenix >= 3 && rally.phoenix <= 4 && rally.diego !== null && rally.diego >= 6 && rally.diego <= 7, rally);
       notes.push(`E off the crash: Phoenix back by round ${rally.phoenix}, Diego by round ${rally.diego}; on the crash from round ${rally.onTheCrashFrom}; the boss ${p.scene === 'GameOver' ? 'was lost' : 'was won'} in round ${rally.rounds}`);
 
       // The boss lost for certain, and retried from the autosave the breach made.
@@ -720,7 +720,7 @@ async function main() {
       const timing1 = await ev(() => ({ now: window.__slime.settings.values.timing, stored: JSON.parse(window.localStorage.getItem('smfos.settings') || '{}').timing }));
       const rowsSeen = d.menus.filter((x) => /^TIMING/.test(x.labels[0])).map((x) => x.labels[0]);
       check('G Options: TIMING steps to the next value and is kept on this machine', timing0 === 'normal' && timing1.now === 'wide' && timing1.stored === 'wide' && rowsSeen.length === 2 && /NORMAL/.test(rowsSeen[0]) && /WIDE/.test(rowsSeen[1]), { timing0, timing1, rowsSeen });
-      check('G the Options page: TIMING, MUSIC, SFX, TEXT, a blank row, BACK', d.menus.some((x) => /^TIMING/.test(x.labels[0]) && /^MUSIC/.test(x.labels[1]) && /^SFX/.test(x.labels[2]) && /^TEXT/.test(x.labels[3]) && x.labels[4].trim() === '' && x.labels[5] === 'BACK'), d.menus.filter((x) => /^TIMING/.test(x.labels[0])).map((x) => x.labels));
+      check('G the Options page: TIMING, DIFFICULTY, MUSIC, SFX, TEXT, a blank row, BACK', d.menus.some((x) => /^TIMING/.test(x.labels[0]) && /^DIFFICULTY +NORMAL/.test(x.labels[1]) && /^MUSIC/.test(x.labels[2]) && /^SFX/.test(x.labels[3]) && /^TEXT/.test(x.labels[4]) && x.labels[5].trim() === '' && x.labels[6] === 'BACK'), d.menus.filter((x) => /^TIMING/.test(x.labels[0])).map((x) => x.labels));
       await ev(() => window.__slime.settings.set('timing', 'normal'));
 
       // PRACTICE with no chops: the page opens, the nodes are open and out of reach, confirm does nothing.

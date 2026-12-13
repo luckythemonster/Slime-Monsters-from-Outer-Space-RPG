@@ -1,17 +1,19 @@
 // Settings and the machine's own memory, both outside the save (docs/chapters/CH02_DESIGN.md "Options"):
 //
-//   smfos.settings  { timing: 'normal'|'wide'|'auto', music: 0..10, sfx: 0..10, text: 'slow'|'normal'|'fast' }
+//   smfos.settings  { timing: 'normal'|'wide'|'auto', difficulty: 'easy'|'normal'|'hard', music: 0..10, sfx: 0..10,
+//                     text: 'slow'|'normal'|'fast' }
 //   smfos.meta      { breakups: n, breakupPending: bool }   game overs, counted across loads
 //                   (docs/chapters/CH02_BRIEF.md "The band broke up": a save cannot remember a game over, so the
 //                   count lives here and is copied into vars.breakups when a save is next loaded)
 //
 // Pure module (no Phaser): Node tests pass a fake storage.
 import { TIMING_MODES } from './battle/BeatClock.js';
+import { DIFFICULTIES, DEFAULT_DIFFICULTY } from './battle/difficulty.js';
 
 export const SETTINGS_KEY = 'smfos.settings';
 export const META_KEY = 'smfos.meta';
 export const TEXT_SPEEDS = ['slow', 'normal', 'fast'];
-export const DEFAULT_SETTINGS = Object.freeze({ timing: 'normal', music: 8, sfx: 8, text: 'normal' });
+export const DEFAULT_SETTINGS = Object.freeze({ timing: 'normal', difficulty: DEFAULT_DIFFICULTY, music: 8, sfx: 8, text: 'normal' });
 
 const clampStep = (v, fallback) => (Number.isInteger(v) && v >= 0 && v <= 10 ? v : fallback);
 
@@ -20,6 +22,7 @@ export function normalizeSettings(obj) {
   const o = obj && typeof obj === 'object' ? obj : {};
   return {
     timing: TIMING_MODES.includes(o.timing) ? o.timing : DEFAULT_SETTINGS.timing,
+    difficulty: DIFFICULTIES.includes(o.difficulty) ? o.difficulty : DEFAULT_SETTINGS.difficulty,
     music: clampStep(o.music, DEFAULT_SETTINGS.music),
     sfx: clampStep(o.sfx, DEFAULT_SETTINGS.sfx),
     text: TEXT_SPEEDS.includes(o.text) ? o.text : DEFAULT_SETTINGS.text,
@@ -48,6 +51,7 @@ export class Settings {
   }
 
   get timing() { return this.values.timing; }
+  get difficulty() { return this.values.difficulty; }
   get music() { return this.values.music; }
   get sfx() { return this.values.sfx; }
   get text() { return this.values.text; }
@@ -64,6 +68,7 @@ export class Settings {
   /** Step a value to its next choice (Options rows cycle on confirm). */
   cycle(key) {
     if (key === 'timing') return this.set('timing', TIMING_MODES[(TIMING_MODES.indexOf(this.timing) + 1) % TIMING_MODES.length]);
+    if (key === 'difficulty') return this.set('difficulty', DIFFICULTIES[(DIFFICULTIES.indexOf(this.difficulty) + 1) % DIFFICULTIES.length]);
     if (key === 'text') return this.set('text', TEXT_SPEEDS[(TEXT_SPEEDS.indexOf(this.text) + 1) % TEXT_SPEEDS.length]);
     if (key === 'music' || key === 'sfx') return this.set(key, this.values[key] >= 10 ? 0 : Math.min(10, this.values[key] + 2));
     return undefined;

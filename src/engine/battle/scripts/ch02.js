@@ -165,7 +165,7 @@ function ch02_monsters() {
 /**
  * `ch02_riot_solo`: three Riot Drones. Diego starts HIDING and Phoenix CONFUSED; Warner is AUTO and does not stop.
  * Each GUITAR SWING on the crash adds a GROOVE: one brings Phoenix back, three (or the first drone destroyed) bring
- * Diego back. A player who never finds the crash gets Phoenix on round 5 and Diego on round 8 anyway.
+ * Diego back. A player who never finds the crash gets Phoenix on round 3 and Diego on round 6 anyway.
  */
 function ch02_riot_solo() {
   let groove = 0;
@@ -210,8 +210,8 @@ function ch02_riot_solo() {
     },
     onRound(m, n) {
       // Mercy: the fight is then long and honest, and it can still be lost.
-      if (n === 5) backPhoenix(m);
-      if (n === 8) backDiego(m);
+      if (n === 3) backPhoenix(m);
+      if (n === 6) backDiego(m);
     },
     onDefeat(m, who) {
       const c = m.find(who);

@@ -17,6 +17,8 @@ import { decide, aiContext } from '../src/engine/battle/BattleAI.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
 import { partySeed, levelStats, buildBattle, applyResults } from '../src/engine/battle/setup.js';
 import { GameState } from '../src/engine/GameState.js';
+import { Settings } from '../src/engine/Settings.js';
+import { DIFFICULTY, scaleEnemyHp } from '../src/engine/battle/difficulty.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'src', 'data');
@@ -890,8 +892,10 @@ const MELT = { id: 'MELTING', who: 'phoenix' };
 const ch2Battle = (encounterId, { rng = makeRng(7), state = ch2State(), field = MELT } = {}) => buildBattle({ state, data, encounterId, rng, fieldStatus: field });
 
 /** A Chapter 2 player: Tupperware on Phoenix, heals under 40%, the timed riffs with the given timing, else the best riff or STRUM. */
-function ch2Policy(timing) {
+function ch2Policy(timingArg) {
   return (m, me) => {
+    // `timingArg` is 'on', 'off', or a function that answers one press at a time (a player who finds some crashes).
+    const timing = typeof timingArg === 'function' ? timingArg() : timingArg;
     const enemiesT = m.targetable('enemy');
     const lowest = enemiesT.slice().sort((a, c) => a.hp - c.hp)[0];
     const riff = (id) => m.riffMenu(me.uid).find((e) => e.id === id && !e.disabled);
@@ -1512,19 +1516,19 @@ group('script: ch02_riot_solo', (check) => {
   k.damage(first, 99999, { by: 'lucky' });
   check(!hasStatus(k.find('diego'), 'HIDING') && k.events.some((e) => e.type === 'word' && e.word === 'smash') && k.events.some((e) => e.type === 'text' && e.text === 'It comes apart on the one.'), 'the first drone destroyed: SMASH, and Diego peeks out');
 
-  // Mercy: never on the crash, Phoenix returns on round 5 and Diego on round 8.
+  // Mercy: never on the crash, Phoenix returns on round 3 and Diego on round 6.
   const mercy = open({ seed: 9 });
   for (const c of mercy.party()) c.minHp = 1; // this check is about the rounds, not about surviving them
   const back = { phoenix: 0, diego: 0 };
   guard = 0;
-  while (!mercy.ended && mercy.round <= 8 && guard++ < 800) {
+  while (!mercy.ended && mercy.round <= 6 && guard++ < 800) {
     const t = mercy.advance();
     if (!t) break;
     if (!back.phoenix && !hasStatus(mercy.find('phoenix'), 'CONFUSED')) back.phoenix = mercy.round;
     if (!back.diego && !hasStatus(mercy.find('diego'), 'HIDING')) back.diego = mercy.round;
     mercy.act(t.actor.uid, t.needsInput ? { cmd: 'tune' } : mercy.decide(t.actor));
   }
-  check(back.phoenix === 5 && back.diego === 8, `mercy rally on rounds 5 and 8 (${JSON.stringify(back)})`);
+  check(back.phoenix === 3 && back.diego === 6, `mercy rally on rounds 3 and 6 (${JSON.stringify(back)})`);
 
   // The loss before the rally: Lucky down while Phoenix is CONFUSED and Diego is HIDING.
   const lose = open();
@@ -1556,13 +1560,15 @@ group('script: ch02_riot_solo', (check) => {
 // ---------------------------------------------------------------------------------------------
 group('monte carlo: chapter 2', (check) => {
   const RUNS = Number(process.env.MC_RUNS || 200);
-  const cell = (name, encounterId, stateOpts, timing, { field = MELT } = {}) => {
+  const cell = (name, encounterId, stateOpts, timing, { field = MELT, difficulty } = {}) => {
     let wins = 0; let rounds = 0; let luckyPct = 0; let cost = 0; let used = 0;
     for (let i = 0; i < RUNS; i++) {
       const st = ch2State(stateOpts);
       const pool0 = st.party.members.reduce((s, mm) => s + mm.hp, 0);
-      const m = buildBattle({ state: st, data, encounterId, rng: makeRng(5000 + i), fieldStatus: field });
-      try { run(m, ch2Policy(timing), { maxRounds: 60 }); } catch (err) { throw new Error(`${name} run ${i}: ${err.message}`); }
+      const m = buildBattle({ state: st, data, encounterId, rng: makeRng(5000 + i), fieldStatus: field, difficulty });
+      const press = makeRng(9000 + i);
+      const t = typeof timing === 'number' ? () => (press.float() < timing ? 'on' : 'off') : timing;
+      try { run(m, ch2Policy(t), { maxRounds: 60 }); } catch (err) { throw new Error(`${name} run ${i}: ${err.message}`); }
       if (m.result !== 'win') continue;
       wins++; rounds += m.round; used += m.itemsUsed.length;
       const l = m.find('lucky'); luckyPct += l.ko ? 0 : (l.hp * 100) / l.maxHp;
@@ -1593,11 +1599,68 @@ group('monte carlo: chapter 2', (check) => {
   const on = cell('riot solo L9, on the crash', 'ch02_riot_solo', L9, 'on');
   check(on.winPct >= 97 && on.avgRound >= 5 && on.avgRound <= 8 && on.luckyHpPct > 30 && on.items === 0, `on the crash every time: ${on.winPct}% in ${on.avgRound} rounds, Lucky at ${on.luckyHpPct}%, no item`);
   const off = cell('riot solo L9, off the crash', 'ch02_riot_solo', L9, 'off');
-  check(off.winPct < 50 && (off.avgRound === null || off.avgRound >= 11), `off the crash all fight, no items: lost more often than not (${off.winPct}%, ${off.avgRound} rounds)`);
+  check(off.winPct <= 85 && off.winPct < on.winPct && (off.avgRound === null || off.avgRound >= 11), `off the crash all fight, no items: long, and it can be lost (${off.winPct}%, ${off.avgRound} rounds)`);
   const offItems = cell('riot solo L9, off the crash, items', 'ch02_riot_solo', { ...L9, inv: [{ id: 'rebar_corn_dog', qty: 3 }, { id: 'tupperware', qty: 2 }, { id: 'pizza_slice', qty: 2 }] }, 'off');
   check(offItems.winPct > off.winPct && offItems.winPct >= 25, `and winnable with items (${offItems.winPct}%)`);
   const under = cell('riot solo L8, starter gear, on the crash', 'ch02_riot_solo', { level: 8, lucky: 'beatup_guitar', phoenix: 'beatup_bass' }, 'on');
   check(under.winPct >= 80, `a level short with the starter guitar, on the crash: ${under.winPct}%`);
+  // A human player finds some crashes, not all of them. Half of them should be plenty at the level the path brings.
+  const half = cell('riot solo L9, half on the crash', 'ch02_riot_solo', L9, 0.5);
+  check(half.winPct >= 90, `half the swings on the crash: ${half.winPct}% in ${half.avgRound} rounds`);
+  const third = cell('riot solo L9, a third on the crash', 'ch02_riot_solo', L9, 1 / 3);
+  check(third.winPct >= 75, `a third of the swings on the crash: ${third.winPct}%`);
+  // DIFFICULTY: EASY carries a player who never finds the crash; HARD still falls to one who always does.
+  const easyOff = cell('riot solo L9, EASY, off the crash', 'ch02_riot_solo', L9, 'off', { difficulty: 'easy' });
+  check(easyOff.winPct >= 95, `EASY, off the crash all fight: ${easyOff.winPct}%`);
+  const easyStarter = cell('riot solo L8 starter, EASY, a third on the crash', 'ch02_riot_solo', { level: 8, lucky: 'beatup_guitar', phoenix: 'beatup_bass' }, 1 / 3, { difficulty: 'easy' });
+  check(easyStarter.winPct >= 95, `EASY, a level short in starter gear, a third on the crash: ${easyStarter.winPct}%`);
+  const hardOn = cell('riot solo L9, HARD, on the crash', 'ch02_riot_solo', L9, 'on', { difficulty: 'hard' });
+  check(hardOn.winPct >= 95, `HARD, on the crash every time: ${hardOn.winPct}% in ${hardOn.avgRound} rounds`);
+  const hardHalf = cell('riot solo L9, HARD, half on the crash', 'ch02_riot_solo', L9, 0.5, { difficulty: 'hard' });
+  check(hardHalf.winPct < half.winPct, `HARD, half on the crash, is harder than NORMAL: ${hardHalf.winPct}% < ${half.winPct}%`);
+  const hardWelcome = cell('welcome L7, HARD', 'ch02_welcome', L7, 'on', { difficulty: 'hard' });
+  check(hardWelcome.winPct >= 90, `HARD, the first fight as four: ${hardWelcome.winPct}%`);
+});
+
+// ---------------------------------------------------------------------------------------------
+group('difficulty', (check) => {
+  // The table: NORMAL is the game as tuned; EASY and HARD scale enemy HP and enemy damage only.
+  check(DIFFICULTY.normal.enemyHp === 100 && DIFFICULTY.normal.enemyDmg === 100, 'NORMAL scales nothing');
+  check(DIFFICULTY.easy.enemyHp < 100 && DIFFICULTY.easy.enemyDmg < 100 && DIFFICULTY.hard.enemyHp > 100 && DIFFICULTY.hard.enemyDmg > 100, 'EASY is softer, HARD is harder');
+  check(scaleEnemyHp(400, 'easy') === 280 && scaleEnemyHp(400, 'hard') === 500 && scaleEnemyHp(400, 'bogus') === 400 && scaleEnemyHp(1, 'easy') === 1, 'enemy HP scales, floors, never below 1');
+
+  // Settings: kept with the others, outside the save; anything unknown reads as NORMAL; confirm cycles it.
+  const store = new Map();
+  const fake = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, v) };
+  const st = new Settings(fake);
+  check(st.difficulty === 'normal', 'the default is NORMAL');
+  check(st.cycle('difficulty') === 'hard' && st.cycle('difficulty') === 'easy' && st.cycle('difficulty') === 'normal', 'confirm steps NORMAL, HARD, EASY, NORMAL');
+  st.set('difficulty', 'easy');
+  check(JSON.parse(store.get('smfos.settings')).difficulty === 'easy' && new Settings(fake).difficulty === 'easy', 'kept on this machine');
+  store.set('smfos.settings', JSON.stringify({ difficulty: 'nightmare' }));
+  check(new Settings(fake).difficulty === 'normal', 'an unknown value reads as NORMAL');
+
+  // The model: enemy HP and enemy damage to the band; the band's own damage and XP do not move.
+  const hit = (difficulty) => {
+    const m = new BattleModel({ encounter: { enemies: ['riot_drone'] }, party: [seed('lucky', 9)], data, rng: calmRng, difficulty });
+    const drone = m.find('riot_drone');
+    m.attack(drone, m.find('lucky'), { pow: 100 });
+    const taken = m.events.filter((e) => e.type === 'damage' && e.target === 'lucky').pop().amount;
+    m.attack(m.find('lucky'), drone, { pow: 100 });
+    const dealt = m.events.filter((e) => e.type === 'damage' && e.target === 'riot_drone').pop().amount;
+    return { maxHp: drone.maxHp, taken, dealt, xp: drone.xp };
+  };
+  const [e, n, h] = ['easy', 'normal', 'hard'].map(hit);
+  check(n.maxHp === enemies.riot_drone.stats.hp && e.maxHp === scaleEnemyHp(n.maxHp, 'easy') && h.maxHp === scaleEnemyHp(n.maxHp, 'hard'), `drone HP ${e.maxHp} / ${n.maxHp} / ${h.maxHp}`);
+  check(e.taken < n.taken && n.taken < h.taken, `a drone hits Lucky for ${e.taken} / ${n.taken} / ${h.taken}`);
+  check(e.dealt === n.dealt && n.dealt === h.dealt, `Lucky hits a drone for the same on every setting (${e.dealt} / ${n.dealt} / ${h.dealt})`);
+  check(e.xp === n.xp && n.xp === h.xp, 'XP does not move');
+  const noArg = new BattleModel({ encounter: { enemies: ['riot_drone'] }, party: [seed('lucky', 9)], data, rng: zeroRng });
+  check(noArg.difficulty === 'normal' && noArg.find('riot_drone').maxHp === n.maxHp, 'no setting given: NORMAL');
+  // buildBattle passes it through, and a mid-fight spawn is scaled the same way.
+  const b = buildBattle({ state: ch2State(), data, encounterId: 'ch02_riot_solo', rng: makeRng(1), difficulty: 'easy' });
+  check(b.enemies().every((c) => c.maxHp === e.maxHp), 'buildBattle hands the setting to the model');
+  check(b.spawn('riot_drone').maxHp === e.maxHp, 'a spawned enemy is scaled too');
 });
 
 // ---------------------------------------------------------------------------------------------

@@ -91,7 +91,7 @@ export default class BattleScene extends Phaser.Scene {
       this.data_ = battleData(services.data || {});
       const enc = this.launchEncounter || this.data_.encounters[this.encounterId] || { name: this.encounterId, enemies: [] };
       this.encounter = enc;
-      this.model = buildBattle({ state: services.state, data: this.data_, encounterId: this.encounterId, encounter: enc, rng: makeRng(), ambush: this.ambush, fieldStatus: this.fieldStatus });
+      this.model = buildBattle({ state: services.state, data: this.data_, encounterId: this.encounterId, encounter: enc, rng: makeRng(), ambush: this.ambush, fieldStatus: this.fieldStatus, difficulty: services.settings ? services.settings.difficulty : undefined });
       services.battle = this;
       this.clock = this.makeClock(enc);
       this.bg = new BattleBackground(this, enc.background || this.backgroundId, { depth: DEPTH.bg });
