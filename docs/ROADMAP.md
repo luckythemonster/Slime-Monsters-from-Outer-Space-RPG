@@ -173,7 +173,7 @@ nothing respawns, 312 (DAMAGE), the band broke up) are in `docs/GAGS_FOURTH_WALL
 - **New:** the unwinnable Sludge Duel. Standard boss UI, honest damage numbers, a bar labeled GRAVITY that
   climbs regardless. ONE MORE CHORD. INTERMISSION for ten unskippable seconds. The fake PLEASE TURN THE
   CARTRIDGE OVER card. The save slot relabels itself DISC 2.
-- **Loses:** the apartment, the van, the planet, the laser guitar. Lucky's instrument slot reads a blank dash.
+- **Loses:** the apartment, the van, Planet Minnesota (Kurt puts it back in Chapter 8), the laser guitar. Lucky's instrument slot reads a blank dash.
   Phoenix's reads SYNTH.
 - **Plants:** Bajonka saved the Tinny Ride Cymbal and not the guitar case.
 - **Rule:** the HUD never fakes a number in this fight. The only lies are the label and the cartridge card.
@@ -305,7 +305,6 @@ Use the bible's Default until Lucky answers. Ask again when the chapter's spec i
 | Ch 10 | A cultural read of the ceremony | rider doc, "Before this ships" |
 | Ch 11 | Diego's postcards | bible 7 |
 | Ch 3 | The BAJONKA summon: built or not | bible 11 |
-| Ch 6 | Which planet breaks in the collision | bible 12 |
 | Any time | Whether the Zerkel Pit lot becomes walkable | bible 9 |
 
 

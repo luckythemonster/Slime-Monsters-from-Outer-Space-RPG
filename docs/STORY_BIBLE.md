@@ -198,7 +198,7 @@ Issues 5 and 6 merged: a chapter with no music. **Locations:** the apartment as 
 **Party:** Lucky, Phoenix, Diego, Sticky.
 
 **Beats**
-1. The amps slide toward the ceiling. A second planet in the sky, rapidly approaching.
+1. The amps slide toward the ceiling. A second planet in the sky, rapidly approaching. The band lives on Planet Minnesota: every state is a planet, Minnesota is a small cold one, and California is the bloated one *(canon, Lucky)*. The collision breaks Minnesota.
 2. On a Vanguard tower, Kurt Breezestein — a colossal rusted-iron golem like a bearded heavy-metal titan — strikes a single impossibly slow chord, so dense it generates its own gravity.
 3. Laserstein's broadcast from a hovering yacht: the inhabitants are corrupt, God wants the real estate cleared; unmentioned, the server farms holding his evidence are underneath.
 4. Rooftop setup. Diego: "Man. Listen to that LOW END." *(new)* (REVERENT for three rounds.) Sticky sparks trying to wait fifteen minutes between hits.
@@ -237,7 +237,7 @@ Issues 5 and 6 merged: a chapter with no music. **Locations:** the apartment as 
 **Party:** Lucky, Phoenix, Diego, Sticky; Diego leads. Shannon leaves at the end.
 
 **Beats**
-1. Kurt sits in the wreckage playing a dirge so dense it is pulling the planet back together. He does not look up.
+1. Kurt sits in the wreckage playing a dirge so dense it is pulling the planet back together. He does not look up. The planet is Minnesota: the half-planet forming around him is home, and what the band sets down on the slow beat is standing in Chapter 10 *(canon, Lucky)*.
 2. *Boss.*
 3. Kurt stops. "HE SAID. GOD WANTED." Diego: "Man, God doesn't do real estate." *(new)* Kurt's tooth-radio: Lucky's Dad announcing Laserstein's "arrest" and a "Laserstein–Slime conspiracy." The band is wanted.
 4. Kurt kneels. The band climbs onto his shoulder; the shuttle is bungeed to his back. His chord folds gravity around them: **he is the airship.**
@@ -281,7 +281,7 @@ Issues 5 and 6 merged: a chapter with no music. **Locations:** the apartment as 
 
 **Beats**
 
-1. Why Minnesota: Dad's "retention" call sent a Rhythm Retention squad north; the Vanguard wants an Eternity of its own, and the garage is leaking one. Lucky does not want to go. Phoenix, who owes them one: "My brain thinks you don't have to forgive him. My brain thinks you have to go." *(new; canon, Lucky)*
+1. Back to Minnesota, the planet Kurt pulled back together. Palmer's II stands where Palmer's fell: the Vanguard rebuilt the bar on the re-formed planet as a theme bar *(canon, Lucky)*. Why go: Dad's "retention" call sent a Rhythm Retention squad north; the Vanguard wants an Eternity of its own, and the garage is leaking one. Lucky does not want to go. Phoenix, who owes them one: "My brain thinks you don't have to forgive him. My brain thinks you have to go." *(new; canon, Lucky)*
 2. Palmer's II. Brian is Regional Normalcy Manager, a jar on a desk behind a nameplate; the plaque reads ON THIS SITE, NOTHING HAPPENED. Warner opens with Rat Fight. Alibi, the headliner, has followed the data: "I recalibrated. The variable is you." *(new)* Guest kit: QUANTIZED STRIKE always hits for exactly 88. The XXX-666 is on his riser with the dust cover off. *(new)* The house act, booked by Brian as a pre-approved amount of danger, is the poopoopeepee man: the marquee reads TONIGHT: THE P. MAN, and a laminated card on his monitor reads IMMINENT: 0% (PER MANAGEMENT). Earl is on bass. The guitarist and the drummer are two people nobody has seen before, in price-tagged leather jackets. The two session players from Chapter 4 work the gift-shop register; when he walks past they look at the floor. Phoenix: "My brain thinks those are different guys." Earl: "Yep." No fight. *(canon, Lucky: same Earl, new band, seen on screen; staging is proposal)*
 3. Punks repeat "because they suck" to Lucky's face; it's on the gift-shop mug. "My brain thinks you came here for a fight." / "I came here for a drummer." *(new)* Lucky still thinks so. The chapter is the answer. *(canon, Lucky)*
 4. *Boss 1: Brian.*
@@ -415,7 +415,7 @@ All three keep the direction Lucky likes — the staged suicide, Trunk, the payw
 
 ## Decisions (Lucky)
 
-The eight open questions, answered, plus Lucky's later decisions (9 to 32), which supersede 2 and 3 as first written. Each line is what is now canon; every beat it touched above ends with *(canon, Lucky)*.
+The eight open questions, answered, plus Lucky's later decisions (9 to 33), which supersede 2 and 3 as first written. Each line is what is now canon; every beat it touched above ends with *(canon, Lucky)*.
 
 1. **Ryan never comes back.** The structure-lens alternative, without a returning bandmate: the answer to the drummer problem is Sticky on the kit and Lucky counting him in; Ryan's "because they suck" is said off-screen and surfaces only as a zine quote Phoenix hides (Ch 8 stinger), landing on Lucky in Dad's fight (Ch 9). Ch 10's second boss is now THE RETENTION UNIT (the Vanguard's quantized Eternity, beaten on Lucky's changes and Sticky's 13/8), its climax is the fence, and the chapter ends "We have a drummer." Ch 12's Eternity limit break is replaced by Phoenix's root note on Greg's bass (the plumbing). The Tinny Ride Cymbal rides to Ch 10 and is hung on the wire; it never pays off mechanically, on purpose. Ch 2 beat 4 moved to Ch 8–9. Warner still fills in on tour before Sticky; Diego still replaces Brian.
 2. **The Han Solo moment is Bajonka's.** Ch 9, Dad's star-cruiser, a stolen billboard, "is that a dog?", and the beam blown by Lucky's own chord on Lucky's own count-in.
@@ -447,6 +447,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 32), whic
 28. **The cat is a sidequest.** LOST: CAT. ANSWERS TO 'NO.' The hydrant flyer has tear-off tabs and the band can take one. In Chapter 9, if they are carrying it, somebody writes under LUCKY: COME HOME: THEY'RE AT THE GIG. THEY'RE FINE. Phoenix is holding the Sharpie. The rest of her stops, and every other sidequest, are in `docs/SIDEQUESTS.md`.
 31. **Bajonka is Lucky's dog, as much as Jonka can be anyone's.** Lucky rescued her before the game, from Fuck It Island. She loves Phoenix too. Jonka is her name for short. The rescue is backstory and is not shown. Lucky has only ever called the place Fuck It Island and learns its real name, Phuket, from the marriage license in Chapter 10: "Phuket. ...I thought it was Fuck It Island." / "Nobody asked." What is left to settle is in New open questions, 10.
 32. **Sticky is he.** The robot is "him" in every line, menu and caption, as in Chapter 3's "We just call him Sticky."
+33. **Every state is a planet.** The band lives on Planet Minnesota, a small, cold planet. Planet California is the bloated one, a mall that ate a mall. Kurt's collision breaks Minnesota in Chapter 6, his dirge pulls it back together in Chapter 8, and Chapter 10 happens on the re-formed planet. Palmer's II is the Vanguard's rebuild of the bar as a theme bar.
 
 **What the slice picked up (all in the Chapter 1 build).** (a) The [Keep fighting it] / [Let go] choice in THE SET, with `eternityChoice` remembered; [Keep fighting it] holds two more turns and it happens anyway. (b) The quit scene branches on it: [Let go] adds [That wasn't the goo.] [That was me.]; [Keep fighting it] adds [I didn't let go.] [It didn't matter.]. (c) The old-band seeds have no names: Dad's third floor line is "Your little band 'found itself.' In a storage unit. What kind of a brand is that?"; the Pod 3 nameplate is "POD 3. RESERVED. The name is scratched off." with Lucky's "…They're late. They're always late."; the flag is `flags.readPod3`. (d) Ryan's stage fright and the heckle: Brian's "He doesn't gig." exchange in the café, the small captions before the set, the Denim Boy (`npc_denim`, in Palmer's and in the rubble) and his "You guys suck!", and the aftermath captions [Every person in this room was looking at me.] [The guy in denim says we suck.]. (e) Zerkel Pit PunX Fest: its own played scene under THAT SUMMER, between ONE MONTH LATER and ALMOST A YEAR LATER; Ryan says his line, and Lucky gets [Say something] / [Let it go] (`vars.zerkelChoice`, `flags.zerkelLetGo`). (f) Brian's field and battle sprites are the jar; his portraits are still the normal guy; the ultimatum's X-ray is the tiny living room. (g) Onboarding: the beige TIP in the pod bay with "Who's that?" / "That's onboarding.", and every how-to line in the chapter in the same beige (the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, the freefall's X: SKIP). (h) The two corrected cards: "Twenty-six. There was a goose." on the first light rail ride (`flags.railCardCorrected`) and "Eight days." before "Nobody came."
 
@@ -465,7 +466,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 32), whic
 9. **Zerkel Pit on screen.** *Answered (Lucky):* it is a scene. The flatbed set is played under the THAT SUMMER card and is the one fight in Chapter 1 the band simply wins; the player feels the victory before Ryan undercuts it. Still open: whether the lot becomes walkable, with a joke on every tile.
 10. **The rescue's ripples.** *Answered (Lucky):* Lucky rescued Bajonka before the game, from Fuck It Island. Still open: (a) She is at the alley's back door, with a clipboard, minutes after Lucky's pod lands (Ch 1, beat 6). *Default:* she got there first and the game never says how; one more "Bajonka handled it." *Alternative:* she rides down in the pod with Lucky. (b) Whether Lucky reacts to seeing her in the alley. *Default:* no line; the slice stays as built and the first row of the mirror table stands. The license exchange is settled (decision 26).
 11. **The BAJONKA summon.** `docs/PROGRESSION.md` and the rider doc give Lucky a BAJONKA command from the Potato Belt dock, and Chapter 2 plants `flags.bajonkaSummon` without building it. *Default:* the plant stays and the command is decided with Chapter 3's spec. *What changes:* whether Chapter 9's beam greys it out, whether the rider buries a page per use, and what Branch B strikes through.
-12. **Which planet breaks in Chapter 6.** Phoenix's apartment, Cedar Avenue and Palmer's are on the planet the band lives on, and Chapter 10 goes back to Minnesota. *Default:* none yet; Lucky is deciding. *What changes:* one line in Chapter 6 and one in Chapter 8, and what PUT IT BACK puts back.
+12. **Which planet breaks in Chapter 6.** *Answered (Lucky):* Planet Minnesota (decision 33).
 
 ## Parked
 
