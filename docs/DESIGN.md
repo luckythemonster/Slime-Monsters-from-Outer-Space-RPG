@@ -331,7 +331,7 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 
 ## Battle system
 
-Side-view, turn-based: FF4–6 presentation, Chrono Trigger techs, double techs and scripted events, Earthbound flavor. **Enemies on the left, party on the right** (see UI for pixel positions). Party of up to four in a diagonal column; 32×32 party sprites with feet at the slot's y. Every battle opens with the static-burst transition and a count-in; victory is the "SET BREAK" rewards strip.
+Turn-based: FF4–6 presentation, Chrono Trigger techs, double techs and scripted events, Earthbound flavor. **The band is on the stage and the enemies are the audience**: the party stands across the top of the screen on a stage with a lip under their feet, the drummer on a riser behind, and the enemies stand below them facing out, above the command windows (see UI for pixel positions). 32×32 party sprites with feet at the slot's y. Every battle opens with the static-burst transition and a count-in; victory is the "SET BREAK" rewards strip.
 
 ### Round structure
 1. **SETLIST.** Each round every living combatant rolls `init = effSPD + rng(0..3)`; order is init descending. Ties: party before enemies, then roster order (Lucky, Phoenix, Brian, Ryan), then enemy slot. `effSPD` = SPD × 1.5 (TEMPO UP) or × 0.5 (TEMPO DOWN), floored. The strip at the top shows the order as 8×8 icons, recomputed per round — no ATB.
@@ -684,15 +684,17 @@ Left window x 8..160, y 8..216: four party rows, 48 px each (y 16 + 48i): portra
 y   0 ┌──────────────────────────────────────────────────────┐
 y   4 │ SETLIST strip x8..136 y4..12 (8×8 icons, 8 px pitch)  TOON 2  (text x152 y4)
 y  14 │ [enemy name window x8..136 (to x144 for a 15-column name) y16..32, while targeting]   TOON bar x152..248 y14..22 (4 × 24 px segs)
+y  24 │ THE STAGE (the band)                          [RIFF/ITEM/NOISE submenu x8..184 y24..84, over the stage]
 y  28 │ [Ryan caption x8..136 y28..52, band fights only]
-      │   enemy zone x 8..152, feet line y 144         party column (feet y):
-      │   32px ×1: feet-center x 80                    slot0 x196..228 y40..72   (feet 72)
-      │   32px ×2: x 48, 112   ×3: x 36, 80, 124        slot1 x192..224 y68..100  (feet 100)
-      │   48px ×1: center x 80; 48+32: x 64, 124        slot2 x188..220 y96..128  (feet 128)
-      │   64px: center x 72; 64+48: x 56, 120           slot3 x184..216 y124..156 (feet 156)
-      │                                                 kit object x216..248 y124..156 (band fights, behind slot3)
+      │   drummer on the riser: x 160, feet y 64 (AUTO Ryan in Chapter 1, Warner from Chapter 2)
+      │   front line, feet y 84. No drummer: 1 at x 128; 2 at 104/152; 3 at 128 (Lucky), 72, 184.
+      │   With the drummer the line opens round the riser: 104 (Lucky), 48, 208.
+y  84 │ stage lip x0..256 y84..88 (wood, plank seams every 16 px, outline under)
+      │ THE AUDIENCE (the enemies), x 8..248, feet line y 144, centred on x 128:
+      │   32px ×1: x 128   ×2: x 80, 176   ×3: x 62, 128, 194
+      │   48px ×1: x 128;  48+32: x 104, 194;  64px: x 128;  64+48: x 92, 188; other mixes at most 64 px apart
 y 144 │ [message strip x8..248 y144..158: battle text and hover hints, 29 columns; a longer line wraps onto
-      │  up to three rows and the strip grows upward from y158, with the RIFF/ITEM/NOISE submenu sitting that much higher]
+      │  up to three rows and the strip grows upward from y158]
 y 160 ├────────────────────┬─────────────────────────────────┤
       │ COMMAND x8..112    │ STATUS x112..248                 │
       │ STRUM   ITEM  y168 │ NAME x116  st x174  HP →x220  AMP →x244   rows y166,178,190,202
@@ -702,7 +704,7 @@ y 160 ├────────────────────┬──�
 y 216 └────────────────────┴─────────────────────────────────┘
 ```
 
-Command window line height 16 (three rows), status window 12. The active character steps 8 px left over 4 frames (FF style) and the cursor hand appears at their status row. Targeting: the hand cursor (8×8, pointing left) sits 4 px left of the enemy; the enemy-name window appears for the duration. The RIFF submenu opens as a window x 8..160, y 100..160 over the field, 2 columns, AMP cost right-aligned, SYNC entries below a divider rule with their gray reason. The NOISE submenu is the same window listing POP! / KRAAANG / KRATHOOM / ??? with Toon cost. KO'd rows in the status window gray out; status icons (8×8) at x 174. No label is cut mid-word: the scan window gives WEAK and RES a row each when they do not share one, SET BREAK wraps a long drop name, and the EQUIP rows and every hint window (up to three rows) carry the full name and description of what is on. The Eternity (64×64) is drawn centered at (200, 120) over slots 2–3. The background runs full-screen behind everything; the bottom windows cover y 160..216, leaving an 8 px strip of background below them (y 216..224) — Earthbound's backgrounds bleed under the HUD.
+Command window line height 16 (three rows), status window 12. The active character steps 8 px downstage, toward the audience, and the cursor hand appears at their status row. Targeting: the hand cursor (8×8) sits 4 px left of the target, level with the middle of its sprite, so it never lands on the stage lip; the enemy-name window appears for the duration. The RIFF submenu opens as a window x 8..184, y 24..84 over the stage, so the audience stays in view, 2 columns, AMP cost right-aligned, SYNC entries below a divider rule with their gray reason. The NOISE submenu is the same window listing POP! / KRAAANG / KRATHOOM / ??? with Toon cost. KO'd rows in the status window gray out; status icons (8×8) at x 174. No label is cut mid-word: the scan window gives WEAK and RES a row each when they do not share one, SET BREAK wraps a long drop name, and the EQUIP rows and every hint window (up to three rows) carry the full name and description of what is on. The Eternity (64×64) towers over the riser, centred on x 160 with its feet on the front line. The background runs full-screen behind everything; the bottom windows cover y 160..216, leaving an 8 px strip of background below them (y 216..224) — Earthbound's backgrounds bleed under the HUD.
 
 **Count-in.** After the transition, digits 1-2-3-4 (16×16 `count_*` from the UI atlas) slam onto screen center at 180 BPM with `count_click` on each; the song starts on the downbeat after "4". For the band fights the count is Lucky's voice line "One, two, three, four!" in the dialogue box with `{speed:instant}` and the same clicks.
 
@@ -743,11 +745,17 @@ Two hints say what answers CONFIRM, and both hide whenever the player is not in 
 The shared 32-color console palette lives in `tools/palettes.md`; every sheet picks ≤16 from it. Outlines are always `#141018`. Lucky's mood variants are `variant:` lines in the Lucky sheets, never tints. **Lucky's rage is magenta** `#ff1aa0` / `#ff66c8` / `#8a0a5a`, glow `#c8ff3c` (the shipped `lucky_rage` variant already uses these values). Deflated: `#ffb8e8`, `#ffe0f4`, `#c880b0`, glow `#b8ffd6`. Bruised (Lucky KO frame, Ryan Pocket): `#8a4fc8`, `#b080e0`, `#4a2070`. Phoenix gray per the shipped sheet; Ryan flannel `#b02828`-equivalent from the palette (`brick`), skin `#f0c8a0`, slimed `#8bff9a`, bruised `#7a3aa8`. The Eternity: `#0a0612`, `#1a0a2a`, `#3a1050`, `#6a2a8a`, `#a050c0`, `#e0b0ff`, white. Plaster-dust variants of every party/crowd sheet (`_plaster`: all mid-tones → `#d8d8e0`) are generated the same way.
 
 ### Battle backgrounds (Earthbound-style)
-Each background is a 64×64 or 128×128 pattern generated at boot into a CanvasTexture, baked into 8 phase frames, then displayed as a TileSprite (or 28 strip TileSprites when a wave is needed) animating at 8–15 fps. No per-frame pixel writes; bake lazily on first use.
+Each background is a 64×64 or 128×128 pattern generated at boot into a CanvasTexture, baked into 8 phase frames, then displayed as a TileSprite (or 28 strip TileSprites when a wave is needed) animating at 8–15 fps. No per-frame pixel writes; bake lazily on first use. A fight is fought in front of the background of the map it starts on (the map's `battleBackground`), drawn from that map's own tiles and colors, so the battle looks like where it started. Only set pieces name their own.
 
 | id | Pattern | Motion | Used by |
 |---|---|---|---|
-| `street` | diagonal hatch of 4 blues | scroll (1,1) px/frame; cycle the blues every 8 frames | hub fights, the Billboard |
+| `street` | diagonal hatch of 4 blues | scroll (1,1) px/frame; cycle the blues every 8 frames | the dev maps, and any fight with no map |
+| `cedar` | Cedar's brick with a grid of windows, a few lit, snow on the sills, snow falling at a slant | one window flicks on and off; snow falls 8 px a phase | hub fights, the Billboard, the curb outside the Towers |
+| `lake_street` | shopfronts in snow: neon sign, awning, lit window, door, the snowbank and sidewalk | the signs buzz through the neon; snow drifts | the Completist (fought outside) |
+| `corkboard` | the Hard Luck Café's corkboard, flyers with tear-off tabs, one already gone | tabs lift in the draft | the café |
+| `record_bins` | Extreme Noise's bins from above, rows of record spines and a divider card | a sleeve rides up out of the bin and drops back | Extreme Noise |
+| `pines` | pines on snow under a dark sky | snow falls | Ryan's garage, up north |
+| `rooftops` | water towers and chimneys at dusk, the billboard glowing behind | the billboard flickers, windows blink | over the rooftops |
 | `alley` | brick and slush hatch | as `street`, darker | the drone |
 | `room4` | overlapping sticker shapes, two layers | layer A scrolls right 1 px/frame; layer B (dots) up-left at 50% alpha | AUDITION, The Chorus |
 | `palmers` | beer-sign script shapes on black | palette cycles 6 neon hues at 8 fps; strip-wave amplitude = Toon Level px | THE SET |
@@ -1051,7 +1059,7 @@ Tests: `tests/battle.test.mjs` must cover E1–E5 (each scripted battle end to e
 
 Each contradiction between the three proposals (S = `design_systems.md`, L = `design_levels.md`, F = `design_feel.md`) and the comic/story bibles, the decision, and why.
 
-1. **Party side.** L put the party on the left, S and F on the right. **Decision: enemies left, party right** (FF convention, pillar 4). F's HUD pixel map is built on it and the SETLIST reads left-to-right into the party column.
+1. **Party side.** L put the party on the left, S and F on the right. **Decision (Lucky's): the party on the stage at the top, the enemies in the audience below.** Every fight is a gig. The HUD windows stay at the bottom, under the audience, and the submenus open over the stage so the enemies stay in view.
 2. **The shared meter's name and rules.** S: a 0–100 TOON meter with NOISE words; F: a 16-segment "Pocket gauge" filled by on-beat confirms in band fights only; L: a "POCKET gauge" filled by every party action. **Decision: one mechanic, one name — the TOON meter** with S's fill table, costs and NOISE words. The band-fight thresholds (the tear, Ryan's Pocket form, The Eternity) are `onToon(level)` hooks on the same bar; "Pocket" survives only as Ryan's form and Sync name. F's on-beat input bonus is cut (it made the slice a rhythm game and needed sequencer-to-HUD timing); the beat lamp stays as a cosmetic, cuttable detail. S's numbers were simulated; the others were not.
 3. **Where Bajonka saves.** L: she is a save point everywhere from the alley on ("already everywhere before she's introduced"); S and F: from City Sound on; F: no autosave. **Decision: she saves from the City Sound hallway on** (the comic introduces her there, with the clipboard, and the clipboard gag only works once she has been seen); she appears as a silent non-interactive cameo in the alley and on the apartment couch arm (L's gag, cheap, one line each); **autosaves** at three points before City Sound (S) so a hub death does not replay the pod bay. L's `saveCount` → contract-pages gag is kept.
 4. **Battle list and count.** S: 11 tuned encounters (8 street + 3 scripted); L: ~10 street fights (drones, Intern, Scooter, night cop duos) + 3; F: ~12. **Decision: S's 11**, because they were tuned by simulation against the XP table and the stat growth. L's Intern is folded into S's Demographic Analyst (same joke; F's intern art description applies); L's night cop duos are cut (cops are saved for Palmer's) in favor of S's night Analyst Duo and Goose Pair; L's night dressing is kept.
