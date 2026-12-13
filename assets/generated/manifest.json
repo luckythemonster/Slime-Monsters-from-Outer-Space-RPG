@@ -8666,6 +8666,134 @@
       }
     ]
   },
+  "npc_ghost_bass": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 5,
+    "names": [
+      "idle a",
+      "idle b",
+      "fade a",
+      "fade b",
+      "fade c"
+    ],
+    "anims": [
+      {
+        "key": "npc_ghost_bass_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_ghost_bass_fade",
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "fps": 4,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "npc_ghost_bass_appear",
+        "frames": [
+          4,
+          3,
+          2,
+          0
+        ],
+        "fps": 6,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "npc_ghost_bass_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_ghost_bass_idle_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_ghost_bass_idle_left",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_ghost_bass_idle_right",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "npc_ghost_bass_walk_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_ghost_bass_walk_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_ghost_bass_walk_left",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_ghost_bass_walk_right",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
   "npc_grocery": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -9378,6 +9506,122 @@
     ],
     "of": "npc_jim"
   },
+  "npc_kyle": {
+    "type": "spritesheet",
+    "frameWidth": 24,
+    "frameHeight": 24,
+    "frames": 4,
+    "names": [
+      "tentacles a",
+      "tentacles b",
+      "blast c",
+      "blast d"
+    ],
+    "anims": [
+      {
+        "key": "npc_kyle_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_kyle_play",
+        "frames": [
+          0,
+          2,
+          1,
+          3
+        ],
+        "fps": 16,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_kyle_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_kyle_idle_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_kyle_idle_left",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_kyle_idle_right",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "npc_kyle_walk_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_kyle_walk_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_kyle_walk_left",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_kyle_walk_right",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
   "npc_manager": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -9637,6 +9881,118 @@
           5
         ],
         "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
+  "npc_pierre_edison": {
+    "type": "spritesheet",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 2,
+    "names": [
+      "both guitars, a",
+      "both guitars, b"
+    ],
+    "anims": [
+      {
+        "key": "npc_pierre_edison_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_pierre_edison_play",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_pierre_edison_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_pierre_edison_idle_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_pierre_edison_idle_left",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_pierre_edison_idle_right",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "npc_pierre_edison_walk_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_pierre_edison_walk_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_pierre_edison_walk_left",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "npc_pierre_edison_walk_right",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
         "repeat": -1,
         "flipX": true
       }
@@ -14022,7 +14378,7 @@
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 57,
+    "frames": 61,
     "names": [
       "lucky_neutral",
       "lucky_grin",
@@ -14080,7 +14436,11 @@
       "jim",
       "hank",
       "fractal_man",
-      "ignis"
+      "ignis",
+      "pierre_edison",
+      "ghost_bass",
+      "kyle",
+      "sledge"
     ],
     "anims": [
       {
@@ -17814,6 +18174,206 @@
           1
         ],
         "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "sledge": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "frames": 12,
+    "names": [
+      "down stand",
+      "down step a",
+      "down step b",
+      "up stand",
+      "up step a",
+      "up step b",
+      "left stand",
+      "left step a",
+      "left step b",
+      "down stand, the arc jumps",
+      "up stand, the arc jumps",
+      "left stand, the arc jumps"
+    ],
+    "anims": [
+      {
+        "key": "sledge_walk_down",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sledge_walk_up",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sledge_walk_left",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sledge_walk_right",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "sledge_idle_down",
+        "frames": [
+          0,
+          9
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sledge_idle_up",
+        "frames": [
+          3,
+          10
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sledge_idle_left",
+        "frames": [
+          6,
+          11
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sledge_idle_right",
+        "frames": [
+          6,
+          11
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "sledge_idle",
+        "frames": [
+          0,
+          9
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "sledge_battle": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "names": [
+      "idle a",
+      "idle b",
+      "attack a (wind up)",
+      "attack b (the swing)",
+      "attack c (impact)",
+      "riff a (the arc doubles)",
+      "riff b (the arc doubles)",
+      "hurt",
+      "ko (a puddle, still taped)",
+      "win a",
+      "win b"
+    ],
+    "anims": [
+      {
+        "key": "sledge_battle_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sledge_battle_attack",
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "sledge_battle_riff",
+        "frames": [
+          5,
+          6
+        ],
+        "fps": 6,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sledge_battle_hurt",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "sledge_battle_ko",
+        "frames": [
+          8
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "sledge_battle_win",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 4,
         "repeat": -1,
         "flipX": false
       }
