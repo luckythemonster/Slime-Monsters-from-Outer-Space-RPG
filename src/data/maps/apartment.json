@@ -4,7 +4,7 @@
   "tileset": "interiors",
   "music": "unpaid_bills",
   "ambient": null,
-  "battleBackground": "street",
+  "battleBackground": "apartment",
   "encounters": { "rate": 0, "pool": [] },
   "legend": {
     "T": "wall_plaster_top", "#": "wall_plaster", "a": "wall_poster_a", "b": "wall_poster_b", "c": "wall_poster_c",

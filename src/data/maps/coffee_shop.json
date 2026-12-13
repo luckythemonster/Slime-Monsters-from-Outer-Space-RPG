@@ -4,7 +4,7 @@
   "tileset": "interiors",
   "music": "normal_music",
   "ambient": null,
-  "battleBackground": "street",
+  "battleBackground": "coffee_shop",
   "followers": true,
   "encounters": {
     "rate": 0,

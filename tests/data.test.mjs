@@ -812,5 +812,31 @@ group('canon (chapter 2)', (check) => {
   check(dashes.length === 0, `no em-dash in Chapter 2's text: ${JSON.stringify(dashes.slice(0, 3))}`);
 });
 
+// ---------------------------------------------------------------------------------------------
+// Battle backgrounds: a fight's background is the map's `battleBackground`, unless the encounter is a set piece that
+// names its own. Every name has to be a pattern or an alias in src/ui/BattleBackground.js (which imports Phaser, so
+// the names are read from its source), and every map a player can fight on has one that is not the generic street.
+group('battle backgrounds', (check) => {
+  const src = readFileSync(path.join(ROOT, 'src', 'ui', 'BattleBackground.js'), 'utf8');
+  const body = src.slice(src.indexOf('const PATTERNS = {'), src.indexOf('const ALIASES'));
+  const patterns = new Set([...body.matchAll(/^  ([a-z_0-9]+)\(ctx, phase, ox\) \{/gm)].map((m) => m[1]));
+  const aliasSrc = (src.match(/const ALIASES = \{([^}]*)\}/) || [])[1] || '';
+  const aliases = new Set([...aliasSrc.matchAll(/([a-z_0-9]+):/g)].map((m) => m[1]));
+  const known = (id) => patterns.has(id) || aliases.has(id);
+  check(patterns.size >= 20, `read the pattern list: ${[...patterns].join(', ')}`);
+  const mapDir = path.join(DATA, 'maps');
+  for (const f of readdirSync(mapDir).filter((x) => x.endsWith('.json'))) {
+    const m = readJson(path.join(mapDir, f));
+    const id = f.replace(/\.json$/, '');
+    check(typeof m.battleBackground === 'string' && known(m.battleBackground), `${id}: battleBackground "${m.battleBackground}" is a pattern`);
+    if (!/^dev_/.test(id)) check(m.battleBackground !== 'street', `${id}: has its own battle background, not the generic street`);
+  }
+  for (const [id, e] of Object.entries(encounters)) {
+    if (e.background === undefined) continue;
+    check(known(e.background), `${id}: background "${e.background}" is a pattern`);
+    check(!!e.script, `${id}: only a set piece (an encounter with a script) names its own background; the map decides the rest`);
+  }
+});
+
 process.stdout.write(`${JSON.stringify({ test: 'data.test', ok: failures === 0, checks: total, failures })}\n`);
 process.exit(failures === 0 ? 0 : 1);
