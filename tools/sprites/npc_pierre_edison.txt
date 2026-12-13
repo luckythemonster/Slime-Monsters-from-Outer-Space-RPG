@@ -1,0 +1,94 @@
+# Pierre Edison II (MIC CHECK, Chapter 11): guitar for Ignis, in the swamp in Kurt's chest. A horrifying sludge
+# monster that looks like two men fused together: two heads melting into one body, four arms, two guitars, the
+# necks crossed. The mud never stops running off him. He only ever faces the room, so every facing is the same.
+# play: both guitars at once, the hands move and the drips fall. 24x32. An original design.
+name: npc_pierre_edison
+frame: 24x32
+palette:
+  . = transparent
+  k = #141018     # outline, pupils, mouths
+  H = #48281c     # sludge
+  b = #1c8c48     # algae in the sludge
+  w = #f0dcb0     # eyes
+  n = #cc6c50     # guitar necks
+  h = #7c4c2c     # the four hands
+  r = #d83030     # the red guitar
+  y = #f8d820     # the yellow guitar
+anim: idle        frames: 0 1  fps: 3
+anim: play        frames: 0 1  fps: 8
+anim: idle_down   frames: 0 1  fps: 3
+anim: idle_up     frames: 0 1  fps: 3
+anim: idle_left   frames: 0 1  fps: 3
+anim: idle_right  frames: 0 1  fps: 3  flipX: true
+anim: walk_down   frames: 0 1  fps: 3
+anim: walk_up     frames: 0 1  fps: 3
+anim: walk_left   frames: 0 1  fps: 3
+anim: walk_right  frames: 0 1  fps: 3  flipX: true
+
+frame 0: both guitars, a
+........................
+....kkkk................
+...kHHHHk.....kkkk......
+..kHHHHHHk...kHHHHk.....
+.kHwwHHHwHk.kHHHHHHk....
+.kHwkHHHHHkkHHHHHHHHk...
+.kHkwkwkHHHHHHwwHHHHk...
+..kHHkkHHHHHHkwHHkwHk...
+...kHHkHHHHHHkwkwkHHk...
+..kHHkHHHHHHHHHkHHHkk...
+.kHHHHbHHHHHHHHHHHHHHk..
+kHHHHHHHkkHHHHkkHHHHHHk.
+kHHHkHHHkkHHHHkkHHkHHHk.
+kHHHkHHHHbnHHnHHHHkHHHk.
+kHHHkHHHHHHnnHbHHHkHHHk.
+kHHHkHHHHHHhnHHHHHkHHHk.
+kHHkkHHHHHnHnhHHHHkkHHk.
+kHHkkHHHHHnHbnHHHHkkHHk.
+.kHkkHHHHnHHHHnHHHkkHk..
+..kkkHHHnHHHHHHnHHkkkk..
+.krrrkknHHHHHHHHnkkyyyk.
+.krrrhrkHHHHHHHbkyhyyyk.
+.krrkrrkHHHHHHHHkyykyyk.
+.krrrrrkHHHHHHHHkyyyyyk.
+.kkkkkkHHHHHHHHbHkkkkk..
+kHHHHHHHHHHHHHHHHHHHHHk.
+kHHHHHHHHHHbHHHHHHHHHHk.
+kHHHHbHHkHHHHHbHkHHHHHHk
+.kHHHkHHkkHHHkHk.kHHkHk.
+..kHk.kHk.kHk.k..kHk.k..
+...k..kHk..k......k.....
+.......k................
+
+frame 1: both guitars, b
+........................
+....kkkk................
+...kHHHHk.....kkkk......
+..kHHHHHHk...kHHHHk.....
+.kHwwHHHwHk.kHHHHHHk....
+.kHwkHHHHHkkHHHHHHHHk...
+.kHkwkwkHHHHHHwwHHHHk...
+..kHHkkHHHHHHkwHHkwHk...
+...kHHkHHHHHHkwkwkHHk...
+..kHHkHHHHHHHHHkHHHkk...
+.kHHHHbHHHHHHHHHHHHHHk..
+kHHHHHHHkkHHHHkkHHHHHHk.
+kHHHkHHHkkHHHHkkHHkHHHk.
+kHHHkHHHHbnHHnHHHHkHHHk.
+kHHHkHHHHHHnnHbHHHkHHHk.
+kHHHkHHHHHHnnhHHHHkHHHk.
+kHHkkHHHHHnhnHHHHHkkHHk.
+kHHkkHHHHHnHbnHHHHkkHHk.
+.kHkkHHHHnHHHHnHHHkkHk..
+..kkkHHHnHHHHHHnHHkkkk..
+.krrrkknHHHHHHHHnkhyyyk.
+.krrrrrkHHHHHHHbkyyyyyk.
+.krrkhrkHHHHHHHHkyykyyk.
+.krrrrrkHHHHHHHHkyyyyyk.
+.kkkkkkHHHHHHHHbHkkkkk..
+kHHHHHHHHHHHHHHHHHHHHHk.
+kHHHHHHHHHHbHHHHHHHHHHk.
+kHHHHbHHkHHHHHbHkHHHHHHk
+.kHHHkHHkkHHHkHk.kHHkHk.
+..kHk.kkkHkkHkk.kHkk.k..
+..kHk....k.kHk...k......
+...k........k...........
