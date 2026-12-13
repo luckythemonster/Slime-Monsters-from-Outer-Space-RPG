@@ -48,7 +48,7 @@ const STATUS_SHORT = {
 /** A status that puts the sprite in a held pose instead of its idle loop: the animation suffix on the sheet. */
 const STATUS_POSE = { HIDING: 'hide', BURROWED: 'burrow' };
 const HIT_WORDS = ['pow', 'thwap', 'bonk'];
-const T = { text: 420, textPerChar: 25, hit: 220, turn: 160, word: 520, ko: 260, status: 200, join: 400 };
+const T = { text: 420, textPerChar: 25, hit: 220, turn: 160, word: 520, wordHold: 700, ko: 260, status: 200, join: 400 };
 
 function hashColor(s) {
   let h = 2166136261;
@@ -867,10 +867,14 @@ export default class BattleScene extends Phaser.Scene {
     else obj = this.add.text(x, y, word.toUpperCase(), { fontFamily: PIXEL_FONT, fontSize: `${8 * Math.min(2, lvl)}px`, color: '#ffe066', resolution: 1 }).setOrigin(0.5).setDepth(DEPTH.fx);
     if (obj.setShadow) obj.setShadow(1, 1, '#141018', 0, false, true);
     obj.setAngle(Phaser.Math.Between(-15, 15));
-    this.tweens.add({ targets: obj, y: y - 8, alpha: 0, duration: scaleMs(400), delay: scaleMs(120), onComplete: () => obj.destroy() });
+    this.tweens.add({ targets: obj, y: y - 6, duration: scaleMs(200), ease: 'Quad.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: () => this.burstWord(obj, { shards: 8 }) });
   }
 
-  /** NOISE words: Toon ≥ 2 letters are physical (fall in with a bounce and stay); below, pop and fade. */
+  /**
+   * NOISE words: Toon ≥ 2 letters are physical (fall in with a bounce, hold a beat, then burst into their own
+   * pixels); below, they pop in place and burst. The battle does not wait on the hold or the burst. One word
+   * stays up: the Eternity's scripted THUD, which destruction() throws at the ceiling and bursts there.
+   */
   async showWord(ev) {
     const word = ev.word || 'pop';
     this.swungWord = false;
@@ -891,11 +895,77 @@ export default class BattleScene extends Phaser.Scene {
       await new Promise((resolve) => this.tweens.add({ targets: obj, y: targetY, duration: scaleMs(320), ease: 'Bounce.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: resolve }));
       this.shakeFor(ev.level >= 3 ? 4 : 2, scaleMs(200));
       if (word === 'kraaang') { await this.swingWord('kraaang_swing', obj); this.swungWord = true; }
-      if (this.words.length > 6) { const old = this.words.shift(); old.destroy(); }
+      if (ev.scripted && word === 'thud') return; // held for destruction()
+      this.time.delayedCall(scaleMs(T.wordHold), () => this.burstWord(obj, { shards: 24, color: ev.level >= 4 ? 0xe0b0ff : 0xf4f4f4 }));
     } else {
       obj.setPosition(targetX, targetY);
-      await new Promise((resolve) => this.tweens.add({ targets: obj, y: targetY - 10, alpha: 0, duration: scaleMs(T.word), ease: 'Quad.easeOut', onComplete: () => { obj.destroy(); resolve(); } }));
+      await new Promise((resolve) => this.tweens.add({ targets: obj, y: targetY - 6, duration: scaleMs(T.word / 2), ease: 'Quad.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: resolve }));
+      this.burstWord(obj, { shards: 16, color: ev.level >= 4 ? 0xe0b0ff : 0xf4f4f4 });
     }
+  }
+
+  /**
+   * A sound-effect word's exit: a 3-frame white flash and a 2 px hop, then the word is gone and its pixels fly
+   * out as 2 px shards on integer parabolas, falling off the stage. Image words shed their own colors (read
+   * from the sheet); text words shed `color`. Safe to call twice or after the scene stops.
+   */
+  burstWord(obj, { shards = 16, color = 0xf4f4f4 } = {}) {
+    if (!obj || !obj.active || obj.bursting) return;
+    obj.bursting = true;
+    const i = this.words.indexOf(obj);
+    if (i >= 0) this.words.splice(i, 1);
+    const colors = this.wordColors(obj, color);
+    const b = obj.getBounds();
+    if (obj.setTintMode) obj.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    else if (obj.setTint) obj.setTint(0xffffff);
+    this.tweens.add({
+      targets: obj, y: Math.round(obj.y) - 2, duration: scaleMs(3 * FRAME),
+      onComplete: () => {
+        if (!obj.active) return;
+        obj.destroy();
+        if (!this.sys || !this.sys.isActive()) return;
+        for (let n = 0; n < shards; n++) {
+          const sx = Math.round(b.x + ((n * 37) % Math.max(1, Math.round(b.width))));
+          const sy = Math.round(b.y + ((n * 23) % Math.max(1, Math.round(b.height))));
+          const bit = this.add.rectangle(sx, sy, 2, 2, colors[n % colors.length], 1).setOrigin(0, 0).setDepth(DEPTH.fx + 1);
+          const cx = b.centerX, cy = b.centerY;
+          const vx = (sx - cx) / Math.max(1, b.width / 2) * Phaser.Math.Between(24, 48) + Phaser.Math.Between(-8, 8);
+          const vy = -Phaser.Math.Between(28, 56) + (sy - cy);
+          const ms = scaleMs(420 + (n % 4) * 60);
+          const t = ms / 1000;
+          this.tweens.addCounter({
+            from: 0, to: 1, duration: ms,
+            onUpdate: (tw) => {
+              const k = tw.getValue() * t;
+              bit.x = Math.round(sx + vx * k);
+              bit.y = Math.round(sy + vy * k + 0.5 * 240 * k * k);
+              bit.alpha = tw.getValue() > 0.7 ? 0.5 : 1;
+            },
+            onComplete: () => bit.destroy(),
+          });
+        }
+      },
+    });
+  }
+
+  /** Up to 4 opaque colors from a word's sheet frame (rim, fill, shadow), or the text color. */
+  wordColors(obj, fallback) {
+    if (obj.type !== 'Image' || !obj.frame) return [fallback];
+    const key = obj.texture.key, frame = obj.frame.name;
+    this._wordColors = this._wordColors || new Map();
+    const id = `${key}/${frame}`;
+    if (this._wordColors.has(id)) return this._wordColors.get(id);
+    const seen = new Map();
+    for (let y = 0; y < obj.frame.height; y += 1) {
+      for (let x = 0; x < obj.frame.width; x += 1) {
+        const c = this.textures.getPixel(x, y, key, frame);
+        if (c && c.alpha > 0) { const v = c.color; seen.set(v, (seen.get(v) || 0) + 1); }
+      }
+    }
+    const top = [...seen.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map((e) => e[0]);
+    const out = top.length ? top : [fallback];
+    this._wordColors.set(id, out);
+    return out;
   }
 
   /** ON THE CRASH, in gold, where the damage is about to land; off the crash prints nothing. */
@@ -1060,7 +1130,9 @@ export default class BattleScene extends Phaser.Scene {
       this.sfx('crash', 'drum_hit');
       this.ui.flash(scaleMs(4 * FRAME));
       this.shakeFor(4, scaleMs(12 * FRAME));
+      this.burstWord(thud, { shards: 32 });
     }
+    for (const w of [...this.words]) this.burstWord(w);
     // Roof: four 16 px rows go to night sky, right to left, with the peel noise.
     this.sfx('roof_peel', 'feedback');
     this.bg.setId('palmers_roof_peel');
