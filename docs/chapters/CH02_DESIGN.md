@@ -1094,5 +1094,5 @@ Rows for the roadmap's carry-over ledger, added when the chapter is built.
 | GUITAR SWING, chops, tier 1 nodes | the boss; level 9 on | every chapter; Ch 12 (David) |
 | The POTATO BELT sticker, The Mohawk | the barn; the door | every chapter until the collision takes what is not worn |
 | `flags.tollClipped`, `flags.bajonkaParked`, `vars.parkTries` | the road | optional lines later |
-| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`, the MY OTHER VAN IS A COMBINE sticker | VALET | Ch 9 (VALIDATION, one line) |
+| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`, the MY OTHER VAN IS A COMBINE sticker | VALET | Ch 2 (the belt); VALIDATION is cut |
 | `smfos.settings` TIMING | Options | every later rhythm system |
