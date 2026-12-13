@@ -125,8 +125,14 @@
   ],
 
   "ep0_pod_viewport": [
-    { "scene": "viewport", "data": {} },
-    { "say": "One billboard says WORK IS LOVE. Lucky has never seen it turned off.", "who": "narrator" },
+    { "scene": "viewport", "data": { "captions": [
+      { "at": 200, "text": "Planet California." },
+      { "at": 1500, "text": "Every state is a planet.\nThis is the bloated one." },
+      { "at": 3400, "text": "A mall that ate a mall." },
+      { "at": 4800, "text": "It always stops on\nits good side." },
+      { "at": 6800, "text": "One billboard says\nWORK IS LOVE." },
+      { "at": 8700, "text": "Lucky has never seen\nit turned off." }
+    ] } },
     { "if": "flags.viewportRead", "then": [
       { "say": "Somewhere under that is a storage unit with my name on it. Was.", "who": "lucky" }
     ] },

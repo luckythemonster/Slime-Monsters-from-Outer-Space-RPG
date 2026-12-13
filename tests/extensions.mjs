@@ -406,6 +406,26 @@ async function main() {
     const s6 = await snap();
     check('freefall ended back in Explore with vars.billboardsTagged set', s6.scene === 'Explore' && s6.flags.freefallDone === true && Number.isInteger(s6.vars.billboardsTagged), { tagged: s6.vars.billboardsTagged, flags: s6.flags.freefallDone });
 
+    // --- the pod bay viewport: the narrator over Planet California ----------------------------------
+    const vpSeen = await ev(async () => {
+      const seen = [];
+      let list = null;
+      window.__slime._last = window.__slime.runScript('ep0_pod_viewport');
+      await window.__slime.waitFor(() => {
+        const v = window.__slime.viewport();
+        if (v) { list = v.captions; if (v.shown && seen[seen.length - 1] !== v.shown) seen.push(v.shown); }
+        return !v && list !== null;
+      }, 15000);
+      return { seen, list };
+    });
+    await waitScript();
+    await waitIdle();
+    check('viewport: six narrator captions, each one on screen in order', vpSeen.list && vpSeen.list.length === 6
+      && JSON.stringify(vpSeen.seen) === JSON.stringify(vpSeen.list) && vpSeen.list[0] === 'Planet California.'
+      && vpSeen.list[5].replace(/\s+/g, ' ') === 'Lucky has never seen it turned off.', vpSeen);
+    check('viewport: no caption line is wider than the screen', (vpSeen.list || []).every((t) => t.split('\n').length <= 2 && t.split('\n').every((l) => l.length <= 30)), vpSeen.list);
+    check('viewport: flags.viewportRead set and back in Explore', (await snap()).flags.viewportRead === true && (await scene()) === 'Explore');
+
     // --- teleport fade:false ---------------------------------------------------------------------------
     await runScript('dev_ext_teleport');
     await waitScript();

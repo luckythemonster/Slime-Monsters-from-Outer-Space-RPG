@@ -97,6 +97,12 @@ export function installDebug(game) {
     get state() { return services.state; },
     services,
     scene: () => SCENE_PRIORITY.find((k) => sm.isActive(k)) || null,
+    /** The pod bay viewport while it runs: its caption list and the one on screen now, or null. */
+    viewport() {
+      if (!sm.isActive('Viewport')) return null;
+      const vp = sm.getScene('Viewport');
+      return { captions: (vp.captions || []).map((c) => c.text), caption: vp.captionText || '', shown: vp.caption ? vp.caption.text : '', elapsed: vp.elapsed };
+    },
     explore,
     idle,
     waitIdle: (timeoutMs = 5000) => waitFor(idle, timeoutMs),
