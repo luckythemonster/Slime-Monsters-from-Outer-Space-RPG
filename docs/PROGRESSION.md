@@ -315,7 +315,7 @@ The player's Toon meter still caps at 99, and Toon 4 stays scripted for the whol
 | Shannon | Ch 7 | Fixed. **Block the Scene**: the band acts in an order she picks. Her heckle from the Dome, now aimed at the enemy. |
 | Alibi | Ch 10 | Fixed. QUANTIZED STRIKE, 88, always. |
 | David | Ch 12 | **MIX**: raise one bandmate's damage 30% and lower another's 15%, each round. Plus every GUITAR node Lucky owned, on the hubcap guitar with its welds and stickers. |
-| Bajonka | summon | The rider doc's rules: a page per use, SPOUSAL PRIVILEGE or the struck-through command. No level, no tree. |
+| Bajonka | summon | The rider's rules (Chapter 10's brief): a page per use, SPOUSAL PRIVILEGE or the struck-through command. No level, no tree. |
 
 ## Equipment
 

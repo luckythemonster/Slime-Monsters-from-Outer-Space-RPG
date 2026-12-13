@@ -305,7 +305,7 @@ async function main() {
     p = await t.waitDone();
     t.check('narrator resolved', p.done && !p.error);
 
-    // Onboarding (docs/GAGS_FOURTH_WALL.md): the tip window is the flat window in beige, untagged.
+    // Onboarding (docs/STORY_BIBLE.md, "Lucky and the fourth wall"): the tip window is the flat window in beige, untagged.
     await t.start('say', { who: 'narrator', window: 'tip', text: 'TIP: Face the speaker and press CONFIRM to engage.' });
     await t.waitTop(() => __uih.state().top && __uih.state().top.state === 'typing');
     await t.key('z', 150);

@@ -1,16 +1,117 @@
-# Subplot: The Rider (Bajonka and Lucky)
+# Chapter 10 brief: Because They Suck
+
+Everything story for Chapter 10 lives here: the beats, the build plan, the sidequests, the fourth-wall gags and any set piece that happens in this chapter. Characters, voice rules, the mirror table, running gags and Lucky's numbered decisions are in `docs/STORY_BIBLE.md`. Levels and gear are in `docs/PROGRESSION.md`.
+
+## Story
+
+**Locations:** Minnesota, deep winter · Palmer's Bar II (a Vanguard "Authentic Dive Experience" with a gift shop) · the north woods, fenced ANOMALY — DO NOT PLAY · Ryan's garage, now a localized black hole; nobody goes in. ~2 h. *(canon, Lucky)*
+**Party:** Lucky, Phoenix, Diego, Sticky; **guest: Steven Alibi.** Warner cameo. Nobody joins. *(canon, Lucky)*
+
+**Beats**
+
+1. Back to Minnesota, the planet Kurt pulled back together. Palmer's II stands where Palmer's fell: the Vanguard rebuilt the bar on the re-formed planet as a theme bar *(canon, Lucky)*. Why go: Dad's "retention" call sent a Rhythm Retention squad north; the Vanguard wants an Eternity of its own, and the garage is leaking one. Lucky does not want to go. Phoenix, who owes them one: "My brain thinks you don't have to forgive him. My brain thinks you have to go." *(new; canon, Lucky)*
+2. Palmer's II. Brian is Regional Normalcy Manager, a jar on a desk behind a nameplate; the plaque reads ON THIS SITE, NOTHING HAPPENED. Warner opens with Rat Fight. Alibi, the headliner, has followed the data: "I recalibrated. The variable is you." *(new)* Guest kit: QUANTIZED STRIKE always hits for exactly 88. The XXX-666 is on his riser with the dust cover off. *(new)* The house act, booked by Brian as a pre-approved amount of danger, is the poopoopeepee man: the marquee reads TONIGHT: THE P. MAN, and a laminated card on his monitor reads IMMINENT: 0% (PER MANAGEMENT). Earl is on bass. The guitarist and the drummer are two people nobody has seen before, in price-tagged leather jackets. The two session players from Chapter 4 work the gift-shop register; when he walks past they look at the floor. Phoenix: "My brain thinks those are different guys." Earl: "Yep." No fight. *(canon, Lucky: same Earl, new band, seen on screen; staging is proposal)*
+3. Punks repeat "because they suck" to Lucky's face; it's on the gift-shop mug. "My brain thinks you came here for a fight." / "I came here for a drummer." *(new)* Lucky still thinks so. The chapter is the answer. *(canon, Lucky)*
+4. *Boss 1: Brian.*
+5. The north woods. Things float. The fence: ANOMALY — DO NOT PLAY. Beyond it, the garage roof is already peeled back like a sardine can: it happened some night nobody was there for. He went in alone and let go for good, the only way he ever could, with nobody watching; the Vanguard fenced what was left and wired a harvester into it, and at the end of the cable, on a Vanguard kit with a lanyard, sits what they built from the leak. Lucky, at the wire: "He did it alone." Warner, quietly: "Yeah." *(new)* *(canon, Lucky: Ryan is not a person in there anymore)*
+6. *Boss 2: The Retention Unit.* Afterward Alibi sets the burnt-out XXX-666 down in front of Sticky: "It only knows how to be right." He walks. *(new; canon, Lucky)*
+7. *The fence.* The harvester cable is cut; the woods are quiet except the garage, where a snare fill is still going and will not stop. Lucky takes the Tinny Ride Cymbal out of the bag and hangs it on the wire, the way you leave flowers. From the dark, one square caption, no one's: [Tempo's good, though.] Lucky: "Yep." *(new)* They walk south. "We have a drummer." Sticky: WHIRRR-CLANK-SQUEEEAAAK. "My brain thinks he's still scared." / "I know what he is." *(new)* Chapter 1's "I don't care what he is," turned over. The cymbal's inventory slot is empty from here. *(canon, Lucky)* On the way back through Palmer's II the stage has Earl, two instruments on stands, and a flyer on the corkboard: HELP WANTED. GUITAR, DRUMS. STRONG STOMACH. Nobody says what happened. *(canon, Lucky; staging is proposal)*
+8. *The rider (if the player READ it).* That night, camp on Kurt's shoulder: PRINCESS BAJONKA. Both branches, the ceremony and the fight Lucky cannot win are under "The rider" below. Never read, nothing happens. *(canon, Lucky: the night falls here)*
+
+**Boss 1 — BRIAN, REGIONAL NORMALCY MANAGER (with the Denim Boys).** Every spoken line is misinterpreted into a house insult that enrages him ("Are you saying my gutters are sagging?!"); only instrumental actions are safe — a fight won by never speaking. The Denim Boys are his hands: they carry the jar and work the pedals. Words reach him through the fried interface and come out as his house; music reaches a jar as vibration, which is why only playing is safe. Nobody mentions the jar, during the fight or after it. He loses and goes back to his desk sure he won an argument about gutters. *(canon, Lucky)*
+
+**Boss 2 — THE RETENTION UNIT, "Quantized Eternity" (Toon 2→4).** *(canon, Lucky; replaces THE POCKET)* The Vanguard's Eternity: the garage leak sampled, looped and quantized to 4/4 — a drummer-shaped vacuum with a lanyard, DOOM / CRACK / THUD orbiting it on a perfect grid. It has gravity and no pocket. No damage lands on it; its ticker reads RETENTION: 88% and climbs. Alibi's 88s feed it — it retains quantized damage as mass — and he works that out in a round: "It's eating the math. The variable is you." He plays late on purpose. The fight is THE POCKET's grid, led from the other side: **Lucky calls the changes** (CALL THE CHANGE, Lucky's Disc 2 command) — 7/8 → 4/4 → 13/8 — and every band member who lands the change gets a bonus turn; everyone who misses gets a line on Bajonka's clipboard, MISSED CUE $5, debited on screen; the Unit's gravity drags the grid back toward 4/4 each round, and at 4/4 it drinks the room. At full lock Lucky counts Sticky in — "One, two, three—" — and Sticky plays 13/8 over it. The Unit tries to retain it, rounds it to 4/4, and the rounding error tears it open: one frame of Toon 4, the only one in Disc 2 before the finale. Chapter 1's unstoppable win, now held — not by the drummer who let go, but by the one who can't play 4/4 and the frontperson who counts him in. Collateral: the XXX-666 plays perfect 4/4 and cannot play late, so the Unit drinks it dry. Alibi can adapt. His machine cannot. *(new; canon, Lucky)*
+
+**Stinger:** Shannon on the radio: Laserstein is in Vanguard Maximum Security. "The Eclipse needs a band. Don't sign anything." *(new)* Bajonka drops a flyer: GIG: VANGUARD MAX-SEC. NO GUITAR SOLO NECESSARY.
+
+## Build plan
+
+- **New:** Brian's fight, won by never speaking. The Retention Unit, with CALL THE CHANGE. Alibi as a guest.
+  The fence. Then the rider: see "The rider" below for both branches, the ceremony, the fight
+  Lucky cannot win, and the summon.
+- **Reads:** the Tinny Ride Cymbal (it leaves the inventory here). The denim heckle and Zerkel Pit from Chapter
+  1: "because they suck" is on the gift-shop mug. The poopoopeepee man from Chapter 4: he is the house act at
+  Palmer's II with Earl and two new players, the old session players work the gift shop, and on the way back
+  from the woods the new players are gone too. No fight; two NPC states of one room and a flyer.
+- **Never cut:** the second lineup and the HELP WANTED flyer. The gag is the reason he comes back.
+- **Lucky decides:** bible open questions 1, 2 and 5, and the four open questions under "The rider" below.
+- **Gate:** the ceremony needs a read from someone who grew up with Thai weddings before it is built.
+
+## Sidequests
+
+| Ch | Sidequest | What you do | Pays |
+|---|---|---|---|
+| 10 | FAREWELL SHOW | Rat Fight's last show, again, and tonight Rat Fight is Warner, a guitar and backing tracks through the house PA. The tracks cut out mid-song. The Slime Monsters play behind somebody else for one set. See below. | crowd; a sticker |
+
+**ANSWERS TO 'NO.'** The cat's stop in this chapter. The thread is in the bible, "Sidequests".
+
+| Ch | Where | What happens |
+|---|---|---|
+| 10 | the hydrant outside Palmer's II | Under ice, under the LOST: MOHAWK flyer. Over a year of handwriting below the cat flyer, the owner and the record store going back and forth. The last line is the owner's: OK. DOOR'S OPEN. *(new)* [Take it down] / [Leave it]. Either way the tab is struck through. |
+
+**LINER NOTES.** This chapter's BASS: DALE NIXON credit, proposed: the Palmer's II gift shop, a reissue. The thread is in the bible, "Sidequests".
+
+### FAREWELL SHOW
+
+*(canon, Lucky: the sidequest lives, and Rat Fight is sometimes just Warner singing and playing guitar with backing
+tracks through the PA. That this is what sets the sidequest off is proposal, and so is everything below.)*
+
+**The setup.** Palmer's II, before Warner's opening slot. The flyer on the corkboard: RAT FIGHT. FINAL SHOW. (AGAIN.)
+Warner is alone on the six-inch stage with a guitar, a phone and a cable into the house PA. "It's, uh. It's mostly
+me now. The rest of Rat Fight is a folder." *(new)*
+
+**The incident.** The house PA is Brian's, and Brian runs it to policy. Mid-song the tracks cut out: a laminated
+card on the board reads UNAPPROVED AUDIO SOURCE. *(new)* Warner keeps strumming into nothing, then stops, then says
+"Sorry. That was the band." *(new)* Lucky's line, if the player takes the flyer: "We know the songs. You counted us
+in once." *(new)* It is the one count-in that was not Lucky's, in Chapter 2, paid back.
+
+**The set.** The Slime Monsters are the backing track. Warner's tempo, Warner's count, Warner's song structure, and
+the band plays behind somebody else for one set. Lucky does not sing. A fight played to someone else's chart, the
+mirror of Alibi playing late on purpose in the same building. *(new)*
+
+**Alternative inciting incident.** The phone dies at 4 percent. Less pointed, no Brian. Default is the PA card.
+
+**Pays.** Crowd and a sticker: RAT FIGHT: LAST SHOW (AGAIN). *(new)*
+
+**Skipped.** Warner opens as in the bible: tracks, no cut-out, "We were Rat Fight. This was our last show. Again."
+
+### ANSWERS TO 'NO.': what it pays
+
+**Pays.** The sticker ANSWERS TO 'NO.', handed over at the hydrant in Chapter 10. Proposal: the wearer cannot be
+CONFUSED, and in a fight with beige in it the beige pushes them half as hard.
+
+## Fourth wall
+
+- **The title card (optional).** Lucky: "Who named this one?" Nothing answers. Lucky still thinks it is about them. The chapter is the answer.
+- **Brian hears the aside.** In Brian's fight, Lucky mutters at the menu: "Why is SPEAK even on here?" It counts as speaking. Brian: "Are you saying my home theater is outdated?!" Enraged. Even Lucky's asides are lines.
+- **13/8 for good.** The Retention Unit's rounding error tears the Vanguard's grid open, and the win sting's grid goes with it. From this fight on it plays in 13/8, permanently. The first time: Lucky says nothing. They don't have to.
+
+## The poopoopeepee man, again
+
+His first appearance, the list and the fight are in Chapter 4's brief.
+
+No fight. Chapter 10 already has two bosses and the rider. This is the gag landing. *(canon, Lucky: he appears again, same Earl, new band; staging is proposal)*
+
+- **The booking.** He is the house act at the Vanguard's "Authentic Dive Experience." Brian booked him as a pre-approved amount of danger. The marquee reads TONIGHT: THE P. MAN. A laminated card taped to his monitor reads IMMINENT: 0% (PER MANAGEMENT).
+- **The lineup.** Earl is on bass. The guitarist and the drummer are two people nobody has seen before, in price-tagged leather jackets, the same wardrobe department as the cop in Chapter 1.
+- **The old lineup.** The two session players from Chapter 4 work the gift-shop register now. When he walks past they look at the floor. Talk to them: "We don't do live work anymore."
+- **Him.** He is not bitter about the card. He sees Diego across the room: "You asked." If the player heard the whole list in Chapter 4, he adds: "All seven."
+- **Phoenix:** "My brain thinks those are different guys." Earl: "Yep."
+- **The payoff.** When the band comes back through Palmer's II from the north woods, the stage has Earl, two instruments on stands, and a flyer on the corkboard: HELP WANTED. GUITAR, DRUMS. STRONG STOMACH. Nobody says what happened. The card on the monitor still reads 0%.
+
+## The rider (Bajonka and Lucky)
 
 Status: Lucky has decided Bajonka's birthplace (Phuket) and Fuck It Island, that she speaks as a human for the one night, that Lucky cannot attack her, the Thai Buddhist (Central-pattern) ceremony, the Soy Boys at the wedding, the curfew before the wedding night, that the marriage holds, that it grants a new summon power, and that the night falls in Chapter 10. Those are tagged *(canon, Lucky)*. Everything else, including every line of dialogue and every mechanic, is proposal and tagged *(new)* or *(proposal)*.
 
-## One line
+### One line
 
 The one who never left asks for one thing. She asks the only way she can: in writing.
 
-## What it is about
+### What it is about
 
 Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Bajonka is the only one in the character table who was there before Chapter 1. She has been at every save point. The subplot makes Lucky look at her.
 
-## Canon it hangs on
+### Canon it hangs on
 
 - **She is Lucky's dog, as much as Jonka can be anyone's.** *(canon, Lucky)* Lucky rescued her before the game, from Fuck It Island. She loves Phoenix too. So "I can't marry a dog" is said about Lucky's own dog, and the one being asked is the one who took her in. In Chapter 1 she beats Lucky to the alley (Pod 1, RESERVED — MANAGEMENT, is missing from the pod bay, and nothing says she took it), and Lucky pets her: "Hey, sweet girl!" That is all Lucky says to her until the license.
 - **She never speaks as a dog.** So the proposal is paperwork. A contract rider is the gig word for a wish list, and venues always get the rider slightly wrong.
@@ -22,13 +123,13 @@ Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Baj
 - **She broke the beam.** *(canon, Lucky)* In Chapter 9 the one who comes for Lucky on Dad's roof is Bajonka, in a stolen billboard. Nobody from Lucky's old life shows. Lucky got her off Fuck It Island; she gets Lucky off the roof. The rider is the first thing she has ever asked for in return.
 - **The unwinnable pair.** Palmer's cannot be lost. The Sludge Duel cannot be won. This is the third one.
 
-## New pieces it needs
+### New pieces it needs
 
 1. **A Bajonka summon.** Not in DESIGN.md yet. Proposed: command **BAJONKA**, unlocked at the Potato Belt dock ("Hey... is that a dog?"). The camera cuts to an exterior wall. THUD. One non-boss enemy is gone, stacked like cordwood. On a boss she drops a contract and it loses a turn reading. Cost: one page added to the band agreement. The more you lean on her, the deeper the rider is buried. In Chapter 9 the command greys out with every other one under the tractor beam, and she comes anyway.
 2. **Lucky is half human, and the human half is Dad.** *(canon, Lucky)* Mom is a rainbow slime monster who lives in an alternate dimension, Anozira. Dad is a human corporate fascist. This makes the HUD heredity: every color Lucky turns is Mom's side, and beige is Dad's. A human who married a rainbow has spent Lucky's whole life asking them to pick one color. The band has never heard any of this before the scene.
 3. **The rider.** The last page of the band agreement, there since Room 4.
 
-## Beats
+### Beats
 
 1. **Seeds, Disc 1.** The agreement Bajonka drops on the snare has a last page headed RIDER; inspecting it: "Lucky does not read it." Her Ch 4 playable sequence opens on the title card PRINCESS BAJONKA VS. PETE. In Ch 5 Lucky builds the Sanctuary out of her fur and calls it biomass.
 2. **READ (Ch 7 on).** After Lucky reads the Promoter's clipboard, Bajonka's save prompt gains a fourth option: READ. The rider has one item: management requests the hand of the party of the first part in marriage.
@@ -43,7 +144,7 @@ Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Baj
 
 **The engine of the joke.** Lucky's stated objection is now void. She is entirely human. Lucky is only half. It was Dad's objection to begin with, borrowed. Whatever reluctance is left belongs to Lucky, and it is the same thing it has been all game: Lucky commits to people who leave. The reluctance never points at her age or where she is from. If it does, the scene sours and the joke moves to the wrong target.
 
-## Branch A: [I do] "One Night Only"
+### Branch A: [I do] "One Night Only"
 
 The night is a gig: load in, set, load out. The set is her ceremony. *(canon, Lucky: the ceremony is hers, a Thai Buddhist wedding in the Central pattern, which is also how most Buddhist weddings in the South are done. Every beat below is proposal.)*
 
@@ -86,7 +187,7 @@ Rewards: key item **MARRIAGE LICENSE**, filed next to the Pothole Invoice, which
 
 **The new summon power.** *(canon, Lucky, that there is one; name and effect are proposal)* **SPOUSAL PRIVILEGE.** The BAJONKA command stays as it was and this sits under it, once per chapter. The cut-in is the only place the lady ever appears again: Khun Bajonka, one turn, reading glasses on, serving the enemy papers. One word: "Served." A boss loses its next action and its strongest buff is struck through in red. No page cost. The one night is over; the paperwork is forever.
 
-## Branch B: [I can't]
+### Branch B: [I can't]
 
 Lucky reaches for a second reason and does not have one.
 
@@ -107,11 +208,11 @@ Palmer's could not be lost. The Sludge Duel could not be won. Here the numbers a
 
 **After.** At curfew she is a dog, in the save pose. In the morning Lucky is clear, the same as in the other branch; refusing her did not cause it. She saves the game for the rest of the story. She does not speak again and she does not sneeze again. The summon slot shows the same blank dash Lucky's instrument slot showed at the end of Disc 1. The contract stops growing. She still runs the prison break alone and flawlessly. She never fails. That was never the question.
 
-## Third state: never read
+### Third state: never read
 
 READ is optional. If the player never uses it, nothing happens, the summon stays, and the rider rides unread to the credits. Signed blind, forever.
 
-## Ripples
+### Ripples
 
 - **Ch 11, Dad's last sentence** (the content is unspecified in the bible). Married: "Married. Filing jointly. Finally, a tangible demo" and static. Otherwise as written.
 - **Ch 11, the kennels.** The Soy Boys are in the prison for the dogs and salute her on sight. If the wedding happened, one of them salutes the ring.
@@ -129,7 +230,7 @@ READ is optional. If the player never uses it, nothing happens, the summon stays
 | Ch 1 cannot be lost; Ch 6 cannot be won | Nobody is hit and Lucky still loses |
 | Ch 9: Dad pushes Lucky toward beige | Lucky goes beige unassisted, on "half human" |
 
-## Open questions for Lucky
+### Open questions for Lucky
 
 1. **A trace of Mom.** Settled: she is a rainbow slime monster, she lives in Anozira, she does not appear, and she is not coming. Anozira is not "the universe" and she grants nothing. *Default:* no trace at all beyond Lucky's colors and Diego's one line. *Alternative:* a color Dad's office is missing.
 2. **Backing out mid-fight.** *Default:* no. Like Ryan's choice, it is made once. *Alternative:* when the EXCUSE list is empty, the last entry is not "..." but "I do."
@@ -137,7 +238,7 @@ READ is optional. If the player never uses it, nothing happens, the summon stays
 4. **The lady in the summon.** *Default:* Khun Bajonka appears in the SPOUSAL PRIVILEGE cut-in, one turn at a time, for the rest of the game. *Alternative:* the dog only; the lady was one night and is never seen again. *What changes:* whether the wish was a visit or a door left open.
 5. **The license line, now that Lucky was there.** *Answered (Lucky):* the rescue was before the game, from Fuck It Island. Lucky has only ever called the place Fuck It Island and reads the real name for the first time on the license: "Phuket. ...I thought it was Fuck It Island." / "Nobody asked." The exchange is in beat 7. The band's wrong picture includes Lucky.
 
-## Before this ships
+### Before this ships
 
 The ceremony was written from published descriptions, not from experience. It needs a read from someone who grew up with Thai weddings, ideally from the South, before it goes in the game. The comedy is meant to land on the band: a broke procession, a slime in water, nobody old enough to be an elder. If any beat reads as a joke about the custom itself, cut that beat.
 

@@ -5,7 +5,7 @@
 //   variants   "van" (the default): zero gravity, two grain haulers the size of city blocks, one above and one below a
 //              gap 40 px tall, a third hull across the far end. The van (32x16) starts left of the gap, pointing right.
 //              Hands back flags.parked, flags.bajonkaParked, vars.parkTries.
-//              "combine" (VALET, docs/SIDEQUESTS.md): the south field. A combine (64x32) and a gap 72 px wide between
+//              "combine" (VALET, docs/chapters/CH02_BRIEF.md): the south field. A combine (64x32) and a gap 72 px wide between
 //              two silos, the field's edge behind it. It comes in from above. Hands back flags.ch02_valetDone,
 //              flags.bajonkaValet, vars.valetTries.
 //   thrust     each TAP of a direction adds 1 px a step on that axis, to a cap of 3. Nothing slows it but the
@@ -291,7 +291,7 @@ export default class ParkingScene extends Phaser.Scene {
     if (this.sinceAsk >= ASK_AFTER) this.ask();
   }
 
-  /** After three bumps: the skip, with Lucky's line about it the first time (docs/GAGS_FOURTH_WALL.md). */
+  /** After three bumps: the skip, with Lucky's line about it the first time (docs/chapters/CH02_BRIEF.md). */
   async ask() {
     this.asking = true;
     this.vx = 0; this.vy = 0;

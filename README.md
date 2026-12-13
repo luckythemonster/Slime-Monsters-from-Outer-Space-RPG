@@ -93,11 +93,12 @@ no third-party asset packs.
 ## Docs
 
 - `docs/ROADMAP.md`: the plan for the whole game and what is next.
-- `docs/STORY_BIBLE.md`: the saga, every chapter beat by beat, and the open
-  questions.
+- `docs/STORY_BIBLE.md`: the characters, the canon decisions and the open
+  questions: what holds for the whole game.
 - `docs/DESIGN.md`: the Chapter 1 spec (scenes, maps, battles, cutscenes,
   UI, audio cues). Later chapters have their own under `docs/chapters/`.
-- `docs/SIDEQUESTS.md`: the optional content, chapter by chapter.
+- `docs/chapters/CHxx_BRIEF.md`: one brief per chapter, with its beats, build
+  plan, sidequests and gags.
 - `docs/ARCHITECTURE.md`: the binding contracts for map JSON, event scripts,
   save format, song format, battle model, and the debug API.
 - `docs/comic-outlines/`: the comic plots the game is drawn from.

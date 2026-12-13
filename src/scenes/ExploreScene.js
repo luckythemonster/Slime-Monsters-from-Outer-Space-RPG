@@ -112,7 +112,7 @@ export default class ExploreScene extends Phaser.Scene {
   }
 
   /**
-   * "The band broke up." (docs/GAGS_FOURTH_WALL.md): the first thing Lucky says after a save is loaded behind a game
+   * "The band broke up." (docs/chapters/CH02_BRIEF.md): the first thing Lucky says after a save is loaded behind a game
    * over. From Chapter 2 on; Chapter 1 stays as it shipped. The count lives outside the save (engine/Settings.js)
    * and is copied into `vars.breakups` here.
    */

@@ -1,19 +1,64 @@
-# Side quest: MIC CHECK
+# Chapter 11 brief: The Epstein Protocol
+
+Everything story for Chapter 11 lives here: the beats, the build plan, the sidequests, the fourth-wall gags and any set piece that happens in this chapter. Characters, voice rules, the mirror table, running gags and Lucky's numbered decisions are in `docs/STORY_BIBLE.md`. Levels and gear are in `docs/PROGRESSION.md`.
+
+## Story
+
+**Locations:** Vanguard Maximum Security Space-Prison (vents, K9 kennels, the gravity yard, the VIP wing, Laserstein's cell, the hologram suite). ~2 h.
+**Party:** **Bajonka solo** (opening stealth) → full (Lucky, Phoenix, Sticky → STICKY-R; no Diego, so no TALK; Lucky counts the breakout in, flat). *(canon, Lucky)*
+
+**The morning after (both branches of the rider).** *(canon, Lucky)* Lucky wakes up clear. No pink, no magenta, no beige: an outline. The anger at Ryan was fuel and the fence spent it. Marrying Bajonka does not prevent this and refusing her does not cause it. Diego looks for a long time: "I can't see you, man." He is not angry. He takes the billboard's keys from Bajonka, puts Little Guy in the cup holder, and goes on a road trip. Before he pulls out, Bajonka unbolts something from under the billboard's deck and sets it beside Lucky's amp: the core of Dad's beam emitter. Lucky does not look at it. Nobody gives a speech. While Lucky is clear every command still works; nothing crits, nothing has a color, and the count-ins lose their exclamation mark.
+
+**Postcards.** *(new)* For the rest of the chapter a postcard from Diego is waiting at each of Bajonka's save points, one per stop on the old tour: the Potato Belt, the Library, South by South-Wasteland. One line each. "The potatoes say hi, man." The road trip is where V3's banked crowd gets collected. The last one is from a VFW hall, Veterans of Foreign Worlds: "The sound guy here is the best guitarist I've ever heard, man. He's never played a show. He just turns other people up." *(new)* If the band played that VFW in Chapter 8, Diego has gone back to it: "Went back to that VFW, man. The sound guy has a guitar. He's the best I've ever heard. He's still never played a show." *(new)*
+
+**Side quest: MIC CHECK (optional).** *(canon, Lucky)* From the hub on Kurt's shoulder, any time in this chapter: Jim, Hank, the fractal-man whose name is longer than the universe, and a cave in Kurt's chest. Lucky does all of it clear. It unlocks MIGRAINE, Lucky's ultimate skill, and the scene where they understand that the voice was the weapon the whole time. Lucky sings at the end with or without it. Stops, mechanics and the cave are under "Sidequests" below.
+
+**Beats**
+
+1. Bajonka's infiltration, Toon 1: vents, clipboards as disguises, contracts as weapons; "...is that a dog?" is now the plan; a claymore that finally works. In the K9 kennels she is not alone: the Soy Boys are already inside, there for the dogs. The quiet one was in the vents before she was. They see her, stop what they are doing, and salute. The leader says one word: "Ma'am." Nobody says why. The big one carries the freed K9s out two at a time. The guards ask if that is a dog. The Soy Boys know exactly which dog. They stand down for her duel with Pete. If the wedding happened, one of them looks at the ring on her collar and salutes again. *(canon, Lucky; staging is proposal)*
+2. Pete is the K9 warden: earpiece, grudge, a brother to avenge. *Boss.*
+3. The breakout; the gravity yard; Kurt's riff outside drags the VIP wing toward the fence. The yard's doors cycle on a 4/4 lock that 13/8 cannot catch and the XXX-666 cannot bend to. Sticky opens his own chest plate and seats the burnt-out machine inside: the thirteenth of the baker's dozen, carried by the one who smothered the other twelve. **STICKY-R.** The grid runs inside and the 13/8 runs on top; they agree once every thirteen bars of 4/4 (eight of Sticky's), and on that downbeat the doors open. The defect is not fixed. It has something to be wrong against. *(new; canon, Lucky)*
+4. Laserstein's cell: door wide open, Laserstein dead on the floor, an obvious staged "suicide"; a guard at the window, whistling and looking the other way.
+5. A golden hologram: **Darnell Trunk**, an orange elephant in an ill-fitting suit, smug about "cutting overhead costs" (murder). He challenges the band to his hyper-yacht — in hyperspace.
+6. Dad on the prison intercom — mid-sentence, Trunk downsizes him; the balloon cuts to static. Lucky's pseudopod had been reaching for the speaker. It stops. They let the static finish. There is nobody left to be loud at. *(new)*
+7. Kurt plays. The riff pulls the hyper-yacht out of hyperspace: the Disc 1 weapon as the Disc 2 tool.
+
+**Boss — SLEEPER AGENT P.E.T.E.** Bajonka only. A silent dog duel with no HP numbers and no music: a visibility cone, traps and tells. The win is Pete stepping on his own squeaky toy. Bajonka doesn't kill him. She drops the dossier on him and a settlement on his nose; Pete signs with a paw print. Filed.
+
+**Stinger:** The yacht's airlock: "Welcome aboard. Content is behind a paywall."
+
+## Build plan
+
+- **New:** Lucky clear. Bajonka's stealth infiltration and her duel with Pete (no HP numbers, no music). The
+  Soy Boys. STICKY-R. Postcards from Diego at each save point. The optional MIC CHECK side quest: see
+  "Sidequests" below.
+- **Absent:** Diego, so no TALK.
+- **Lucky decides:** bible open question 7.
+
+## Sidequests
+
+| Ch | Sidequest | What you do | Pays |
+|---|---|---|---|
+| 11 | KENNEL COUNT | MIC CHECK is this chapter's sidequest. This is Bajonka's half: open every kennel, not only the ones on the path. | +1 crowd a dog |
+
+**LINER NOTES.** This chapter's BASS: DALE NIXON credit, proposed: the Mystery 7-inch's insert, which also says the speed nobody owns. The thread is in the bible, "Sidequests".
+
+### MIC CHECK
 
 Status: the cast, David, the optional status and the outcome are *(canon, Lucky)*. Stops, mechanics and every line of dialogue are proposal.
 
-## One line
+#### One line
 
 Lucky's ultimate weapon was the voice, and they had it the whole time. Three frontpeople and one cave get them to notice.
 
-## What it is
+#### What it is
 
 - **Optional.** Lucky is the singer at the end of the game either way. The quest unlocks the ultimate skill, **MIGRAINE**, and the scene where Lucky understands why.
 - **When.** Chapter 11, from the hub on Kurt's shoulder, after the morning Lucky wakes up clear and Diego leaves. It can be done before or after the prison.
 - **State.** Lucky does all of it clear. Nobody in this quest cures anything. Lucky leaves with technique, not a feeling.
 - **Why it is true.** Chapter 7 already made the voice a weapon: with the guitar gone, Lucky screamed the Vanguard's fine print and it hit like a brick. The comic's ending is won by Lucky putting the instrument down and talking. The quest only points at what is already there.
 
-## The frontpeople
+#### The frontpeople
 
 All three are shirtless or close to it. None of them is impressed by the hubcap guitar.
 
@@ -35,7 +80,7 @@ All three are shirtless or close to it. None of them is impressed by the hubcap 
 - *Lesson: RANGE.* The voice is an instrument. He says every sentence at three sizes: "Sing the line. Now sing the line inside the line."
 - *Unlocks:* vocal lines split and land on the off-grid beats, which is where STICKY-R lives.
 
-## The cave
+#### The cave
 
 After all three, a hatch opens in Kurt's chest. The band has been riding him for three chapters and nobody knew he was hollow. Rain collected in the rust during the dirge in Chapter 8, and there is a swamp in there now.
 
@@ -67,22 +112,29 @@ This is the game's fourth honest fight: Palmer's cannot be lost, the Sludge Duel
 
 **MIGRAINE.** The Chapter 1 line, made into a command: the loudest, most obnoxious noise possible, until the whole empire gets one. It spends all of Lucky's Breath. It is learned by being quiet once. Its menu text mirrors the cave: "You can turn up. They'll hear you." *(new)* Before the cave Lucky is loud because nobody is listening. After it, loud is a choice.
 
-## David
+#### David
 
 *(canon, Lucky)* David is human. He is the sound guy from the VFW. He plays guitar at the end.
 
-- **Where he comes from (proposal).** Diego's road trip. The last postcard is from a VFW hall, Veterans of Foreign Worlds: "The sound guy here is the best guitarist I've ever heard, man. He's never played a show. He just turns other people up." Diego moved to synth, so the guitar chair was his to fill. At the airlock, "I brought one" means a vibe and a guitarist. The band can also have met him already: the VFW is an optional gig in Chapter 8, and he is at the board *(canon, Lucky; see `docs/SIDEQUESTS.md`)*. Then the postcard is Diego going back.
+- **Where he comes from (proposal).** Diego's road trip. The last postcard is from a VFW hall, Veterans of Foreign Worlds: "The sound guy here is the best guitarist I've ever heard, man. He's never played a show. He just turns other people up." Diego moved to synth, so the guitar chair was his to fill. At the airlock, "I brought one" means a vibe and a guitarist. The band can also have met him already: the VFW is an optional gig in Chapter 8, and he is at the board *(canon, Lucky; see `docs/chapters/CH08_BRIEF.md`, "THE VFW")*. Then the postcard is Diego going back.
 - **Slot.** A guest for the last chapter, the way Alibi is in Chapter 10. *(canon, Lucky)*
 - **Voice.** He talks like a sound guy: check, levels, less of everything. He has spent years making other bands sound good.
 - **The handoff.** Lucky has not touched the hubcap guitar since the fence. At the load-in they hold it out. David: "What's it tuned to?" Lucky: "Loud." He looks at the nuclear amplifier: "Is this up to code?" Nobody answers. Then Lucky, at the mic, asks the oldest singer question there is: "Can I get more me?" David: "You've got all of you." *(new)*
 - **Why him.** A singer needs a sound guy. David is the first person in the game who turns Lucky up.
 
-## What it changes in the finale
+#### What it changes in the finale
 
 - Lucky sings from the load-in on. The hubcap guitar and the nuclear amplifier are David's.
 - Phase 3: Lucky stops singing. The band falls out, David last. Lucky says the fourth-wall line in a talking voice. If the cave was done right, this is the second quiet thing they have ever said.
 - The comic's last beat survives: Lucky lights the joint off the plasma strings of the guitar David is holding.
 
-## Open questions for Lucky
+#### Open questions for Lucky
 
 None open.
+
+## Fourth wall
+
+Lucky is clear. Lucky makes no gags. The win sting plays in 13/8 and nobody comments.
+
+- **THE MORNING AFTER.** The card holds a beat longer than any card has. Nobody corrects it. Phoenix: "My brain thinks it was the afternoon." A pause. "My brain thinks Lucky usually does this part."
+- **The band broke up.** After a game over, the first line on load is Phoenix's: "...We did not break up." They look at Lucky. Lucky says nothing.

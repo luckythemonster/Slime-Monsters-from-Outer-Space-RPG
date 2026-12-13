@@ -2,7 +2,7 @@
 //
 //   smfos.settings  { timing: 'normal'|'wide'|'auto', music: 0..10, sfx: 0..10, text: 'slow'|'normal'|'fast' }
 //   smfos.meta      { breakups: n, breakupPending: bool }   game overs, counted across loads
-//                   (docs/GAGS_FOURTH_WALL.md "The band broke up": a save cannot remember a game over, so the
+//                   (docs/chapters/CH02_BRIEF.md "The band broke up": a save cannot remember a game over, so the
 //                   count lives here and is copied into vars.breakups when a save is next loaded)
 //
 // Pure module (no Phaser): Node tests pass a fake storage.

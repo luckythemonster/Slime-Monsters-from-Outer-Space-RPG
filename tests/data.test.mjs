@@ -453,7 +453,7 @@ group('scripts', (check) => {
   };
   for (const [sid, cmds] of Object.entries(scripts)) captions(cmds, sid);
   for (const [id, m] of Object.entries(maps)) for (const e of m.entities || []) if (e.type === 'save' && typeof e.prompt === 'string') check(wrapWords(e.prompt, PROMPT_COLS).length <= 2, `map ${id}/${e.id}: save prompt needs more than two rows`);
-  // Onboarding (docs/GAGS_FOURTH_WALL.md): the pod-bay tip and the two EQUIP help lines are beige, and
+  // Onboarding (docs/STORY_BIBLE.md, "Lucky and the fourth wall"): the pod-bay tip and the two EQUIP help lines are beige, and
   // no help line is left in parentheses inside narration or an item toast.
   check(tipLines.some((t) => t.startsWith('TIP: Face the speaker')), 'the pod-bay slap tip is a tip window');
   check(tipLines.length >= 3, `three or more beige help lines in Chapter 1 (found ${tipLines.length})`);

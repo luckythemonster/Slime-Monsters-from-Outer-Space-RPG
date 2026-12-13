@@ -447,7 +447,7 @@ async function main() {
       p = await thereAndBack('D the ramp and the trench', [7, 0], 'ch02_trench', [29, 0]);
     });
 
-    // ==== D2: VALET, the flyer on the scarecrow post (docs/SIDEQUESTS.md) =====================================
+    // ==== D2: VALET, the flyer on the scarecrow post (docs/chapters/CH02_BRIEF.md) ============================
     await section('D2 VALET', async () => {
       const sticker = 'my_other_van_sticker';
       const POST = [24, 6], FARMER = [10, 19];
