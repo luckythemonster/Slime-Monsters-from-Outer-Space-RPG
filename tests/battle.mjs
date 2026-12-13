@@ -186,6 +186,26 @@ async function main() {
     });
     check('battle: round 1, SETLIST has lucky/phoenix/slush', hudState.round === 1 && hudState.order.includes('slush') && hudState.order.includes('lucky'), hudState);
 
+    // Sound-effect words do not stay on screen: a physical word lands, holds a beat and bursts into 2 px shards;
+    // a hit word bursts after its hop. The Eternity's scripted THUD is the one that stays (destruction() bursts it).
+    const wordObjs = () => ev(() => window.__slime.services.battle.children.list.filter((o) => o.active && o.texture && /^word_/.test(o.texture.key)).length);
+    await ev(() => { const b = window.__slime.services.battle; window.__wordP = b.showWord({ word: 'pop', level: 2, scripted: true }); b.hitWord(b.actors.get('slush'), { amount: 3 }); });
+    await waitFn(() => window.__wordP && window.__slime.services.battle.words.length === 1, null, 3000).catch(() => {});
+    await page.waitForTimeout(60);
+    await shot('battle_word_landed');
+    const landed = await wordObjs();
+    await waitFn(() => window.__slime.services.battle.children.list.some((o) => o.active && o.type === 'Rectangle' && o.width === 2 && o.height === 2), null, 3000).catch(() => {});
+    await shot('battle_word_burst');
+    await page.waitForTimeout(800);
+    const gone = await ev(() => { const b = window.__slime.services.battle; return { words: b.words.length, shards: b.children.list.filter((o) => o.active && o.type === 'Rectangle' && o.width === 2 && o.height === 2).length }; });
+    check('battle: a landed POP! word bursts and is gone, shards and all', landed >= 1 && (await wordObjs()) === 0 && gone.words === 0 && gone.shards === 0, { landed, ...gone });
+    await ev(() => window.__slime.services.battle.showWord({ word: 'thud', level: 4, scripted: true }));
+    await page.waitForTimeout(500);
+    const held = await ev(() => window.__slime.services.battle.words.length);
+    await ev(() => { const b = window.__slime.services.battle; for (const w of [...b.words]) b.burstWord(w); });
+    await page.waitForTimeout(400);
+    check("battle: the Eternity's scripted THUD is held until something bursts it", held === 1 && (await wordObjs()) === 0, { held });
+
     // Plan per command menu: the first controllable turn uses ITEM, the next STRUM, then RIFF, then STRUM…
     const plan = ['item', 'strum', 'riff', 'strum'];
     const runStep = async (step) => {
