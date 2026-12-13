@@ -749,6 +749,17 @@ kjjjjJJk
 .kjjJJk.
 ..kkkk..
 
+# ENCORE (the Lighter): a lit lighter held up.
+region icon_encore:
+...yk...
+..yoyk..
+..yoyk..
+...yk...
+.kkkkk..
+.krrrk..
+.krrrk..
+.kkkkk..
+
 # Skill tree nodes: a guitar pick, owned (green), open (white outline), and a padlock for locked.
 region node_owned:
 .kkkkkk.

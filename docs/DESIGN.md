@@ -430,9 +430,10 @@ Durations in rounds; reapplying refreshes; TEMPO UP and TEMPO DOWN cancel each o
 | **BAKED** (Half-Ounce) | SPD −3, DEF +3. | 3 | — |
 | **ON HOLD** (cop) | Countdown to backup. | 2 | scripted |
 | **TUNING** | Incoming halved (TUNE). | until next turn | — |
-| **KO** | Out. Lucky's `ko` frame is a puddle. | — | Tater Tot Hotdish |
+| **KO** | Out. Lucky's `ko` frame is a puddle. | — | Tater Tot Hotdish, Jumper Cables |
+| **ENCORE** (Lighter) | The first drop this fight gets back up at 25%. | the fight | — |
 
-Status icons (8×8, UI atlas): `icon_dazed`, `icon_deaf`, `icon_outoftune`, `icon_tempo_down`, `icon_tempo_up`, `icon_bristling`, `icon_slimed`, `icon_baked`, `icon_onhold`, `icon_ko`.
+Status icons (8×8, UI atlas): `icon_dazed`, `icon_deaf`, `icon_outoftune`, `icon_tempo_down`, `icon_tempo_up`, `icon_bristling`, `icon_slimed`, `icon_baked`, `icon_onhold`, `icon_ko`, `icon_encore`.
 
 ### Enemy AI format
 Each enemy has an `ai` list in `enemies.json`; rows whose `if` holds (the §5.3 evaluator plus `hp`, `hpPct`, `round`, `allies`, `toon`, `partyHas('status')`) are chosen weighted-random. Targeting: `random`, `lowestHp`, `highestAtk`, `notRyan`, `self`, `all`.
@@ -613,6 +614,8 @@ Start: **$4**, Half-Ounce (×4), Beat-Up Guitar equipped, Spiky Slime Sunglasses
 | Gas Station Coffee | 4 | +6 AMP. | Café; Brian gives 2 on joining |
 | Hand Warmer | 5 | Cure DEAF and TEMPO DOWN, heal 8. | Café; pawn after the skip |
 | Tater Tot Hotdish | 15 | Revive at 50% HP. | Fridge (1); café after the skip |
+| Jumper Cables | 8 | Revive at 25% HP. | Pawn |
+| Lighter | 12 | ENCORE on one member: the first time they drop this fight, they get back up at 25%. In a fight only. | Pawn after the skip |
 | Half-Ounce (×4) | pawn pays $20 for the lot | "Session": party AMP to max, BAKED 3. Usable on the map. | Start |
 | Fried Pedalboard | pawn pays $11 | Key item / RIG (ATK +4, 15% self OUT OF TUNE per RIFF). | Brian leaves it |
 
@@ -646,7 +649,7 @@ Key items (never sold, never used from the menu): Flyer (blank, until posted), B
 
 Not drawn: the Beat-Up Guitar, the Trash Bag and the Hoodie are the plain sprites. Earplugs and the Band Sticker are too small to see. Brian and Ryan's gear is locked and their sprites never change.
 
-**Shops (`shops.json`).** `cafe` (barista): Pizza Slice, Gas Station Coffee, Hand Warmer; Tater Tot Hotdish after `monthLater`. `pawnshop` (pawn door): Thrift Telecaster, Earplugs, Band Sticker; after `monthLater` also P-Bass Copy and Hand Warmer. Buys the Fried Pedalboard $11, the Half-Ounce $20, the Jacket $20, anything else at half price; refuses key items.
+**Shops (`shops.json`).** `cafe` (barista): Pizza Slice, Gas Station Coffee, Hand Warmer; Tater Tot Hotdish after `monthLater`. `pawnshop` (pawn door): Thrift Telecaster, Earplugs, Band Sticker, Jumper Cables; after `monthLater` also P-Bass Copy, Hand Warmer and Lighter. Buys the Fried Pedalboard $11, the Half-Ounce $20, the Jacket $20, anything else at half price; refuses key items.
 
 **Money budget.** $4 + couch cushions $2 (one-time apartment find) + drone $2 + day hub $21 + Billboard $12 + night hub $24 + pedalboard $11 + weed $20 = **$96 maximum**; a typical full-clear has ~$45 by the month skip — one instrument and a few items. Selling the weed for a bass is the slice's one economic choice; Phoenix comments at Palmer's either way ("We sold the weed for this." / "We kept the weed for this."). Nothing in the slice costs more than $26; the $40 cymbal from the levels proposal is cut (the ride cymbal is a key item gag instead).
 
