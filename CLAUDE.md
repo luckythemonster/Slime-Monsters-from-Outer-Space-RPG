@@ -101,6 +101,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   A second exception, also Lucky's: Dale Nixon (LINER NOTES, every chapter) is a real band's bass pseudonym, used
   as a nod. In this game he is Greg, an original character. Nothing says who used the name in the real world.
   Phoenix's GREGGIN' (Chapter 12) is the same nod, and the same exception.
+  A third exception, also Lucky's: W. O. WILLIAMS, one line in David's board log at the VFW (Chapter 8), an
+  homage. It is written, never said, and nothing ties it to Sledge, who is an original character.
 - **Original designs only.** The Soy Boys are types, not copies of anyone else's characters. The same goes for
   every sprite.
 - **Lines from the comics are verbatim.** A line the bible quotes without a *(new)* tag comes from

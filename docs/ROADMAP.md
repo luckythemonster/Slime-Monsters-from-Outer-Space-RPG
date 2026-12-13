@@ -31,7 +31,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 | 8 | The Golem's Grief | new | 1.5 h | Diego leads | Sludge Duel II | M |
 | 9 | Planet California | new | 2 h | Lucky, Phoenix, Diego, Sticky | Dad, "Quarterly Performance Review" | L |
 | 10 | Because They Suck | new | 2 h | + Alibi guest | Brian; the Retention Unit; the rider | XL |
-| 11 | The Epstein Protocol | Grand Finale | 2 h | Bajonka solo, then the band without Diego | P.E.T.E.; MIC CHECK side quest | XL |
+| 11 | The Epstein Protocol | Grand Finale | 2 h | Bajonka solo, then the band without Diego; Sledge guest | P.E.T.E.; MIC CHECK side quest | XL |
 | 12 | The Elephant in the Room | Grand Finale | 1.5 h | Lucky on voice, Phoenix, STICKY-R, Diego, David | Darnell Trunk, three phases | L |
 
 Size is relative effort: how many new systems and bespoke scenes the chapter needs, not how long it plays.
@@ -97,7 +97,7 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | Balloons that cover the UI and must be slapped | Ch 9 (the pod-bay slap from Ch 1, grown up) | |
 | Invoices debited on screen | Ch 9 stinger | Ch 10 MISSED CUE |
 | CALL THE CHANGE (Lucky sets the meter each round) | Ch 10 | Ch 12 |
-| A guest party member with a fixed kit | Ch 10, Alibi | Ch 12, David |
+| A guest party member with a fixed kit | Ch 10, Alibi | Ch 11, Sledge; Ch 12, David |
 | A person you cannot attack | Ch 10, the rider | |
 | A summon (SPOUSAL PRIVILEGE) | Ch 10, one branch | Ch 11, Ch 12 |
 | Lucky "clear": no color, no crits, flat count-ins | Ch 11 | Ch 12 until Phase 3 |

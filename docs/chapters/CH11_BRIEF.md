@@ -5,7 +5,7 @@ Everything story for Chapter 11 lives here: the beats, the build plan, the sideq
 ## Story
 
 **Locations:** Vanguard Maximum Security Space-Prison (vents, K9 kennels, the gravity yard, the VIP wing, Laserstein's cell, the hologram suite). ~2 h.
-**Party:** **Bajonka solo** (opening stealth) → full (Lucky, Phoenix, Sticky → STICKY-R; no Diego, so no TALK; Lucky counts the breakout in, flat). *(canon, Lucky)*
+**Party:** **Bajonka solo** (opening stealth) → full (Lucky, Phoenix, Sticky → STICKY-R; no Diego, so no TALK; Lucky counts the breakout in, flat). *(canon, Lucky)* **Sledge** is a guest from the acoustic-isolation wing to the end of the breakout. *(canon, Lucky)*
 
 **The morning after (both branches of the rider).** *(canon, Lucky)* Lucky wakes up clear. No pink, no magenta, no beige: an outline. The anger at Ryan was fuel and the fence spent it. Marrying Bajonka does not prevent this and refusing her does not cause it. Diego looks for a long time: "I can't see you, man." He is not angry. He takes the billboard's keys from Bajonka, puts Little Guy in the cup holder, and goes on a road trip. Before he pulls out, Bajonka unbolts something from under the billboard's deck and sets it beside Lucky's amp: the core of Dad's beam emitter. Lucky does not look at it. Nobody gives a speech. While Lucky is clear every command still works; nothing crits, nothing has a color, and the count-ins lose their exclamation mark.
 
@@ -17,11 +17,13 @@ Everything story for Chapter 11 lives here: the beats, the build plan, the sideq
 
 1. Bajonka's infiltration, Toon 1: vents, clipboards as disguises, contracts as weapons; "...is that a dog?" is now the plan; a claymore that finally works. In the K9 kennels she is not alone: the Soy Boys are already inside, there for the dogs. The quiet one was in the vents before she was. They see her, stop what they are doing, and salute. The leader says one word: "Ma'am." Nobody says why. The big one carries the freed K9s out two at a time. The guards ask if that is a dog. The Soy Boys know exactly which dog. They stand down for her duel with Pete. If the wedding happened, one of them looks at the ring on her collar and salutes again. *(canon, Lucky; staging is proposal)*
 2. Pete is the K9 warden: earpiece, grudge, a brother to avenge. *Boss.*
-3. The breakout; the gravity yard; Kurt's riff outside drags the VIP wing toward the fence. The yard's doors cycle on a 4/4 lock that 13/8 cannot catch and the XXX-666 cannot bend to. Sticky opens his own chest plate and seats the burnt-out machine inside: the thirteenth of the baker's dozen, carried by the one who smothered the other twelve. **STICKY-R.** The grid runs inside and the 13/8 runs on top; they agree once every thirteen bars of 4/4 (eight of Sticky's), and on that downbeat the doors open. The defect is not fixed. It has something to be wrong against. *(new; canon, Lucky)*
-4. Laserstein's cell: door wide open, Laserstein dead on the floor, an obvious staged "suicide"; a guard at the window, whistling and looking the other way.
-5. A golden hologram: **Darnell Trunk**, an orange elephant in an ill-fitting suit, smug about "cutting overhead costs" (murder). He challenges the band to his hyper-yacht — in hyperspace.
-6. Dad on the prison intercom — mid-sentence, Trunk downsizes him; the balloon cuts to static. Lucky's pseudopod had been reaching for the speaker. It stops. They let the static finish. There is nobody left to be loud at. *(new)*
-7. Kurt plays. The riff pulls the hyper-yacht out of hyperspace: the Disc 1 weapon as the Disc 2 tool.
+3. *The acoustic-isolation wing.* *(canon, Lucky: Sledge is in this prison; staging is proposal)* The deepest cell has foam on every surface and a plaque: INDECENT VOLUME. SENTENCE: RENEWABLE. Inside is **SLEDGE**, a woman made of plasma, held in with electrical tape, her mohawk an arc. The Vanguard arrested her mid-show, years before the game; Chapter 5's grievance cited her case. She has been loud in here the whole time and the foam has eaten every note. She looks at Lucky, who is clear, and does not ask. "You're the embargo kid." *(new)* She joins as a guest for the breakout.
+4. The breakout; the gravity yard; Kurt's riff outside drags the VIP wing toward the fence. The yard's doors cycle on a 4/4 lock that 13/8 cannot catch and the XXX-666 cannot bend to. Sticky opens his own chest plate and seats the burnt-out machine inside: the thirteenth of the baker's dozen, carried by the one who smothered the other twelve. **STICKY-R.** The grid runs inside and the 13/8 runs on top; they agree once every thirteen bars of 4/4 (eight of Sticky's), and on that downbeat the doors open. The defect is not fixed. It has something to be wrong against. *(new; canon, Lucky)* Then Sledge takes the prison transport bus through the wall of surveillance monitors and out the open doors, and every screen in the Vanguard goes to snow at once. *(canon, Lucky: the stunt is hers; staging is proposal)*
+5. Laserstein's cell: door wide open, Laserstein dead on the floor, an obvious staged "suicide"; a guard at the window, whistling and looking the other way.
+6. A golden hologram: **Darnell Trunk**, an orange elephant in an ill-fitting suit, smug about "cutting overhead costs" (murder). He challenges the band to his hyper-yacht — in hyperspace.
+7. Dad on the prison intercom — mid-sentence, Trunk downsizes him; the balloon cuts to static. Lucky's pseudopod had been reaching for the speaker. It stops. They let the static finish. There is nobody left to be loud at. *(new)*
+8. Kurt plays. The riff pulls the hyper-yacht out of hyperspace: the Disc 1 weapon as the Disc 2 tool.
+9. Sledge does not board. She keeps the bus. "I've got a parking lot." *(new)* She leaves the party here. If MIC CHECK is not finished, her stop is open.
 
 **Boss — SLEEPER AGENT P.E.T.E.** Bajonka only. A silent dog duel with no HP numbers and no music: a visibility cone, traps and tells. The win is Pete stepping on his own squeaky toy. Bajonka doesn't kill him. She drops the dossier on him and a settlement on his nose; Pete signs with a paw print. Filed.
 
@@ -30,8 +32,11 @@ Everything story for Chapter 11 lives here: the beats, the build plan, the sideq
 ## Build plan
 
 - **New:** Lucky clear. Bajonka's stealth infiltration and her duel with Pete (no HP numbers, no music). The
-  Soy Boys. STICKY-R. Postcards from Diego at each save point. The optional MIC CHECK side quest: see
+  Soy Boys. STICKY-R. Postcards from Diego at each save point. Sledge, a guest with a fixed kit, from the
+  acoustic-isolation wing to the end of the breakout: SLEDGEHAMMER (one hit that breaks a guard or a shield),
+  CHAINSAW (many small hits) and DETONATE (her biggest hit, once a fight). The optional MIC CHECK side quest: see
   "Sidequests" below.
+- **Reads:** Chapter 5's precedent page and Chapter 4's bracket board, for her name. Neither is required.
 - **Absent:** Diego, so no TALK.
 - **Lucky decides:** bible open question 7.
 
@@ -49,18 +54,18 @@ Status: the cast, David, the optional status and the outcome are *(canon, Lucky)
 
 #### One line
 
-Lucky's ultimate weapon was the voice, and they had it the whole time. Three frontpeople and one cave get them to notice.
+Lucky's ultimate weapon was the voice, and they had it the whole time. Four frontpeople and one cave get them to notice.
 
 #### What it is
 
 - **Optional.** Lucky is the singer at the end of the game either way. The quest unlocks the ultimate skill, **MIGRAINE**, and the scene where Lucky understands why.
-- **When.** Chapter 11, from the hub on Kurt's shoulder, after the morning Lucky wakes up clear and Diego leaves. It can be done before or after the prison.
+- **When.** Chapter 11, from the hub on Kurt's shoulder, after the morning Lucky wakes up clear and Diego leaves. Jim, Hank and the fractal-man can be visited before or after the prison. Sledge's stop opens after the breakout, and the cave waits for her.
 - **State.** Lucky does all of it clear. Nobody in this quest cures anything. Lucky leaves with technique, not a feeling.
 - **Why it is true.** Chapter 7 already made the voice a weapon: with the guitar gone, Lucky screamed the Vanguard's fine print and it hit like a brick. The comic's ending is won by Lucky putting the instrument down and talking. The quest only points at what is already there.
 
 #### The frontpeople
 
-All three are shirtless or close to it. None of them is impressed by the hubcap guitar.
+All four are shirtless or close to it. Sledge wears electrical tape, which is what holds her in. None of them is impressed by the hubcap guitar.
 
 **JIM.** A skinny, muscular, shirtless iguana-man with blonde hair. He is only ever called Jim, including by Jim.
 - *Where:* the debris field from Chapter 7, on the one rock that gets sun.
@@ -80,9 +85,16 @@ All three are shirtless or close to it. None of them is impressed by the hubcap 
 - *Lesson: RANGE.* The voice is an instrument. He says every sentence at three sizes: "Sing the line. Now sing the line inside the line."
 - *Unlocks:* vocal lines split and land on the off-grid beats, which is where STICKY-R lives.
 
+**SLEDGE.** *(canon, Lucky: the fourth stop; lines and mechanics are proposal)* The plasma frontwoman from the prison, after the breakout.
+- *Where:* the parking lot at South by South-Wasteland, under the bracket board that still reads THE FOURTH STATE, DISQUALIFIED (DETONATION). The fractal-man is on the main stage of the same festival. She has never been allowed past the gate. The bus is parked across three spaces.
+- *Her band:* THE FOURTH STATE is in the lot, mid-song, the way they are every year: a seven-foot guitarist with a blue mohawk and a tutu, a bassist with a bleached mohawk, a drummer, and a manager who writes every press release as a manifesto. They have played the lot without her every year she was inside. When she walks up they do not stop. She comes in on the next bar. Lucky's band fell away. Hers kept the slot. Nobody says so.
+- *The thing about her:* every room Lucky has broken, they broke by accident: Palmer's, the dome, the planet. Sledge has never broken anything by accident. There is a Vanguard sedan in the lot.
+- *Lesson: INTENT.* Loud on purpose. Sledge: "Pick it first. Then hit it." *(new)* Lucky picks the sedan. It is the first thing Lucky has ever broken on purpose. Phoenix: "My brain thinks that was a rental." *(new)*
+- *Unlocks:* **ON PURPOSE.** Once a fight, Lucky names one thing on the other side, a shield, a buff, a summoned add or a bar, and it breaks. No roll.
+
 #### The cave
 
-After all three, a hatch opens in Kurt's chest. The band has been riding him for three chapters and nobody knew he was hollow. Rain collected in the rust during the dirge in Chapter 8, and there is a swamp in there now.
+After all four, a hatch opens in Kurt's chest. The band has been riding him for three chapters and nobody knew he was hollow. Rain collected in the rust during the dirge in Chapter 8, and there is a swamp in there now.
 
 **Ignis and his band.** *(canon, Lucky)* Ignis Fatuus, a swamp singer who moved in during the grief. His nameplate reads IGNIS. An ignis fatuus is a will-o'-the-wisp, the false light over a swamp that leads travelers in, and he is the light at the hatch. He did not come alone.
 
@@ -130,7 +142,7 @@ This is the game's fourth honest fight: Palmer's cannot be lost, the Sludge Duel
 
 #### Open questions for Lucky
 
-None open.
+1. **Does the cave wait for Sledge?** *Default:* yes. The cave opens after all four stops, so MIGRAINE is learned after the prison. *Alternative:* the cave opens after the first three, and Sledge's stop can come before or after it. *What changes:* whether MIGRAINE can be learned before the breakout, and whether INTENT sets up the cave's [Leave it].
 
 ## Fourth wall
 
