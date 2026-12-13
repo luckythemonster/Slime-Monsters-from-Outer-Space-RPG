@@ -171,7 +171,7 @@ bought, spent with Toon. Chapter 4 is the thin one, which is why tier 2 opens th
 | 9 | COUNT IN | COWARD, SIR | STAMPED (the visa; no more HIDING) | | invoices |
 | 10 | CALL THE CHANGE; WE ARE ALL SLIME | | | carries the burnt-out XXX-666 | SPOUSAL PRIVILEGE, or the BAJONKA command struck through; word: WHIRRR-CLANK-SQUEEEAAAK; tier 4 opens |
 | 11 | CLEAR; MIC CHECK: STAGE DIVE, more Breath, split lines, MIGRAINE | | gone; postcards | STICKY-R: DOWNBEAT | |
-| 12 | the voice; PASTEL at the fourth-wall break | the rascal: WRESTLE, THE PLUMBING; I THINK | MODULATION, SONIC MISSILES | | David; They Came from the Sky |
+| 12 | the voice; PASTEL at the fourth-wall break | the rascal: WRESTLE, THE PLUMBING, GREGGIN'; I THINK | MODULATION, SONIC MISSILES | | David; They Came from the Sky |
 
 ## The trees
 
@@ -217,7 +217,7 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 | **2** | **Sub Drop** (8): all enemies, POW 150, strips TEMPO UP. **Security Deposit** (6): pay up to $5 for POW 60 per dollar. | **Time Signature Change** (6): swap two names on this round's SETLIST. **Officially** (8): every status on everyone ends, friend and enemy. | **Filter Sweep** (9): all enemies lose their resistances for 2 rounds. **Sidechain**: Phoenix's next riff gains 30% each time the drummer hits. |
 | **3** | **Root, Fifth**: once a round, Phoenix adds a POW 60 hit after a bandmate's riff. **Low End**: an enemy hit by a LOW riff takes 15% more from the next HIGH or NOISE hit. | **It's a Mistake**: any miss by the band refunds half its AMP and gives 6 Toon. **Overthink** (5): skip this turn and act twice on the next. | Cyan only. **Touch Base Offline** (12): one non-boss enemy leaves the fight for 2 rounds. **Pivot** (10): swap an enemy's weakness and resistance. |
 | **4** | **Root Notes**: Root Note hits twice and always inflicts TEMPO DOWN. | **Protecting the Set** (10): Phoenix takes every hit aimed at one bandmate for 2 rounds. | **Off Switch**: turning Cyan off heals the band 30% and gives 20 Toon. |
-| **★** | Ch 12: WRESTLE, THE PLUMBING | Ch 9: COWARD, SIR. The last line: I THINK | Ch 5: CYAN. Ch 7: the toggle. Ch 8: DRONE |
+| **★** | Ch 12: WRESTLE, THE PLUMBING, GREGGIN' | Ch 9: COWARD, SIR. The last line: I THINK | Ch 5: CYAN. Ch 7: the toggle. Ch 8: DRONE |
 
 - **Transposed.** After the collision BASS riffs play on the synth at three quarters POW, tagged (transposed) in
   the menu. A bassist on a synth plays bass lines. On the rascal they come back at five quarters, each with a
@@ -230,6 +230,13 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 - **I THINK.** BRAIN has a fifth node that reads "???" from Chapter 1 and cannot be bought, the way DOOM, CRACK
   and THUD sit greyed in the slice. On the last line of the game it fills in. It does nothing in this game.
 - **THE PLUMBING** (Ch 12) is the bible's: the first root note on Greg's bass.
+- **GREGGIN'** (Ch 12) *(canon, Lucky: Phoenix learns it with the rascal, and it is noise, not root notes. Numbers
+  are proposal.)* Phoenix stops wrestling and lets the rascal play the way Greg plays when nobody is holding him
+  to the root. Twelve beats of feedback and slides: 8 to 12 NOISE hits on random enemies, each POW 20 to 200,
+  rolled per hit. It is the one riff in the game with no beat input, so the SETLIST lights go out while it runs.
+  It costs all of Phoenix's AMP, 12 at least, and each point past 12 adds 10 POW to every hit. Afterward the rascal is DAZED for
+  one round and WRESTLE cannot be used. With all twelve LINER NOTES credits it gets a thirteenth hit, the note
+  Greg never played.
 
 ### Diego (Chapters 2 to 10, and 12)
 
