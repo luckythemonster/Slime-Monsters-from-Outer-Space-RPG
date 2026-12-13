@@ -80,7 +80,7 @@ export function partySeed(data, id, member = {}, opts = {}) {
  * @param {number} [o.meter] starting meter override
  * @param {{id: string, who: string}|null} [o.fieldStatus] the map's field status (MELTING on Phoenix in the Belt)
  */
-export function buildBattle({ state, data, encounterId, encounter = null, rng = makeRng(), scripts = BATTLE_SCRIPTS, ambush = false, meter = undefined, fieldStatus = null }) {
+export function buildBattle({ state, data, encounterId, encounter = null, rng = makeRng(), scripts = BATTLE_SCRIPTS, ambush = false, meter = undefined, fieldStatus = null, difficulty = undefined }) {
   const enc = { ...(encounter || (data.encounters || {})[encounterId] || { name: encounterId, enemies: [] }) };
   if (ambush) enc.ambush = true;
   const forms = enc.forms || {};
@@ -102,7 +102,7 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
   const script = enc.script && scripts[enc.script] ? scripts[enc.script]() : null;
   const startMeter = meter !== undefined ? meter : (enc.toonStart !== undefined && enc.toonStart !== null ? enc.toonStart : (state.meter || 0));
   const bundle = { ...data, makeSeed: (id, member = {}, opts = {}) => partySeed(data, id, member, opts) };
-  return new BattleModel({ encounter: enc, encounterId, party, data: bundle, inventory, rng, meter: startMeter, flags: state.flags, vars: state.vars, words: state.words, script, money: state.money });
+  return new BattleModel({ encounter: enc, encounterId, party, data: bundle, inventory, rng, meter: startMeter, flags: state.flags, vars: state.vars, words: state.words, script, money: state.money, difficulty });
 }
 
 /**

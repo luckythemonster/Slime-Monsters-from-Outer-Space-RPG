@@ -19,6 +19,7 @@ import { makeRng } from './rng.js';
 import * as F from './formulas.js';
 import { STATUS, applyStatus, removeStatus, clearStatuses, hasStatus, hasFlag, tickRound, statusMods, buffs, statusId, damageTakenMult } from './statuses.js';
 import * as AI from './BattleAI.js';
+import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficultyOf, scaleEnemyHp } from './difficulty.js';
 
 export const EVENT_TYPES = [
   'start', 'round', 'setlist', 'turn', 'text', 'say', 'caption', 'toast', 'anim', 'damage', 'heal', 'amp', 'meter', 'toon',
@@ -55,8 +56,10 @@ export class BattleModel {
    * @param {object} [o.vars] GameState.vars (scripts read/write it: `vars.setOnBeat`)
    * @param {string[]} [o.words] collected NOISE words (GameState.words): riff ids with `collected: true`
    */
-  constructor({ encounter = {}, encounterId = null, party = [], enemies = null, data = {}, inventory = [], rng = makeRng(), meter = null, flags = {}, vars = {}, words = [], script = null, money = 0 } = {}) {
+  constructor({ encounter = {}, encounterId = null, party = [], enemies = null, data = {}, inventory = [], rng = makeRng(), meter = null, flags = {}, vars = {}, words = [], script = null, money = 0, difficulty = DEFAULT_DIFFICULTY } = {}) {
     this.encounter = encounter;
+    /** Options, DIFFICULTY: scales enemy HP and the damage enemies do (difficulty.js). */
+    this.difficulty = DIFFICULTIES.includes(difficulty) ? difficulty : DEFAULT_DIFFICULTY;
     this.encounterId = encounterId || encounter.id || null;
     this.data = data;
     this.rng = rng;
@@ -150,6 +153,7 @@ export class BattleModel {
     const def = (this.data.enemies || {})[id];
     if (!def) throw new Error(`BattleModel: unknown enemy "${id}"`);
     const stats = { ...(def.stats || {}), ...(over.stats || {}) };
+    stats.hp = scaleEnemyHp(stats.hp, this.difficulty);
     const dup = this.combatants.filter((c) => c.side === 'enemy' && c.id === id).length;
     const uid = over.uid || (dup === 0 ? id : `${id}_${dup + 1}`);
     return {
@@ -1015,6 +1019,8 @@ export class BattleModel {
     const armored = !!target.armored && !crit;
     if (armored) extraMult *= 0.5;
     extraMult *= damageTakenMult(target);
+    // DIFFICULTY: an enemy's attack on the band is scaled (EASY 70%, HARD 120%).
+    if (actor.side === 'enemy' && target.side === 'party') extraMult *= difficultyOf(this.difficulty).enemyDmg / 100;
     let fm = F.freqMult(freq, target.side === 'enemy' ? target : {});
     if (target.side === 'enemy' && hasStatus(target, 'SLIMED') && [].concat(freq).some((f) => f === 'LOW' || f === 'HIGH')) fm *= 1.25;
     const dmg = F.damage({
