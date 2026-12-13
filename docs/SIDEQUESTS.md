@@ -101,6 +101,7 @@ what you do and what it pays are proposal unless the row says otherwise. With VA
 | 10 | FAREWELL SHOW | Rat Fight's last show, again, and tonight Rat Fight is Warner, a guitar and backing tracks through the house PA. The tracks cut out mid-song. The Slime Monsters play behind somebody else for one set. See below. | crowd; a sticker |
 | 11 | KENNEL COUNT | MIC CHECK is this chapter's sidequest. This is Bajonka's half: open every kennel, not only the ones on the path. | +1 crowd a dog |
 | 12 | PREMIUM CONTENT | Optional SUBSCRIBE bricks on harder downbeats. | stickers |
+| 1 to 12 | LINER NOTES | One BASS: DALE NIXON credit a chapter. The whole set opens the stencil on Greg's case in Chapter 12. See below. *(canon, Lucky)* | the reveal |
 
 ## THE VFW
 
@@ -169,6 +170,50 @@ mirror of Alibi playing late on purpose in the same building. *(new)*
 **Pays.** Crowd and a sticker: RAT FIGHT: LAST SHOW (AGAIN). *(new)*
 
 **Skipped.** Warner opens as in the bible: tracks, no cut-out, "We were Rat Fight. This was our last show. Again."
+
+## LINER NOTES
+
+*(canon, Lucky: Dale Nixon is the bassist everybody has heard of and nobody has seen. He is Greg. LINER NOTES is the
+sidequest that finds out, and the rascal being the real credit is its last line. Which credit sits in which
+chapter, and every line, is proposal.)*
+
+**The rumor.** BASS: DALE NIXON is printed on records, tapes, setlists and bracket boards all game. Nobody has met
+him. Diego: "Dale Nixon played on my cousin's record, man. Cool guy." / "You met him?" / "No." *(new)* Phoenix is
+the bassist, so Phoenix gets measured against him: "My brain thinks Dale Nixon would have played that cleaner."
+*(new)*
+
+**The credits.** One a chapter, each one a key item of one kind on the TABS page. Proposed spots:
+
+| Ch | Where |
+|---|---|
+| 1 | the dollar bin: a sleeve with the record gone, BASS: DALE NIXON |
+| 2 | the Potato Belt flatbed's stage plot, taped down: BASS (D. NIXON), a space nobody stands in |
+| 3 | the Library's local-music shelf |
+| 4 | the bracket board, a band that already left |
+| 5 | a demo in the stairwell recycling |
+| 6 | the Sanctuary's guest book, an unpaid line |
+| 7 | the debris field: a sleeve from Disc 1 |
+| 8 | the VFW's wall of signed setlists |
+| 9 | a basement's handwritten flyer |
+| 10 | the Palmer's II gift shop, a reissue |
+| 11 | the Mystery 7-inch's insert, which also says the speed nobody owns |
+| 12 | the yacht's lounge-band placard |
+
+A save that missed a chapter can still finish: each credit has a second spot one chapter later. *(new)*
+
+**The reveal.** Greg hands Phoenix the rascal's case in Chapter 12. With all twelve credits, the case is stenciled
+D. NIXON. Greg: "Oh. That's just what I put on things." *(new)* Phoenix: "My brain thinks... no. I think you're
+Dale Nixon." *(new)* It lands beside Phoenix's last-line arc on purpose.
+
+**The last line.** The rascal plucks itself, once, a root note Greg did not play. Greg: "I play the root notes. It
+plays the rest. I just sign for it." *(new)* The credit was the creature's all along.
+
+**Missed.** The case is blank. Greg's lines are as the bible has them. Nobody finds out.
+
+**Pays.** The reveal, and one jammy. *(new)*
+
+**Name note.** Dale Nixon was never a real person, so the name is a nod and not a likeness. Nothing in the game
+says who used it in the real world.
 
 ## Cut
 
@@ -280,6 +325,7 @@ Rows for `docs/ROADMAP.md`. The first three are in the ledger now. The rest go i
 | Mystery 7-inch | Ch 1 | Ch 8 (one COMMUNE line) | if taken |
 | Zerkel Pit Tape | Ch 1 | nothing after Ch 1 | SIDE A is cut |
 | Landmarks set down | Ch 8 | Ch 10 (the map) | if taken |
+| Dale Nixon credits (key items, one a chapter) | Ch 1 to 12 | Ch 12 (Greg's case) | all twelve for the reveal |
 
 ## Open questions for Lucky
 
