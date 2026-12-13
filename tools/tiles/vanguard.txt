@@ -168,6 +168,25 @@ kmmmmmmmmmmmmmmk
 kkkkkkkkkkkkkkkk
 .kkkkkkkkkkkkkk.
 
+tile pod_berth_empty:
+solid: true
+..kkkkkkkkkkkk..
+.kLWWWWWWWWWWLk.
+.kLkkkkkkkkkkLk.
+.kLkeeeeeeeekLk.
+.kLkeeeneeeekLk.
+.kLkeeeeeeeekLk.
+.kLkeeeeeeNekLk.
+.kLkeNeeeeeekLk.
+.kLkeeeeeeeekLk.
+.kLkeeeeneeekLk.
+.kLkeeeeeeeekLk.
+.kLkeeNeeeeekLk.
+.kLkkkkkkkkkkLk.
+.kLyyRRyyRRyyLk.
+.kLLLLLLLLLLLLk.
+.kkkkkkkkkkkkkk.
+
 tile pod_frame_l:
 solid: true
 ..........kkkkkk

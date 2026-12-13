@@ -12,7 +12,7 @@
     "*": "window_stars_a", "+": "window_stars_b", "Q": "plaque", "V": "vending_corp",
     "c": "catwalk", "r": "catwalk_rail", ".": "hull_floor", "-": "hull_floor_stripe",
     "w": "warning_stripe", "v": "vent", "C": "conduit",
-    "[": "pod_frame_l", "]": "pod_frame_r", "G": "pod_glass", "s": "pod_seat", "E": "eject_mount"
+    "[": "pod_frame_l", "]": "pod_frame_r", "G": "pod_glass", "O": "pod_berth_empty", "s": "pod_seat", "E": "eject_mount"
   },
   "layers": {
     "ground": [
@@ -27,7 +27,7 @@
       "#.-..........-.#",
       "#..............#",
       "#wwwwwwwwwwwwww#",
-      "#.[G].Es].[G]..#",
+      "#.[O].Es].[G]..#",
       "#.CCC.CCC.CCC..#",
       "TTTTTTTTTTTTTTTT"
     ],

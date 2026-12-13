@@ -12,7 +12,7 @@ Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Baj
 
 ## Canon it hangs on
 
-- **She is Lucky's dog, as much as Jonka can be anyone's.** *(canon, Lucky)* Lucky rescued her before the game, from Fuck It Island. She loves Phoenix too. So "I can't marry a dog" is said about Lucky's own dog, and the one being asked is the one who took her in.
+- **She is Lucky's dog, as much as Jonka can be anyone's.** *(canon, Lucky)* Lucky rescued her before the game, from Fuck It Island. She loves Phoenix too. So "I can't marry a dog" is said about Lucky's own dog, and the one being asked is the one who took her in. In Chapter 1 she beats Lucky to the alley (Pod 1, RESERVED — MANAGEMENT, is missing from the pod bay, and nothing says she took it), and Lucky pets her: "Hey, sweet girl!" That is all Lucky says to her until the license.
 - **She never speaks as a dog.** So the proposal is paperwork. A contract rider is the gig word for a wish list, and venues always get the rider slightly wrong.
 - **The band agreement grows a page per save** (`contractPages = 3 + saveCount` in the slice). The player has been initialing it all game without reading it.
 - **The clipboard arc.** Slapped away (Ch 2), signed blind (Ch 3), read (Ch 7). Reading is the unlock.

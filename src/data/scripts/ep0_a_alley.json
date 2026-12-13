@@ -510,8 +510,21 @@
       "if": "flags.droneDefeated",
       "then": [
         {
-          "say": "A dog. She has been there the whole time.",
+          "if": "!flags.bajonkaSeen",
+          "then": [
+            {
+              "say": "A dog. She has been there the whole time.",
+              "who": "narrator"
+            }
+          ]
+        },
+        {
+          "say": "Lucky pets her.",
           "who": "narrator"
+        },
+        {
+          "say": "Hey, sweet girl!",
+          "who": "lucky"
         },
         {
           "if": "flags.bajonkaSeen",
