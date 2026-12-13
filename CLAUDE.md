@@ -97,6 +97,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   One exception, and it is Lucky's: the poopoopeepee man's list (Chapter 4) says the names of real singers out
   loud. They are names he says. None of them appears, none gets a line, and his own sprite is an original
   design. Use the list as the bible has it and do not add to it.
+  A second exception, also Lucky's: Dale Nixon (LINER NOTES, every chapter) is a real band's bass pseudonym, used
+  as a nod. In this game he is Greg, an original character. Nothing says who used the name in the real world.
 - **Original designs only.** The Soy Boys are types, not copies of anyone else's characters. The same goes for
   every sprite.
 - **Lines from the comics are verbatim.** A line the bible quotes without a *(new)* tag comes from

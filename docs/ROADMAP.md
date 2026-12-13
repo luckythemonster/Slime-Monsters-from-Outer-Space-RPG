@@ -250,7 +250,7 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `vars.billboardsTagged` | Ch 1 freefall | Ch 9 (optional) | |
 | Pothole Invoice (key item) | Ch 1, the alley | every chapter; Ch 8 adds LATE FEE; post-credits adds a surcharge | never payable, never leaves |
 | Fare Citation (key item, optional) | Ch 1, the Blue Line (taking the ticket) | nothing yet | never payable, never leaves; a second ticket is `flags.fareTicket_c`, not a second item |
-| Zerkel Pit Tape (key item, optional) | Ch 1, Extreme Noise on the gig night | nothing yet | the band's own live tape, bought for $3 |
+| Zerkel Pit Tape (key item, optional) | Ch 1, Extreme Noise on the gig night | nothing after Ch 1 | the band's own live tape, bought for $3; SIDE A is cut |
 | Mystery 7-inch (key item, optional) | Ch 1, the Completist | nothing yet | |
 | Tinny Ride Cymbal | Ch 1 | Ch 6 (saved), Ch 10 (hung on the wire) | never pays off mechanically, on purpose |
 | `vars.crowdBank` | every gig: Ch 1 banks 80 (Zerkel Pit 40, Palmer's 40); Ch 2 banks 40 to 60 (the set, by how much of it was on the crash) | Ch 12 Phase 3 | |
@@ -264,8 +264,8 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | The POTATO BELT sticker, The Mohawk | Ch 2, the barn and the door | every chapter until the collision takes what is not worn | |
 | `flags.tollClipped`, `flags.bajonkaParked`, `vars.parkTries` | Ch 2, the road | optional lines later | |
 | Tab (NO) (key item `no_tab`, `flags.noTabTaken`; optional) | Ch 1, the hydrant; or Ch 5, the stairwell | Ch 5, Ch 9 (the line under the billboard), Ch 10 (the hydrant) | never leaves; see `docs/SIDEQUESTS.md` |
-| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`, the MY OTHER VAN IS A COMBINE sticker | Ch 2, the trench (VALET) | Ch 9 (optional line) | |
-| `flags.parkSkipSeen` | the first parking Bajonka is offered | Ch 9 (the third parking: the skip line is not said again) | |
+| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`, the MY OTHER VAN IS A COMBINE sticker | Ch 2, the trench (VALET) | Ch 2 (the belt) | VALIDATION is cut |
+| `flags.parkSkipSeen` | the first parking Bajonka is offered | Ch 2 (VALET: the skip line is not said again) | there is no third parking |
 | `flags.metDavid` | Ch 8, the VFW (optional) | Ch 11 (the last postcard), Ch 12 (the airlock) | default: not met |
 | `smfos.settings` (TIMING, volumes, text speed) and `smfos.meta` | Ch 2, Options | every later rhythm system | kept on the machine, outside the save |
 | Little Guy | Ch 3 | cup holder to the end; Ch 11 goes with Diego | |
@@ -297,7 +297,7 @@ Use the bible's Default until Lucky answers. Ask again when the chapter's spec i
 
 | Before | Question | Where |
 |---|---|---|
-| Ch 3 | Which sidequests live, and whether they are flyers | `docs/SIDEQUESTS.md` |
+| Ch 3 | Whether sidequests are flyers (which ones live is answered) | `docs/SIDEQUESTS.md` |
 | Ch 8 | Whether the VFW is ever required | `docs/SIDEQUESTS.md` |
 | Ch 9 | Do invoices take real money | bible 4 |
 | Ch 10 | The second boss; Ryan's one caption; where STICKY-R happens | bible 1, 2, 5 |

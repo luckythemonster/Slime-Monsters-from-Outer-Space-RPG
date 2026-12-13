@@ -1,10 +1,11 @@
 # Sidequests
 
-Status: four things here are *(canon, Lucky)*. The cat from the hydrant flyer is a sidequest. The VFW gig is on
+Status: the sidequest list is *(canon, Lucky)*. The cat from the hydrant flyer is a sidequest. The VFW gig is on
 screen, optional, in Chapter 8, with David at the board. Somebody writes under LUCKY: COME HOME in Chapter 9. The
-tab on the hydrant flyer and VALET go into the shipped chapters. Everything else is proposal: the frame, every
-other sidequest in the table, the two threads, the staging of the canon four, and every line of dialogue. Lines
-are tagged *(new)*.
+tab on the hydrant flyer and VALET go into the shipped chapters. Every other row in the table lives, except
+VALIDATION and SIDE A, which are cut (see "Cut"). Rat Fight is sometimes just Warner, a guitar and backing tracks
+through the PA. Everything else is proposal: the frame, the two threads, how each sidequest is staged, and every
+line of dialogue. Lines are tagged *(new)*.
 
 ## One line
 
@@ -61,7 +62,7 @@ every chapter. Bajonka and the cat never acknowledge each other.
 | 5 | the stairwell | Papered with the same flyer, each copy more tired. STILL LOST. STILL 'NO.' / IF FOUND, DO NOT TELL HER I ASKED. *(new)* These have tabs too, so a save that left Chapter 1 without one can take it here. Puddle Lucky can pour under the downstairs door: a food bowl with NO on it, a wall of flyers, nobody home. |
 | 7 | the debris field | Optional gag inside LOST AND FOUND. The hydrant is floating, flyer still taped on. A third line, in the second hand: STILL FINE. *(new)* |
 | 9 | under LUCKY: COME HOME | See below. |
-| 10 | the hydrant outside Palmer's II | Under ice, under the LOST: MOHAWK flyer. A year and a half of handwriting below the cat flyer, the owner and the record store going back and forth. The last line is the owner's: OK. DOOR'S OPEN. *(new)* [Take it down] / [Leave it]. Either way the tab is struck through. |
+| 10 | the hydrant outside Palmer's II | Under ice, under the LOST: MOHAWK flyer. Over a year of handwriting below the cat flyer, the owner and the record store going back and forth. The last line is the owner's: OK. DOOR'S OPEN. *(new)* [Take it down] / [Leave it]. Either way the tab is struck through. |
 
 **Chapter 9: the echo.** *(canon, Lucky)* LUCKY: COME HOME is the same flyer with a budget. Dad's billboard and the
 hydrant say the same thing, and both get the same answer. If the band holds the tab, then on the walk from the roof
@@ -79,8 +80,8 @@ CONFUSED, and in a fight with beige in it the beige pushes them half as hard.
 
 ## Chapter by chapter
 
-One or two a chapter. A chapter with two locations gets one in each. The cat, VALET and THE VFW are canon. Every
-other row is proposal.
+One or two a chapter. A chapter with two locations gets one in each. Every row is canon as a sidequest *(Lucky)*;
+what you do and what it pays are proposal unless the row says otherwise. With VALIDATION cut, Chapter 9 has one.
 
 | Ch | Sidequest | What you do | Pays |
 |---|---|---|---|
@@ -96,12 +97,11 @@ other row is proposal.
 | 7 | SCENE STUDY | Shannon blocks a fight and the band wins it in her order or not at all. She leaves in Chapter 8, so it goes here. | the chop fight |
 | 8 | PUT IT BACK | The planet is re-forming around Kurt. Landmarks drift past. Set each one down on the slow beat, or let it go. What is set down is standing in Chapter 10. | what Chapter 10 looks like |
 | 8 | THE VFW | *(canon, Lucky)* Below. | the chop fight; crowd; David |
-| 9 | VALIDATION | Kurt needs parking at a mall that ate a mall. Phoenix parallel parks a grieving golem. The third and last parking. | a sticker |
 | 9 | THE BASEMENT CIRCUIT | Three house shows, each with a house rule: shoes off, done by ten, the landlord is upstairs. Nobody remembers the old band. By the third basement somebody remembers this one. It sits before UNIT 3 and does not soften it. | the chop fight; crowd |
-| 10 | FAREWELL SHOW | Rat Fight's last show, again. Warner needs a backing band. The Slime Monsters play behind somebody else for one set. | crowd; a sticker |
-| 10 | SIDE A | If the band bought the Zerkel Pit tape in Chapter 1, it goes on the Palmer's II house PA. Music reaches Brian clean. "Who is this? The guitarist is accurate." *(new)* He never finds out. He starts his fight one notch calmer. | an easier Brian |
+| 10 | FAREWELL SHOW | Rat Fight's last show, again, and tonight Rat Fight is Warner, a guitar and backing tracks through the house PA. The tracks cut out mid-song. The Slime Monsters play behind somebody else for one set. See below. | crowd; a sticker |
 | 11 | KENNEL COUNT | MIC CHECK is this chapter's sidequest. This is Bajonka's half: open every kennel, not only the ones on the path. | +1 crowd a dog |
 | 12 | PREMIUM CONTENT | Optional SUBSCRIBE bricks on harder downbeats. | stickers |
+| 1 to 12 | LINER NOTES | One BASS: DALE NIXON credit a chapter. The whole set opens the stencil on Greg's case in Chapter 12. See below. *(canon, Lucky)* | the reveal |
 
 ## THE VFW
 
@@ -147,12 +147,90 @@ The chapter ends broke, with a ham.
   *(new)* "What's it tuned to?" / "Loud." is unchanged either way, and "He's never played a show" is true either
   way.
 
+## FAREWELL SHOW
+
+*(canon, Lucky: the sidequest lives, and Rat Fight is sometimes just Warner singing and playing guitar with backing
+tracks through the PA. That this is what sets the sidequest off is proposal, and so is everything below.)*
+
+**The setup.** Palmer's II, before Warner's opening slot. The flyer on the corkboard: RAT FIGHT. FINAL SHOW. (AGAIN.)
+Warner is alone on the six-inch stage with a guitar, a phone and a cable into the house PA. "It's, uh. It's mostly
+me now. The rest of Rat Fight is a folder." *(new)*
+
+**The incident.** The house PA is Brian's, and Brian runs it to policy. Mid-song the tracks cut out: a laminated
+card on the board reads UNAPPROVED AUDIO SOURCE. *(new)* Warner keeps strumming into nothing, then stops, then says
+"Sorry. That was the band." *(new)* Lucky's line, if the player takes the flyer: "We know the songs. You counted us
+in once." *(new)* It is the one count-in that was not Lucky's, in Chapter 2, paid back.
+
+**The set.** The Slime Monsters are the backing track. Warner's tempo, Warner's count, Warner's song structure, and
+the band plays behind somebody else for one set. Lucky does not sing. A fight played to someone else's chart, the
+mirror of Alibi playing late on purpose in the same building. *(new)*
+
+**Alternative inciting incident.** The phone dies at 4 percent. Less pointed, no Brian. Default is the PA card.
+
+**Pays.** Crowd and a sticker: RAT FIGHT: LAST SHOW (AGAIN). *(new)*
+
+**Skipped.** Warner opens as in the bible: tracks, no cut-out, "We were Rat Fight. This was our last show. Again."
+
+## LINER NOTES
+
+*(canon, Lucky: Dale Nixon is the bassist everybody has heard of and nobody has seen. He is Greg. LINER NOTES is the
+sidequest that finds out, and the rascal being the real credit is its last line. Which credit sits in which
+chapter, and every line, is proposal.)*
+
+**The rumor.** BASS: DALE NIXON is printed on records, tapes, setlists and bracket boards all game. Nobody has met
+him. Diego: "Dale Nixon played on my cousin's record, man. Cool guy." / "You met him?" / "No." *(new)* Phoenix is
+the bassist, so Phoenix gets measured against him: "My brain thinks Dale Nixon would have played that cleaner."
+*(new)*
+
+**The credits.** One a chapter, each one a key item of one kind on the TABS page. Proposed spots:
+
+| Ch | Where |
+|---|---|
+| 1 | the dollar bin: a sleeve with the record gone, BASS: DALE NIXON |
+| 2 | the Potato Belt flatbed's stage plot, taped down: BASS (D. NIXON), a space nobody stands in |
+| 3 | the Library's local-music shelf |
+| 4 | the bracket board, a band that already left |
+| 5 | a demo in the stairwell recycling |
+| 6 | the Sanctuary's guest book, an unpaid line |
+| 7 | the debris field: a sleeve from Disc 1 |
+| 8 | the VFW's wall of signed setlists |
+| 9 | a basement's handwritten flyer |
+| 10 | the Palmer's II gift shop, a reissue |
+| 11 | the Mystery 7-inch's insert, which also says the speed nobody owns |
+| 12 | the yacht's lounge-band placard |
+
+A save that missed a chapter can still finish: each credit has a second spot one chapter later. *(new)*
+
+**The reveal.** Greg hands Phoenix the rascal's case in Chapter 12. With all twelve credits, the case is stenciled
+D. NIXON. Greg: "Oh. That's just what I put on things." *(new)* Phoenix: "My brain thinks... no. I think you're
+Dale Nixon." *(new)* It lands beside Phoenix's last-line arc on purpose.
+
+**The last line.** The rascal plucks itself, once, a root note Greg did not play. Greg: "I play the root notes. It
+plays the rest. I just sign for it." *(new)* The credit was the creature's all along.
+
+**Missed.** The case is blank. Greg's lines are as the bible has them. Nobody finds out.
+
+**Pays.** The reveal, and one jammy. *(new)*
+
+**Name note.** *(canon, Lucky)* Dale Nixon is a real pseudonym, so it is an exception to the no-real-people rule,
+written into `CLAUDE.md` beside the poopoopeepee man's list. In this game the name belongs to Greg. Nothing in the
+game says who used it in the real world.
+
+## Cut
+
+*(canon, Lucky)* Two proposals are out.
+
+- **VALIDATION** (Chapter 9). There is no third parking. VALET is the last one, and nothing in Chapter 9 reads the
+  parking flags. The proposed PARKING (GOLEM) citation goes with it.
+- **SIDE A** (Chapter 10). The Zerkel Pit Tape no longer plays on the Palmer's II house PA, and Brian's fight
+  starts as written. The tape stays a Chapter 1 keepsake: it still plays at the listening station there. Nothing
+  later reads it (open question 4).
+
 ## Two threads under the sidequests
 
 **PAST DUE.** The Pothole Invoice gets company: one unpayable citation a chapter, each one earned by a choice. Two
 are built and nothing reads them yet: the FARE CITATION (Chapter 1, taking the ticket) and the clipped toll
-(Chapter 2, `flags.tollClipped`). Proposed after that: a library LATE FEE, a NOISE COMPLAINT from the embargo,
-PARKING (GOLEM). In Chapter 7 each one held is a clause in the Terms & Conditions word bank, because the band has
+(Chapter 2, `flags.tollClipped`). Proposed after that: a library LATE FEE, a NOISE COMPLAINT from the embargo. In Chapter 7 each one held is a clause in the Terms & Conditions word bank, because the band has
 been collecting the Vanguard's fine print all game. At the wedding the dowry tray is that much heavier. In Chapter
 12, Phase 2, Trunk fires loans and the band answers with what it owes. Broke is the weapon.
 
@@ -189,7 +267,7 @@ Tests: `tests/chapter1_wrong.mjs` leaves the tab, tears it, and reads the flyer 
 
 ### VALET (Chapter 2)
 
-The second of three parkings: the van, a combine, a golem (Chapter 9). The spec is in
+The second and last parking: the van, then a combine. The spec is in
 `docs/chapters/CH02_DESIGN.md`, in the trench's map, CS2-11 and section 5.
 
 - **The flyer.** On the scarecrow post in `ch02_trench` (24,6). "A scarecrow post with no scarecrow. The post has
@@ -215,8 +293,8 @@ The second of three parkings: the van, a combine, a golem (Chapter 9). The spec 
 - **Window.** From the first step into the trench until the band takes the stage. After the breach the trench is
   not reachable and the job is gone.
 - **Writes** `flags.ch02_valetTaken`, `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`. The van's
-  own record (`flags.parked`, `flags.bajonkaParked`, `vars.parkTries`) is not touched. **Read by** Chapter 9's
-  VALIDATION, for one line.
+  own record (`flags.parked`, `flags.bajonkaParked`, `vars.parkTries`) is not touched. **Read by** Chapter 2's belt
+  lines only. Chapter 9 does not read it, since VALIDATION is cut.
 - **Art.** `obj_combine` (64x32, top-down, two frames) and `obj_silo` (48x48). No new NPC sheet.
 - **Budget.** No XP and no money, so Chapter 2's level table does not move.
 - **Tests.** `tests/chapter2_wrong.mjs`, section D2: the post left and torn, the farmer refused, the combine
@@ -229,7 +307,7 @@ The second of three parkings: the van, a combine, a golem (Chapter 9). The spec 
 | Thing | First needed | Notes |
 |---|---|---|
 | A key item given from a `choice` on an interactable | Ch 1, the tab | exists |
-| A `variant` on `{"scene": "parking"}` | Ch 2, VALET | exists; reused in Ch 9 with Kurt as the vehicle |
+| A `variant` on `{"scene": "parking"}` | Ch 2, VALET | exists |
 | The TABS page on the pause menu | the first chapter that takes the frame | a list of key items of one kind, with a strike-through state |
 | A strip below the battle frame | Ch 8, the VFW | Chapter 12 needs it anyway for David's row |
 | A verb with a decibel cost in the field | Ch 5, NO. | the PANOPTICON meter already charges every action |
@@ -241,20 +319,24 @@ Rows for `docs/ROADMAP.md`. The first three are in the ledger now. The rest go i
 | State | Written | Read | Notes |
 |---|---|---|---|
 | Tab (NO) (key item, optional) | Ch 1, the hydrant; or Ch 5, the stairwell | Ch 5, Ch 9 (the line under the billboard), Ch 10 (the hydrant) | never leaves |
-| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` | Ch 2, the trench | Ch 9 (optional line) | |
+| `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` | Ch 2, the trench | Ch 2 (the belt) | |
 | `flags.metDavid` | Ch 8, the VFW | Ch 11 (the last postcard), Ch 12 (the airlock) | default: not met, and the bible's lines stand |
 | `flags.foundNo` | Ch 1, the dollar bin | Ch 5 (she knows the band, or does not) | built |
 | Citations held | Ch 1 on | Ch 7 (clauses), Ch 10 (the dowry), Ch 12 (Phase 2) | PAST DUE, if taken |
 | Mystery 7-inch | Ch 1 | Ch 8 (one COMMUNE line) | if taken |
-| Zerkel Pit Tape | Ch 1 | Ch 10 (the house PA) | if taken |
+| Zerkel Pit Tape | Ch 1 | nothing after Ch 1 | SIDE A is cut |
 | Landmarks set down | Ch 8 | Ch 10 (the map) | if taken |
+| Dale Nixon credits (key items, one a chapter) | Ch 1 to 12 | Ch 12 (Greg's case) | all twelve for the reveal |
 
 ## Open questions for Lucky
 
-1. **Which of the proposals live.** *Default:* none are built until Lucky says so. Each chapter's brief lists the
-   ones on offer for that chapter and the spec asks again.
+1. **Which of the proposals live.** *Answered (Lucky):* all of them except VALIDATION and SIDE A. Each chapter's
+   spec still settles staging and pay.
 2. **Is the VFW ever required.** *Default:* optional, as taken. *Alternative:* a short stop on the critical path,
    so every player has met David. *What changes:* about ten minutes of Chapter 8, and the unmet branch of the
    postcard and the airlock goes away.
 3. **The frame.** *Default:* sidequests are flyers and the log is TABS. *Alternative:* no log; each sidequest is
    found by walking into it. *What changes:* one menu page, and whether the tab is a system or a keepsake.
+4. **The Zerkel Pit Tape after Chapter 1.** *Default:* a keepsake; nothing reads it. *Alternative:* one line
+   somewhere later (the VFW, or the Chapter 12 airlock) so buying it pays off. *What changes:* one line and one
+   carry-over row.
