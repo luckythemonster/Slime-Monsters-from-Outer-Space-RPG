@@ -527,15 +527,6 @@
           "who": "lucky"
         },
         {
-          "if": "flags.bajonkaSeen",
-          "then": [
-            {
-              "say": "That dog's been by the back door since I started here. My brain thinks she's the landlord.",
-              "who": "phoenix"
-            }
-          ]
-        },
-        {
           "set": {
             "flags.bajonkaSeen": true
           }
