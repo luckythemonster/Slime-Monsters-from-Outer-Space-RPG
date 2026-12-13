@@ -13,7 +13,7 @@
 //             with one `caption_tick`; `shake: true` jitters the whole box 1 px for its duration (E11)
 //   'tip'     onboarding (`window: "tip"`): the flat window with a beige inner rule and beige text,
 //             no name tag, no portrait, no blips. Every tutorial and help line in Disc 1 uses it
-//             (docs/GAGS_FOURTH_WALL.md, "Onboarding")
+//             (docs/STORY_BIBLE.md, "Lucky and the fourth wall", "Onboarding")
 import Phaser from 'phaser';
 import Window from './Window.js';
 import { services } from '../engine/services.js';

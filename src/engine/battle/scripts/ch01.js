@@ -8,7 +8,7 @@
 // Pure module: no Phaser.
 
 const CAP = (m, text) => m.caption(text);
-/** Tutorial and help toasts are onboarding: beige (docs/GAGS_FOURTH_WALL.md). */
+/** Tutorial and help toasts are onboarding: beige (docs/STORY_BIBLE.md, "Lucky and the fourth wall"). */
 const TIP = { tip: true };
 
 /** B-1 `alley_drone` — tutorial. Lucky alone; Phoenix joins on round 2. The drone cannot fall in round 1. */

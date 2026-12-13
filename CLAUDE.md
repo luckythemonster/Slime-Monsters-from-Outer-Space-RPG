@@ -6,15 +6,16 @@ the rest of the game, one chapter at a time. Lucky calls you Clode.
 ## Read these first, in this order
 
 1. `docs/ROADMAP.md`: the plan for the whole game, the build order, and what is next.
-2. `docs/STORY_BIBLE.md`: the authority on story. Every beat, every character, Lucky's decisions.
+2. `docs/STORY_BIBLE.md`: the authority on story for the whole game. Every character, the voice rules, the rules
+   for sidequests and the fourth wall, Lucky's decisions and the open questions.
 3. `docs/ARCHITECTURE.md`: how the engine is wired. Data formats, script commands, the battle contract.
 4. `docs/DESIGN.md`: the Chapter 1 design spec. It is the model for every later chapter's spec.
-5. The brief for the chapter you are on, under `docs/chapters/`.
+5. The brief for the chapter you are on, `docs/chapters/CHxx_BRIEF.md`. It holds everything story for that
+   chapter: the beats, the build plan, the sidequests, the fourth-wall gags and any set piece in it (the
+   poopoopeepee man in 4 and 10, the rescue in 9, the rider in 10, MIC CHECK in 11, the endings in 12). The
+   briefs are part of the bible.
 
 Then, as needed: `docs/PROGRESSION.md` (levels, skill trees and equipment for the whole game),
-`docs/BOSS_POOPOOPEEPEE_MAN.md` (Chapters 4 and 10), `docs/SUBPLOT_BAJONKA_RIDER.md` (Chapter 10),
-`docs/SIDEQUEST_MIC_CHECK.md` (Chapter 11), `docs/SIDEQUESTS.md` (optional content, every chapter),
-`docs/GAGS_FOURTH_WALL.md` (Lucky and the fourth wall, every chapter),
 `docs/comic-outlines/` (the source comics), `docs/PHASER_API_DIGEST.md` (Phaser 4 signatures).
 
 ## Commands

@@ -10,10 +10,10 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **Shipped:** Chapter 2, "Gig in the Potato Belt". The morning after to the potato in the cup holder, about 65
   minutes. It ends on `flags.ch2Complete`, a save, and a return to the title screen. The band is four.
 - **In place:** Foundations (below).
-- **Next:** Chapter 3, "The Merch Table Incident". Its brief is not written yet. The first step is
-  `docs/chapters/CH03_BRIEF.md`, then the design spec.
+- **Next:** Chapter 3, "The Merch Table Incident". Its brief, `docs/chapters/CH03_BRIEF.md`, holds the beats,
+  the build plan, the sidequests and the gags. The first step is the design spec.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
-  (Chapter 2). Both are built. They are described in `docs/SIDEQUESTS.md` under "In the shipped chapters".
+  (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -63,7 +63,7 @@ What every chapter after the first stands on. Details are in `docs/ARCHITECTURE.
     `words`, `stickers` and `scrap`, and equipment has INSTRUMENT, RIG, WEAR and a sticker slot.
 11. **Onboarding.** The beige onboarding window: `window: "tip"` on a `say`, `tip` on a `give`, and
     `toast(text, { tip: true })` in a battle script. Every tutorial and how-to line uses it until the Chapter 12
-    load-in. Characters' lines never do. See `docs/GAGS_FOURTH_WALL.md`.
+    load-in. Characters' lines never do. See the bible, "Lucky and the fourth wall".
 
 ## Systems, and the chapter that first needs each
 
@@ -109,133 +109,49 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | A first line on load after a game over | Ch 2 | Ch 11 (Phoenix says it) |
 | A key item named from a battle number (312 (DAMAGE)) | Ch 2 | Ch 3 rent, Ch 12 fuel |
 
+### Sidequest systems
+
+| Thing | First needed | Notes |
+|---|---|---|
+| A key item given from a `choice` on an interactable | Ch 1, the tab | exists |
+| A `variant` on `{"scene": "parking"}` | Ch 2, VALET | exists |
+| The TABS page on the pause menu | the first chapter that takes the frame | a list of key items of one kind, with a strike-through state |
+| A strip below the battle frame | Ch 8, the VFW | Chapter 12 needs it anyway for David's row |
+| A verb with a decibel cost in the field | Ch 5, NO. | the PANOPTICON meter already charges every action |
+
+### Fourth-wall systems
+
+- The onboarding window and tip toasts exist (Chapter 1: `window: "tip"`, `give.tip`, `toast(text, { tip: true })`). They stay beige until the Chapter 12 load-in, where every tip becomes David's.
+- Win sting variants: 4/4, a one-off 13/8, a permanent 13/8 behind `flags.sting138`, a slap-to-cancel window in Chapter 5, and none after Trunk.
+- `vars.bestSwing`, written by the Riot Solo; key item 312 (DAMAGE) named from it.
+- `vars.breakups`, the game-over count; a first-line hook on load after a game over.
+- Puddle Lucky occluded from the laser grid while a text box is open.
+- An Options row, NOTARIZE, greyed.
+- The cartridge card as a debris pickup that seeds the word bank, and Trunk's immunity to one clause.
+- The last card's edit.
+
+Carry-over ledger rows (below): `vars.bestSwing` (Ch 2 → Ch 3, Ch 12), `vars.breakups` (any → Ch 11), `flags.sting138` (Ch 10 → end), the cartridge clause (Ch 7 → Ch 12).
+
 ## The chapters
 
-Each entry: what is new to build, what it reads from earlier chapters, what it plants for later ones, and what
-Lucky still has to decide. The beats themselves are in the bible and are not repeated here.
+Each chapter's brief, `docs/chapters/CHxx_BRIEF.md`, has its build plan under "Build plan": what is new to build,
+what it reads from earlier chapters, what it plants for later ones, and what Lucky still has to decide. The
+brief also holds the beats, the sidequests and the gags, so a chapter is planned from one file.
 
-### Chapter 2: Gig in the Potato Belt
-
-Shipped. Brief: `docs/chapters/CH02_BRIEF.md`. Spec, as built: `docs/chapters/CH02_DESIGN.md`. Fourth-wall gags
-for the chapter (THE NEXT MORNING, Diego's cropped portrait, the win sting, the Toll Booth, the skip button,
-nothing respawns, 312 (DAMAGE), the band broke up) are in `docs/GAGS_FOURTH_WALL.md`, and all eight are in.
-
-- **Built here, used later:** the beat clock, the lamp and timed riffs; TIMING in Options; telegraphed locks;
-  HIDING, CONFUSED and the rally; field statuses from the map; guests pinned to Lucky's level; a minigame scene
-  (`ParkingScene`, with a `variant` for each vehicle); the title card and the phone insert; the deadline tag;
-  PRACTICE and tier 1.
-- **Optional:** VALET, the flyer on the scarecrow post. A combine, two silos, a sticker. See
-  `docs/SIDEQUESTS.md`.
-- **Tests:** `tests/chapter2.mjs`, `tests/chapter2_wrong.mjs`. Chapter 3 starts from
-  `tests/fixtures/ch03_start.json`.
-
-### Chapter 3: The Merch Table Incident / Eat the Rich
-
-- **New:** NOISE meter and Shush; TALK; the Great Tuber (grows when hit, only TALK lowers Insecurity); a battle
-  that is supposed to go badly (the Tantrum set, inputs degrade); the eviction clock goes live; networking
-  minigame; Sticky and the 13-step grid; the Dome (SHIELD against DONENESS, Shannon heckling as a debuff).
-- **Reads:** the sack of potatoes and the eviction warning from Chapter 2.
-- **Plants:** Little Guy (rides to the end). THE TRUNK FUND business card. The mop-dog in a security vest. Pete
-  moves in. Alibi's first contempt. Lucky signs a contract without reading it.
-- **Party change:** Warner leaves at the dock. Sticky joins and stays for good.
-- **Watch:** two bosses and two full locations in one chapter. Split the build at the dock.
-- **Carry in:** the skill point is a jammy on screen. Chapters 1 and 2 still print CHOP and CHOPS (the PRACTICE
-  page, the menu hint, the toasts in `ch02_b_road.json` and `EventRunner.js`). Rename what the player reads; the
-  save field and the code stay `chops`.
-
-### Chapter 4: Battle of the Bands
-
-- **New:** playable Bajonka, silent, with traps (a sequence scripted to fail); the opening round against the
-  poopoopeepee man (see `docs/BOSS_POOPOOPEEPEE_MAN.md`): the IMMINENT bar, scat syllables as thrown objects, a
-  swung timing window, and the list under TALK with [Keep asking] / [That's enough]; dueling sets where the enemy
-  is on a 4/4 grid and the party is on 13/8; THE FINGER, a meter with no enemy HP that fills on messy inputs.
-- **Reads:** beat-timed input from Chapter 2; TALK and the 13-step grid from Chapter 3.
-- **Plants, all required:** Greg and "I play the root notes." Greg's bass is breathing and nobody mentions it.
-  Phoenix: "My brain thinks that's a nicer bass than mine." The XXX-666 under a dust cover on Alibi's riser. The
-  bracket board: KURT BREEZESTEIN, DISQUALIFIED (EXCESSIVE TONNAGE), then THE POOPOOPEEPEE MAN, DISQUALIFIED
-  (SANITATION). Bajonka's claymore fails here so it can work in Chapter 11. Earl Man on bass and the two session
-  players in clean shirts who walk off: Chapter 10 needs all three sprites.
-- **Rule:** the bar is the only filthy thing in the fight. Nothing gross is ever shown.
-- **Watch:** the opening round adds about fifteen minutes and a third fight. It is a mid-boss, so it is cut
-  before any plant is.
-- **Ends:** RIFF greys out. DAY 1 / 30.
-
-### Chapter 5: The Acoustic Embargo
-
-- **New:** a chapter with no music. Every action has a decibel cost against the PANOPTICON meter. Lucky as a
-  puddle (moves through gaps, cannot fight). Cyan Phoenix. A jargon duel (buzzwords as cards). The paperwork
-  minigame, with a stamp hidden in another menu. Sticky's silent solo fight where NOISE replaces HP.
-- **Plants:** the packing slip, QTY 13, SHIPPED 12. Pete's reveal.
-- **Watch:** the largest count of one-off systems in Disc 1. Spec the cuts before building.
-
-### Chapter 6: Planets Collide
-
-- **New:** the unwinnable Sludge Duel. Standard boss UI, honest damage numbers, a bar labeled GRAVITY that
-  climbs regardless. ONE MORE CHORD. INTERMISSION for ten unskippable seconds. The fake PLEASE TURN THE
-  CARTRIDGE OVER card. The save slot relabels itself DISC 2.
-- **Loses:** the apartment, the van, Planet Minnesota (Kurt puts it back in Chapter 8), the laser guitar. Lucky's instrument slot reads a blank dash.
-  Phoenix's reads SYNTH.
-- **Plants:** Bajonka saved the Tinny Ride Cymbal and not the guitar case.
-- **Rule:** the HUD never fakes a number in this fight. The only lies are the label and the cartridge card.
-
-### Chapter 7: The Luthier of Debris
-
-- **New:** Lucky with no RIFF. Terms and Conditions: shouted clauses become physical blocks, longer clauses hit
-  harder and cost Breath, and the swarm "accepts" any clause used twice. The hubcap guitar is forged mid-fight.
-  The save prompt gains READ.
-- **Plants:** Phoenix's four synth notes, which finish as a bassline in Chapter 12. The voice is already the
-  weapon here. Chapter 12 pays that off.
-
-### Chapter 8: The Golem's Grief
-
-- **New:** Sludge Duel II. Winning by damage is a game over with its own card. The real win is matching Kurt:
-  slow-beat input, Phoenix's drone, Diego's COMMUNE, and Sticky's job is to not play. Kurt becomes the vehicle.
-- **Plants:** the zine pull-quote on the bulletin feed. Lucky does not see it. Phoenix closes the feed.
-- **Optional:** THE VFW, the first landing once Kurt is the vehicle. David is at the board. It writes
-  `flags.metDavid`. It needs a strip below the battle frame, which Chapter 12 needs anyway. See
-  `docs/SIDEQUESTS.md`.
-- **In hand:** `kurt_map`, Kurt as the vehicle (`tools/sprites/kurt_map.txt`, 32x48, the same anims as
-  `van_map`). Nothing uses it yet.
-
-### Chapter 9: Planet California
-
-- **New:** Dad's fight. Intercom balloons grow while he talks, cover the battle UI, and must be slapped
-  mid-sentence. Rebuttals heal him. The roof: commands grey out one by one, then come back, and the count-in is
-  the timing window. Bajonka's first invoice is debited on screen.
-- **Reads:** the pod-bay slap from Chapter 1. `vars.billboardsTagged` from the freefall, if it is cheap to honor.
-  The tab from the hydrant flyer: with it, the line under LUCKY: COME HOME (bible, "Under the billboard").
-- **Never cut:** UNIT 3. NOW LEASING. The missing billboard and the four bolts. The clipping left on the carpet.
-- **Lucky decides:** whether invoices take real money (bible open question 4).
-
-### Chapter 10: Because They Suck
-
-- **New:** Brian's fight, won by never speaking. The Retention Unit, with CALL THE CHANGE. Alibi as a guest.
-  The fence. Then the rider: see `docs/SUBPLOT_BAJONKA_RIDER.md` for both branches, the ceremony, the fight
-  Lucky cannot win, and the summon.
-- **Reads:** the Tinny Ride Cymbal (it leaves the inventory here). The denim heckle and Zerkel Pit from Chapter
-  1: "because they suck" is on the gift-shop mug. The poopoopeepee man from Chapter 4: he is the house act at
-  Palmer's II with Earl and two new players, the old session players work the gift shop, and on the way back
-  from the woods the new players are gone too. No fight; two NPC states of one room and a flyer.
-- **Never cut:** the second lineup and the HELP WANTED flyer. The gag is the reason he comes back.
-- **Lucky decides:** bible open questions 1, 2 and 5, and the four open questions in the rider doc.
-- **Gate:** the ceremony needs a read from someone who grew up with Thai weddings before it is built.
-
-### Chapter 11: The Epstein Protocol
-
-- **New:** Lucky clear. Bajonka's stealth infiltration and her duel with Pete (no HP numbers, no music). The
-  Soy Boys. STICKY-R. Postcards from Diego at each save point. The optional MIC CHECK side quest: see
-  `docs/SIDEQUEST_MIC_CHECK.md`.
-- **Absent:** Diego, so no TALK.
-- **Lucky decides:** bible open question 7.
-
-### Chapter 12: The Elephant in the Room
-
-- **New:** five people on stage. David is a guest and plays from the sound booth, which is where the camera is:
-  his row sits below the battle frame, on the player's side (see `docs/GAGS_FOURTH_WALL.md`). The Paywall.
-  The Golden Throne. The fourth-wall break. The ending is V1, "Roll Him Up", with V3's banked crowd underneath:
-  `vars.crowdBank` is the Phase 3 damage. The collage behind the elephant deliberately breaks the palette rule.
-- **Reads:** everything. MIGRAINE if MIC CHECK was done. Where Bajonka sits depends on the rider.
-- **Art rule:** the photo collage is implied, never named, and uses no real person's likeness.
+| Ch | Title | Status |
+|---|---|---|
+| 1 | Coagulation (VERTICAL SLICE) | Shipped |
+| 2 | Gig in the Potato Belt | Shipped |
+| 3 | The Merch Table Incident / Eat the Rich (Literally) | Next |
+| 4 | Battle of the Bands |  |
+| 5 | The Acoustic Embargo (Days 14–30) |  |
+| 6 | Planets Collide (MIDPOINT) |  |
+| 7 | The Luthier of Debris |  |
+| 8 | The Golem's Grief (Sludge Duel II) |  |
+| 9 | Planet California |  |
+| 10 | Because They Suck |  |
+| 11 | The Epstein Protocol |  |
+| 12 | The Elephant in the Room |  |
 
 ## Carry-over ledger
 
@@ -263,7 +179,7 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | GUITAR SWING (`flags.guitarSwing`) | Ch 2, the Riot Solo | every chapter with a drummer on stage | |
 | The POTATO BELT sticker, The Mohawk | Ch 2, the barn and the door | every chapter until the collision takes what is not worn | |
 | `flags.tollClipped`, `flags.bajonkaParked`, `vars.parkTries` | Ch 2, the road | optional lines later | |
-| Tab (NO) (key item `no_tab`, `flags.noTabTaken`; optional) | Ch 1, the hydrant; or Ch 5, the stairwell | Ch 5, Ch 9 (the line under the billboard), Ch 10 (the hydrant) | never leaves; see `docs/SIDEQUESTS.md` |
+| Tab (NO) (key item `no_tab`, `flags.noTabTaken`; optional) | Ch 1, the hydrant; or Ch 5, the stairwell | Ch 5, Ch 9 (the line under the billboard), Ch 10 (the hydrant) | never leaves; see the bible, "Sidequests" |
 | `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries`, the MY OTHER VAN IS A COMBINE sticker | Ch 2, the trench (VALET) | Ch 2 (the belt) | VALIDATION is cut |
 | `flags.parkSkipSeen` | the first parking Bajonka is offered | Ch 2 (VALET: the skip line is not said again) | there is no third parking |
 | `flags.metDavid` | Ch 8, the VFW (optional) | Ch 11 (the last postcard), Ch 12 (the airlock) | default: not met |
@@ -291,22 +207,33 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `flags.sting138` | Ch 10, the Retention Unit | every win after | the win sting in 13/8 for good |
 | The cartridge clause in the word bank | Ch 7 | Ch 12 (NOT COINCIDENTAL) | |
 
+### Rows that wait on a sidequest
+
+These go in the ledger above when their sidequest is taken.
+
+| State | Written | Read | Notes |
+|---|---|---|---|
+| `flags.foundNo` | Ch 1, the dollar bin | Ch 5 (she knows the band, or does not) | built |
+| Citations held | Ch 1 on | Ch 7 (clauses), Ch 10 (the dowry), Ch 12 (Phase 2) | PAST DUE, if taken |
+| Mystery 7-inch | Ch 1 | Ch 8 (one COMMUNE line) | if taken |
+| Landmarks set down | Ch 8 | Ch 10 (the map) | if taken |
+| Dale Nixon credits (key items, one a chapter) | Ch 1 to 12 | Ch 12 (Greg's case) | all twelve for the reveal |
+
 ## Decisions Lucky owes, and by when
 
 Use the bible's Default until Lucky answers. Ask again when the chapter's spec is written.
 
 | Before | Question | Where |
 |---|---|---|
-| Ch 3 | Whether sidequests are flyers (which ones live is answered) | `docs/SIDEQUESTS.md` |
-| Ch 8 | Whether the VFW is ever required | `docs/SIDEQUESTS.md` |
+| Ch 3 | Whether sidequests are flyers (which ones live is answered) | bible, sidequest open question 3 |
+| Ch 8 | Whether the VFW is ever required | bible, sidequest open question 2 |
 | Ch 9 | Do invoices take real money | bible 4 |
 | Ch 10 | The second boss; Ryan's one caption; where STICKY-R happens | bible 1, 2, 5 |
-| Ch 10 | Trace of Mom; backing out mid-fight; the cymbal answer; the lady in the summon | rider doc |
-| Ch 10 | A cultural read of the ceremony | rider doc, "Before this ships" |
+| Ch 10 | Trace of Mom; backing out mid-fight; the cymbal answer; the lady in the summon | Chapter 10 brief, the rider's open questions |
+| Ch 10 | A cultural read of the ceremony | Chapter 10 brief, the rider's "Before this ships" |
 | Ch 11 | Diego's postcards | bible 7 |
 | Ch 3 | The BAJONKA summon: built or not | bible 11 |
 | Any time | Whether the Zerkel Pit lot becomes walkable | bible 9 |
-
 
 ## Cutting
 

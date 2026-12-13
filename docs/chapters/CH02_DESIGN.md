@@ -1075,7 +1075,7 @@ Each is a decision the brief or the progression doc left open. Lucky can overtur
 
 - `docs/PROGRESSION.md` open question 1: Chapter 1's pace is left alone. Question 4: the currency is "chops".
   Question 2 (respec) does not come up before Chapter 9.
-- `docs/SUBPLOT_BAJONKA_RIDER.md`: the BAJONKA command is treated as going ahead and unlocking at the dock.
+- The rider (`docs/chapters/CH10_BRIEF.md`): the BAJONKA command is treated as going ahead and unlocking at the dock.
 - None of the bible's nine open questions touches this chapter.
 
 ## What Chapter 3 reads

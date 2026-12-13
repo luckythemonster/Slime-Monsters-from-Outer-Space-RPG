@@ -125,7 +125,7 @@ export function applyResults(state, model) {
     m.amp = c.amp;
     m.status = c.ko ? ['KO'] : [];
   }
-  // The number Lucky pockets (docs/GAGS_FOURTH_WALL.md "It's a number"): the best GUITAR SWING the player has landed.
+  // The number Lucky pockets (docs/chapters/CH02_BRIEF.md "It's a number"): the best GUITAR SWING the player has landed.
   if (model.bestSwing > (state.vars.bestSwing || 0)) state.set('vars.bestSwing', model.bestSwing);
   for (const id of model.itemsUsed) state.inventory.remove(id, 1);
   if (model.moneySpent) state.spendMoney(model.moneySpent);

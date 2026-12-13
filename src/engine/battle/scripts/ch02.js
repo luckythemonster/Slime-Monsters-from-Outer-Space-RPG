@@ -6,7 +6,7 @@
 //   ch02_monsters    THE SET, "Monsters": the fuzz pedal, the leg, the crowd bank; cannot be lost
 //   ch02_riot_solo   the boss. The one rule: Lucky only hits hard on Warner's crash.
 
-/** Tutorial and help toasts are onboarding: beige (docs/GAGS_FOURTH_WALL.md). */
+/** Tutorial and help toasts are onboarding: beige (docs/STORY_BIBLE.md, "Lucky and the fourth wall"). */
 const TIP = { tip: true };
 
 /** True for an action that was a timed riff landed on the crash. */
