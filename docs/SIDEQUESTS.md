@@ -62,7 +62,7 @@ every chapter. Bajonka and the cat never acknowledge each other.
 | 5 | the stairwell | Papered with the same flyer, each copy more tired. STILL LOST. STILL 'NO.' / IF FOUND, DO NOT TELL HER I ASKED. *(new)* These have tabs too, so a save that left Chapter 1 without one can take it here. Puddle Lucky can pour under the downstairs door: a food bowl with NO on it, a wall of flyers, nobody home. |
 | 7 | the debris field | Optional gag inside LOST AND FOUND. The hydrant is floating, flyer still taped on. A third line, in the second hand: STILL FINE. *(new)* |
 | 9 | under LUCKY: COME HOME | See below. |
-| 10 | the hydrant outside Palmer's II | Under ice, under the LOST: MOHAWK flyer. A year and a half of handwriting below the cat flyer, the owner and the record store going back and forth. The last line is the owner's: OK. DOOR'S OPEN. *(new)* [Take it down] / [Leave it]. Either way the tab is struck through. |
+| 10 | the hydrant outside Palmer's II | Under ice, under the LOST: MOHAWK flyer. Over a year of handwriting below the cat flyer, the owner and the record store going back and forth. The last line is the owner's: OK. DOOR'S OPEN. *(new)* [Take it down] / [Leave it]. Either way the tab is struck through. |
 
 **Chapter 9: the echo.** *(canon, Lucky)* LUCKY: COME HOME is the same flyer with a budget. Dad's billboard and the
 hydrant say the same thing, and both get the same answer. If the band holds the tab, then on the walk from the roof
@@ -212,8 +212,9 @@ plays the rest. I just sign for it." *(new)* The credit was the creature's all a
 
 **Pays.** The reveal, and one jammy. *(new)*
 
-**Name note.** Dale Nixon was never a real person, so the name is a nod and not a likeness. Nothing in the game
-says who used it in the real world.
+**Name note.** *(canon, Lucky)* Dale Nixon is a real pseudonym, so it is an exception to the no-real-people rule,
+written into `CLAUDE.md` beside the poopoopeepee man's list. In this game the name belongs to Greg. Nothing in the
+game says who used it in the real world.
 
 ## Cut
 
