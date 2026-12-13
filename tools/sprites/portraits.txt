@@ -36,6 +36,9 @@ palette:
   y = #f8d820     # yellow
   l = #8bff9a     # slime sheen
   C = #40e0f0     # cyan
+  o = #e88830     # orange (Jim's hair shade and dewlap, the fractal-man's hair light)
+  D = #3c8c40     # scales (Jim), Ignis's moss
+  a = #142050     # navy (the fractal-man's skin)
 anim: idle  frames: 0  fps: 1
 
 frame 0: lucky_neutral
@@ -1841,4 +1844,144 @@ kSkhkkkkkkkkkkkkkkkkhhhhhhhhhkzk
 kSkhkSSSSSSSSkhhhhhhhhhhhhhhhkzk
 kSkkkkkkkkkkkkkkkkkkkkkkkkkkkkzk
 kSzzzzzzzzzzzzzzzzzzzzzzzzzzzzzk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+
+# Jim: blonde hair, three-quarter iguana
+frame 53: jim
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+k..............................k
+k.......kkkkkkkkkkkkkkkk.......k
+k.....kkyyyyyyyyyyyyyyyykk.....k
+k....kyyyyoyyyyyyyyyyoyyyyk....k
+k...kyyoyyyyyoyyyyoyyyyyoyyk...k
+k...kyyyyyoyyyyyyyyyyoyyyyyk...k
+k..kyoyyyyyyyyyooyyyyyyyyyoyk..k
+k..kyyDDDyyyDDDyyDDDyyyDDDyyk..k
+k..kDDDDDDDDDDDDDDDDDDDDDDDDk..k
+k..kDDkkkDDDDDDDDDDDDDDkkkDDk..k
+k..kDkyykkDDDDDDDDDDDDkkyykDk..k
+k..kDkykkkDDDDDDDDDDDDkkkykDk..k
+k..kDDkkkDDDDDDDDDDDDDDkkkDDk..k
+k..kDDDDDDDDDDDDDDDDDDDDDDDDk..k
+k...kDDDDDDDDDDDDDDDDDDDDDDk...k
+k...kDDDDDDDDkDDDDkDDDDDDDDk...k
+k...kDDDDDDDDDDDDDDDDDDDDDDk...k
+k....kDDDDDDDDDDDDDDDDDDDDk....k
+k....kkkkkkkkkkkkkkkkkkkkkk....k
+k....kGGGGGGGGGGGGGGGGGGGGk....k
+k.....kkGGGGGGGGGGGGGGGGkk.....k
+k.......kooooooooooooook.......k
+k.......kooorooooooroook.......k
+k..kkkkk.kooooroorooook.kkkkk..k
+k.kDDDDDDDkkookookookkDDDDDDDk.k
+kkDDDDGDDDDDkkkDDkkkDDDDDGDDDDkk
+kDDDDDGGDDDDDDDDDDDDDDDDGGDDDDDk
+kDDDDDDGDDDDGDDDDDDGDDDDGDDDDDDk
+kDDDDDDDGDDDGDDDDDDGDDDGDDDDDDDk
+kDDDDDDDDDDDGDDDDDDGDDDDDDDDDDDk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+
+# Hank: the brain on top, no gap
+frame 54: hank
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+k..............................k
+k......kkkkkkkkkkkkkkkkkk......k
+k....kkPPPdPPPPddPPPPdPPPkk....k
+k...kPPdPPPPdPPPPPPdPPPPdPPk...k
+k..kPPPPPdPPPPPddPPPPPdPPPPPk..k
+k..kPdPPPPPdPPPPPPPPdPPPPPdPk..k
+k.kPPPdPPPPPPdPPPPdPPPPPPdPPPk.k
+k.kPdPPPPdPPPPPddPPPPPdPPPPdPk.k
+k.kPPPPdPPPPdPPPPPPdPPPPdPPPPk.k
+k.kddPPPddPPPddPPddPPPddPPPddk.k
+k..kddddddddddddddddddddddddk..k
+k...kkkkkkkkkkkkkkkkkkkkkkkk...k
+k...kHHHHHHHHHHHHHHHHHHHHHHk...k
+k..kHHbbbbHHHHHHHHHHHHbbbbHHk..k
+k..kHkkkkkkHHHHHHHHHHkkkkkkHk..k
+k..kHHkyykHHHHHHHHHHHHkyykHHk..k
+k..kHHHkkHHHHHHHHHHHHHHkkHHHk..k
+k..kHHHHHHHHHbbbbbbHHHHHHHHHk..k
+k..kHHHHHHHHbFFFFFFbHHHHHHHHk..k
+k..kHHHHHHHbFFkkkkFFbHHHHHHHk..k
+k...kHwHHHHbFFFFFFFFbHHHHwHk...k
+k...kHwwHHHkkkkkkkkkkHHHwwHk...k
+k...kHHwHHHHkHHHHHHkHHHHwHHk...k
+k....kHHHHHHHHHHHHHHHHHHHHk....k
+k.kkkkkHHHHHHHHHHHHHHHHHHkkkkk.k
+kkHHHHHHkHHHHHHHHHHHHHHkHHHHHHkk
+kHHHHHHHHkHHccccccccHHkHHHHHHHHk
+kHHHHHHHHkHcFccccccFcHkHHHHHHHHk
+kHHHHHHHHkHccccccccccHkHHHHHHHHk
+kHHHHHHHHkHHHHHHHHHHHHkHHHHHHHHk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+
+# the fractal-man: the triangle inside the triangle
+frame 55: fractal_man
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+k...kk..kk..kk....kk..kk..kk...k
+k..kHHkkHHkkHHkkkkHHkkHHkkHHk..k
+k.kHoHHHHoHHHHoHHoHHHHoHHHHoHk.k
+kkHHHHbHHHHHbHHHHHHbHHHHHbHHHHkk
+kHoHbHHHoHHHHHHooHHHHHHoHHHbHoHk
+kHHHHHHbHHHoHHbHHbHHoHHHbHHHHHHk
+kHbHoHHHHHHHHHHHHHHHHHHHHHHoHbHk
+kHHHHHHoHHbHHoHHHHoHHbHHoHHHHHHk
+kHoHHbHHHHHHHHHHHHHHHHHHHHbHHoHk
+kHHHHHHkkkkkkkkkkkkkkkkkkHHHHHHk
+kHbHHkaaaaaaaaaCCaaaaaaaaakHHbHk
+kHHoHkaaaaaaaaCaaCaaaaaaaakHoHHk
+kHHHkaaaaaaaaCCCCCCaaaaaaaakHHHk
+kHbHkaaaaaaaaaaaaaaaaaaaaaakHbHk
+kHHHkaakkkkkaaaaaaaakkkkkaakHHHk
+kHoHkakwwwwkaaaaaaaakwwwwkakHoHk
+kHHHkakwkkwkaaaaaaaakwkkwkakHHHk
+kHbHkaakkkkaaaaaaaaaakkkkaakHbHk
+kHHHkaaaaaaaaaaCCaaaaaaaaaakHHHk
+kHoHkaCaaaaaaaaCCaaaaaaaaCakHoHk
+kHHHkaaCaaaaaaaaaaaaaaaaCaakHHHk
+kHHHHkaaaaakkkkkkkkkkaaaaakHHHHk
+kHbHHkaaaaaaaaaaaaaaaaaaaakHHbHk
+kHHoHHkaaaaaaaaaaaaaaaaaakHHoHHk
+kHHHHHHkkaaaaaaaaaaaaaakkHHHHHHk
+kHHbHHHHHkaaaaaaaaaaaakHHHHHbHHk
+kkkkkkkkkaaaaaCaaCaaaaakkkkkkkkk
+kaaaaaaaaaaaaCaCCaCaaaaaaaaaaaak
+kaaCaaaaaaaaCCCCCCCCaaaaaaaaCaak
+kaCCCaaaaaaaaaaaaaaaaaaaaaaCCCak
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+
+# Ignis: the light at the hatch
+frame 56: ignis
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+k..............................k
+k..............kk..............k
+k.............kggk.............k
+k............kgyygk............k
+k...........kgyyyygk...........k
+k..........kgyyyyyygk..........k
+k.........kgyyyccyyygk.........k
+k........kgyyyccccyyygk........k
+k.......kgyyyccccccyyygk.......k
+k......kgyyyccccccccyyygk......k
+k.....kgyyyccccccccccyyygk.....k
+k.....kgyyccccccccccccyygk.....k
+k....kgyyccccccccccccccyygk....k
+k....kgyykkkkcccccckkkkyygk....k
+k....kgyykkkkkcccckkkkkyygk....k
+k....kgyykkkkkcccckkkkkyygk....k
+k....kgyyykkkcccccckkkyyygk....k
+k....kgyyyyccccccccccyyyygk....k
+k....kgyyyyccckkkkcccyyyygk....k
+k....kgyyyyyckkkkkkcyyyyygk....k
+k.....kgyyyyckkkkkkcyyyygk.....k
+k.....kgyyyyyckkkkcyyyyygk.....k
+k......kgyyyyyyyyyyyyyygk......k
+k.......kGgggyyyyyygggGk.......k
+k.....kkkkGGggggggggGGkkkk.....k
+k...kkhhhhkkGGGGGGGGkkhhhhkk...k
+k..khhhhhhhhkkkkkkkkhhhhhhhhk..k
+k.khhhhhhhhhhkeeeekhhhhhhhhhhk.k
+kkhhhhDhhhhhhkeeeekhhhhhhDhhhhkk
+khhhhDhDhhhhhkeeeekhhhhhDhDhhhhk
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk

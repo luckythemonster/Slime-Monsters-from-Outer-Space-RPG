@@ -1,0 +1,229 @@
+# The fractal-man (MIC CHECK, Chapter 11): big poofy hair and a name longer than the universe. He waits on
+# the empty main stage at South by South-Wasteland. Shirtless; his skin is navy with a cyan pattern that repeats
+# inside itself (a triangle of triangles across the chest), and the hair is a cloud of bumps on bumps. Purple
+# flares. idle b: the pattern turns inside out, the line inside the line. 16x32. An original design.
+name: npc_fractal_man
+frame: 16x32
+palette:
+  . = transparent
+  k = #141018     # outline, mouth
+  H = #7c4c2c     # hair
+  b = #48281c     # hair shadow
+  o = #e88830     # hair light
+  a = #142050     # skin
+  C = #40e0f0     # the pattern
+  w = #f8f8f8     # eyes
+  e = #1c0c2c     # flares
+anim: idle        frames: 0 1  fps: 2
+anim: idle_down   frames: 0 1  fps: 2
+anim: idle_up     frames: 2 3  fps: 2
+anim: idle_left   frames: 4 5  fps: 2
+anim: idle_right  frames: 4 5  fps: 2  flipX: true
+anim: walk_down   frames: 0 1  fps: 4
+anim: walk_up     frames: 2 3  fps: 4
+anim: walk_left   frames: 4 5  fps: 4
+anim: walk_right  frames: 4 5  fps: 4  flipX: true
+
+frame 0: down a
+...kk.kkkk.kk...
+..kHHkHHHHkHHk..
+.kkHoHHooHHoHkk.
+kHHHHHbHHbHHHHHk
+kHoHbHHHHHHbHoHk
+.kHHHoHbbHoHHHk.
+kHbHHHHHHHHHHbHk
+kHHoHbHooHbHoHHk
+.kHHHkkkkkkHHHk.
+kHbHkaaaaaakHbHk
+kHHkaCwaawCakHHk
+.kHkaaaCCaaakHk.
+.kHkaCaaaaCakHk.
+..kbkaakkaakbk..
+...kkaaaaaakk...
+....kaaCCaak....
+....kaaaaaak....
+.kkkaaaaaaaakkk.
+kaaaaaaCCaaaaaak
+kaakaaCaaCaakaak
+kaakaCCCCCCakaak
+kaakCaCaaCaCkaak
+kaakCCCCCCCCkaak
+kCakaaaaaaaakaCk
+kaCkaaaaaaaakCak
+....keeeeeek....
+..keeeekkeeeek..
+..keeeekkeeeek..
+..keeeekkeeeek..
+.keeeekkkkeeeek.
+.keeeek..keeeek.
+.kkkkkk..kkkkkk.
+
+frame 1: down b (the pattern turns over)
+...kk.kkkk.kk...
+..kHHkHHHHkHHk..
+.kkHoHHooHHoHkk.
+kHHHHHbHHbHHHHHk
+kHoHbHHHHHHbHoHk
+.kHHHoHbbHoHHHk.
+kHbHHHHHHHHHHbHk
+kHHoHbHooHbHoHHk
+.kHHHkkkkkkHHHk.
+kHbHkaaaaaakHbHk
+kHHkaCwaawCakHHk
+.kHkaaaCCaaakHk.
+.kHkaCaaaaCakHk.
+..kbkaakkaakbk..
+...kkaaaaaakk...
+....kaaCCaak....
+....kaaaaaak....
+.kkkCCCCCCCCkkk.
+kaaaCCCaaCCCaaak
+kaakCCaCCaCCkaak
+kaakCaaaaaaCkaak
+kaakaCaCCaCakaak
+kaakCCCCCCCCkaak
+kCakaaaaaaaakaCk
+kaCkaaaaaaaakCak
+....keeeeeek....
+..keeeekkeeeek..
+..keeeekkeeeek..
+..keeeekkeeeek..
+.keeeekkkkeeeek.
+.keeeek..keeeek.
+.kkkkkk..kkkkkk.
+
+frame 2: up a
+...kk.kkkk.kk...
+..kHHkHHHHkHHk..
+.kkHoHHooHHoHkk.
+kHHHHHbHHbHHHHHk
+kHoHbHHHHHHbHoHk
+.kHHHoHbbHoHHHk.
+kHbHHHHHHHHHHbHk
+kHHoHbHooHbHoHHk
+kHHHHbHHHHbHHHHk
+kHbHHHHooHHHHbHk
+kHHoHHbHHbHHoHHk
+.kHHbHHHHHHbHHk.
+.kHHHHoHHoHHHHk.
+..kbHHHbbHHHbk..
+...kkkkkkkkkk...
+....kaaaaaak....
+....kaaaaaak....
+.kkkaaaaaaaakkk.
+kaaaaaaCCaaaaaak
+kaakaaCaaCaakaak
+kaakaCCCCCCakaak
+kaakCaCaaCaCkaak
+kaakCCCCCCCCkaak
+kCakaaaaaaaakaCk
+kaCkaaaaaaaakCak
+....keeeeeek....
+..keeeekkeeeek..
+..keeeekkeeeek..
+..keeeekkeeeek..
+.keeeekkkkeeeek.
+.keeeek..keeeek.
+.kkkkkk..kkkkkk.
+
+frame 3: up b (the pattern turns over)
+...kk.kkkk.kk...
+..kHHkHHHHkHHk..
+.kkHoHHooHHoHkk.
+kHHHHHbHHbHHHHHk
+kHoHbHHHHHHbHoHk
+.kHHHoHbbHoHHHk.
+kHbHHHHHHHHHHbHk
+kHHoHbHooHbHoHHk
+kHHHHbHHHHbHHHHk
+kHbHHHHooHHHHbHk
+kHHoHHbHHbHHoHHk
+.kHHbHHHHHHbHHk.
+.kHHHHoHHoHHHHk.
+..kbHHHbbHHHbk..
+...kkkkkkkkkk...
+....kaaaaaak....
+....kaaaaaak....
+.kkkCCCCCCCCkkk.
+kaaaCCCaaCCCaaak
+kaakCCaCCaCCkaak
+kaakCaaaaaaCkaak
+kaakaCaCCaCakaak
+kaakCCCCCCCCkaak
+kCakaaaaaaaakaCk
+kaCkaaaaaaaakCak
+....keeeeeek....
+..keeeekkeeeek..
+..keeeekkeeeek..
+..keeeekkeeeek..
+.keeeekkkkeeeek.
+.keeeek..keeeek.
+.kkkkkk..kkkkkk.
+
+frame 4: left a
+.....kk.kk......
+....kHHkHHkk....
+...kHoHHoHHHk...
+..kHHHHbHHoHHk..
+.kHoHbHHHHHbHHk.
+.kHHHHoHHbHHoHk.
+kHbHHHHHoHHHHHHk
+kHHoHbHHHHbHoHHk
+.kkkkkHHoHHHHbk.
+.kaaakHHHHbHHHk.
+.kawakHbHHHoHk..
+kaaaaakHHHHHHk..
+.kaCaakHHbHHk...
+.kkaaakHHHHk....
+..kaaakkHHk.....
+...kaCak........
+...kkaaaak......
+...kaaCaaak.....
+...kaCkCaak.....
+...kCCkCCak.....
+...kaCkaCak.....
+...kCCkCCCk.....
+...kaakaaak.....
+...kaCkaaak.....
+...keeeeeek.....
+....keeeeek.....
+....keeeeek.....
+....keeeeek.....
+...keeeeeek.....
+..keeeeeeek.....
+..keeeeeeeek....
+..kkkkkkkkkk....
+
+frame 5: left b (the pattern turns over)
+.....kk.kk......
+....kHHkHHkk....
+...kHoHHoHHHk...
+..kHHHHbHHoHHk..
+.kHoHbHHHHHbHHk.
+.kHHHHoHHbHHoHk.
+kHbHHHHHoHHHHHHk
+kHHoHbHHHHbHoHHk
+.kkkkkHHoHHHHbk.
+.kaaakHHHHbHHHk.
+.kawakHbHHHoHk..
+kaaaaakHHHHHHk..
+.kaCaakHHbHHk...
+.kkaaakHHHHk....
+..kaaakkHHk.....
+...kaCak........
+...kkaaaak......
+...kCCaCCCk.....
+...kCakaCCk.....
+...kaakaaCk.....
+...kCakCaCk.....
+...kaakaaak.....
+...kCCkCCCk.....
+...kCakCCCk.....
+...keeeeeek.....
+....keeeeek.....
+....keeeeek.....
+....keeeeek.....
+...keeeeeek.....
+..keeeeeeek.....
+..keeeeeeeek....
+..kkkkkkkkkk....
