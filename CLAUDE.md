@@ -93,8 +93,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - **Lucky has three eyes.** Every drawing of Lucky shows all three: sprites, portraits, icons, anything new.
   What Lucky wears over them has a lens for each. The Spiky Slime Sunglasses have three.
 - **No real people.** No real musician, politician or public figure appears as a character or gets invented
-  dialogue. The game uses original stand-ins, already written in the bible. Do not add a name or a likeness that
-  points at a real person.
+  dialogue. The game uses original stand-ins, already written in the bible. Do not add a likeness that points
+  at a real person. Names follow the rule at the end of this item.
   One exception, and it is Lucky's: the poopoopeepee man's list (Chapter 4) says the names of real singers out
   loud. They are names he says. None of them appears, none gets a line, and his own sprite is an original
   design. Use the list as the bible has it and do not add to it.
@@ -103,6 +103,14 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   Phoenix's GREGGIN' (Chapter 12) is the same nod, and the same exception.
   A third exception, also Lucky's: W. O. WILLIAMS, one line in David's board log at the VFW (Chapter 8), an
   homage. It is written, never said, and nothing ties it to Sledge, who is an original character.
+  **A name is not a picture.** This is Lucky's amendment. A real musician's name can be said or written as a
+  reference. No on-screen depiction of a real musician ever goes with their real name: no sprite, portrait or
+  stand-in carries one, and nothing on screen says who a stand-in stands for. The three exceptions above stand
+  as written. A name that is in the comics, or that Lucky gave, goes in as written. A name you add is a call,
+  and you list it in the pull request. A real person who is not a musician still needs Lucky's word.
+  Two names from the comics are in Chapter 3. Joni Mitchell is in Shannon's heckle in the Dome, said once, and
+  Shannon's shirt is never legible and never shows a face. Steve Jobs is what Lucky calls Diego at the gala,
+  said once. He is not a musician, so that one is Lucky's exception. Nobody by that name appears.
 - **Original designs only.** The Soy Boys are types, not copies of anyone else's characters. The same goes for
   every sprite.
 - **Lines from the comics are verbatim.** A line the bible quotes without a *(new)* tag comes from

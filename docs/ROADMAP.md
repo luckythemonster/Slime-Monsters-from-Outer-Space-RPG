@@ -232,7 +232,6 @@ Use the bible's Default until Lucky answers. Ask again when the chapter's spec i
 | Ch 10 | Trace of Mom; backing out mid-fight; the cymbal answer; the lady in the summon | Chapter 10 brief, the rider's open questions |
 | Ch 10 | A cultural read of the ceremony | Chapter 10 brief, the rider's "Before this ships" |
 | Ch 11 | Diego's postcards | bible 7 |
-| Ch 3 | The BAJONKA summon: built or not | bible 11 |
 | Any time | Whether the Zerkel Pit lot becomes walkable | bible 9 |
 
 ## Cutting

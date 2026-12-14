@@ -125,7 +125,7 @@ Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Baj
 
 ### New pieces it needs
 
-1. **A Bajonka summon.** Not in DESIGN.md yet. Proposed: command **BAJONKA**, unlocked at the Potato Belt dock ("Hey... is that a dog?"). The screen goes black. THUD. One non-boss enemy is gone, stacked like cordwood. On a boss she drops a contract and it loses a turn reading. Cost: one page added to the band agreement. The more you lean on her, the deeper the rider is buried. In Chapter 9 the command greys out with every other one under the tractor beam, and she comes anyway.
+1. **A Bajonka summon.** *(canon, Lucky: the command is built in Chapter 3; bible decision 38)* Its rules are in `docs/chapters/CH03_DESIGN.md`, "BAJONKA", and they start from this proposal: command **BAJONKA**, unlocked at the Potato Belt dock ("Hey... is that a dog?"). The screen goes black. THUD. One non-boss enemy is gone, stacked like cordwood. On a boss she drops a contract and it loses a turn reading. Cost: one page added to the band agreement. The more you lean on her, the deeper the rider is buried. In Chapter 9 the command greys out with every other one under the tractor beam, and she comes anyway.
 2. **Lucky is half human, and the human half is Dad.** *(canon, Lucky)* Mom is a rainbow slime monster who lives in an alternate dimension, Anozira. Dad is a human corporate fascist. This makes the HUD heredity: every color Lucky turns is Mom's side, and beige is Dad's. A human who married a rainbow has spent Lucky's whole life asking them to pick one color. The band has never heard any of this before the scene.
 3. **The rider.** The last page of the band agreement, there since Room 4.
 
