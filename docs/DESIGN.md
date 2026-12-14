@@ -222,8 +222,8 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 ### CS-09 `ep0_ryan_arrives` (Room 3 proximity trigger, once) — Toon 0 → 1
 1. `sfx door`; `spawn ryan sprite:ryan_loaded 1 6` (the impossible stack: a 16×40 sheet, or `ryan` plus a `hardware_stack` object moved in lockstep); `move ryan "RRRRRRRRRRRRRRRRRRR" wait:true` to (20,6).
 2. `say phoenix` "My brain thinks that's structurally impossible." `say brian` "That's the drummer."
-3. Bajonka sits at (20,7) with the clipboard (`bajonka` sheet, `clipboard_sit` frame). `face ryan down`; `anim ryan ryan_nod wait:true`; `wait 400`; `sfx sneeze`; `anim bajonka sneeze wait:true`.
-4. `camera fade out 250`; `sprite bajonka bajonka` (clipboard gone, `idle_down`); `setEntity room4_door sprite:soundproof_door_open`; `despawn ryan`; `camera fade in 250`.
+3. Bajonka sits at (20,7) with the clipboard (`bajonka` sheet, `clipboard_sit` frame). `face ryan down`; `anim ryan ryan_nod wait:true`; `wait 400`.
+4. `camera fade out 250`; `sfx sneeze` in the dark; `sprite bajonka bajonka` (clipboard gone, `idle_down`); `setEntity room4_door sprite:soundproof_door_open`; `despawn ryan`; `camera fade in 250`.
 5. `say phoenix` "My brain has questions. My brain is choosing not to ask them."; `set flags.ryanArrived, hasBajonka`; **[EXT]** autosave 3 already happened on entering the hall; from this line Bajonka is a live `save` entity.
 
 ### CS-10 `ep0_room4_setup` (`room4.onFirstEnter`) — Toon 1
@@ -245,8 +245,8 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 1. `music null`; `sfx cymbal` (2 s decay); `say narrator` "Slime drips off the ceiling. And the cymbals. And Ryan."
 2. `say lucky` "Holy shit. You're a machine."
 3. `say ryan_caption` "[I am literally a hostage.]"; `say narrator` "Ryan picks up his stick bag. He looks at the door." `say brian` "Don't. You're good. You're the first drummer I've met who lands on the grid." `say brian portrait:brian_smug` "Ignore the slime. I do." `say narrator` "It is the last nice thing Brian does." `say ryan_caption` "[He has a point about the grid.]"; `say ryan` "So, do I get the gig?"
-4. `set vars.contractPages = 3 + vars.saveCount` (**[EXT]** arithmetic in `set`; fallback: `inc` from a base of 3 at each save); `spawn bajonka sprite:bajonka 12 3`; `move bajonka "DDL" wait:true`; `anim bajonka trot_drop wait:true`; `spawn contract sprite:contract 11 5`; `sfx thud`; `move bajonka "R" wait:true`; `anim bajonka idle_down`.
-5. `say narrator` "Bajonka drops a {var:contractPages}-page, legally binding band agreement onto the snare, turns around, and sits down."
+4. `set vars.contractPages = 3 + vars.saveCount` (**[EXT]** arithmetic in `set`; fallback: `inc` from a base of 3 at each save); `blackout` (Bajonka is never seen acting): in the dark, `spawn contract sprite:contract 11 5`; `sfx thud`;
+5. still dark, `say narrator` "Bajonka drops a {var:contractPages}-page, legally binding band agreement onto the snare, turns around, and sits down." The lights come up on the contract on the snare and no dog.
 6. `party add ryan` (toast "Ryan joined the band. He is not available."); `give item:band_agreement`; `set flags.auditionDone, ryanJoined, monthLater` (the month flag goes on the page *before* the save, so a page initialed here reloads straight into ONE MONTH LATER instead of an empty Room 4); `save` (Bajonka's prompt reads "INITIAL HERE TO ACKNOWLEDGE RHYTHM SECTION").
 7. `camera fade out 300`; `teleport room4 5 8` (same map, re-dressed by conditions: pedalboard and iced coffee in, contract out, drip in). Room 4's `onEnter` runs `ep0_month_later`, which owns the ONE MONTH LATER card, so the live path and a reload of the contract page both show it.
 
@@ -284,7 +284,7 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 14. `say lucky` "I literally didn't say anything about a house…" `say brian` "I know what you meant! My property values are fine! You're just jealous of my equity!"
 15. `anim brian brian_stuff_cables wait:false`; `wait 800`; `despawn pedalboard`; `despawn coffee_cup`; `move brian` to the door `speed:run wait:true`; `sfx door_slam`; `camera shake 300 0.02`; **[EXT]** `camera tear 2` (2 px, 3 frames); `despawn brian`; `party remove brian`; `give item:fried_pedalboard` (toast "Got Fried Pedalboard. It is all he left.").
 16. `wait 1500`; `say ryan_caption` "[Well. His timing was terrible anyway.]"
-17. `sfx door` (creak); `spawn bajonka sprite:bajonka 4 11`; `move bajonka "UUUURRR" wait:true` to the mic stand; `anim bajonka trot_drop wait:true`; `spawn gig_flyer sprite:flyer_crumpled 7 7`; `sfx sneeze`; `move bajonka "LLLDDDD" wait:true`; `despawn bajonka`; `set flags.brianQuit`. The Room 4 door refuses until the flyer is read (`ep0_room4_exit_flyer`: "She dropped something by the mic stand. She does not drop things."), so night never arrives by a skipped pickup.
+17. `blackout`: in the dark, `sfx door` (creak); `spawn gig_flyer sprite:flyer_crumpled 7 7`; `sfx sneeze`; `sfx door`. The lights come up on the flyer by the mic stand. `set flags.brianQuit`. The Room 4 door refuses until the flyer is read (`ep0_room4_exit_flyer`: "She dropped something by the mic stand. She does not drop things."), so night never arrives by a skipped pickup.
 
 ### CS-15 `ep0_gig_flyer` (interact, the crumpled flyer)
 1. **[EXT]** `insert flyer_gig` (a centered window with the flyer sprite over a narrator line; fallback: narrator line only); `say narrator` "GIG TONIGHT: PALMER'S BAR — NO GUITAR SOLO NECESSARY."
@@ -308,8 +308,8 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 8. `choice` [RAGE → `set vars.quitResponse 0`; `say lucky portrait:lucky_rage` "{shake}You don't get to be scared of the best thing you've ever done!{/shake}" / PLEAD → `set vars.quitResponse 1`; `sprite player lucky_deflated`; `say lucky portrait:lucky_deflated` "One more show. One. You don't even have to let go." / JOKE → `set vars.quitResponse 2`; `say lucky portrait:lucky_rage` "We'll put you on the flyer as a weather event."]. On `flags.letGo` one narrator line follows the comic line and carries the complicity — RAGE: "They asked the universe for this. They watched him let go." / PLEAD: "He already let go once. That was the show." / JOKE: "Weather doesn't choose. He did."; the comic lines never change, and the other branch adds nothing.
 9. `say ryan` "Yep." (every branch); `move ryan "UUUUUU" wait:true`; `despawn ryan`; `party remove ryan`; `set flags.ryanQuit`; `give item:tinny_ride_cymbal` (toast "Got Tinny Ride Cymbal. He left it on the kit.").
 10. `say phoenix` "My brain thinks he's scared." `sprite player lucky_rage` (PLEAD returns to rage here); `say lucky portrait:lucky_rage` "I don't care what he is."
-11. **Stinger.** `sfx rubble`; `anim drywall drywall_lift wait:true`; `spawn bajonka sprite:bajonka 14 8` (`keys_sit` frame); `move bajonka "LLL" wait:true`; `give item:van_keys`; **[EXT]** `insert itinerary` — "POTATO BELT: TOMORROW" circled in red (fallback: `say narrator` "A folded itinerary under her collar. POTATO BELT: TOMORROW, circled in red."); `give item:tour_itinerary` (the reveal, then the toast).
-12. `say lucky portrait:lucky_rage` "We don't have a drummer."; `sfx sneeze`.
+11. **Stinger.** `blackout`: in the dark, `sfx rubble`; `anim drywall drywall_lift wait:true`; `spawn van_keys 15 9`; `sfx van_keys`. The lights come up on the lifted slab and the keys on the floor; no dog. `give item:van_keys`; **[EXT]** `insert itinerary` "A folded itinerary, still warm from her collar. POTATO BELT: TOMORROW, circled in red."; `give item:tour_itinerary` (the reveal, then the toast).
+12. `say lucky portrait:lucky_rage` "We don't have a drummer."; `sfx sneeze` (off-screen).
 13. `set flags.ch1Complete`; `camera fade out 400` (the cards are the last image of the chapter); `caption "NEXT: THE POTATO BELT" 2200 style:flyer`; `caption "(DRUMMER WANTED)" 1600 style:flyer`; `save` (prompt "INITIAL HERE TO END CHAPTER 1"); `camera fade out 1000`; return to Title with CONTINUE enabled.
 
 ### Shop and save scripts
@@ -430,9 +430,10 @@ Durations in rounds; reapplying refreshes; TEMPO UP and TEMPO DOWN cancel each o
 | **BAKED** (Half-Ounce) | SPD −3, DEF +3. | 3 | — |
 | **ON HOLD** (cop) | Countdown to backup. | 2 | scripted |
 | **TUNING** | Incoming halved (TUNE). | until next turn | — |
-| **KO** | Out. Lucky's `ko` frame is a puddle. | — | Tater Tot Hotdish |
+| **KO** | Out. Lucky's `ko` frame is a puddle. | — | Tater Tot Hotdish, Jumper Cables |
+| **ENCORE** (Lighter) | The first drop this fight gets back up at 25%. | the fight | — |
 
-Status icons (8×8, UI atlas): `icon_dazed`, `icon_deaf`, `icon_outoftune`, `icon_tempo_down`, `icon_tempo_up`, `icon_bristling`, `icon_slimed`, `icon_baked`, `icon_onhold`, `icon_ko`.
+Status icons (8×8, UI atlas): `icon_dazed`, `icon_deaf`, `icon_outoftune`, `icon_tempo_down`, `icon_tempo_up`, `icon_bristling`, `icon_slimed`, `icon_baked`, `icon_onhold`, `icon_ko`, `icon_encore`.
 
 ### Enemy AI format
 Each enemy has an `ai` list in `enemies.json`; rows whose `if` holds (the §5.3 evaluator plus `hp`, `hpPct`, `round`, `allies`, `toon`, `partyHas('status')`) are chosen weighted-random. Targeting: `random`, `lowestHp`, `highestAtk`, `notRyan`, `self`, `all`.
@@ -613,6 +614,8 @@ Start: **$4**, Half-Ounce (×4), Beat-Up Guitar equipped, Spiky Slime Sunglasses
 | Gas Station Coffee | 4 | +6 AMP. | Café; Brian gives 2 on joining |
 | Hand Warmer | 5 | Cure DEAF and TEMPO DOWN, heal 8. | Café; pawn after the skip |
 | Tater Tot Hotdish | 15 | Revive at 50% HP. | Fridge (1); café after the skip |
+| Jumper Cables | 8 | Revive at 25% HP. | Pawn |
+| Lighter | 12 | ENCORE on one member: the first time they drop this fight, they get back up at 25%. In a fight only. | Pawn after the skip |
 | Half-Ounce (×4) | pawn pays $20 for the lot | "Session": party AMP to max, BAKED 3. Usable on the map. | Start |
 | Fried Pedalboard | pawn pays $11 | Key item / RIG (ATK +4, 15% self OUT OF TUNE per RIFF). | Brian leaves it |
 
@@ -646,7 +649,7 @@ Key items (never sold, never used from the menu): Flyer (blank, until posted), B
 
 Not drawn: the Beat-Up Guitar, the Trash Bag and the Hoodie are the plain sprites. Earplugs and the Band Sticker are too small to see. Brian and Ryan's gear is locked and their sprites never change.
 
-**Shops (`shops.json`).** `cafe` (barista): Pizza Slice, Gas Station Coffee, Hand Warmer; Tater Tot Hotdish after `monthLater`. `pawnshop` (pawn door): Thrift Telecaster, Earplugs, Band Sticker; after `monthLater` also P-Bass Copy and Hand Warmer. Buys the Fried Pedalboard $11, the Half-Ounce $20, the Jacket $20, anything else at half price; refuses key items.
+**Shops (`shops.json`).** `cafe` (barista): Pizza Slice, Gas Station Coffee, Hand Warmer; Tater Tot Hotdish after `monthLater`. `pawnshop` (pawn door): Thrift Telecaster, Earplugs, Band Sticker, Jumper Cables; after `monthLater` also P-Bass Copy, Hand Warmer and Lighter. Buys the Fried Pedalboard $11, the Half-Ounce $20, the Jacket $20, anything else at half price; refuses key items.
 
 **Money budget.** $4 + couch cushions $2 (one-time apartment find) + drone $2 + day hub $21 + Billboard $12 + night hub $24 + pedalboard $11 + weed $20 = **$96 maximum**; a typical full-clear has ~$45 by the month skip — one instrument and a few items. Selling the weed for a bass is the slice's one economic choice; Phoenix comments at Palmer's either way ("We sold the weed for this." / "We kept the weed for this."). Nothing in the slice costs more than $26; the $40 cymbal from the levels proposal is cut (the ride cymbal is a key item gag instead).
 
@@ -804,7 +807,7 @@ Frame 0 is the start of Ryan's first turn after `eternityArmed`. `pocket` (7/8, 
 | 20–59 | Caption [I am not trapped in the goo. The goo is trapped in the pocket.] appears instantly. | Everything else freezes mid-frame (anims paused). | Command window closes (4-frame vertical collapse). | Music drops to triangle + kick only (pulse channels to volume 0). |
 | 60–119 | Pan 100 px left and 24 px up over 60 frames (4 px/frame for 20 frames, then 1 px/frame; x and y scheduled separately) so the kit's center (228, 120) lands at screen center (128, 96). | Slime drip particles (6-frame, 3 per second) reverse direction and rise. | Status window slides down off-screen (56 px over 20 frames). | Kick doubles (every eighth). |
 | 120–179 | White flash 6 frames at 120. 2 px shake 120–179. | `transform ryan → ryan_eternity` (64×64) frame 0, centered where the kit was; background swaps `palmers` → `black_hole`. | Message strip reads "RHYTHM"; border rule → `#a050c0`. | Hard cut to `rhythm_achieved` (7/8, 60 BPM doom); the first hit is the lowest triangle note with a 400 ms pitch fall. |
-| 180–299 | 4 px shake on every doom downbeat (frames 180, 240) for 8 frames each. | `ryan_eternity` loops 6 frames at 8 fps; the palette cycles inward one index every 5 frames. Every downbeat spawns an SFX word — **DOOM** (48×16) at 180, **CRACK** (48×16) at 234, **THUD** (40×16) at 288 (900 ms apart) — at a point on a 48 px ring around Ryan, drifting 1 px/frame toward him (gravity) and staying. Each word fires its `damage`/`background`/`camera` event as it lands (DOOM: 999 to every enemy; CRACK: `palmers_roof_peel` background; THUD: 1200 ms shake). | Window borders in the Toon-4 palette. | `doom` / `crack` / `thud` sub-bass thumps (40 / 50 / 30 Hz with noise tails) on their frames; noise open hat every beat; pulse1 a detuned drone pair 8 cents apart on the root. |
+| 180–299 | 4 px shake on every doom downbeat (frames 180, 240) for 8 frames each. | `ryan_eternity` loops 6 frames at 8 fps; the palette cycles inward one index every 5 frames. Every downbeat spawns an SFX word — **DOOM** (48×16) at 180, **CRACK** (48×16) at 234, **THUD** (40×16) at 288 (900 ms apart) — at a point on a 48 px ring around Ryan, drifting 1 px/frame toward him (gravity). DOOM and CRACK hold a beat and burst into 2 px shards like every battle word; THUD stays up until the destruction throws it at the ceiling, where it bursts. Each word fires its `damage`/`background`/`camera` event as it lands (DOOM: 999 to every enemy; CRACK: `palmers_roof_peel` background; THUD: 1200 ms shake). | Window borders in the Toon-4 palette. | `doom` / `crack` / `thud` sub-bass thumps (40 / 50 / 30 Hz with noise tails) on their frames; noise open hat every beat; pulse1 a detuned drone pair 8 cents apart on the root. |
 | 300–359 | Caption top-left: [Rhythm achieved.] | Lucky and Phoenix swap to their `_plaster` variants (white dusting). The cops' `flee` frames slide off left. | — | Beat 3 of the doom riff. |
 | 360 | `win` is emitted; the battle scene hands off to the destruction sequence before the SET BREAK strip. | | | |
 

@@ -14,7 +14,7 @@ export const COMMANDS = new Set([
   'say', 'choice', 'if', 'set', 'inc', 'give', 'take', 'party', 'move', 'face', 'teleport',
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
-  'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop',
+  'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
 ]);
 
 const END = Symbol('end');
@@ -383,6 +383,30 @@ export class EventRunner {
   async cmd_camera(arg) { await this.explore.camera(arg); }
 
   async cmd_wait(ms) { await this.delay(Number(ms) || 0); }
+
+  /**
+   * {"blackout": {"ms": 300, "hold": 400, "refresh": true}, "then": [ … ]}: the lights go out, the `then`
+   * block runs on a black screen (dialogue boxes still show), the screen holds, and the lights come up on
+   * the result. How Bajonka acts in a room: nobody sees her do it (docs/STORY_BIBLE.md, voice rules).
+   * `refresh` re-evaluates the map's entity conditions in the dark, so a save point that moved appears
+   * there before the lights come up rather than after the script ends.
+   */
+  async cmd_blackout(arg, cmd, ctx) {
+    const opts = arg && typeof arg === 'object' ? arg : {};
+    const ms = opts.ms ?? 300;
+    await this.explore.camera({ fade: 'out', ms });
+    let result;
+    try {
+      result = await this.exec(Array.isArray(cmd.then) ? cmd.then : [], ctx);
+    } finally {
+      if (!this.destroyed) {
+        if (opts.refresh) this.explore.refreshConditions();
+        await this.delay(opts.hold ?? 400);
+        await this.explore.camera({ fade: 'in', ms });
+      }
+    }
+    return result;
+  }
 
   /** {"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"|"flyer"} (E8) */
   async cmd_caption(text, cmd) {

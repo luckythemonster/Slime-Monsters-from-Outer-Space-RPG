@@ -20146,20 +20146,26 @@
         "w": 8,
         "h": 8
       },
-      "node_owned": {
+      "icon_encore": {
         "x": 52,
         "y": 42,
         "w": 8,
         "h": 8
       },
-      "node_open": {
+      "node_owned": {
         "x": 60,
         "y": 42,
         "w": 8,
         "h": 8
       },
-      "node_locked": {
+      "node_open": {
         "x": 68,
+        "y": 42,
+        "w": 8,
+        "h": 8
+      },
+      "node_locked": {
+        "x": 76,
         "y": 42,
         "w": 8,
         "h": 8

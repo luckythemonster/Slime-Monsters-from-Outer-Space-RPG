@@ -95,7 +95,7 @@ export default class MenuScene extends Phaser.Scene {
 
   memberLabel(m) {
     const s = this.state.party.stats(m.id);
-    return `${this.state.party.def(m.id).name} HP${m.hp}/${s.maxHp}`;
+    return `${this.state.party.def(m.id).name} ${m.hp <= 0 ? 'DOWN' : `HP${m.hp}/${s.maxHp}`}`;
   }
 
   async items() {
@@ -113,10 +113,25 @@ export default class MenuScene extends Phaser.Scene {
         if (this.closed || m < 0) continue;
       }
       const eff = item.def.effect || {};
-      const d = this.state.party.heal(members[m].id, { hp: eff.hp || 0, amp: eff.amp || 0 });
+      const who = members[m];
+      const name = this.state.party.def(who.id).name;
+      const down = who.hp <= 0;
+      // A revive (the Hotdish, the Jumper Cables) only works on someone who is down; anything else waits for one.
+      if (item.def.battleOnly) { await this.ui.toast('Save it for a fight.'); continue; }
+      if (eff.revive && !down) { await this.ui.toast(`${name} is still standing.`); continue; }
+      if (!eff.revive && down) { await this.ui.toast(`${name} is down. That takes a revive.`); continue; }
+      if (eff.revive) {
+        who.hp = Math.max(1, Math.floor((this.state.party.stats(who.id).maxHp * eff.revive) / 100));
+        who.status = (who.status || []).filter((st) => st !== 'KO');
+        inv.remove(item.id, 1);
+        audioCall('sfx', 'item');
+        await this.ui.toast(`${name} is back up. HP ${who.hp}`);
+        continue;
+      }
+      const d = this.state.party.heal(who.id, { hp: eff.hp || 0, amp: eff.amp || 0 });
       inv.remove(item.id, 1);
       audioCall('sfx', 'item');
-      await this.ui.toast(`${this.state.party.def(members[m].id).name}: +${d.hp} HP${d.amp ? ` +${d.amp} AMP` : ''}`);
+      await this.ui.toast(`${name}: +${d.hp} HP${d.amp ? ` +${d.amp} AMP` : ''}`);
     }
   }
 

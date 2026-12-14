@@ -227,7 +227,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 49, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 8 + 12 PRACTICE riffs): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 50, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1051,6 +1051,36 @@ group('ch2: statuses', (check) => {
   h.find('lucky').hp = 10; h.inflict(h.find('lucky'), 'OUT_OF_TUNE', 3);
   h.act('diego', { cmd: 'riff', riff: 'positive_vibration', target: 'lucky' });
   check(h.find('lucky').hp === 10 + Math.floor(h.find('lucky').maxHp * 0.3) && !hasStatus(h.find('lucky'), 'OUT_OF_TUNE'), 'Positive Vibration: 30% and in tune');
+  // Pit Rule: grayed while nobody is down; once someone is, it picks from the fallen and stands them up at 30%.
+  const pr = model({ party: [seed('lucky', 9), seed('diego', 9)], rng: zeroRng, enemyIds: ['folded_arms'] });
+  pr.start();
+  const prEntry = () => pr.riffMenu('diego').find((e) => e.id === 'pit_rule');
+  check(prEntry() && prEntry().disabled && prEntry().reason === 'nobody is down', 'Pit Rule: grayed while nobody is down');
+  check(pr.act('diego', { cmd: 'riff', riff: 'pit_rule', target: 'lucky' }) === false && !pr.find('lucky').ko, 'Pit Rule does nothing on the standing');
+  pr.damage(pr.find('lucky'), 9999, { by: 'folded_arms' });
+  check(!prEntry().disabled && JSON.stringify(pr.targetsFor('diego', 'riff', 'pit_rule')) === JSON.stringify({ mode: 'ally', targets: ['lucky'] }), 'Pit Rule targets the fallen');
+  const ampBefore = pr.find('diego').amp;
+  pr.act('diego', { cmd: 'riff', riff: 'pit_rule', target: 'lucky' });
+  check(!pr.find('lucky').ko && pr.find('lucky').hp === Math.floor(pr.find('lucky').maxHp * 0.3) && pr.find('diego').amp === ampBefore - 6, `Pit Rule revives at 30% for 6 AMP (hp ${pr.find('lucky').hp})`);
+  check(pr.events.some((e) => e.type === 'heal' && e.revive && e.target === 'lucky'), 'Pit Rule emits a revive');
+  // Jumper Cables: 25%. The Lighter: ENCORE, the first drop stands back up at 25%, the second one sticks.
+  const jc = model({ party: [seed('lucky', 9), seed('phoenix', 9)], rng: zeroRng, enemyIds: ['folded_arms'], inventory: [{ id: 'jumper_cables', qty: 1 }, { id: 'lighter', qty: 1 }] });
+  jc.start();
+  check(jc.usableItems().find((i) => i.id === 'jumper_cables').disabled === true, 'Jumper Cables: grayed while nobody is down');
+  jc.act('phoenix', { cmd: 'item', item: 'lighter', target: 'lucky' });
+  check(hasStatus(jc.find('lucky'), 'ENCORE') && jc.itemsUsed.includes('lighter'), 'the Lighter puts ENCORE on Lucky');
+  check(jc.damage(jc.find('lucky'), 9999, { by: 'folded_arms' }) === true && !jc.find('lucky').ko && jc.find('lucky').hp === Math.floor(jc.find('lucky').maxHp * 0.25) && !hasStatus(jc.find('lucky'), 'ENCORE'), 'ENCORE: the first drop gets back up at 25%');
+  check(jc.events.some((e) => e.type === 'text' && /ENCORE/.test(e.text)) && !jc.ended, 'the room calls them back, and the fight goes on');
+  jc.damage(jc.find('lucky'), 9999, { by: 'folded_arms' });
+  check(jc.find('lucky').ko, 'ENCORE is once');
+  jc.act('phoenix', { cmd: 'item', item: 'jumper_cables', target: 'lucky' });
+  check(!jc.find('lucky').ko && jc.find('lucky').hp === Math.floor(jc.find('lucky').maxHp * 0.25), 'Jumper Cables revive at 25%');
+  // ENCORE on the last one standing: the drop is not a wipe.
+  const solo = model({ party: [seed('lucky', 9)], rng: zeroRng, enemyIds: ['folded_arms'], inventory: [{ id: 'lighter', qty: 1 }] });
+  solo.start();
+  solo.act('lucky', { cmd: 'item', item: 'lighter', target: 'lucky' });
+  solo.damage(solo.find('lucky'), 9999, { by: 'folded_arms' });
+  check(!solo.ended && solo.result !== 'lose' && !solo.find('lucky').ko, 'ENCORE on the last one standing is not a game over');
   const np = (first) => {
     const mm = model({ party: [seed('lucky', 9), seed('diego', 9)], rng: zeroRng, enemyIds: ['folded_arms'] });
     mm.start();

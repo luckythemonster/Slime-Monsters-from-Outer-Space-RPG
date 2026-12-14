@@ -66,7 +66,7 @@ finds out it is good at one thing, playing through a raid, and gets paid in pota
   makes the player feel that: you can only hit hard when you are on Warner's beat.
 - Lucky refuses a clipboard. That refusal is paid off in Chapter 7, when they read one.
 - "Is that a dog?" happens for the first time. It is a gag here. It is the rescue in Chapter 9 and the plan in
-  Chapter 11. Stage it the same way every time: the question, a cut to a wall, THUD.
+  Chapter 11. Stage it the same way every time: the question, the lights go out, THUD in the dark.
 
 ### Where the player starts
 
@@ -99,7 +99,7 @@ Scene ids are proposals. Lines in quotes are canon unless marked *(new)* in the 
 | 11 | The set | pallet stage | "We are the Slime Monsters From Outer Space! This one's called Monsters!" Warner counts it in. The pit opens. Lucky's leg stretches across the stage to tweak a knob. | 2 |
 | 12 | Positive ID | the pit | "Command! Positive ID! It's the missing Vanguard biological asset! The pink slime!" / "Sector 4 underground! Execute breach! EXECUTE BREACH!" | 1 |
 | 13 | **Boss** | pallet stage | The roof detonates inward. Three Riot Drones. See below. | 3 |
-| 14 | The dock | loading dock | Silent. A guard: "Hey... is that a dog?" Cut to the wall. THUD. Bajonka loads a bass cabinet with her teeth. | 1 |
+| 14 | The dock | loading dock | Silent. A guard: "Hey... is that a dog?" The lights go out. THUD. In the dark, Bajonka loads a bass cabinet with her teeth. | 1 |
 | 15 | Door money | loading dock | The Promoter: "There is no door money. The gig was a stress test. And you passed." The clipboard, section 4A. Lucky slaps it into the mud: "I'm not joining your bureaucratic book club!" The sack: "I'm taking these as payment!" | 1 |
 | 16 | Orbit | the van | Diego eats a raw potato: "Honestly, guys? Great first gig. The energy was very grounding." The eviction warning. "My brain thinks we need to start selling merch." | 2 |
 | 17 | Stinger | the cup holder | A potato with Sharpie on it: "We are all slime." | 0 |

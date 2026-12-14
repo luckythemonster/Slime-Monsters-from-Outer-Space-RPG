@@ -261,6 +261,17 @@
     },
     "desc": "Ally takes half damage for 2."
   },
+  "pit_rule": {
+    "name": "Pit Rule",
+    "kind": "riff",
+    "who": "diego",
+    "level": 1,
+    "amp": 6,
+    "target": "fallen",
+    "revive": 30,
+    "anim": "riff",
+    "desc": "Somebody goes down, you pick them up. Revive at 30% HP."
+  },
   "play_fast": {
     "name": "Play Fast",
     "kind": "riff",

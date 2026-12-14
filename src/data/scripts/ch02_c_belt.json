@@ -159,14 +159,15 @@
     { "spawn": { "id": "amp_drag", "type": "object", "sprite": "obj_amp_bass", "x": 9, "y": 1, "solid": false } },
     { "move": { "who": "amp_drag", "path": ".DDD", "wait": false } },
     { "move": { "who": "player", "path": "DDDD", "band": true } },
-    { "spawn": { "id": "baj_run", "sprite": "bajonka_snare", "x": 7, "y": 1, "facing": "down", "ghost": true } },
-    { "move": { "who": "baj_run", "path": "DDDDDDDDDDLLL", "speed": "run" } },
+    { "blackout": { "ms": 300, "hold": 500, "refresh": true }, "then": [
+      { "despawn": "amp_drag" },
+      { "sfx": "stick_click" },
+      { "wait": 400 },
+      { "sfx": "sneeze" },
+      { "set": { "flags.rampSeen": true } }
+    ] },
     { "say": "Is she, uh. Is she crew?", "who": "warner" },
-    { "say": "My brain thinks she is management.", "who": "phoenix" },
-    { "sfx": "sneeze" },
-    { "despawn": "baj_run" },
-    { "despawn": "amp_drag" },
-    { "set": { "flags.rampSeen": true } }
+    { "say": "My brain thinks she is management.", "who": "phoenix" }
   ],
 
   "ch02_ramp_farmer_smoke": [

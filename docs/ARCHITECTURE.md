@@ -329,6 +329,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"emote": {"who": "lucky", "type": "!"}}` | Emote bubble: `! ? … ♪ ♥ zzz`. |
 | `{"camera": {"shake": 400, "intensity": 0.01}}` / `{"camera": {"flash": 200, "color": "#ffffff"}}` / `{"camera": {"fade": "out", "ms": 400}}` / `{"camera": {"pan": {"x":..,"y":..,"ms":..}}}` / `{"camera": {"follow": "player"}}` | Camera effects. Three more are counted in frames: `{"camera": {"bend": 60}}` (the screen border waves), `{"camera": {"tear": 6, "frames": 6}}` (the panel tears by that many px and snaps back), `{"camera": {"mosaic": 10}}` (pixelate out and back). |
 | `{"wait": 500}` | Milliseconds. |
+| `{"blackout": {"ms": 300, "hold": 400, "refresh": true}, "then": [ … ]}` | The lights go out over `ms`, the `then` block runs on a black screen (dialogue boxes still show), the screen holds `hold` ms, and the lights come up on the result. `refresh` re-evaluates the map's entity conditions in the dark, so a save point that moved is in place before the lights come up. Every time Bajonka acts in a room uses it (`docs/STORY_BIBLE.md`, voice rules). |
 | `{"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"}` | Title card over black. `style` is `plain` (the default), `tape` or `flyer`. |
 | `{"music": "rehearsal"}` / `{"music": null}` / `{"sfx": "squelch"}` | Audio. `{"music": {"volume": 0.4, "ramp": 0.5}}` moves the level of the song that is playing without restarting it. |
 | `{"battle": "encounterId", "onWin": [ … ], "onLose": "gameover" | [ … ]}` | Run a battle; continue after. |
@@ -458,7 +459,20 @@ on the spot; the script's reaction is queued behind the prompt, so the scene dra
 loop treats a `{ prompt }` turn as "answer, then continue" (a safety net: the event normally resolves while its batch plays). Under
 `autoAdvance` the window picks `ui.chooseIndex` (default 0, the first option; tests set `__slime.chooseIndex`). The answer is logged in
 `model.log` as `{ round, prompt, index }`; answering twice is a no-op.
-`tests/battle.test.mjs` must cover: damage formula, turn order ties, meter fill, KO handling, win/lose, each scripted battle's hooks (both answers of THE SET's choice).
+**Down and back up.** A party member at 0 HP is `ko`: no turn, no target, statuses cleared (sticky ones aside). `model.fallen()`
+lists the band members on stage who are down. Three things stand one back up, all through `model.revive(target, hp)`, which emits
+`{ type: 'status', status: 'KO', on: false }` (the scene swaps the KO pose for idle) and `{ type: 'heal', revive: true }` (the scene hops the
+sprite to its feet):
+- an item with `"effect": { "revive": <pct> }` (the Hotdish 50, the Jumper Cables 25). It targets only the fallen. On the pause menu it
+  works on a member who is down and on nobody else, and an HP item refuses a member who is down.
+- a riff with `"target": "fallen"` and `"revive": <pct>` (Diego's Pit Rule 30). The RIFF menu grays it "nobody is down" until someone is;
+  `targetsFor` hands the scene the fallen as an `ally` pick.
+- ENCORE, a status (the Lighter, `"battleOnly": true`, which the pause menu will not use). When its holder drops, `handleZero` lets the KO
+  play, then revives them at 25% (`ENCORE_PCT`) with the text "Lighters up. ENCORE!" and skips `onDefeat` and the end check: a drop under
+  ENCORE is never a wipe. It is spent by the drop and lasts the fight.
+After a fight a member who is down stays down (HP 0, `status: ['KO']`) until a revive, a level-up, or a full heal.
+
+`tests/battle.test.mjs` must cover: damage formula, turn order ties, meter fill, KO handling, revives, win/lose, each scripted battle's hooks (both answers of THE SET's choice).
 
 ### 8.1 The beat (Chapter 2 on)
 

@@ -50,7 +50,7 @@ first-time reader.
 | 14 | The set | 2 | `ch02_barn` | CS2-15 `ch02_take_stage`; **`ch02_monsters`** (THE PIT; the fuzz pedal; the leg) | 4 |
 | 15 | Positive ID | 1 to 3 | `ch02_barn` | CS2-16 `ch02_positive_id` (EXECUTE BREACH; the roof) | 1 |
 | 16 | **Boss** | 3 | `ch02_barn` | **`ch02_riot_solo`** (three Riot Drones; the crash; the rally) | 8 |
-| 17 | The dock | 1 | `ch02_dock` | CS2-17 `ch02_dock_gag` ("Hey... is that a dog?"; the wall; THUD) | 1 |
+| 17 | The dock | 1 | `ch02_dock` | CS2-17 `ch02_dock_gag` ("Hey... is that a dog?"; the lights go out; THUD) | 1 |
 | 18 | Load out | 1 | `ch02_barn_breach` | CS2-18 `ch02_load_out` ("Show's over! Load out!"); walk the breached barn to the back hall | 2 |
 | 19 | Door money | 1 | `ch02_dock` | CS2-19 `ch02_promoter` (the stress test; section 4A; the slap; the sack) | 3 |
 | 20 | Orbit | 2 | `ch02_van` | CS2-20 `ch02_orbit` (the raw potato; the eviction warning; merch) | 2 |
@@ -299,8 +299,8 @@ free, because it has to arrive twice as an event (scenes 6 and 13) and it cannot
    `say warner` "Sure. Yes. Until finals." *(new)*
 8. `say narrator` "He said 'until.' Everyone heard it." *(new)*
 9. `party add warner` (guest, pinned to Lucky's level); toast "Warner joined. For now."; `set flags.warnerJoined`.
-10. Bajonka hops down, walks to the door and sits. `sfx sneeze`. Control returns. Phoenix, Diego and Warner
-    follow.
+10. Diego goes to the window and Warner to the posters. `blackout`: in the dark, a sneeze, and the lights come up
+    on the couch empty and Bajonka sitting by the door. Control returns. Phoenix, Diego and Warner follow.
 
 His door line works for someone who was in the room: he felt the wave a year ago without knowing whose it was,
 and last night he recognised it.
@@ -314,7 +314,7 @@ and last night he recognised it.
    mirror is duct tape." *(new)*
 5. `say phoenix` "My brain thinks this is not a space vehicle." *(new)* / `say lucky` "It's a tour vehicle."
    *(new)*
-6. Bajonka jumps in the back. Control returns.
+6. `blackout`: in the dark, the van door and a sneeze. She is in the back. Control returns.
 
 ### CS2-05 `ch02_title` (van door, [Get in]) Toon 2
 1. Autosave. `set flags.vanBoarded`. Everyone boards. `sfx thruster`; the van object shakes 1 px, lifts and
@@ -362,7 +362,8 @@ The plaza sign: "VANGUARD ORBITAL TOLL AUTHORITY. TOLL: $6. EXACT DEMOGRAPHIC RE
 2. `say phoenix portrait:phoenix_my_brain_thinks` "My brain thinks if I have to manually parallel park this
    thing in zero gravity, I am going to walk into the sun."
 3. `scene parking` (see **Parking**). It cannot be failed. After three bumps: "Let Bajonka park it? [Yes] /
-   [No]". [Yes]: one paw on the wheel, a perfect park, back to sleep; `set flags.bajonkaParked`.
+   [No]". [Yes]: the screen goes black, a sneeze in the dark, and the lights come up on a perfect park;
+   `set flags.bajonkaParked`.
 4. After: parked clean on the first try, `say phoenix` "My brain thinks nobody saw that. My brain is furious."
    *(new)* Parked after bumps, `say phoenix` "My brain thinks those were already there." *(new)* Bajonka parked
    it, `say phoenix` "My brain thinks we should not discuss this." *(new)*
@@ -388,9 +389,10 @@ The plaza sign: "VANGUARD ORBITAL TOLL AUTHORITY. TOLL: $6. EXACT DEMOGRAPHIC RE
 
 ### CS2-12 `ch02_ramp_top` (`ch02_ramp.onFirstEnter`) Toon 1
 1. The band starts down with the gear. Phoenix drags the bass amp and leaves a gray trail on the planks.
-2. Bajonka trots past all four of them with a snare drum balanced on her head, and sits at the first landing.
+2. `blackout`: in the dark, a stick click and a sneeze. The lights come up on Bajonka sitting at the first landing
+   with a snare drum balanced on her head.
 3. `say warner` "Is she, uh. Is she crew?" *(new)* / `say phoenix` "My brain thinks she is management." *(new)*
-4. `sfx sneeze`. Control. She is the save point from here to the stage.
+4. Control. She is the save point from here to the stage.
 
 ### CS2-13 `ch02_loadin` (`ch02_barn.onFirstEnter`) Toon 1
 1. `music ch02_barn`: CROP ROTATION is mid-song on the stage. Pan across the pit: cheap beer, ozone, wet dirt.
@@ -416,8 +418,9 @@ The plaza sign: "VANGUARD ORBITAL TOLL AUTHORITY. TOLL: $6. EXACT DEMOGRAPHIC RE
 8. `sprite lucky lucky`. `set flags.sawKhakis`. Control. The stage steps are live.
 
 ### CS2-15 `ch02_take_stage` (stage steps, [Start the set]) Toon 1 to 2
-1. Autosave. `set flags.onStageBelt`. The band takes its places. Bajonka hops onto the monitor and looks at each
-   exit in turn.
+1. Autosave. `set flags.onStageBelt`. `blackout`: the band takes its places, and over black the narrator: "The band
+   takes its places. Bajonka hops onto the monitor and looks at each exit in turn." The lights come up with her
+   on the monitor.
 2. `say phoenix portrait:phoenix_melting` "My brain thinks we should play twice as fast so we can get paid and
    leave before the feds finish their paperwork."
 3. Warner sits, sets a cymbal, spins a stick. The crowd roars: cheers and boos.
@@ -435,15 +438,16 @@ The song does not stop: `band_monsters` keeps playing across this script and int
 5. Silent autosave (a retry starts here). `battle ch02_riot_solo`, `onLose: gameover`. -> CS2-17.
 
 ### CS2-17 `ch02_dock_gag` Toon 1
-The recipe, the same every time it is used in the game: the question, a cut to a wall, THUD.
+The recipe, the same every time it is used in the game: the question, the lights go out, THUD in the dark.
 1. `caption "MEANWHILE" style:tape`. `teleport ch02_dock`, no player. The song is still audible, ducked.
 2. A guard with a rifle rounds the corner and raises it. Bajonka is sitting at the bottom of the van ramp,
    looking up at him. He lowers the rifle a little and reaches out a hand.
 3. `say guard` "Hey... is that a dog?"
-4. Cut: the camera pans to a bare stretch of the dock wall and holds for 900 ms.
-5. **THUD** (`word_thud`), `camera shake 300`, `sfx rifle_clatter`.
-6. Cut back. No guard. Two legs in the trash can. Bajonka drags Phoenix's 4x10 cabinet up the ramp by a strap,
-   pushes it in and hooks a bungee cord. `set flags.dogAsked, flags.bajonkaSummon`.
+4. `blackout`. In the dark: `sfx thud_word`, `camera shake 300`, `sfx rifle_clatter`; the guard and Bajonka are
+   gone; `set flags.dogAsked, flags.bajonkaSummon`. Two thuds, and the narrator: "Bajonka drags a 4x10 cabinet
+   up the ramp by its strap, pushes it in and hooks a bungee cord."
+5. The lights come up on an empty dock. "Nobody is on the dock. Two armored legs are sticking out of a trash
+   can."
 
 ### CS2-18 `ch02_load_out` Toon 1
 1. `teleport ch02_barn_breach`. Feedback rings out and stops: `music null`. The drones spark on the floor. Red
@@ -665,6 +669,7 @@ SPD 1 every second level, LCK 1 every second level). The PROGRESSION table is th
 | Nice Phrasing | 3 | HIGH | 110 | Single. +50% if a bandmate played a riff earlier this round. |
 | Positive Vibration | 4 | support | n/a | Heal an ally 30% of max HP; cure OUT OF TUNE. |
 | Hold Space | 5 | support | n/a | An ally takes half damage for 2 rounds. |
+| Pit Rule | 6 | support | n/a | Revive a fallen ally at 30% of max HP. Grayed while nobody is down. |
 
 **NO VISA.** Diego opens any fight against Vanguard law HIDING until a bandmate lands a hit on the crash. In
 this chapter that is the Toll Booth and the Riot Solo. The machines in the trench are property, not law.
@@ -798,7 +803,7 @@ gear.
 |---|---|---|---|
 | Tupperware | 6 | In battle, on Phoenix: cures MELTING for that fight and heals 15. On anyone else: heals 15. | apartment (2), ramp crate (1), swap table |
 | Rebar Corn Dog | 5 | Heal 45 HP. | swap table; thresher crate (1) |
-| Gas Station Coffee, Hand Warmer, Tater Tot Hotdish | 4 / 5 / 15 | as Chapter 1 | swap table |
+| Gas Station Coffee, Hand Warmer, Tater Tot Hotdish, Jumper Cables, Lighter | 4 / 5 / 15 / 8 / 12 | as Chapter 1 | swap table |
 
 Key items: **Raw Cosmic Potatoes** ("A burlap sack. VANGUARD PROPERTY. It is the gig's whole pay."), **Eviction
 Warning** ("FINAL NOTICE. PAST DUE: $2,112. It cannot be paid from here.").

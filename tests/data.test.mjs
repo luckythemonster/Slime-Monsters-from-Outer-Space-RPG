@@ -396,6 +396,7 @@ group('scripts', (check) => {
       if (k === 'say' && cmd.window !== undefined) check(SAY_WINDOWS.has(cmd.window), `script ${sid}: say window "${cmd.window}" is ${[...SAY_WINDOWS].join('|')}`);
       if (k === 'say' && cmd.window === 'tip') tipLines.push(cmd.say);
       if (k === 'choice') for (const opt of cmd.choice) { check(typeof opt.text === 'string', `script ${sid}: choice text`); walk(opt.then || [], sid, labels); }
+      if (k === 'blackout') walk(cmd.then || [], sid, labels);
       if (k === 'if') { try { tokenize(cmd.if); } catch (err) { check(false, `script ${sid}: if parse: ${err.message}`); } walk(cmd.then || [], sid, labels); walk(cmd.else || [], sid, labels); }
       if (k === 'give' || k === 'take') { if (cmd[k].item) check(!!items[cmd[k].item] || !!equipment[cmd[k].item], `script ${sid}: ${k} item "${cmd[k].item}" exists`); }
       if (k === 'give' && cmd.give.equip !== undefined) check(!!characters.characters[cmd.give.equip] && !!equipment[cmd.give.item] && (!equipment[cmd.give.item].who || equipment[cmd.give.item].who.includes(cmd.give.equip)), `script ${sid}: give equip "${cmd.give.equip}" can wear "${cmd.give.item}"`);
@@ -759,6 +760,33 @@ group('practice', (check) => {
   check(g.rows[2].cells[0].length === 2 && g.rows[4].cells[0].length === 1 && g.rows[2].cells[0].every((c) => c.kind === 'future' && c.state === 'locked' && c.help === 'Opens in Chapter 4.'), 'tiers 2 to 4 are drawn locked, with the chapter that opens them');
   check(g.rows.every((r) => r.cells[2].length === 1 && r.cells[2][0].kind === 'closed'), 'a closed branch is one padlock a row');
   check(practicing(practice, [{ id: 'lucky' }, { id: 'warner' }]).map((m) => m.id).join() === 'lucky', 'Warner has no tree');
+});
+
+group('nobody sees Bajonka do anything', (check) => {
+  // docs/STORY_BIBLE.md, voice rules: when Bajonka acts in a room the screen goes black. No script walks her or plays
+  // one of her animations with the lights on; she can be spawned, despawned and turned, and she can sneeze off-screen.
+  const isDog = (sprite) => typeof sprite === 'string' && /^bajonka(_|$)/.test(sprite);
+  const dogIds = new Set();
+  for (const m of Object.values(maps)) for (const e of m.entities || []) if (isDog(e.sprite)) dogIds.add(e.id);
+  const collect = (cmds) => {
+    for (const cmd of cmds || []) {
+      if (cmd.spawn && isDog(cmd.spawn.sprite)) dogIds.add(cmd.spawn.id);
+      for (const key of ['then', 'else', 'onWin', 'onLose']) if (Array.isArray(cmd[key])) collect(cmd[key]);
+      if (Array.isArray(cmd.choice)) for (const opt of cmd.choice) collect(opt.then);
+    }
+  };
+  for (const cmds of Object.values(scripts)) collect(cmds);
+  const scan = (cmds, sid, dark) => {
+    for (const cmd of cmds || []) {
+      for (const k of ['move', 'anim', 'drop']) {
+        if (cmd[k] && dogIds.has(cmd[k].who)) check(dark, `script ${sid}: ${k} on Bajonka ("${cmd[k].who}") with the lights on; wrap it in a blackout`);
+      }
+      const inner = dark || cmd.blackout !== undefined;
+      for (const key of ['then', 'else', 'onWin', 'onLose']) if (Array.isArray(cmd[key])) scan(cmd[key], sid, key === 'then' ? inner : dark);
+      if (Array.isArray(cmd.choice)) for (const opt of cmd.choice) scan(opt.then, sid, dark);
+    }
+  };
+  for (const [sid, cmds] of Object.entries(scripts)) if (scriptOwner[sid] !== 'dev.json') scan(cmds, sid, false);
 });
 
 group('canon (chapter 2)', (check) => {
