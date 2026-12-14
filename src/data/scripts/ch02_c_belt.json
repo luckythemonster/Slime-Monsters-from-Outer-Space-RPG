@@ -1,5 +1,8 @@
 {
   "ch02_humidity": [
+    { "face": { "who": "diego", "dir": "left" } },
+    { "sfx": "door" },
+    { "camera": { "flash": 400, "color": "#58a838" } },
     { "say": "Diego slides the door. Green fog rolls in.", "who": "narrator" },
     { "move": { "who": "phoenix", "path": "R" } },
     { "anim": { "who": "phoenix", "key": "phoenix_melt", "wait": true } },
@@ -26,7 +29,10 @@
 
   "ch02_trench_van": [
     { "say": "The van. Side door open. It smells like eleven coffees.", "who": "narrator" },
+    { "camera": { "fade": "out", "ms": 250 } },
     { "party": { "heal": true } },
+    { "wait": 400 },
+    { "camera": { "fade": "in", "ms": 250 } },
     { "toast": "The band sits down for a minute. HP and AMP restored." }
   ],
 
@@ -79,6 +85,10 @@
         { "say": "A combine, class 9. It is the size of a fortress. It hovers. The gap is between two silos.", "who": "narrator" },
         { "scene": "parking", "variant": "combine" },
         { "if": "flags.bajonkaValet", "then": [
+          { "face": { "who": "valet_farmer", "dir": "down" } },
+          { "wait": 500 },
+          { "face": { "who": "valet_farmer", "toward": "bajonka" } },
+          { "wait": 400 },
           { "say": "The farmer looks at the combine. He looks at the dog. He hands the sticker to the dog.", "who": "narrator" }
         ], "else": [
           { "if": "vars.valetTries == 0", "then": [
@@ -146,7 +156,11 @@
 
   "ch02_ramp_top": [
     { "say": "The band starts down with the gear. Phoenix drags the bass amp. It leaves a gray trail on the planks.", "who": "narrator" },
+    { "spawn": { "id": "amp_drag", "type": "object", "sprite": "obj_amp_bass", "x": 9, "y": 1, "solid": false } },
+    { "move": { "who": "amp_drag", "path": ".DDD", "wait": false } },
+    { "move": { "who": "player", "path": "DDDD", "band": true } },
     { "blackout": { "ms": 300, "hold": 500, "refresh": true }, "then": [
+      { "despawn": "amp_drag" },
       { "sfx": "stick_click" },
       { "wait": 400 },
       { "sfx": "sneeze" },

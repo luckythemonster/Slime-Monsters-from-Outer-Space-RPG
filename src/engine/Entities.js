@@ -122,6 +122,8 @@ export class Entity extends Phaser.GameObjects.Sprite {
     if (arg.solid !== undefined) this.solid = !!arg.solid;
     if (arg.ghost !== undefined) this.ghost = !!arg.ghost;
     if (arg.visible !== undefined) this.setVisible(!!arg.visible);
+    // `lift`: draw this many whole pixels above the tile (a farmer crowd-surfing over the pit).
+    if (arg.lift !== undefined) this.lift = Math.max(0, arg.lift | 0);
     if (!initial) {
       if (arg.w !== undefined) this.w = Math.max(1, arg.w | 0);
       if (Array.isArray(arg.footprint) && arg.footprint.length === 2) this.footprint = [Math.max(1, arg.footprint[0] | 0), Math.max(1, arg.footprint[1] | 0)];
@@ -137,13 +139,13 @@ export class Entity extends Phaser.GameObjects.Sprite {
 
   /** Y-sorted depth strictly between DECO and OVER (the player wins ties). */
   updateDepth() {
-    this.setDepth(DEPTH.ENTITY + this.y / 1024 + (this.type === 'player' ? 0.0005 : 0));
+    this.setDepth(DEPTH.ENTITY + (this.y + (this.lift || 0) + (this.lift ? 1 : 0)) / 1024 + (this.type === 'player' ? 0.0005 : 0));
     this._placeEmote();
   }
 
   /** Pixel position of the feet for a tile (centred on `w` tiles). */
   pixelFor(tx, ty) {
-    return { x: tx * TILE + (this.w * TILE) / 2, y: ty * TILE + TILE };
+    return { x: tx * TILE + (this.w * TILE) / 2, y: ty * TILE + TILE - (this.lift || 0) };
   }
 
   /** Instant placement on a tile. */

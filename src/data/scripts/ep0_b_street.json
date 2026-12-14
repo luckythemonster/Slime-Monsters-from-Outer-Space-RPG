@@ -97,6 +97,10 @@
   ],
 
   "npc_street_also_bajonka": [
+    { "face": { "who": "also_bajonka", "toward": "player" } },
+    { "wait": 400 },
+    { "emote": { "who": "also_bajonka", "type": "…" } },
+    { "face": { "who": "also_bajonka", "away": "player" } },
     { "say": "Also Bajonka sniffs your hand, considers it, and declines.", "who": "narrator" },
     { "if": "flags.hasBajonka", "then": [
       { "say": "No clipboard. No relation. She has never made anyone sign anything.", "who": "narrator" }

@@ -519,6 +519,12 @@
           ]
         },
         {
+          "face": { "who": "player", "toward": "bajonka_cameo" }
+        },
+        {
+          "emote": { "who": "bajonka_cameo", "type": "♥" }
+        },
+        {
           "say": "Lucky pets her.",
           "who": "narrator"
         },

@@ -72,6 +72,17 @@ function evaluateWithState(expr, state) {
   return evaluateWith(expr, contextFor(state));
 }
 
+/**
+ * The path string for `{"move": {"to": {"x", "y", "first": "x"|"y"}}}`: one leg along each axis, `first`
+ * (default x) before the other, from wherever the entity stands now.
+ */
+export function pathTo(e, { x = e.tileX, y = e.tileY, first = 'x' } = {}) {
+  const dx = x - e.tileX, dy = y - e.tileY;
+  const h = (dx > 0 ? 'R' : 'L').repeat(Math.abs(dx));
+  const v = (dy > 0 ? 'D' : 'U').repeat(Math.abs(dy));
+  return first === 'y' ? v + h : h + v;
+}
+
 export class EventRunner {
   /**
    * @param {object} opts
@@ -310,12 +321,17 @@ export class EventRunner {
 
   /**
    * {"move": {"who": "phoenix", "path": "LLUU", "wait": true, "speed": "walk|run", "collide": false}}
+   * `"to": {"x", "y", "first": "y"}` instead of `path` walks to a tile from wherever the entity stands (pathTo).
    * Scripted moves ignore collision by default (choreography must be deterministic); `collide: true`
    * opts back in. Large objects (E15) slide the same way.
    */
   async cmd_move(arg) {
     const e = this.entity(arg.who || 'player');
-    const p = e.walkPath(arg.path, { speed: arg.speed || 'walk', ghost: arg.collide !== true });
+    // `"band": true` on the player: the followers trail the walk as they do when the player steps by hand.
+    const band = !!arg.band && e === this.explore.player;
+    if (band) e.trailBand = true;
+    const p = e.walkPath(arg.to ? pathTo(e, arg.to) : arg.path, { speed: arg.speed || 'walk', ghost: arg.collide !== true });
+    if (band) p.finally(() => { e.trailBand = false; });
     if (arg.wait !== false) await p;
   }
 
@@ -334,7 +350,11 @@ export class EventRunner {
   cmd_face(arg) {
     const e = this.entity(arg.who || 'player');
     if (arg.toward) e.faceToward(this.entity(arg.toward));
-    else if (arg.dir) e.face(arg.dir);
+    else if (arg.away) {
+      // Turn the back on someone: face toward them, then the opposite way.
+      e.faceToward(this.entity(arg.away));
+      e.face({ up: 'down', down: 'up', left: 'right', right: 'left' }[e.facing] || e.facing);
+    } else if (arg.dir) e.face(arg.dir);
   }
 
   /** {"teleport": {"map", "x", "y", "facing", "fade": false}} */

@@ -31,6 +31,8 @@
     { "say": "My brain thinks the tour is today. My brain thinks we are two people.", "who": "phoenix" },
     { "say": "We have a van.", "who": "lucky" },
     { "say": "We have keys.", "who": "phoenix" },
+    { "move": { "who": "phoenix", "path": "DDRRRRRRRRD" } },
+    { "face": { "who": "phoenix", "dir": "right" } },
     { "despawn": "phoenix" },
     { "save": { "auto": true } }
   ]
