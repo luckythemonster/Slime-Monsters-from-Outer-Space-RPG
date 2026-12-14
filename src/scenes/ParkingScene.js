@@ -310,15 +310,34 @@ export default class ParkingScene extends Phaser.Scene {
     services.input.consume();
     if (i === 0) {
       this.bajonka = true;
-      audioCall('sfx', 'sneeze');
-      this.autoPark(700);
+      this.bajonkaPark();
     } else {
       this.sinceAsk = 0;
       this.asking = false;
     }
   }
 
-  /** Slide it into the middle of the space and finish: Bajonka's one paw on the wheel, or ?fast=1. */
+  /**
+   * Bajonka parks it, and nobody sees her do it (docs/STORY_BIBLE.md, voice rules): the lights go out,
+   * a sneeze in the dark, and the lights come up on the vehicle dead centre in the space.
+   */
+  async bajonkaPark() {
+    this.auto = true;
+    await services.ui.fade('out', PARAMS.fast ? 60 : 250);
+    if (this.finished) return;
+    audioCall('sfx', 'sneeze');
+    const SPACE = this.v.space, VAN = this.v.vehicle;
+    this.x = SPACE.x + Math.floor((SPACE.w - VAN.w) / 2);
+    this.y = SPACE.y + Math.floor((SPACE.h - VAN.h) / 2);
+    this.place();
+    this.flame.setVisible(false);
+    this.drawSpace(true);
+    await new Promise((resolve) => this.time.delayedCall(PARAMS.fast ? 60 : 500, resolve));
+    await services.ui.fade('in', PARAMS.fast ? 60 : 250);
+    this.finish();
+  }
+
+  /** Slide it into the middle of the space and finish, or ?fast=1. */
   autoPark(ms) {
     this.auto = true;
     const SPACE = this.v.space, VAN = this.v.vehicle, ap = this.v.approach;

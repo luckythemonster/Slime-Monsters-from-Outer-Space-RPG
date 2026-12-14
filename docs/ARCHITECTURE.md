@@ -329,6 +329,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"emote": {"who": "lucky", "type": "!"}}` | Emote bubble: `! ? … ♪ ♥ zzz`. |
 | `{"camera": {"shake": 400, "intensity": 0.01}}` / `{"camera": {"flash": 200, "color": "#ffffff"}}` / `{"camera": {"fade": "out", "ms": 400}}` / `{"camera": {"pan": {"x":..,"y":..,"ms":..}}}` / `{"camera": {"follow": "player"}}` | Camera effects. Three more are counted in frames: `{"camera": {"bend": 60}}` (the screen border waves), `{"camera": {"tear": 6, "frames": 6}}` (the panel tears by that many px and snaps back), `{"camera": {"mosaic": 10}}` (pixelate out and back). |
 | `{"wait": 500}` | Milliseconds. |
+| `{"blackout": {"ms": 300, "hold": 400, "refresh": true}, "then": [ … ]}` | The lights go out over `ms`, the `then` block runs on a black screen (dialogue boxes still show), the screen holds `hold` ms, and the lights come up on the result. `refresh` re-evaluates the map's entity conditions in the dark, so a save point that moved is in place before the lights come up. Every time Bajonka acts in a room uses it (`docs/STORY_BIBLE.md`, voice rules). |
 | `{"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"}` | Title card over black. `style` is `plain` (the default), `tape` or `flyer`. |
 | `{"music": "rehearsal"}` / `{"music": null}` / `{"sfx": "squelch"}` | Audio. `{"music": {"volume": 0.4, "ramp": 0.5}}` moves the level of the song that is playing without restarting it. |
 | `{"battle": "encounterId", "onWin": [ … ], "onLose": "gameover" | [ … ]}` | Run a battle; continue after. |

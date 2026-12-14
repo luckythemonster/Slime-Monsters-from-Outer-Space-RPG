@@ -222,8 +222,8 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 ### CS-09 `ep0_ryan_arrives` (Room 3 proximity trigger, once) — Toon 0 → 1
 1. `sfx door`; `spawn ryan sprite:ryan_loaded 1 6` (the impossible stack: a 16×40 sheet, or `ryan` plus a `hardware_stack` object moved in lockstep); `move ryan "RRRRRRRRRRRRRRRRRRR" wait:true` to (20,6).
 2. `say phoenix` "My brain thinks that's structurally impossible." `say brian` "That's the drummer."
-3. Bajonka sits at (20,7) with the clipboard (`bajonka` sheet, `clipboard_sit` frame). `face ryan down`; `anim ryan ryan_nod wait:true`; `wait 400`; `sfx sneeze`; `anim bajonka sneeze wait:true`.
-4. `camera fade out 250`; `sprite bajonka bajonka` (clipboard gone, `idle_down`); `setEntity room4_door sprite:soundproof_door_open`; `despawn ryan`; `camera fade in 250`.
+3. Bajonka sits at (20,7) with the clipboard (`bajonka` sheet, `clipboard_sit` frame). `face ryan down`; `anim ryan ryan_nod wait:true`; `wait 400`.
+4. `camera fade out 250`; `sfx sneeze` in the dark; `sprite bajonka bajonka` (clipboard gone, `idle_down`); `setEntity room4_door sprite:soundproof_door_open`; `despawn ryan`; `camera fade in 250`.
 5. `say phoenix` "My brain has questions. My brain is choosing not to ask them."; `set flags.ryanArrived, hasBajonka`; **[EXT]** autosave 3 already happened on entering the hall; from this line Bajonka is a live `save` entity.
 
 ### CS-10 `ep0_room4_setup` (`room4.onFirstEnter`) — Toon 1
@@ -245,8 +245,8 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 1. `music null`; `sfx cymbal` (2 s decay); `say narrator` "Slime drips off the ceiling. And the cymbals. And Ryan."
 2. `say lucky` "Holy shit. You're a machine."
 3. `say ryan_caption` "[I am literally a hostage.]"; `say narrator` "Ryan picks up his stick bag. He looks at the door." `say brian` "Don't. You're good. You're the first drummer I've met who lands on the grid." `say brian portrait:brian_smug` "Ignore the slime. I do." `say narrator` "It is the last nice thing Brian does." `say ryan_caption` "[He has a point about the grid.]"; `say ryan` "So, do I get the gig?"
-4. `set vars.contractPages = 3 + vars.saveCount` (**[EXT]** arithmetic in `set`; fallback: `inc` from a base of 3 at each save); `spawn bajonka sprite:bajonka 12 3`; `move bajonka "DDL" wait:true`; `anim bajonka trot_drop wait:true`; `spawn contract sprite:contract 11 5`; `sfx thud`; `move bajonka "R" wait:true`; `anim bajonka idle_down`.
-5. `say narrator` "Bajonka drops a {var:contractPages}-page, legally binding band agreement onto the snare, turns around, and sits down."
+4. `set vars.contractPages = 3 + vars.saveCount` (**[EXT]** arithmetic in `set`; fallback: `inc` from a base of 3 at each save); `blackout` (Bajonka is never seen acting): in the dark, `spawn contract sprite:contract 11 5`; `sfx thud`;
+5. still dark, `say narrator` "Bajonka drops a {var:contractPages}-page, legally binding band agreement onto the snare, turns around, and sits down." The lights come up on the contract on the snare and no dog.
 6. `party add ryan` (toast "Ryan joined the band. He is not available."); `give item:band_agreement`; `set flags.auditionDone, ryanJoined, monthLater` (the month flag goes on the page *before* the save, so a page initialed here reloads straight into ONE MONTH LATER instead of an empty Room 4); `save` (Bajonka's prompt reads "INITIAL HERE TO ACKNOWLEDGE RHYTHM SECTION").
 7. `camera fade out 300`; `teleport room4 5 8` (same map, re-dressed by conditions: pedalboard and iced coffee in, contract out, drip in). Room 4's `onEnter` runs `ep0_month_later`, which owns the ONE MONTH LATER card, so the live path and a reload of the contract page both show it.
 
@@ -284,7 +284,7 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 14. `say lucky` "I literally didn't say anything about a house…" `say brian` "I know what you meant! My property values are fine! You're just jealous of my equity!"
 15. `anim brian brian_stuff_cables wait:false`; `wait 800`; `despawn pedalboard`; `despawn coffee_cup`; `move brian` to the door `speed:run wait:true`; `sfx door_slam`; `camera shake 300 0.02`; **[EXT]** `camera tear 2` (2 px, 3 frames); `despawn brian`; `party remove brian`; `give item:fried_pedalboard` (toast "Got Fried Pedalboard. It is all he left.").
 16. `wait 1500`; `say ryan_caption` "[Well. His timing was terrible anyway.]"
-17. `sfx door` (creak); `spawn bajonka sprite:bajonka 4 11`; `move bajonka "UUUURRR" wait:true` to the mic stand; `anim bajonka trot_drop wait:true`; `spawn gig_flyer sprite:flyer_crumpled 7 7`; `sfx sneeze`; `move bajonka "LLLDDDD" wait:true`; `despawn bajonka`; `set flags.brianQuit`. The Room 4 door refuses until the flyer is read (`ep0_room4_exit_flyer`: "She dropped something by the mic stand. She does not drop things."), so night never arrives by a skipped pickup.
+17. `blackout`: in the dark, `sfx door` (creak); `spawn gig_flyer sprite:flyer_crumpled 7 7`; `sfx sneeze`; `sfx door`. The lights come up on the flyer by the mic stand. `set flags.brianQuit`. The Room 4 door refuses until the flyer is read (`ep0_room4_exit_flyer`: "She dropped something by the mic stand. She does not drop things."), so night never arrives by a skipped pickup.
 
 ### CS-15 `ep0_gig_flyer` (interact, the crumpled flyer)
 1. **[EXT]** `insert flyer_gig` (a centered window with the flyer sprite over a narrator line; fallback: narrator line only); `say narrator` "GIG TONIGHT: PALMER'S BAR — NO GUITAR SOLO NECESSARY."
@@ -308,8 +308,8 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 8. `choice` [RAGE → `set vars.quitResponse 0`; `say lucky portrait:lucky_rage` "{shake}You don't get to be scared of the best thing you've ever done!{/shake}" / PLEAD → `set vars.quitResponse 1`; `sprite player lucky_deflated`; `say lucky portrait:lucky_deflated` "One more show. One. You don't even have to let go." / JOKE → `set vars.quitResponse 2`; `say lucky portrait:lucky_rage` "We'll put you on the flyer as a weather event."]. On `flags.letGo` one narrator line follows the comic line and carries the complicity — RAGE: "They asked the universe for this. They watched him let go." / PLEAD: "He already let go once. That was the show." / JOKE: "Weather doesn't choose. He did."; the comic lines never change, and the other branch adds nothing.
 9. `say ryan` "Yep." (every branch); `move ryan "UUUUUU" wait:true`; `despawn ryan`; `party remove ryan`; `set flags.ryanQuit`; `give item:tinny_ride_cymbal` (toast "Got Tinny Ride Cymbal. He left it on the kit.").
 10. `say phoenix` "My brain thinks he's scared." `sprite player lucky_rage` (PLEAD returns to rage here); `say lucky portrait:lucky_rage` "I don't care what he is."
-11. **Stinger.** `sfx rubble`; `anim drywall drywall_lift wait:true`; `spawn bajonka sprite:bajonka 14 8` (`keys_sit` frame); `move bajonka "LLL" wait:true`; `give item:van_keys`; **[EXT]** `insert itinerary` — "POTATO BELT: TOMORROW" circled in red (fallback: `say narrator` "A folded itinerary under her collar. POTATO BELT: TOMORROW, circled in red."); `give item:tour_itinerary` (the reveal, then the toast).
-12. `say lucky portrait:lucky_rage` "We don't have a drummer."; `sfx sneeze`.
+11. **Stinger.** `blackout`: in the dark, `sfx rubble`; `anim drywall drywall_lift wait:true`; `spawn van_keys 15 9`; `sfx van_keys`. The lights come up on the lifted slab and the keys on the floor; no dog. `give item:van_keys`; **[EXT]** `insert itinerary` "A folded itinerary, still warm from her collar. POTATO BELT: TOMORROW, circled in red."; `give item:tour_itinerary` (the reveal, then the toast).
+12. `say lucky portrait:lucky_rage` "We don't have a drummer."; `sfx sneeze` (off-screen).
 13. `set flags.ch1Complete`; `camera fade out 400` (the cards are the last image of the chapter); `caption "NEXT: THE POTATO BELT" 2200 style:flyer`; `caption "(DRUMMER WANTED)" 1600 style:flyer`; `save` (prompt "INITIAL HERE TO END CHAPTER 1"); `camera fade out 1000`; return to Title with CONTINUE enabled.
 
 ### Shop and save scripts
