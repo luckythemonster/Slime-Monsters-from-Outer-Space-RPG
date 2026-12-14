@@ -244,7 +244,7 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 
 | | STRAT (HIGH) | VIBES (support) | TALK (from Ch 3) |
 |---|---|---|---|
-| **0** | **Heavy** (4): POW 150. **Nice Phrasing** (3): POW 110, +50% if a bandmate played a riff earlier this round. | **Positive Vibration** (4): heal an ally 30% of max HP, cure OUT OF TUNE. **Hold Space** (5): an ally takes half damage for 2 rounds. | ★ Ch 3: TALK, vegetables first |
+| **0** | **Heavy** (4): POW 150. **Nice Phrasing** (3): POW 110, +50% if a bandmate played a riff earlier this round. | **Positive Vibration** (4): heal an ally 30% of max HP, cure OUT OF TUNE. **Hold Space** (5): an ally takes half damage for 2 rounds. **Pit Rule** (6): revive a fallen ally at 30%. | ★ Ch 3: TALK, vegetables first |
 | **1** | **Sustain** (5): POW 90 now and again next round, free. **Bend** (4): POW 130, 40% OUT OF TUNE. | **Grounding** (5): cures DAZED and TEMPO DOWN on the band. **Raw Potato**: Diego heals 40%, once a fight, free. | **Complex Starch** (4): an ordinary enemy below half HP walks away. Full XP, no money. **Sincerity**: TALK works on people. A talked-down human pays 50% more. |
 | **2** | **No Solo** (8): all enemies, POW 140, +40 for each bandmate who has already acted this round. **Rhythm Guitar**: Lucky's GUITAR riffs gain 15% while Diego stands. | **Heavy Aura** (6): one enemy ATK down 25% for 3 rounds. **Brothers** (7): TEMPO UP on the band for 2 rounds. | **Sorry About Your Divorce** (8): an enemy loses its buffs and half the time its next turn. **Math Test** (7): OUT OF TUNE and TEMPO DOWN on one enemy. |
 | **3** | **Feedback Loop** (9): two hits at POW 100, +5 Toon each. **Wah** (8): POW 160, the target's next attack misses. | **Very Tall**: the first hit on the band each round lands on Diego at half. **Chill** (9): one enemy's next action is delayed a round. | **Real Estate** (10): strips an enemy's strongest buff and blocks new ones for 3 rounds. **Man.** (0): one word. +8 Toon, 30% DAZED. Does not end his turn, once a round. |
@@ -348,6 +348,20 @@ shows. Brian's and Ryan's gear is locked and their sprites do not change.
   down 2), ON THIS SITE NOTHING HAPPENED (immune to OUT OF TUNE).
 
 ### Disc 1: bought and found
+
+**Getting back up.** Every chapter from 1 on has a way to stand a member back up, and the ways grow with the band.
+
+| What | Who or where | Effect | From |
+|---|---|---|---|
+| **Jumper Cables** ($8) | pawn, swap table | revive at 25% | Ch 1 |
+| **Tater Tot Hotdish** ($15) | fridge, café after the skip, swap table | revive at 50% | Ch 1 |
+| **Lighter** ($12) | pawn after the skip, swap table | ENCORE: the first drop this fight gets back up at 25%. In a fight only | Ch 1 |
+| **Pit Rule** (6 AMP) | Diego, VIBES tier 0 | revive at 30%. Somebody goes down, you pick them up | Ch 2 |
+| **Croissant** (5 AMP) | Sticky, tier 1 | revive at 30% | Ch 3 |
+| **Coagulate** (12 AMP) | Lucky, SLIME tier 3 | revive at 40%, coated | Ch 7 |
+
+A member who is down after a fight stays down until a revive, a level-up, or the full heal a story beat gives. A revive
+works from the pause menu too, and an HP item will not touch someone who is down.
 
 - Each chapter's shops sell one instrument step for Lucky and Phoenix and one RIG, priced so a full clear
   affords one of them. The slice's weed-or-bass choice, every chapter.

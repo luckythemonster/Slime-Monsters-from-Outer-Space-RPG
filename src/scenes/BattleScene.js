@@ -709,6 +709,7 @@ export default class BattleScene extends Phaser.Scene {
         break;
       case 'heal': {
         const v = this.actors.get(ev.target);
+        if (v && ev.revive) await this.showRevive(v);
         if (v) { this.sfx('item'); await spawnDamage(this, v.root.x, v.root.y - v.h, { amount: ev.amount, heal: true }); }
         this.hud.refreshStatus();
         break;
@@ -1025,6 +1026,14 @@ export default class BattleScene extends Phaser.Scene {
     this.shakeFor(2, scaleMs(300));
     await new Promise((resolve) => this.tweens.chain({ targets: g, tweens: [{ angle: -60, duration: scaleMs(120) }, { angle: 70, duration: scaleMs(90), ease: 'Quad.easeIn' }, { angle: 0, duration: scaleMs(160) }], onComplete: resolve }));
     g.destroy();
+  }
+
+  /** Back up: the KO pose gave way to idle on the KO status event; the member hops to their feet, on whole pixels. */
+  async showRevive(v) {
+    if (!v || !v.root) return;
+    this.sfx('slime_pop');
+    const y0 = v.root.y;
+    await new Promise((resolve) => this.tweens.add({ targets: v.root, y: y0 - 6, duration: scaleMs(4 * FRAME), yoyo: true, ease: 'Quad.easeOut', onUpdate: () => { v.root.y = Math.round(v.root.y); }, onComplete: () => { v.root.y = y0; resolve(); } }));
   }
 
   async showKo(uid) {

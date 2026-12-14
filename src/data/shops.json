@@ -35,13 +35,15 @@
     "items": [
       "thrift_telecaster",
       "earplugs",
-      "band_sticker"
+      "band_sticker",
+      "jumper_cables"
     ],
     "after": {
       "if": "flags.monthLater",
       "items": [
         "pbass_copy",
-        "hand_warmer"
+        "hand_warmer",
+        "lighter"
       ]
     },
     "buys": true,
@@ -69,6 +71,8 @@
       "coffee",
       "hand_warmer",
       "hotdish",
+      "jumper_cables",
+      "lighter",
       "left_behind_offset",
       "left_behind_thunderbird",
       "feed_trough_cab",

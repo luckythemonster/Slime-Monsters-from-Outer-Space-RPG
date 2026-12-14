@@ -32,6 +32,8 @@ export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
 export const ROSTER_ORDER = ['lucky', 'phoenix', 'brian', 'diego', 'ryan', 'warner'];
 /** The words every band has: three by Toon level, three only a script can fire. */
 const NOISE_WORDS = ['pop', 'kraaang', 'krathoom', 'doom', 'crack', 'thud'];
+// ENCORE (the Lighter): the share of max HP a member stands back up with when the room calls them back.
+const ENCORE_PCT = 25;
 /** Toon a timed action adds when it lands on the crash (docs/chapters/CH02_DESIGN.md "The beat"). */
 export const TOON_ON_CRASH = 6;
 /** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
@@ -180,6 +182,9 @@ export class BattleModel {
   get ended() { return this.result !== null; }
 
   find(uid) { return this.combatants.find((c) => c.uid === uid || (c.side === 'party' && c.id === uid)) || null; }
+  /** Band members on stage who are down: what a revive (an item or Pit Rule) can stand back up. */
+  fallen() { return this.party().filter((c) => c.ko && c.present); }
+
   isAlive(c) { return !!c && c.present && !c.ko && !c.fled && !c.offPanel && c.hp > 0; }
   living(side) { return this.combatants.filter((c) => (!side || c.side === side) && this.isAlive(c)); }
   /** The living on a side who can be chosen as a target: not HIDING behind the 4x10, not BURROWED. */
@@ -283,6 +288,7 @@ export class BattleModel {
       if (deaf) reason = 'DEAF';
       else if (this.onceReason(c, r)) reason = this.onceReason(c, r);
       else if (r.notSelf && this.living('party').length < 2) reason = 'nobody to reach';
+      else if (r.target === 'fallen' && !this.fallen().length) reason = 'nobody is down';
       else if (c.amp < cost) reason = `needs ${cost} AMP`;
       else if (r.money && this.money - this.moneySpent < r.money) reason = `needs $${r.money}`;
       else if (r.timed && !this.drummer()) reason = 'needs a drummer';
@@ -347,7 +353,7 @@ export class BattleModel {
   itemTargets(itemId) {
     const it = (this.data.items || {})[itemId];
     if (!it || !it.effect) return [];
-    if (it.effect.revive) return this.party().filter((c) => c.ko);
+    if (it.effect.revive) return this.fallen();
     if (it.effect.ampAll || it.effect.statusAll) return this.living('party');
     return this.living('party');
   }
@@ -369,6 +375,8 @@ export class BattleModel {
     if (mode === 'allEnemies' || mode === 'all') return { mode: 'allEnemies', targets: this.targetable('enemy').map((e) => e.uid) };
     if (mode === 'ally') return { mode, targets: this.living('party').filter((e) => !move.notSelf || e !== c).map((e) => e.uid) };
     if (mode === 'party') return { mode, targets: this.living('party').map((e) => e.uid) };
+    // A revive riff (Pit Rule) picks from the band members who are down, the way a revive item does.
+    if (mode === 'fallen') return { mode: 'ally', targets: this.fallen().map((e) => e.uid) };
     if (mode === 'self') return { mode, targets: [c.uid] };
     return { mode, targets: this.targetable('enemy').map((e) => e.uid) };
   }
@@ -683,6 +691,7 @@ export class BattleModel {
     if (actor.amp < cost) { this.text('Not enough AMP.'); return false; }
     if (r.timed && !this.drummer()) { this.text('Nobody is keeping time.'); return false; }
     if (r.notSelf && !this.living('party').some((c) => c !== actor)) return false;
+    if (r.target === 'fallen' && !this.fallen().length) { this.text('Nobody is down.'); return false; }
     if (r.money) { if (this.money - this.moneySpent < r.money) return false; this.moneySpent += r.money; }
     if (this.freeRiff && actor.side === 'party') { this.freeRiff = false; if (r.amp) this.text('That one is on the house.'); }
     this.changeAmp(actor, -cost);
@@ -783,7 +792,7 @@ export class BattleModel {
     const eff = it.effect;
     let targets;
     if (eff.ampAll || eff.statusAll) targets = this.living('party');
-    else if (eff.revive) targets = this.resolveItemTarget(a.target, this.party().filter((c) => c.ko));
+    else if (eff.revive) targets = this.resolveItemTarget(a.target, this.fallen());
     else targets = this.resolveItemTarget(a.target, this.living('party'));
     if (!targets.length) return false;
     entry.qty -= 1;
@@ -922,6 +931,11 @@ export class BattleModel {
       if (chosen) { const t = this.find(chosen); if (t && this.isAlive(t) && t.side === 'party') return [t]; }
       return [actor];
     }
+    if (mode === 'fallen') {
+      const down = this.fallen();
+      if (chosen) { const t = this.find(chosen); if (t && down.includes(t)) return [t]; }
+      return down.slice(0, 1);
+    }
     if (mode === 'randomAny' || mode === 'highestAtk' || mode === 'lowestHp' || mode === 'notRyan') return AI.resolveTargets(this, actor, mode, move);
     return this.resolveSingle(actor, chosen, 'enemy');
   }
@@ -956,6 +970,7 @@ export class BattleModel {
         this.updateMood(target);
         continue;
       }
+      if (move.revive) { if (target.ko) this.revive(target, Math.floor((target.maxHp * move.revive) / 100)); continue; }
       if (move.heal) this.healHp(target, F.heal(move.heal, this.rng.int(0, 20)));
       if (move.allyHealPct) this.healHp(target, Math.floor((target.maxHp * move.allyHealPct) / 100));
       if (move.allyAmp) this.changeAmp(target, move.allyAmp);
@@ -1085,6 +1100,7 @@ export class BattleModel {
       this.checkEnd();
       return true;
     }
+    const encore = hasStatus(target, 'ENCORE');
     target.ko = true;
     target.tuning = false;
     clearStatuses(target);
@@ -1095,6 +1111,12 @@ export class BattleModel {
     this.emit({ type: 'sfx', name: 'ko' });
     this.text(`${target.name} is down!`);
     this.updateMood(target);
+    // The Lighter: the room holds them up and chants. They stand back up at a quarter, once, and nothing counts the drop.
+    if (encore) {
+      this.text(`Lighters up. ENCORE! ${target.name} gets back up.`);
+      this.revive(target, Math.floor((target.maxHp * ENCORE_PCT) / 100));
+      return true;
+    }
     this.hook('onDefeat', target.uid);
     this.checkEnd();
     return true;

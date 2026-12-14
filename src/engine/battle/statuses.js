@@ -51,6 +51,8 @@ export const STATUS = {
   HECKLED: { name: 'HECKLED', turns: 3, tick: 'round', icon: 'icon_bass_down', bad: true, mods: { atkMult: 0.8 } },
   // Flying Squirrel: flattened. The next PHYS hit on the holder misses, and that spends it.
   FLAT: { name: 'FLAT', turns: 0, tick: 'never', icon: 'icon_hiding', bad: false },
+  // The Lighter: the first time the holder drops this fight, the room calls them back up (BattleModel.handleZero).
+  ENCORE: { name: 'ENCORE', turns: 0, tick: 'never', icon: 'icon_encore', bad: false },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 

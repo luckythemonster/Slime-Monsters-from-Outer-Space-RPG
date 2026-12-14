@@ -664,6 +664,7 @@ SPD 1 every second level, LCK 1 every second level). The PROGRESSION table is th
 | Nice Phrasing | 3 | HIGH | 110 | Single. +50% if a bandmate played a riff earlier this round. |
 | Positive Vibration | 4 | support | n/a | Heal an ally 30% of max HP; cure OUT OF TUNE. |
 | Hold Space | 5 | support | n/a | An ally takes half damage for 2 rounds. |
+| Pit Rule | 6 | support | n/a | Revive a fallen ally at 30% of max HP. Grayed while nobody is down. |
 
 **NO VISA.** Diego opens any fight against Vanguard law HIDING until a bandmate lands a hit on the crash. In
 this chapter that is the Toll Booth and the Riot Solo. The machines in the trench are property, not law.
@@ -797,7 +798,7 @@ gear.
 |---|---|---|---|
 | Tupperware | 6 | In battle, on Phoenix: cures MELTING for that fight and heals 15. On anyone else: heals 15. | apartment (2), ramp crate (1), swap table |
 | Rebar Corn Dog | 5 | Heal 45 HP. | swap table; thresher crate (1) |
-| Gas Station Coffee, Hand Warmer, Tater Tot Hotdish | 4 / 5 / 15 | as Chapter 1 | swap table |
+| Gas Station Coffee, Hand Warmer, Tater Tot Hotdish, Jumper Cables, Lighter | 4 / 5 / 15 / 8 / 12 | as Chapter 1 | swap table |
 
 Key items: **Raw Cosmic Potatoes** ("A burlap sack. VANGUARD PROPERTY. It is the gig's whole pay."), **Eviction
 Warning** ("FINAL NOTICE. PAST DUE: $2,112. It cannot be paid from here.").

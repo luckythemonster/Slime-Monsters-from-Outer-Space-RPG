@@ -39,6 +39,28 @@
     "price": 15,
     "desc": "Revive at 50% HP. Church-basement grade."
   },
+  "jumper_cables": {
+    "name": "Jumper Cables",
+    "type": "consumable",
+    "effect": {
+      "revive": 25
+    },
+    "price": 8,
+    "desc": "Revive at 25% HP. Red to the slime, black to the ground."
+  },
+  "lighter": {
+    "name": "Lighter",
+    "type": "consumable",
+    "battleOnly": true,
+    "effect": {
+      "status": {
+        "id": "ENCORE",
+        "turns": 0
+      }
+    },
+    "price": 12,
+    "desc": "Lighters up. ENCORE: if they drop, they get back up at 25%. Once."
+  },
   "half_ounce": {
     "name": "Half-Ounce",
     "type": "consumable",
