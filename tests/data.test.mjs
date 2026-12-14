@@ -13,7 +13,7 @@ import { Party, levelStats, EQUIP_SLOTS } from '../src/engine/Party.js';
 import { Inventory } from '../src/engine/Inventory.js';
 import { GameState, SAVE_VERSION, migrateSave } from '../src/engine/GameState.js';
 import { CHAPTERS, nextChapterEntry } from '../src/engine/Chapters.js';
-import { COMMANDS, EventRunner, PROMPT_COLS, isExpression, resolveValue } from '../src/engine/EventRunner.js';
+import { COMMANDS, EventRunner, PROMPT_COLS, isExpression, pathTo, resolveValue } from '../src/engine/EventRunner.js';
 import { services } from '../src/engine/services.js';
 import { wrapWords } from '../src/ui/theme.js';
 import { expandVars } from '../src/engine/TextVars.js';
@@ -401,7 +401,9 @@ group('scripts', (check) => {
       if (k === 'give' && cmd.give.equip !== undefined) check(!!characters.characters[cmd.give.equip] && !!equipment[cmd.give.item] && (!equipment[cmd.give.item].who || equipment[cmd.give.item].who.includes(cmd.give.equip)), `script ${sid}: give equip "${cmd.give.equip}" can wear "${cmd.give.item}"`);
       if (k === 'give' && cmd.give.tip !== undefined) { check(typeof cmd.give.tip === 'string' && cmd.give.tip.length > 0, `script ${sid}: give tip is text`); tipLines.push(cmd.give.tip); }
       if (k === 'party' && cmd.party.add) check(!!characters.characters[cmd.party.add], `script ${sid}: party.add "${cmd.party.add}" exists`);
-      if (k === 'move') check(/^[UDLR.]+$/.test(cmd.move.path || ''), `script ${sid}: move path "${cmd.move.path}"`);
+      if (k === 'move' && cmd.move.to) check(Number.isInteger(cmd.move.to.x) && Number.isInteger(cmd.move.to.y) && cmd.move.path === undefined && [undefined, 'x', 'y'].includes(cmd.move.to.first), `script ${sid}: move to ${JSON.stringify(cmd.move.to)} is a tile (and no path)`);
+      else if (k === 'move') check(/^[UDLR.]+$/.test(cmd.move.path || ''), `script ${sid}: move path "${cmd.move.path}"`);
+      if (k === 'move' && cmd.move.band) check(cmd.move.who === 'player', `script ${sid}: move band only on the player`);
       if (k === 'teleport') check(!!maps[cmd.teleport.map], `script ${sid}: teleport map "${cmd.teleport.map}" exists`);
       if (k === 'battle') {
         check(!!encounters[cmd.battle], `script ${sid}: battle encounter "${cmd.battle}" exists`);
@@ -471,6 +473,10 @@ group('scripts', (check) => {
 
 // ---------------------------------------------------------------------------------------------
 group('eventrunner', (check) => {
+  // {"move": {"to": …}}: one leg per axis, x first unless told otherwise; standing on the tile walks nowhere.
+  check(pathTo({ tileX: 9, tileY: 11 }, { x: 13, y: 8, first: 'y' }) === 'UUURRRR', `pathTo y first: ${pathTo({ tileX: 9, tileY: 11 }, { x: 13, y: 8, first: 'y' })}`);
+  check(pathTo({ tileX: 4, tileY: 2 }, { x: 2, y: 5 }) === 'LLDDD', 'pathTo x first');
+  check(pathTo({ tileX: 4, tileY: 2 }, { x: 4, y: 2 }) === '', 'pathTo: already there');
   // {"music"} hands AudioEngine a fade in SECONDS (ARCHITECTURE §7); 300 would be a five-minute ramp.
   const calls = [];
   const saved = services.audio;

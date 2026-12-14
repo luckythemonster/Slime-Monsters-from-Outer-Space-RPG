@@ -430,7 +430,8 @@ The song does not stop: `band_monsters` keeps playing across this script and int
 2. `say agent_a` "Command! Positive ID! It's the missing Vanguard biological asset! The pink slime!"
 3. A farmer sails past his head. `say agent_a` "Sector 4 underground! Execute breach! EXECUTE BREACH!"
 4. **BOOM** (`word_boom`); `camera shake 900`; the roof tiles swap to the breach set; slabs fall into the pit;
-   the crowd scatters; red searchlights. Three Riot Drones descend through the hole.
+   the crowd scatters; red searchlights. Three Riot Drones (`riot_drone_map`) drop through the hole onto the
+   tiles where their wrecks lie in the breach map.
 5. Silent autosave (a retry starts here). `battle ch02_riot_solo`, `onLose: gameover`. -> CS2-17.
 
 ### CS2-17 `ch02_dock_gag` Toon 1
@@ -910,7 +911,8 @@ four directions, thruster flicker), `bajonka_snare`, `bajonka_sleep`, `npc_farme
 `obj_van` (48x32, on the curb and at the dock, doors open and closed), `obj_van_small` (the title card and the
 descent), `obj_toll_booth` (32x32), `obj_kiosk`, `obj_hauler` (parking), `obj_thresher_arm` (32x48),
 `obj_hose`, `obj_crate`, `obj_cab_4x10`, `obj_pedal_fuzz`, `obj_monitor`, `obj_long_leg` (a
-tileable segment and a toe), `obj_roof_slab`, `obj_drone_wreck_riot`, `obj_trash_legs`,
+tileable segment and a toe), `obj_roof_slab`, `riot_drone_map` (16x16, the drones dropping in),
+`obj_drone_wreck_riot`, `obj_trash_legs`,
 `obj_rifle`, `obj_sack`, `obj_clipboard_mud`, `obj_tupperware`, `obj_phone` (96x128), `obj_potato_sharpie`
 (32x32), `obj_cup_holder`, `obj_combine` (64x32, two frames) and `obj_silo` (48x48) for VALET. The valves and
 the searchlight are `belt` tiles.

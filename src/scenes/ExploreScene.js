@@ -569,7 +569,7 @@ export default class ExploreScene extends Phaser.Scene {
 
   /** Called by Entity when a step begins (followers trail the leader, E14). */
   onEntityStepStart(entity, fromX, fromY, speed) {
-    if (entity === this.player && this.followers.length && !this.runner.running) this.trailFollowers(fromX, fromY, speed);
+    if (entity === this.player && this.followers.length && (!this.runner.running || entity.trailBand)) this.trailFollowers(fromX, fromY, speed);
   }
 
   /**

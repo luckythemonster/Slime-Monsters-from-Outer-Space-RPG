@@ -9,6 +9,11 @@
     { "teleport": { "map": "rail_car", "x": 3, "y": 7, "facing": "right" } },
     { "camera": { "fade": "in", "ms": 300 } },
     { "sfx": "rail_chime" },
+    { "sfx": "door" },
+    { "camera": { "shake": 120, "intensity": 0.01 } },
+    { "wait": 260 },
+    { "sfx": "door" },
+    { "camera": { "shake": 120, "intensity": 0.01 } },
     { "say": "THE BLUE LINE. Doors closing.{pause:400}\nThe doors close on Brian's pedalboard. Twice.", "who": "narrator" },
     { "if": "party.has('brian')", "then": [
       { "say": "{speed:fast}I'll stand. The board needs to stay level.", "who": "brian" }
