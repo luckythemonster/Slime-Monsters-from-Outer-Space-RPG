@@ -50,16 +50,14 @@
     { "say": "He said 'until.' Everyone heard it.", "who": "narrator" },
     { "party": { "add": "warner", "toast": "Warner joined. For now." } },
     { "set": { "flags.warnerJoined": true } },
-    { "despawn": "bajonka_ch2" },
-    { "spawn": { "id": "baj_walk", "sprite": "bajonka", "x": 4, "y": 6, "facing": "down", "ghost": true } },
     { "move": { "who": "diego", "path": "UUUUUUUULLLLLL", "wait": false } },
-    { "move": { "who": "baj_walk", "path": "DRRRRRRRDDDDD", "wait": false } },
     { "move": { "who": "warner", "path": "UUUUUUUUUUULLLLLLLLL" } },
-    { "sfx": "sneeze" },
     { "face": { "who": "diego", "dir": "up" } },
     { "face": { "who": "warner", "dir": "up" } },
-    { "wait": 900 },
-    { "despawn": "baj_walk" }
+    { "blackout": { "ms": 300, "hold": 500, "refresh": true }, "then": [
+      { "despawn": "bajonka_ch2" },
+      { "sfx": "sneeze" }
+    ] }
   ],
 
   "ch02_apt_cupboard": [
@@ -103,10 +101,11 @@
     { "say": "The keys fit. The thrusters are welded to the bumper. The mirror is duct tape.", "who": "narrator" },
     { "say": "My brain thinks this is not a space vehicle.", "who": "phoenix" },
     { "say": "It's a tour vehicle.", "who": "lucky" },
-    { "spawn": { "id": "baj_van", "sprite": "bajonka", "x": 12, "y": 8, "facing": "left", "ghost": true } },
-    { "move": { "who": "baj_van", "path": "LLLLD" } },
-    { "despawn": "baj_van" },
-    { "sfx": "sneeze" }
+    { "blackout": { "ms": 300, "hold": 500 }, "then": [
+      { "sfx": "door" },
+      { "wait": 500 },
+      { "sfx": "sneeze" }
+    ] }
   ],
 
   "ch02_curb_tape": [

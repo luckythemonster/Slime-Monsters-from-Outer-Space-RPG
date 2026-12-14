@@ -146,13 +146,14 @@
 
   "ch02_ramp_top": [
     { "say": "The band starts down with the gear. Phoenix drags the bass amp. It leaves a gray trail on the planks.", "who": "narrator" },
-    { "spawn": { "id": "baj_run", "sprite": "bajonka_snare", "x": 7, "y": 1, "facing": "down", "ghost": true } },
-    { "move": { "who": "baj_run", "path": "DDDDDDDDDDLLL", "speed": "run" } },
+    { "blackout": { "ms": 300, "hold": 500, "refresh": true }, "then": [
+      { "sfx": "stick_click" },
+      { "wait": 400 },
+      { "sfx": "sneeze" },
+      { "set": { "flags.rampSeen": true } }
+    ] },
     { "say": "Is she, uh. Is she crew?", "who": "warner" },
-    { "say": "My brain thinks she is management.", "who": "phoenix" },
-    { "sfx": "sneeze" },
-    { "despawn": "baj_run" },
-    { "set": { "flags.rampSeen": true } }
+    { "say": "My brain thinks she is management.", "who": "phoenix" }
   ],
 
   "ch02_ramp_farmer_smoke": [
