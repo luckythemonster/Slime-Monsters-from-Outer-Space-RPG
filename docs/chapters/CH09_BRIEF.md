@@ -29,7 +29,7 @@ Everything story for Chapter 9 lives here: the beats, the build plan, the sidequ
 
 ## The rescue (Bajonka)
 
-**What happens.** The literal Death Star: the ship Lucky escaped from, come back for them. Tractor beam, power cut, commands greying out, the BAJONKA summon included if it ships (see the rider, `docs/chapters/CH10_BRIEF.md`). She comes anyway. A stolen billboard, a flyer on every screen on the planet, a beam operator, "is that a dog?", THUD. The beam stutters and the player takes the shot on Lucky's own count-in. *(canon, Lucky)*
+**What happens.** The literal Death Star: the ship Lucky escaped from, come back for them. Tractor beam, power cut, commands greying out, the BAJONKA summon included (see the rider, `docs/chapters/CH10_BRIEF.md`). She comes anyway. A stolen billboard, a flyer on every screen on the planet, a beam operator, "is that a dog?", THUD. The beam stutters and the player takes the shot on Lucky's own count-in. *(canon, Lucky)*
 
 **Why her.** (1) Chapter 9 asks whether Lucky's old life was real, and the answer is a padlock: UNIT 3. NOW LEASING. Nobody from that life is coming. (2) The one who does come has been there since before the alley, since Lucky took her off Fuck It Island *(canon, Lucky)*, and Lucky has never asked her a single question. That is the debt the rider collects in Chapter 10. (3) She clears the shot; she does not take it. The rescue rewards growth instead of replacing it. (4) At the final boss the arrival would compete with the fourth-wall break; here it is the climax of its own chapter. (5) The drummer problem never needed a rescuer. It needed Lucky to count the band in, and on this roof they do it for the first time as a choice.
 

@@ -45,7 +45,7 @@ first-time reader.
 | 1 | The next night | 1 | `ch03_van` | CS3-01 `ch03_start` (THE NEXT NIGHT; thirteen potatoes and a Sharpie; the tarp ticks) | 2 |
 | 2 | The dock | 1 | `ch03_dock` | CS3-02 `ch03_title` (the title card; "Pick one."; the sign) | 1 |
 | 3 | Old paper | 1 | `ch03_library` | CS3-03 `ch03_old_paper` (the room; the stamp; bring your own table) | 3 |
-| 4 | The stacks | 1 | `ch03_stacks`, `ch03_annex` | CS3-04 `ch03_quiet` (the SHHH meter); **`ch03_quiet_please`**; three on-map fights; CS3-05 `ch03_things` (the table). Optional: OVERDUE, the Card Catalog, the local-music shelf | 13 |
+| 4 | The stacks | 1 | `ch03_stacks`, `ch03_annex` | CS3-04 `ch03_quiet` (the SHHH meter); **`ch03_quiet_please`**; three on-map fights (the first teaches BAJONKA); CS3-05 `ch03_things` (the table). Optional: OVERDUE, the Card Catalog, the local-music shelf | 13 |
 | 5 | Rat Fight | 1 | `ch03_ya`, `ch03_library` | CS3-06 `ch03_set_table` (the stool, the cash box); CS3-07 `ch03_rat_fight` ("SHHHHHHHHH!" / "Woo.") | 3 |
 | 6 | Alibi | 0 to 1 | `ch03_library` | CS3-08 `ch03_alibi` (THUD; reverent pink); CS3-09 `ch03_the_foil` (math and pressure; magenta) | 3 |
 | 7 | The merch table | 1 to 2 | `ch03_ya` | CS3-10 `ch03_merch` (EVICTION IMMINENT; the clock goes live); CS3-11 `ch03_first_whisper` (TALK; on in five) | 4 |
@@ -84,7 +84,7 @@ to any scene.
 ```
 TITLE -CONTINUE (flags.ch2Complete)-> ch03_start: state.chapter = 3, ch3Started, vars.ch03SaveBase
 ch03_van   side door -> ch03_dock: ch03_title (the card) -> ch03_library: ch03_old_paper -> ch03_needTable
-ch03_stacks  ch03_quiet -> ch03_quiet_please -> shhTaught ; three chokepoints -> ch03_annex
+ch03_stacks  ch03_quiet -> ch03_quiet_please -> shhTaught ; three chokepoints (bajonkaTaught) -> ch03_annex
 ch03_annex   ch03_things -> ch03_hasTable (+folding_table) ; the staff door opens (ch03_staffDoor)
 ch03_ya    tape rectangle [Set it up] -> ch03_tableSet (Warner goes on) -> ch03_library: ch03_rat_fight
   -> ch03_alibi -> alibiIn -> interact Alibi: ch03_the_foil -> metAlibi (Lucky magenta)
@@ -109,7 +109,8 @@ ch03_dining_hall  backstage [Take the stage] (autosave) -> ch03_main_course -> c
   -> ch3Complete -save-> TITLE
 Side flags (never gate the spine): cleared_<enemyId>, trig_<map>_<id>, vars.ch03_shushes, vars.alibiNotes,
 ch03_overdueTaken, ch03_overdueDone, ch03_overdueCaught, ch03_linerNotes, ch03_tuberFlawless, ch03_thickSeen,
-ch03_tomatoTalked, ch03_smallPlatesTaken, ch03_smallPlatesDone, vars.ch03_roi, ch03_tinkered, ch03_mopSeen.
+ch03_tomatoTalked, ch03_smallPlatesTaken, ch03_smallPlatesDone, vars.ch03_roi, ch03_tinkered, ch03_mopSeen,
+bajonkaTaught, bajonkaUsed, bajonkaPageDue, bajonkaPageSeen, vars.bajonkaPages, vars.bajonkaLog.
 Retry and resume flags (read only by the onEnter hooks): ch03_tuberStarted, ch03_secondHalf, ch03_domeStarted.
 ```
 
@@ -303,7 +304,8 @@ Chapter 3 object if the map has no chair there. Shannon and Pete are entities un
 
 Shorthand as in `docs/DESIGN.md`: `say who "text"`, `set a`, and so on. Commands the engine does not have are
 marked **[EXT]**. Portraits are `<who>_<mood>`. Bajonka is never seen doing anything: when a step says she is
-somewhere, she is already sitting there, and when she acts it is inside a `blackout`.
+somewhere, she is already sitting there, and when she acts it is inside a `blackout`. The BAJONKA command keeps
+the same rule in a fight (Battle additions).
 
 Three voices are drawn differently. The Librarian has one word, so everything else she says is a stamped slip
 (an `insert` of paper, with `sfx stamp`). The potatoes speak in a small pale-green box with a jagged edge
@@ -791,8 +793,8 @@ player knows whether that is true.
    `insert`: "THE TRUNK FUND. Heavy stock. A gold edge. No name and no number. On the back, small: WE WILL BE
    IN TOUCH." *(new, seed)*
 6. Lucky takes Diego by the back of the turtleneck and drags him away from the table. `say lucky` "He's not
-   taking investors right now! Come on, Bajonka found the green room." The comic's line has one more name in
-   it, left out here (see Calls).
+   taking investors right now! Come on, Steve Jobs, Bajonka found the green room." The name is the comic's. It
+   is what Lucky calls Diego in a black turtleneck, once (call 2).
 7. Back on the gala floor, three again. `set flags.networked`. If the bar was filled by play and not by the
    mercy rule: `give green_drink 2`, toast "He gave Diego a gift bag. It is mostly bag."
 
@@ -815,6 +817,8 @@ player knows whether that is true.
 ### CS3-29 `ch03_crime_scene` Toon 2
 1. `camera pan` into the room. Sparkling water on the floor. Acoustic guitars on their sides. In the corner,
    three men with impressive mustaches, stacked like cordwood, bound and gagged in their own denim jackets.
+   If the band has ever called her (`flags.bajonkaUsed`): `say phoenix portrait:phoenix_my_brain_thinks`
+   "My brain thinks we did not see this one either." *(new)*
 2. `say diego portrait:diego_panic` "Bajonka... how did you tie those knots without thumbs?"
 3. `say narrator` "Bajonka offers no explanation." *(new, from the comic's staging)*
 4. Lucky steps over a Denim Boy to the back-door access panel. `say lucky` "Don't ask questions. Let's get the
@@ -981,8 +985,13 @@ out the clipboard.", the prompt) with two additions.
   `blackout`; in the dark `say narrator` "Bajonka sits down." *(new, brief)*; the lights come up and she is
   sitting on it / `say narrator` "One page." *(new, brief)* `set flags.ch03_thickSeen`. The Band Agreement's
   description gains its page count from here on: "Legally binding. Initialed by a dog. {var:contractPages}
-  pages." `ch03_save` sets `vars.contractPages = 3 + vars.saveCount` every time it runs, so the count is true.
-  Until now it was set once, at the audition.
+  pages." `ch03_save` sets `vars.contractPages = 3 + vars.saveCount + vars.bajonkaPages` every time it runs,
+  so the count is true. Until now it was set once, at the audition.
+- **The new page.** With `flags.bajonkaPageDue`, the first time only, before the prompt: `say narrator` "There
+  is a new page on top. It is already filled in, in very small print. There is a line at the bottom." *(new)*
+  `set flags.bajonkaPageSeen`. Every time, a save that is initialed ends on "You initial page {count}. And the
+  new one. Bajonka sneezes." *(new)* in place of the shipped toast, and clears `flags.bajonkaPageDue`. DECLINE
+  leaves the page due. Lucky still does not read it.
 - **Sticky's bench.** With Sticky in the party: Challah and, once, TINKER (Party and progression).
 
 `ch03_after_fight` runs from every on-map enemy's `onDefeat`, the way `ch02_after_fight` does. It holds the
@@ -1024,7 +1033,7 @@ letters the map had lit and hands back what it has left.
   | A riff with a `freq` that hits everyone, or hits several times | 3 |
   | A Sync | 4 |
   | A word | 4 at Toon 1, 6 at Toon 2, all ten at Toon 3 |
-  | A riff with no `freq` (a scan, a heal, a buff), ITEM, TALK, BAIL | 0 |
+  | A riff with no `freq` (a scan, a heal, a buff), ITEM, TALK, BAIL, BAJONKA | 0 |
   | TUNE | puts one out |
   | The end of every round | puts two out (`decay`) |
 
@@ -1082,6 +1091,69 @@ RIFF, NOISE / ITEM, TUNE, TALK. Diego does not walk out of a conversation. Anyon
   directly. `__slime.talk = 'fit' | 'miss' | null` forces the result under test.
 
 The roadmap reuses TALK in Chapters 4 and 8.
+
+### BAJONKA
+The command Chapter 2 planted at the dock (`flags.bajonkaSummon`). It is Lucky's and it is built here. The rules
+are the rider's (`docs/chapters/CH10_BRIEF.md`): the lights go out, THUD, one of them is gone, and it costs a
+page.
+
+- **Where it is.** Lucky's command window keeps its six commands. BAJONKA is a seventh, drawn as a legend on
+  the window's top edge: the cancel key and the name, `X: BAJONKA`. Cancel does nothing at the top of a
+  command window today. On Lucky's window it opens MANAGEMENT, a list in the RIFF submenu's window with one
+  row: BAJONKA, and `1 PAGE` where a riff shows its AMP. The rider adds a row under it in Chapter 10. Nobody
+  else has the legend, and if Lucky has no turn nobody can call her.
+- **The recipe** is the dock's, the same every time it is used in the game: the question, the lights go out,
+  THUD in the dark.
+  1. Text: "Lucky says her name." *(new)*
+  2. The question. A target with a voice says its `dog` line over its own head. The default is the comic's:
+     "Hey... is that a dog?" A target with no voice turns to the wings and gets the `?` emote.
+  3. The lights go out: the battle's own `blackout`, 300 ms. In the dark, `word` **THUD.** in white on black,
+     `sfx thud_word`, `camera shake 300`. The song plays on underneath, ducked.
+  4. The lights come up on the result. Bajonka is not on the stage and was not. She has no battle sprite.
+  5. The result's line, and then `say narrator` "One page." *(new, brief)* It is the line from the save
+     point.
+- **Stacked.** A target drawn at 32 pixels that is not the last enemy standing is out of the fight. It is at
+  the back of the audience on its side, tied with a bow and tagged (`fx_stacked`), and it stays there. The
+  default line: "{name} is stacked. Like cordwood." *(new)* To the model it has fallen: every hook that fires
+  on a fall fires, the group's XP and money are paid as usual, and whatever a script would bring back still
+  comes back.
+- **Served.** Anything drawn bigger than that, anything marked `boss` and the last enemy standing get a
+  contract. A stack of paper lands at its feet (`fx_contract`) and it is **READING**: it loses its next turn.
+  The default line: "{name} has been served. It reads." *(new)* On the lost turn: "{name} turns a page."
+  *(new)* A forced action in a script is not a turn and is never lost. She takes one of them or she buys a
+  turn. She does not finish a fight for the band.
+- **What she does not touch.** A `fixture`: the Smart Pane, the Laser Emitters, THE DOME. It is gray on her
+  cursor: "It is part of the building. The building did not sign." *(new)* So is a target that is already
+  READING: "It is still on page one." *(new)*
+- **Her cursor says which.** While it is on a target the name plate adds STACK or SERVE.
+- **The cost.** No AMP. Lucky's turn. One page: `inc vars.bajonkaPages`, and the Band Agreement is a page
+  longer. The target's id goes on the end of `vars.bajonkaLog`, with a star if it was served, for whoever
+  reads the agreement in Chapter 7.
+- **One call a page.** The new page has to be initialed before she comes again. `set flags.bajonkaPageDue`:
+  the legend goes gray, and its reason is "There is a page to initial." *(new)* Initialing at any save point
+  clears it (Shop and save scripts). An autosave does not. So she is one call between save points, and a band
+  that walks back to initial can call her again. Every call is a page and every walk back is another. The
+  more the band leans on her, the thicker the agreement gets, and the rider is its last page.
+- **It is silent.** It lights no letters. On a map with a word, when the lights come up: "The word does not
+  light. Nobody heard a thing." *(new)* SHUSHED, DEAF, BRUISED and THE COLLAR do not close it. A BAJONKA turn
+  adds nothing to the Toon meter.
+- **Locks.** An encounter can lock it like any command. SMALL PLATES does. QUIET, PLEASE does not draw the
+  legend at all.
+- **Teaching.** The first time Lucky gets a command window with the legend live, which is the first
+  chokepoint in the stacks, the legend slides onto the edge of the window. `say lucky` "That wasn't on there
+  yesterday." *(new)* / `say phoenix portrait:phoenix_my_brain_thinks` "My brain thinks a lot happened at the
+  dock." *(new)* / `say window:tip` "X: BAJONKA. The lights go out. One of them is gone. It costs a page."
+  *(new)* `set flags.bajonkaTaught`. If Phoenix is down their line is skipped.
+- **The first call**, after "One page.": `say phoenix portrait:phoenix_deadpan` "My brain thinks we did not
+  see that." *(new)* / `say lucky` "Nobody did." *(new)* `set flags.bajonkaUsed`. Once.
+- **The model.** `model.act(id, { cmd: 'bajonka', target })`. `model.commands(id)` gains a seventh entry
+  marked `legend`, and `model.targetsFor(id, 'bajonka')` marks each target `stack`, `serve` or gray with its
+  reason. The scene plays the dark. `__slime.bajonka = 'ready' | 'due' | null` sets the charge under test.
+- **Acceptance.** One call takes a chokepoint from three enemies to two, and that fight costs the band about
+  a third less HP. The fights are tuned without her. No fight in the chapter can be won by her alone, and no
+  enemy loses more than one turn to her between two saves.
+
+The rider reuses it in Chapter 10, and Chapter 9's beam grays it with every other command.
 
 ### Bars
 - **A bar in place of HP.** An enemy may carry `"bar": { "id": "INSECURITY", "start": 100, "max": 200,
@@ -1158,11 +1230,12 @@ and Odd Accent for the other.
 
 | Status | Effect | Dur. | Cure |
 |---|---|---|---|
-| **SHUSHED** | RIFF, NOISE and Syncs are gray: "She is looking right at you." STRUM does half. ITEM, TUNE, TALK and BAIL work. | to the end of the next round | none |
+| **SHUSHED** | RIFF, NOISE and Syncs are gray: "She is looking right at you." STRUM does half. ITEM, TUNE, TALK, BAIL and BAJONKA work. | to the end of the next round | none |
 | **DRAGGING** (Phoenix; field) | Phoenix acts last in every round. LOW riffs gain 10%: they are playing heavy. Lock In never triggers. | while the clock is live | the briefcase |
 | **BRUISED** (Lucky; field) | ATK down 20%, no crits, Toon gains halved. Lucky's sheet is `lucky_battle_bruised`. | from the incident | the briefcase |
 | **COATED** | Counts as slime for Syncs. A pink overlay on the battle sprite. | 3 rounds | n/a |
 | **STUCK** | Loses its next turn. | 1 turn | n/a |
+| **READING** | An enemy BAJONKA served loses its next turn: "{name} turns a page." | 1 turn | n/a |
 | **NOTED** | ATK up 20%: "She gave a note. It was a good note." | 3 rounds | n/a |
 | **HECKLED** (shipped) | ATK down 20%. In the Dome, a heckled member who TUNEs takes the note: HECKLED becomes NOTED. | 3 rounds | TUNE, in the Dome |
 | **OUT OF TUNE** (shipped) | In the set, Diego's cannot be cured: "It is not that kind of out of tune." | the set | none |
@@ -1178,7 +1251,8 @@ why. A lock can come from an encounter (`"locks": [ ... ]`), from a status, or f
   Long Leg, Flying Squirrel): "It is under the collar." *(new)* Lucky's crits do not inflict SLIMED. Phoenix
   and Diego wear theirs with no lock.
 - **SHUSHED** grays RIFF, NOISE and every Sync.
-- The set, THE SPILL and SMALL PLATES each name their own, under Battles.
+- The set, THE SPILL and SMALL PLATES each name their own, under Battles. SMALL PLATES is the one fight
+  that locks BAJONKA.
 
 The roadmap lists locked commands for Chapter 4. They are built here.
 
@@ -1201,11 +1275,12 @@ The roadmap lists locked commands for Chapter 4. They are built here.
 
 Numbers are starting points. Each fight is simulated in the build the way `docs/DESIGN.md` simulated the hub,
 and the targets below are the acceptance test: an ordinary fight costs 15 to 30% of the party's HP pool and
-lasts two to four rounds. Enemy records, moves and scan lines are under Enemies.
+lasts two to four rounds. The targets are met without BAJONKA. Enemy records, moves and scan lines are under
+Enemies.
 
 **`ch03_quiet_please` QUIET, PLEASE (scripted, the meter's tutorial).** A Squeaky Cart and two Silverfish
 against Lucky, Phoenix (not yet DRAGGING), Diego and Warner, all controlled. Toon 1. Background `stacks`.
-Losable.
+Losable. The BAJONKA legend is not drawn: this fight teaches one thing.
 - `onStart`: text "The cart has one bad wheel. It is the loudest thing in the building. It knows." *(new)*
   Toast: "Every riff lights letters. STRUM lights one. TUNE puts one out."
 - The cart's first turn is scripted: **Squeak** (`"loud": 3`). Text "The cart squeaks. That one is on the
@@ -1222,11 +1297,13 @@ Losable.
 Fees, 24 XP, $8), `ch03_cart_and_fish` (a Squeaky Cart and two Silverfish, 24 XP, $7). 70 XP and $20 between
 them, each paid as `fixedXp`. They hold the corridors and cannot be walked around, as in the Belt. What care
 buys is the start: a player who walked comes into each fight with a dark word, and a player who ran comes in
-with half of it lit.
+with half of it lit. The first of the three that the player reaches teaches BAJONKA (Battle additions). In
+each of them she can stack one, and the last one standing reads.
 
 **`ch03_card_catalog` THE CARD CATALOG (optional).** One enemy, 64 px, HP 620, in a dead end off the 000s.
 See Also calls a Silverfish, two at most. Every fourth round it is Misfiled: DAZED, the opening. 30 XP, $12.
-It leaves one open drawer with a Zine in it: "SEE ALSO: ZINES." *(new)*
+It leaves one open drawer with a Zine in it: "SEE ALSO: ZINES." *(new)* BAJONKA serves it. A Silverfish it
+called can be stacked.
 
 **`ch03_tomato` THE HEIRLOOM TOMATO (optional).** One enemy, HP 240, in the seed alcove. Before CS3-11 it can
 only be fought. From `talkUnlocked` it can be talked to: PRIDE, 80.
@@ -1238,7 +1315,8 @@ only be fought. From `talkUnlocked` it can be talked to: PRIDE, 80.
 
 All *(new)*. Its `leave`: "The Heirloom Tomato rolls back into its drawer. The drawer closes itself. It is
 breathing slower." 20 XP either way. $6 if it is beaten and nothing if it is talked down
-(`flags.ch03_tomatoTalked`). It is the first place in the game where being kind costs money.
+(`flags.ch03_tomatoTalked`). It is the first place in the game where being kind costs money. BAJONKA serves
+it: it is alone.
 
 **`ch03_tantrum` THE SET.** One enemy, THE READING ROOM (64 px, HP 360, a mood enemy: the crowd in the reading
 corners with their books up). Lucky, Phoenix, Diego and Warner, all controlled. `noFlee`, `noLose`, Toon 2,
@@ -1263,6 +1341,9 @@ The one rule: **every input gets worse, and each one gets worse the way Alibi sa
   action off the crash and every round Lucky is out of AMP adds one to `vars.alibiNotes`, thirteen at most, and
   he writes (`anim alibi note`). Text, once a round at most: "Alibi writes something down." *(new)* There is
   no meter. The player watches him write.
+- **BAJONKA** is open, and it is wasted the way everything else is. The room is 64 pixels, so it is served:
+  "The Reading Room has been served. It was reading anyway." *(new)* It loses one Page Turn. Alibi adds one
+  to his notes: "Alibi watches the lights come back on. He writes something down." *(new)*
 - THE READING ROOM cannot fall before the finale: its HP stops at 1. Its moves are small: Page Turn (NOISE 30:
   "Somebody turns a page. Loudly. On purpose."), Shuffle (TEMPO DOWN on all, which lands once Warner slips).
   A wipe stands everyone back up at 1 HP.
@@ -1318,6 +1399,7 @@ The one rule: **it gets bigger when it is hit.**
   floor. `onLose: gameover`.
 - **Never hitting it.** If the only hit of the fight is the scripted one: `set flags.ch03_tuberFlawless`, and
   the WE ARE ALL SLIME sticker is on the floor among the potatoes afterward.
+- **No BAJONKA.** The command is Lucky's, and Lucky is not on stage. She is on the stool, looking at Diego.
 - Reward: 85 XP fixed, $0, and the word WHACK.
 - **Tuning** (Diego at level 11, NORMAL). A player who reads the lines and uses Hold Space once wins in six
   or seven rounds and never drops below half HP. A player who guesses wins in about ten, with the potato
@@ -1325,7 +1407,8 @@ The one rule: **it gets bigger when it is hit.**
 
 **`ch03_spill` THE SPILL (scripted, the grid's tutorial).** Three Floor Units against Lucky (THE COLLAR),
 Phoenix, Diego and Sticky. Toon 1. Music `battle_138`. Background `mansion_service`. BAIL is gray: "The oil is
-yours." *(new)* Losable.
+yours." *(new)* Losable. BAJONKA is open: Sticky's first bar comes before Lucky's turn, and two units teach the
+grid as well as three.
 - `onStart`: text "Three floor units. One stain. They form a line." *(new)* Sticky is first on the SETLIST in
   round 1 whatever the roll says. Toast: "Sticky's THIRTEEN-EIGHT. Pick it, then tap the bright pips: THREE,
   THREE, THREE, TWO, TWO."
@@ -1340,12 +1423,14 @@ yours." *(new)* Losable.
 **The service corridor, two chokepoints.** `ch03_pairing` (a Sommelier Drone and two Floor Units, 30 XP) and
 `ch03_pane` (the Smart Pane and a Floor Unit, 30 XP). $0 each. The pane is `dampened`, and the first hit that
 it hums back prints the line and a toast: "The pane is rated for four-four. Sticky's accents crack it. Then
-everyone else can hit it." It teaches cracks one fight before the boss needs them. Neither group can be
-walked around.
+everyone else can hit it." It teaches cracks one fight before the boss needs them. The pane is a `fixture`,
+so BAJONKA cannot take the lesson away. She can stack the Floor Unit beside it. Neither group can be walked
+around.
 
 **`ch03_ice` THE ICE SCULPTURE (optional).** A bust of Laserstein in the cold pantry, 64 px, HP 560, ARMORED.
 It loses 5% of its HP at the end of every round: it is melting, and it cannot do anything about that. Below a
 quarter it telegraphs Calve (PHYS 150 on all). 30 XP, $0. It leaves "A puddle with a jawline." *(new)*
+BAJONKA serves it.
 
 **`ch03_thought_leader` THE THOUGHT LEADER (optional).** A man in the recycling room, rehearsing. HP 380, tag
 `person`. With Sincerity he can be talked to: PITCH, 90.
@@ -1357,7 +1442,8 @@ quarter it telegraphs Calve (PHYS 150 on all). 30 XP, $0. It leaves "A puddle wi
 | SLIDE TWO | "Nobody has ever let me get to slide two." | STAY, 30 | "Show me slide two, man." | FIX "Shorten slide one." / "Slide one is the VISION." JOKE "Is it a pie chart?" / "...It is a lake." |
 
 All *(new)*. His `leave`: "He shows Diego slide two. It is a picture of a lake. He goes home." 30 XP. He pays
-in Green Drinks: two if he is beaten, three if he is talked down. After the sidequests he is the first thing cut.
+in Green Drinks: two if he is beaten, three if he is talked down. BAJONKA serves him: he is alone. After the
+sidequests he is the first thing cut.
 
 **`ch03_small_plates` SMALL PLATES (optional, the jammy fight).** Tray 6. Cube of Beet, Sphere of Radish and
 Foam of Pea against Lucky, Phoenix and Diego. Sticky is with the amp. Toon 1. `musicContinue`. BAIL is open and
@@ -1365,6 +1451,7 @@ the tray can be tried again until load-in.
 - **The lock.** Everything that makes a sound is gray for everyone: STRUM, NOISE, and every riff with a
   `freq`. "Not here. Not in the turtleneck." *(new)* What is left: TALK, ITEM, TUNE, and the riffs with no
   `freq`. Phoenix can scan, and a scan reads a canapé's state. Diego can hold space. Lucky can banter.
+- **BAJONKA** is gray too: "She found the green room. She is keeping it found." *(new)*
 - Each canapé has HP it will never lose and a bar, PRETENSION, 60, with two states. Fits are worth 30.
 
 | Canapé | It says | Fits | Diego says |
@@ -1427,6 +1514,11 @@ The one rule: **the dome only breaks on thirteen.**
 
   All *(new)*. Its `leave`: "The Truffle lifts its own cloche and goes. It does not look back. It was never
   facing anyone."
+- **BAJONKA.** The dome and the emitters are fixtures. Hers is the only cursor that reaches Laserstein, and
+  he is served: "Laserstein has been served. The kitchen waits." *(new)* He loses the course or the sweep his
+  next turn would have been. The SETLIST shows it struck through, and the schedule does not slip. Once:
+  `say shannon` "Finally. A professional." *(new)* A canapé, the drone or the Truffle can be stacked. A
+  stacked Truffle is only gone, as a beaten one is.
 - **Opening.** Diego and Sticky start COATED: Lucky's burst at the curtain reached them. Toast, round 1:
   "SPLATTER coats a bandmate. A coated bandmate can Sync." Toast, on Sticky's first turn: "The dome is rated
   for four-four. Crack it."
@@ -1447,7 +1539,8 @@ The one rule: **the dome only breaks on thirteen.**
   than the free accent, never TUNEs and never touches the emitters loses near round 14. With the mercy rule
   that player wins about three times in four. On EASY they win every time. With TIMING: AUTO it plays like the
   second case. A band at level 11 in Chapter 2's gear still wins on three accents in five, in about thirteen
-  rounds.
+  rounds. None of these cases calls BAJONKA. One call is worth one course, and a band that keeps her for SEAR
+  skips a sweep.
 
 **Loss handling.** `onLose: gameover` on every losable fight. Game Over offers the last initialed page: a save
 point, the autosave at the stage steps, the autosave before the Great Tuber, the dock autosave, or the silent
@@ -1510,6 +1603,7 @@ He arrives with four jammies, earns a fifth at level 13 and a sixth from SMALL P
 - He keeps his Black Turtleneck. After TINKER the Red Strat reads ATK +9.
 
 ### Lucky
+- **BAJONKA**, from the first chokepoint in the stacks (Battle additions). Chapter 2 planted it at the dock.
 - **SPLATTER** (★, SLIME) at the curtain.
 - **THE COLLAR** from CS3-22 to CS3-32. **BRUISED** from the incident to the briefcase.
 - **The color, in order.** Pastel. Reverent pink at the doors (`lucky_glow`). Magenta from the foil to the
@@ -1573,13 +1667,13 @@ with four jammies, and the first thing the player does with him is spend them.
 | `great_tuber` | THE GREAT TUBER | 48, 64, 96 | none | n/a | n/a | 8 | n/a; talk | Phoenix is not in the room. |
 | `floor_unit` | Floor Unit | 32 | 180 | 17 | 10 | 12 | LOW / HIGH | "My brain thinks it has mapped the room. My brain thinks we are on the map now." |
 | `sommelier_drone` | Sommelier Drone | 32 | 340 | 18 | 9 | 13 | NOISE / PHYS | "My brain thinks it is about to recommend something." |
-| `smart_pane` | Smart Pane | 48 | 420 | 16 | 16 | 5 | n/a; `dampened` | "My brain thinks it is rated for four-four. My brain does not know what that means yet." |
+| `smart_pane` | Smart Pane | 48 | 420 | 16 | 16 | 5 | n/a; `dampened`, `fixture` | "My brain thinks it is rated for four-four. My brain does not know what that means yet." |
 | `ice_sculpture` | The Ice Sculpture (optional) | 64 | 560 | 19 | 15 | 3 | HIGH / PHYS; ARMORED | "My brain thinks it is melting. My brain thinks I am in no position to judge." |
 | `thought_leader` | The Thought Leader (optional) | 32 | 380 | 18 | 8 | 12 | LOW / NOISE; talk (`person`) | "My brain thinks he has said 'imagine' nine times." |
 | `canape_beet`, `canape_radish`, `canape_pea` | Cube of Beet, Sphere of Radish, Foam of Pea | 32 | 60 | 14 | 0 | 10 | n/a; talk | "My brain thinks it is judging my shoes." |
-| `laser_emitter` | Laser Emitter | 32 | 150 | 18 | 10 | 10 | LOW / HIGH | "My brain thinks it is set to medium rare." |
+| `laser_emitter` | Laser Emitter | 32 | 150 | 18 | 10 | 10 | LOW / HIGH; `fixture` | "My brain thinks it is set to medium rare." |
 | `truffle` | The Truffle | 32 | 220 | 15 | 6 | 6 | PHYS / NOISE; talk | "My brain thinks it would like to speak to a manager." |
-| `the_dome` | THE REINFORCED DOME | wall | SHIELD 1,200 | n/a | 20 | n/a | n/a; `dampened` | "My brain thinks it is the only thing between us and nothing." |
+| `the_dome` | THE REINFORCED DOME | wall | SHIELD 1,200 | n/a | 20 | n/a | n/a; `dampened`, `fixture` | "My brain thinks it is the only thing between us and nothing." |
 
 Eighteen entries in `enemies.json`. Laserstein and Shannon are script actors in the Dome, not enemies:
 Laserstein's scan line, if Phoenix tries, is "My brain thinks he is not on the menu. My brain thinks that is
@@ -1617,6 +1711,26 @@ comment.
 - **Canapés**: Critique, Pairing Note, Plating.
 - **Laser Emitter**: Baste. **The Truffle**: Umami (NOISE 80, 30% OUT OF TUNE); Demand the Ambassador (nothing
   happens: "Nobody comes.").
+
+**BAJONKA's lines.** An enemy record may carry `dog`, `stacked` and `served`. Where it has none, the question
+is the comic's "Hey... is that a dog?", and the other two are the defaults under Battle additions. An enemy
+with no voice gets the `?` emote. Everything in the table is *(new)*.
+
+| Enemy | The question | Stacked | Served |
+|---|---|---|---|
+| Silverfish | `?` | the default | "The Silverfish has been served. It eats page one." |
+| Squeaky Cart | `?` | "The cart is on its side. All four wheels are quiet." | the default |
+| Late Fee | `?` | "The Late Fee has been waived." | the default |
+| The Card Catalog | `?` | never | "It files the contract. Under something else." |
+| Heirloom Tomato | "Is that a dog? Does it have papers?" | never | "It has papers of its own. It compares them." |
+| THE READING ROOM | "(Is that a dog?)" in small type | never | "The Reading Room has been served. It was reading anyway." |
+| Floor Unit | `?` | "The Floor Unit is docked. It is not its dock." | the default |
+| Sommelier Drone | "Is that a dog? I would pair it with" and the dark | "The Sommelier Drone is corked." | the default |
+| The Ice Sculpture | `?` | never | "It reads. It drips on the signature line." |
+| The Thought Leader | "Imagine a dog. Wait. Is that a dog?" | never | "He reads page one out loud. To the recycling." |
+| The canapés | "Is that a dog? At a tasting?" | "It is stacked. It was a stack already." | never |
+| The Truffle | "Is that a DOG? I was foraged by a PIG." | "The Truffle wanted a manager. One came." | never |
+| Laserstein | "Is that a dog? Who onboarded a dog?" | never | "Laserstein has been served. The kitchen waits." |
 
 ## Items, equipment, shop
 
@@ -1699,6 +1813,17 @@ player who saved kept four dollars.
 - **The TALK list** uses the RIFF submenu's window. The enemy's line is printed over the enemy. The list holds
   the three handles and, under a rule, Complex Starch. The message strip shows what Diego would say before the
   player commits. It is a reading game, and the player gets to read.
+- **The BAJONKA legend.** `X: BAJONKA` on the top edge of Lucky's command window, in the window's own type on
+  a black tab. White when she can be called. Gray when a page is due or the fight locks her, and cancel then
+  prints the reason. The key is drawn the way the freefall draws X: SKIP, and a pad shows its own button. It
+  is on nobody else's window.
+- **MANAGEMENT.** The RIFF submenu's window with one row: BAJONKA, and `1 PAGE` where a riff shows its AMP.
+  The message strip: "The lights go out. One of them is gone." *(new)* Her cursor skips nothing. A fixture is
+  gray with its reason, and the name plate adds STACK or SERVE.
+- **The dark.** The battle's blackout covers the stage, the audience and the HUD. THUD. is white on black, as
+  in CS3-28. When the lights come up a stacked enemy is on its side at the back of the audience, in a bow,
+  with a tag, and it stays to the end of the fight. A served one has a stack of paper at its feet and a page
+  for its status icon. Bajonka is never drawn.
 - **Bars.** An enemy's bar sits under its name with a label. The Dome's two stage bars sit on the lip of the
   stage. Cracks are drawn on the target, five at most. The `dining_hall` background cracks in three stages.
 - **Words.** SHHHHHHHHH!, SHHHHHHHHHHH! and WHACK fill the screen. A `word` can be drawn over a `blackout`:
@@ -1778,7 +1903,8 @@ Library).
 New SFX (recipes in `sfx.js`): `stamp`, `shush`, `letter_on`, `squeak`, `page_turn`, `whisper`, `tick`,
 `tick_138`, `table_clack`, `stool_scrape`, `tin_clank`, `scribble`, `book_slide`, `dock_clunk`, `schluck`,
 `golf_clap`, `slide_click`, `door_whoosh`, `bark_pro`, `door_unlock`, `cloche`, `laser_hum`, `glass_hum`,
-`crack_small`, `crack_big`, `gasp`. Twenty-six.
+`crack_small`, `crack_big`, `gasp`. Twenty-six. BAJONKA adds none: `thud_word` is shipped, and a page turned
+by a served enemy is `page_turn`.
 
 **Silence is scored.** Three places cut the music to nothing on purpose: after Rat Fight, after the set and
 in the vacuum. `music null` must stop every voice at once, with no tail.
@@ -1813,14 +1939,15 @@ objects: the spiral on `obj_potato_sharpie`, Little Guy buckled into `obj_cup_ho
 
 ### Battle sprites (32x32 unless noted)
 `sticky_battle` (idle with five accent frames, attack, riff, hurt, ko, win), `talk` frames on `diego_battle`,
-`splatter` and `rip` frames on `lucky_battle` and each mood sheet, `slump` on `warner_battle`, `fx_coated`
-(the overlay), `alibi_b` (in the audience, with the notepad), `silverfish_b`, `squeaky_cart_b`, `late_fee_b`,
+`splatter` and `rip` frames on `lucky_battle` and each mood sheet, `slump` on `warner_battle`, `fx_coated` (the
+overlay), `fx_stacked` (32x16: the bow and the tag, drawn over an enemy on its side), `fx_contract` (16x16: a
+stack of paper), `alibi_b` (in the audience, with the notepad), `silverfish_b`, `squeaky_cart_b`, `late_fee_b`,
 `tomato_b`, `floor_unit_b`, `sommelier_b`, `thought_leader_b`, `canape_beet_b`, `canape_radish_b`,
 `canape_pea_b`, `laser_emitter_b` (lit and dark), `truffle_b`, `great_tuber_b` (48), `smart_pane_b` (48, with
 cracks), `laserstein_b` (48), `shannon_rotisserie_b` (48, turning, with a wince), `card_catalog_b` (64),
 `reading_room_b` (64), `ice_sculpture_b` (64, three stages of melt), `great_tuber_b2` (64), `great_tuber_b3`
-(96). Gear layers on the battle sheets: the Dewey Decimator, the Reference Bass, the cab for both, the
-cardigan for both, the turtleneck for three.
+(96). Gear layers on the battle sheets: the Dewey Decimator, the Reference Bass, the cab for both, the cardigan
+for both, the turtleneck for three.
 
 ### Words, portraits, tiles, UI
 - Words: `word_shh`, `word_shh_long`, `word_whack`, `word_schluck`, `word_krraaanng`, `word_swoosh`,
@@ -1842,14 +1969,15 @@ cardigan for both, the turtleneck for three.
   stage bars, crack pips, `icon_step_off`, `icon_step_on`, `icon_accent_off`, `icon_accent_on`, `icon_shushed`,
   `icon_dragging`, `icon_bruised`, `icon_coated`, `icon_stuck`, `icon_noted`, `icon_heckled` (it borrowed
   another icon until now), the whisper window, the slip frame and stamp, the TABS page (a tab, a struck tab,
-  the clip), the ROI bar, the deadline tag's red state.
+  the clip), the ROI bar, the deadline tag's red state, the BAJONKA legend (white and gray), `icon_reading`.
 
 Every sheet stays inside the shared 32-color palette and 16 colors. Every design is original. Lucky has three
 eyes in every new drawing: the bruised sheet, the collar frames, the turtleneck layers and the three new
 portraits, and the AR glasses have three lenses. Sticky is a dented tin can with a dome head, yellow eyes and
-drumsticks glued to his claws, and he is drawn with a sheen. Shannon's shirt is under her jacket and is not
-legible. Alibi is a mechanic's jumpsuit and thick glasses and looks like nobody. Laserstein is a chef's coat
-over a turtleneck and a headset and looks like nobody. The Soy Boys are not in this chapter.
+drumsticks glued to his claws, and he is drawn with a sheen. Shannon's shirt is under her jacket, is not
+legible and never shows a face. Bajonka has no battle sprite. Alibi is a mechanic's jumpsuit and thick
+glasses and looks like nobody. Laserstein is a chef's coat over a turtleneck and a headset and looks like
+nobody. The Soy Boys are not in this chapter.
 
 ### Data files
 Maps: eleven new files and one edited (`apartment`). Scripts: `ch03_a_dock.json` (CS3-01 to 03),
@@ -1859,8 +1987,8 @@ SMALL PLATES tab), `ch03_h_gala.json` (26 to 30, SMALL PLATES), `ch03_i_dome.jso
 `ch03_common.json` (`ch03_save`, `ch03_after_fight`). The `ch03_start` stub leaves `ch02_e_dock.json`. NPCs:
 `src/data/npcs/ch03.json`. Battle scripts: `src/engine/battle/scripts/ch03.js`. A new scene,
 `src/scenes/NetworkingScene.js`. Additions to `characters` (Sticky), `riffs` (his kit, eight nodes, SPLATTER,
-four Syncs, WHACK), `enemies` (eighteen), `encounters` (fifteen), `items`, `equipment`, `shops` and `practice`
-(Sticky's page and Diego's TALK column).
+four Syncs, WHACK), `enemies` (eighteen, with their lines for BAJONKA), `encounters` (fifteen), `items`,
+`equipment`, `shops` and `practice` (Sticky's page and Diego's TALK column).
 
 ## Engine extensions required
 
@@ -1878,14 +2006,14 @@ it first.
 | E3-7 | **Thirteen.** `beatsPerBar: 13` and `accents` on a song, the thirteen-pip lamp, grid actions with `taps`, and the battle song chosen by who is drumming. | Grid actions resolve as rolls, on the four-pip lamp | 2 |
 | E3-8 | **`dampened` and cracks.** | A tenth from anyone but Sticky, and full damage from everyone for a round after any accent lands | 2 |
 | E3-9 | **SPLATTER and COATED.** `parts` on a Sync record, the coated gate with its gray reason, and a free riff that keeps the turn once a round (Long Leg's rule, shared). | Diego and Sticky are coated for the whole Dome by script, and the Syncs unlock by flag | 2 |
-| E3-10 | **Statuses.** SHUSHED, DRAGGING, BRUISED, COATED, STUCK and NOTED. HECKLED gets its own icon. `fieldStatus` sets and lifts one from a script. | Each encounter applies them in `onStart` | 1; COATED, STUCK and NOTED in 2 |
+| E3-10 | **Statuses.** SHUSHED, DRAGGING, BRUISED, READING, COATED, STUCK and NOTED. HECKLED gets its own icon. `fieldStatus` sets and lifts one from a script. | Each encounter applies them in `onStart` | 1; COATED, STUCK and NOTED in 2 |
 | E3-11 | **Locks.** A command, a branch or a riff grayed by an encounter, a status or a worn item, each with its reason. | `allowCommands`, with one reason for the whole fight | 1; THE COLLAR in 2 |
 | E3-12 | **The bench.** `party bench` and `party field`, and `"only"` on an encounter. A benched member earns XP and is not on stage or in the line. | `party remove` and `party add` around the scene, with the XP paid by script | 1 |
 | E3-13 | **Forced WEAR.** `give { equip, forced }` locks the slot until a `take` or an unlock, and what was worn goes back on. Gear layers on Diego's sheets. | A sheet swap for the three of them, and THE COLLAR as an encounter lock | 2 |
 | E3-14 | **`NetworkingScene`** and the `networking` key for `{"scene"}`. | CS3-27 as a cutscene with one three-way `choice` (cut 12) | 2 |
-| E3-15 | **Debug.** `__slime.noise`, `__slime.talk` and `__slime.deadline` in part one. `__slime.grid` and `__slime.networking` in part two. | none; tests need them | 1, 2 |
+| E3-15 | **Debug.** `__slime.noise`, `__slime.talk`, `__slime.deadline` and `__slime.bajonka` in part one. `__slime.grid` and `__slime.networking` in part two. | none; tests need them | 1, 2 |
 | E3-16 | **Windows.** `window: "whisper"`, an `insert` with the paper slip frame and its stamp, small type, and the word face for Sticky's lines. | A tinted caption window, a plain insert, ordinary type | 1 |
-| E3-17 | **Words.** A `word` that fills the screen, and a `word` drawn over a `blackout`. | A word at the shipped size, and narration in the dark | 1; over a blackout in 2 |
+| E3-17 | **Words.** A `word` that fills the screen, and a `word` drawn over a `blackout`, in a cutscene and in a fight. | A word at the shipped size, and narration in the dark | 1 |
 | E3-18 | **The TABS page**: tabs and credits, on the pause menu. | They stay key items in the bag | 1 |
 | E3-19 | **The sting.** `win_sting_138` once, and the two lines after it. | The ordinary sting, with the lines | 2 |
 | E3-20 | **Save-point scripts with a bench.** The contract gag in part one. Challah and TINKER in part two. | A second interactable beside the save point | 1, 2 |
@@ -1895,48 +2023,60 @@ it first.
 | E3-24 | **Followers who pick things up** in scene 12: Phoenix or Diego walks to a potato and the count moves. | The count moves by two with a line, and nobody walks | 1 |
 | E3-25 | **Item and gear effects.** The Felt Pick (`silentNext`), Challah (everyone heals 20%), the Green Drink, the cab's one letter fewer, and the stickers' `silentFirst` and `alwaysCoated`. | The Felt Pick is cut and the stickers are keepsakes | 1; Challah, the Green Drink and `alwaysCoated` in 2 |
 | E3-26 | **Music that follows the room.** A song voice that mutes by a variable (`ch03_stacks` loses one for every three letters lit), and a `music null` that stops every voice at once with no tail. | The tune plays whole (cut 7), and the music ends on a 100 ms fade | 1 |
+| E3-27 | **BAJONKA.** The legend and the cancel key on Lucky's command window, and the MANAGEMENT list. `bajonka` in the model: stack and serve, the `fixture` trait, READING, the page count, the log and the charge. The battle's own `blackout` with a `word` over it, and an `emote` over an enemy. The save that initials the new page. | A row under a MANAGEMENT rule at the bottom of Lucky's RIFF list. A cut to black with "THUD." in the message strip. A stacked enemy is only gone | 1; Laserstein on her cursor in 2 |
 
 No save format change. Everything new lives in `flags`, `vars`, the party list, the inventory and fields the
 version 2 save already has. A benched member is a flag, and so is a forced piece of WEAR. TINKER swaps one
-locked item for another. A Chapter 2 save made before this work loads and continues, and so does a
-midpoint save made on part one's build.
+locked item for another. BAJONKA's charge is a flag, and her page count and her log are a number and a string
+under `vars`. A Chapter 2 save made before this work loads and continues, and so does a midpoint save made on
+part one's build.
 
 ## Tests
 
 - `tests/chapter3.mjs`: an honest playthrough from `tests/fixtures/ch03_start.json` to the stinger. It walks
   every map, fights the ten fights on the critical path with real inputs, reads the Great Tuber's states and
-  answers them, taps the grid on the fallback clock and takes nothing optional. It checks at the end:
+  answers them, taps the grid on the fallback clock and takes nothing optional. It does call BAJONKA once, at
+  the first chokepoint, and it initials the new page at the next save point. It checks at the end:
   `state.chapter` 3, `flags.ch3Complete`, level 13, Sticky in the party and Warner out of it, Little Guy, the
   Contractor Waiver, the business card and the Rent Receipt in the inventory, no briefcase, no sack and no
   Eviction Warning, the tag reading RENT DUE: 30 DAYS, money at most 4, `flags.splatter`, the word WHACK,
   `vars.crowdBank` between 140 and 180, Lucky out of the turtleneck and Phoenix and Diego still in theirs,
-  Shannon and Pete in the apartment, zero console errors. Part one's pull request ships it as far as the
-  midpoint save, and checks there: level 12, the waiver and the briefcase held, Warner gone, the sack gone,
-  Little Guy in the cup holder, `flags.ch03_midpoint`, the tag reading EVICTION: FINALIZED.
+  Shannon and Pete in the apartment, `vars.bajonkaPages` 1 with no page due, `vars.contractPages` at 3 plus the
+  saves plus 1, zero console errors. Part one's pull request ships it as far as the midpoint save, and checks
+  there: level 12, the waiver and the briefcase held, Warner gone, the sack gone, Little Guy in the cup holder,
+  `flags.ch03_midpoint`, `vars.bajonkaPages` 1, the tag reading EVICTION: FINALIZED.
 - `tests/chapter3_wrong.mjs`: every branch.
-  *The Library.* A Shush on the field and the chase after it. A fight entered with letters lit and a fight
-  entered SHUSHED. A Shush in a fight with a cart in it. The quiet sting and the small count-in. OVERDUE left
-  on the board, shelved clean, caught on the field, caught in a fight, and still open at the dock. The three
-  credits in any order and the rumor, before the set and after it. The Library of Things refusing to buy. The
-  contract gag, once. Every exit refused while Alibi stands by his case, and the stacks refused after Rat
-  Fight. The Heirloom Tomato fought before TALK, then talked down, then beaten. The set played off the crash,
-  with a wipe, with Lucky out of AMP, and Alibi's notes counted to thirteen and no further. The set lighting
-  no letters. The clock at 0:00 before the incident, and spun down with time left. The number typed with
+  *The Library.* A Shush on the field and the chase after it. A fight entered with letters lit and a fight entered
+  SHUSHED. A Shush in a fight with a cart in it. The quiet sting and the small count-in. OVERDUE left on the
+  board, shelved clean, caught on the field, caught in a fight, and still open at the dock. The three credits in
+  any order and the rumor, before the set and after it. The Library of Things refusing to buy. The contract gag,
+  once. BAJONKA: no legend in QUIET, PLEASE; the teaching beat, once, with Phoenix up and with Phoenix down; a
+  Silverfish stacked in the dark, and the word unlit after it; the legend gray with a page due, and its reason;
+  a declined save and an autosave, each leaving the page due; the walk back to a save point, the new page read
+  once, and a second call; the last one standing served; the Card Catalog served and a Silverfish it called
+  stacked; the Tomato served; a call while SHUSHED; the wasted call in the set, and Alibi's note; no legend at
+  the Great Tuber. Every exit refused while Alibi stands by his case, and the stacks refused after Rat Fight.
+  The Heirloom Tomato fought before TALK, then talked down, then beaten. The set played off the crash, with a
+  wipe, with Lucky out of AMP, and Alibi's notes counted to thirteen and no further. The set lighting no
+  letters. The clock at 0:00 before the incident, and spun down with time left. The number typed with
   `damage_number` held, and the step skipped without it. The Great Tuber lost on six hits and retried from its
-  autosave; every miss and its answer; the potato mark after two misses; a Shush inside it; Hold Space,
-  Positive Vibration and Raw Potato on it; the sticker for never hitting it, and no sticker otherwise. The
-  stage edge refused with potatoes on the floor. Sitting down with twelve and with thirteen. [Slap it] and
-  [Read it] asked for and not reachable. The midpoint save loaded cold.
+  autosave; every miss and its answer; the potato mark after two misses; a Shush inside it; Hold Space, Positive
+  Vibration and Raw Potato on it; the sticker for never hitting it, and no sticker otherwise. The stage edge
+  refused with potatoes on the floor. Sitting down with twelve and with thirteen. [Slap it] and [Read it] asked
+  for and not reachable. The midpoint save loaded cold.
   *The mansion.* TINKER once, and Challah at every save after. The drill skipped and played. The grid with no
   taps, with every tap, and with Lean Into It. THE COLLAR graying SLIME and lifting at the curtain. A pane hit
   before a crack and after one. The Ice Sculpture fought, and outlasted. The Thought Leader gray without
-  Sincerity, talked down with it, and beaten. SMALL PLATES refused, taken, bailed, retried, won, left with
-  Diego down, and closed at load-in, with the jammy for four. [Say "synergy"] taken and passed over.
-  Networking on sincerity, on jargon, on silence to the mercy line, and played by hand. The Dome
-  on the free accent alone, to the mercy line; lost to DONENESS and retried from the silent autosave; the
-  Truffle talked down, and beaten; a heckle tuned into NOTED; Sear tuned through, and eaten; both emitters
-  down and rebooted. Each Sync used, and each one gray with its reason. The sting in thirteen once and "It
-  went back." once. Money already under $4 at the rent. The last clipboard declined.
+  Sincerity, talked down with it, and beaten. SMALL PLATES refused, taken, bailed, retried, won, left with Diego
+  down, and closed at load-in, with the jammy for four. [Say "synergy"] taken and passed over. Networking on
+  sincerity, on jargon, on silence to the mercy line, and played by hand. The Dome on the free accent alone, to
+  the mercy line; lost to DONENESS and retried from the silent autosave; the Truffle talked down, and beaten; a
+  heckle tuned into NOTED; Sear tuned through, and eaten; both emitters down and rebooted. Each Sync used, and
+  each one gray with its reason. BAJONKA: the pane gray on her cursor and the Floor Unit beside it stacked; the
+  Ice Sculpture and the Thought Leader served; gray in SMALL PLATES, with its reason; Laserstein served, with
+  the course struck and the schedule unmoved; an emitter gray; the Truffle stacked; Phoenix's line in the green
+  room after a call, and no line without one. The sting in thirteen once and "It went back." once. Money already
+  under $4 at the rent. The last clipboard declined.
   *Everywhere.* Everything that talks on every map in the states a player finds it in, every map edge, and the
   exits walked both ways. Each section starts from the Chapter 3 start save, or from the midpoint save, with
   the real flags up to the place it needs.
@@ -1944,18 +2084,23 @@ midpoint save made on part one's build.
   seeded RNG. The Shush and what it does to both sides. TALK: a fit, a miss, the mercy mark, Complex Starch at
   half HP, Sincerity. The Great Tuber won by reading and lost on six hits. The set cannot be lost and ends at
   the end of round 4. Grid taps, Lean Into It and AUTO. `dampened` and cracks. Each Sync, its parts and its
-  COATED gate. Each new status. Each lock and its reason. A benched member's XP, and `"only"`. The Dome's
-  bars, emitters, courses, heckle and mercy, and both endings. The eight tier 1 nodes.
+  COATED gate. Each new status. Each lock and its reason. A benched member's XP, and `"only"`. BAJONKA: a stack,
+  and what a fall fires; a serve by size, by `boss` and for the last one standing; a `fixture` and a READING
+  target refused, each with its reason; READING costing one turn and never a forced action; the page count, the
+  log and the charge; no letters and no Toon; open while SHUSHED; an encounter's lock; no event with her as its
+  actor. The Dome's bars, emitters, courses, heckle and mercy, and both endings. The eight tier 1 nodes.
 - `tests/data.test.mjs`: picks up the new data without changes. New groups: every `talk` state has one handle
-  that fits and two that miss, each with a line, and every record has a `leave`; every Sync's `parts` are
-  riffs their owners can learn; every Chapter 3 save point carries `ch03_save`; every `onEnter` retry hook
-  names a flag some script sets.
+  that fits and two that miss, each with a line, and every record has a `leave`; every Sync's `parts` are riffs
+  their owners can learn; every Chapter 3 save point carries `ch03_save`; every `onEnter` retry hook names a
+  flag some script sets; no enemy bigger than 32 pixels or marked `boss` carries a `stacked` line; no enemy,
+  encounter or battle sheet names a `bajonka*` sprite.
 - A text sweep in `tests/data.test.mjs` for the canon rules, like Chapter 2's. No Chapter 3 string contains
   "jar" as a whole word (the networking scene's `jargon` key does not trip it). No string names anyone from
-  Lucky's old band. Ryan has no line and his name is not in the chapter. Bajonka has no line, and nothing
-  moves her with the lights on. The only enemy that is a potato is the Great Tuber, and the check says why in
-  a comment. The only real names in the chapter are Dale Nixon, which is Lucky's second exception, and the
-  one in call 1 if Lucky approves it. No em-dash.
+  Lucky's old band. Ryan has no line and his name is not in the chapter. Bajonka has no line, nothing moves her
+  with the lights on, and no fight draws her. The only enemy that is a potato is the Great Tuber, and the check
+  says why in a comment. The real names in the chapter are three, each only where this spec puts it: Dale Nixon
+  on the three records and in the rumor, Joni Mitchell in Shannon's first heckle, and Steve Jobs in Lucky's line
+  at the hors d'oeuvres table. None of them is on a sprite, a portrait, an enemy or an asset id. No em-dash.
 - `tests/gear.mjs`: the new layers, on the map and in battle, and the first ones on Diego's sheets. Lucky's
   turtleneck layer is checked for three lenses.
 - Two new seeded saves, made by the real playthrough and never by hand: `tests/fixtures/ch03_mid.json` from
@@ -1970,24 +2115,27 @@ midpoint save made on part one's build.
 Two pull requests. Each slice ends green, and the slices are the commits.
 
 **Part one: the Library** (scenes 1 to 14).
-1. **Engine A.** E3-1 to E3-6, E3-10 to E3-12, E3-16 to E3-18, E3-23, E3-24, E3-26 and the part-one halves
-   of E3-15, E3-20 and E3-25, on dev maps and dev encounters, with `battle.test` coverage.
+1. **Engine A.** E3-1 to E3-6, E3-10 to E3-12, E3-16 to E3-18, E3-23, E3-24, E3-26, E3-27 and the part-one
+   halves of E3-15, E3-20 and E3-25, on dev maps and dev encounters, with `battle.test` coverage.
 2. **Maps and cutscenes.** The van, the dock, the Library, the stacks, the annex and Young Adult. CS3-01 to
    CS3-20, OVERDUE and LINER NOTES, walkable end to end with placeholder fights.
 3. **Battles.** Eight encounters: QUIET, PLEASE, the three chokepoints, the Card Catalog, the Heirloom Tomato,
-   the set and the Great Tuber, simulated and tuned.
+   the set and the Great Tuber, simulated and tuned without BAJONKA, then simulated again with one call. Her
+   lines and locks.
 4. **Art and music.** The `library` tileset, the Library's sprites, five portraits, four words, six songs,
-   the SFX this half uses, and the gear layers for what the annex lends.
+   the SFX this half uses, the gear layers for what the annex lends, and BAJONKA's four pieces: `fx_stacked`,
+   `fx_contract`, the legend and `icon_reading`.
 5. **Proof.** Both suites as far as the midpoint save, `ch03_mid.json`, and the ledger rows for what part one
    writes.
 
 **Part two: the mansion** (scenes 15 to 25).
 6. **Engine B.** E3-7 to E3-9, E3-13, E3-14, E3-19, E3-21, E3-22 and the part-two halves of E3-5, E3-10,
-   E3-11, E3-15, E3-17, E3-20 and E3-25.
+   E3-11, E3-15, E3-20, E3-25 and E3-27.
 7. **Maps and cutscenes.** The approach, the service corridor, the gala, the hall and the dining hall. CS3-21
    to CS3-35 and SMALL PLATES.
 8. **Battles.** Seven encounters: THE SPILL, the two chokepoints, the Ice Sculpture, the Thought Leader,
-   SMALL PLATES and the Dome. `NetworkingScene`. Simulated and tuned.
+   SMALL PLATES and the Dome. `NetworkingScene`. Simulated and tuned the same way: without BAJONKA, then with
+   one call. Her lines and locks, and Laserstein on her cursor.
 9. **Art and music.** The `mansion` tileset, Sticky, the mansion's sprites, seven portraits and the collar
    strip, nine words, seven songs, the rest of the SFX, and the turtleneck layers.
 10. **Proof.** Both suites to the stinger, `ch04_start.json`, the bible and the roadmap.
@@ -2018,14 +2166,18 @@ Two pull requests. Each slice ends green, and the slices are the commits.
 - **The meter as a chore.** If counting letters stops being fun in the stacks, running drops to one letter
   for every six tiles, and the end of a round puts out three.
 - **Scope.** This chapter adds more systems than Chapters 1 and 2 together: the meter, TALK, bars, the grid,
-  cracks, SPLATTER, a live clock, a bench, a second bespoke scene. The two pull requests and the cut list are
-  the answer.
+  cracks, SPLATTER, a live clock, a bench, BAJONKA, a second bespoke scene. The two pull requests and the cut
+  list are the answer.
 - **Earlier chapters.** The rename touches strings that Chapter 1's and Chapter 2's suites assert on. The
   apartment gains two entities. Every earlier suite must stay green, and both old saves must still load.
 - **Length.** The estimate is 99 minutes. If a first playthrough of part one runs past 65 minutes, or part
   two past 55, cut in the order below.
-- **Two real names.** Calls 1 and 2. Nothing is built on either until Lucky answers. The Dome plays the same
-  with the heckle one sentence shorter.
+- **A free removal.** BAJONKA takes an enemy out of a fight for no AMP. Her rules are the answer: one call
+  between two saves, never the last enemy standing, and paper in place of a stack for anything big or marked
+  `boss`. If she still flattens the stacks in play, the first lever is one call for each half of the chapter.
+- **A seventh command.** The legend and the cancel key are new to the command window, and a player can miss
+  both. The first window that has the legend stops and says so, and the legend stays on Lucky's window from
+  then on. If the key reads badly in play, the fallback is a row in Lucky's RIFF list.
 
 **Cuts, in order.** The sidequests first, as the bible's rule says, then the optional fights, then the trim.
 0. OVERDUE. The SHHHH sticker moves to a shelf in the annex.
@@ -2035,7 +2187,8 @@ Two pull requests. Each slice ends green, and the slices are the commits.
 4. The Ice Sculpture.
 5. The Card Catalog.
 6. The Heirloom Tomato.
-7. The Felt Pick, the cab's letter perk, and the stacks tune losing voices.
+7. The Felt Pick, the cab's letter perk, the stacks tune losing voices, and each enemy's own lines for
+   BAJONKA. The comic's question, the emote and the default lines stay.
 8. `vars.alibiNotes`. Alibi still writes. Nothing counts it.
 9. The stamp arm at the seed cart. Diego leaves the sack and a toast says the rest.
 10. The tap-along drill in CS3-23.
@@ -2044,31 +2197,29 @@ Two pull requests. Each slice ends green, and the slices are the commits.
 13. The service corridor shrinks to THE SPILL and the pane.
 14. The live clock becomes scripted ticks.
 
-**Never cut:** "SHHHHHHHHH!" and "Woo."; the three charges and the set going wrong the way he said; TALK and
-the Great Tuber's one rule; the WHACK and the boot; [Sign it], with [Slap it] gray; Warner leaving on time;
-Little Guy in the cup holder; Sticky, SCHLUCK and thirteen; THE TRUNK FUND; the Denim Boys in the dark; "Just
-turn the lasers on, Jeff."; the dome that only breaks on thirteen; the mop in the vest; Pete; "Bajonka's eyes
-narrow."; thirty days and four dollars.
+**Never cut:** "SHHHHHHHHH!" and "Woo."; the three charges and the set going wrong the way he said; TALK and the
+Great Tuber's one rule; the WHACK and the boot; [Sign it], with [Slap it] gray; Warner leaving on time; Little
+Guy in the cup holder; Sticky, SCHLUCK and thirteen; THE TRUNK FUND; the Denim Boys in the dark; "Just turn the
+lasers on, Jeff."; the dome that only breaks on thirteen; the mop in the vest; Pete; the question, the lights
+going out and THUD in the dark; "Bajonka's eyes narrow."; thirty days and four dollars.
 
 ## Calls made in this spec
 
-Each is a decision the brief or the progression doc left open. Lucky can overturn any of them. The first four
-are worth an answer before the build starts.
+Each is a decision the brief or the progression doc left open. The first four are Lucky's. Lucky can overturn
+any of the rest.
 
-**For Lucky.**
-1. **Shannon's heckle names a real musician.** The brief quotes the line from the comic, and the bible gives
-   Shannon that musician's shirt. `CLAUDE.md` lists three real-name exceptions and this is not one of them.
-   This spec keeps the line as the brief has it, said once, in the Dome, and draws the shirt so that it cannot
-   be read. If Lucky makes it the fourth exception, the build writes it into the bible and `CLAUDE.md`. If
-   not, the heckle ends at "Where's the melody?!" and nothing else changes.
-2. **Lucky's line at the hors d'oeuvres table is two words short.** In the comic it is "Come on, Steve Jobs,
-   Bajonka found the green room." This spec leaves the name out and keeps the rest verbatim. Lucky can put it
-   back as an exception.
+**Decided by Lucky.**
+1. **Shannon's heckle keeps Joni Mitchell.** The line is the comic's, and it is said once, in the Dome. A real
+   musician's name can be said, and it never goes with a picture of them: that is the rule as Lucky amended it
+   (`CLAUDE.md`, and the bible's decision 37). Shannon's shirt is the bible's. It is under her jacket, it
+   cannot be read and it never shows a face.
+2. **Lucky's line at the hors d'oeuvres table is the comic's, whole**: "Come on, Steve Jobs, Bajonka found the
+   green room." It is what Lucky calls Diego in a black turtleneck, once. He is not a musician, so this name
+   is Lucky's exception, and nobody by that name appears.
 3. **The Great Tuber is Diego's fight alone.** The brief does not say who is on stage. Diego ran to the merch
    by himself, and the fight is about the one member who would listen.
-4. **The BAJONKA command is still not built and not shown.** The bible's open question 11 says it is decided
-   with this spec. Lucky's last answer was "not yet", so the plant stays and nothing here reads
-   `flags.bajonkaSummon`.
+4. **The BAJONKA command is built here.** Chapter 2 planted it at the dock. That it is built is Lucky's (the
+   bible's decision 38). How it works is calls 48 to 55.
 
 **Story and staging.**
 5. **The tarp ticks from the first frame.** Lucky bought Sticky alone, the day after Warner said "until", and
@@ -2140,12 +2291,31 @@ are worth an answer before the build starts.
 47. **New names:** PAGE, the Library of Things, QUIET, PLEASE, THE READING ROOM, THE SPILL, the Dewey Decimator,
     the Reference Bass, the Card Catalog Cab, the Studded Cardigan, the Felt Pick, the Green Drink, and
     Laserstein's courses.
+48. **BAJONKA is a legend on the cancel key**, and not a seventh slot. The command window has six slots, and
+    her name does not fit a column. Cancel did nothing at the top of the window.
+49. **One call a page.** The rider says a page a use. Here the page has to be initialed at a save point before
+    she comes again, and that is what keeps her from being every turn.
+50. **She stacks what is her size and serves the rest.** The rider says one non-boss enemy is gone and a boss
+    reads. Here a 32 pixel enemy is stacked, and anything bigger, anything marked `boss` and the last enemy
+    standing get paper. She never ends a fight.
+51. **The building is not a target.** A `fixture` is gray on her cursor, so the pane still teaches cracks and
+    the dome still breaks only on thirteen.
+52. **She is silent.** She lights no letters, SHUSHED does not close her, and she adds no Toon.
+53. **Two fights go without her, and one wastes her.** QUIET, PLEASE does not draw the legend. SMALL PLATES
+    locks her. The set lets her in and it does not help. The Great Tuber has no Lucky on stage.
+54. **Laserstein can be served.** Hers is the only cursor that reaches him. He loses a course or a sweep, and
+    the schedule does not slip.
+55. **The question is the comic's, and nobody sees her.** An enemy with a voice asks it in its own words or
+    the comic's, and one with no voice gets the emote. The dark is the battle's own blackout. Bajonka has no
+    battle sprite. In CS3-29 Phoenix has one more line if she has ever been called.
 
 ## Defaults used
 
 - The bible's sidequest open question 3: sidequests are flyers and the log is TABS. This chapter builds the
   page.
-- The bible's open question 11: the plant stays and the BAJONKA command is not built (call 4).
+- The rider's proposals for the BAJONKA command (`docs/chapters/CH10_BRIEF.md`) are used as written: the
+  question, the dark and THUD, cordwood, a contract for a boss, and a page a use. The limits on top of them
+  are this spec's (calls 49 to 51).
 - `docs/PROGRESSION.md` has no open questions. Its proposals for Sticky's kit, the four Syncs' effects and the
   two stickers are used as written.
 - No other open question in the bible touches this chapter. Question 7, Diego's postcards, reads Little Guy,
@@ -2153,18 +2323,18 @@ are worth an answer before the build starts.
 
 ## Bible and roadmap changes the build makes
 
-This pull request changes neither. The build's two pull requests carry these, so the bible does not lag the
-game.
+Lucky's four decisions are in `CLAUDE.md` and the bible already: the real-names rule, decisions 37 and 38,
+and open question 11. The build's two pull requests carry the rest, so the bible does not lag the game.
 
 - **Roadmap, the systems table.** A bar in place of HP and locked commands move to "first needed: Ch 3". The
-  grid's row says it is a riff. Chapter 3's status, one half at a time.
-- **Roadmap, the ledger.** The rows under What Chapter 4 reads.
-- **Bible, open question 11.** Its Default moves on to Chapter 4's spec.
+  grid's row says it is a riff. A new row for the BAJONKA command. Chapter 3's status, one half at a time.
+- **Roadmap, the ledger.** The rows under What Chapter 4 reads. The row for `flags.bajonkaSummon` stops
+  saying "planted, not built".
 - **Bible, sidequest rule 5.** One line beside it: the Great Tuber is the one place potatoes are across a
   fight, and it is won by treating them as people.
-- **Bible and `CLAUDE.md`, the real-name exceptions.** Only if Lucky grants call 1 or call 2.
-- **`docs/chapters/CH03_BRIEF.md`.** The contract gag's trigger, the number in the rent portal and the grid's
-  wording, to match what was built.
+- **`docs/PROGRESSION.md`.** Bajonka's row: the command is live from Chapter 3, one call a page.
+- **`docs/chapters/CH03_BRIEF.md`.** The contract gag's trigger, the number in the rent portal, the grid's
+  wording and the BAJONKA command, to match what was built.
 
 ## What Chapter 4 reads
 
@@ -2200,4 +2370,5 @@ Rows for the roadmap's carry-over ledger, added when the chapter is built.
 | `flags.ch03_smallPlatesDone`, the tabs held | SMALL PLATES; the boards | the TABS page |
 | The number (`damage_number`), still held | Ch 2 | Ch 12 |
 | The jammy name on screen | E3-23 | every chapter |
-| `flags.bajonkaSummon` | Ch 2 | not read here; see call 4 |
+| `flags.bajonkaSummon`, `flags.bajonkaTaught`, `flags.bajonkaUsed` | Ch 2; the stacks; the first call | the legend on Lucky's window, every chapter; Ch 9: the beam grays it; Ch 10: the rider |
+| `vars.bajonkaPages`, `vars.bajonkaLog`, `flags.bajonkaPageDue`, `flags.bajonkaPageSeen` | every call; every save point | every save point; Ch 7: READ; Ch 10: the rider |
