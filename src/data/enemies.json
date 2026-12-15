@@ -109,7 +109,7 @@
     "battleSprite": "billboard_b",
     "size": 64,
     "stats": {
-      "hp": 90,
+      "hp": 400,
       "atk": 2,
       "def": 2,
       "spd": 2

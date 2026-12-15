@@ -804,10 +804,10 @@ SFX.tick_138 = function tick_138(s, { when, volume, pitch, dest }) {
         const accent = i === 0 ? 1 : 0.55;
         s.noise({ when: t, duration: 0.008, volume: 0.3 * accent * volume, filter: { type: 'bandpass', freq: (accent === 1 ? 3800 : 5200) * pitch, Q: 2 }, dest });
         s.tone({ wave: 'triangle', freq: (accent === 1 ? 1500 : 2100) * pitch, when: t, duration: 0.008, volume: 0.18 * accent * volume, env: E(0.001, 0.006, 0.3, 0.012), dest });
-        t += 0.11;
+        t += 0.1;
       }
     }
-    t += 0.35;
+    if (bar === 0) t += 0.3;
   }
   return t - when;
 };
