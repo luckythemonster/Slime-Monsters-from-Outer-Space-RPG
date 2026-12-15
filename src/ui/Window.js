@@ -8,6 +8,8 @@
 // `prefix` picks another frame family from the atlas (`ffwin_*` Dad's FF gradient window,
 // `capwin_*` Ryan's inverted caption, `tornwin_*` Toon 4). When the atlas has no such frames the
 // window is drawn with Graphics in the DESIGN.md colours instead, so content never waits on art.
+// `whisperwin` (the potatoes' balloon, Chapter 3) is always drawn: its edge is a row of teeth, two pixels
+// on and two off, and a balloon is cut to fit its line, so no nine pieces would tile it.
 import Phaser from 'phaser';
 import { DEPTH } from './theme.js';
 import { UI_KEY } from './atlas.js';
@@ -23,7 +25,43 @@ const DRAWN = {
   ffwin: { bands: [0x0028a0, 0x001c78, 0x001050, 0x000838], border: [0xf8f8f8, 0x141018, 0xf8f8f8] },
   capwin: { bands: [0xf8f8f8], border: [0x141018, 0xf8f8f8, 0x141018] },
   tornwin: { bands: [0x10101c], border: [0x141018, 0xa050c0, 0x141018] },
+  whisperwin: { bands: [0xa8f0b8], border: [0x141018], jag: true },
 };
+
+/** Fill and ink of the potatoes' balloon, for callers that draw text on it. */
+export const WHISPER = { fill: 0xa8f0b8, ink: '#141018' };
+
+/**
+ * A box with a jagged edge, w x h, drawn into `g` from its top-left corner: a body inset one pixel, an
+ * outline, and teeth two pixels wide that stand one pixel proud of every side.
+ */
+export function drawJagged(g, w, h, fill, ink) {
+  if (w < 6 || h < 6) {
+    g.fillStyle(ink, 1);
+    g.fillRect(0, 0, Math.max(0, w), Math.max(0, h));
+    return;
+  }
+  g.fillStyle(ink, 1);
+  g.fillRect(1, 1, w - 2, h - 2);
+  g.fillStyle(fill, 1);
+  g.fillRect(2, 2, w - 4, h - 4);
+  for (let x = 3; x + 2 <= w - 3; x += 4) {
+    g.fillStyle(ink, 1);
+    g.fillRect(x, 0, 2, 1);
+    g.fillRect(x, h - 1, 2, 1);
+    g.fillStyle(fill, 1);
+    g.fillRect(x, 1, 2, 1);
+    g.fillRect(x, h - 2, 2, 1);
+  }
+  for (let y = 3; y + 2 <= h - 3; y += 4) {
+    g.fillStyle(ink, 1);
+    g.fillRect(0, y, 1, 2);
+    g.fillRect(w - 1, y, 1, 2);
+    g.fillStyle(fill, 1);
+    g.fillRect(1, y, 1, 2);
+    g.fillRect(w - 2, y, 1, 2);
+  }
+}
 
 /** True when the texture carries all nine `${prefix}_*` pieces. */
 export function hasFrameFamily(textures, prefix, texture = UI_KEY) {
@@ -48,13 +86,14 @@ export default class Window extends Phaser.GameObjects.Container {
    * @param {number} y top-left y
    * @param {number} w width in px (>= 16)
    * @param {number} h height in px (>= 16)
-   * @param {{ depth?: number, texture?: string, prefix?: 'win'|'ffwin'|'capwin'|'tornwin' }} [opts]
+   * @param {{ depth?: number, texture?: string, prefix?: 'win'|'ffwin'|'capwin'|'tornwin'|'whisperwin' }} [opts]
    */
   constructor(scene, x, y, w, h, { depth = DEPTH.WINDOW, texture = UI_KEY, prefix = 'win' } = {}) {
     super(scene, Math.round(x), Math.round(y));
     this.texKey = texture;
     this.prefix = prefix;
-    this.drawn = prefix !== 'win' && !hasFrameFamily(scene.textures, prefix, texture) ? (DRAWN[prefix] || DRAWN.ffwin) : null;
+    const always = DRAWN[prefix] && DRAWN[prefix].jag;
+    this.drawn = always || (prefix !== 'win' && !hasFrameFamily(scene.textures, prefix, texture)) ? (DRAWN[prefix] || DRAWN.ffwin) : null;
     this.corner = this.drawn ? 4 : cornerSize(scene.textures, texture, prefix);
     this.minSize = this.corner * 2;
     this.baseY = Math.round(y);
@@ -105,6 +144,7 @@ export default class Window extends Phaser.GameObjects.Container {
     const st = this.drawn;
     g.clear();
     if (w <= 0 || h <= 0) return;
+    if (st.jag) { drawJagged(g, w, h, st.bands[0], st.border[0]); return; }
     const n = st.bands.length;
     const bandH = Math.max(1, Math.floor(h / n));
     for (let i = 0; i < n; i++) {

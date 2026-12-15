@@ -258,7 +258,7 @@ Maps are authored as ASCII rows with a legend, so humans and agents can draw the
   "id": "alley",
   "name": "Alley behind Palmer's",
   "tileset": "minneapolis",          // manifest tileset name
-  "music": "snow",                    // song id, or null
+  "music": "snow",                    // song id, null, or [{ "if": condition, "id": song or null }, …]: the first that holds
   "ambient": "wind",                  // optional looping SFX id (re-fired 300 ms before the recipe's reported end)
   "battleBackground": "alley",        // the battle background for every fight that starts on this map
   "legend": { "#": "brick_wall", ".": "snow", "=": "sidewalk", "D": "dumpster", "W": "window_lit" },
@@ -297,7 +297,10 @@ Rules:
 - `"fieldStatus": { "id": "MELTING", "who": "phoenix", "sheet": "phoenix_melt", "condition": "flags.melting" }` is a status the map itself puts on a member: every fight started on the map opens with it, and that member walks the map on `sheet`. `sheet` should be a palette variant, so gear layers stay on.
 - `"stepSfx": { "id": "squelch", "every": 2, "volume": 0.4 }` plays a sound every Nth step the player takes.
 - A follower walks on another sheet while `flags.gait_<memberId>` holds a sheet name (Diego crawling off the stage). Clear the flag to put the gait away.
-- The top-right tag reads `vars.deadlineLabel: vars.deadlineValue` on every map while both are set (EVICTION: PENDING).
+- The top-right tag reads `vars.deadlineLabel: vars.deadlineValue` on every map while both are set (EVICTION: PENDING). While the `deadline` command's clock runs, it reads the time left (EVICTION: 19:57) and counts down in play time.
+- `"noise": { "word": "SHHHHHHHHH", "decay": 2, "counter": "ch03_shushes", "creak": ["lib_creak"], "onShush": "ch03_shush", "thin": 3 }` makes the map listen (the SHHH meter, `src/engine/Noise.js`, which documents every field, `condition` and `hold` included). Running lights a letter every four tiles, a `creak` tile lights one, standing or walking puts one out every two seconds, and the last letter is a Shush: the word, a freeze, every enemy in eight tiles chasing, `vars.<counter>` up by one and `onShush` run. A fight opens with the letters the map had lit and hands back what it has left. The letters are `vars.noise` and go out on a map that is not listening.
+- An entity can be loud: `"noise": { "radius": 3, "every": 1000 }` lights a letter every `every` ms while the player is within `radius` tiles (the Squeaky Cart). `"creak": true` makes its own tile a creaky board.
+- `"winSting": "quiet"` plays the four-chord win sting at a third of the volume on every fight started on the map (the Library).
 
 The `MapLoader` resolves legend names to tile indices through the manifest and builds the tilemap with
 `this.make.tilemap({ tileWidth: 16, tileHeight: 16, width, height })` + `createBlankLayer` + `putTilesAt`.
@@ -313,7 +316,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 
 | Command | Meaning |
 |---|---|
-| `{"say": "text", "who": "phoenix", "portrait": "phoenix_tired"}` | Dialogue box. `who` = character id (name tag + default portrait) or `"narrator"` (caption-style box, no tag) or `"ryan_caption"` (Ryan's rigid square internal caption). `portrait` optional override. `"window": "tip"` is the onboarding window: beige rule and text, no tag, no portrait, no blips; every tutorial and how-to line uses it (`"ff"` and `"caption"` force the other two families). Text markup: `\n` newline, `{pause:300}`, `{speed:fast|slow|instant}`, `{color:pink}` … `{/color}`, `{shake}` … `{/shake}`. Box auto-paginates on overflow. |
+| `{"say": "text", "who": "phoenix", "portrait": "phoenix_tired"}` | Dialogue box. `who` = character id (name tag + default portrait) or `"narrator"` (caption-style box, no tag) or `"ryan_caption"` (Ryan's rigid square internal caption). `portrait` optional override. `"small": true` sets the line in small type (a speaker whose record says `small` always whispers, like PAGE); `"at": "pile"` hangs a whisper balloon over that entity's head wherever the camera is (the potatoes, whose speaker record has `"window": "whisper"`). `"window": "tip"` is the onboarding window: beige rule and text, no tag, no portrait, no blips; every tutorial and how-to line uses it (`"ff"` and `"caption"` force the other two families). Text markup: `\n` newline, `{pause:300}`, `{speed:fast|slow|instant}`, `{color:pink}` … `{/color}`, `{shake}` … `{/shake}`. Box auto-paginates on overflow. |
 | `{"choice": [{"text": "Yes", "then": [ … ]}, {"text": "No", "then": [ … ]}], "cancelIndex": 1}` | Choice menu under the dialogue box. An option may carry `"if"` (hidden when false), or `"disabled": true` with a `"hint"`: it is drawn gray and the cursor steps over it ([Read it]). `cancelIndex` is the option `cancel` picks; without it the menu cannot be cancelled. |
 | `{"if": "<condition>", "then": [ … ], "else": [ … ]}` | Branch (section 5.3). |
 | `{"set": {"flags.metPhoenix": true, "vars.coffeeCount": 2}}` | Assign into GameState. Dotted paths. |
@@ -346,6 +349,14 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"insert": {"sprite": "obj_phone", "screen": {"x": 12, "y": 23, "w": 72, "h": 92}, "pages": [["FINAL", "NOTICE"], ["…"]]}}` | The insert window drawn bare at 1x with text on the sprite's own screen. Confirm turns the page. |
 | `{"moneyTick": {"to": 4, "label": "AUTOPAY"}}` | Count the band fund down (never up) to `to` in the status window. Does nothing when there is already less. |
 | `{"word": {"word": "boom", "x": 14, "y": 11, "ms": 700, "shake": 900, "sfx": "roof_boom"}}` | An SFX word as an object on the map (`word_<id>`), at a tile. |
+| `{"word": {"word": "whack", "text": "WHACK", "fill": true, "ms": 900, "refresh": true}, "then": [ … ]}` | A word that takes the whole screen. `fill` lays a flat panel edge to edge with the word across it (SHHHHHHHHH!, WHACK); `"over": true` draws it white on top of a `blackout` (THUD.). `text` is what it says when there is no `word_<id>` art. The `then` block runs while the word is up, so the room behind it can change (`spawn`, `despawn`, `set`); `refresh` re-reads the map's entity conditions after it, so what a flag set there shows or hides is in place when the word lifts. Nothing waits for a key. |
+| `{"deadline": {"label": "EVICTION", "seconds": 1200}}` / `{"deadline": {"runOut": true}}` / `{"deadline": {"label": "EVICTION", "value": "FINALIZED"}}` / `{"deadline": null}` | The deadline tag (`src/engine/Deadline.js`). `seconds` starts a clock on it that counts down in play time: the field, cutscenes and battles. The pause menu and the save prompt hold it. `runOut` spins what is left down to 0:00 in two seconds, ticking; nothing moves when nothing is left. `value` stops the clock on a word. `null` takes the tag away. |
+| `{"noise": {"letters": 4}}` / `{"noise": {"add": 1}}` / `{"noise": {"fade": true}}` | Set the map's lit letters, light some (a negative `add` puts some out; a script never lights the last one), or put them all out. |
+| `{"fieldStatus": {"who": "lucky", "id": "BRUISED", "sheet": "lucky_bruised"}}` / `{"fieldStatus": {"who": "lucky", "sheet": "lucky_rage"}}` / `{"fieldStatus": {"who": "lucky", "clear": true}}` | A status a member carries from map to map: every fight opens with it, and with `sheet` their map sprite wears it. With a `sheet` and no `id` it is a look, not a status: the sprite changes and no fight opens with anything (Lucky magenta after Alibi). `clear` takes off both. A map's own `fieldStatus` (section 4) is the other kind. |
+| `{"pickup": {"prefix": "potato_", "inc": "vars.ch03_potatoes", "flag": "ch03_got_", "helpers": ["phoenix", "diego"], "sfx": "item"}}` | In the script of a thing picked up off the floor: it is booked (`flags.<flag><its id>`, the count goes up) and taken off the map, then one of the `helpers` walks to the nearest thing left whose id starts with `prefix` and takes that one too. Such an entity carries the condition `!flags.<flag><its id>`, alone or after `&&`. |
+| `{"party": {"bench": "warner", "note": "Opening for himself."}}` / `{"party": {"field": "warner"}}` | Bench a member: still in the band and earning XP, listed in the menus with the note (26 characters at most), not on stage and not in the line. `field` puts them back. |
+| `{"insert": {"slip": "LOAD-IN. NOISE SHOWS: READING PIT ONLY."}}` | A stamped paper slip in place of the window: how the Librarian answers. Usually after `{"sfx": "stamp"}`. A `{var:…}` in a slip, a `text` or a phone page is filled in. |
+| `{"card": {…, "aside": {"who": "Lucky", "text": "Pick one.", "at": 1600}}}` | A line somebody says to a title card while it is up, in a strip along the bottom: the name in pink, the line in dialogue type, `at` ms after the card opens. |
 | `{"toast": "text", "tip": true}` | A toast from a script. `tip` draws it in the tutorial beige. Every script toast, the ones `give` and `party` raise included, holds for `readMs(text)` (`src/ui/theme.js`): 1.2 s for a short line, longer for a long one, never past 4 s. |
 | `{"practice": true}` | Open the PRACTICE page (the first chop does, once). |
 | `{"title": true}` / `{"title": {"fade": 1000}}` | Chapter end: fade to black (default 1000 ms, honours `?fast=1`), close every widget, stop Explore and its sub-scenes and start Title with CONTINUE enabled — the page the preceding `save` initialed is the most recent save, so it is what CONTINUE loads, or where its page list puts the cursor when more than one page is initialed (`src/engine/SaveSlots.js` builds the rows for both menus). Ends the script. |
@@ -431,9 +442,15 @@ mute apply. If Phaser falls back to no-audio, create our own context and resume 
 SFX are code recipes (`sfx.js`): `cursor, confirm, cancel, text_blip, hit, crit, miss, squelch, slime_pop, kraaang,
 level_up, item, door, sneeze, feedback, drum_hit, cymbal, ko, flee, save`. Chapter 2 adds `thruster, door_soft, toll_chime,
 bonk_hull, validate, squelch_big, fuzz_click, lock_on, zap, roof_boom, rifle_clatter, clipboard_slap, phone_buzz, crash_big`.
+Chapter 3 adds `shush, letter_on, squeak, tick, stamp, whisper, page_turn, tick_138, table_clack, stool_scrape,
+tin_clank, scribble, book_slide`. Every recipe lasts 3 seconds or less.
 
 `audio.beatInfo()` reports where the playing song is: `{ time, barDur, beatsPerBar }`, or null when nothing is playing. The
 beat lamp and the timed riffs read it. `audio.setMusicLevel(level, { ramp })` moves the music level without restarting the song.
+A song can list `thin: [channel, …]`, the voices it gives up in order; `audio.setMusicThin(n)` mutes the first `n` in
+whatever plays until it is set back to 0. The field sets it from the room's word (`noise.thin`: a voice per that many letters).
+A battle script thins its own song with `m.emit({ type: 'music', thin: n })` (the Great Tuber, a voice thicker at each size),
+and the battle sets it back to 0 when it ends.
 
 ## 8. Battle model contract
 
@@ -517,6 +534,42 @@ hits again at the top of the next round, free). The passives are named in `PASSI
 the drummer) and `second_opinion` (`model.planFor(enemy)` decides the enemy's next move now, emits `{ type: 'plan', who, move, targets }`,
 and `decide()` holds the enemy to it).
 
+### 8.3 Chapter 3 in the model
+
+`docs/chapters/CH03_DESIGN.md` ("Battle additions") is the spec; this is where it lives in the code.
+
+- **The room's word** (`model.noise`, from the map's `noise` through `buildBattle({ noise })`). `model.loudness(actor, action)` says how
+  many letters an action lights; `addNoise(n)` lights them; the tenth is `shush()` once the action has resolved (every member SHUSHED for
+  two rounds, Toon -25, every enemy with `traits.loud` DAZED). The end of a round puts out `decay`. An encounter with `"noise": "stage"`
+  draws the word under a paper slip and lights nothing; `"noiseStart": n` opens it with n lit. A move's `"loud": n` overrides its row and
+  `"silent": true` makes it 0. Hooks: `onNoise(model, letters, delta)`, `onShush(model, n)`. Events: `noise` (`all: true` lights every
+  letter at once), `shush` (`long: true` is the twelve-letter word).
+- **TALK.** An enemy's `"talk": { "bar", "start", "max", "tag", "states", "leave", "flag", "finish" }`. A state is `{ id, says, read,
+  drop, handles }`; a handle is `{ id, label, line, fit | answer }`, one fit a state. `model.talkMenu(uid, target)` is the list (the mercy
+  mark after two misses in a row, or on EASY; `finish` heads it at its number). `act(uid, { cmd: 'talk', target, handle })`. Hook:
+  `onTalk(model, actor, target, { fit, handle, finishing })`, before the bar moves.
+- **A bar in place of HP.** An enemy's `"bar": { "id", "start", "max", "win", "lose" }` makes it `noHp`: a hit does nothing but call
+  `onBarHit(model, target, { by, move, source, crit })`, and the script decides what it means. `model.changeBar(target, delta, { source,
+  by, force })` moves it; `bar.held = n` stops it rising for n rounds; reaching `win` or `lose` calls `onBarWin` / `onBarLose`. An enemy
+  with `"forms"` changes sheet and size through `model.transform(uid, { form })`.
+- **BAJONKA.** `model.bajonkaState(lucky)` and `model.bajonkaFate(target)`; `act('lucky', { cmd: 'bajonka', target })`. An enemy record
+  may carry `dog` (its question, or `false` for the "?"), `dogSmall` (asked in small type), `stacked` and `served`. `traits.fixture` is
+  never a target. Hook: `onBajonka(model, target, fate)`. `"bajonka": false` on an encounter does not draw the legend.
+- **Moves** added: `"ampLoss": n` with `"ampLine"` (a hit drains AMP), `"moneyLoss": n` (the mover holds what it took),
+  `"calls": "<enemy id>"` with `"max"` and `"callLine"` (it calls help, so many at a time), `"bar": n` (it moves its own bar),
+  `"selfStatus"`. **Traits** added: `holds` (the line when money it held comes back as it falls), `compound` with `compoundLine` (its ATK
+  rises that many percent at the end of every round), `bruise: { pct, max, line }` (a PHYS hit raises its ATK, so many times at most).
+  A combatant's `atkPct` is that growth.
+- **Encounter fields** added: `"only": ["diego"]` (who is on stage), `"allyTargets": [ids]` (enemies an ally riff can reach),
+  `"locks": [{ who, cmd | riff | branch, reason }]` (closed, with the reason the window shows), `"toonStart"`, `"watchers": [{ id,
+  sprite }]` (someone at the back of the audience who is not in the fight; `{ type: 'stage', fx: 'note', id }` has them write).
+- **The set's knobs**, for scripts: `model.surcharge[id]` (AMP added to that member's riffs), `model.drummerDrift` (ms the drummer's hit
+  lands off the lamp; the scene judges timed riffs against it), `model.noBandBonus`, `model.pin(target, status, reason)` (a status
+  nothing cures), `model.minHp` on an enemy (it holds there). A member who comes in wearing a `_rage` or `_deflated` look keeps that mood
+  for the fight (`moodLock`).
+- **Statuses** added: SHUSHED, DRAGGING (last every round, never locked in), BRUISED, READING (served: it loses its next turn), HERITAGE
+  (the Heirloom Tomato's ATK up).
+
 ## 9. Debug API (required; tests depend on it)
 
 Installed by `src/engine/Debug.js` on `window.__slime`:
@@ -548,6 +601,12 @@ window.__slime = {
   beat: null,                   // 'on' | 'off' forces every timed riff; null judges it on the clock (and lands it under autoAdvance)
   parking: null,                // 'clean' | 'bumps' | 'bajonka' resolves the parking scene at once, in either variant; null plays it
                                 // (?fast=1 parks it); 'play' always plays it
+  noise: null,                  // a number lights that many letters of the room's word, and every fight opens with them; 'off'
+                                // turns the meter off; null is the game's own
+  talk: null,                   // 'fit' | 'miss' picks TALK's handle for the player; null asks
+  bajonka: null,                // 'ready' | 'due' sets BAJONKA's charge at the start of a fight; null is the save's own
+  seed: null,                   // a number fixes every fight's dice (engine/battle/rng.js); null rolls on the clock
+  deadline(seconds),            // the deadline tag { text, live, urgent, out, left }, or null; a number puts that many seconds on it
   settings,                     // services.settings: Options values and the game-over count (smfos.settings, smfos.meta)
   battle,                       // the running BattleScene (its model, clock and hud), or null
   waitFor(predicate, timeoutMs),
@@ -643,7 +702,7 @@ explore.gameOver(text) / explore.toTitle()        // close widgets, stop sub-sce
 Explore's own create fade-in counts as a transition (`explore.transitioning`): no steps, triggers, menu or
 encounters until the screen is lit, then the enter hooks run. On WAKE (a sub-scene returned) Explore restores
 the song that was current when it launched the sub-scene — a script's cue, or silence after `{"music": null}` —
-never `mapDef.music`; RESUME (the pause menu closed) leaves the music alone.
+never the map's own song; RESUME (the pause menu closed) leaves the music alone.
 Movement is **grid-locked 4-direction tile stepping** (FF/Pokémon style) with smooth interpolation:
 walk 7 tiles/s, run 11 tiles/s; input is buffered so holding a key chains steps. The player never occupies
 a solid tile or an entity's tile. `Debug.press('up')` therefore moves exactly one tile, which tests rely on.

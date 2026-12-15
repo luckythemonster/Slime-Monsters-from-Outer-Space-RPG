@@ -14,6 +14,13 @@
  * @property {boolean} [untargetable] the holder cannot be chosen as a target (HIDING, BURROWED)
  * @property {boolean} [skipsTurn] the holder's turn is skipped while it lasts (DAZED, STUNNED)
  * @property {string} [immuneAs] an immunity to this other status blocks it too (STUNNED is DAZED by another name)
+ * @property {string} [skipLine] what the message strip says on the skipped turn ("{name}" is the holder)
+ * @property {boolean} [keepsLock] a skipped turn that does not break a telegraphed lock (READING: the shot is only late)
+ * @property {{cmd?: string, riff?: string, branch?: string, reason: string}[]} [locks] commands, riffs or branches
+ *           the holder cannot use while it lasts, each with the line that says why (SHUSHED)
+ * @property {boolean} [last] the holder acts last in every round (DRAGGING)
+ * @property {boolean} [noCrit] the holder's hits are never crits (BRUISED)
+ * @property {boolean} [halvesToon] the band's Toon gains are halved while anyone carries it (BRUISED)
  */
 
 /** @type {Record<string, StatusDef>} */
@@ -48,11 +55,29 @@ export const STATUS = {
   // The Scarecrow Unit's Yield Review, on its allies.
   YIELD_UP: { name: 'YIELD UP', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
   // PRACTICE, tier 1 (docs/PROGRESSION.md). Banter: the enemy's ATK is down 20%.
-  HECKLED: { name: 'HECKLED', turns: 3, tick: 'round', icon: 'icon_bass_down', bad: true, mods: { atkMult: 0.8 } },
+  HECKLED: { name: 'HECKLED', turns: 3, tick: 'round', icon: 'icon_heckled', bad: true, mods: { atkMult: 0.8 } },
   // Flying Squirrel: flattened. The next PHYS hit on the holder misses, and that spends it.
   FLAT: { name: 'FLAT', turns: 0, tick: 'never', icon: 'icon_hiding', bad: false },
   // The Lighter: the first time the holder drops this fight, the room calls them back up (BattleModel.handleZero).
   ENCORE: { name: 'ENCORE', turns: 0, tick: 'never', icon: 'icon_encore', bad: false },
+  // Chapter 3 (docs/chapters/CH03_DESIGN.md "Statuses").
+  // The Shush: RIFF, NOISE and Syncs are closed, and STRUM does half (BattleModel.doStrum). Nothing cures it.
+  SHUSHED: {
+    name: 'SHUSHED', turns: 2, tick: 'round', icon: 'icon_shushed', bad: true, sticky: true,
+    locks: [
+      { cmd: 'riff', reason: 'She is looking right at you.' },
+      { cmd: 'noise', reason: 'She is looking right at you.' },
+      { cmd: 'sync', reason: 'She is looking right at you.' },
+    ],
+  },
+  // A field status, carried by a script: Phoenix acts last, plays LOW 10% heavier and never locks in.
+  DRAGGING: { name: 'DRAGGING', turns: 0, tick: 'never', icon: 'icon_dragging', bad: true, sticky: true, last: true },
+  // A field status, carried by a script: Lucky after the incident. ATK down 20%, no crits, Toon gains halved.
+  BRUISED: { name: 'BRUISED', turns: 0, tick: 'never', icon: 'icon_bruised', bad: true, sticky: true, mods: { atkMult: 0.8 }, noCrit: true, halvesToon: true },
+  // The Heirloom Tomato's Heritage: its ATK is up while it remembers where it came from.
+  HERITAGE: { name: 'HERITAGE', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
+  // BAJONKA served it. It loses its next turn to the contract, and a lock it held fires a turn late.
+  READING: { name: 'READING', turns: 1, tick: 'turn', icon: 'icon_reading', bad: true, sticky: true, skipsTurn: true, keepsLock: true, skipLine: '{name} turns a page.' },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 
@@ -90,13 +115,23 @@ export function applyStatus(c, id, turns) {
   return true;
 }
 
-/** Remove a status; returns true when it was present. */
-export function removeStatus(c, id) {
+/**
+ * Remove a status; returns true when it was present. A pinned entry (`pinned`: a status no cure reaches, such as
+ * Diego's OUT OF TUNE in the Library set) stays unless `force` is passed.
+ */
+export function removeStatus(c, id, { force = false } = {}) {
   if (!c.status) return false;
   const i = c.status.findIndex((s) => s.id === id);
   if (i < 0) return false;
+  if (c.status[i].pinned && !force) return false;
   c.status.splice(i, 1);
   return true;
+}
+
+/** The line a pinned status answers a cure with, `true` when it has none, or null when the status is not pinned. */
+export function pinnedReason(c, id) {
+  const s = ((c && c.status) || []).find((x) => x.id === id && x.pinned);
+  return s ? s.pinned : null;
 }
 
 /**
@@ -107,7 +142,7 @@ export function clearStatuses(c, { onlyBad = false, sticky = false } = {}) {
   if (!c.status) return [];
   const removed = [];
   c.status = c.status.filter((s) => {
-    const drop = s.id !== 'KO' && (!onlyBad || STATUS[s.id].bad) && (sticky || !STATUS[s.id].sticky);
+    const drop = s.id !== 'KO' && !s.pinned && (!onlyBad || STATUS[s.id].bad) && (sticky || !STATUS[s.id].sticky);
     if (drop) removed.push(s.id);
     return !drop;
   });
@@ -119,7 +154,7 @@ export function tickRound(c) {
   if (!c.status) return [];
   const expired = [];
   for (const s of c.status) {
-    if (STATUS[s.id].tick !== 'round') continue;
+    if (STATUS[s.id].tick !== 'round' || s.pinned) continue;
     s.turns -= 1;
     if (s.turns <= 0) expired.push(s.id);
   }

@@ -1,0 +1,77 @@
+{
+  "dev_quiet_save": [
+    { "sfx": "sneeze" },
+    { "say": "Bajonka holds out the clipboard.", "who": "narrator" },
+    { "if": "flags.bajonkaPageDue && !flags.bajonkaPageSeen", "then": [
+      { "set": { "flags.bajonkaPageSeen": true } },
+      { "say": "DEV: there is a new page on top.", "who": "narrator" }
+    ] },
+    { "save": { "pages": true } }
+  ],
+  "dev_quiet_shush": [
+    { "inc": { "vars.devShushScripts": 1 } }
+  ],
+  "dev_quiet_spud": [
+    { "pickup": { "prefix": "spud_", "inc": "vars.devSpuds", "flag": "dev_got_", "helpers": ["dev_stand", "diego"] } }
+  ],
+  "dev_quiet_whisper": [
+    { "say": "DEV: hey.", "who": "dev_whisperer", "at": "pile" },
+    { "say": "DEV: we can hear you!", "who": "dev_whisperer", "at": "pile", "shake": true },
+    { "say": "DEV: a whisper with nobody under it.", "who": "narrator", "window": "whisper" },
+    { "say": "(DEV: a line in small type.)", "who": "narrator", "small": true },
+    { "say": "DEV: woo.", "who": "narrator", "window": "caption", "small": true }
+  ],
+  "dev_quiet_slip": [
+    { "insert": { "slip": "NO." } },
+    { "insert": { "slip": "LATE. 3,285 DAYS AT $0.10. $328.50." } }
+  ],
+  "dev_quiet_word": [
+    { "word": { "word": "shh", "text": "SHHHHHHHHH!", "fill": true, "ms": 400 }, "then": [
+      { "spawn": { "id": "dev_ghost", "sprite": "obj_crate", "x": 4, "y": 5 } }
+    ] },
+    { "blackout": { "ms": 200 }, "then": [
+      { "word": { "word": "thud", "over": true, "ms": 400 } },
+      { "despawn": "dev_ghost" }
+    ] }
+  ],
+  "dev_quiet_clock": [
+    { "deadline": { "label": "EVICTION", "seconds": 1200 } }
+  ],
+  "dev_quiet_clock_out": [
+    { "deadline": { "runOut": true } },
+    { "sfx": "phone_buzz" },
+    { "deadline": { "label": "EVICTION", "value": "FINALIZED" } }
+  ],
+  "dev_quiet_clock_off": [
+    { "deadline": null }
+  ],
+  "dev_quiet_bench": [
+    { "party": { "bench": "diego" } }
+  ],
+  "dev_quiet_bench_note": [
+    { "party": { "bench": "diego", "note": "DEV: asleep in a corner." } }
+  ],
+  "dev_quiet_field": [
+    { "party": { "field": "diego" } }
+  ],
+  "dev_quiet_bruise": [
+    { "fieldStatus": { "who": "lucky", "id": "BRUISED", "sheet": "lucky_bruised" } }
+  ],
+  "dev_quiet_heal": [
+    { "fieldStatus": { "who": "lucky", "clear": true } }
+  ],
+  "dev_quiet_cut": [
+    { "music": null, "cut": true }
+  ],
+  "dev_quiet_noise": [
+    { "noise": { "letters": 4 } },
+    { "set": { "vars.devNoiseA": "vars.noise" } },
+    { "noise": { "add": 2 } },
+    { "set": { "vars.devNoiseB": "vars.noise" } },
+    { "noise": { "add": 9 } },
+    { "set": { "vars.devNoiseC": "vars.noise" } },
+    { "noise": { "add": -3 } },
+    { "set": { "vars.devNoiseD": "vars.noise" } },
+    { "noise": { "fade": true } }
+  ]
+}

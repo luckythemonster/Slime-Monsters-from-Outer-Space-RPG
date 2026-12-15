@@ -6,6 +6,9 @@
 //   ui.menu(items, { x, y, width, columns = 1, cancelable = true, selected = 0 }) -> Promise<number>
 //   ui.caption(text, ms = 1500, { style: 'plain'|'tape'|'flyer' }) / ui.toast(text, ms = 1200, { tip }) -> Promise<void>
 //   ui.insert({ sprite, frame, text }) -> Promise<void>      (DESIGN E9: sprite window + narrator line)
+//   ui.insert({ slip: "text" }) -> Promise<void>             (Chapter 3: the Librarian's stamped slip)
+//   ui.bigWord({ word, text, fill, over, ms, shake, under }) -> Promise<void>   (a word that fills the screen)
+//   ui.tabs(page) -> Promise<void>                           (the TABS page: engine/Tabs.js tabsPage())
 //   ui.status(text | null)                                   (small persistent window, top-right: shop money)
 //   ui.fade('out'|'in', ms = 400, color = 0x000000) / ui.flash(ms = 150, color = 0xffffff) -> Promise<void>
 //   ui.setTextInstant(bool); ui.setAutoAdvance(bool); ui.chooseIndex = 0   (test hooks)
@@ -24,6 +27,7 @@ import Toast from '../ui/Toast.js';
 import InsertWindow from '../ui/InsertWindow.js';
 import Card from '../ui/Card.js';
 import PracticePanel from '../ui/PracticePanel.js';
+import TabsPage from '../ui/TabsPage.js';
 import { runPractice } from '../ui/Practice.js';
 import Window from '../ui/Window.js';
 import { expandVars } from '../engine/TextVars.js';
@@ -45,6 +49,8 @@ export default class UIScene extends Phaser.Scene {
     this._toasts = Promise.resolve();
     this._toast = null;
     this._status = null; // { win, text }
+    this._word = null; // the word filling the screen, if any
+    this.lastWord = null; // the last one shown (tests)
     this._held = new Set(); // physical keys held (confirm/cancel need a key-up between presses)
 
     this._fadeRect = this.add.rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000000, 1).setOrigin(0, 0).setDepth(DEPTH.FADE).setAlpha(0).setVisible(false);
@@ -175,7 +181,70 @@ export default class UIScene extends Phaser.Scene {
     const ins = new InsertWindow(this);
     const o = typeof opts === 'string' ? { sprite: opts } : { ...opts };
     if (o.text) o.text = expandVars(o.text, services.state);
+    if (o.slip !== undefined && o.slip !== null) o.slip = expandVars(String(o.slip), services.state);
+    // A phone page can print a value the player made ("AMOUNT:" / "{var:bestSwing}", Chapter 3).
+    if (Array.isArray(o.pages)) o.pages = o.pages.map((pg) => [].concat(pg).map((l) => expandVars(String(l), services.state)));
     return this._runModal(ins, () => ins.show(o));
+  }
+
+  /** The TABS page: the tabs and credits clipped to the Band Agreement. Resolves when it is put away. */
+  tabs(page) {
+    const sheet = new TabsPage(this, page);
+    return this._runModal(sheet, () => sheet.show());
+  }
+
+  /**
+   * A word that takes the whole screen (docs/chapters/CH03_DESIGN.md "Words"). `fill`: a flat panel from edge to
+   * edge with the word across it (SHHHHHHHHH!, WHACK). `over`: the word alone, white, on top of a `blackout`
+   * (SWOOSH!, THUD.). The art is `word_<word>` when the manifest has it, scaled up by whole numbers, and big type
+   * when it does not. `under` runs while the word is up: the room behind WHACK is rearranged there. Not modal:
+   * nothing waits for a key, and it sits above every window, because nothing reads through a word this size.
+   * @param {{word?: string, text?: string, fill?: boolean, over?: boolean, ms?: number, shake?: number,
+   *          color?: string, ink?: string, under?: () => Promise<void>}} opts `shake`: ms the word rattles for
+   */
+  async bigWord({ word = 'thud', text = null, fill = false, over = false, ms = 900, shake = 0, color = null, ink = null, under = null } = {}) {
+    const label = String(text || String(word).replace(/_/g, ' ').toUpperCase());
+    const key = `word_${word}`;
+    const depth = DEPTH.FLASH - 10;
+    const hex = (c) => Phaser.Display.Color.HexStringToColor(c).color;
+    const parts = [];
+    const wait = (t) => new Promise((resolve) => this.time.delayedCall(Math.max(0, t), resolve));
+    if (this.textInstant) { ms = Math.min(ms, 60); shake = Math.min(shake, 30); }
+    if (fill) parts.push(this.add.rectangle(0, 0, SCREEN_W, SCREEN_H, hex(color || '#f8f8f8'), 1).setOrigin(0, 0).setDepth(depth));
+    // Over a blackout the word is plain white type (as the battle's THUD. is): the comic art, tinted white, would
+    // be a white block.
+    const art = !over && this.textures.exists(key);
+    let obj;
+    if (art) {
+      obj = this.add.image(0, 0, key, 0).setOrigin(0, 0);
+      obj.setScale(Math.max(1, Math.min(Math.floor((SCREEN_W - 16) / obj.width), Math.floor((SCREEN_H - 48) / obj.height))));
+    } else {
+      const size = 8 * Math.max(1, Math.min(5, Math.floor((SCREEN_W - 16) / (label.length * 8))));
+      obj = this.add.text(0, 0, label, textStyle(ink || (fill ? '#141018' : '#f8f8f8'), { fontSize: `${size}px` })).setOrigin(0, 0);
+    }
+    const x = Math.round((SCREEN_W - obj.displayWidth) / 2);
+    const y = Math.round((SCREEN_H - obj.displayHeight) / 2);
+    obj.setDepth(depth + 1).setPosition(x, y - 12);
+    parts.push(obj);
+    this._word = { word, text: label, fill: !!fill, over: !!over, art };
+    this.lastWord = { ...this._word, at: this.time.now };
+    try {
+      // It lands in three frames. A word this size does not bounce.
+      if (!this.textInstant) { await wait(33); obj.y = y - 4; await wait(33); }
+      obj.y = y;
+      let rattle = null;
+      if (shake > 0) {
+        let i = 0;
+        rattle = this.time.addEvent({ delay: 33, loop: true, callback: () => { obj.x = x + [2, -2, 1, -1][i++ % 4]; } });
+        this.time.delayedCall(shake, () => { rattle.remove(); if (obj.active) obj.x = x; });
+      }
+      if (typeof under === 'function') await under();
+      await wait(ms);
+      if (rattle) rattle.remove();
+    } finally {
+      for (const part of parts) part.destroy();
+      this._word = null;
+    }
   }
 
   /** Small persistent window at the top-right (e.g. "$4" during a shop). `null` removes it. */
@@ -299,6 +368,8 @@ export default class UIScene extends Phaser.Scene {
       flashAlpha: this._flashRect ? this._flashRect.alpha : 0,
       toast: !!this._toast,
       toastTip: !!(this._toast && this._toast.tip),
+      word: this._word ? { ...this._word } : null,
+      lastWord: this.lastWord ? { ...this.lastWord } : null,
       status: this._status ? this._status.text.text : null,
     };
   }

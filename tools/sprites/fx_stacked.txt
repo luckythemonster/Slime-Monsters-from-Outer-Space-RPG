@@ -1,0 +1,31 @@
+# BAJONKA's stack (32x16): a red ribbon tied in a bow, and a paper tag on a string. Drawn over a stacked enemy on its
+# side at the back of the audience, to the end of the fight. Nobody saw it tied.
+name: fx_stacked
+frame: 32x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  r = #d83030     # ribbon
+  P = #ff9ae6     # ribbon light
+  R = #6c2828     # ribbon shade
+  C = #f0dcb0     # the tag
+  S = #c8ccd4     # pencil on the tag
+anim: idle  frames: 0  fps: 1
+
+frame 0: tied
+................................
+................................
+...kkkk..kkkk...................
+..kPPrrkkPPrrk..................
+..krrrrkkrrrrk..................
+..krrrRkkrrrRk..................
+..krrRRkkkrRRk..................
+kkkkkkkkRkkkkkkkkkkkkkkkkkkkkkkk
+rrrrrrrkRkrrrrrrrrrrrrrrrrrrrrrr
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+......rk.kr............kkkkkkkk.
+.....rk...kr...........kCCCCCCk.
+....r.k...k.r..........kCkCCCCk.
+...r.k.....k.r.........kCCSSSCk.
+....k.......k..........kCCCCCCk.
+.......................kkkkkkkk.

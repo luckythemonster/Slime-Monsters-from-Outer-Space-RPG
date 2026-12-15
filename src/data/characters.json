@@ -317,7 +317,8 @@
       "traits": {
         "noVisa": true,
         "noSync": "The slime has not met him yet",
-        "confusedLine": "Diego has lost the one, man."
+        "confusedLine": "Diego has lost the one, man.",
+        "talk": "talkUnlocked"
       },
       "onJoin": null
     },

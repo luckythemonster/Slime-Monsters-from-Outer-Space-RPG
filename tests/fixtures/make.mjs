@@ -9,6 +9,9 @@
 //   ch03_start.json        written by `CH2_SAVE_FIXTURE_OUT=tests/fixtures/ch03_start.json node tests/chapter2.mjs`:
 //                          the save the honest Chapter 2 playthrough ends on. It is where Chapter 3 starts, and
 //                          tests/chapter2_wrong.mjs reads its flags. Regenerate it when Chapter 2's flags change.
+//   ch03_mid.json          written by `CH3_SAVE_FIXTURE_OUT=tests/fixtures/ch03_mid.json node tests/chapter3.mjs`:
+//                          the midpoint save the honest Chapter 3 playthrough ends part one on, in the van. Part two
+//                          starts from it, and tests/chapter3_wrong.mjs reads its flags.
 //
 //   node tests/fixtures/make.mjs
 import { readFileSync, writeFileSync } from 'node:fs';

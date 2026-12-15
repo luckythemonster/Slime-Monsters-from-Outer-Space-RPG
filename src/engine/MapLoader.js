@@ -98,6 +98,23 @@ export function buildMap(scene, mapDef, manifest) {
   };
 }
 
+/**
+ * The names of the tiles under a tile, from the layers a character stands on (ground, deco, flat). The room's
+ * word asks this for creaky boards (engine/Noise.js). No Phaser: it reads the map JSON.
+ * @returns {string[]}
+ */
+export function tileNamesAt(mapDef, tx, ty) {
+  const out = [];
+  if (!mapDef || !mapDef.layers || !mapDef.legend) return out;
+  for (const layer of ['ground', 'deco', 'flat']) {
+    const row = mapDef.layers[layer] ? mapDef.layers[layer][ty] : null;
+    const ch = row && tx >= 0 && tx < row.length ? row[tx] : ' ';
+    const name = ch !== ' ' ? mapDef.legend[ch] : null;
+    if (name) out.push(name);
+  }
+  return out;
+}
+
 /** True if the tile is outside the map or marked solid. */
 export function isSolidAt(built, tx, ty) {
   if (tx < 0 || ty < 0 || tx >= built.width || ty >= built.height) return true;

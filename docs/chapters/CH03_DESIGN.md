@@ -89,7 +89,7 @@ ch03_annex   ch03_things -> ch03_hasTable (+folding_table) ; the staff door open
 ch03_ya    tape rectangle [Set it up] -> ch03_tableSet (Warner goes on) -> ch03_library: ch03_rat_fight
   -> ch03_alibi -> alibiIn -> interact Alibi: ch03_the_foil -> metAlibi (Lucky magenta)
 ch03_ya    ch03_merch -> clockLive (vars.deadlineLeft; Phoenix DRAGGING) -> ch03_first_whisper -> talkUnlocked
-ch03_library  stage steps [Start the set] (autosave) -> ch03_tantrum -> setPlayed (vars.crowdBank += 20..40)
+ch03_library  stage steps [Start the set] (autosave) -> ch03_tantrum -> ch03_setPlayed (vars.crowdBank += 20..40)
   -> ch03_verdict (Lucky pale pink) -> ch03_ya: ch03_argument (autosave) -> ch03_great_tuber -> tuberDone
   (+word whack) -> ch03_whack (Lucky bruised) -> ch03_rock_bottom -> evictionFinalized
 ch03_ya    thirteen potatoes (vars.ch03_potatoes; littleGuyFound) -> stage edge [Sit down]: ch03_stage_edge
@@ -102,7 +102,7 @@ ch03_service  ch03_oil -> ch03_spill -> gridTaught, sting138Once ; two chokepoin
   -> backDoorFound (Sticky and the amp wait) -> ch03_gala
 ch03_gala  ch03_keynote -> keynoteSeen (Diego gone) -> hors d'oeuvres table: ch03_investor (NetworkingScene)
   -> networked (+trunk_fund_card) -> ch03_hall: ch03_synergy_triad -> denimDown -> ch03_crime_scene
-  -> backDoorOpen -> ch03_loadin -> loadedIn (four again)
+  -> backDoorOpen -> ch03_loadin -> ch03_loadedIn (four again)
 ch03_dining_hall  backstage [Take the stage] (autosave) -> ch03_main_course -> ch03_inner_truth
   -> splatter, turtleneck torn -> ch03_dinner_service -> domeDown -> ch03_vacuum -> shannonRescued
   -> ch03_rent -> rentPaid (-the_briefcase; money falls to 4; RENT DUE: 30 DAYS) -> ch03_stinger
@@ -128,7 +128,7 @@ sitting there when the band arrives.
 |---|---|---|---|---|---|---|
 | `ch03_van` | The van, inside | 16x14 | `space` | per scene | side door -> `ch03_dock`, later `ch03_service` | asleep on the snare case; at the mansion, on an amp in a turtleneck |
 | `ch03_dock` | The Library dock | 24x14 | `library` | `ch03_dock` | the van; the doors -> `ch03_library` | in the van's side door, after the briefcase |
-| `ch03_library` | Public Archives & Noise Shows | 36x24 | `library` | `ch03_library`, then per scene | S -> dock; W -> stacks; E -> Young Adult; staff door -> annex | on the returns cart; later at the stage edge |
+| `ch03_library` | Public Archives & Noise Shows | 36x28 | `library` | `ch03_library`, then per scene | S -> dock; W -> stacks; E -> Young Adult; staff door -> annex | on the returns cart; later at the stage edge |
 | `ch03_stacks` | The stacks | 40x26 | `library` | `ch03_stacks` | E -> library; N -> annex | no |
 | `ch03_annex` | The Library of Things | 20x14 | `library` | `ch03_stacks` | S -> stacks; staff door -> library | no |
 | `ch03_ya` | Young Adult and Sci-Fi/Fantasy | 20x14 | `library` | per scene | W -> library | on the stool, paws on the cash box |
@@ -174,9 +174,9 @@ the interlibrary loan." *(new)*
 **Triggers.** `onFirstEnter` -> CS3-02. After `ch03_signedBlind`, entering runs CS3-19. The van door after
 CS3-19: "Get in? [Get in] / [Not yet]". [Get in] autosaves and runs CS3-20.
 
-### `ch03_library` 36x24
-One big room. Towering shelves have been shoved against the walls to make a pit. The lobby and the circulation
-desk are at the south. The reading pit fills the middle: a sunken floor with reading corners around its rim and
+### `ch03_library` 36x28
+One big room. Towering shelves have been shoved against the walls to make a pit. The circulation desk is at the
+south, and the lobby is a small room of its own under the hall, between its doors and the street doors. The reading pit fills the middle: a sunken floor with reading corners around its rim and
 a stage at the north end, with a drum riser and two floor monitors. The community board is by the doors. The
 local-music shelf is on the west wall next to the arch to the stacks. The door to Young Adult is on the east
 wall. The green room door is north-east: "GREEN ROOM. HEADLINER." A staff door on the north-west wall is locked
@@ -218,7 +218,10 @@ cage: "RARE BOOKS. They are not rare. They are in a cage." A ladder: "It rolls. 
 tonight." The 100s: "Philosophy. Somebody has shelved a cookbook here on purpose." The 300s, at 332.024:
 "Personal finance. There is a gap exactly one book wide." The 700s: "Music. The punk section is one shelf. It
 is the most stolen shelf in the building." The seed alcove: "SEEDS. Envelopes in drawers. One drawer is
-breathing."
+breathing." The drinking fountain, at the west end of the 200s where the way turns up to the 300s: "A drinking
+fountain. It still works. It is the quietest thing in the building." The screen fades and the band is whole
+again: "The band drinks. Nobody slurps. HP and AMP restored." It works every time, like the van in the trench.
+It is the only heal in the stacks. Without it the four fights back to back cost a careful band most of its HP.
 **Spawn** inside the east arch.
 
 ### `ch03_annex` 20x14
@@ -510,7 +513,7 @@ The battle ends on the second shush. This follows it with no music.
    on the merch. The psychic interference is getting really aggressive." He hops off the stage and jogs east.
 6. Phoenix unplugs. `say phoenix portrait:phoenix_droop` "My brain thinks we are the worst band in this
    sector."
-7. `set flags.setPlayed`. `camera fade out`. -> CS3-14.
+7. `set flags.ch03_setPlayed`. `camera fade out`. -> CS3-14.
 
 ### CS3-14 `ch03_argument` (`ch03_ya`) Toon 2
 1. `teleport ch03_ya` with Diego as the player sheet. Meter to 50. He runs in. The table is untouched. Bajonka
@@ -831,7 +834,7 @@ player knows whether that is true.
 2. Diego hauls the rusted, sticker-covered amp into place. It leaks. `say narrator` "The amp puts a little oil
    on a floor that has never met oil." *(new)*
 3. Sticky clanks in behind the kit. `say sticky` "WHIRRR-CLANK." His sticks hover over the snare. **[EXT]**
-   `party field sticky`: four on stage again. `set flags.loadedIn`.
+   `party field sticky`: four on stage again. `set flags.ch03_loadedIn`.
 4. Control backstage. Bajonka is in the green room doorway: "INITIAL HERE. BEFORE THEY GET HUNGRY." A crack in
    the curtains: "Take the stage? [Take the stage] / [Not yet]".
 
@@ -1280,7 +1283,7 @@ Enemies.
 
 **`ch03_quiet_please` QUIET, PLEASE (scripted, the meter's tutorial).** A Squeaky Cart and two Silverfish
 against Lucky, Phoenix (not yet DRAGGING), Diego and Warner, all controlled. Toon 1. Background `stacks`.
-Losable. The BAJONKA legend is not drawn: this fight teaches one thing.
+Losable. BAIL is gray: "It has the aisle." *(new)* The BAJONKA legend is not drawn: this fight teaches one thing.
 - `onStart`: text "The cart has one bad wheel. It is the loudest thing in the building. It knows." *(new)*
   Toast: "Every riff lights letters. STRUM lights one. TUNE puts one out."
 - The cart's first turn is scripted: **Squeak** (`"loud": 3`). Text "The cart squeaks. That one is on the
@@ -1300,21 +1303,20 @@ buys is the start: a player who walked comes into each fight with a dark word, a
 with half of it lit. The first of the three that the player reaches teaches BAJONKA (Battle additions). In
 each of them she can stack one, and the last one standing reads.
 
-**`ch03_card_catalog` THE CARD CATALOG (optional).** One enemy, 64 px, HP 620, in a dead end off the 000s.
+**`ch03_card_catalog` THE CARD CATALOG (optional).** One enemy, 64 px, HP 520, in a dead end off the 000s.
 See Also calls a Silverfish, two at most. Every fourth round it is Misfiled: DAZED, the opening. 30 XP, $12.
 It leaves one open drawer with a Zine in it: "SEE ALSO: ZINES." *(new)* BAJONKA serves it. A Silverfish it
 called can be stacked.
 
-**`ch03_tomato` THE HEIRLOOM TOMATO (optional).** One enemy, HP 240, in the seed alcove. Before CS3-11 it can
+**`ch03_tomato` THE HEIRLOOM TOMATO (optional).** One enemy, HP 640, in the seed alcove. Before CS3-11 it can
 only be fought. From `talkUnlocked` it can be talked to: PRIDE, 80.
 
 | State | It says | Fits | Diego says | Misses, and its answers |
 |---|---|---|---|---|
 | HERITAGE | "I am an heirloom. I have papers." | ADMIRE, 40 | "That's a real lineage, man." | CORRECT "You're a fruit, man." / "I KNOW what I am." EXPLAIN "I had a van once." / "Was it certified?" |
-| THE DRAWER | "Nobody checks out a tomato." | RELATE, 40 | "You've got cousins on our merch table, man. Nightshades. They get lonely too." | FIX "You should advertise." / "I am not a brand." JOKE "Ketchup." / "Get out." |
+| THE DRAWER | "Nobody checks out a tomato." | RELATE, 40 | "Your cousins are on our merch table, man. Nightshades. They get lonely too." | FIX "You should advertise." / "I am not a brand." JOKE "Ketchup." / "Get out." |
 
-All *(new)*. Its `leave`: "The Heirloom Tomato rolls back into its drawer. The drawer closes itself. It is
-breathing slower." 20 XP either way. $6 if it is beaten and nothing if it is talked down
+All *(new)*. Its `leave`: "The tomato rolls home. The drawer closes itself. It is breathing slower." 20 XP either way. $6 if it is beaten and nothing if it is talked down
 (`flags.ch03_tomatoTalked`). It is the first place in the game where being kind costs money. BAJONKA serves
 it: it is alone.
 
@@ -1383,7 +1385,9 @@ The one rule: **it gets bigger when it is hit.**
   PERMANENT. Twice." EXCUSE "He said sorry." / "He always says sorry." RICE: AGREE "Rice is pretty good,
   man." / "WE KNEW IT." CHEER UP "Don't think about rice." / "We only think about rice." HELP: FIX "What do
   you need me to do?" / "WE DO NOT KNOW." REFRAME "Maybe you don't need help, man." / "Help us."
-- **Its turn.** Spiral: INSECURITY +10. "It talks itself back up." *(new)* While the bar is above 100, Chatter
+- **Its turn.** If nothing has reached it since its last turn, Spiral: INSECURITY +10. "It talks itself back
+  up." *(new)* If Diego talked to it, hit it or reached it with his kit, it listens instead: "It is listening."
+  *(new)* A miss already costs 10 and does not cost a Spiral too. While the bar is above 100, Chatter
   costs Diego 6% of max HP at the end of the round, 8% at full size: "Thirteen voices. All of them are
   worried." *(new)*
 - **A Shush**: INSECURITY +15. "It thinks she means it." *(new)* Diego is SHUSHED, which leaves TALK open.
@@ -1401,9 +1405,10 @@ The one rule: **it gets bigger when it is hit.**
   the WE ARE ALL SLIME sticker is on the floor among the potatoes afterward.
 - **No BAJONKA.** The command is Lucky's, and Lucky is not on stage. She is on the stool, looking at Diego.
 - Reward: 85 XP fixed, $0, and the word WHACK.
-- **Tuning** (Diego at level 11, NORMAL). A player who reads the lines and uses Hold Space once wins in six
-  or seven rounds and never drops below half HP. A player who guesses wins in about ten, with the potato
-  mark's help. Six hits lose it. Level does not matter: nothing in the fight reads ATK.
+- **Tuning** (Diego at level 11, NORMAL). A player who reads the lines wins in four or five rounds, five with
+  Hold Space once, and never drops below half HP. A player who guesses wins in about ten, with the potato
+  mark's help. Hold Space is the guesser's friend: for two rounds a miss costs nothing. Six hits lose it.
+  Level does not matter: nothing in the fight reads ATK.
 
 **`ch03_spill` THE SPILL (scripted, the grid's tutorial).** Three Floor Units against Lucky (THE COLLAR),
 Phoenix, Diego and Sticky. Toon 1. Music `battle_138`. Background `mansion_service`. BAIL is gray: "The oil is
@@ -1658,12 +1663,12 @@ with four jammies, and the first thing the player does with him is spend them.
 
 | id | Enemy | px | HP | ATK | DEF | SPD | Weak / resist | Phoenix's scan |
 |---|---|---|---|---|---|---|---|---|
-| `silverfish` | Silverfish | 32 | 150 | 16 | 6 | 15 | PHYS / LOW | "My brain thinks it has eaten better books than I have read." |
-| `squeaky_cart` | Squeaky Cart | 32 | 330 | 18 | 12 | 7 | LOW / PHYS; `loud` | "My brain thinks one wheel is doing all the talking." |
-| `late_fee` | Late Fee | 32 | 280 | 18 | 9 | 11 | HIGH / NOISE | "My brain thinks it is ten cents a day. My brain thinks I know this one personally." |
-| `card_catalog` | The Card Catalog (optional) | 64 | 620 | 19 | 14 | 4 | NOISE / PHYS | "My brain thinks everything in it is filed under something else." |
-| `heirloom_tomato` | Heirloom Tomato (optional) | 32 | 240 | 17 | 5 | 9 | PHYS / n/a; talk | "My brain thinks it has been in that drawer a long time." |
-| `reading_room` | THE READING ROOM (the set) | 64 | 360 | 6 | 0 | 8 | NOISE / n/a | "My brain thinks they came here to read." |
+| `silverfish` | Silverfish | 32 | 210 | 19 | 6 | 15 | PHYS / LOW | "My brain thinks it has eaten better books than I have read." |
+| `squeaky_cart` | Squeaky Cart | 32 | 290 | 23 | 10 | 7 | LOW / PHYS; `loud` | "My brain thinks one wheel is doing all the talking." |
+| `late_fee` | Late Fee | 32 | 340 | 27 | 9 | 11 | HIGH / NOISE | "My brain thinks it is ten cents a day. My brain thinks I know this one personally." |
+| `card_catalog` | Card Catalog (optional) | 64 | 520 | 24 | 12 | 4 | NOISE / PHYS | "My brain thinks everything in it is filed under something else." |
+| `heirloom_tomato` | Heirloom Tomato (optional) | 32 | 640 | 26 | 8 | 9 | PHYS / n/a; talk | "My brain thinks it has been in that drawer a long time." |
+| `reading_room` | Reading Room (the set) | 64 | 360 | 6 | 0 | 8 | NOISE / n/a | "My brain thinks they came here to read." |
 | `great_tuber` | THE GREAT TUBER | 48, 64, 96 | none | n/a | n/a | 8 | n/a; talk | Phoenix is not in the room. |
 | `floor_unit` | Floor Unit | 32 | 180 | 17 | 10 | 12 | LOW / HIGH | "My brain thinks it has mapped the room. My brain thinks we are on the map now." |
 | `sommelier_drone` | Sommelier Drone | 32 | 340 | 18 | 9 | 13 | NOISE / PHYS | "My brain thinks it is about to recommend something." |
@@ -1687,10 +1692,10 @@ HP, hitting it is the mistake, and it is won by treating it as people. `tests/da
 comment.
 
 **Moves.**
-- **Silverfish** (Swarm): Nibble (PHYS 60, and the target loses 2 AMP: "It eats the corner of a chord
-  chart."); Skitter (PHYS 40 on all) only while three are alive.
-- **Squeaky Cart** (Brute): Squeak (NOISE 60, single, `"loud": 3`); Run Over (PHYS 110). A Shush dazes it.
-- **Late Fee** (Caller): Fine (PHYS 70 and it takes $1; the money comes back when it falls: "It was holding
+- **Silverfish** (Swarm): Nibble (PHYS 70, and the target loses 2 AMP: "It eats the corner of a chord
+  chart."); Skitter (PHYS 60 on all) only while three are alive, and then more often than not.
+- **Squeaky Cart** (Brute): Squeak (NOISE 60, single, `"loud": 3`); Run Over (PHYS 120). A Shush dazes it.
+- **Late Fee** (Caller): Fine (PHYS 85 and it takes $1; the money comes back when it falls: "It was holding
   it."); Compound (its own ATK up 10% for every round it has been alive); Final Notice (a telegraph, then
   NOISE 130 on the member it locked).
 - **The Card Catalog** (static): Cross-Reference (PHYS 110 on two random members); See Also (calls a
@@ -1807,6 +1812,10 @@ player who saved kept four dollars.
 - **Slips.** The Librarian's lines are an `insert` with a paper frame and a red stamp.
 - **Small type.** PAGE's parentheses, the room's "Woo.", Diego's whisper to the pile and Phoenix's whisper at
   the gala are set one size down. Sticky's lines are set in the word face, with no portrait.
+- **Three-digit HP.** The band passes 100 HP in this chapter (Phoenix at level 11). The party window fits five
+  characters of HP in the 8 px face between the status icon and the AMP column. A longer pair, "75/104" or
+  "104/104", is set in small type on the same right edge, so it never runs into the name or the icon. Up to
+  "999/999" it fits.
 - **The lamp in thirteen.** Thirteen 3x6 pips in five groups where the four pips were. The first of each
   group is taller. During a grid action it doubles at the centre over a dark band, with the five sounds
   waiting under it in gray. Each one lights when its accent lands.
@@ -1882,11 +1891,11 @@ New songs, all synthesized, in `src/audio/songs/`:
 | id | Where | Notes |
 |---|---|---|
 | `ch03_dock` | the dock, the first card | a neon hum and a slow two-chord figure; 84 BPM |
-| `ch03_library` | the hall before the show | room tone, a clock, page turns for percussion; very quiet; 72 BPM |
-| `ch03_stacks` | the stacks, the annex | the library tune on tiptoe: plucked bass and rests; 96 BPM. It loses a voice for every three letters lit, so a loud player hears the room go quiet around them |
+| `ch03_library` | the hall and Young Adult before the show | room tone, a clock, page turns for percussion; very quiet; 72 BPM |
+| `ch03_stacks` | the stacks, the annex | the library tune on tiptoe: plucked bass and rests; 96 BPM. It loses a voice for every three letters lit (the lead, then the counter-melody, then the footsteps), so a loud player hears the room go quiet around them |
 | `ch03_rat_fight` | CS3-07 | one guitar, a tape-deck drum loop with wow and flutter; 190 BPM; twenty seconds |
-| `ch03_alibi_set` | scenes 12 and 13 | drum machines and one osmium note; 120 BPM exactly; no swing, no change in velocity, nothing wrong with it |
-| `ch03_great_tuber` | the mid-boss | thirteen detuned voices over a root-vegetable waltz; 3/4, 108 BPM; a voice thicker at each size |
+| `ch03_alibi_set` | the hall, from the eviction on: Alibi's set | drum machines and one osmium note; 120 BPM exactly; no swing, no change in velocity, nothing wrong with it |
+| `ch03_great_tuber` | the mid-boss | thirteen detuned voices over a root-vegetable waltz; 3/4, 108 BPM. Seven voices sing while it is small, ten at medium, all thirteen at large |
 | `ch03_yachts` | the approach | lounge; a bossa preset from an expensive keyboard; 100 BPM |
 | `ch03_sticky_case` | CS3-23 | one bar of thirteen on a snare case, looping; 150 BPM |
 | `ch03_service` | the service corridor | the yachts tune through a wall, over a floor unit's hum |
@@ -1894,6 +1903,10 @@ New songs, all synthesized, in `src/audio/songs/`:
 | `battle_138` | ordinary fights with Sticky | the battle theme re-barred in thirteen (3 3 3 2 2); 150 BPM |
 | `win_sting_138` | once | the sting, started in four, down the stairs in thirteen, landed |
 | `band_eclipse_of_liberation_138` | the Dome | the band's song re-barred in thirteen at 150 BPM |
+
+A map's `music` can be a list of conditions, so a room changes song with the story. The hall plays the library
+tune before the show, nothing after the set, and Alibi's set once the eviction is final. Young Adult plays the
+library tune until the set and nothing after it.
 
 Used from the repo as they are: `band_red_star_vanguard` (the set, its first appearance in the game),
 `band_eclipse_of_liberation` (the source for the Dome's arrangement), `four_dollars` (the ride home),
@@ -1906,28 +1919,31 @@ New SFX (recipes in `sfx.js`): `stamp`, `shush`, `letter_on`, `squeak`, `page_tu
 `crack_small`, `crack_big`, `gasp`. Twenty-six. BAJONKA adds none: `thud_word` is shipped, and a page turned
 by a served enemy is `page_turn`.
 
-**Silence is scored.** Three places cut the music to nothing on purpose: after Rat Fight, after the set and
-in the vacuum. `music null` must stop every voice at once, with no tail.
+**Silence is scored.** The music cuts to nothing on purpose after Rat Fight, before the set, on the set's last
+shush, under the WHACK and in the vacuum. `music null` with `cut` stops every voice at once, with no tail. While
+Phoenix reads the paper in the briefcase scene the hall's song drops to a third, and it comes back when the
+paper is signed.
 
 ## Content inventory
 
 ### Overworld sprites (16x24 unless noted)
-`sticky` (a walk in four directions, `powerup`, `drum`), `alibi` (walk, `case_down`, `note`, `shake`, and a
-carry set with two drum machines), `librarian` (seated and stamping, standing on the desk, pointing), `page`,
-`npc_reader_a` to `npc_reader_e` (punks, aliens and dropouts with books, two palettes each), `npc_student`
-(asleep), `warner_stage` (a guitar, a mic, on his knees), `warner_sleep`, `phoenix_case`, `lucky_bruised` (a
-palette of `lucky`), `collar` and `rip` frames on `lucky`, `stuck` and a hand-truck gait on `diego`,
+`sticky` (a walk in four directions, `powerup`, `drum`), `alibi` (walk, `note`, `case_down`, and a carry set
+with two drum machines; his head shake is three quick turns), `librarian` (seated and stamping, standing on the desk, pointing), `page`,
+`npc_reader_a` to `npc_reader_e` (punks, aliens and dropouts with books; three palette variants make eight readers), `npc_student`
+(asleep), `warner_stage` (a guitar, a mic, on his knees), `warner_sleep`, `phoenix_case` (`phoenix` with the briefcase held in both arms), `phoenix_drag` (a palette of
+`phoenix`, gray-blue, for DRAGGING), `lucky_bruised` (a palette of `lucky`), `collar` and `rip` frames on `lucky`, `stuck` and a hand-truck gait on `diego`,
 `collared` frames on `npc_promoter`, `laserstein` (pace, steeple, flourish), `shannon` (stand, sit), `pete`
 (one frame; it reads as a mop first and a dog second), `mop_vest` (the same, in a security vest and lanyard,
 with a tumbling set), `npc_techbro`, `npc_guest_a` to `npc_guest_c` (turtlenecks, palettes to make ten),
 `npc_waiter`, `bajonka_stool`, `bajonka_turtleneck`, and map sprites for the enemies: `silverfish_map`,
-`squeaky_cart_map`, `late_fee_map`, `card_catalog_map` (32x32), `tomato_map`, `shelver_map`, `floor_unit_map`,
+`squeaky_cart_map` (the Shelver walks the stacks on it), `late_fee_map`, `card_catalog_map` (32x32), `tomato_map`,
+`floor_unit_map`,
 `sommelier_map`, `smart_pane_map` (16x32), `ice_sculpture_map` (32x32), `thought_leader_map`. Gear layers:
 `black_turtleneck` on `lucky`, `phoenix` and `diego`; `studded_cardigan` on `lucky` and `phoenix`.
 
 ### Objects
-`obj_tarp` (32x32, with a lift), `obj_folding_table` (folded, set, on its side), `obj_potato_pile` (with a
-`gather` set), `obj_potato` (8x8, plain and glowing), `obj_stool`, `obj_cash_box`, `obj_osmium_case` (shut,
+`obj_tarp` (16x24, with a tick and a lift), `obj_folding_table` (set, folded), `obj_folding_table_side` (on its
+side), `obj_potato_pile` (with a `gather` set that ends on one spiral), `obj_potato` (16x16, plain and glowing), `obj_stool`, `obj_cash_box`, `obj_osmium_case` (shut,
 open), `obj_drum_machines`, `obj_tape_deck`, `obj_slip` (the paper insert, 96x64), `obj_stamp_arm`,
 `obj_seed_cart`, `obj_book_return`, `obj_shuttle` (48x32, door open and shut), `obj_briefcase` (shut, open,
 and five steps of glow for the fees), `obj_wardrobe_box`, `obj_hand_truck` (with the amp), `obj_oil_line`,
@@ -1941,12 +1957,13 @@ objects: the spiral on `obj_potato_sharpie`, Little Guy buckled into `obj_cup_ho
 `sticky_battle` (idle with five accent frames, attack, riff, hurt, ko, win), `talk` frames on `diego_battle`,
 `splatter` and `rip` frames on `lucky_battle` and each mood sheet, `slump` on `warner_battle`, `fx_coated` (the
 overlay), `fx_stacked` (32x16: the bow and the tag, drawn over an enemy on its side), `fx_contract` (16x16: a
-stack of paper), `alibi_b` (in the audience, with the notepad), `silverfish_b`, `squeaky_cart_b`, `late_fee_b`,
+stack of paper), `silverfish_b`, `squeaky_cart_b`, `late_fee_b`,
 `tomato_b`, `floor_unit_b`, `sommelier_b`, `thought_leader_b`, `canape_beet_b`, `canape_radish_b`,
 `canape_pea_b`, `laser_emitter_b` (lit and dark), `truffle_b`, `great_tuber_b` (48), `smart_pane_b` (48, with
 cracks), `laserstein_b` (48), `shannon_rotisserie_b` (48, turning, with a wince), `card_catalog_b` (64),
-`reading_room_b` (64), `ice_sculpture_b` (64, three stages of melt), `great_tuber_b2` (64), `great_tuber_b3`
-(96). Gear layers on the battle sheets: the Dewey Decimator, the Reference Bass, the cab for both, the cardigan
+`reading_room_b` (64), `ice_sculpture_b` (64, three stages of melt), `great_tuber_64_b` (64), `great_tuber_96_b`
+(96). Alibi watches the set from the back of the hall on the map, with `alibi`'s `note` frames; he has no
+battle sheet. Gear layers on the battle sheets: the Dewey Decimator, the Reference Bass, the cab for both, the cardigan
 for both, the turtleneck for three.
 
 ### Words, portraits, tiles, UI

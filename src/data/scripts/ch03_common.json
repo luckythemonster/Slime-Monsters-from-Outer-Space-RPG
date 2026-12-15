@@ -1,0 +1,31 @@
+{
+  "ch03_save": [
+    { "sfx": "sneeze" },
+    { "say": "Bajonka holds out the clipboard.", "who": "narrator" },
+    { "if": "!flags.ch03_thickSeen && vars.saveCount >= vars.ch03SaveBase + 3", "then": [
+      { "say": "Was this always this thick?", "who": "lucky" },
+      { "say": "My brain thinks it grows a page every time she sits down.", "who": "phoenix" },
+      { "say": "Then stop sitting down.", "who": "lucky" },
+      { "blackout": { "ms": 300, "hold": 400 }, "then": [
+        { "say": "Bajonka sits down.", "who": "narrator" }
+      ] },
+      { "say": "One page.", "who": "narrator" },
+      { "set": { "flags.ch03_thickSeen": true } }
+    ] },
+    { "if": "flags.bajonkaPageDue && !flags.bajonkaPageSeen", "then": [
+      { "say": "There is a new page on top. It is already filled in, in very small print. There is a line at the bottom.", "who": "narrator" },
+      { "set": { "flags.bajonkaPageSeen": true } }
+    ] },
+    { "save": { "pages": true } }
+  ],
+
+  "ch03_after_fight": [
+    { "if": "inventory.has('overdue_book') && !flags.ch03_overdueDone && vars.ch03_shushes > vars.ch03_bookShushes", "then": [
+      { "run": "ch03_overdue_caught" }
+    ] },
+    { "if": "flags.sting138Once && !flags.stingWentBack", "then": [
+      { "say": "It went back.", "who": "lucky" },
+      { "set": { "flags.stingWentBack": true } }
+    ] }
+  ]
+}

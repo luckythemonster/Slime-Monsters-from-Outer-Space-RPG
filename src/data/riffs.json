@@ -36,6 +36,7 @@
     "freq": "PHYS",
     "pow": 110,
     "target": "enemy",
+    "loud": 1,
     "status": {
       "id": "DAZED",
       "chance": 60,
@@ -429,6 +430,17 @@
     "once": "fight",
     "desc": "Diego heals 40%. Once a fight."
   },
+  "complex_starch": {
+    "name": "Complex Starch",
+    "kind": "riff",
+    "who": "diego",
+    "node": "complex_starch",
+    "talk": true,
+    "amp": 4,
+    "silent": true,
+    "target": "enemy",
+    "desc": "Under TALK. An enemy below half HP walks away. No money."
+  },
   "crash": {
     "name": "Crash",
     "kind": "riff",
@@ -438,6 +450,7 @@
     "freq": "NOISE",
     "pow": 110,
     "target": "enemy",
+    "loud": 3,
     "timed": true,
     "anim": "crash",
     "desc": "Timed. On the crash: a crit."

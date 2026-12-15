@@ -4,6 +4,9 @@
 // message strip and the SET BREAK rewards window. Everything sits on whole pixels. Windows are the
 // shared 9-slice `Window` from the ui atlas; menus are driven by `onAction(action)` which the
 // BattleScene feeds from Input.justPressed each frame.
+// Chapter 3 (docs/chapters/CH03_DESIGN.md "UI and presentation") adds the room's word under the TOON meter and the
+// paper slip that covers it during the set, an enemy's bar plate, gray targets that say why, the TALK list's potato
+// mark, BAJONKA's legend on the edge of Lucky's command window and the deadline tag on the party window's.
 import Phaser from 'phaser';
 import Window from './Window.js';
 import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, wrapWords, DEPTH as UI_DEPTH } from './theme.js';
@@ -11,6 +14,11 @@ import { UI_KEY } from './atlas.js';
 import { services } from '../engine/services.js';
 import { scaleMs, WIDTH } from '../config.js';
 import { STATUS } from '../engine/battle/statuses.js';
+import { jammies } from '../engine/Practice.js';
+import { smallText, hasSmallType, SMALL_W } from './SmallType.js';
+
+/** The cancel key as the player sees it: X on the keys, B on a pad. */
+export function cancelKeyLabel() { return services.input && services.input.lastDevice === 'pad' ? 'B' : 'X'; }
 
 // DESIGN.md "Battle HUD pixel map". The RIFF/ITEM/NOISE submenu is x 8..184 (riff names are 15 characters plus a
 // right-aligned cost) and sits over the stage at y 24..84, so the audience and the hover hint in the message strip
@@ -28,7 +36,30 @@ export const LAYOUT = {
   // The beat lamp (docs/chapters/CH02_DESIGN.md "UI and presentation"): four 6x6 pips under the SETLIST strip,
   // the first a cymbal; GROOVE pips under it in the Riot Solo. During a timed action it doubles at the centre.
   lamp: { x: 100, y: 18, pip: 6, gap: 3, grooveY: 27, bigY: 84 },
+  // The room's word: ten 8 px letters under the TOON meter, on a dark plate as on the map. The slip is the set's:
+  // one strip of paper, one line.
+  word: { x: 152, y: 24, pad: 2, h: 12 },
+  slip: { x: 100, y: 23, w: 148, h: 11 },
+  // An enemy's bar: the bar and its number, the label under them. Left of the lamp, one plate under another.
+  bar: { x: 8, y: 14, w: 88, h: 21, barW: 56, barH: 6, gap: 22 },
+  // Tabs that sit on the top edge of the two windows: BAJONKA's legend on Lucky's, the deadline on the party's.
+  legend: { x: 16, y: 155, h: 10 },
+  deadline: { right: 244, y: 155, h: 10 },
 };
+/** Pale green: a bar that TALK moves, and the whisper window (ui/DialogueBox.js). */
+export const PALE_GREEN = 0xa8f0b8;
+
+/**
+ * Where the room's word is drawn in battle: its plate, or during the set the slip over it. Status icons over the
+ * band's heads keep clear of it (scenes/BattleScene.js refreshIcons).
+ * @param {{max: number, stage?: boolean}} noise the model's noise record
+ */
+export function wordPlate(noise) {
+  if (noise && noise.stage) { const S = LAYOUT.slip; return { x: S.x, y: S.y, w: S.w + 1, h: S.h + 1 }; }
+  const L = LAYOUT.word;
+  return { x: L.x - L.pad - 1, y: L.y - L.pad, w: (noise ? noise.max : 10) * CHAR_W + 2 * L.pad + 2, h: L.h };
+}
+const WORD_COLORS = { dark: '#5c6068', lit: COLORS.text, last: COLORS.red };
 const LAMP_COLORS = { off: 0x30303c, on: 0xf8f8f8, crash: 0xf8d820, crashOff: 0x7c4c2c, groove: 0x39ff8a };
 const METER_FRAMES = ['meter_seg_pink', 'meter_seg_green', 'meter_seg_purple', 'meter_seg_black'];
 
@@ -53,7 +84,7 @@ const hasFrame = (scene, frame) => scene.textures.exists(UI_KEY) && scene.textur
 
 /** A cursor-driven menu: grid (cols) or scrolling list; items { label, right?, disabled?, reason?, divider? }. */
 class CursorMenu {
-  constructor(hud, { x, y, w, h, items, cols = 1, rows = null, selected = 0, cancelable = true, win = null, depth = DEPTH.menu, onHover = null, rowH = LINE_H, colW = null, textDy = 2 }) {
+  constructor(hud, { x, y, w, h, items, cols = 1, rows = null, selected = 0, cancelable = true, win = null, depth = DEPTH.menu, onHover = null, onCancel = null, rowH = LINE_H, colW = null, textDy = 2 }) {
     this.hud = hud;
     this.scene = hud.scene;
     this.x = x; this.y = y; this.w = w; this.h = h;
@@ -67,10 +98,13 @@ class CursorMenu {
     this.cancelable = cancelable;
     this.depth = depth;
     this.onHover = onHover;
+    /** Cancel on a menu that cannot be cancelled (the command window): Lucky's opens MANAGEMENT. */
+    this.onCancel = onCancel;
     this.ownWindow = !win;
     this.win = win || new Window(this.scene, x, y, w, h, { depth });
     this.labels = [];
     this.rights = [];
+    this.marks = [];
     this.offset = 0;
     this.selected = this.firstEnabled(selected);
     this.state = 'idle';
@@ -95,10 +129,13 @@ class CursorMenu {
     this.render();
     this.state = 'open';
     services.input?.consume?.();
-    if (services.ui?.autoAdvance) {
-      this.auto = this.scene.time.delayedCall(AUTO_MS, () => { this.auto = null; if (this.state === 'open') this.choose(this.firstEnabled(services.ui.chooseIndex | 0)); });
-    }
+    if (services.ui?.autoAdvance) this.scheduleAuto();
     return new Promise((resolve) => { this.resolve = resolve; });
+  }
+
+  /** Under autoAdvance (tests, the attract loop) the menu picks for itself: `chooseIndex`, or the first open entry. */
+  scheduleAuto() {
+    this.auto = this.scene.time.delayedCall(AUTO_MS, () => { this.auto = null; if (this.state === 'open') this.choose(this.firstEnabled(services.ui.chooseIndex | 0)); });
   }
 
   colW() { return this.fixedColW || Math.floor((this.w - this.pad * 2) / this.cols); }
@@ -106,7 +143,8 @@ class CursorMenu {
   render() {
     for (const l of this.labels) l.destroy();
     for (const r of this.rights) r.destroy();
-    this.labels = []; this.rights = [];
+    for (const k of this.marks) k.destroy();
+    this.labels = []; this.rights = []; this.marks = [];
     const cw = this.colW();
     const visibleRows = this.rows;
     if (this.cols === 1) {
@@ -121,8 +159,11 @@ class CursorMenu {
       const lx = this.x + this.pad + c * cw + 10;
       const ly = this.y + this.pad + r * this.rowH + this.textDy;
       const color = it.divider ? COLORS.disabled : (it.disabled ? COLORS.disabled : COLORS.text);
-      const label = it.divider ? `-${String(it.label || 'SYNC').padEnd(cw / CHAR_W - 3, '-')}` : it.label;
+      // A divider with a name is a heading (-SYNC----); one with an empty name is a plain rule.
+      const label = it.divider ? `-${String(it.label ?? 'SYNC').padEnd(cw / CHAR_W - 3, '-')}` : it.label;
       this.labels.push(this.scene.add.text(lx, ly, label, textStyle(color)).setDepth(this.depth + 2));
+      // The small potato: the handle that fits, once the player has earned the hint (TALK's mercy).
+      if (it.mark && !it.divider) this.marks.push(...potatoMark(this.scene, lx + String(label).length * CHAR_W + 4, ly, this.depth + 2));
       if (it.right !== undefined && it.right !== null && !it.divider) {
         const rt = this.scene.add.text(this.x + this.pad + (c + 1) * cw, ly, String(it.right), textStyle(color)).setOrigin(1, 0).setDepth(this.depth + 2);
         this.rights.push(rt);
@@ -173,7 +214,10 @@ class CursorMenu {
         else { sfx('confirm'); this.choose(this.selected); }
         break;
       }
-      case 'cancel': if (this.cancelable) { sfx('cancel'); this.choose(-1); } break;
+      case 'cancel':
+        if (this.cancelable) { sfx('cancel'); this.choose(-1); }
+        else if (this.onCancel) this.onCancel(this);
+        break;
       default: break;
     }
   }
@@ -190,7 +234,8 @@ class CursorMenu {
     if (this.auto) { this.auto.remove(); this.auto = null; }
     for (const l of this.labels) l.destroy();
     for (const r of this.rights) r.destroy();
-    this.labels = []; this.rights = [];
+    for (const k of this.marks) k.destroy();
+    this.labels = []; this.rights = []; this.marks = [];
     if (this.cursor) { this.cursor.destroy(); this.cursor = null; }
   }
 
@@ -210,12 +255,16 @@ class CursorMenu {
   }
 }
 
-/** Target picker: the hand cursor 4 px left of a combatant sprite, level with its middle. */
+/**
+ * Target picker: the hand cursor 4 px left of a combatant sprite, level with its middle. A target may be `gray`
+ * (the line that says why it cannot be chosen): the cursor still lands on it, so the player can read the reason,
+ * and confirm does nothing there. `tag` is a word the name plate adds (BAJONKA's STACK or SERVE).
+ */
 class TargetPicker {
   constructor(hud, targets, { onHover = null } = {}) {
     this.hud = hud;
     this.scene = hud.scene;
-    this.targets = targets; // [{ uid, x, y, w, h, name }]
+    this.targets = targets; // [{ uid, x, y, w, h, name, side, gray?, tag? }]
     this.i = 0;
     this.onHover = onHover;
     this.state = 'idle';
@@ -227,8 +276,20 @@ class TargetPicker {
     this.place();
     this.state = 'open';
     services.input?.consume?.();
-    if (services.ui?.autoAdvance) this.auto = this.scene.time.delayedCall(AUTO_MS, () => { this.auto = null; if (this.state === 'open') this.choose(this.targets[Math.min(this.i, this.targets.length - 1)].uid); });
+    if (services.ui?.autoAdvance) this.scheduleAuto();
     return new Promise((resolve) => { this.resolve = resolve; });
+  }
+
+  /** Under autoAdvance: the target under the cursor, or the next one that is not gray. All gray is a cancel. */
+  scheduleAuto() {
+    this.auto = this.scene.time.delayedCall(AUTO_MS, () => {
+      this.auto = null;
+      if (this.state !== 'open') return;
+      const n = this.targets.length;
+      const start = Math.min(this.i, n - 1);
+      for (let k = 0; k < n; k++) { const t = this.targets[(start + k) % n]; if (!t.gray) { this.choose(t.uid); return; } }
+      this.choose(null);
+    });
   }
 
   place() {
@@ -243,8 +304,11 @@ class TargetPicker {
     const n = this.targets.length;
     if (action === 'up' || action === 'left') { this.i = (this.i - 1 + n) % n; sfx('cursor'); this.place(); }
     else if (action === 'down' || action === 'right') { this.i = (this.i + 1) % n; sfx('cursor'); this.place(); }
-    else if (action === 'confirm') { sfx('confirm'); this.choose(this.targets[this.i].uid); }
-    else if (action === 'cancel') { sfx('cancel'); this.choose(null); }
+    else if (action === 'confirm') {
+      const t = this.targets[this.i];
+      if (t.gray) { sfx('cancel'); this.hud.showMessage(t.gray); }
+      else { sfx('confirm'); this.choose(t.uid); }
+    } else if (action === 'cancel') { sfx('cancel'); this.choose(null); }
   }
 
   choose(v) {
@@ -265,12 +329,26 @@ class Prompt {
   constructor(hud) { this.hud = hud; this.state = 'open'; this.resolve = null; }
   open() {
     services.input?.consume?.();
-    if (services.ui?.autoAdvance) this.auto = this.hud.scene.time.delayedCall(scaleMs(400), () => { this.auto = null; this.done(); });
+    if (services.ui?.autoAdvance) this.scheduleAuto(scaleMs(400));
     return new Promise((resolve) => { this.resolve = resolve; });
   }
+  scheduleAuto(ms = AUTO_MS) { this.auto = this.hud.scene.time.delayedCall(ms, () => { this.auto = null; this.done(); }); }
   onAction(a) { if (a === 'confirm' || a === 'cancel') { sfx('confirm'); this.done(); } }
   done() { if (this.state !== 'open') return; this.state = 'closed'; if (this.auto) { this.auto.remove(); this.auto = null; } if (this.hud.activeMenu === this) this.hud.activeMenu = null; const r = this.resolve; this.resolve = null; if (r) r(); }
   forceClose() { this.done(); }
+}
+
+/**
+ * The small potato (TALK's mercy mark): `icon_potato` from the ui atlas when it has one, else seven pixels of one.
+ * Returns the objects to destroy with the row.
+ */
+function potatoMark(scene, x, y, depth) {
+  if (hasFrame(scene, 'icon_potato')) return [scene.add.image(x, y, UI_KEY, 'icon_potato').setOrigin(0, 0).setDepth(depth)];
+  return [
+    scene.add.rectangle(x + 1, y + 2, 6, 4, 0x7c4c2c, 1).setOrigin(0, 0).setDepth(depth),
+    scene.add.rectangle(x + 2, y + 1, 4, 6, 0xc89060, 1).setOrigin(0, 0).setDepth(depth),
+    scene.add.rectangle(x + 3, y + 3, 1, 1, 0x48281c, 1).setOrigin(0, 0).setDepth(depth),
+  ];
 }
 
 export default class BattleHUD {
@@ -289,6 +367,13 @@ export default class BattleHUD {
     this.statusRows = [];
     this.activeUid = null;
     this.beige = false;
+    /** The room's word: its letters, and the set's slip over them. */
+    this.word = null;
+    /** Enemy bar plates by uid. */
+    this.barPlates = new Map();
+    /** BAJONKA's legend and the deadline tag: `{ back, text, ... }` or null. */
+    this.legend = null;
+    this.deadlineTag = null;
     this.build();
   }
 
@@ -316,12 +401,166 @@ export default class BattleHUD {
         name: s.add.text(L.status.nameX, y, '', textStyle(COLORS.text)).setDepth(DEPTH.text).setVisible(false),
         hp: s.add.text(L.status.hpX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
         amp: s.add.text(L.status.ampX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
+        // Three-digit HP ("104/104") is seven characters; the 8 px face fits five between the icon and x 220, so
+        // a longer pair is set in small type (6 px pitch), right-aligned on the same edge.
+        hpSmall: hasSmallType(s) ? smallText(s, L.status.hpX, y, '').setDepth(DEPTH.text).setVisible(false) : null,
         icon: null,
       });
     }
     this.buildLamp();
+    this.buildWord();
     this.setMeter(this.model.meter, this.model.toonLevel);
     this.setVisible(false);
+  }
+
+  // ---- the room's word (the SHHH meter) ---------------------------------------------------------------
+
+  /** Ten letters under the TOON meter, on a map that has a word. During the set a paper slip covers them. */
+  buildWord() {
+    const z = this.model.noise;
+    if (!z) return;
+    const s = this.scene;
+    const L = LAYOUT.word;
+    const plate = wordPlate(z);
+    const back = s.add.rectangle(plate.x, plate.y, plate.w, plate.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.strip).setStrokeStyle(1, 0x5c6068);
+    const letters = [...String(z.word)].slice(0, z.max).map((ch, i) => s.add.text(L.x + i * CHAR_W, L.y, ch, textStyle(WORD_COLORS.dark)).setDepth(DEPTH.strip));
+    this.word = { back, letters, lit: -1, slip: null };
+    if (z.stage) {
+      const S = LAYOUT.slip;
+      this.word.slip = [
+        s.add.rectangle(S.x + 1, S.y + 1, S.w, S.h, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1),
+        s.add.rectangle(S.x, S.y, S.w, S.h, 0xf0dcb0, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2),
+        s.add.text(S.x + 2, S.y + 2, 'SCHEDULED PROGRAM.', textStyle(COLORS.caption)).setDepth(DEPTH.strip + 3),
+      ];
+    }
+    this.setWord(z.letters);
+  }
+
+  /** Light the first `n` letters: white, and the last one red. */
+  setWord(n) {
+    const w = this.word;
+    if (!w) return;
+    w.lit = Math.max(0, Math.min(w.letters.length, n | 0));
+    w.letters.forEach((t, i) => t.setColor(i < w.lit ? (i === w.letters.length - 1 ? WORD_COLORS.last : WORD_COLORS.lit) : WORD_COLORS.dark));
+  }
+
+  /** The slip comes off (the end of the set): it drops off the bottom of the screen, a row at a time. */
+  tearSlip() {
+    const w = this.word;
+    if (!w || !w.slip) return Promise.resolve();
+    const slip = w.slip;
+    w.slip = null;
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: slip, y: '+=240', x: '+=12', duration: scaleMs(420), ease: 'Quad.easeIn',
+        onUpdate: () => { for (const o of slip) { o.x = Math.round(o.x); o.y = Math.round(o.y); } },
+        onComplete: () => { for (const o of slip) o.destroy(); resolve(); },
+      });
+    });
+  }
+
+  // ---- an enemy's bar ---------------------------------------------------------------------------------
+
+  /**
+   * A plate for every enemy on the floor that carries a bar (PRIDE, INSECURITY): the bar and its number, and its
+   * label under them. A bar that TALK moves is pale green. Rebuilt when who is on the floor changes.
+   */
+  refreshBars() {
+    const s = this.scene;
+    const L = LAYOUT.bar;
+    const want = this.model.enemies().filter((c) => c.bar && this.model.isAlive(c) && !c.barDone);
+    for (const [uid, p] of this.barPlates) if (!want.some((c) => c.uid === uid)) { for (const o of p.objs) o.destroy(); this.barPlates.delete(uid); }
+    want.forEach((c, i) => {
+      const y = L.y + i * L.gap;
+      let p = this.barPlates.get(c.uid);
+      if (!p) {
+        const color = c.talk ? PALE_GREEN : 0xf8f8f8;
+        const back = s.add.rectangle(L.x, y, L.w, L.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.strip);
+        const frame = s.add.rectangle(L.x + 3, y + 3, L.barW, L.barH, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0xf8f8f8);
+        const fill = s.add.rectangle(L.x + 4, y + 4, 0, L.barH - 2, color, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+        const num = s.add.text(L.x + L.w - 3, y + 2, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.strip + 2);
+        const label = s.add.text(L.x + 3, y + 11, String(c.bar.id).slice(0, 10), textStyle(c.talk ? '#a8f0b8' : COLORS.text)).setDepth(DEPTH.strip + 2);
+        p = { objs: [back, frame, fill, num, label], fill, num, y: -1 };
+        this.barPlates.set(c.uid, p);
+      }
+      if (p.y !== y) { const dy = y - (p.y < 0 ? y : p.y); for (const o of p.objs) o.y += dy; p.y = y; }
+      const b = c.bar;
+      p.fill.width = Math.max(0, Math.min(L.barW - 2, Math.round(((L.barW - 2) * b.value) / Math.max(1, b.max))));
+      p.num.setText(String(b.value));
+      for (const o of p.objs) o.setVisible(this.visible !== false);
+    });
+  }
+
+  /** The bar moved: redraw it and blink its number (yellow going up, green going down). */
+  flashBar(uid, delta) {
+    this.refreshBars();
+    const p = this.barPlates.get(uid);
+    if (!p) return;
+    p.num.setColor(delta > 0 ? COLORS.yellow : COLORS.green);
+    this.scene.time.delayedCall(scaleMs(400), () => { if (p.num.active) p.num.setColor(COLORS.text); });
+  }
+
+  // ---- tabs on the top edge of the windows ------------------------------------------------------------
+
+  /**
+   * BAJONKA's legend on the top edge of Lucky's command window: the cancel key and her name on a black tab. White
+   * when she can be called, gray when a page is due or the fight locks her. `null` takes it off (it is on nobody
+   * else's window). `{ slide: true }` slides it on from the left: the first time it is live.
+   * @param {{disabled?: boolean}|null} entry the `legend` entry of `model.commands()`
+   */
+  setLegend(entry, { slide = false } = {}) {
+    const L = LAYOUT.legend;
+    if (!entry) {
+      if (this.legend) { this.legend.back.destroy(); this.legend.text.destroy(); this.legend = null; }
+      return Promise.resolve();
+    }
+    const label = `${cancelKeyLabel()}: BAJONKA`;
+    const color = entry.disabled ? COLORS.disabled : COLORS.text;
+    if (!this.legend) {
+      const w = label.length * CHAR_W + 6;
+      const back = this.scene.add.rectangle(L.x, L.y, w, L.h, 0x101018, 1).setOrigin(0, 0).setDepth(DEPTH.message + 2).setStrokeStyle(1, 0xf8f8f8);
+      const text = this.scene.add.text(L.x + 3, L.y + 1, label, textStyle(color)).setDepth(DEPTH.message + 3);
+      this.legend = { back, text, w };
+    }
+    const lg = this.legend;
+    lg.text.setText(label).setColor(color);
+    lg.back.setStrokeStyle(1, entry.disabled ? 0x8c8ca0 : 0xf8f8f8);
+    lg.back.setVisible(this.visible !== false); lg.text.setVisible(this.visible !== false);
+    if (!slide) { lg.back.x = L.x; lg.text.x = L.x + 3; return Promise.resolve(); }
+    lg.back.x = -lg.w; lg.text.x = -lg.w + 3;
+    sfx('cursor');
+    return new Promise((resolve) => {
+      this.scene.tweens.add({
+        targets: lg.back, x: L.x, duration: scaleMs(260), ease: 'Quad.easeOut',
+        onUpdate: () => { lg.back.x = Math.round(lg.back.x); lg.text.x = lg.back.x + 3; },
+        onComplete: () => { lg.back.x = L.x; lg.text.x = L.x + 3; resolve(); },
+      });
+    });
+  }
+
+  /**
+   * The deadline tag on the top edge of the party window (EVICTION: 19:59), or nothing. Red and ticking under two
+   * minutes; at 0:00 it blinks.
+   * @param {string|null} text @param {{urgent?: boolean, hidden?: boolean}} [o]
+   */
+  setDeadline(text, { urgent = false, hidden = false } = {}) {
+    const L = LAYOUT.deadline;
+    if (!text) {
+      if (this.deadlineTag) { this.deadlineTag.back.destroy(); this.deadlineTag.text.destroy(); this.deadlineTag = null; }
+      return;
+    }
+    let tag = this.deadlineTag;
+    if (!tag || tag.len !== text.length) {
+      if (tag) { tag.back.destroy(); tag.text.destroy(); }
+      const w = text.length * CHAR_W + 6;
+      const back = this.scene.add.rectangle(L.right - w, L.y, w, L.h, 0x101018, 1).setOrigin(0, 0).setDepth(DEPTH.message + 2).setStrokeStyle(1, 0xd83030);
+      const t = this.scene.add.text(L.right - w + 3, L.y + 1, text, textStyle(COLORS.red)).setDepth(DEPTH.message + 3);
+      tag = this.deadlineTag = { back, text: t, len: text.length };
+    }
+    if (tag.text.text !== text) tag.text.setText(text);
+    tag.text.setColor(urgent ? COLORS.red : COLORS.text);
+    const show = this.visible !== false && !hidden;
+    tag.back.setVisible(this.visible !== false); tag.text.setVisible(show);
   }
 
   // ---- the beat lamp ----------------------------------------------------------------------------
@@ -404,8 +643,12 @@ export default class BattleHUD {
     for (const w of this.windows) w.setVisible(v);
     this.meterG.setVisible(v); this.meterLabel.setVisible(v);
     for (const t of this.meterTiles) t.setVisible(v);
-    for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); if (r.icon) r.icon.setVisible(v); }
+    for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); if (r.hpSmall) r.hpSmall.setVisible(v && r.hpSmall.text !== ''); if (r.icon) r.icon.setVisible(v); }
     for (const c of this.setlistCells) { c.rect.setVisible(v); c.letter.setVisible(v); c.cross.setVisible(v && c.consumed); }
+    if (this.word) { this.word.back.setVisible(v); for (const t of this.word.letters) t.setVisible(v); for (const o of this.word.slip || []) o.setVisible(v); }
+    for (const p of this.barPlates.values()) for (const o of p.objs) o.setVisible(v);
+    if (this.legend) { this.legend.back.setVisible(v); this.legend.text.setVisible(v); }
+    if (this.deadlineTag) { this.deadlineTag.back.setVisible(v); this.deadlineTag.text.setVisible(v); }
   }
 
   /** Windows slide up from y 224 to their rows over 6 frames; everything else appears. */
@@ -428,15 +671,7 @@ export default class BattleHUD {
   update() {
     // autoAdvance may be switched on while a menu is already open (tests): schedule its auto-pick now.
     const mnu = this.activeMenu;
-    if (mnu && mnu.state === 'open' && !mnu.auto && services.ui?.autoAdvance) {
-      mnu.auto = this.scene.time.delayedCall(AUTO_MS, () => {
-        mnu.auto = null;
-        if (mnu.state !== 'open') return;
-        if (mnu.targets) mnu.choose(mnu.targets[Math.min(mnu.i, mnu.targets.length - 1)].uid);
-        else if (mnu.items) mnu.choose(mnu.firstEnabled(services.ui.chooseIndex | 0));
-        else mnu.done();
-      });
-    }
+    if (mnu && mnu.state === 'open' && !mnu.auto && services.ui?.autoAdvance) mnu.scheduleAuto();
     if (this.tear <= 0) { if (this.tearApplied) this.applyTear(0, 0); return; }
     if (this.tear === 1) { if (!this.tearApplied) this.applyTear(3, 0); return; }
     this.tearFrame += 1;
@@ -514,6 +749,7 @@ export default class BattleHUD {
     this.setMeter(this.model.meter, this.model.toonLevel, { beige: this.model.hasBrian() });
     this.setSetlist(this.model.getTurnOrder(), this.model.current ? this.model.current.uid : null);
     this.refreshStatus();
+    this.refreshBars();
   }
 
   refreshStatus() {
@@ -521,10 +757,18 @@ export default class BattleHUD {
     this.statusRows.forEach((row, i) => {
       const c = members[i];
       if (row.icon) { row.icon.destroy(); row.icon = null; }
-      if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); return; }
+      if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); if (row.hpSmall) row.hpSmall.setText('').setVisible(false); return; }
       const color = c.ko ? COLORS.disabled : (c.uid === this.activeUid ? COLORS.yellow : (c.hp * 4 < c.maxHp ? COLORS.pink : COLORS.text));
       row.name.setText(c.name.toUpperCase().slice(0, 7)).setColor(color).setVisible(true);
-      row.hp.setText(`${c.hp}/${c.maxHp}`).setColor(color).setVisible(true);
+      const hpText = `${c.hp}/${c.maxHp}`;
+      if (row.hpSmall && hpText.length > 5) {
+        row.hp.setText('').setVisible(false);
+        row.hpSmall.setText(hpText).setPosition(LAYOUT.status.hpX - hpText.length * SMALL_W, row.y).setVisible(true);
+        row.hpSmall.setInk(color);
+      } else {
+        if (row.hpSmall) row.hpSmall.setText('').setVisible(false);
+        row.hp.setText(hpText).setColor(color).setVisible(true);
+      }
       row.amp.setText(c.auto ? 'AU' : String(c.amp)).setColor(color).setVisible(true);
       // x 174: the first status icon (8×8), else the hand on the active row.
       // One icon fits: what is about to happen to the member (a lock) or what they cannot do outranks the weather.
@@ -549,11 +793,13 @@ export default class BattleHUD {
   showMessage(text, { tip = false } = {}) {
     if (!text) return this.clearMessage();
     this.msgText.setColor(tip ? MOOD.beige : COLORS.text);
-    // The strip's bottom edge stays at y 158; extra rows grow upward, away from the command window.
+    // The strip's bottom edge stays at y 158; extra rows grow upward, away from the command window. While a tab
+    // sits on the windows' top edge (BAJONKA's legend, the deadline) the strip stops where the tab starts.
     const L = LAYOUT.message;
     const lines = wrapMessage(text);
     const h = L.h + (lines.length - 1) * LINE_H;
-    const y = L.y + L.h - h;
+    const bottom = this.legend || this.deadlineTag ? Math.min(L.y + L.h, LAYOUT.legend.y) : L.y + L.h;
+    const y = bottom - h;
     this.msgBack.setPosition(L.x, y).setSize(L.w, h).setVisible(true);
     this.msgText.setPosition(L.x + 4, y + 3).setText(lines.join('\n')).setVisible(true);
     return undefined;
@@ -561,21 +807,30 @@ export default class BattleHUD {
 
   clearMessage() { this.msgText.setVisible(false); this.msgBack.setVisible(false); }
 
-  showEnemyName(name) {
+  /**
+   * The name plate over the cursor's target. `tag` adds a second row: what BAJONKA would do to it (STACK, SERVE),
+   * or the bar an enemy carries (PRIDE 80).
+   */
+  showEnemyName(name, { tag = null, tagColor = COLORS.yellow } = {}) {
     const L = LAYOUT.enemyName;
-    if (!this.nameWin) {
+    if (!this.nameText) {
       this.nameText = this.scene.add.text(L.x + 8, L.y + 6, '', textStyle(COLORS.text)).setDepth(DEPTH.menu + 2);
+      this.nameTag = this.scene.add.text(L.x + 8, L.y + 6 + LINE_H, '', textStyle(COLORS.yellow)).setDepth(DEPTH.menu + 2);
     }
     // The window is as wide as the name needs (never narrower than the pixel map's 128), and stops short of the meter.
-    const label = String(name).slice(0, colsIn(LAYOUT.meter.x - 8 - L.x)); // 15
-    const w = Math.max(L.w, label.length * CHAR_W + 16);
-    if (this.nameWin && this.nameWinW !== w) { this.nameWin.destroy(); this.nameWin = null; }
-    if (!this.nameWin) { this.nameWin = new Window(this.scene, L.x, L.y, w, L.h, { depth: DEPTH.menu }); this.nameWinW = w; }
+    const cols = colsIn(LAYOUT.meter.x - 8 - L.x); // 15
+    const label = String(name).slice(0, cols);
+    const second = tag ? String(tag).slice(0, cols) : '';
+    const w = Math.max(L.w, Math.max(label.length, second.length) * CHAR_W + 16);
+    const h = L.h + (second ? LINE_H : 0);
+    if (this.nameWin && (this.nameWinW !== w || this.nameWinH !== h)) { this.nameWin.destroy(); this.nameWin = null; }
+    if (!this.nameWin) { this.nameWin = new Window(this.scene, L.x, L.y, w, h, { depth: DEPTH.menu }); this.nameWinW = w; this.nameWinH = h; }
     this.nameWin.open(true);
     this.nameText.setText(label).setVisible(true);
+    this.nameTag.setText(second).setColor(tagColor).setVisible(!!second);
   }
 
-  hideEnemyName() { if (this.nameWin) { this.nameWin.close(true); this.nameText.setVisible(false); } }
+  hideEnemyName() { if (this.nameWin) { this.nameWin.close(true); this.nameText.setVisible(false); this.nameTag.setVisible(false); } }
 
   /** Scan window (My Brain Thinks): HP, weak, resist; waits for confirm. */
   async showScan(info) {
@@ -610,14 +865,23 @@ export default class BattleHUD {
     const L = LAYOUT.command;
     const order = [0, 3, 1, 4, 2, 5];
     const items = order.map((i) => ({ ...commands[i] }));
+    // A seventh command is a legend on the window's edge, on the cancel key (Lucky's BAJONKA). Cancel does nothing
+    // on anyone else's window. While she cannot be called it prints the reason.
+    const legend = commands.find((c) => c.legend) || null;
+    let viaCancel = null;
     const menu = new CursorMenu(this, {
       x: L.x, y: L.y, w: L.w, h: L.h, items, cols: 2, rows: 3, selected: Math.max(0, order.indexOf(selected)), cancelable: false, win: this.commandWin,
       rowH: L.rowH, colW: L.colW, textDy: 0, // rows y 168 / 184 / 200, cursor columns x 16 / 64
       onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else this.clearMessage(); },
+      onCancel: legend ? (m) => {
+        if (legend.disabled) { sfx('cancel'); if (legend.reason) this.showMessage(legend.reason); return; }
+        sfx('confirm'); viaCancel = legend.id; m.choose(-1);
+      } : null,
     });
     this.activeMenu = menu;
     const idx = await menu.open();
     this.clearMessage();
+    if (viaCancel) return viaCancel;
     return idx < 0 ? null : items[idx].id;
   }
 
@@ -640,10 +904,17 @@ export default class BattleHUD {
   /** Target picker over sprites; resolves a uid or null. */
   async targetMenu(targets) {
     if (!targets.length) return null;
-    const picker = new TargetPicker(this, targets, { onHover: (t) => { if (t.side === 'enemy') this.showEnemyName(t.name); } });
+    const picker = new TargetPicker(this, targets, {
+      onHover: (t) => {
+        // A gray target says why in the strip. The plate's second row: what BAJONKA would do, else the bar it carries.
+        if (t.side === 'enemy') this.showEnemyName(t.name, { tag: t.gray ? null : (t.tag || t.bar || null), tagColor: t.tag ? COLORS.yellow : '#a8f0b8' });
+        if (t.gray) this.showMessage(t.gray); else this.clearMessage();
+      },
+    });
     this.activeMenu = picker;
     const uid = await picker.open();
     this.hideEnemyName();
+    this.clearMessage();
     return uid;
   }
 
@@ -660,6 +931,7 @@ export default class BattleHUD {
     for (const d of summary.drops) push(`Got ${(items[d] || equip[d] || { name: d }).name}`, COLORS.green);
     for (const up of summary.levelups) {
       push(`${(model.find(up.who) || { name: up.who }).name} LV ${up.to}!`, COLORS.pink);
+      if (up.chops > 0) lines.push({ t: ` +${jammies(up.chops)}`, c: COLORS.tip });
       for (const r of up.riffs) for (const row of wrapWords(`+${r}`, cols - 1)) lines.push({ t: ` ${row}`, c: COLORS.text });
     }
     const texts = lines.slice(0, 9).map((l, i) => this.scene.add.text(L.x + 8, L.y + 8 + i * LINE_H, l.t, textStyle(l.c)).setDepth(DEPTH.rewards + 2));
@@ -688,5 +960,7 @@ export default class BattleHUD {
     this.closeMenus();
     for (const c of this.setlistCells) { c.rect.destroy(); c.letter.destroy(); c.cross.destroy(); }
     this.setlistCells = [];
+    this.barPlates.clear();
+    this.word = null; this.legend = null; this.deadlineTag = null;
   }
 }

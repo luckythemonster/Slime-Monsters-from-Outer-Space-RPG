@@ -1,0 +1,57 @@
+{
+  "id": "dev_quiet",
+  "name": "Dev Quiet Room",
+  "tileset": "minneapolis",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "street",
+  "noise": {
+    "word": "SHHHHHHHHH",
+    "decay": 2,
+    "counter": "devShushes",
+    "creak": ["snow_dirty"],
+    "onShush": "dev_quiet_shush",
+    "thin": 3,
+    "hold": { "at": 9, "condition": "flags.devHold" }
+  },
+  "legend": {
+    "T": "brick_wall_top", "#": "brick_wall", ".": "snow", ",": "snow_dirty", "F": "fence"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTT",
+      "########################",
+      "#......................#",
+      "#......................#",
+      "#......................#",
+      "#......................#",
+      "#......................#",
+      "#......................#",
+      "#......................#",
+      "#....,.................#",
+      "#......................#",
+      "#......................#",
+      "#......................#",
+      "FFFFFFFFFFFFFFFFFFFFFFFF"
+    ]
+  },
+  "spawn": { "x": 3, "y": 7, "facing": "right" },
+  "entities": [
+    { "id": "bajonka", "type": "save", "sprite": "bajonka", "x": 3, "y": 3, "facing": "down", "prompt": "INITIAL HERE. QUIETLY.", "script": "dev_quiet_save" },
+    { "id": "pile", "type": "object", "sprite": "obj_sack", "x": 6, "y": 5, "solid": true, "script": "dev_quiet_whisper" },
+    { "id": "creak_board", "type": "object", "x": 7, "y": 9, "creak": true },
+    { "id": "cart", "type": "object", "sprite": "obj_crate", "x": 10, "y": 12, "solid": true, "noise": { "radius": 3, "every": 1000 } },
+    { "id": "fish_near", "type": "enemy", "sprite": "pigeon_map", "x": 8, "y": 6, "facing": "down", "encounter": "dev_quiet_fish", "behavior": "idle", "condition": "!flags.cleared_dev_fish_near", "setOnWin": "flags.cleared_dev_fish_near" },
+    { "id": "fish_far", "type": "enemy", "sprite": "pigeon_map", "x": 21, "y": 3, "facing": "down", "encounter": "dev_quiet_fish", "behavior": "idle", "condition": "!flags.cleared_dev_fish_far", "setOnWin": "flags.cleared_dev_fish_far" },
+    { "id": "wall_a", "type": "object", "sprite": "obj_hardware_stack", "x": 14, "y": 6, "solid": true },
+    { "id": "wall_b", "type": "object", "sprite": "obj_hardware_stack", "x": 14, "y": 7, "solid": true },
+    { "id": "wall_c", "type": "object", "sprite": "obj_hardware_stack", "x": 14, "y": 8, "solid": true },
+    { "id": "dev_stand", "type": "npc", "sprite": "phoenix", "x": 13, "y": 7, "facing": "right", "behavior": "idle" },
+    { "id": "spud_1", "type": "object", "sprite": "obj_sack", "x": 16, "y": 7, "solid": true, "script": "dev_quiet_spud", "condition": "!flags.dev_got_spud_1" },
+    { "id": "spud_2", "type": "object", "sprite": "obj_sack", "x": 18, "y": 7, "solid": true, "script": "dev_quiet_spud", "condition": "!flags.dev_got_spud_2" },
+    { "id": "spud_3", "type": "object", "sprite": "obj_sack", "x": 20, "y": 7, "solid": true, "script": "dev_quiet_spud", "condition": "!flags.dev_got_spud_3" },
+    { "id": "spud_4", "type": "object", "sprite": "obj_sack", "x": 16, "y": 10, "solid": true, "script": "dev_quiet_spud", "condition": "!flags.dev_got_spud_4" },
+    { "id": "spud_5", "type": "object", "sprite": "obj_sack", "x": 18, "y": 10, "solid": true, "script": "dev_quiet_spud", "condition": "!flags.dev_got_spud_5" },
+    { "id": "spud_6", "type": "object", "sprite": "obj_sack", "x": 20, "y": 10, "solid": true, "script": "dev_quiet_spud", "condition": "!flags.dev_got_spud_6" }
+  ]
+}

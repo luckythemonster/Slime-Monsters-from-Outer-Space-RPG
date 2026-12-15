@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+// Pure-Node tests of the field's own rules (no Phaser, no browser): the deadline clock (src/engine/Deadline.js)
+// and the room's word (src/engine/Noise.js). Prints one JSON line per group and a summary line; exits non-zero on
+// any failure.
+//
+//   node tests/field.test.mjs
+
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import * as Deadline from '../src/engine/Deadline.js';
+import { FIELD, NOISE_VAR, FieldMeter, noiseRecord, letters, shown, addLetters, setLetters, thinLevel, tilesApart } from '../src/engine/Noise.js';
+import { evaluate } from '../src/engine/Conditions.js';
+import { GameState } from '../src/engine/GameState.js';
+
+const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
+const readJson = (name) => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
+const gameData = { characters: readJson('characters.json'), items: readJson('items.json'), equipment: readJson('equipment.json'), start: readJson('start.json') };
+
+let failures = 0;
+let total = 0;
+function group(name, fn) {
+  const errors = [];
+  const check = (cond, msg) => { total++; if (!cond) { errors.push(msg); failures++; } };
+  try { fn(check); } catch (err) { errors.push(`threw: ${err && err.stack ? err.stack : err}`); failures++; }
+  process.stdout.write(`${JSON.stringify({ test: name, ok: errors.length === 0, errors })}\n`);
+}
+
+/** A new game's state with these vars and flags on it. */
+function state(vars = {}, flags = {}) {
+  const s = new GameState(gameData, null).newGame();
+  Object.assign(s.vars, vars);
+  Object.assign(s.flags, flags);
+  return s;
+}
+
+// ---------------------------------------------------------------------------------------------
+group('deadline: what the tag reads', (check) => {
+  check(Deadline.formatClock(1200) === '20:00' && Deadline.formatClock(65) === '1:05' && Deadline.formatClock(9) === '0:09', 'minutes and two digits of seconds');
+  check(Deadline.formatClock(1199.2) === '20:00' && Deadline.formatClock(0.4) === '0:01', 'a second shows until it is spent');
+  check(Deadline.formatClock(0) === '0:00' && Deadline.formatClock(-3) === '0:00' && Deadline.formatClock(undefined) === '0:00', 'never below 0:00');
+
+  check(Deadline.tag(state()) === null && Deadline.tag(null) === null, 'no label, no tag');
+  const label = Deadline.tag(state({ deadlineLabel: 'RENT DUE' }));
+  check(label.text === 'RENT DUE' && !label.live && !label.urgent && !label.out, 'a label alone is the tag');
+  const pending = Deadline.tag(state({ deadlineLabel: 'EVICTION', deadlineValue: 'PENDING' }));
+  check(pending.text === 'EVICTION: PENDING' && !pending.live, 'Chapter 2: EVICTION: PENDING, and nothing counts');
+  check(!Deadline.isLive(state({ deadlineLabel: 'EVICTION', deadlineValue: 'PENDING' })) && !Deadline.isLive(state({ deadlineLeft: 10 })), 'a clock is a label and a number of seconds');
+});
+
+group('deadline: the clock', (check) => {
+  const s = state({ deadlineLabel: 'EVICTION', deadlineValue: 'PENDING' });
+  Deadline.start(s, { label: 'EVICTION', seconds: 1200 });
+  let t = Deadline.tag(s);
+  check(Deadline.isLive(s) && t.text === 'EVICTION: 20:00' && t.live && !t.urgent && !t.out, `it starts at twenty minutes: ${t.text}`);
+  check(Deadline.tick(s, 100) === null && Deadline.tag(s).text === 'EVICTION: 20:00', 'a tenth of a second is not a second yet');
+  for (let i = 0; i < 10; i++) Deadline.tick(s, 100);
+  check(Deadline.tag(s).text === 'EVICTION: 19:59' && Math.abs(s.vars.deadlineLeft - 1198.9) < 1e-6, `a second of play is a second off: ${Deadline.tag(s).text}`);
+  check(Deadline.tick(s, 60_000) === null && Math.abs(s.vars.deadlineLeft - 1198.65) < 1e-6, `no frame is longer than a quarter second: ${s.vars.deadlineLeft}`);
+  check(Deadline.tick(s, -50) === null && Math.abs(s.vars.deadlineLeft - 1198.65) < 1e-6, 'and none runs backwards');
+
+  // Above two minutes it is quiet. Under two minutes it is red, and every second ticks once.
+  s.vars.deadlineLeft = 120.1;
+  check(Deadline.tag(s).urgent === false && Deadline.tick(s, 50) === null, 'at two minutes it is still calm');
+  const first = Deadline.tick(s, 100);
+  t = Deadline.tag(s);
+  check(first && first.second === true && !first.out && t.urgent === true && t.text === 'EVICTION: 2:00', `the second it goes under two minutes it ticks: ${JSON.stringify(first)} ${t.text}`);
+  check(Deadline.tick(s, 100) === null, 'once a second, not once a frame');
+  let ticks = 0;
+  for (let i = 0; i < 40; i++) if (Deadline.tick(s, 250)) ticks += 1;
+  check(ticks === 10, `ten seconds of play, ten ticks (${ticks})`);
+
+  // 0:00: the phone buzzes once, the tag blinks, and nothing counts below it.
+  s.vars.deadlineLeft = 0.2;
+  const out = Deadline.tick(s, 250);
+  t = Deadline.tag(s);
+  check(out && out.out === true && s.vars.deadlineLeft === 0 && s.vars.deadlineOut === true && t.text === 'EVICTION: 0:00' && t.out && t.urgent, `it stops at 0:00: ${JSON.stringify(out)} ${t.text}`);
+  check(Deadline.tick(s, 250) === null && Deadline.tick(s, 250) === null && s.vars.deadlineLeft === 0, 'and reports it once');
+  check(Deadline.isLive(s), 'a clock at 0:00 is still the clock');
+
+  // Stopping it leaves a word behind, and the save still knows it ran out.
+  Deadline.stop(s, { label: 'EVICTION', value: 'FINALIZED' });
+  t = Deadline.tag(s);
+  check(!Deadline.isLive(s) && t.text === 'EVICTION: FINALIZED' && !t.live && !t.out && s.vars.deadlineOut === true, `stopped: ${t.text}`);
+  check(Deadline.tick(s, 1000) === null, 'a stopped clock does not tick');
+
+  const early = state();
+  Deadline.start(early, { label: 'EVICTION', seconds: 300 });
+  Deadline.stop(early, { value: 'PAID' });
+  check(Deadline.tag(early).text === 'EVICTION: PAID' && early.vars.deadlineOut === undefined, 'stopped early, it never ran out');
+  const none = state();
+  Deadline.start(none, { label: 'EVICTION', seconds: 0 });
+  check(none.vars.deadlineOut === true && Deadline.tag(none).out === true, 'a clock started with nothing on it is already out');
+  const again = state({ deadlineOut: true });
+  Deadline.start(again, { label: 'EVICTION', seconds: 60 });
+  check(again.vars.deadlineOut === undefined && Deadline.tag(again).text === 'EVICTION: 1:00' && Deadline.tag(again).urgent, 'starting it again clears the last one');
+  check(Deadline.URGENT_SECONDS === 120, 'red under two minutes');
+});
+
+// ---------------------------------------------------------------------------------------------
+const ROOM = { noise: { word: 'SHHHHHHHHH', counter: 'ch03_shushes', creak: ['floor_creak'], onShush: 'ch03_shush', thin: 3 } };
+
+group("noise: a map's record", (check) => {
+  check(noiseRecord(null, state(), evaluate) === null && noiseRecord({}, state(), evaluate) === null && noiseRecord({ noise: {} }, state(), evaluate) === null, 'a map with no word is not listening');
+  const rec = noiseRecord(ROOM, state(), evaluate);
+  check(rec.word === 'SHHHHHHHHH' && rec.max === 10 && rec.decay === 2 && rec.counter === 'ch03_shushes' && rec.hold === null && rec.thin === 3, `the Library's word: ${JSON.stringify(rec)}`);
+  check(rec.creak.join() === 'floor_creak' && rec.onShush === 'ch03_shush', 'its creaky tiles and its script');
+  const bare = noiseRecord({ noise: { word: 'HUSH' } }, state(), evaluate);
+  check(bare.max === 4 && bare.decay === 2 && bare.counter === null && bare.creak.length === 0 && bare.onShush === null && bare.thin === 0, 'defaults: two out a round, no counter, nothing creaks, the song stays whole');
+  check(noiseRecord({ noise: { word: 'HUSH', decay: 0 } }, state(), evaluate).decay === 0, 'a decay of none is kept');
+
+  const later = { noise: { word: 'SHHHHHHHHH', condition: 'flags.listening' } };
+  check(noiseRecord(later, state(), evaluate) === null && noiseRecord(later, state({}, { listening: true }), evaluate).max === 10, 'a condition: no word until it holds');
+  const held = { noise: { word: 'SHHHHHHHHH', hold: { at: 9, condition: 'flags.theSet' } } };
+  check(noiseRecord(held, state(), evaluate).hold === null && noiseRecord(held, state({}, { theSet: true }), evaluate).hold === 9, 'a hold: nine, while its condition holds');
+  check(noiseRecord({ noise: { word: 'HUSH', hold: { at: 30 } } }, state(), evaluate).hold === 4, 'never more than the word has');
+});
+
+group('noise: the letters', (check) => {
+  const s = state();
+  const rec = noiseRecord(ROOM, s, evaluate);
+  check(letters(s) === 0 && shown(s, rec) === 0 && shown(s, null) === 0, 'none lit');
+  let r = addLetters(s, rec, 3);
+  check(r.letters === 3 && r.delta === 3 && r.shush === false && s.vars[NOISE_VAR] === 3 && shown(s, rec) === 3, `three light: ${JSON.stringify(r)}`);
+  r = addLetters(s, rec, -1);
+  check(r.letters === 2 && r.delta === -1 && !r.shush, 'one goes out');
+  r = addLetters(s, rec, -9);
+  check(r.letters === 0 && r.delta === -2 && !(NOISE_VAR in s.vars), 'never below none, and none is not kept in the save');
+  check(addLetters(s, rec, 0).delta === 0 && addLetters(s, null, 4).delta === 0 && letters(s) === 0, 'nothing to light, or no room to hear it');
+
+  addLetters(s, rec, 9);
+  r = addLetters(s, rec, 4);
+  check(r.letters === 10 && r.delta === 1 && r.shush === true, `the tenth is a Shush: ${JSON.stringify(r)}`);
+  check(addLetters(s, rec, 1).shush === false && letters(s) === 10, 'once: a full word does not Shush again');
+  check(setLetters(s, 0) === 0 && !(NOISE_VAR in s.vars) && setLetters(s, 14) === 10 && setLetters(s, 7.9, 10) === 7 && setLetters(s, -2) === 0 && setLetters(s, 'x') === 0, 'set outright, inside the word');
+  check(setLetters(s, 6, 4) === 4, "a shorter word's letters");
+
+  // A held word shows its number and nothing moves it.
+  const hs = state({ [NOISE_VAR]: 2 }, { theSet: true });
+  const held = noiseRecord({ noise: { word: 'SHHHHHHHHH', hold: { at: 9, condition: 'flags.theSet' } } }, hs, evaluate);
+  check(shown(hs, held) === 9 && letters(hs) === 2, 'held at nine, over the two that were lit');
+  r = addLetters(hs, held, 5);
+  check(r.delta === 0 && r.shush === false && letters(hs) === 2 && shown(hs, held) === 9, 'nothing lights a held word');
+
+  // The song thins with it: a voice for every three letters.
+  const ts = state();
+  check(thinLevel(ts, rec) === 0, 'whole at none');
+  setLetters(ts, 2); check(thinLevel(ts, rec) === 0, 'whole at two');
+  setLetters(ts, 3); check(thinLevel(ts, rec) === 1, 'a voice gone at three');
+  setLetters(ts, 8); check(thinLevel(ts, rec) === 2, 'two at eight');
+  setLetters(ts, 9); check(thinLevel(ts, rec) === 3, 'three at nine');
+  check(thinLevel(ts, noiseRecord({ noise: { word: 'HUSH' } }, ts, evaluate)) === 0 && thinLevel(ts, null) === 0, 'a map that does not thin, and a map with no word');
+  check(thinLevel(hs, { ...held, thin: 3 }) === 3, 'a held word thins by what it shows');
+  check(tilesApart(3, 7, 5, 9) === 4 && tilesApart(5, 9, 5, 9) === 0 && tilesApart(8, 6, 5, 9) === 6, 'distance is counted in steps');
+});
+
+group('noise: on the field', (check) => {
+  // docs/chapters/CH03_DESIGN.md "The SHHH meter": the numbers.
+  check(FIELD.runTiles === 4 && FIELD.quietMs === 2000 && FIELD.nearTiles === 3 && FIELD.nearMs === 1000 && FIELD.freezeMs === 1200 && FIELD.chaseTiles === 8, `the spec's numbers: ${JSON.stringify(FIELD)}`);
+  check(FIELD.chaseSight > FIELD.chaseTiles, 'an enemy she woke can see as far as she can be heard');
+
+  const m = new FieldMeter();
+  let lit = 0;
+  for (let i = 0; i < 12; i++) lit += m.step({ ran: false });
+  check(lit === 0, 'walking lights nothing');
+  const runs = [];
+  for (let i = 0; i < 9; i++) runs.push(m.step({ ran: true }));
+  check(runs.join('') === '000100010', `running lights a letter every four tiles: ${runs.join('')}`);
+  check(m.step({ creak: true }) === 1 && m.step({ creak: true }) === 1, 'a creaky board lights one, every time');
+  m.reset();
+  for (let i = 0; i < 3; i++) m.step({ ran: true });
+  check(m.step({ ran: true, creak: true }) === 2, 'the fourth running step, onto a creaky board, lights two');
+  // Walking steps do not spend the run count: three run, one walked, one run is the fourth.
+  m.reset();
+  for (let i = 0; i < 3; i++) m.step({ ran: true });
+  check(m.step({ ran: false }) === 0 && m.step({ ran: true }) === 1, 'a walked step in between does not start the count over');
+
+  // Quiet: standing or walking puts one out every two seconds.
+  const q = new FieldMeter();
+  const outs = [];
+  for (let i = 0; i < 20; i++) outs.push(q.tick(250));
+  check(outs.filter((n) => n === -1).length === 2 && outs[7] === -1 && outs[15] === -1, `two seconds of quiet puts one out: ${outs.join(',')}`);
+  // A run step, or the frames of one, start the quiet over.
+  q.reset();
+  for (let i = 0; i < 7; i++) q.tick(250);
+  check(q.tick(250, { running: true }) === 0, 'running is not quiet');
+  let sum = 0;
+  for (let i = 0; i < 7; i++) sum += q.tick(250);
+  check(sum === 0 && q.tick(250) === -1, 'and the two seconds start again after it');
+  q.reset();
+  for (let i = 0; i < 7; i++) q.tick(250);
+  q.step({ ran: true });
+  sum = 0;
+  for (let i = 0; i < 7; i++) sum += q.tick(250);
+  check(sum === 0, 'a run step starts them again too');
+  check(new FieldMeter().tick(60_000) === 0, 'no frame is longer than a quarter second');
+
+  // A loud thing in earshot: a letter a second, and no quiet while it is near.
+  const n = new FieldMeter();
+  const near = [];
+  for (let i = 0; i < 12; i++) near.push(n.tick(250, { sources: [{ id: 'cart', every: 1000 }] }));
+  check(near.join('') === '000100010001', `a Squeaky Cart lights one a second: ${near.join('')}`);
+  check(n.tick(250, { sources: [{ id: 'cart' }] }) === 0 && n.quietMs === 0, 'and nothing goes out beside it');
+  // Out of earshot it is forgotten, so half a second near it twice is not a letter.
+  const f = new FieldMeter();
+  f.tick(250, { sources: [{ id: 'cart' }] }); f.tick(250, { sources: [{ id: 'cart' }] });
+  f.tick(250);
+  check(f.near.size === 0 && f.tick(250, { sources: [{ id: 'cart' }] }) === 0 && f.tick(250, { sources: [{ id: 'cart' }] }) === 0, 'walking away from it starts its second over');
+  // Two of them are two letters a second, and a faster one keeps its own time.
+  const two = new FieldMeter();
+  let both = 0;
+  for (let i = 0; i < 8; i++) both += two.tick(250, { sources: [{ id: 'cart' }, { id: 'shelver', every: 500 }] });
+  check(both === 6, `a cart and a faster shelver for two seconds: 2 + 4 (${both})`);
+});
+
+process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);
+process.exit(failures === 0 ? 0 : 1);

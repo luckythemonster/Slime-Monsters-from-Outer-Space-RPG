@@ -14,13 +14,19 @@
 //   'tip'     onboarding (`window: "tip"`): the flat window with a beige inner rule and beige text,
 //             no name tag, no portrait, no blips. Every tutorial and help line in Disc 1 uses it
 //             (docs/STORY_BIBLE.md, "Lucky and the fourth wall", "Onboarding")
+//   'whisper' the potatoes' balloon (`window: "whisper"`, Chapter 3): pale green with a jagged edge, cut to fit
+//             its line, in small type, with no name tag and no portrait. It sits at the bottom of the screen, or
+//             over the head of whoever `at` names. `shake: true` jitters the text 1 px: thirteen voices at once
+// Small type (`small: true` on the say or on the speaker): the same windows, set one size down. PAGE's parentheses
+// and a whole room whispering "Woo." in the caption window (docs/chapters/CH03_DESIGN.md "UI and presentation").
 import Phaser from 'phaser';
-import Window from './Window.js';
+import Window, { WHISPER } from './Window.js';
 import { services } from '../engine/services.js';
 import { expandVars } from '../engine/TextVars.js';
 import { PARAMS, scaleMs } from '../config.js';
-import { CHAR_W, LINE_H, COLORS, SPEED_MS, DEPTH, textStyle, resolveColor, sfx, noteRatio, moodColor } from './theme.js';
+import { CHAR_W, LINE_H, COLORS, SPEED_MS, DEPTH, SCREEN_W, SCREEN_H, textStyle, resolveColor, sfx, noteRatio, moodColor } from './theme.js';
 import { UI_KEY, PORTRAIT_KEY, hasPortrait } from './atlas.js';
+import { smallText, hasSmallType, SMALL_W, SMALL_LINE_H } from './SmallType.js';
 
 /** Typewriter delay per character: the TEXT SPEED setting (Options), 30 ms when there is none. */
 const baseDelay = () => SPEED_MS[(services.settings && services.settings.text) || 'normal'] ?? SPEED_MS.normal;
@@ -38,6 +44,12 @@ const ARROW = { x: BOX.x + BOX.w - 16, y: BOX.y + BOX.h - 10 };
 const TAG = { x: BOX.x, h: 20, pad: PAD };
 /** Ryan's caption window (DESIGN.md E11): x 8..136, y 28..52, 2 lines of 14 chars. */
 export const CAPTION_BOX = { x: 8, y: 28, w: 128, h: 24, cols: 14, lines: 2, textX: 16, textY: 31, lineH: 10 };
+/**
+ * The potatoes' balloon: at most 3 lines of 26 small characters, 8 px of green left and right of the text and
+ * 6 px above and below, never narrower than 44 px, 4 px clear of the screen edge. With nobody to stand over,
+ * its bottom edge is at y 212.
+ */
+export const WHISPER_BOX = { cols: 26, lines: 3, padX: 8, padY: 6, minW: 44, bottom: 212, margin: 4, gap: 3 };
 const AUTO_ADVANCE_MS = 60;
 const BLINK_MS = 260;
 const SHAKE_MS = 50;
@@ -170,12 +182,44 @@ function resolvePortraitId(who, portrait) {
 export function resolveStyle(who, window) {
   if (window === 'caption' || who === 'ryan_caption') return 'caption';
   if (window === 'tip') return 'tip';
+  if (window === 'whisper') return 'whisper';
   if (window === 'ff' || who === 'dad') return 'ff';
   if (window === 'flat' || window === 'window') return 'window';
   const def = speakerDef(who);
   if (def && def.window === 'ff') return 'ff';
   if (def && def.window === 'caption') return 'caption';
+  if (def && def.window === 'whisper') return 'whisper';
   return 'window';
+}
+
+/** How many characters the widest line of any page holds, and how many lines the tallest page has. */
+export function pageExtent(pages) {
+  let cols = 0, lines = 0;
+  for (const page of pages) {
+    lines = Math.max(lines, page.length);
+    for (const line of page) cols = Math.max(cols, line.filter((it) => it.ch !== undefined).length);
+  }
+  return { cols, lines: Math.max(1, lines) };
+}
+
+/**
+ * Where a whisper balloon of `cols` x `lines` characters goes. `at` is the top-centre of whoever is speaking, in
+ * screen pixels ({ x, y }); the balloon stands over it, and under it when there is no room above. With no `at`
+ * it is centred at the bottom of the screen.
+ */
+export function whisperGeometry(cols, lines, at = null, pitch = SMALL_W) {
+  const B = WHISPER_BOX;
+  const w = Math.max(B.minW, cols * pitch + B.padX * 2);
+  const h = lines * SMALL_LINE_H - 2 + B.padY * 2;
+  let x = Math.round(((at ? at.x * 2 : SCREEN_W) - w) / 2);
+  x = Math.max(B.margin, Math.min(SCREEN_W - B.margin - w, x));
+  let y = B.bottom - h;
+  if (at) {
+    y = Math.round(at.y) - B.gap - h;
+    if (y < B.margin) y = Math.round(at.y + (at.h || 24)) + B.gap;
+    y = Math.max(B.margin, Math.min(SCREEN_H - B.margin - h, y));
+  }
+  return { x, y, w, h, textX: x + B.padX, textY: y + B.padY, lineH: SMALL_LINE_H };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -204,6 +248,9 @@ export default class DialogueBox {
     this.blipPitch = 1;
     this.collapse = false;
     this.shakeBox = false;
+    this.shakeText = false;
+    this.small = false;
+    this.charW = CHAR_W;
     this.geo = null;
     this._timer = null;
     this._blink = null;
@@ -217,34 +264,49 @@ export default class DialogueBox {
 
   /**
    * Show the box; resolves when the last page is dismissed.
-   * @param {{text?: string, who?: string, portrait?: string, name?: string, window?: string, blip?: string|number, collapse?: boolean, shake?: boolean}} opts
+   * @param {{text?: string, who?: string, portrait?: string, name?: string, window?: string, blip?: string|number, collapse?: boolean, shake?: boolean, small?: boolean, at?: {x: number, y: number, h?: number}}} opts
    */
-  show({ text = '', who = null, portrait = null, name = null, window = null, blip = null, collapse = false, shake = false } = {}) {
+  show({ text = '', who = null, portrait = null, name = null, window = null, blip = null, collapse = false, shake = false, small = false, at = null } = {}) {
     return new Promise((resolve) => {
       this._resolve = resolve;
       this.style = resolveStyle(who, window);
       this.who = who;
       const caption = this.style === 'caption';
       const tip = this.style === 'tip';
-      this.textColor = caption ? COLORS.caption : tip ? COLORS.tip : COLORS.text;
-      this.name = caption || tip ? '' : resolveName(who, name);
-      const pid = caption || tip ? null : resolvePortraitId(who, portrait);
+      const whisper = this.style === 'whisper';
+      const bare = caption || tip || whisper;
+      this.textColor = caption ? COLORS.caption : tip ? COLORS.tip : whisper ? WHISPER.ink : COLORS.text;
+      this.name = bare ? '' : resolveName(who, name);
+      const pid = bare ? null : resolvePortraitId(who, portrait);
       this.portraitId = hasPortrait(this.ui.textures, pid) ? pid : null;
-      this.collapse = !!collapse && !caption;
+      this.collapse = !!collapse && !caption && !whisper;
       this.shakeBox = !!shake && caption;
+      this.shakeText = !!shake && whisper;
       const def = speakerDef(who);
+      // Small type needs its sheet. Without it the line is set in the ordinary face and wraps to that.
+      this.small = (whisper || !!small || !!(def && def.small)) && hasSmallType(this.ui);
+      this.charW = this.small ? SMALL_W : CHAR_W;
       this.blipPitch = noteRatio(blip ?? (def && def.blip) ?? 1);
-      this.silent = caption || tip || who === 'narrator' || !who;
+      this.silent = bare || who === 'narrator' || !who;
+      const body = expandVars(text, services.state);
       if (caption) {
         this.geo = { ...CAPTION_BOX };
-        this.cols = CAPTION_BOX.cols;
+        this.cols = this.small ? Math.floor((CAPTION_BOX.w - 16) / SMALL_W) : CAPTION_BOX.cols;
         this.textX = CAPTION_BOX.textX;
-        this.pages = layoutText(expandVars(text, services.state), this.cols, CAPTION_BOX.lines);
+        this.pages = layoutText(body, this.cols, CAPTION_BOX.lines);
+      } else if (whisper) {
+        // A balloon is cut to its text: lay the text out first, then measure it.
+        this.cols = this.small ? WHISPER_BOX.cols : Math.floor((WHISPER_BOX.cols * SMALL_W) / CHAR_W);
+        this.pages = layoutText(body, this.cols, WHISPER_BOX.lines);
+        const extent = pageExtent(this.pages);
+        this.geo = whisperGeometry(extent.cols, extent.lines, at, this.charW);
+        this.textX = this.geo.textX;
       } else {
         this.geo = { ...BOX, textY: TEXT_Y, lineH: LINE_H };
-        this.cols = this.portraitId ? COLS_PORTRAIT : COLS;
+        const textW = BOX.w - PAD * 2 - (this.portraitId ? 40 : 0);
+        this.cols = this.small ? Math.floor(textW / SMALL_W) : this.portraitId ? COLS_PORTRAIT : COLS;
         this.textX = this.portraitId ? TEXT_X_PORTRAIT : TEXT_X;
-        this.pages = layoutText(expandVars(text, services.state), this.cols, LINES_PER_PAGE);
+        this.pages = layoutText(body, this.cols, LINES_PER_PAGE);
       }
       this.pageIndex = 0;
       this.state = 'opening';
@@ -261,6 +323,11 @@ export default class DialogueBox {
       await this.win.open(true);
       if (this.state !== 'opening') return;
       sfx('caption_tick');
+    } else if (this.style === 'whisper') {
+      this.win = new Window(ui, g.x, g.y, g.w, g.h, { depth: this.depth, prefix: 'whisperwin' });
+      await this.win.open(instant);
+      if (this.state !== 'opening') return;
+      sfx('whisper');
     } else {
       const prefix = this.style === 'ff' ? 'ffwin' : 'win';
       this.win = new Window(ui, g.x, g.y, g.w, g.h, { depth: this.depth, prefix });
@@ -278,9 +345,10 @@ export default class DialogueBox {
         this.portrait = ui.add.image(PORTRAIT.x, PORTRAIT.y, PORTRAIT_KEY, this.portraitId).setOrigin(0, 0).setDepth(this.depth + 2);
       }
     }
-    // The caption box has no spare column, so its "more" arrow hangs just under the right corner.
-    const ax = this.style === 'caption' ? g.x + g.w - 12 : ARROW.x;
-    const ay = this.style === 'caption' ? g.y + g.h + 1 : ARROW.y;
+    // The caption box and the balloon have no spare column, so their "more" arrow hangs just under the right corner.
+    const hung = this.style === 'caption' || this.style === 'whisper';
+    const ax = hung ? g.x + g.w - 12 : ARROW.x;
+    const ay = hung ? g.y + g.h + 1 : ARROW.y;
     this.arrow = ui.add.image(ax, ay, UI_KEY, 'arrow_more').setOrigin(0, 0).setDepth(this.depth + 3).setVisible(false);
     if (this.shakeBox) this._startBoxShaker();
     this._typePage(0);
@@ -331,8 +399,9 @@ export default class DialogueBox {
           steps.push(it);
           continue;
         }
-        if (!cur || cur.color !== it.color || cur.shake !== it.shake) {
-          cur = { col, line: li, color: it.color, shake: !!it.shake, text: '', obj: null };
+        const shake = !!it.shake || this.shakeText;
+        if (!cur || cur.color !== it.color || cur.shake !== shake) {
+          cur = { col, line: li, color: it.color, shake, text: '', obj: null };
           runs.push(cur);
         }
         steps.push({ run: cur, ch: it.ch });
@@ -340,9 +409,10 @@ export default class DialogueBox {
       }
     });
     for (const r of runs) {
-      r.x = this.textX + r.col * CHAR_W;
+      r.x = this.textX + r.col * this.charW;
       r.y = this.geo.textY + r.line * this.geo.lineH;
-      r.obj = ui.add.text(r.x, r.y, '', textStyle(resolveColor(r.color, this.textColor))).setDepth(this.depth + 2);
+      const color = resolveColor(r.color, this.textColor);
+      r.obj = (this.small ? smallText(ui, r.x, r.y, '', color) : ui.add.text(r.x, r.y, '', textStyle(color))).setDepth(this.depth + 2);
     }
     this.runs = runs;
     this.steps = steps;
@@ -600,7 +670,8 @@ export default class DialogueBox {
       textColor: this.textColor,
       ring: this.moodRing.length,
       collapse: this.collapse,
-      shake: this.shakeBox,
+      shake: this.shakeBox || this.shakeText,
+      small: this.small,
       drawn: !!(this.win && this.win.drawn),
       box: this.geo ? { x: this.geo.x, y: this.geo.y, w: this.geo.w, h: this.geo.h } : null,
       text: this.pages.map((pg) => pg.map((ln) => ln.filter((it) => it.ch !== undefined).map((it) => it.ch).join('')).join('\n')).join('\f'),

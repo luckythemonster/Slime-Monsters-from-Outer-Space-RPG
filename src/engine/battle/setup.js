@@ -67,6 +67,33 @@ export function partySeed(data, id, member = {}, opts = {}) {
   };
 }
 
+/** The flag that says a member is on the bench: in the band, earning XP, not on stage and not in the line. */
+export const benchFlag = (id) => `bench_${id}`;
+/** True when a member is benched (`{"party": {"bench": id}}`). */
+export const isBenched = (state, id) => !!(state && state.flags && state.flags[benchFlag(id)]);
+/** The var a script's field status is kept under (`{"fieldStatus": {who, id}}`), and the var for its follower sheet. */
+export const fieldStatusVar = (who) => `fieldStatus_${who}`;
+export const fieldSheetVar = (who) => `fieldSheet_${who}`;
+
+/**
+ * Every field status in force: the map's own (MELTING on Phoenix in the Belt) and the ones a script carries from map
+ * to map (DRAGGING on Phoenix, BRUISED on Lucky). Each is `{ id, who, sheet? }`.
+ * @param {import('../GameState.js').GameState} state
+ * @param {{id: string, who: string, sheet?: string}|null} [mapStatus]
+ * @param {string[]} [ids] the members to ask about (default: the party)
+ */
+export function fieldStatuses(state, mapStatus = null, ids = null) {
+  const out = [];
+  if (mapStatus && mapStatus.id && mapStatus.who) out.push({ ...mapStatus });
+  const vars = (state && state.vars) || {};
+  const who = ids || ((state && state.party && state.party.members) || []).map((m) => m.id);
+  for (const id of who) {
+    const sid = vars[fieldStatusVar(id)];
+    if (sid && !out.some((f) => f.who === id && f.id === sid)) out.push({ id: String(sid), who: id, sheet: vars[fieldSheetVar(id)] || null });
+  }
+  return out;
+}
+
 /**
  * Build a BattleModel from the live GameState.
  * @param {object} o
@@ -78,15 +105,23 @@ export function partySeed(data, id, member = {}, opts = {}) {
  * @param {object} [o.scripts] script factories (default BATTLE_SCRIPTS)
  * @param {boolean} [o.ambush] enemy touched the player from behind
  * @param {number} [o.meter] starting meter override
- * @param {{id: string, who: string}|null} [o.fieldStatus] the map's field status (MELTING on Phoenix in the Belt)
+ * @param {{id: string, who: string}|{id: string, who: string}[]|null} [o.fieldStatus] the field statuses in force:
+ *        the map's (MELTING on Phoenix in the Belt) and any a script carries (see `fieldStatuses`)
+ * @param {{word: string, decay?: number, letters?: number, counter?: string}|null} [o.noise] the map's noise meter and
+ *        the letters lit when the fight began
+ * @param {boolean} [o.shushed] the fight started inside the chase after a Shush on the field: the band opens SHUSHED
  */
-export function buildBattle({ state, data, encounterId, encounter = null, rng = makeRng(), scripts = BATTLE_SCRIPTS, ambush = false, meter = undefined, fieldStatus = null, difficulty = undefined }) {
+export function buildBattle({ state, data, encounterId, encounter = null, rng = makeRng(), scripts = BATTLE_SCRIPTS, ambush = false, meter = undefined, fieldStatus = null, difficulty = undefined, noise = null, shushed = false }) {
   const enc = { ...(encounter || (data.encounters || {})[encounterId] || { name: encounterId, enemies: [] }) };
   if (ambush) enc.ambush = true;
   const forms = enc.forms || {};
   // A member with `levelFrom` (Warner) fights at that member's level, whatever their own record says.
   const levelOf = (m) => (typeof state.party.levelOf === 'function' ? state.party.levelOf(m.id) : m.level);
-  const party = state.party.members.map((m) => partySeed(data, m.id, m, { form: forms[m.id], level: levelOf(m) }));
+  // Who is on stage: nobody on the bench, and only the members an encounter names (`"only": ["diego"]`). Everyone
+  // else is still in the band, and applyResults pays them the fight's XP.
+  const onStage = state.party.members.filter((m) => !isBenched(state, m.id) && (!Array.isArray(enc.only) || enc.only.includes(m.id)));
+  const party = onStage.map((m) => partySeed(data, m.id, m, { form: forms[m.id], level: levelOf(m) }));
+  const fields = [].concat(fieldStatus || []).filter((f) => f && f.id && f.who);
   for (const g of enc.guests || []) if (!party.some((p) => p.id === g)) party.push(partySeed(data, g, {}, { form: forms[g], guest: true }));
   // Per-encounter overrides (docs/chapters/CH02_DESIGN.md "Guests at Lucky's level"): `auto` hands a member to the
   // AI for this fight only (Warner in the Riot Solo), `minHp` floors their HP.
@@ -95,14 +130,22 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
     if (enc.minHp && enc.minHp[seed.id] !== undefined) seed.minHp = enc.minHp[seed.id];
     // The map's field status opens every fight fought on it, and so does an encounter's own `status` table.
     const opening = [...((enc.status || {})[seed.id] || [])];
-    if (fieldStatus && fieldStatus.who === seed.id) opening.push(fieldStatus.id);
+    for (const f of fields) if (f.who === seed.id) opening.push(f.id);
+    if (shushed && noise && enc.noise !== 'stage') opening.push('SHUSHED');
     for (const id of opening) if (!seed.status.includes(id) && seed.hp > 0) seed.status.push(id);
+    // A look a script carries on the field (`fieldStatus { who, sheet }`) comes on stage as the mood it shows:
+    // Lucky in magenta from the foil to the verdict plays the set in `lucky_battle_rage`.
+    const look = String((state.vars || {})[fieldSheetVar(seed.id)] || '');
+    if (/_rage$/.test(look)) seed.moodLock = 'rage';
+    else if (/_deflated$/.test(look)) seed.moodLock = 'deflated';
   }
   const inventory = state.inventory.list().filter((e) => (e.def.type || 'consumable') === 'consumable').map((e) => ({ id: e.id, qty: e.qty }));
   const script = enc.script && scripts[enc.script] ? scripts[enc.script]() : null;
   const startMeter = meter !== undefined ? meter : (enc.toonStart !== undefined && enc.toonStart !== null ? enc.toonStart : (state.meter || 0));
   const bundle = { ...data, makeSeed: (id, member = {}, opts = {}) => partySeed(data, id, member, opts) };
-  return new BattleModel({ encounter: enc, encounterId, party, data: bundle, inventory, rng, meter: startMeter, flags: state.flags, vars: state.vars, words: state.words, script, money: state.money, difficulty });
+  // An encounter can open the room's word at a number of its own (the Great Tuber: eight. The argument did that).
+  const word = noise && enc.noiseStart !== undefined ? { ...noise, letters: enc.noiseStart } : noise;
+  return new BattleModel({ encounter: enc, encounterId, party, data: bundle, inventory, rng, meter: startMeter, flags: state.flags, vars: state.vars, words: state.words, script, money: state.money, difficulty, noise: word });
 }
 
 /**
@@ -145,7 +188,7 @@ export function applyResults(state, model) {
         const s = party.stats(m.id);
         m.hp = s.maxHp; m.amp = s.maxAmp; m.status = [];
         const ev = r.levelups.find((l) => l.who === m.id);
-        summary.levelups.push({ who: m.id, from: up.from, to: up.to, riffs: ev ? ev.riffs : [] });
+        summary.levelups.push({ who: m.id, from: up.from, to: up.to, riffs: ev ? ev.riffs : [], chops: up.chops || 0 });
       }
     }
     state.meter = meterCarryover(model.meter);

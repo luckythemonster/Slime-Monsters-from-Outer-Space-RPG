@@ -1,0 +1,1426 @@
+# The Library on the asteroid: Public Archives & Noise Shows, its stacks, the Library of Things, Young Adult
+# and the dock outside. 16x16. Floors, carpet, plating, rock and stars are opaque and edge-free so they
+# repeat; furniture has transparent surroundings for the deco layer. lib_creak is the creaky board the
+# room listens for. The wall tiles carry the chair rail at the same height so they line up.
+name: library
+tile: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # white (paper, slips)
+  L = #c8ccd4     # gray light (studs, chrome, plating highlight)
+  m = #9aa0a8     # gray mid (plating)
+  d = #5c6068     # gray dark (plating seams, iron)
+  s = #30303c     # shadow (rails, gaps)
+  e = #1c0c2c     # eternity (the dark under shelves, night)
+  n = #142050     # navy (night glass)
+  j = #3c5c9c     # denim (book spines)
+  J = #24386c     # denim dark (book spines)
+  h = #7c4c2c     # brown (floorboards, shelving)
+  H = #48281c     # brown dark (seams, shelf shadow)
+  t = #c89060     # tan (the creaky boards, brass)
+  c = #f0dcb0     # cream (plaster, paper, tape)
+  i = #f0c8a0     # skin (pale wood, page edges)
+  y = #f8d820     # yellow (lamps, brass flap)
+  o = #e88830     # orange (lamp falloff, rust)
+  r = #d83030     # red (spines, the green room star)
+  b = #a84838     # brick (spines, rug)
+  B = #6c2828     # brick dark (rug, carpet)
+  l = #cc6c50     # brick light (rust highlight)
+  p = #ff5fd2     # pink (neon)
+  P = #ff9ae6     # pink light (neon core)
+  D = #b0308c     # pink dark (neon glow)
+  g = #39ff8a     # green (neon, seed labels)
+  G = #1c8c48     # green dark (spines, the seed cart)
+  v = #3c8c40     # dumpster green (spines, leaves)
+  C = #40e0f0     # cyan (glints, stars)
+  u = #6c7890     # slush (asteroid rock)
+  N = #bcd0ec     # snow (stars)
+  S = #8ca4cc     # snow shadow (rock highlight)
+
+tile lib_void:   # outside the building
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile lib_floor:   # floorboards
+solid: false
+hhhHhhhhhhhhhhhh
+hhtthhhhhhhhhhHh
+hhhHhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+hhhhhhhhHhhhthhh
+hhhhhhhhHhhhhhhh
+hhhhhhhhHhhhhhht
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhHhh
+hHhhhhhhhhhhtHhh
+thhhhhhhhhhhhHhh
+HHHHHHHHHHHHHHHH
+hhHhhhhhhhhhhhhh
+hhHthhhhhhhhHhhh
+hhHhhhhthhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile lib_floor_b:
+solid: false
+hthhhhHhhhhhhhhh
+hhthhhHhhhhhhhhh
+hhhhhhHhhhhhhhhh
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhHhhhh
+hhhhhhhhhthHhhhh
+hhhhhhthhhhHhhhh
+HHHHHHHHHHHHHHHH
+Hhhhhhhhhhhhhhhh
+HhhhhthhhhhHhhhh
+Hhhhhhhhhhhhthhh
+HHHHHHHHHHHHHHHH
+hhhhhHhhhhhhhhhh
+hhhhhHhhhhhhhhhh
+hhhhhHhhhhhthhth
+HHHHHHHHHHHHHHHH
+
+tile lib_creak:   # a creaky board: a shade lighter, so a careful player can see it
+solid: false
+titttHtttttttttt
+tttHtHtttttttttt
+tttttHttttttittt
+HHHHHHHHHHHHHHHH
+ttttttttttHttttt
+tttittttttHttttt
+tittttttttHttttt
+HHHHHHHHHHHHHHHH
+ttittttttttttttH
+ttHttttttttttitH
+tttttttttttttttH
+HHHHHHHHHHHHHHHH
+tttiHttttttttttt
+ttttHttHtttttttt
+tittHttttttttttt
+HHHHHHHHHHHHHHHH
+
+tile lib_carpet:   # the reading pit
+solid: false
+bBBBBBBBBeBBBbBb
+BBBBBBBBBBBBBBBB
+BBBBbBBBBBBBBBBB
+BBBBBBbBbBBBBeBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBbeBB
+BBBBBBBBbBBbBBBb
+BBBBBBBBBBBBBBBB
+BBBBBeBBBeBBBBBB
+BBBeBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBb
+BBBBBBBBBBBBbBBB
+bBBBBBBbBBBBBBBb
+BBBBBBBBBBBBBBBB
+
+tile lib_carpet_b:
+solid: false
+BBBBBBBBBBBBBBBB
+BBBBBBBBbBBBBBBB
+BbBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+bbBBBbBBBBbBBBeB
+BBBBBBBBbBBBBBBB
+BBBBBBBbBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBbBBBBBBBBBB
+BBBBBBBBBBBBBBbB
+bBbBbBBBBBBeBbBB
+BBBBBBBBBBBBBbBB
+BBBBBBBBBBBBbBBB
+BBBBBbBBBBBeeBBB
+BBBBBBBeeBBBBBBB
+
+tile pit_n:   # the pit rim: the step down on its north side
+solid: false
+hhhhhhhhhHhhhhhh
+hhhhthhhhHhhhhhh
+hhhhhhhhhHhhhhht
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhhHh
+thhhhhhhhhhhhhHh
+hhhhhhhhthhhhhHh
+HHHHHHHHHHHHHHHH
+hhhHhhhhhhhhhhhh
+hhhHhhhhhhhhHhht
+tttttttttttttttt
+tttttttttttttttt
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+eeeeeeeeeeeeeeee
+
+tile pit_s:
+solid: false
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+tttttttttttttttt
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+hhhhhHhhhhhhHhhh
+
+tile pit_w:
+solid: false
+hhhhhhhhttHHBBBB
+hhhhhhhhttHHBBBB
+hhhhhhhhttHHebBB
+HHHHHHHHttHHBBBB
+hhhhhhhhttHHBBBB
+hhhhhhhhttHHBBbB
+hhhhhhhhttHHBBbB
+HHHHHHHHttHHBBBB
+hhhhhhhhttHHBBbB
+hhhhhhhhttHHBBbB
+hhhhhhhhttHHBBBB
+HHHHHHHHttHHBBBB
+hhhhhhhhttHHBBBB
+hhhhhhhhttHHBBBB
+hhhhhhhhttHHBBbB
+HHHHHHHHttHHBBBB
+
+tile pit_e:
+solid: false
+BBBBHHtthhhhhhhh
+BbBBHHtthhhhhhhh
+eBBBHHtthhhhhhhh
+BBBBHHttHHHHHHHH
+BBBBHHtthhhhhhhh
+BBBBHHtthhhhhhhh
+BBBBHHtthhhhhhhh
+BBBBHHttHHHHHHHH
+BBBBHHtthhhhhhhh
+BBBeHHtthhhhhhhh
+BBBBHHtthhhhhhhh
+BBBBHHttHHHHHHHH
+BbBeHHtthhhhhhhh
+BBBBHHtthhhhhhhh
+bBBBHHtthhhhhhhh
+BBBBHHttHHHHHHHH
+
+tile lib_rug:   # a reading corner
+solid: false
+bbbbbbbbbbbbbbbb
+bBBBBBBBBBBBBBBb
+bBbbbbbbbbbbbbBb
+bBbbbbbbbbbbbbBb
+bBbbybbybbybbbBb
+bBbbbbbbbbbbbbBb
+bBbbbbbbbbbbbbBb
+bBbbybbybbybbbBb
+bBbbbbbbbbbbbbBb
+bBbbbbbbbbbbbbBb
+bBbbybbybbybbbBb
+bBbbbbbbbbbbbbBb
+bBbbbbbbbbbbbbBb
+bBbbbbbbbbbbbbBb
+bBBBBBBBBBBBBBBb
+bbbbbbbbbbbbbbbb
+
+tile lib_wall_top:
+solid: true
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+eHHHeHHHeHHHeHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhhhh
+tttttttttttttttt
+tttttttttttttttt
+
+tile lib_wall:   # plaster over wainscot
+solid: true
+ccccccccccccccci
+cccciciciccccccc
+cccccccccccccccc
+cccccccccccccccc
+cccccccccccccccc
+cccccccccccccccc
+ccccccccccccccci
+ccccccccccccccci
+HHHHHHHHHHHHHHHH
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile lib_wall_window:
+solid: true
+ccckkkkkkkkkkccc
+cicknnnkknnnkccc
+cicknCnkknnnkccc
+cccknnnkknnnkccc
+cccknnnkknNnkccc
+cciknnnkknnnkccc
+cccknnnkknnnkicc
+cccttttttttttccc
+HHHHHHHHHHHHHHHH
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HhhhhhhhHhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile lib_arch:   # an open arch in a wall
+solid: false
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+HeeeeeeeeeeeeeeH
+
+tile lib_door_l:   # the heavy wooden doors
+solid: false
+kkkkkkkkkkkkkkkk
+HHkhhhhhhhhhhhhk
+HHkhhhhhhhhhhhhk
+HHkhHHHHHHHHHHhk
+HHkhHhhhhhhhhHhk
+HHkhHhhhhhhhhHhk
+HHkhHhhhhhhhhHhk
+HHkhHHHHHHHHHHhk
+HHkhhhhhhhhhhhhk
+HHkhHHHHHHHHHyhk
+HHkhHhhhhhhhhyhk
+HHkhHhhhhhhhhHhk
+HHkhHhhhhhhhhHhk
+HHkhHhhhhhhhhHhk
+HHkhHHHHHHHHHHhk
+HHkhhhhhhhhhhhhk
+
+tile lib_door_r:
+solid: false
+kkkkkkkkkkkkkkkk
+khhhhhhhhhhhhkHH
+khhhhhhhhhhhhkHH
+khHHHHHHHHHHhkHH
+khHhhhhhhhhHhkHH
+khHhhhhhhhhHhkHH
+khHhhhhhhhhHhkHH
+khHHHHHHHHHHhkHH
+khhhhhhhhhhhhkHH
+khyHHHHHHHHHhkHH
+khyhhhhhhhhHhkHH
+khHhhhhhhhhHhkHH
+khHhhhhhhhhHhkHH
+khHhhhhhhhhHhkHH
+khHHHHHHHHHHhkHH
+khhhhhhhhhhhhkHH
+
+tile lib_door_staff:   # STAFF
+solid: false
+cccccccccccccccc
+cckkkkkkkkkkkkcc
+cckmdddddddddkcc
+cckmdddddddddkcc
+cikmdccccccddkcc
+cckmdckkkkcddkcc
+cckmdccccccddkci
+cckmdddddddddkcc
+HHkmdddddddddkHH
+HhkmdddddddLdkhh
+Hhkmdddddddddkhh
+Hhkmdddddddddkhh
+Hhkmdddddddddkhh
+Hhkmdddddddddkhh
+Hhkmdddddddddkhh
+HHkmdddddddddkHH
+
+tile lib_door_green:   # GREEN ROOM. HEADLINER.
+solid: true
+cccccccccccccccc
+cckkkkkkkkkkkkcc
+cckmkkkkkkkkdkcc
+cckmkwwyywwkdkcc
+cikmkyyyyyykdkcc
+cckmkwyyyywkdkcc
+cckmkwywwywkdkci
+cckmkywwwwykdkcc
+HHkmkkkkkkkkdkHH
+HhkmdddddddLdkhh
+Hhkmdddddddddkhh
+Hhkmdddddddddkhh
+Hhkmdddddddddkhh
+Hhkmdddddddddkhh
+Hhkmdddddddddkhh
+HHkmdddddddddkHH
+
+tile shelf_top:   # a tall shelf, from above
+solid: true
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+hiiHwHwHiiHwHiHh
+hiiHwHwHiiHwHiHh
+hiiHwHwHiiHwHiHh
+hiiHwHwHiiHwHiHh
+hiiHwHwHiiHwHiHh
+hiiHwHwHiiHwHiHh
+hiiHwHwHiiHwHiHh
+hiiHwHwHiiHwHiHh
+hiiHwHwHiiHwHiHh
+hiiHwHwHiiHwHiHh
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile shelf_top_b:
+solid: true
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+hiiicHiHcHwHiHHh
+hiiicHiHcHwHiHHh
+hiiicHiHcHwHiHHh
+hiiicHiHcHwHiHHh
+hiiicHiHcHwHiHHh
+hiiicHiHcHwHiHHh
+hiiicHiHcHwHiHHh
+hiiicHiHcHwHiHHh
+hiiicHiHcHwHiHHh
+hiiicHiHcHwHiHHh
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile shelf_books:   # a tall shelf, the books
+solid: true
+hhhhhhhhhhhhhhhh
+Dkeeeeevvkekehhh
+ikookbkivkekrhhh
+Dkiokbkvvkekrhhh
+Dkookbkvvkekrhhh
+Dkookbkvvkekrhhh
+Dkookbkvvkekrhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+cckvvkeeeeeeeeee
+cckvvkjkevkeJJkh
+cckvvkikbvkbiJkh
+cckvvkjkbvkbJJkh
+cckvvkjkbvkbJJkh
+cckvvkjkbvkbJJkh
+hhhhhhhhhhhhhhhh
+
+tile shelf_books_b:
+solid: true
+hhhhhhhhhhhhhhhh
+Bkeeeeeveeerkeee
+ikeebkevokeikeoo
+BkvkbkGvikjrkGoo
+BkikbkGvokjrkGoo
+BkvkbkGvokjrkGoo
+BkvkbkGvokjrkGoo
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+eeeeeeeeeeeeooke
+DkjjkJeeeookookD
+DkijkJcckookooki
+DkjjkJickookookD
+DkjjkJcckookookD
+DkjjkJcckookookD
+hhhhhhhhhhhhhhhh
+
+tile shelf_books_c:
+solid: true
+hhhhhhhhhhhhhhhh
+eeeekeeeeeJkukvv
+eeeekokeeeJkukiv
+DkeekikcckJkukvv
+DkeekokcckJkukvv
+DkeekokcckJkukvv
+DkeekokcckJkukvv
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+eeeeBkeeeeeeeeee
+heeeikuukeJeeeee
+hbbkBkuukGJvkcku
+hbbkBkuukGJikcki
+hbbkBkuukGJvkcku
+hbbkBkuukGJvkcku
+hhhhhhhhhhhhhhhh
+
+tile shelf_ladder:   # a rolling ladder on the books
+solid: true
+hhhdLhhhhhhhdLhh
+vkBdLeeevkeedLve
+ikBdtttttttttLvh
+vkBdHHHHHHHHHLvh
+vkBdLkBkvkikdLvh
+vkBdLkBkvkBkdLvh
+vkBdtttttttttLvh
+hhhdHHHHHHHHHLhh
+HHHdLHHHHHHHdLHH
+eeedLeekeeeBdLee
+JbkdtttttttttLee
+JikdHHHHHHHHHLee
+JbkdLcekukGBdLee
+JbkdLcekukGBdLee
+JbkdtttttttttLee
+hhhdHHHHHHHHHLhh
+
+tile shelf_low:   # a low shelf
+solid: true
+................
+................
+................
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+eeukeeehkjjkjkjj
+vrikJJkikjjkikjj
+vrukJJkhkjjkjkjj
+vrukJJkhkjjkjkjj
+vrukJJkhkjjkjkjj
+vrukJJkhkjjkjkjj
+vrukJJkhkjjkjkjj
+vrukJJkhkjjkjkjj
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile shelf_low_b:
+solid: true
+................
+................
+................
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+erkGkeeeeueehhkB
+BikGkeeehuBkhhki
+BrkGkcckhuBkhhkB
+BrkGkickhuBkhhkB
+BrkGkcckhuBkhhkB
+BrkGkcckhuBkhhkB
+BrkGkcckhuBkhhkB
+BrkGkcckhuBkhhkB
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile shelf_end:   # a shelf end with its call numbers
+solid: true
+HthhhhhhhhhhhhHH
+HthhhhhhhhhhhhHH
+HthhhhhhhhhhhhHH
+HthhhhhhhhhhhhHH
+HthkkkkkkkkkkhHH
+HthkcccccccckhHH
+HthkckkckkkckhHH
+HthkcccccccckhHH
+HthkckckkckckhHH
+HthkcccccccckhHH
+HthkkkkkkkkkkhHH
+HthhhhhhhhhhhhHH
+HthhhhhhhhhhhhHH
+HthhhhhhhhhhhhHH
+HthhhhhhhhhhhhHH
+HthhhhhhhhhhhhHH
+
+tile shelf_legs:   # Sci-Fi/Fantasy: books on short legs, and the dark gap under them
+solid: true
+hhhhhhhhhhhhhhhh
+eeeeeeeeeJkevkee
+DDkeeeehkJkBvkBB
+iDkGkckikJkBvkiB
+DDkGkckhkJkBvkBB
+DDkGkckhkJkBvkBB
+DDkGkckhkJkBvkBB
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+eHHeeeeeeeeeeHHe
+eHHeeeeeeeeeeHHe
+eHHeeeeeeeeeeHHe
+eHHeeeeeeeeeeHHe
+eHHeeeeeeeeeeHHe
+eHHeeeeeeeeeeHHe
+eHHeeeeeeeeeeHHe
+
+tile lib_stage:   # the stage
+solid: false
+HHHeHHHHHHHHHHHH
+HHheHHHHHHHHHHHH
+HHHehHHHHHHHHHHH
+eeeeeeeeeeeeeeee
+HHHHHHHHeHHHHHHH
+HHHhHHHHeHHHHHhH
+HHHHHHHHeHHHHHHH
+eeeeeeeeeeeeeeee
+HHHHHHHHHHHHheHH
+HHHhHHHHHHHHHeHH
+HHHHHHHHHHHHHeHH
+eeeeeeeeeeeeeeee
+HHeHHHHHHHHHHHHH
+hHeHHHHHHHHHHHHH
+HHeHHHHHHHHHHhHH
+eeeeeeeeeeeeeeee
+
+tile lib_stage_b:
+solid: false
+HhHHHHeHHHHHHHHH
+HHhHHHeHHHHHHHHH
+HHHHHHeHHHHHHHHH
+eeeeeeeeeeeeeeee
+HHHHHHHHHHHeHHHH
+HHHHHHHHHhHeHHHH
+HHHHHhHHHHHeHHHH
+eeeeeeeeeeeeeeee
+eHHHHHHHHHHHHHHH
+eHHHHHHHHHHHHHHH
+ehHHHHhHHHHHHHHH
+eeeeeeeeeeeeeeee
+HHHHHeHHHHHHHHHH
+HHHHHhHHHHHHHHHH
+HHHHHeHHHHHHhHHH
+eeeeeeeeeeeeeeee
+
+tile stage_lip:   # the front edge of the stage
+solid: true
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+kkkkkkkkkkkkkkkk
+eeeeeeeeeeeeeeee
+eseeeeseeeeseeee
+eseeeeseeeeseeee
+eseeeeseeeeseeee
+eseeeeseeeeseeee
+eseeeeseeeeseeee
+eseeeeseeeeseeee
+eseeeeseeeeseeee
+eseeeeseeeeseeee
+eseeeeseeeeseeee
+eseeeeseeeeseeee
+
+tile stage_steps:
+solid: false
+tttttttttttttttt
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+tttttttttttttttt
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+tttttttttttttttt
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+
+tile lib_riser:   # the drum riser
+solid: true
+kkkkkkkkkkkkkkkk
+mmmmmmmmmmmmmmmm
+dddddddddddddddd
+dddddddddddddddd
+ssssssssssssssss
+sssessssessssess
+sssessssessssess
+sssessssessssess
+sssessssessssess
+sssessssessssess
+sssessssessssess
+sssessssessssess
+sssessssessssess
+sssessssessssess
+sssessssessssess
+sssessssessssess
+
+tile carrel:   # a study carrel
+solid: true
+................
+................
+kkkkkkkkkkkkkkkk
+kttttttttttttttk
+khhhhhhhhhhyyhhk
+khhhhhhhhhhyyhhk
+khhhhhhhhhohhhhk
+kcccccccccccccck
+kiiwwkwwiiiiiiik
+kiiwwwwwiiiiiiik
+kiiiiiiiiiiiiiik
+kHHHeeeeeeeeHHHk
+kHkkeeeeeeeekkHk
+kHkkeeeeeeeekkHk
+kHkkeeeeeeeekkHk
+kkkkkkkkkkkkkkkk
+
+tile lib_chair:
+solid: false
+................
+................
+....kkkkkkkk....
+....khhhhhhk....
+....khhhhhhk....
+....khhhhhhk....
+....khhhhhhk....
+....kkkkkkkk....
+...kttttttttk...
+...kttttttttk...
+...kttttttttk...
+...kkkkkkkkkk...
+....k......k....
+....k......k....
+....k......k....
+....k......k....
+
+tile desk_l:   # the circulation desk
+solid: true
+................
+................
+................
+kkkkkkkkkkkkkkkk
+kccccccccccccccc
+kiiwwwwiiiiiiiii
+kiiwwwwiiiiiiiii
+kiiiiiiiiiiiiiii
+kHHHHHHHHHHHHHHH
+khhhHhhhhhhHhhhh
+khhhHhhhhhhHhhhh
+khhhHhhhhhhHhhhh
+khhhHhhhhhhHhhhh
+khhhHhhhhhhHhhhh
+khhhHhhhhhhHhhhh
+kHHHHHHHHHHHHHHH
+
+tile desk_m:
+solid: true
+................
+.......h........
+......khk.......
+kkkkkkkkkkkkkkkk
+cccccckkkccccccc
+iiiiiiiiiiiiiiii
+iiiiiiiiiiriiiii
+iiiiiiiiiiiiiiii
+HHHHHHHHHHHHHHHH
+hhhhHhhhhhhHhhhh
+hhhhHhhhhhhHhhhh
+hhhhHhhhhhhHhhhh
+hhhhHhhhhhhHhhhh
+hhhhHhhhhhhHhhhh
+hhhhHhhhhhhHhhhh
+HHHHHHHHHHHHHHHH
+
+tile desk_r:
+solid: true
+................
+................
+................
+kkkkkkkkkkkkkkkk
+ccccccccccccccck
+iiiiiiiiijjjjiik
+iiiiiiiiijjjjiik
+iiiiiiiiiiiiiiik
+HHHHHHHHHHHHHHHk
+hhhhHhhhhhhHhhhk
+hhhhHhhhhhhHhhhk
+hhhhHhhhhhhHhhhk
+hhhhHhhhhhhHhhhk
+hhhhHhhhhhhHhhhk
+hhhhHhhhhhhHhhhk
+HHHHHHHHHHHHHHHk
+
+tile rare_cage:   # RARE BOOKS
+solid: true
+dddddddddddddddd
+dkedeedebdeedeed
+dkvdeedkbdeedeed
+dkvdjkdkbdkedhkd
+dkvdjkdkbdkedhkd
+dkvdjkdkbdkedhkd
+dkvdjkdkbdkedhkd
+dddddddddddddddd
+dHHdHHyyyyHHdHHd
+deedeeykyyeedeed
+dkedeByyyyeedhkd
+dkBdkBdkideedikd
+dkidkBdkDdeedhkd
+dkBdkBdkDdeedhkd
+dkBdkBdkDdeedhkd
+dddddddddddddddd
+
+tile community_board:
+solid: true
+................
+kkkkkkkkkkkkkkkk
+kttttttttttttttk
+ktwwrwwtyyryyytk
+ktwwwwwtyyyyyytk
+ktwwwwwtyyyyyytk
+ktwwwwwtyyyyyytk
+ktwkwkwccrcccttk
+kttppptccccccttk
+kttppptccccccttk
+kttppptccccccttk
+kttttttttttttttk
+kkHkkkkkkkkkkHkk
+..H..........H..
+..H..........H..
+..H..........H..
+
+tile armchair:
+solid: true
+................
+................
+.kkkkkkkkkkkkkk.
+.kGGGGGGGGGGGGk.
+.kvvvvvvvvvvvvk.
+.kvvvvvvvvvvvvk.
+.kvvvvvvvvvvvvk.
+.kvvvvvvvvvvvvk.
+.kvvvvvvvvvvvvk.
+.kvvGGGGGGGGvvk.
+.kvvGGGGGGGGvvk.
+.kvvGGGGGGGGvvk.
+.kvvGGGGGGGGvvk.
+.kvvkkkkkkkkvvk.
+.kkkkkkkkkkkkkk.
+..kk........kk..
+
+tile beanbag:
+solid: true
+................
+................
+................
+................
+................
+..kkkkkkkkkkkk..
+..kppppppppppk..
+.kkpPPPPPPpppkk.
+.kppPPPPPPppppk.
+.kppPPPPPPppppk.
+.kppppppppppppk.
+.kpppDDDDDDDppk.
+.kpppDDDDDDDppk.
+.kkppppppppppkk.
+..kkkkkkkkkkkk..
+................
+
+tile paperback_display:
+solid: true
+................
+..kkkkkkkkkkkk..
+..khhhhhhhhhhk..
+..kheeeeeeeehk..
+..kheweeeweehk..
+..kheeeeeeeehk..
+..khhhhhhhhhhk..
+..khrrrrrrrrhk..
+..khrwrwrwrrhk..
+..khrrrrrrrrhk..
+..khhhhhhhhhhk..
+..khDDDDDDDDhk..
+..khDwDDDwDDhk..
+..khDDDDDDDDhk..
+..kkkkkkkkkkkk..
+...kk......kk...
+
+tile tables_stack:   # the annex: folding tables to the ceiling
+solid: true
+kLLLLLLLLLLLLLLk
+kddddddddddddddk
+kkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLk
+kddddddddddddddk
+kkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLk
+kddddddddddddddk
+kkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLk
+kddddddddddddddk
+kkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLk
+kddddddddddddddk
+kkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLk
+
+tile tables_stack_top:
+solid: true
+................
+................
+................
+................
+................
+................
+kkkkkkkkkkkkkkkk
+kddddddddddddddk
+kkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLk
+kddddddddddddddk
+kkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLk
+kddddddddddddddk
+kkkkkkkkkkkkkkkk
+kLLLLLLLLLLLLLLk
+
+tile things_ladder:   # the wall of things
+solid: true
+cccccccccicccccc
+ccickkkkkkkkcccc
+ccccLmmmmmmLccci
+ccccLccccccLcccc
+ccccLccicccLcccc
+ccccLmmmmmmLcccc
+icciLccccccLcccc
+ccccLccccccLcccc
+HHHHLmmmmmmLHHHH
+HhhhLhhhHhhLhhhh
+HhhhLhhhHhhLhhhh
+HhhhLmmmmmmLhhhh
+HhhhLhhhHhhLhhhh
+HhhhLhhhHhhLhhhh
+HhhhLmmmmmmLhhhh
+HHHHLHHHHHHLHHHH
+
+tile things_scope:
+solid: true
+cccccccccicccccc
+cciccccccccccccc
+ccccccccccckkkci
+ccckkkkkkkkkkkcc
+ccckjjjjjjjkCkcc
+ccckkkkkkkkkkkcc
+icciccckccckkkcc
+ccccccckcccccccc
+HHHHHHHkHHHHHHHH
+HhhhhhhkHhhhhhhh
+HhhhhhhkHhhhhhhh
+HhhhhhhkHhhhhhhh
+HhhhhhhkHhhhhhhh
+Hhhhhkkkkkhhhhhh
+HhhhkhhhHhkhhhhh
+HHHHHHHHHHHHHHHH
+
+tile things_pan:   # Planet Wisconsin, as a cake pan
+solid: true
+cccccccccicccccc
+cciccccccccccccc
+cckkkkkkkkkkkkci
+cckmmmmmmmmdmkcc
+cckmmdddddddmkcc
+cckmmdLdddddmkcc
+ickmmdddddddmkcc
+cckmmddddddmmkcc
+HHkmmddddddmmkHH
+Hhkmmddddddmmkhh
+Hhkmmddddddmmkhh
+Hhkmmddddddmmkhh
+Hhkmmmmmmmmmmkhh
+Hhkkkkkkkkkkkkhh
+Hhhhhhhwwhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile things_bass:
+solid: true
+cccccccLLicccccc
+cciccccLLccccccc
+cccccckkkkccccci
+cccccckkkkcccccc
+cccccccHHccccccc
+cccccccHHccccccc
+iccicccHHccccccc
+cccccccHHccccccc
+HHHHHHHHHHHHHHHH
+Hhhhkkkkkkkkhhhh
+Hhhhkrrkkrrkhhhh
+Hhhhkrlkkrrkhhhh
+Hhhhkrrkkrrkhhhh
+Hhhhkrrkkrrkhhhh
+Hhhhkrrkkrrkhhhh
+HHHHkkkkkkkkHHHH
+
+tile things_case:   # a guitar in a case with a call number
+solid: true
+cccccccccicccccc
+ccickkkkkkkkcccc
+ccccksddddskccci
+ccccksddddskcccc
+ccccksddddskcccc
+ccccksddddskcccc
+icciksssssskcccc
+ccccksssssskcccc
+HHHHksssssskHHHH
+Hhhhkwwwwwwkhhhh
+Hhhhkwkwkkwkhhhh
+Hhhhkwwwwwwkhhhh
+Hhhhksssssskhhhh
+Hhhhksssssskhhhh
+Hhhhksssssskhhhh
+HHHHkkkkkkkkHHHH
+
+tile tape_l:   # MERCH. BRING YOUR OWN TABLE.
+solid: false
+hhhhhhhhhhhhhhhH
+hhhhhhhhhthhHhhH
+hhcccccccccccccc
+HHcHHHHHHHHHHHHH
+hhchHhhhhhhhhhhh
+hhchHhhhhhhhhhhh
+hhchHthhhhhhhhht
+HHcHHccHcHccHHHH
+thchhhhhhHhhhhhh
+hhchhhhhhHhhhhhh
+hhchhhhhhHhthhhh
+HHcHHHHHHHHHHHHH
+hhchhhhthhhhhhHh
+htcccccccccccccc
+hhhhhhhhhhhhhhHh
+HHHHHHHHHHHHHHHH
+
+tile tape_r:
+solid: false
+hhhhhhhhhhhhhhhH
+hhhhhhhhhthhHhhH
+cccccccccccccchH
+HHHHHHHHHHHHHcHH
+hhhhHhhhhhhhhchh
+hhhhHhhhhhhhhchh
+hhhhHthhhhhhhcht
+HHccHccHcHHHHcHH
+thhhhhhhhHhhhchh
+hhhhhhhhhHhhhchh
+hhhhhhhhhHhthchh
+HHHHHHHHHHHHHcHH
+hhhhhhhthhhhhcHh
+ccccccccccccccHh
+hhhhhhhhhhhhhhHh
+HHHHHHHHHHHHHHHH
+
+tile seed_drawers:   # SEEDS
+solid: true
+hhhhhhhhhhhhhhhh
+hHHHHhHHHHhHHHHh
+hHggHhHggHhHggHh
+hHHHHhHHHHhHHHHh
+hHLLHhHLLHhHLLHh
+hhhhhhhhhhhhhhhh
+hHHHHhHHHHhHHHHh
+hHggHhGGGGhHggHh
+hHHHHhGGGGhHHHHh
+hHLLHhGGGGhHLLHh
+hhhhhhhhhhhhhhhh
+hHHHHhHHHHhHHHHh
+hHggHhHggHhHggHh
+hHHHHhHHHHhHHHHh
+hHLLHhHLLHhHLLHh
+hhhhhhhhhhhhhhhh
+
+tile pencil_machine:
+solid: true
+...kkkkkkkkkk...
+...krrrrrrrrk...
+...krnnnnnnrk...
+...krnynnonrk...
+...krnnnynnrk...
+...krnnnnnnrk...
+...krnnnnnnrk...
+...krrrrrrrrk...
+...krLLLrrrrk...
+...krLLLrrrrk...
+...krrrrrrrrk...
+...krrrrkkkrk...
+...krrrrkkkrk...
+...krrrrrrrrk...
+...krrrrrrrrk...
+...kkkkkkkkkk...
+
+tile returns_cart:
+solid: true
+................
+................
+................
+......bbbb......
+...jjjbbbbjjj...
+...jjjbbbbvvv...
+.kkjjjbbbbvvvkk.
+.kdjjjjjjjvvvdk.
+.kddddddddddddk.
+.kddddddddddddk.
+.kddddddddddddk.
+.kddddddddddddk.
+.kkkkkkkkkkkkkk.
+..kk........kk..
+..kk........kk..
+..m..........m..
+
+tile dock_plate:   # the dock: rusted plating
+solid: false
+ommmmmmdmmmmmmmm
+mLmmmmmdmLmmmmLm
+mmmmbmmdmmmmmmmm
+mmmmmmmdmmmmmmmm
+mmmmmmmdmmmmmmmm
+mmmmmmmdmmmmmmmm
+mmmmmmmdmmmmummm
+uddddddddddddddd
+mmmmmmmdmmmmmmlm
+mmmmmmmdmLmmmmmm
+mmmommmdmmmmmmmm
+mmmmmmmdmmmmmmmm
+mmmmmmmdmmmmmmml
+mmmmmmmdmmmmommm
+mLmmmmmdmmmmmmLm
+mmmommmdmmmmmmmm
+
+tile dock_plate_b:
+solid: false
+mbmmmmmdmmmmmmmm
+mLmmmmmdmLmmmmLm
+mommmmmdmmmmmmmm
+mmmmmmmdmmmmmmmm
+mmmmmmmdmmmmmmmm
+mmmmmmmdmmmbmlmm
+mmmmmmmdommmmmmm
+dddddddodddddddd
+mmmmmmmdmmmmmmmm
+mmmmmmmdmLmmmmmm
+mmmmmlmdmmmmmmum
+mmmmmmmdmmmmmmmm
+mmmmmmmdmmmmmmmm
+mmmmmumdmmmmmmmm
+mLmmmmmdmmmbmmLm
+mmmmmmmdmmmmmmmm
+
+tile dock_edge:
+solid: true
+mmmmmmmdmmmmmmmm
+mLmmmmmdmLmmmmLm
+yyyyyyyyyyyyyyyy
+kkkkkkkkkkkkkkkk
+mkkmommkkmmmmkkm
+mkkmmmmkkmmmmkkm
+lkkmmmmkkmmmmkkm
+dkkodddkkddddkku
+mkkmmmmkkmmmmkkm
+dddddddddddddddd
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile rock:   # the asteroid
+solid: true
+duuuuuuuuSuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuSuuuuuuuuuuu
+uuuuuuuSuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+SuuuuuuSuuuuuuuS
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+suuuuuuuuuuuuuud
+uuuuuusuuuuusuuu
+Suuuuuuuuuuuuuuu
+uuuduuuuuuuuuuuu
+
+tile rock_b:
+solid: true
+uuuuuuuduuuuuuuu
+uuuuuusuuuuuuuuu
+uduuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuduuuudSuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuusuuuudu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+Suuuuuuuuuuussuu
+uuuuuuuuuuSuuuuu
+uuuuusuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+
+tile lib_stars:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeweeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeN
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeNeeeeeeeeeeee
+
+tile lib_stars_b:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeCeeeeeeeee
+eNeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeCeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeCeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile ext_wall:   # the Library, outside
+solid: true
+sdddddddsddddddd
+sdddddddsddddddd
+sdddmdddsddddddd
+ssssssmsmsssssss
+ddddsdddddddsddd
+ddddsdddddddsddd
+ddddsdddddddsddd
+ssssssssssssssss
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+ssssssssssssssss
+ddddsdddddddsddm
+ddddsdddddddsddd
+ddddsdddddddsddm
+ssssssssssssssss
+
+tile ext_wall_top:
+solid: true
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+kksskksskksskkss
+mmmmmmmmmmmmmmmm
+dddddddddddddddd
+dddddddddddddddd
+dddddddddddddddd
+
+tile neon_a:   # PUBLIC ARCHIVES & NOISE SHOWS, and under it (QUIETLY)
+solid: true
+mdddddddsddddddd
+sdddddddsddddddd
+kkkkkkkkkkkkkkkk
+kDeeeeeeeeeeeeee
+kDeeppppPppppeee
+kDepeeeepeeeepee
+kDePeppepeppepee
+kDepeeeepeeeepee
+kDepeppepeppepee
+kDeepppppppppeee
+kDeeeeeeeeeeeeee
+kDeeeeeeeeeeeeee
+kDeeeeeeeeeeeeee
+kkkkkkkkkkkkkkkk
+ddddsdddddddsddd
+ssssssssssssssss
+
+tile neon_b:
+solid: true
+sdddddddsddddddm
+sdddddddsddddddd
+kkkkkkkkkkkkkkkk
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeePeepePppe
+eeeeeeeppepepepe
+eeeeeeepeppepepe
+eeeeeeepeepepepe
+eeeeeeepeepepppe
+eeeeeeeeeeeeeeee
+eeeeeeGggggggggg
+eeeeeeeeeeeeeeee
+kkkkkkkkkkkkkkkk
+ddddsdddddddsddd
+ssssssssssssssss
+
+tile neon_c:
+solid: true
+sdddddddsddddddd
+sdddddddmddddddd
+kkkkkkkkkkkkkkkk
+eeeeeeeeeeeeeeDk
+eeeeeeeeeeeeeeDk
+pepppepppeeeeeDk
+pepeeepeeeeeeeDk
+pepppeppeeeeeeDk
+peeepepeeeeeeeDk
+pepppepppeeeeeDk
+eeeeeeeeeeeeeeDk
+gggggggggGeeeeDk
+eeeeeeeeeeeeeeDk
+kkkkkkkkkkkkkkkk
+ddddsdddddddsddd
+ssssssssssssssss
+
+tile book_return:   # RETURNS. NO REFUNDS.
+solid: true
+sddmddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sssssssssssssmss
+ddkkkkkkkkkkkkdd
+ddkttttttttttkdd
+ddktyyyyyyyytkdd
+mskteeeeeeeetkss
+sdkteeeeeeeetkdd
+sdkttttttttttkdd
+sdkttttttttttkdd
+sskkkkkkkkkkkkss
+ddddswkwkwwdsddd
+ddddswwwwwwdsddd
+ddddsdddddddsddd
+ssssssssssssssss
+
+tile seed_cart:   # SEED LIBRARY
+solid: true
+................
+................
+...cc..cc.cc....
+.kkgckkgckgckkk.
+.kkcckGccGccGGk.
+.kkcckGccGccGGk.
+.kkGGkGGkGGkGGk.
+.kkGGkGGkGGkGGk.
+.kkGGkGGkGGkGGk.
+.kkGGkGGkGGkGGk.
+.kkGGkGGkGGkGGk.
+.kkGGkGGkGGkGGk.
+.kkkkkkkkkkkkkk.
+..k..........k..
+..k..........k..
+..d..........d..
+
+tile bench_l:
+solid: true
+................
+................
+................
+khhhhhhhhhhhhhhh
+kkkkkkkkkkkkkkkk
+k...............
+kkkkkkkkkkkkkkkk
+kttttttttttttttt
+khhhhhhhhhhhhhhh
+kkkkkkkkkkkkkkkk
+..k.............
+..k.............
+..k.............
+..k.............
+..k.............
+................
+
+tile bench_r:
+solid: true
+................
+................
+................
+hhhhhhhhhhhhhhhk
+kkkkkkkkkkkkkkkk
+...............k
+kkkkkkkkkkkkkkkk
+tttttttttttttttk
+hhhhhhhhhhhhhhhk
+kkkkkkkkkkkkkkkk
+.............k..
+.............k..
+.............k..
+.............k..
+.............k..
+................
+
+tile timetable:
+solid: true
+..kkkkkkkkkkkk..
+..knnnnnnnnnnk..
+..knyyyyynggnk..
+..knnnnnnnnnnk..
+..knyyyyynggnk..
+..knnnnnnnnnnk..
+..knyyyyynggnk..
+..knnnnnnnnnnk..
+..knnnnnnnnnnk..
+..kkkkkkkkkkkk..
+.......kk.......
+.......kk.......
+.......kk.......
+.......kk.......
+.......kk.......
+.......kk.......

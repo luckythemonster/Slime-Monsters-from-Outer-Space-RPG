@@ -115,6 +115,8 @@ export class AudioEngine {
     this._muted = false;
     this._applyVolumes(0);
     this.current = null; // { id, seq }
+    /** How many voices the playing song has given up (setMusicThin). It carries over to the next song. */
+    this._thin = 0;
     this._fading = new Set();
     this._unlock = null;
     this._warned = new Set();
@@ -176,6 +178,7 @@ export class AudioEngine {
     const f = this.offline ? 0 : Math.max(0, fade);
     this._stopCurrent(f);
     const seq = new Sequencer({ context: this.context, destination: this.musicBus, song, volume: f > 0 ? 0 : volume });
+    seq.setMuted(this._thinned(song));
     const entry = { id, seq };
     this.current = entry;
     seq.on('end', () => { if (this.current === entry) this.current = null; });
@@ -222,6 +225,23 @@ export class AudioEngine {
   setMusicLevel(level = 1, { ramp = 0.3 } = {}) {
     if (this.current && this.current.seq) this.current.seq.setVolume(Math.max(0, level), { ramp: this.offline ? 0 : ramp });
     return this;
+  }
+
+  /**
+   * Music that follows the room. A song may list `thin: ['lead', 'bass', …]`: the voices it gives up, in order.
+   * `setMusicThin(n)` mutes the first `n` of them in whatever is playing, and in the next song too, until it is set
+   * back to 0. A song with no `thin` list plays whole.
+   */
+  setMusicThin(level = 0) {
+    this._thin = Math.max(0, Math.floor(Number(level) || 0));
+    if (this.current && this.current.seq) this.current.seq.setMuted(this._thinned(this.current.seq.song));
+    return this;
+  }
+
+  get musicThin() { return this._thin; }
+
+  _thinned(song) {
+    return song && Array.isArray(song.thin) ? song.thin.slice(0, this._thin) : [];
   }
 
   /** True while any song is playing or still fading out. */
@@ -297,15 +317,17 @@ export class AudioEngine {
   }
 
   /**
-   * Render music and/or one SFX through a full engine into an OfflineAudioContext.
+   * Render music and/or one SFX through a full engine into an OfflineAudioContext. `thin` is the level the song is
+   * rendered at (setMusicThin): how many of the voices it lists are left out.
    * @returns {Promise<{ buffer: AudioBuffer, rms: number, peak: number, engine: AudioEngine }>}
    */
-  static async renderOffline({ music = null, sfx = null, seconds = 2, sampleRate = 44100, songs = SONGS, volumes = null, limiter = true } = {}) {
+  static async renderOffline({ music = null, sfx = null, seconds = 2, sampleRate = 44100, songs = SONGS, volumes = null, limiter = true, thin = 0 } = {}) {
     const OAC = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
     if (!OAC) throw new Error('OfflineAudioContext is not available');
     const ctx = new OAC(1, Math.ceil(seconds * sampleRate), sampleRate);
     const engine = new AudioEngine({ context: ctx, destination: ctx.destination, songs, unlock: false, limiter });
     if (volumes) engine.setVolume(volumes);
+    if (thin) engine.setMusicThin(thin);
     if (music) {
       const seq = engine.playMusic(music, { fade: 0 });
       if (!seq) throw new Error(`renderOffline: unknown song "${music}"`);

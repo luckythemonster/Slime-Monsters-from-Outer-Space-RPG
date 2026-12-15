@@ -1,0 +1,114 @@
+{
+  "ch03_argument": [
+    { "teleport": { "map": "ch03_ya", "x": 1, "y": 6, "facing": "right", "fade": false } },
+    { "sprite": { "who": "player", "sheet": "diego" } },
+    { "despawn": "phoenix" },
+    { "despawn": "diego" },
+    { "set": { "meter": 50 } },
+    { "camera": { "fade": "in", "ms": 400 } },
+    { "move": { "who": "player", "path": "RRR", "speed": "run" } },
+    { "face": { "who": "player", "dir": "down" } },
+    { "say": "We are all slime.", "who": "potato", "at": "pile" },
+    { "say": "The Sharpie ink burns our porous skin.", "who": "potato", "at": "pile" },
+    { "say": "Rice is the superior side dish.", "who": "potato", "at": "pile" },
+    { "say": "Okay, look, I hear your trauma about the ink, but you guys really need to stop internalizing this anti-tuber propaganda! Rice is a filler. You have potassium!", "who": "diego", "portrait": "diego_panic" },
+    { "sfx": "whisper" },
+    { "anim": { "who": "pile", "key": "obj_potato_pile_gather" } },
+    { "camera": { "bend": 60 } },
+    { "say": "The merch agrees with itself. All at once.", "who": "narrator" },
+    { "set": { "flags.ch03_tuberStarted": true } },
+    { "save": { "auto": true } },
+    { "battle": "ch03_great_tuber", "onWin": [{ "run": "ch03_whack" }] }
+  ],
+
+  "ch03_tuber_retry": [
+    { "sprite": { "who": "player", "sheet": "diego" } },
+    { "despawn": "phoenix" },
+    { "despawn": "diego" },
+    { "set": { "meter": 50 } },
+    { "say": "The merch agrees with itself. Again.", "who": "narrator" },
+    { "battle": "ch03_great_tuber", "onWin": [{ "run": "ch03_whack" }] }
+  ],
+
+  "ch03_whack": [
+    { "music": null, "cut": true },
+    { "word": { "word": "whack", "fill": true, "ms": 900, "text": "WHACK", "shake": 300, "refresh": true }, "then": [
+      { "set": { "flags.tuberDone": true } }
+    ] },
+    { "say": "Oh no! The merch! I'm sorry, little guys! The universe is chaotic!", "who": "diego", "portrait": "diego_panic" },
+    { "spawn": { "id": "alibi", "sprite": "alibi_carry", "x": 3, "y": 10, "facing": "left", "type": "npc" } },
+    { "camera": { "pan": { "x": 56, "y": 168, "ms": 500 } } },
+    { "wait": 500 },
+    { "camera": { "follow": "player" } },
+    { "sprite": { "who": "player", "sheet": "diego_crawl" } },
+    { "spawn": { "id": "lucky_s", "sprite": "lucky_deflated", "x": 0, "y": 6, "facing": "right", "type": "npc" } },
+    { "move": { "who": "lucky_s", "path": "RR", "wait": false } },
+    { "spawn": { "id": "phoenix_s", "sprite": "phoenix", "x": 0, "y": 7, "facing": "right", "type": "npc" } },
+    { "move": { "who": "phoenix_s", "path": "RU" } },
+    { "face": { "who": "alibi", "toward": "player" } },
+    { "say": "You bring stolen agricultural waste into a venue. You draw on it with markers. Your guitarist is having a psychotic break on the floor.", "who": "alibi" },
+    { "face": { "who": "alibi", "toward": "lucky_s" } },
+    { "say": "You don't care about the craft. You just want an excuse to be loud. This is a joke.", "who": "alibi" },
+    { "sprite": { "who": "lucky_s", "sheet": "lucky_bruised" } },
+    { "sprite": { "who": "phoenix_s", "sheet": "phoenix_melt" } },
+    { "wait": 800 },
+    { "say": "Get this garbage out of my way before I start my set.", "who": "alibi" },
+    { "move": { "who": "alibi", "path": "LLUUUL" } },
+    { "despawn": "alibi" },
+    { "give": { "word": "whack", "toast": "New word: WHACK." } },
+    { "run": "ch03_rock_bottom" }
+  ],
+
+  "ch03_rock_bottom": [
+    { "sprite": { "who": "player", "sheet": "diego" } },
+    { "face": { "who": "player", "toward": "lucky_s" } },
+    { "say": "Hey man, don't listen to him. His aura is entirely focused on output instead of process. Also, I think we lost one under the sci-fi shelves.", "who": "diego", "portrait": "diego_peace" },
+    { "say": "Just... just pack it up, Diego. We're done.", "who": "lucky", "portrait": "lucky_bruised" },
+    { "deadline": { "runOut": true } },
+    { "sfx": "phone_buzz" },
+    { "insert": { "sprite": "obj_phone", "screen": { "x": 12, "y": 23, "w": 72, "h": 92 }, "pages": [["EVICTION", "FINALIZED", "", "PLEASE", "VACATE"]] } },
+    { "deadline": { "label": "EVICTION", "value": "FINALIZED" } },
+    { "if": "inventory.has('damage_number')", "then": [
+      { "say": "Lucky types a number into the rent portal. It is the biggest number Lucky has.", "who": "narrator" },
+      { "insert": { "sprite": "obj_phone", "screen": { "x": 12, "y": 23, "w": 72, "h": 92 }, "pages": [["RENT", "PORTAL", "", "AMOUNT:", "{var:bestSwing}"], ["PAYMENT", "DECLINED", "", "NOT A", "CURRENCY"]] } }
+    ] },
+    { "say": "My brain thinks we are officially unhoused.", "who": "phoenix", "portrait": "phoenix_deadpan" },
+    { "blackout": { "ms": 300, "hold": 400, "refresh": true }, "then": [
+      { "set": { "flags.evictionFinalized": true } },
+      { "setEntity": { "id": "player", "x": 2, "y": 6, "facing": "right" } },
+      { "fieldStatus": { "who": "lucky", "id": "BRUISED", "sheet": "lucky_bruised" } },
+      { "despawn": "lucky_s" },
+      { "despawn": "phoenix_s" }
+    ] },
+    { "toast": "Pack up the merch.", "tip": true }
+  ],
+
+  "ch03_under_the_shelves": [
+    { "if": "flags.littleGuyFound", "then": [
+      { "say": "Dust under the shelves. A clean spot where something was.", "who": "narrator" }
+    ], "else": [
+      { "if": "!flags.tuberDone", "then": [
+        { "say": "A dark gap under the shelves. It smells like a basement.", "who": "narrator" }
+      ], "else": [
+        { "say": "Something under the shelves is glowing. It is not hiding. It is just under there.", "who": "narrator" },
+        { "insert": { "sprite": "obj_potato_sharpie", "frame": 1, "text": "\"We are all slime.\"" } },
+        { "say": "There you are, little guy.", "who": "diego", "portrait": "diego_peace" },
+        { "set": { "flags.littleGuyFound": true } },
+        { "inc": { "vars.ch03_potatoes": 1 } },
+        { "run": "ch03_packed_check" }
+      ] }
+    ] }
+  ],
+
+  "ch03_potato": [
+    { "pickup": { "prefix": "potato_", "inc": "vars.ch03_potatoes", "flag": "ch03_got_", "helpers": ["phoenix", "diego"] } },
+    { "run": "ch03_packed_check" }
+  ],
+
+  "ch03_packed_check": [
+    { "if": "(vars.ch03_potatoes >= 13 || (vars.ch03_potatoes >= 12 && !flags.littleGuyFound)) && !flags.ch03_packed", "then": [
+      { "set": { "flags.ch03_packed": true } },
+      { "toast": "The merch is packed." }
+    ] }
+  ]
+}

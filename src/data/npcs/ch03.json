@@ -1,0 +1,9 @@
+{
+  "alibi": { "name": "Alibi", "portrait": "alibi", "blip": "D3" },
+  "page": { "name": "Page", "portrait": "page", "blip": "A5", "small": true },
+  "potato": { "name": "Potato", "window": "whisper", "blip": "G5" },
+  "room": { "name": "The room", "window": "caption", "small": true },
+  "voice": { "name": "VOICE", "blip": "C3" },
+  "reader": { "name": "Reader", "blip": "E4" },
+  "dropout": { "name": "Dropout", "blip": "B3" }
+}

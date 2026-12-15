@@ -9,6 +9,46 @@
     "canFlee": true,
     "script": null
   },
+  "dev_quiet_fish": {
+    "name": "Dev Fish",
+    "enemies": [
+      "dev_fish"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "dev_quiet_stack": {
+    "name": "Dev Stack",
+    "enemies": [
+      "dev_fish",
+      "dev_cart",
+      "dev_catalog"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "dev_quiet_talk": {
+    "name": "Dev Tomato",
+    "enemies": [
+      "dev_tomato"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "dev_quiet_loud": {
+    "name": "Dev Loud Room",
+    "enemies": [
+      "dev_catalog"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "noiseStart": 8,
+    "bajonka": false,
+    "script": null
+  },
   "alley_drone": {
     "name": "Retrieval Drone",
     "enemies": [
@@ -382,5 +422,138 @@
     "script": "ch02_riot_solo",
     "countIn": "none",
     "groove": 3
+  },
+  "ch03_quiet_please": {
+    "name": "QUIET, PLEASE",
+    "enemies": [
+      "squeaky_cart",
+      "silverfish",
+      "silverfish"
+    ],
+    "background": "stacks",
+    "music": "battle",
+    "noFlee": true,
+    "bailReason": "It has the aisle.",
+    "toonStart": 25,
+    "bajonka": false,
+    "fixedXp": 50,
+    "fixedMoney": 7,
+    "script": "ch03_quiet_please"
+  },
+  "ch03_silverfish": {
+    "name": "Silverfish",
+    "enemies": [
+      "silverfish",
+      "silverfish",
+      "silverfish"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 22,
+    "fixedMoney": 5,
+    "script": null
+  },
+  "ch03_late_fees": {
+    "name": "Late Fees",
+    "enemies": [
+      "late_fee",
+      "late_fee"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 24,
+    "fixedMoney": 8,
+    "script": null
+  },
+  "ch03_cart_and_fish": {
+    "name": "A Squeaky Cart",
+    "enemies": [
+      "squeaky_cart",
+      "silverfish",
+      "silverfish"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 24,
+    "fixedMoney": 7,
+    "script": null
+  },
+  "ch03_card_catalog": {
+    "name": "THE CARD CATALOG",
+    "enemies": [
+      "card_catalog"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 12,
+    "script": "ch03_card_catalog"
+  },
+  "ch03_tomato": {
+    "name": "THE HEIRLOOM TOMATO",
+    "enemies": [
+      "heirloom_tomato"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 20,
+    "script": null
+  },
+  "ch03_tantrum": {
+    "name": "THE SET",
+    "enemies": [
+      "reading_room"
+    ],
+    "background": "library",
+    "music": "band_red_star_vanguard",
+    "musicContinue": true,
+    "noFlee": true,
+    "bailReason": "You are on stage.",
+    "noLose": true,
+    "toonStart": 50,
+    "noise": "stage",
+    "countIn": "lucky",
+    "fixedXp": 20,
+    "fixedMoney": 0,
+    "script": "ch03_tantrum",
+    "locks": [
+      {
+        "who": "lucky",
+        "cmd": "tune",
+        "reason": "Lucky will not stop to tune."
+      },
+      {
+        "who": "lucky",
+        "cmd": "item",
+        "reason": "Lucky will not stop to tune."
+      }
+    ],
+    "watchers": [
+      {
+        "id": "alibi",
+        "sprite": "alibi"
+      }
+    ]
+  },
+  "ch03_great_tuber": {
+    "name": "THE GREAT TUBER",
+    "enemies": [
+      "great_tuber"
+    ],
+    "background": "young_adult",
+    "music": "ch03_great_tuber",
+    "musicContinue": true,
+    "noFlee": true,
+    "only": [
+      "diego"
+    ],
+    "noiseStart": 8,
+    "toonStart": 50,
+    "allyTargets": [
+      "great_tuber"
+    ],
+    "fixedXp": 85,
+    "fixedMoney": 0,
+    "script": "ch03_great_tuber"
   }
 }

@@ -741,7 +741,123 @@ SFX.crash_big = function crash_big(s, { when, volume, pitch, dest }) {
   return 1.85;
 };
 
-/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen. */
+// ---- Chapter 3: the Library (docs/chapters/CH03_DESIGN.md "Audio") -------------------------------------------
+
+/** The Shush: one long breath through the teeth. A band of hiss that swells for most of a second and is cut off. */
+SFX.shush = function shush(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.9, volume: 0.5 * volume, filter: { type: 'bandpass', freq: 4200 * pitch, freqTo: 5200 * pitch, sweep: 0.9, Q: 0.7 }, env: E(0.06, 0.2, 0.85, 0.05), dest });
+  s.noise({ when, duration: 0.9, volume: 0.25 * volume, filter: { type: 'highpass', freq: 7000 }, env: E(0.1, 0.2, 0.8, 0.04), dest });
+  return 1.0;
+};
+
+/** A letter lights on the room's word: a small glassy tick, and a fifth over it. */
+SFX.letter_on = function letter_on(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 1568 * pitch, when, duration: 0.02, volume: 0.3 * volume, env: E(0.001, 0.015, 0.4, 0.02), dest });
+  s.tone({ wave: 'pulse', duty: 0.125, freq: 2349 * pitch, when: when + 0.02, duration: 0.02, volume: 0.16 * volume, env: E(0.001, 0.015, 0.3, 0.025), dest });
+  return 0.08;
+};
+
+/** One bad wheel (the Squeaky Cart), or a board at half the pitch: a thin pulse bent up and back down. */
+SFX.squeak = function squeak(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'pulse', duty: 0.125, freq: 2300 * pitch, slideFrom: 1500 * pitch, slideTime: 0.07, when, duration: 0.09, volume: 0.2 * volume, env: E(0.004, 0.05, 0.6, 0.03), vibrato: { rate: 45, depth: 90 }, dest });
+  s.tone({ wave: 'pulse', duty: 0.125, freq: 1900 * pitch, slideFrom: 2500 * pitch, slideTime: 0.06, when: when + 0.11, duration: 0.07, volume: 0.15 * volume, env: E(0.004, 0.04, 0.5, 0.03), vibrato: { rate: 45, depth: 90 }, dest });
+  return 0.24;
+};
+
+/** The deadline's last two minutes: a dry clock tick, once a second. */
+SFX.tick = function tick(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.008, volume: 0.4 * volume, filter: { type: 'bandpass', freq: 4500 * pitch, Q: 2 }, dest });
+  s.tone({ wave: 'triangle', freq: 2100 * pitch, when, duration: 0.008, volume: 0.22 * volume, env: E(0.001, 0.006, 0.3, 0.012), dest });
+  return 0.04;
+};
+
+/** The Librarian's date stamp: the ratchet, then the thunk on the desk. */
+SFX.stamp = function stamp(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.012, volume: 0.3 * volume, filter: { type: 'bandpass', freq: 3000 * pitch, Q: 1.5 }, dest });
+  const t = when + 0.05;
+  s.noise({ when: t, duration: 0.06, volume: 0.6 * volume, filter: { type: 'lowpass', freq: 1200 }, dest });
+  s.tone({ wave: 'triangle', freq: 80 * pitch, slideFrom: 190 * pitch, slideTime: 0.05, when: t, duration: 0.09, volume: 0.65 * volume, env: E(0.001, 0.07, 0.2, 0.04), dest });
+  return 0.2;
+};
+
+/** The potatoes speak: two soft breaths of air through a narrow band, barely there. */
+SFX.whisper = function whisper(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.09, volume: 0.14 * volume, filter: { type: 'bandpass', freq: 2400 * pitch, freqTo: 3200 * pitch, sweep: 0.09, Q: 1.8 }, env: E(0.02, 0.05, 0.3, 0.03), dest });
+  s.noise({ when: when + 0.11, duration: 0.12, volume: 0.1 * volume, filter: { type: 'bandpass', freq: 3000 * pitch, freqTo: 1900 * pitch, sweep: 0.12, Q: 1.8 }, env: E(0.03, 0.07, 0.2, 0.03), dest });
+  return 0.28;
+};
+
+/** A page turns: paper dragged across paper, and the flick at the end. */
+SFX.page_turn = function page_turn(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.14, volume: 0.22 * volume, filter: { type: 'bandpass', freq: 1800 * pitch, freqTo: 5200 * pitch, sweep: 0.14, Q: 0.9 }, env: E(0.03, 0.09, 0.3, 0.02), dest });
+  s.noise({ when: when + 0.15, duration: 0.02, volume: 0.3 * volume, filter: { type: 'highpass', freq: 4000 }, dest });
+  return 0.22;
+};
+
+/** Under the tarp: thirteen uneven ticks (the drum machine's 13/8, 3+3+3+2+2), a gap, thirteen more. */
+SFX.tick_138 = function tick_138(s, { when, volume, pitch, dest }) {
+  const groups = [3, 3, 3, 2, 2];
+  let t = when;
+  for (let bar = 0; bar < 2; bar++) {
+    for (const g of groups) {
+      for (let i = 0; i < g; i++) {
+        const accent = i === 0 ? 1 : 0.55;
+        s.noise({ when: t, duration: 0.008, volume: 0.3 * accent * volume, filter: { type: 'bandpass', freq: (accent === 1 ? 3800 : 5200) * pitch, Q: 2 }, dest });
+        s.tone({ wave: 'triangle', freq: (accent === 1 ? 1500 : 2100) * pitch, when: t, duration: 0.008, volume: 0.18 * accent * volume, env: E(0.001, 0.006, 0.3, 0.012), dest });
+        t += 0.1;
+      }
+    }
+    if (bar === 0) t += 0.3;
+  }
+  return t - when;
+};
+
+/** A folding table: the legs swing out with a scrape, two latches, and the top lands. */
+SFX.table_clack = function table_clack(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.18, volume: 0.2 * volume, filter: { type: 'bandpass', freq: 1400 * pitch, freqTo: 900 * pitch, sweep: 0.18, Q: 1.2 }, dest });
+  [0.2, 0.28].forEach((dt) => {
+    s.noise({ when: when + dt, duration: 0.015, volume: 0.4 * volume, filter: { type: 'bandpass', freq: 2600 * pitch, Q: 2 }, dest });
+    s.tone({ wave: 'triangle', freq: 980 * pitch, when: when + dt, duration: 0.02, volume: 0.25 * volume, env: E(0.001, 0.015, 0.2, 0.02), dest });
+  });
+  s.noise({ when: when + 0.4, duration: 0.07, volume: 0.5 * volume, filter: { type: 'lowpass', freq: 900 }, dest });
+  s.tone({ wave: 'triangle', freq: 110 * pitch, slideFrom: 170 * pitch, slideTime: 0.05, when: when + 0.4, duration: 0.09, volume: 0.45 * volume, env: E(0.001, 0.07, 0.2, 0.04), dest });
+  return 0.55;
+};
+
+/** A tall stool dragged into place: wood on tile, a low judder. */
+SFX.stool_scrape = function stool_scrape(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.42, volume: 0.28 * volume, filter: { type: 'bandpass', freq: 700 * pitch, Q: 1.4 }, env: E(0.02, 0.2, 0.7, 0.06), dest });
+  s.tone({ wave: 'sawtooth', freq: 62 * pitch, when, duration: 0.42, volume: 0.12 * volume, env: E(0.02, 0.2, 0.6, 0.06), vibrato: { rate: 22, depth: 12 }, dest });
+  return 0.5;
+};
+
+/** A rusted cash box set down: a tin clank, and the lid rattling once. */
+SFX.tin_clank = function tin_clank(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.03, volume: 0.4 * volume, filter: { type: 'bandpass', freq: 3400 * pitch, Q: 3 }, dest });
+  s.tone({ wave: 'square', freq: 740 * pitch, when, duration: 0.12, volume: 0.12 * volume, env: E(0.001, 0.1, 0.1, 0.06), dest });
+  s.tone({ wave: 'triangle', freq: 1110 * pitch, when, duration: 0.16, volume: 0.14 * volume, env: E(0.001, 0.12, 0.1, 0.08), dest });
+  s.noise({ when: when + 0.14, duration: 0.02, volume: 0.22 * volume, filter: { type: 'bandpass', freq: 3000 * pitch, Q: 3 }, dest });
+  return 0.32;
+};
+
+/** A signature without looking: three quick strokes of a pen and the flick off the end. */
+SFX.scribble = function scribble(s, { when, volume, pitch, dest }) {
+  [0, 0.09, 0.2].forEach((dt, i) => {
+    s.noise({ when: when + dt, duration: 0.07 + i * 0.02, volume: 0.18 * volume, filter: { type: 'bandpass', freq: (3600 - i * 500) * pitch, freqTo: (4400 - i * 300) * pitch, sweep: 0.07, Q: 1.6 }, env: E(0.005, 0.04, 0.5, 0.02), dest });
+  });
+  s.noise({ when: when + 0.34, duration: 0.03, volume: 0.22 * volume, filter: { type: 'highpass', freq: 5000 }, dest });
+  return 0.4;
+};
+
+/** A book slides home into a gap one book wide: paper on wood, then a soft stop. */
+SFX.book_slide = function book_slide(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.24, volume: 0.22 * volume, filter: { type: 'bandpass', freq: 1200 * pitch, freqTo: 2200 * pitch, sweep: 0.24, Q: 1 }, env: E(0.02, 0.1, 0.6, 0.04), dest });
+  s.noise({ when: when + 0.25, duration: 0.04, volume: 0.35 * volume, filter: { type: 'lowpass', freq: 700 }, dest });
+  s.tone({ wave: 'triangle', freq: 140 * pitch, when: when + 0.25, duration: 0.05, volume: 0.25 * volume, env: E(0.001, 0.04, 0.2, 0.03), dest });
+  return 0.34;
+};
+
+/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
   'level_up', 'item', 'door', 'sneeze', 'feedback', 'drum_hit', 'cymbal', 'ko', 'flee', 'save',
@@ -752,6 +868,8 @@ export const SFX_NAMES = Object.freeze([
   'rail_chime', 'pa_ding', 'rail_clack',
   'thruster', 'door_soft', 'toll_chime', 'bonk_hull', 'validate', 'squelch_big', 'fuzz_click', 'lock_on', 'zap', 'roof_boom',
   'rifle_clatter', 'clipboard_slap', 'phone_buzz', 'crash_big',
+  'shush', 'letter_on', 'squeak', 'tick', 'stamp', 'whisper', 'page_turn',
+  'tick_138', 'table_clack', 'stool_scrape', 'tin_clank', 'scribble', 'book_slide',
 ]);
 
 export default SFX;

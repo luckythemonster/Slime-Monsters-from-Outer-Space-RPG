@@ -6,6 +6,8 @@ import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
 import { runShop } from './Shop.js';
 import { slotRows } from './SaveSlots.js';
+import * as Deadline from './Deadline.js';
+import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 
@@ -15,7 +17,13 @@ export const COMMANDS = new Set([
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
+  'deadline', 'noise', 'fieldStatus', 'pickup',
 ]);
+
+/** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
+export const BENCH_NOTE = 'With the amp.';
+/** The var a benched member's note is kept under. */
+export const benchNoteVar = (id) => `benchNote_${id}`;
 
 const END = Symbol('end');
 
@@ -214,8 +222,10 @@ export class EventRunner {
   /**
    * {"say": "text", "who": "dad", "portrait": "...", "collapse": true, "shake": true, "window": "ff"}
    * `who` resolves through the speaker registry (characters.json + src/data/npcs/*.json): name tag,
-   * default portrait, `window` ("ff" = the FF blue gradient, "caption" = Ryan's square box) and
-   * `blip` (text_blip pitch). `{var:…}` is expanded here so wrapping sees the final text.
+   * default portrait, `window` ("ff" = the FF blue gradient, "caption" = Ryan's square box, "whisper" = the
+   * potatoes' jagged green balloon) and `blip` (text_blip pitch). `"small": true` sets the line in small type
+   * (a whisper always is; a speaker whose record says `small` always whispers, like PAGE). `"at": "<entity>"` hangs a whisper over that entity's head, wherever the camera is.
+   * `{var:…}` is expanded here so wrapping sees the final text.
    */
   async cmd_say(text, cmd) {
     const who = cmd.who || 'narrator';
@@ -229,7 +239,20 @@ export class EventRunner {
       blip: cmd.blip || (def ? def.blip : undefined),
       collapse: !!cmd.collapse,
       shake: !!cmd.shake,
+      small: !!(cmd.small ?? (def ? def.small : false)),
+      at: cmd.at ? this.anchorOf(cmd.at) : undefined,
     });
+  }
+
+  /** The top-centre of an entity's sprite in screen pixels (`{ x, y, h }`), or undefined when it is not on the map. */
+  anchorOf(who) {
+    const ex = this.explore;
+    let e = ex.entities.get(who === 'player' ? 'player' : who);
+    if (!e && typeof ex.follower === 'function') e = ex.follower(who);
+    const cam = ex.cameras && ex.cameras.main;
+    if (!e || !cam) return undefined;
+    const h = e.displayHeight || 16;
+    return { x: Math.round(e.x - cam.scrollX), y: Math.round(e.y - h - cam.scrollY), h };
   }
 
   /**
@@ -283,7 +306,7 @@ export class EventRunner {
     // {"give": {"chops": 1, "who": ["lucky", "phoenix", "diego"]}}: skill points (docs/PROGRESSION.md), to members in the band.
     if (arg.chops) {
       for (const id of [].concat(arg.who || [])) { const m = this.state.party.get(id); if (m) m.chops = (m.chops || 0) + arg.chops; }
-      if (arg.toast !== false) await this.toast(arg.toast || `CHOP +${arg.chops}.`);
+      if (arg.toast !== false) await this.toast(arg.toast || `JAMMY +${arg.chops}.`);
     }
     // {"give": {"word": "squelch"}}: a NOISE word collected from a set piece (GameState.words).
     if (arg.word && !this.state.words.includes(arg.word)) {
@@ -297,8 +320,20 @@ export class EventRunner {
     if (arg.money) this.state.addMoney(-arg.money);
   }
 
-  /** {"party": {"add": "diego", "levelFrom": "lucky", "toast": "..."}}: `levelFrom` joins at that member's level and XP. */
+  /**
+   * {"party": {"add": "diego", "levelFrom": "lucky", "toast": "..."}}: `levelFrom` joins at that member's level and XP.
+   * {"party": {"bench": "sticky", "note": "With the amp."}} benches a member: in the band, earning XP, listed in the
+   * menus with the note, not on stage and not in the line. {"party": {"field": "sticky"}} puts them back.
+   */
   async cmd_party(arg) {
+    if (arg.bench) {
+      this.state.set(`flags.${benchFlag(arg.bench)}`, true);
+      this.state.vars[benchNoteVar(arg.bench)] = this.text(arg.note || BENCH_NOTE);
+    }
+    if (arg.field) {
+      this.state.set(`flags.${benchFlag(arg.field)}`, false);
+      delete this.state.vars[benchNoteVar(arg.field)];
+    }
     if (arg.add) {
       const was = this.state.party.has(arg.add);
       const m = this.state.party.add(arg.add);
@@ -425,18 +460,24 @@ export class EventRunner {
     else if (opts.text) await this.ui.say({ text: opts.text, who: 'narrator' });
   }
 
-  /** {"music": "id"} / {"music": null} / {"music": {"volume": 0.3}} (duck the playing song; 1 restores it). */
-  cmd_music(id) {
+  /**
+   * {"music": "id"} / {"music": null} / {"music": {"volume": 0.3}} (duck the playing song; 1 restores it).
+   * `"cut": true` beside it stops (or starts) with no fade: {"music": null, "cut": true} is every voice gone at
+   * once, with no tail. Silence is scored (docs/chapters/CH03_DESIGN.md "Audio").
+   */
+  cmd_music(id, cmd = null) {
     const a = this.audio;
     if (!a) return;
+    const cut = !!(cmd && cmd.cut);
     if (id && typeof id === 'object') {
       if (id.volume !== undefined && typeof a.setMusicLevel === 'function') a.setMusicLevel(Number(id.volume), { ramp: id.ramp ?? 0.3 });
-      if (id.id !== undefined) this.cmd_music(id.id);
+      if (id.id !== undefined) this.cmd_music(id.id, { cut: cut || !!id.cut });
       return;
     }
     // AudioEngine fades are in seconds (ARCHITECTURE §7), like every other playMusic/stopMusic caller.
-    if (id === null || id === undefined || id === '') { if (typeof a.stopMusic === 'function') a.stopMusic({ fade: 0.3 }); }
-    else if (typeof a.playMusic === 'function') a.playMusic(id, { fade: 0.3 });
+    const fade = cut ? 0 : 0.3;
+    if (id === null || id === undefined || id === '') { if (typeof a.stopMusic === 'function') a.stopMusic({ fade }); }
+    else if (typeof a.playMusic === 'function') a.playMusic(id, { fade });
   }
 
   cmd_sfx(name) { this.sfx(name); }
@@ -446,7 +487,8 @@ export class EventRunner {
    * carries `ctx.ambush` (touched from behind) into the launch and reports the result via `ctx.onBattle`.
    */
   async cmd_battle(encounterId, cmd, ctx) {
-    const result = await this.explore.startBattle(encounterId, { ambush: !!ctx.ambush });
+    // A fight an enemy started inside the chase after a Shush opens with the band SHUSHED (engine/Noise.js).
+    const result = await this.explore.startBattle(encounterId, { ambush: !!ctx.ambush, shushed: !!(ctx.entity && ctx.entity.shushChase) });
     if (typeof ctx.onBattle === 'function') ctx.onBattle(result);
     if (result === 'win' && Array.isArray(cmd.onWin)) return this.exec(cmd.onWin, ctx);
     if (result === 'lose') {
@@ -512,9 +554,128 @@ export class EventRunner {
   /**
    * {"word": {"word": "squelch", "x": 6, "y": 8, "ms": 900, "shake": 300}}: an SFX word lands on the map as an
    * object (Toon 2 and up: sound effects are things). Tile coordinates; it bounces in, holds and is gone.
+   * {"word": {"word": "shh", "text": "SHHHHHHHHH!", "fill": true}} fills the screen with it, and `"over": true`
+   * draws it white over a `blackout`. A `then` beside it runs while the word is up: behind a word that fills the
+   * screen, things can come and go (`spawn`, `despawn`) and be there, or gone, when it lifts. `"refresh": true`
+   * re-reads the map's entity conditions once the `then` has run, so what a flag set there shows or hides is
+   * already in place when the word lifts (the WHACK: the table on its side, the potatoes on the floor).
    */
-  async cmd_word(arg) {
-    if (typeof this.explore.showWord === 'function') await this.explore.showWord(arg);
+  async cmd_word(arg, cmd, ctx) {
+    if (typeof this.explore.showWord !== 'function') return undefined;
+    const opts = arg && typeof arg === 'object' ? { ...arg } : { word: String(arg) };
+    if (typeof opts.text === 'string') opts.text = this.text(opts.text);
+    let result;
+    const refresh = !!opts.refresh;
+    delete opts.refresh;
+    if (cmd && Array.isArray(cmd.then)) {
+      opts.under = async () => {
+        result = await this.exec(cmd.then, ctx);
+        if (refresh && !this.destroyed) this.explore.refreshConditions();
+      };
+    }
+    await this.explore.showWord(opts);
+    return result;
+  }
+
+  /**
+   * {"deadline": {"label": "EVICTION", "seconds": 1200}} starts the clock on the deadline tag (engine/Deadline.js).
+   * {"deadline": {"runOut": true}} spins whatever is left down to 0:00 in two seconds, ticking. If nothing is left,
+   * nothing moves. {"deadline": {"label": "EVICTION", "value": "FINALIZED"}} stops the clock on a word, and
+   * {"deadline": null} takes the tag away.
+   */
+  async cmd_deadline(arg) {
+    const ex = this.explore;
+    const vars = this.state.vars;
+    const redraw = () => { if (typeof ex.refreshDeadline === 'function') ex.refreshDeadline(); };
+    if (!arg || typeof arg !== 'object') {
+      for (const k of ['deadlineLabel', 'deadlineValue', 'deadlineLeft', 'deadlineOut']) delete vars[k];
+      redraw();
+      return;
+    }
+    if (arg.runOut) {
+      if (!Deadline.isLive(this.state)) return;
+      const from = vars.deadlineLeft;
+      if (from > 0) {
+        const hold = typeof ex.holdClock === 'function';
+        if (hold) ex.holdClock(true);
+        try {
+          const steps = 24;
+          for (let i = 1; i <= steps && !this.destroyed; i++) {
+            vars.deadlineLeft = Math.max(0, from * (1 - i / steps));
+            redraw();
+            if (i % 2 === 1) this.sfx('tick');
+            await this.delay(Math.round(2000 / steps));
+          }
+        } finally {
+          if (hold) ex.holdClock(false);
+        }
+      }
+      vars.deadlineLeft = 0;
+      vars.deadlineOut = true;
+      redraw();
+      return;
+    }
+    if (arg.seconds !== undefined) Deadline.start(this.state, { label: arg.label, seconds: Number(resolveValue(arg.seconds, this.state)) || 0 });
+    else Deadline.stop(this.state, { label: arg.label, value: arg.value !== undefined ? this.text(String(arg.value)) : undefined });
+    redraw();
+  }
+
+  /**
+   * {"noise": {"letters": 4}} sets the letters lit on the room's word (engine/Noise.js). {"noise": {"add": 1}}
+   * lights one (a negative number puts some out) and stops one short of a Shush: a script does not call her.
+   * {"noise": {"fade": true}} puts them all out.
+   */
+  cmd_noise(arg) {
+    if (typeof this.explore.scriptNoise === 'function') this.explore.scriptNoise(arg && typeof arg === 'object' ? arg : {});
+  }
+
+  /**
+   * {"fieldStatus": {"who": "lucky", "id": "BRUISED", "sheet": "lucky_bruised"}}: a status a member carries from
+   * map to map. Every fight opens with it, and with `sheet` their map sprite wears it. {"fieldStatus": {"who":
+   * "lucky", "clear": true}} takes it off. With a `sheet` and no `id` it is a look and not a status: Lucky stays
+   * magenta from room to room after Alibi, and no fight opens with anything. (A map's own `fieldStatus` is the
+   * other kind: MELTING in the Belt.)
+   */
+  cmd_fieldStatus(arg) {
+    const who = arg && arg.who;
+    if (!who) throw new Error('fieldStatus: needs "who"');
+    const vars = this.state.vars;
+    if (arg.clear || (!arg.id && !arg.sheet)) {
+      delete vars[fieldStatusVar(who)];
+      delete vars[fieldSheetVar(who)];
+    } else if (!arg.id) {
+      delete vars[fieldStatusVar(who)];
+      vars[fieldSheetVar(who)] = String(arg.sheet);
+    } else {
+      vars[fieldStatusVar(who)] = String(arg.id);
+      if (arg.sheet) vars[fieldSheetVar(who)] = String(arg.sheet); else delete vars[fieldSheetVar(who)];
+    }
+    if (typeof this.explore.refreshFieldSheet === 'function') this.explore.refreshFieldSheet(who);
+  }
+
+  /**
+   * {"pickup": {"prefix": "potato_", "inc": "vars.ch03_potatoes", "flag": "ch03_got_", "helpers": ["phoenix",
+   * "diego"], "sfx": "item"}}, in the script of a thing the player picks up off the floor. It is booked
+   * (`flags.<flag><its id>`, and the count goes up) and taken off the map. Then one of the `helpers` walks to the
+   * nearest thing left whose id starts with `prefix` and takes that one too, so the count moves by two. A map
+   * entity that can be picked up carries the condition `!flags.<flag><its id>`.
+   */
+  cmd_pickup(arg, cmd, ctx) {
+    const e = ctx && ctx.entity;
+    if (!e) throw new Error('pickup: only in the script of the thing picked up');
+    const book = (thing) => {
+      thing.claimed = true;
+      if (arg.flag) this.state.set(`flags.${arg.flag}${thing.id}`, true);
+      if (arg.inc) this.state.inc(arg.inc, 1);
+    };
+    const sound = arg.sfx === false ? null : (arg.sfx || 'item');
+    // A helper already on the way to this one booked it when they set off: the player beat them to it.
+    if (!e.claimed) book(e);
+    if (sound) this.sfx(sound);
+    this.explore.despawnEntity(e.id);
+    if (Array.isArray(arg.helpers) && arg.helpers.length && arg.prefix && typeof this.explore.helperPickup === 'function') {
+      this.explore.helperPickup({ prefix: arg.prefix, helpers: arg.helpers, book, sfx: sound });
+    }
   }
 
   /** {"toast": "text", "tip": true}: a top notification on its own (how-to lines are `tip`). */
@@ -547,16 +708,30 @@ export class EventRunner {
 
   /**
    * {"save": true} / {"save": {"prompt": "INITIAL HERE TO…"}} → the clipboard prompt; {"save": {"auto": true}}
-   * → silent autosave. A manual save bumps vars.saveCount, restores AMP and plays `save`.
+   * → silent autosave. A manual save bumps vars.saveCount, restores AMP and plays `save`. With no `prompt` it is
+   * the save point's own (`prompt` on the entity whose script this is), then the default.
+   * `"pages": true` keeps the Band Agreement's page count true (`vars.contractPages`: three, one for every page
+   * initialed and one for every page BAJONKA added). A save that is initialed signs BAJONKA's new page too when
+   * one is due (`flags.bajonkaPageDue`); DECLINE and an autosave leave it due.
    */
-  async cmd_save(arg) {
+  async cmd_save(arg, cmd, ctx) {
     if (arg && typeof arg === 'object' && arg.auto) { this.autosave(); return; }
-    const prompt = (arg && typeof arg === 'object' && arg.prompt) || SAVE_PROMPT;
+    const opts = arg && typeof arg === 'object' ? arg : {};
+    const point = ctx && ctx.entity && ctx.entity.def ? ctx.entity.def : null;
+    const prompt = opts.prompt || (point && point.type === 'save' && point.prompt) || SAVE_PROMPT;
     // The prompt keeps every word: it wraps onto up to two disabled rows above the pages.
     const promptRows = wrapWords(this.text(prompt), PROMPT_COLS, 2).map((label) => ({ label, disabled: true }));
     const first = promptRows.length;
     const rows = [...promptRows, ...this.slotRows(), { label: 'DECLINE', hint: 'Not today.' }];
-    const idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: first - 1 + Math.min(SAVE_SLOTS, this.activeSlot()) });
+    // The clipboard is not play time: a live deadline holds while it is out.
+    const hold = typeof this.explore.holdClock === 'function';
+    if (hold) this.explore.holdClock(true);
+    let idx;
+    try {
+      idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: first - 1 + Math.min(SAVE_SLOTS, this.activeSlot()) });
+    } finally {
+      if (hold) this.explore.holdClock(false);
+    }
     const slot = idx >= first && idx < first + SAVE_SLOTS ? idx - first + 1 : 0;
     if (!slot) {
       await this.ui.say({ text: 'The clipboard does not move.', who: 'narrator' });
@@ -564,10 +739,13 @@ export class EventRunner {
     }
     const count = this.state.inc('vars.saveCount', 1);
     for (const m of this.state.party.members) this.state.party.heal(m.id, { amp: 999 });
+    const newPage = !!this.state.flags.bajonkaPageDue;
+    if (newPage) this.state.set('flags.bajonkaPageDue', false);
+    if (opts.pages) this.state.set('vars.contractPages', 3 + count + (Number(this.state.vars.bajonkaPages) || 0));
     this.state.save(slot);
     this.saveSlot = slot;
     this.sfx('save');
-    await this.toast(`You initial page ${count}. Bajonka sneezes.`);
+    await this.toast(newPage ? `You initial page ${count}. And the new one. Bajonka sneezes.` : `You initial page ${count}. Bajonka sneezes.`);
   }
 
   async cmd_shop(shopId) {

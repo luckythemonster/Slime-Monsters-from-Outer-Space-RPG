@@ -89,5 +89,24 @@
       "beatup_guitar",
       "the_mohawk"
     ]
+  },
+  "ch03_things": {
+    "name": "The Library of Things",
+    "keeper": "page",
+    "greeting": "(Deposits are final.)",
+    "items": [
+      "felt_pick",
+      "zine",
+      "mixtape",
+      "coffee",
+      "tupperware",
+      "jumper_cables",
+      "hotdish",
+      "dewey_decimator",
+      "reference_bass",
+      "card_catalog_cab",
+      "studded_cardigan"
+    ],
+    "buys": false
   }
 }

@@ -89,6 +89,17 @@ for (const [id, song] of Object.entries(SONGS)) {
   check(`song ${id}: compiles (${c.bars} bars, ${c.totalSteps} steps, ${c.duration.toFixed(1)} s)`,
     c.totalSteps === c.bars * c.stepsPerBar && c.channels.every((ch) => ch.events.length > 0) && c.loopLen > 0, { counts });
 }
+// Chapter 3: a song may list the voices it gives up as the room gets loud (`thin`), and the cues the engine calls
+// are in (the word's letters, the Shush, the cart, the clock, the slip's stamp, the whisper window, a page).
+const thinSong = { ...SONGS.snow, id: 'thin_test', thin: Object.keys(SONGS.snow.channels) };
+check('thin: a list of the song\'s own channels validates', validateSong(thinSong).length === 0, { errs: validateSong(thinSong) });
+check('thin: an unknown channel is an error, and so is anything that is not a list',
+  validateSong({ ...thinSong, thin: ['nope'] }).length === 1 && validateSong({ ...thinSong, thin: 'pulse1' }).length === 1,
+  { unknown: validateSong({ ...thinSong, thin: ['nope'] }), notList: validateSong({ ...thinSong, thin: 'pulse1' }) });
+const CH3_ENGINE_SFX = ['shush', 'letter_on', 'squeak', 'tick', 'stamp', 'whisper', 'page_turn'];
+check('sfx: every Chapter 3 cue the engine calls has a recipe and is listed in SFX_NAMES', CH3_ENGINE_SFX.every((n) => typeof SFX[n] === 'function' && SFX_NAMES.includes(n)),
+  { missing: CH3_ENGINE_SFX.filter((n) => typeof SFX[n] !== 'function' || !SFX_NAMES.includes(n)) });
+
 // --- structural "listen" checks on the compiled event lists ---
 const compiled = Object.fromEntries(Object.entries(SONGS).filter(([, song]) => validateSong(song).length === 0).map(([id, song]) => [id, compileSong(song)]));
 const chan = (id, name) => compiled[id] && compiled[id].channels.find((c) => c.name === name);
@@ -181,6 +192,38 @@ for (const id of ['win_sting', 'level_up', 'game_over']) {
   const c = compiled[id];
   const max = { win_sting: 3, level_up: 2, game_over: 7 }[id];
   check(`${id}: one-shot jingle (loop:false, ≤ ${max} s)`, !c.loop && c.duration <= max, { duration: c.duration });
+}
+// Chapter 3, the Library: six songs. The stacks give up a voice for every three letters, the lead first and the bass
+// never; Alibi's set is 120 exactly with no accents and one kit bar; the Tuber is a 3/4 waltz with thirteen voices
+// in unison, each tuned its own way, and the battle thins it by size (seven, ten, thirteen).
+const CH3_SONGS = ['ch03_dock', 'ch03_library', 'ch03_stacks', 'ch03_rat_fight', 'ch03_alibi_set', 'ch03_great_tuber'];
+check('Chapter 3: the six Library songs are registered', CH3_SONGS.every((id) => SONGS[id]), { missing: CH3_SONGS.filter((id) => !SONGS[id]) });
+if (compiled.ch03_stacks) {
+  const thin = SONGS.ch03_stacks.thin || [];
+  check('ch03_stacks: the room thins it (lead, counter, steps) and the plucked bass never goes',
+    thin.join() === 'lead,counter,steps' && !thin.includes('pluck') && compiled.ch03_stacks.bpm === 96, { thin });
+}
+if (compiled.ch03_alibi_set) {
+  const c = compiled.ch03_alibi_set;
+  const accents = c.channels.reduce((n, ch) => n + ch.events.filter((e) => e.accent).length, 0);
+  const kitBars = new Set(['kick', 'clap', 'hats'].flatMap((n) => Object.values(SONGS.ch03_alibi_set.channels[n].patterns)));
+  const osmium = chan('ch03_alibi_set', 'osmium').events.filter((e) => e.note);
+  check('ch03_alibi_set: 120 BPM exactly, no accents, one bar per machine, one osmium note',
+    c.bpm === 120 && accents === 0 && kitBars.size === 3 && osmium.length === 1, { bpm: c.bpm, accents, kitBars: kitBars.size, osmium: osmium.length });
+}
+if (compiled.ch03_rat_fight) {
+  const c = compiled.ch03_rat_fight;
+  check('ch03_rat_fight: 190 BPM, about twenty seconds, the tape alone for one bar', c.bpm === 190 && c.duration >= 18 && c.duration <= 22 && SONGS.ch03_rat_fight.loopStart === 1,
+    { bpm: c.bpm, duration: c.duration });
+}
+if (compiled.ch03_great_tuber) {
+  const song = SONGS.ch03_great_tuber, c = compiled.ch03_great_tuber;
+  const voices = Object.keys(song.channels).filter((n) => /^v\d+$/.test(n));
+  const tunings = new Set(voices.map((n) => `${song.channels[n].detune}/${song.channels[n].octave || 0}`));
+  const unison = voices.every((n) => song.channels[n].patterns === song.channels.v1.patterns);
+  check('ch03_great_tuber: a 3/4 waltz at 108, thirteen voices in unison each tuned its own way, thinned 6/3/0 by size',
+    c.beatsPerBar === 3 && c.bpm === 108 && voices.length === 13 && tunings.size === 13 && unison && song.thin.length === 6 && song.thin.every((v) => voices.includes(v)),
+    { beatsPerBar: c.beatsPerBar, voices: voices.length, tunings: tunings.size, thin: song.thin });
 }
 check('parser: rejects bad note token', (() => { try { parseToken('H4'); return false; } catch { return true; } })());
 check('parser: rejects bad drum token', (() => { try { parseToken('x', 'drum'); return false; } catch { return true; } })());
@@ -338,6 +381,58 @@ try {
   check('mute: silences output; setVolume accepts object and positional', xf.muteBefore > 0.01 && xf.muted < 2e-3 && xf.vols.music === 0.3 && xf.vols.sfx === 0.5 && xf.vols2.music === 0.7,
     { muteBefore: xf.muteBefore, muted: xf.muted, vols: xf.vols, vols2: xf.vols2 });
   check('stopMusic: nothing playing afterwards', !xf.finalState.isMusicPlaying && xf.finalState.currentMusic === null, xf.finalState);
+
+  // --- Chapter 3: a cut is every voice gone at once, with no tail ({"music": null, "cut": true}) ---
+  const cut = await page.evaluate(async () => {
+    const h = window.__audioHarness;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    h.play('battle', { fade: 0 });
+    await wait(500);
+    const playing = h.rms();
+    h.stop({ fade: 0.3 });
+    await wait(80);
+    const fading = h.rms();
+    await wait(500);
+    h.play('battle', { fade: 0 });
+    await wait(500);
+    const again = h.rms();
+    h.stop({ fade: 0 });
+    await wait(80);
+    const afterCut = h.rms();
+    return { playing, fading, again, afterCut, state: h.state() };
+  });
+  check('cut: the default stop is still fading 80 ms later, and a cut is silent by then', cut.playing > 0.01 && cut.fading > 2e-3 && cut.again > 0.01 && cut.afterCut < 2e-3 && !cut.state.isMusicPlaying, cut);
+
+  // --- Chapter 3: music that follows the room, live. A voice leaves at the end of its note and comes back on its next ---
+  const thinRt = await page.evaluate(async () => {
+    const h = window.__audioHarness;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const { SONGS } = await import('/src/audio/songs/index.js');
+    const names = Object.keys(SONGS.snow.channels);
+    h.engine.registerSong({ ...SONGS.snow, id: 'thin_test', thin: names });
+    h.play('thin_test', { fade: 0 });
+    await wait(600);
+    const whole = h.rms();
+    h.engine.setMusicThin(names.length);
+    const muted = h.engine.sequencer.mutedChannels;
+    await wait(1500);
+    const none = h.rms();
+    h.engine.setMusicThin(1);
+    const one = h.engine.sequencer.mutedChannels;
+    await wait(900);
+    const some = h.rms();
+    // The level carries to the next song, and a song with no list plays whole whatever the level is.
+    h.play('battle', { fade: 0 });
+    await wait(500);
+    const other = { rms: h.rms(), muted: h.engine.sequencer.mutedChannels, level: h.engine.musicThin };
+    h.engine.setMusicThin(0);
+    h.stop({ fade: 0 });
+    await wait(120);
+    return { names, whole, muted, none, one, some, other, level: h.engine.musicThin };
+  });
+  check('thin, live: every voice named goes quiet, and one level leaves the rest playing',
+    thinRt.whole > 0.01 && thinRt.muted.join() === thinRt.names.join() && thinRt.none < 2e-3 && thinRt.one.join() === thinRt.names[0] && thinRt.some > 0.005, thinRt);
+  check('thin, live: a song with no list plays whole, and the level is the engine\'s until it is set back', thinRt.other.rms > 0.01 && thinRt.other.muted.length === 0 && thinRt.other.level === 1 && thinRt.level === 0, thinRt.other);
 
   // --- realtime SFX ---
   const sfxRt = await page.evaluate(async () => {
@@ -499,6 +594,26 @@ try {
   }
   if (listen.hallway) check('listen sticker_hallway: west_bank is quieter through the door', listen.hallway.hallway < listen.hallway.west * 0.8, listen.hallway);
   if (listen.palmers) check('listen six_inch_stage_ext: the melody is gone outside', listen.palmers.outside < listen.palmers.inside * 0.97, listen.palmers);
+
+  // --- Chapter 3, offline: each level of `thin` takes one more of the listed voices out of the render ---
+  const thinOff = await page.evaluate(async () => {
+    const { AudioEngine } = await import('/src/audio/AudioEngine.js');
+    const { SONGS } = await import('/src/audio/songs/index.js');
+    const names = Object.keys(SONGS.snow.channels);
+    const songs = { ...SONGS, thin_test: { ...SONGS.snow, id: 'thin_test', thin: names } };
+    const levels = [];
+    for (let level = 0; level <= names.length + 1; level++) {
+      const { rms, engine } = await AudioEngine.renderOffline({ music: 'thin_test', songs, seconds: 4, thin: level, limiter: false });
+      levels.push({ level, rms: +rms.toFixed(5), muted: engine.sequencer ? engine.sequencer.mutedChannels : [] });
+    }
+    const plain = await AudioEngine.renderOffline({ music: 'snow', seconds: 4, limiter: false });
+    const high = await AudioEngine.renderOffline({ music: 'snow', seconds: 4, thin: 3, limiter: false });
+    return { names, levels, plain: +plain.rms.toFixed(5), high: +high.rms.toFixed(5) };
+  });
+  check('thin, offline: every level is quieter than the one before, down to nothing',
+    thinOff.levels.every((l, i) => l.muted.join() === thinOff.names.slice(0, l.level).join() && (i === 0 || l.level > thinOff.names.length || l.rms < thinOff.levels[i - 1].rms))
+      && thinOff.levels[0].rms === thinOff.plain && thinOff.levels[thinOff.names.length].rms < 1e-4 && thinOff.levels[thinOff.names.length + 1].rms < 1e-4, thinOff);
+  check('thin, offline: a song with no list is the same render at any level', thinOff.high === thinOff.plain, { plain: thinOff.plain, high: thinOff.high });
 
   // --- offline SFX: every recipe is audible at once and silent after the duration it returns ---
   const sfxNames = await page.evaluate(() => window.__audioHarness.SFX_NAMES);

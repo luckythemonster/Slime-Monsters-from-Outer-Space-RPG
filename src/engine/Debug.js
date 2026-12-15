@@ -1,6 +1,8 @@
 // Debug/test API on window.__slime (ARCHITECTURE §9). Installed from main.js.
 import Phaser from 'phaser';
 import { services } from './services.js';
+import { setLetters } from './Noise.js';
+import * as Deadline from './Deadline.js';
 
 /** console.error + window errors captured from the moment captureErrors() runs. */
 export const lastErrors = [];
@@ -90,6 +92,9 @@ export function installDebug(game) {
     return !(ex.runner && ex.runner.running) && !ex.transitioning && !(ex.player && ex.player.moving) && ex.lockCount === 0;
   };
 
+  /** `__slime.noise`: a number, 'off' or null (see the property below). */
+  let noiseOverride = null;
+
   const api = {
     ready: readyPromise,
     get isReady() { return isReady; },
@@ -150,6 +155,38 @@ export function installDebug(game) {
     beat: null,
     /** Resolve the parking scene at once: 'clean' | 'bumps' | 'bajonka'. null plays it (?fast=1 parks it); 'play' always plays it. */
     parking: null,
+    /**
+     * The room's word (engine/Noise.js). A number lights that many letters on the map now, and every fight opens
+     * with that many while it stays set. 'off' turns the meter off, on the map and in battle. null is the game's own.
+     */
+    get noise() { return noiseOverride; },
+    set noise(v) {
+      noiseOverride = v === 'off' || typeof v === 'number' ? v : null;
+      if (typeof v === 'number' && services.state) setLetters(services.state, v);
+      const ex = explore();
+      if (ex && ex.player) { ex.meter.reset(); ex.refreshNoise(); }
+    },
+    /** TALK's handle, chosen for the player: 'fit' takes the finishing handle, 'miss' the first wrong one. null asks. */
+    talk: null,
+    /** BAJONKA's charge at the start of a fight: 'ready' | 'due' (the page is not initialed). null is the save's own. */
+    bajonka: null,
+    /** A number seeds every fight's dice (engine/battle/rng.js), so a test can replay one exactly. null rolls on the clock. */
+    seed: null,
+    /**
+     * The deadline tag (engine/Deadline.js). `deadline()` reads it: `{ text, live, urgent, out, left }` or null.
+     * `deadline(seconds)` puts that many seconds on a live clock, keeping its label (EVICTION when there is none).
+     */
+    deadline(seconds) {
+      const st = services.state;
+      if (!st) return null;
+      if (typeof seconds === 'number') {
+        Deadline.start(st, { label: st.vars.deadlineLabel || 'EVICTION', seconds });
+        const ex = explore();
+        if (ex && ex.player) ex.refreshDeadline();
+      }
+      const tag = Deadline.tag(st);
+      return tag ? { ...tag, left: Deadline.isLive(st) ? st.vars.deadlineLeft : null } : null;
+    },
     /** Options (TIMING, volumes, text speed) and the game-over count: engine/Settings.js. */
     get settings() { return services.settings; },
     /** The running battle scene (its `model`, `clock`, `hud`), or null. */
@@ -166,6 +203,9 @@ export function installDebug(game) {
         snap.overlay = ex.overlay ? ex.overlay.visible : null;
         snap.lights = (ex.lights || []).filter((l) => l.obj.visible).length;
         snap.hints = ex.hints ? ex.hints.debugState() : null;
+        // The room's word and the deadline tag, as drawn: `{ word, lit }`, and the tag's text.
+        snap.noise = ex.noiseHud ? { word: ex.noiseHud.word, lit: ex.noiseHud.lit } : null;
+        snap.deadline = ex.deadline && ex.deadline.text.active ? ex.deadline.text.text : null;
       }
       return snap;
     },

@@ -5,8 +5,9 @@
 // Pure module: no Phaser.
 import { CH01_SCRIPTS } from './ch01.js';
 import { CH02_SCRIPTS } from './ch02.js';
+import { CH03_SCRIPTS } from './ch03.js';
 
-const CHAPTER_TABLES = [CH01_SCRIPTS, CH02_SCRIPTS];
+const CHAPTER_TABLES = [CH01_SCRIPTS, CH02_SCRIPTS, CH03_SCRIPTS];
 
 function merge(tables) {
   const out = {};

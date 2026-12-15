@@ -31,7 +31,9 @@ One night, one eviction clock. **Locations:** the Earth-Remnant Library station 
 
 - **New:** NOISE meter and Shush; TALK; the Great Tuber (grows when hit, only TALK lowers Insecurity); a battle
   that is supposed to go badly (the Tantrum set, inputs degrade); the eviction clock goes live; networking
-  minigame; Sticky and the 13-step grid; the Dome (SHIELD against DONENESS, Shannon heckling as a debuff).
+  minigame; Sticky and the 13-step grid; the Dome (SHIELD against DONENESS, Shannon heckling as a debuff); the
+  BAJONKA command (Lucky's cancel key: a 32 px enemy is stacked in the dark, anything bigger is served and
+  loses a turn reading, and each call is one band agreement page, initialed at a save point before the next).
 - **Reads:** the sack of potatoes and the eviction warning from Chapter 2.
 - **Plants:** Little Guy (rides to the end). THE TRUNK FUND business card. The mop-dog in a security vest. Pete
   moves in. Alibi's first contempt. Lucky signs a contract without reading it.
@@ -53,6 +55,6 @@ One night, one eviction clock. **Locations:** the Earth-Remnant Library station 
 ## Fourth wall
 
 - **The title card.** Lucky: "Pick one." Phoenix: "My brain thinks the parenthetical is a threat."
-- **The contract.** After the third save in the chapter, inspecting the band agreement: Lucky: "Was this always this thick?" Phoenix: "My brain thinks it grows a page every time she sits down." Lucky: "Then stop sitting down." Bajonka sits down. One page. (The slice already counts `contractPages = 3 + saveCount`. This is the player's first hint the rider is in there.)
-- **312 on rent.** EVICTION FINALIZED. Lucky types 312 into the rent portal. PAYMENT DECLINED: NOT A CURRENCY. Then Phoenix's canon line: "My brain thinks we are officially unhoused."
+- **The contract.** At the third save point of the chapter, when Bajonka holds out the clipboard: Lucky: "Was this always this thick?" Phoenix: "My brain thinks it grows a page every time she sits down." Lucky: "Then stop sitting down." Bajonka sits down. One page. (The slice already counts `contractPages = 3 + saveCount`. This is the player's first hint the rider is in there.)
+- **312 on rent.** EVICTION FINALIZED. If the band still holds the number from the Riot Solo, Lucky types it into the rent portal: the player's own best swing, the one the key item is named for. PAYMENT DECLINED: NOT A CURRENCY. Lucky keeps the number. Then Phoenix's canon line: "My brain thinks we are officially unhoused."
 - **13/8, once.** Sticky's first win: the sting starts in 4/4, falls down the stairs in 13/8, lands on its feet. Lucky: "Better." (Shipped line.) The next win it is back to 4/4. Lucky: "It went back."
