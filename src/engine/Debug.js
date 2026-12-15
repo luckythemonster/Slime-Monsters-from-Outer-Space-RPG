@@ -170,6 +170,8 @@ export function installDebug(game) {
     talk: null,
     /** BAJONKA's charge at the start of a fight: 'ready' | 'due' (the page is not initialed). null is the save's own. */
     bajonka: null,
+    /** A number seeds every fight's dice (engine/battle/rng.js), so a test can replay one exactly. null rolls on the clock. */
+    seed: null,
     /**
      * The deadline tag (engine/Deadline.js). `deadline()` reads it: `{ text, live, urgent, out, left }` or null.
      * `deadline(seconds)` puts that many seconds on a live clock, keeping its label (EVICTION when there is none).

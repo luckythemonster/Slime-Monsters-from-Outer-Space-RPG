@@ -601,6 +601,12 @@ window.__slime = {
   beat: null,                   // 'on' | 'off' forces every timed riff; null judges it on the clock (and lands it under autoAdvance)
   parking: null,                // 'clean' | 'bumps' | 'bajonka' resolves the parking scene at once, in either variant; null plays it
                                 // (?fast=1 parks it); 'play' always plays it
+  noise: null,                  // a number lights that many letters of the room's word, and every fight opens with them; 'off'
+                                // turns the meter off; null is the game's own
+  talk: null,                   // 'fit' | 'miss' picks TALK's handle for the player; null asks
+  bajonka: null,                // 'ready' | 'due' sets BAJONKA's charge at the start of a fight; null is the save's own
+  seed: null,                   // a number fixes every fight's dice (engine/battle/rng.js); null rolls on the clock
+  deadline(seconds),            // the deadline tag { text, live, urgent, out, left }, or null; a number puts that many seconds on it
   settings,                     // services.settings: Options values and the game-over count (smfos.settings, smfos.meta)
   battle,                       // the running BattleScene (its model, clock and hud), or null
   waitFor(predicate, timeoutMs),

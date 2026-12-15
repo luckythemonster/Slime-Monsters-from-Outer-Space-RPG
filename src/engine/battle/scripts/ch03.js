@@ -81,13 +81,14 @@ function ch03_tantrum() {
   let notedRound = 0;
   const room = (m) => m.enemies().find((c) => c.id === 'reading_room');
   /** Alibi writes something down: one note, thirteen at most, and the line once a round at most. */
-  const note = (m, line = 'Alibi writes something down.') => {
+  // One line a round, so the pile of notes reads as a pile. A line of its own (`always`) is never swallowed.
+  const note = (m, line = 'Alibi writes something down.', always = false) => {
     if (done) return;
     const n = m.vars.alibiNotes || 0;
     if (n >= ALIBI_MAX) return;
     m.vars.alibiNotes = n + 1;
     m.emit({ type: 'stage', fx: 'note', id: 'alibi' });
-    if (notedRound !== m.round) { notedRound = m.round; m.text(line); }
+    if (always || notedRound !== m.round) { notedRound = m.round; m.text(line); }
   };
   const finale = (m) => {
     if (done) return;
@@ -162,7 +163,7 @@ function ch03_tantrum() {
     },
     onBajonka(m) {
       // Wasted the way everything else is: the room was reading anyway, and Alibi saw the lights come back on.
-      note(m, 'Alibi watches the lights come back on. He writes something down.');
+      note(m, 'Alibi watches the lights come back on. He writes something down.', true);
     },
     onRoundEnd(m, n) {
       if (n >= SET_ROUNDS) finale(m);

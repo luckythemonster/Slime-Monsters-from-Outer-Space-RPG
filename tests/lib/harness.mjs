@@ -198,6 +198,10 @@ export function pathFn({ tx, ty, adjacent = false }) {
     const [fw, fh] = e.footprint;
     for (let dx = 0; dx < fw; dx++) for (let dy = 0; dy < fh; dy++) solidEnt.add(`${e.tileX + dx},${e.tileY - dy}`);
   }
+  // `window.__pathAvoid` = { map, tiles: ['x,y', …] } (a suite that walks up to everything on a map): the ways out
+  // and the live triggers on that map are walked onto only as the target, never on the way to something else.
+  const avoid = window.__pathAvoid;
+  if (avoid && avoid.map === window.__slime.state.map) for (const t of avoid.tiles) solidEnt.add(t);
   const blocked = (x, y) => x < 0 || y < 0 || x >= w || y >= h || ex.built.solid[y * w + x] || solidEnt.has(`${x},${y}`);
   const goal = (x, y) => (adjacent ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty);
   if (goal(sx, sy)) return '';

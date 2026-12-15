@@ -2440,6 +2440,13 @@ group('script: ch03_tantrum (THE SET)', (check) => {
   const before = dg.vars.alibiNotes;
   dg.act('lucky', { cmd: 'bajonka', target: dg.enemies()[0].uid });
   check(hasStatus(dg.enemies()[0], 'READING') && textsOf(dg).includes('The Reading Room has been served. It was reading anyway.') && textsOf(dg).includes('Alibi watches the lights come back on. He writes something down.') && dg.vars.alibiNotes === before + 1, 'BAJONKA: served, READING, and one more note');
+  // Lucky out of AMP takes the round's note first; the call still gets its own line.
+  const dry = libBattle('ch03_tantrum', { state: libState({ level: 11 }), field: DRAG });
+  dry.find('lucky').amp = 0;
+  dry.start();
+  const dryNotes = dry.vars.alibiNotes;
+  dry.act('lucky', { cmd: 'bajonka', target: dry.enemies()[0].uid });
+  check(textsOf(dry).includes('Lucky has nothing left but volume.') && textsOf(dry).includes('Alibi watches the lights come back on. He writes something down.') && dry.vars.alibiNotes === dryNotes + 1, `BAJONKA after the round's note: its line still shows (${textsOf(dry).filter((t) => /Alibi|volume/.test(t)).join(' / ')})`);
   check(encounters.ch03_tantrum.noise === 'stage' && encounters.ch03_tantrum.countIn === 'lucky' && encounters.ch03_tantrum.musicContinue === true && encounters.ch03_tantrum.noLose === true, 'the slip over the word, Lucky counts it in, the song runs on');
   check(encounters.ch03_tantrum.watchers.some((w) => w.id === 'alibi'), 'Alibi watches from the back of the audience');
 });

@@ -48,6 +48,11 @@ const WORD_SHEETS = {
 };
 /** How a word reads when its sheet is not drawn yet, where the id does not spell it (the comic's own spellings). */
 const WORD_TEXT = { pop: 'POP!', krraaanng: 'KRRAAANNNG!' };
+/** `__slime.seed` (tests): a number fixes every fight's dice. Unset, they roll on the clock. */
+const debugSeed = () => {
+  const v = typeof window !== 'undefined' && window.__slime ? window.__slime.seed : null;
+  return typeof v === 'number' ? v : undefined;
+};
 // Each NOISE word has its own recipe (sfx.js); `thud` is the caption-card thud, the word is `thud_word`.
 const WORD_SFX = { pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big' };
 const WORD_SFX_FALLBACK = { squelch: 'squelch', zap: 'crack', boom: 'krathoom', click: 'cursor', smash: 'cymbal' };
@@ -128,7 +133,7 @@ export default class BattleScene extends Phaser.Scene {
       if (dbg.noise === 'off') noise = null;
       else if (typeof dbg.noise === 'number') noise = { word: 'SHHHHHHHHH', decay: 2, ...(noise || {}), letters: dbg.noise };
       if (dbg.bajonka === 'ready' || dbg.bajonka === 'due') { services.state.flags.bajonkaSummon = true; services.state.flags.bajonkaPageDue = dbg.bajonka === 'due'; }
-      this.model = buildBattle({ state: services.state, data: this.data_, encounterId: this.encounterId, encounter: enc, rng: makeRng(), ambush: this.ambush, fieldStatus: this.fieldStatus, difficulty: services.settings ? services.settings.difficulty : undefined, noise, shushed: this.shushed });
+      this.model = buildBattle({ state: services.state, data: this.data_, encounterId: this.encounterId, encounter: enc, rng: makeRng(debugSeed()), ambush: this.ambush, fieldStatus: this.fieldStatus, difficulty: services.settings ? services.settings.difficulty : undefined, noise, shushed: this.shushed });
       services.battle = this;
       this.clock = this.makeClock(enc);
       this.bg = new BattleBackground(this, enc.background || this.backgroundId, { depth: DEPTH.bg });

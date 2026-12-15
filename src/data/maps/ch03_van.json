@@ -117,7 +117,7 @@
       "id": "stick_bag",
       "type": "object",
       "sprite": "bag_map",
-      "x": 2,
+      "x": 10,
       "y": 7,
       "script": "ch03_van_stick_bag",
       "solid": true,
@@ -126,7 +126,7 @@
     {
       "id": "stick_space",
       "type": "object",
-      "x": 2,
+      "x": 10,
       "y": 7,
       "script": "ch03_van_stick_bag",
       "condition": "flags.warnerLeft"
