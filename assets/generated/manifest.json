@@ -12364,6 +12364,28 @@
       }
     ]
   },
+  "obj_fountain": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 2,
+    "names": [
+      "idle a",
+      "idle b (the water catches the light)"
+    ],
+    "anims": [
+      {
+        "key": "obj_fountain_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_gate_arm": {
     "type": "spritesheet",
     "frameWidth": 32,

@@ -356,6 +356,15 @@
       "w": 5,
       "script": "ch03_stacks_seeds",
       "solid": true
+    },
+    {
+      "id": "fountain",
+      "type": "object",
+      "sprite": "obj_fountain",
+      "x": 1,
+      "y": 17,
+      "script": "ch03_stacks_fountain",
+      "solid": true
     }
   ]
 }

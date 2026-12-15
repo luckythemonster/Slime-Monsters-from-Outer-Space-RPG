@@ -133,6 +133,11 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
     for (const f of fields) if (f.who === seed.id) opening.push(f.id);
     if (shushed && noise && enc.noise !== 'stage') opening.push('SHUSHED');
     for (const id of opening) if (!seed.status.includes(id) && seed.hp > 0) seed.status.push(id);
+    // A look a script carries on the field (`fieldStatus { who, sheet }`) comes on stage as the mood it shows:
+    // Lucky in magenta from the foil to the verdict plays the set in `lucky_battle_rage`.
+    const look = String((state.vars || {})[fieldSheetVar(seed.id)] || '');
+    if (/_rage$/.test(look)) seed.moodLock = 'rage';
+    else if (/_deflated$/.test(look)) seed.moodLock = 'deflated';
   }
   const inventory = state.inventory.list().filter((e) => (e.def.type || 'consumable') === 'consumable').map((e) => ({ id: e.id, qty: e.qty }));
   const script = enc.script && scripts[enc.script] ? scripts[enc.script]() : null;

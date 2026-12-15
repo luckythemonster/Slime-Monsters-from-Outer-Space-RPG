@@ -528,6 +528,42 @@ hits again at the top of the next round, free). The passives are named in `PASSI
 the drummer) and `second_opinion` (`model.planFor(enemy)` decides the enemy's next move now, emits `{ type: 'plan', who, move, targets }`,
 and `decide()` holds the enemy to it).
 
+### 8.3 Chapter 3 in the model
+
+`docs/chapters/CH03_DESIGN.md` ("Battle additions") is the spec; this is where it lives in the code.
+
+- **The room's word** (`model.noise`, from the map's `noise` through `buildBattle({ noise })`). `model.loudness(actor, action)` says how
+  many letters an action lights; `addNoise(n)` lights them; the tenth is `shush()` once the action has resolved (every member SHUSHED for
+  two rounds, Toon -25, every enemy with `traits.loud` DAZED). The end of a round puts out `decay`. An encounter with `"noise": "stage"`
+  draws the word under a paper slip and lights nothing; `"noiseStart": n` opens it with n lit. A move's `"loud": n` overrides its row and
+  `"silent": true` makes it 0. Hooks: `onNoise(model, letters, delta)`, `onShush(model, n)`. Events: `noise` (`all: true` lights every
+  letter at once), `shush` (`long: true` is the twelve-letter word).
+- **TALK.** An enemy's `"talk": { "bar", "start", "max", "tag", "states", "leave", "flag", "finish" }`. A state is `{ id, says, read,
+  drop, handles }`; a handle is `{ id, label, line, fit | answer }`, one fit a state. `model.talkMenu(uid, target)` is the list (the mercy
+  mark after two misses in a row, or on EASY; `finish` heads it at its number). `act(uid, { cmd: 'talk', target, handle })`. Hook:
+  `onTalk(model, actor, target, { fit, handle, finishing })`, before the bar moves.
+- **A bar in place of HP.** An enemy's `"bar": { "id", "start", "max", "win", "lose" }` makes it `noHp`: a hit does nothing but call
+  `onBarHit(model, target, { by, move, source, crit })`, and the script decides what it means. `model.changeBar(target, delta, { source,
+  by, force })` moves it; `bar.held = n` stops it rising for n rounds; reaching `win` or `lose` calls `onBarWin` / `onBarLose`. An enemy
+  with `"forms"` changes sheet and size through `model.transform(uid, { form })`.
+- **BAJONKA.** `model.bajonkaState(lucky)` and `model.bajonkaFate(target)`; `act('lucky', { cmd: 'bajonka', target })`. An enemy record
+  may carry `dog` (its question, or `false` for the "?"), `dogSmall` (asked in small type), `stacked` and `served`. `traits.fixture` is
+  never a target. Hook: `onBajonka(model, target, fate)`. `"bajonka": false` on an encounter does not draw the legend.
+- **Moves** added: `"ampLoss": n` with `"ampLine"` (a hit drains AMP), `"moneyLoss": n` (the mover holds what it took),
+  `"calls": "<enemy id>"` with `"max"` and `"callLine"` (it calls help, so many at a time), `"bar": n` (it moves its own bar),
+  `"selfStatus"`. **Traits** added: `holds` (the line when money it held comes back as it falls), `compound` with `compoundLine` (its ATK
+  rises that many percent at the end of every round), `bruise: { pct, max, line }` (a PHYS hit raises its ATK, so many times at most).
+  A combatant's `atkPct` is that growth.
+- **Encounter fields** added: `"only": ["diego"]` (who is on stage), `"allyTargets": [ids]` (enemies an ally riff can reach),
+  `"locks": [{ who, cmd | riff | branch, reason }]` (closed, with the reason the window shows), `"toonStart"`, `"watchers": [{ id,
+  sprite }]` (someone at the back of the audience who is not in the fight; `{ type: 'stage', fx: 'note', id }` has them write).
+- **The set's knobs**, for scripts: `model.surcharge[id]` (AMP added to that member's riffs), `model.drummerDrift` (ms the drummer's hit
+  lands off the lamp; the scene judges timed riffs against it), `model.noBandBonus`, `model.pin(target, status, reason)` (a status
+  nothing cures), `model.minHp` on an enemy (it holds there). A member who comes in wearing a `_rage` or `_deflated` look keeps that mood
+  for the fight (`moodLock`).
+- **Statuses** added: SHUSHED, DRAGGING (last every round, never locked in), BRUISED, READING (served: it loses its next turn), HERITAGE
+  (the Heirloom Tomato's ATK up).
+
 ## 9. Debug API (required; tests depend on it)
 
 Installed by `src/engine/Debug.js` on `window.__slime`:

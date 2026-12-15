@@ -960,6 +960,14 @@ group('chapter 3 engine', (check) => {
   check(some.found === 1 && some.credits[2].text === items.credit_ch03.desc && some.credits[0].text === null && some.credits[1].text === null, 'a credit sits on its chapter\'s line, with blanks above it');
   fresh.set('flags.ch02_valetDone', true);
   check(tabsPage(fresh, tabs).tabs.find((t) => t.id === 'valet').done === true, 'a settled tab is marked done');
+  // The one potato the band fights. The bible's rule is no potato enemies; the Great Tuber is the brief's mid-boss and
+  // the one exception (docs/chapters/CH03_DESIGN.md, "The rule: the potatoes are people"). It has no HP, nothing it
+  // does is an attack, and it is won by talking to it.
+  const potatoes = Object.keys(enemies).filter((id) => /potato|spud|tuber/i.test(id) || /potato|spud|tuber/i.test(enemies[id].name || ''));
+  const gt = enemies.great_tuber || {};
+  check(potatoes.join() === 'great_tuber', `the Great Tuber is the only potato enemy: ${potatoes.join(', ')}`);
+  check(!!gt.bar && !!gt.talk && Object.values(gt.skills || {}).every((sk) => !sk.pow), 'it has a bar and no HP, it can be talked to, and none of its moves is an attack');
+  check(Object.values(encounters).filter((e) => (e.enemies || []).some((x) => potatoes.includes(typeof x === 'string' ? x : x.id))).every((e) => (e.only || []).join() === 'diego'), 'and only Diego ever faces it');
 });
 
 group('canon (chapter 2)', (check) => {

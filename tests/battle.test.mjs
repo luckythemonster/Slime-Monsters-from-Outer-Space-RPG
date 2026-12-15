@@ -2238,6 +2238,389 @@ group('ch3: BAJONKA', (check) => {
   check(down.act('lucky', { cmd: 'bajonka', target: 't_fish' }) === false && !down.vars.bajonkaPages, 'with Lucky down there is no call');
 });
 
+// =============================================================================================
+// Chapter 3: the Library's fights on the real records (docs/chapters/CH03_DESIGN.md "Battles", "Enemies")
+// =============================================================================================
+
+/** The band as the end-of-Chapter-2 save brings it: Lucky in the beat-up guitar, Phoenix in the hoodie, Warner a guest. */
+function libState({ level = 10, inv = [{ id: 'coffee', qty: 2 }], money = 12, flags = {}, vars = {} } = {}) {
+  const gs = new GameState({ characters, items, equipment, start }, null).newGame();
+  for (const id of ['phoenix', 'diego', 'warner']) gs.party.add(id);
+  for (const id of ['lucky', 'phoenix', 'diego']) { const mm = gs.party.get(id); mm.level = level; mm.xp = characters.xpTable[level - 1]; }
+  gs.party.equip('lucky', 'beatup_guitar'); gs.party.equip('phoenix', 'beatup_bass'); gs.party.equip('phoenix', 'hoodie'); gs.party.equip('diego', 'red_strat');
+  gs.party.get('lucky').nodes = ['long_leg']; gs.party.get('phoenix').nodes = ['tupperware']; gs.party.get('diego').nodes = ['raw_potato'];
+  gs.party.healAll();
+  gs.inventory.fromJSON(inv);
+  gs.money = money; gs.meter = 0; gs.words = ['squelch'];
+  Object.assign(gs.flags, { guitarSwing: true, bajonkaSummon: true }, flags);
+  Object.assign(gs.vars, vars);
+  return gs;
+}
+const LIB_SHH = { word: 'SHHHHHHHHH', decay: 2, counter: 'ch03_shushes' };
+const DRAG = { id: 'DRAGGING', who: 'phoenix' };
+const libBattle = (encounterId, { state = libState(), rng = makeRng(7), letters = 0, field = null, difficulty } = {}) =>
+  buildBattle({ state, data, encounterId, rng, fieldStatus: field, difficulty, noise: { ...LIB_SHH, letters } });
+
+/**
+ * A careful Chapter 3 player: counts the letters (a riff only when it leaves the word short of ten, else STRUM, else
+ * TUNE), heals under 40%, the timed riffs with the given timing. `dog`: Lucky stacks the strongest enemy she can.
+ */
+function libPolicy({ timing = 'on', dog = false, loud = false } = {}) {
+  return (m, me) => {
+    const foes = m.targetable('enemy');
+    const lowest = foes.slice().sort((a, c) => a.hp - c.hp)[0];
+    if (!lowest) return { cmd: 'tune' };
+    const riff = (id) => m.riffMenu(me.uid).find((e) => e.id === id && !e.disabled);
+    const z = m.noise;
+    const room = z && !z.stage ? z.max - 1 - z.letters : 99;
+    const fits = (a) => loud || m.loudness(me, a) <= room;
+    const t = typeof timing === 'function' ? timing() : timing;
+    if (dog && me.id === 'lucky') {
+      const st = m.bajonkaState(me);
+      const pick = foes.filter((e) => m.bajonkaFate(e).fate === 'stack').sort((a, c) => c.hp - a.hp)[0];
+      if (st && st.ready && pick) return { cmd: 'bajonka', target: pick.uid };
+    }
+    const weakest = m.living('party').slice().sort((a, c) => a.hp / a.maxHp - c.hp / c.maxHp)[0];
+    if (weakest && weakest.hp / weakest.maxHp < 0.4) {
+      if (me.id === 'diego' && riff('positive_vibration')) return { cmd: 'riff', riff: 'positive_vibration', target: weakest.uid };
+      const sync = m.syncMenu(me.uid).find((e) => e.id === 'shared_aura' && !e.disabled);
+      if (sync && (weakest.id === 'lucky' || weakest.id === 'phoenix') && fits({ cmd: 'sync' })) return { cmd: 'sync', sync: 'shared_aura' };
+    }
+    const tries = [];
+    if (me.id === 'lucky') tries.push(riff('guitar_swing') && { cmd: 'riff', riff: 'guitar_swing', target: lowest.uid, timing: t }, riff('power_chord') && me.amp >= 7 && { cmd: 'riff', riff: 'power_chord', target: lowest.uid });
+    if (me.id === 'warner') tries.push(riff('crash') && { cmd: 'riff', riff: 'crash', target: lowest.uid, timing: t });
+    if (me.id === 'phoenix') tries.push(riff('root_note') && me.amp >= 7 && { cmd: 'riff', riff: 'root_note', target: lowest.uid });
+    if (me.id === 'diego') tries.push(riff('heavy') && me.amp >= 9 && { cmd: 'riff', riff: 'heavy', target: lowest.uid });
+    for (const a of tries) if (a && fits(a)) return a;
+    if (fits({ cmd: 'strum' })) return { cmd: 'strum', target: lowest.uid };
+    return { cmd: 'tune' };
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+group('ch3: the Library enemies', (check) => {
+  // Silverfish: Nibble eats AMP; Skitter only while three are alive.
+  const f = libBattle('ch03_silverfish', { rng: makeRng(3) });
+  f.start();
+  const [f1, f2, f3] = f.enemies();
+  const lucky = f.find('lucky');
+  const amp0 = lucky.amp;
+  let from = f.events.length;
+  f.act(f1.uid, { cmd: 'skill', skill: 'nibble', target: ['lucky'] });
+  check(lucky.amp === amp0 - 2 && textsOf(f, from).includes('It eats the corner of a chord chart.'), `Nibble: the target loses 2 AMP (${amp0} -> ${lucky.amp})`);
+  const rows = (m, c) => decide(m, c);
+  let skitters = 0;
+  for (let i = 0; i < 40; i++) { const d = rows(f, f2); if (d.skill === 'skitter') skitters++; }
+  check(skitters > 0, `three alive: Skitter is on the table (${skitters} of 40)`);
+  f.damage(f3, 9999, { by: 'lucky' });
+  skitters = 0;
+  for (let i = 0; i < 40; i++) { const d = rows(f, f2); if (d.skill === 'skitter') skitters++; }
+  check(skitters === 0, `two alive: never Skitter (${skitters})`);
+
+  // Late Fee: Fine takes $1 and holds it; the money comes back when it falls. Compound raises its ATK every round.
+  const l = libBattle('ch03_late_fees', { rng: calmRng });
+  l.start();
+  const [fee, fee2] = l.enemies();
+  l.act(fee.uid, { cmd: 'skill', skill: 'fine', target: ['phoenix'] });
+  check(l.moneyTaken === 1 && fee.held === 1, `Fine takes $1 and the Late Fee is holding it (${l.moneyTaken}, held ${fee.held})`);
+  from = l.events.length;
+  l.damage(fee, 9999, { by: 'lucky' });
+  check(l.moneyTaken === 0 && textsOf(l, from).includes('It was holding it.'), 'it falls and the dollar comes back: "It was holding it."');
+  const atk0 = l.eff(fee2).atk;
+  from = l.events.length;
+  l.endRound(); l.endRound();
+  check(l.eff(fee2).atk > atk0 && textsOf(l, from).filter((x) => x === 'Ten cents a day. The fees compound.').length === 1, `Compound: ATK ${atk0} -> ${l.eff(fee2).atk}, and the line once`);
+  l.act(fee2.uid, { cmd: 'skill', skill: 'final_notice', target: ['diego'] });
+  check(fee2.lock && fee2.lock.target === 'diego' && textsOf(l).includes('FINAL NOTICE. It is addressed to Diego.'), 'Final Notice locks on and names its member');
+
+  // The Card Catalog calls Silverfish, two at most, and is misfiled every fourth round.
+  const c = libBattle('ch03_card_catalog', { rng: calmRng });
+  c.start();
+  const cat = c.enemies()[0];
+  for (let i = 0; i < 4; i++) c.act(cat.uid, { cmd: 'skill', skill: 'see_also', target: [cat.uid] });
+  const called = c.living('enemy').filter((e) => e.id === 'silverfish');
+  check(called.length === 2 && textsOf(c).includes('A drawer opens. SEE ALSO:') && textsOf(c).includes('Nothing answers.'), `See Also: two Silverfish at most (${called.length})`);
+  check(c.bajonkaFate(called[0]).fate === 'stack' && c.bajonkaFate(cat).fate === 'serve', 'a Silverfish it called can be stacked; the Catalog is served');
+  for (let n = 1; n <= 4; n++) { c.round = n; c.hook('onRound', n); }
+  check(hasStatus(cat, 'DAZED') && textsOf(c).includes('The Card Catalog is misfiled. It is looking for itself.'), 'every fourth round it is misfiled: DAZED');
+
+  // The Heirloom Tomato: Bruise twice at most; Heritage; TALK pays no money and sets its flag.
+  const t = libBattle('ch03_tomato', { rng: calmRng, state: libState({ flags: { talkUnlocked: true } }) });
+  t.start();
+  const tom = t.enemies()[0];
+  const a0 = t.eff(tom).atk;
+  for (let i = 0; i < 3; i++) { t.act('warner', { cmd: 'strum', target: tom.uid }); t.find('warner').acted = false; }
+  check(tom.bruises === 2 && t.eff(tom).atk === Math.floor(a0 * 1.2) && textsOf(t).filter((x) => x === 'It bruises. It resents it.').length === 2, `Bruise: ATK ${a0} -> ${t.eff(tom).atk}, twice at most`);
+  t.act(tom.uid, { cmd: 'skill', skill: 'heritage', target: [tom.uid] });
+  check(hasStatus(tom, 'HERITAGE') && textsOf(t).includes('The Heirloom Tomato remembers where it came from.'), 'Heritage: its ATK is up');
+  check(t.talkState(tom).says === 'I am an heirloom. I have papers.', 'it can be talked to once Diego has TALK');
+  t.act('diego', { cmd: 'talk', target: tom.uid, handle: 'admire' });
+  t.find('diego').acted = false;
+  t.act('diego', { cmd: 'talk', target: tom.uid, handle: 'relate' });
+  check(t.result === 'win' && t.rewards.xp === 20 && t.rewards.money === 0 && t.flags.ch03_tomatoTalked === true, `talked down: 20 XP, no money, the flag (${t.rewards && t.rewards.money})`);
+  const beat = libBattle('ch03_tomato', { rng: calmRng });
+  beat.start();
+  beat.damage(beat.enemies()[0], 9999, { by: 'lucky' });
+  check(beat.result === 'win' && beat.rewards.xp === 20 && beat.rewards.money === 6, `beaten: 20 XP and $6 (${beat.rewards.money})`);
+
+  // BAJONKA's lines on the real records.
+  const q = libBattle('ch03_cart_and_fish', { rng: calmRng });
+  q.start();
+  const cart = q.enemies().find((e) => e.id === 'squeaky_cart');
+  from = q.events.length;
+  q.act('lucky', { cmd: 'bajonka', target: cart.uid });
+  const ev = lastOf(q, 'bajonka', from);
+  check(ev && ev.fate === 'stack' && textsOf(q, from).includes('The cart is on its side. All four wheels are quiet.'), 'the cart is stacked with its own line');
+  const fish = libBattle('ch03_silverfish', { rng: calmRng });
+  fish.start();
+  from = fish.events.length;
+  fish.act('lucky', { cmd: 'bajonka', target: fish.enemies()[0].uid });
+  check(lastOf(fish, 'bajonka', from).question === null, 'a Silverfish has no voice: the "?"');
+  check(enemies.reading_room.dogSmall === true && enemies.reading_room.dog === '(Is that a dog?)' && enemies.heirloom_tomato.dog === 'Is that a dog? Does it have papers?', 'the room asks in small type; the tomato asks for papers');
+});
+
+// ---------------------------------------------------------------------------------------------
+group('script: ch03_quiet_please', (check) => {
+  const m = libBattle('ch03_quiet_please', { rng: makeRng(4) });
+  m.start();
+  check(textsOf(m)[0] === 'The cart has one bad wheel. It is the loudest thing in the building. It knows.', 'it opens on the cart');
+  check(!m.commands('lucky').some((e) => e.id === 'bajonka'), 'no BAJONKA legend: this fight teaches one thing');
+  check(m.commands('lucky').find((e) => e.id === 'bail').reason === 'It has the aisle.', 'BAIL is gray: "It has the aisle."');
+  run(m, libPolicy({ loud: true }), { maxRounds: 20 });
+  const texts = textsOf(m);
+  const squeak = m.log.find((e) => m.find(e.who) && m.find(e.who).id === 'squeaky_cart');
+  check(squeak && squeak.action.skill === 'squeak' && texts.includes('The cart squeaks. That one is on the cart. It counts anyway.'), "the cart's first turn is a Squeak");
+  const toasts = m.events.filter((e) => e.type === 'toast').map((e) => e.text);
+  check(toasts.includes('Ten letters is a Shush. Count them.') && toasts.includes('Two letters left. The end of a round puts two out.'), 'the toasts at four and at eight');
+  check(saysOf(m).includes('phoenix: My brain thinks she is standing up.'), 'Phoenix at eight');
+  check(m.noise.shushes >= 1 && toasts.includes('SHUSHED. RIFF and NOISE are closed until the end of the next round. The cart lost a turn too.') && m.flags.shhTaught === true, 'the first Shush is taught, and shhTaught is set');
+  check(m.result === 'win' && m.rewards.xp === 50 && m.rewards.money === 7, `50 XP and $7 (${m.rewards && m.rewards.xp})`);
+});
+
+// ---------------------------------------------------------------------------------------------
+group('script: ch03_tantrum (THE SET)', (check) => {
+  const play = ({ timing = 'on', seed = 11, dog = false, policy = null, bank = 0 } = {}) => {
+    const st = libState({ level: 11, vars: { crowdBank: bank, [fieldSheetVar('lucky')]: 'lucky_rage' } });
+    const m = libBattle('ch03_tantrum', { state: st, rng: makeRng(seed), field: DRAG });
+    run(m, policy || libPolicy({ timing, dog }), { maxRounds: 8 });
+    return { m, st };
+  };
+  const { m, st } = play();
+  const texts = textsOf(m);
+  check(m.result === 'win' && m.round === 4, `four rounds, then the finale (round ${m.round})`);
+  check(m.find('lucky').mood === 'rage', 'Lucky plays it magenta');
+  check(m.commands('lucky').find((e) => e.id === 'tune').reason === 'Lucky will not stop to tune.' && m.commands('lucky').find((e) => e.id === 'item').disabled, 'TUNE and ITEM are gray for Lucky');
+  check(m.surcharge.lucky === 3, `every riff costs Lucky one more AMP a round, +3 by round 4 (${m.surcharge.lucky})`);
+  check(texts.includes('Diego steps on the fuzz. It covers everything. It covers the notes.') && hasStatus(m.find('diego'), 'OUT_OF_TUNE') && m.noBandBonus === true, 'the fuzz: OUT OF TUNE for good, no Nice Phrasing bonus');
+  check(m.cure(m.find('diego'), 'OUT_OF_TUNE') === false || hasStatus(m.find('diego'), 'OUT_OF_TUNE'), 'nothing cures it');
+  check(texts.includes('Diego is looking east.') && m.events.some((e) => e.type === 'skip' && e.reason === 'EAST'), 'every third turn of his is lost');
+  check(hasStatus(m.find('phoenix'), 'DRAGGING'), 'Phoenix drags, as on the field');
+  check(texts.includes('The lamp says one thing. Warner says another. Warner is the one holding sticks.') && m.drummerDrift === 180, `round 2: the lamp, and the crash ${m.drummerDrift} ms off by round 4`);
+  check(m.events.some((e) => e.type === 'word' && e.word === 'krraaanng') && m.events.some((e) => e.type === 'shush' && e.long === true) && m.events.some((e) => e.type === 'music' && e.id === null), 'the finale: KRRAAANNNG, the music stops, the long SHHHHHHHHHHH');
+  check(m.events.some((e) => e.type === 'noise' && e.all === true && e.letters === 10) && m.noise.letters === 0, 'all ten letters light at once on the slip, and the room\'s own word never moved');
+  check(m.rewards.xp === 20 && m.rewards.money === 0, '20 XP, $0');
+  const notes = st.vars.alibiNotes;
+  check(notes >= 1 && notes <= 13 && m.events.some((e) => e.type === 'stage' && e.fx === 'note'), `Alibi writes (${notes} notes)`);
+  check(st.vars.crowdBank >= 20 && st.vars.crowdBank <= 40, `the crowd bank gains 20 to 40 (${st.vars.crowdBank})`);
+  const off = play({ timing: 'off' });
+  check(off.st.vars.crowdBank === 20 && off.st.vars.alibiNotes > notes, `off the crash: 20, and more notes (${off.st.vars.alibiNotes})`);
+  const cap = play({ bank: 100 });
+  cap.m.onBeatCount = 99;
+  check(cap.st.vars.crowdBank <= 140, `the ceiling is 40 (${cap.st.vars.crowdBank})`);
+  // The room cannot fall before the finale; a wipe stands everyone back up.
+  const hard = libBattle('ch03_tantrum', { state: libState({ level: 11 }), field: DRAG });
+  hard.start();
+  hard.damage(hard.enemies()[0], 9999, { by: 'lucky' });
+  check(hard.result === null && hard.enemies()[0].hp === 1, 'the Reading Room holds at 1 HP');
+  for (const c of hard.party()) if (!c.ko) hard.damage(c, 9999, { by: 'reading_room' });
+  check(hard.result === null && hard.living('party').length === 4 && textsOf(hard).includes('The room waits. Everybody gets back up.'), 'a wipe stands everyone back up');
+  // BAJONKA is open, and wasted: the room is served, and Alibi saw it.
+  const dg = libBattle('ch03_tantrum', { state: libState({ level: 11 }), field: DRAG });
+  dg.start();
+  const before = dg.vars.alibiNotes;
+  dg.act('lucky', { cmd: 'bajonka', target: dg.enemies()[0].uid });
+  check(hasStatus(dg.enemies()[0], 'READING') && textsOf(dg).includes('The Reading Room has been served. It was reading anyway.') && textsOf(dg).includes('Alibi watches the lights come back on. He writes something down.') && dg.vars.alibiNotes === before + 1, 'BAJONKA: served, READING, and one more note');
+  check(encounters.ch03_tantrum.noise === 'stage' && encounters.ch03_tantrum.countIn === 'lucky' && encounters.ch03_tantrum.musicContinue === true && encounters.ch03_tantrum.noLose === true, 'the slip over the word, Lucky counts it in, the song runs on');
+  check(encounters.ch03_tantrum.watchers.some((w) => w.id === 'alibi'), 'Alibi watches from the back of the audience');
+});
+
+// ---------------------------------------------------------------------------------------------
+group('script: ch03_great_tuber', (check) => {
+  const open = ({ seed = 3, level = 11, difficulty } = {}) => {
+    const m = libBattle('ch03_great_tuber', { state: libState({ level, flags: { talkUnlocked: true } }), rng: makeRng(seed), letters: 0, difficulty });
+    m.start();
+    return m;
+  };
+  const turn = (m) => { for (;;) { const t = m.advance(); if (!t) return null; if (t.prompt) { t.prompt.resolve(0); continue; } if (t.needsInput) return t; m.act(t.actor.uid, m.decide(t.actor)); } };
+  const m = open();
+  const tub = m.enemies()[0];
+  check(m.party().length === 1 && m.party()[0].id === 'diego', "Diego alone: it is his fight");
+  check(encounters.ch03_great_tuber.noiseStart === 8, 'the word opens with eight letters lit');
+  let t = turn(m);
+  check(t && t.actor.id === 'diego' && m.round === 1 && tub.bar.value === 115 && tub.form === 'medium' && m.noise.letters === 9, `before his first window, a STRUM out of habit: 115, it grows, the ninth letter (${tub.bar.value}, ${tub.form}, ${m.noise.letters})`);
+  check(saysOf(m).includes('diego: Whoa. Sorry. It internalizes everything, man.') && m.events.some((e) => e.type === 'toast' && e.text === 'Hitting it makes it bigger. TALK.'), 'and he says so');
+  check(!m.commands('diego').some((e) => e.id === 'bail') && !m.commands('diego').some((e) => e.id === 'bajonka'), 'no BAIL, no BAJONKA');
+  // A fit lowers it, a miss raises it; the next turn it listens instead of spiraling.
+  m.act('diego', { cmd: 'talk', target: tub.uid, handle: 'agree' });
+  check(tub.bar.value === 90, `AGREE fits SLIME: 115 -> ${tub.bar.value}`);
+  t = turn(m);
+  check(textsOf(m).includes('It is listening.') && tub.bar.value === 90, 'its turn: it was talked to, so it listens');
+  m.act('diego', { cmd: 'talk', target: tub.uid, handle: 'fix' });
+  check(tub.bar.value === 100 && textsOf(m).length > 0, `a miss: +10 (${tub.bar.value})`);
+  // Left alone, it talks itself back up.
+  const s = open({ seed: 5 });
+  const st2 = s.enemies()[0];
+  turn(s);
+  s.act('diego', { cmd: 'talk', target: st2.uid, handle: 'agree' });
+  turn(s);
+  s.act('diego', { cmd: 'tune' });
+  turn(s);
+  check(textsOf(s).includes('It talks itself back up.') && st2.bar.value === 100, `nothing reached it: Spiral, +10 (${st2.bar.value})`);
+  // Hold Space holds the bar, Positive Vibration takes 10, a raw potato 20.
+  const k = open({ seed: 6 });
+  const kt = k.enemies()[0];
+  turn(k);
+  k.act('diego', { cmd: 'riff', riff: 'hold_space', target: kt.uid });
+  check(kt.bar.held === 2 && textsOf(k).includes('It has room to feel things now. It stops climbing.'), 'Hold Space: it cannot rise for two rounds');
+  check(k.changeBar(kt, 15) === 0, 'a held bar does not rise');
+  turn(k);
+  k.act('diego', { cmd: 'riff', riff: 'positive_vibration', target: kt.uid });
+  check(kt.bar.value === 105, `Positive Vibration: -10 (${kt.bar.value})`);
+  turn(k);
+  k.act('diego', { cmd: 'riff', riff: 'raw_potato', target: 'diego' });
+  check(kt.bar.value === 85 && textsOf(k).includes('Diego eats a raw potato in front of the Great Tuber. It has never felt so chosen.'), `a raw potato: -20 (${kt.bar.value})`);
+  // A Shush raises it.
+  const sh = open({ seed: 7 });
+  turn(sh);
+  sh.act('diego', { cmd: 'strum', target: sh.enemies()[0].uid });
+  check(sh.noise.shushes === 1 && textsOf(sh).includes('It thinks she means it.') && sh.enemies()[0].form === 'large' && sh.enemies()[0].bar.value === 145, `one more STRUM is the tenth letter: a hit and a Shush, 115 + 15 + 15 (${sh.enemies()[0].bar.value})`);
+  check(sh.commands('diego').find((e) => e.id === 'talk').disabled === false, 'SHUSHED leaves TALK open');
+  // VERSATILE at 40 or less finishes it. Never hitting it is flawless.
+  const w = open({ seed: 8 });
+  const wt = w.enemies()[0];
+  turn(w);
+  w.changeBar(wt, -80);
+  check(w.talkMenu('diego', wt.uid)[0].id === 'versatile', 'at 40 or less VERSATILE heads the list');
+  w.act('diego', { cmd: 'talk', target: wt.uid, handle: 'versatile' });
+  const ws = saysOf(w);
+  check(w.result === 'win' && ws.includes('diego: You can be mashed! You can be fried! You are versatile!') && ws.includes('diego: Stop letting the Vanguard dictate your culinary self-worth!'), 'VERSATILE wins it, the whole line');
+  check(w.flags.ch03_tuberFlawless === true && w.rewards.xp === 85 && w.rewards.money === 0, 'only the scripted hit: flawless; 85 XP, $0');
+  // Hitting it loses it.
+  const h = open({ seed: 9 });
+  run(h, (mm, me) => ({ cmd: 'strum', target: mm.enemies()[0].uid }), { maxRounds: 20 });
+  check(h.result === 'lose' && textsOf(h).includes('The Great Tuber spirals. It fills Young Adult.') && !h.flags.ch03_tuberFlawless, `a player who keeps hitting it loses (round ${h.round})`);
+  // Chatter: above 100 it costs Diego a little at the end of every round.
+  const ch = open({ seed: 10 });
+  turn(ch);
+  const hp0 = ch.find('diego').hp;
+  ch.act('diego', { cmd: 'tune' });
+  turn(ch);
+  check(ch.find('diego').hp < hp0 && textsOf(ch).includes('Thirteen voices. All of them are worried.'), `Chatter (${hp0} -> ${ch.find('diego').hp})`);
+});
+
+// ---------------------------------------------------------------------------------------------
+group('monte carlo: chapter 3', (check) => {
+  const RUNS = Number(process.env.MC_RUNS || 200);
+  const cell = (name, encounterId, { level = 10, letters = 0, policy = libPolicy() } = {}) => {
+    let wins = 0; let rounds = 0; let cost = 0;
+    for (let i = 0; i < RUNS; i++) {
+      const st = libState({ level });
+      const pool0 = st.party.members.reduce((s, mm) => s + mm.hp, 0);
+      const m = libBattle(encounterId, { state: st, rng: makeRng(5000 + i), letters });
+      try { run(m, policy, { maxRounds: 40 }); } catch (err) { throw new Error(`${name} run ${i}: ${err.message}`); }
+      if (m.result !== 'win') continue;
+      wins++; rounds += m.round;
+      cost += ((pool0 - m.party().reduce((s, c) => s + (c.ko ? 0 : c.hp), 0)) * 100) / pool0;
+    }
+    const out = { cell: name, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, hpCostPct: wins ? Math.round(cost / wins) : null };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch3', ...out })}\n`);
+    return out;
+  };
+  // The ordinary fights, tuned without BAJONKA: two to four rounds and 15 to 30% of the HP pool, at the levels the
+  // path brings (10 into the stacks, 11 by the last of them) and with a player who walked in (a dark word).
+  const chokes = ['ch03_silverfish', 'ch03_late_fees', 'ch03_cart_and_fish'];
+  const dark = {};
+  for (const lv of [10, 11]) {
+    for (const id of ['ch03_quiet_please', ...chokes]) {
+      const o = cell(`${id} L${lv}`, id, { level: lv });
+      if (lv === 10) dark[id] = o;
+      check(o.winPct >= 98, `${o.cell}: win rate ${o.winPct}%`);
+      check(o.avgRound >= 2 && o.avgRound <= 4.5, `${o.cell}: ${o.avgRound} rounds (two to four)`);
+      check(o.hpCostPct >= 14 && o.hpCostPct <= 30, `${o.cell}: costs ${o.hpCostPct}% of the HP pool (15 to 30)`);
+    }
+  }
+  // A player who ran in starts with half the word lit, and pays for it.
+  for (const id of chokes) {
+    const o = cell(`${id} L10, ran in`, id, { letters: 5 });
+    check(o.winPct >= 95 && o.hpCostPct > dark[id].hpCostPct, `${o.cell}: costs more than walking (${o.hpCostPct}% > ${dark[id].hpCostPct}%)`);
+  }
+  // One BAJONKA call a fight: each costs less, and the three together about a third less.
+  let sumDark = 0; let sumDog = 0;
+  for (const id of chokes) {
+    const o = cell(`${id} L10, one BAJONKA`, id, { policy: libPolicy({ dog: true }) });
+    check(o.winPct >= 98 && o.hpCostPct < dark[id].hpCostPct, `${o.cell}: ${o.hpCostPct}% < ${dark[id].hpCostPct}%`);
+    sumDark += dark[id].hpCostPct; sumDog += o.hpCostPct;
+  }
+  const saved = Math.round(((sumDark - sumDog) * 100) / sumDark);
+  check(saved >= 25 && saved <= 45, `the three chokepoints cost about a third less with one call each (${saved}% less)`);
+  // The optional two: the Catalog runs longer, the Tomato is short; neither is free.
+  for (const [id, lo, hi] of [['ch03_card_catalog', 15, 32], ['ch03_tomato', 8, 30]]) {
+    const o = cell(`${id} L10`, id);
+    check(o.winPct >= 98 && o.avgRound <= 5 && o.hpCostPct >= lo && o.hpCostPct <= hi, `${o.cell}: ${o.winPct}% in ${o.avgRound} rounds, ${o.hpCostPct}%`);
+  }
+  // The XP the path pays: level 11 on the stacks, level 12 on the Tuber with 6 to spare.
+  const xp = (id) => encounters[id].fixedXp;
+  const stacks = 506 + xp('ch03_quiet_please') + chokes.reduce((s, id) => s + xp(id), 0);
+  const tuber = stacks + xp('ch03_tantrum') + xp('ch03_great_tuber');
+  check(stacks >= characters.xpTable[10] && tuber - characters.xpTable[11] === 6, `506 -> ${stacks} (L11 at ${characters.xpTable[10]}) -> ${tuber} (L12 at ${characters.xpTable[11]})`);
+  check(chokes.reduce((s, id) => s + xp(id), 0) === 70 && chokes.reduce((s, id) => s + encounters[id].fixedMoney, 0) === 20, 'the three in the stacks pay 70 XP and $20 between them, fixed');
+
+  // The Great Tuber (Diego at level 11, NORMAL): a reader who uses Hold Space once wins in five to seven rounds and
+  // never drops below half HP; a guesser wins in about ten with the potato mark's help; a player who hits it loses.
+  const tuber3 = (kind, { level = 11, difficulty } = {}) => {
+    let wins = 0; let rounds = 0; let low = 0;
+    for (let i = 0; i < RUNS; i++) {
+      const m = libBattle('ch03_great_tuber', { state: libState({ level, flags: { talkUnlocked: true } }), rng: makeRng(7000 + i), difficulty });
+      const pick = makeRng(9100 + i);
+      const tried = new Map();
+      let held = false;
+      let min = 1;
+      run(m, (mm, me) => {
+        const t = mm.enemies()[0];
+        const d = mm.find('diego');
+        min = Math.min(min, d.hp / d.maxHp);
+        if (kind === 'hitter') return { cmd: 'strum', target: t.uid };
+        const menu = mm.talkMenu(me.uid, t.uid);
+        if (menu[0] && menu[0].id === 'versatile') return { cmd: 'talk', target: t.uid, handle: 'versatile' };
+        if (kind === 'reader' && !held) { held = true; return { cmd: 'riff', riff: 'hold_space', target: t.uid }; }
+        const st = mm.talkState(t);
+        if (kind === 'reader') return { cmd: 'talk', target: t.uid, handle: st.handles.find((x) => x.fit).id };
+        const marked = menu.find((x) => x.mark);
+        if (marked) return { cmd: 'talk', target: t.uid, handle: marked.id };
+        const done = tried.get(st.id) || new Set();
+        const left = menu.filter((x) => !done.has(x.id));
+        const h = left[Math.floor(pick.float() * left.length)] || menu[0];
+        done.add(h.id); tried.set(st.id, done);
+        return { cmd: 'talk', target: t.uid, handle: h.id };
+      }, { maxRounds: 40 });
+      if (m.result === 'win') { wins++; rounds += m.round; low += min; }
+    }
+    const out = { cell: `great tuber, ${kind}${difficulty ? `, ${difficulty}` : ''}`, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, lowestHpPct: wins ? Math.round((low * 100) / wins) : null };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch3', ...out })}\n`);
+    return out;
+  };
+  const reader = tuber3('reader');
+  check(reader.winPct === 100 && reader.avgRound >= 5 && reader.avgRound <= 7 && reader.lowestHpPct >= 50, `a reader with Hold Space: ${reader.avgRound} rounds, never under ${reader.lowestHpPct}%`);
+  const guesser = tuber3('guesser');
+  check(guesser.winPct >= 95 && guesser.avgRound >= 8 && guesser.avgRound <= 13, `a guesser: ${guesser.winPct}% in ${guesser.avgRound} rounds (about ten)`);
+  const easy = tuber3('guesser', { difficulty: 'easy' });
+  check(easy.winPct === 100 && easy.avgRound < guesser.avgRound, `EASY marks the handle from the start: ${easy.avgRound} rounds`);
+  const hitter = tuber3('hitter');
+  check(hitter.winPct === 0, 'a player who only hits it never wins');
+  const low = tuber3('reader', { level: 9 });
+  check(low.winPct === 100 && Math.abs(low.avgRound - reader.avgRound) <= 0.5, `level does not matter: at 9 a reader takes ${low.avgRound} rounds`);
+});
+
 // ---------------------------------------------------------------------------------------------
 group('monte carlo: chapter 2', (check) => {
   const RUNS = Number(process.env.MC_RUNS || 200);

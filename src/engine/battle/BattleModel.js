@@ -190,6 +190,8 @@ export class BattleModel {
       auto: !!seed.auto, minHp: seed.minHp || 0, controllable: seed.controllable ?? !seed.auto, fixedLevel: !!seed.fixedLevel,
       form: seed.form || null, forms: seed.forms || null, sprite: seed.sprite || null, size: seed.size || 32,
       moodSheets: seed.moodSheets || null, altSheets: seed.altSheets || null, portrait: seed.portrait || null,
+      /** A look carried from the field (Lucky magenta into the Library set): the mood holds while they stand. */
+      moodLock: seed.moodLock || null,
       status, ko: (seed.hp ?? 1) <= 0 || status.some((s) => s.id === 'KO'), fled: false, offPanel: false,
       acted: false, tuning: false, usedRows: new Set(), hit100: !!seed.hit100, noCrit: !!seed.noCrit,
       onHit: seed.onHit || null, toonPerAction: seed.toonPerAction || 0, selfOutOfTune: seed.selfOutOfTune || 0,
@@ -260,8 +262,10 @@ export class BattleModel {
   /** Effective stats with status modifiers (BRISTLING, SLIMED, BAKED, DEADPAN, BASS …, TEMPO). */
   eff(c) {
     const m = statusMods(c);
+    // A standing ATK percent an enemy earns in the fight (the Late Fee's Compound, the Tomato's Bruise).
+    const grown = c.atkPct ? (100 + c.atkPct) / 100 : 1;
     return {
-      atk: Math.max(1, Math.floor(c.atk * m.atkMult)),
+      atk: Math.max(1, Math.floor(c.atk * m.atkMult * grown)),
       def: Math.max(0, Math.floor(c.def * m.defMult) + m.defAdd),
       spd: Math.max(0, F.effSpd(c.spd + m.spdAdd, { tempoUp: hasStatus(c, 'TEMPO_UP'), tempoDown: hasStatus(c, 'TEMPO_DOWN') })),
       lck: c.lck,
@@ -616,7 +620,7 @@ export class BattleModel {
     this.emit({ type: 'meter', value: this.meter, level: this.toonLevel });
     this.toonFired = this.toonLevel;
     // A field status that changes a member's sheet shows from the first frame (BRUISED).
-    for (const c of this.party()) if (hasStatus(c, 'BRUISED')) this.updateMood(c);
+    for (const c of this.party()) if (hasStatus(c, 'BRUISED') || c.moodLock) this.updateMood(c);
     this.hook('onStart');
     if (!this.ended) this.beginRound();
     return this;
@@ -681,6 +685,11 @@ export class BattleModel {
         if (id === 'BRISTLING') this.updateMood(c);
       }
       if (c.bar && c.bar.held > 0) c.bar.held -= 1;
+      // Compound: an enemy with the trait is `compound` percent more of a problem for every round it has stood.
+      if (c.side === 'enemy' && c.traits && c.traits.compound && this.isAlive(c)) {
+        c.atkPct = (c.atkPct || 0) + c.traits.compound;
+        if (!this.compounded && c.traits.compoundLine) { this.compounded = true; this.text(c.traits.compoundLine); }
+      }
     }
     // The end of every round puts letters out (the map's `decay`).
     if (this.noise) this.addNoise(-this.noise.decay, 'decay');
@@ -1286,7 +1295,8 @@ export class BattleModel {
     this.text(BAJONKA_LINES.call);
     // A target with a voice asks. One with none (`"dog": false`) looks at the wings and gets the "?".
     const question = def.dog === false ? null : (def.dog || BAJONKA_LINES.question);
-    this.emit({ type: 'bajonka', who: actor.uid, target: t.uid, fate: f.fate, question });
+    // A room full of readers asks in small type (`dogSmall`: THE READING ROOM).
+    this.emit({ type: 'bajonka', who: actor.uid, target: t.uid, fate: f.fate, question, small: !!def.dogSmall });
     if (f.fate === 'stack') {
       t.stacked = true;
       t.hp = 0;
@@ -1344,11 +1354,24 @@ export class BattleModel {
     if (move.word) this.emit({ type: 'word', word: move.word, who: actor.uid, level: 2, scripted: true });
     if (move.moneyLoss && actor.side === 'enemy') {
       const lost = Math.min(move.moneyLoss, Math.max(0, this.money - this.moneySpent));
-      if (lost > 0) { this.moneySpent += lost; this.moneyTaken = (this.moneyTaken || 0) + lost; this.text(`It takes $${lost}.`); }
+      // What it takes, it holds: an enemy with `traits.holds` gives it back when it falls (the Late Fee).
+      if (lost > 0) { this.moneySpent += lost; this.moneyTaken = (this.moneyTaken || 0) + lost; actor.held = (actor.held || 0) + lost; this.text(`It takes $${lost}.`); }
+    }
+    if (move.calls) {
+      // See Also: it calls one of its own, while fewer than `max` it called are standing.
+      const called = this.living('enemy').filter((c) => c.calledBy === actor.uid).length;
+      if (called < (move.max || 1)) {
+        const c = this.spawn(move.calls);
+        c.calledBy = actor.uid;
+        if (move.callLine) this.text(String(move.callLine).replace('{name}', c.name));
+      } else this.text(`Nothing answers.`);
+      return true;
     }
     const fired = a.locked ? actor.lock : null;
     if (fired) this.clearLock(actor); // the shot is away: the reticle comes off before the damage lands
     this.applyMove(actor, move, targets, 'skill');
+    // A move that works on its own bar (the Great Tuber's Spiral: it talks itself back up). A held bar does not rise.
+    if (move.bar && actor.bar) this.changeBar(actor, move.bar, { source: move.id || 'skill' });
     for (const id of move.clearSelf || []) if (removeStatus(actor, id)) this.emit({ type: 'status', target: actor.uid, status: id, on: false });
     return true;
   }
@@ -1556,6 +1579,15 @@ export class BattleModel {
     if (timing === 'on' && target.lock && this.isAlive(target)) this.breakLock(target);
     // On-hit statuses.
     if (move.status && this.isAlive(target) && this.statusFits(move.status, target) && this.rng.chance(move.status.chance ?? 100)) this.inflict(target, move.status.id, move.status.turns);
+    // Nibble: the hit eats AMP too.
+    if (move.ampLoss && target.side === 'party' && this.isAlive(target) && this.changeAmp(target, -move.ampLoss) < 0 && move.ampLine) this.text(move.ampLine);
+    // Bruise: a PHYS hit makes it angrier, `max` times at most (the Heirloom Tomato).
+    const bruise = target.side === 'enemy' && target.traits && target.traits.bruise;
+    if (bruise && this.isAlive(target) && [].concat(freq).includes('PHYS') && (target.bruises || 0) < (bruise.max || 2)) {
+      target.bruises = (target.bruises || 0) + 1;
+      target.atkPct = (target.atkPct || 0) + (bruise.pct || 10);
+      if (bruise.line) this.text(bruise.line);
+    }
     if (source === 'strum' && isParty) {
       if (crit && actor.traits.critSlimes && target.side === 'enemy') this.inflict(target, 'SLIMED', 4);
       const inst = (this.data.equipment || {})[actor.equip.instrument];
@@ -1599,6 +1631,13 @@ export class BattleModel {
       if (!target.present || target.fled || target.offPanel || target.hp > 0) { target.stacked = false; return false; }
       this.clearLock(target); // knocked down: whoever it was aiming at is no longer TARGETED
       target.ko = true;
+      // It was holding it: what it took comes back when it falls (the Late Fee's Fine).
+      if (target.held > 0 && target.traits && target.traits.holds) {
+        this.moneySpent = Math.max(0, this.moneySpent - target.held);
+        this.moneyTaken = Math.max(0, (this.moneyTaken || 0) - target.held);
+        target.held = 0;
+        this.text(target.traits.holds);
+      }
       if (stacked) {
         // BAJONKA stacked it: it has fallen, for the hooks and the rewards. It is not knocked out on screen. It is at
         // the back of the audience in a bow, and nobody saw, so nothing goes on the Toon meter.
@@ -1692,8 +1731,8 @@ export class BattleModel {
     if (!c || !c.moodSheets) return;
     let mood = 'calm';
     if (c.ko || hasStatus(c, 'BRUISED')) mood = 'bruised';
-    else if (hasStatus(c, 'BRISTLING') || this.flags.luckyRageLocked) mood = 'rage';
-    else if (c.hp * 4 < c.maxHp) mood = 'deflated';
+    else if (hasStatus(c, 'BRISTLING') || this.flags.luckyRageLocked || c.moodLock === 'rage') mood = 'rage';
+    else if (c.hp * 4 < c.maxHp || c.moodLock === 'deflated') mood = 'deflated';
     if (c.mood !== mood) {
       c.mood = mood;
       this.emit({ type: 'mood', who: c.uid, mood, sheet: mood === 'calm' ? c.sprite : (c.moodSheets[mood] || c.sprite) });

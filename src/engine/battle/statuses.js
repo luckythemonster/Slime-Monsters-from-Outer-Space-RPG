@@ -74,6 +74,8 @@ export const STATUS = {
   DRAGGING: { name: 'DRAGGING', turns: 0, tick: 'never', icon: 'icon_dragging', bad: true, sticky: true, last: true },
   // A field status, carried by a script: Lucky after the incident. ATK down 20%, no crits, Toon gains halved.
   BRUISED: { name: 'BRUISED', turns: 0, tick: 'never', icon: 'icon_bruised', bad: true, sticky: true, mods: { atkMult: 0.8 }, noCrit: true, halvesToon: true },
+  // The Heirloom Tomato's Heritage: its ATK is up while it remembers where it came from.
+  HERITAGE: { name: 'HERITAGE', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
   // BAJONKA served it. It loses its next turn to the contract, and a lock it held fires a turn late.
   READING: { name: 'READING', turns: 1, tick: 'turn', icon: 'icon_reading', bad: true, sticky: true, skipsTurn: true, keepsLock: true, skipLine: '{name} turns a page.' },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },

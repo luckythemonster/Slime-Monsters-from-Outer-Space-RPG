@@ -15,6 +15,7 @@ import { services } from '../engine/services.js';
 import { scaleMs, WIDTH } from '../config.js';
 import { STATUS } from '../engine/battle/statuses.js';
 import { jammies } from '../engine/Practice.js';
+import { smallText, hasSmallType, SMALL_W } from './SmallType.js';
 
 /** The cancel key as the player sees it: X on the keys, B on a pad. */
 export function cancelKeyLabel() { return services.input && services.input.lastDevice === 'pad' ? 'B' : 'X'; }
@@ -400,6 +401,9 @@ export default class BattleHUD {
         name: s.add.text(L.status.nameX, y, '', textStyle(COLORS.text)).setDepth(DEPTH.text).setVisible(false),
         hp: s.add.text(L.status.hpX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
         amp: s.add.text(L.status.ampX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
+        // Three-digit HP ("104/104") is seven characters; the 8 px face fits five between the icon and x 220, so
+        // a longer pair is set in small type (6 px pitch), right-aligned on the same edge.
+        hpSmall: hasSmallType(s) ? smallText(s, L.status.hpX, y, '').setDepth(DEPTH.text).setVisible(false) : null,
         icon: null,
       });
     }
@@ -639,7 +643,7 @@ export default class BattleHUD {
     for (const w of this.windows) w.setVisible(v);
     this.meterG.setVisible(v); this.meterLabel.setVisible(v);
     for (const t of this.meterTiles) t.setVisible(v);
-    for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); if (r.icon) r.icon.setVisible(v); }
+    for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); if (r.hpSmall) r.hpSmall.setVisible(v && r.hpSmall.text !== ''); if (r.icon) r.icon.setVisible(v); }
     for (const c of this.setlistCells) { c.rect.setVisible(v); c.letter.setVisible(v); c.cross.setVisible(v && c.consumed); }
     if (this.word) { this.word.back.setVisible(v); for (const t of this.word.letters) t.setVisible(v); for (const o of this.word.slip || []) o.setVisible(v); }
     for (const p of this.barPlates.values()) for (const o of p.objs) o.setVisible(v);
@@ -753,10 +757,18 @@ export default class BattleHUD {
     this.statusRows.forEach((row, i) => {
       const c = members[i];
       if (row.icon) { row.icon.destroy(); row.icon = null; }
-      if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); return; }
+      if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); if (row.hpSmall) row.hpSmall.setText('').setVisible(false); return; }
       const color = c.ko ? COLORS.disabled : (c.uid === this.activeUid ? COLORS.yellow : (c.hp * 4 < c.maxHp ? COLORS.pink : COLORS.text));
       row.name.setText(c.name.toUpperCase().slice(0, 7)).setColor(color).setVisible(true);
-      row.hp.setText(`${c.hp}/${c.maxHp}`).setColor(color).setVisible(true);
+      const hpText = `${c.hp}/${c.maxHp}`;
+      if (row.hpSmall && hpText.length > 5) {
+        row.hp.setText('').setVisible(false);
+        row.hpSmall.setText(hpText).setPosition(LAYOUT.status.hpX - hpText.length * SMALL_W, row.y).setVisible(true);
+        row.hpSmall.setInk(color);
+      } else {
+        if (row.hpSmall) row.hpSmall.setText('').setVisible(false);
+        row.hp.setText(hpText).setColor(color).setVisible(true);
+      }
       row.amp.setText(c.auto ? 'AU' : String(c.amp)).setColor(color).setVisible(true);
       // x 174: the first status icon (8×8), else the hand on the active row.
       // One icon fits: what is about to happen to the member (a lock) or what they cannot do outranks the weather.

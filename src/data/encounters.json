@@ -426,23 +426,26 @@
   "ch03_quiet_please": {
     "name": "QUIET, PLEASE",
     "enemies": [
-      "dev_cart",
-      "dev_fish",
-      "dev_fish"
+      "squeaky_cart",
+      "silverfish",
+      "silverfish"
     ],
+    "background": "stacks",
     "music": "battle",
-    "canFlee": true,
+    "noFlee": true,
+    "bailReason": "It has the aisle.",
+    "toonStart": 25,
     "bajonka": false,
     "fixedXp": 50,
     "fixedMoney": 7,
-    "script": null
+    "script": "ch03_quiet_please"
   },
   "ch03_silverfish": {
     "name": "Silverfish",
     "enemies": [
-      "dev_fish",
-      "dev_fish",
-      "dev_fish"
+      "silverfish",
+      "silverfish",
+      "silverfish"
     ],
     "music": "battle",
     "canFlee": true,
@@ -453,8 +456,8 @@
   "ch03_late_fees": {
     "name": "Late Fees",
     "enemies": [
-      "dev_fish",
-      "dev_fish"
+      "late_fee",
+      "late_fee"
     ],
     "music": "battle",
     "canFlee": true,
@@ -465,9 +468,9 @@
   "ch03_cart_and_fish": {
     "name": "A Squeaky Cart",
     "enemies": [
-      "dev_cart",
-      "dev_fish",
-      "dev_fish"
+      "squeaky_cart",
+      "silverfish",
+      "silverfish"
     ],
     "music": "battle",
     "canFlee": true,
@@ -478,51 +481,79 @@
   "ch03_card_catalog": {
     "name": "THE CARD CATALOG",
     "enemies": [
-      "dev_catalog"
+      "card_catalog"
     ],
     "music": "battle",
     "canFlee": true,
     "fixedXp": 30,
     "fixedMoney": 12,
-    "script": null
+    "script": "ch03_card_catalog"
   },
   "ch03_tomato": {
     "name": "THE HEIRLOOM TOMATO",
     "enemies": [
-      "dev_tomato"
+      "heirloom_tomato"
     ],
     "music": "battle",
     "canFlee": true,
     "fixedXp": 20,
-    "fixedMoney": 6,
     "script": null
   },
   "ch03_tantrum": {
     "name": "THE SET",
     "enemies": [
-      "dev_catalog"
+      "reading_room"
     ],
-    "music": "battle",
+    "background": "library",
+    "music": "band_red_star_vanguard",
+    "musicContinue": true,
     "noFlee": true,
+    "bailReason": "You are on stage.",
     "noLose": true,
-    "bajonka": false,
-    "fixedXp": 90,
+    "toonStart": 50,
+    "noise": "stage",
+    "countIn": "lucky",
+    "fixedXp": 20,
     "fixedMoney": 0,
-    "script": null
+    "script": "ch03_tantrum",
+    "locks": [
+      {
+        "who": "lucky",
+        "cmd": "tune",
+        "reason": "Lucky will not stop to tune."
+      },
+      {
+        "who": "lucky",
+        "cmd": "item",
+        "reason": "Lucky will not stop to tune."
+      }
+    ],
+    "watchers": [
+      {
+        "id": "alibi",
+        "sprite": "npc_noiseguy"
+      }
+    ]
   },
   "ch03_great_tuber": {
     "name": "THE GREAT TUBER",
     "enemies": [
-      "dev_tomato"
+      "great_tuber"
     ],
+    "background": "young_adult",
     "music": "battle",
+    "musicContinue": true,
     "noFlee": true,
     "only": [
       "diego"
     ],
     "noiseStart": 8,
-    "fixedXp": 80,
+    "toonStart": 50,
+    "allyTargets": [
+      "great_tuber"
+    ],
+    "fixedXp": 85,
     "fixedMoney": 0,
-    "script": null
+    "script": "ch03_great_tuber"
   }
 }

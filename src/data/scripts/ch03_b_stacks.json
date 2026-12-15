@@ -123,6 +123,15 @@
     ] }
   ],
 
+  "ch03_stacks_fountain": [
+    { "say": "A drinking fountain. It still works. It is the quietest thing in the building.", "who": "narrator" },
+    { "camera": { "fade": "out", "ms": 250 } },
+    { "party": { "heal": true } },
+    { "wait": 400 },
+    { "camera": { "fade": "in", "ms": 250 } },
+    { "toast": "The band drinks. Nobody slurps. HP and AMP restored." }
+  ],
+
   "ch03_stacks_seeds": [
     { "say": "SEEDS. Envelopes in drawers. One drawer is breathing.", "who": "narrator" }
   ],

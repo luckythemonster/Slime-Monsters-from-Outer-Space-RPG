@@ -75,7 +75,15 @@ async function main() {
     { name: 'ch3_23_second_card', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'card') && p.snap.flags.ch03_sackGiven === true },
     { name: 'ch3_24_to_be_continued', when: (p) => cap(p).text === 'TO BE CONTINUED' },
   ];
-  const d = makeDriver(game, { defaultPick, makePlan: ch2Plan, wants: WANTS, notes });
+  // The Chapter 2 plan, and Diego reads the Great Tuber: TALK every turn (`__slime.talk = 'fit'` picks the handle
+  // that fits what it is saying, and VERSATILE when it is on the list). He never hits it.
+  const ch3Plan = (b) => {
+    const me = b.party.find((c) => c.uid === b.actor);
+    const tuber = b.enemies.find((c) => c.id === 'great_tuber');
+    if (me && me.id === 'diego' && tuber && b.commands.some((c) => c.id === 'talk' && !c.disabled)) return { cmd: 'talk', target: tuber.uid };
+    return ch2Plan(b);
+  };
+  const d = makeDriver(game, { defaultPick, makePlan: ch3Plan, wants: WANTS, notes });
   const { ev, drive, driveIdle, goTo, interact, fight, at, pos, seen, seenLine, seenIndex, cards } = d;
 
   const fixture = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json'), 'utf8'));
@@ -85,7 +93,7 @@ async function main() {
     await d.boot();
     await ev((save) => { localStorage.setItem('smfos.save.1', JSON.stringify(save)); }, fixture);
     let p = await d.boot();
-    await ev(() => { window.__slime.beat = 'on'; });
+    await ev(() => { window.__slime.beat = 'on'; window.__slime.talk = 'fit'; });
     check('S0 title up with the Chapter 2 save on page 1', p.scene === 'Title' && (await ev(() => window.__slime.state.hasSave(1))) === true, p.scene);
 
     // ==== 1: the next night ===================================================================================
@@ -120,9 +128,14 @@ async function main() {
     check('4 the stacks: QUIET, PLEASE is fought on the way in and teaches the word', p.snap.map === 'ch03_stacks' && p.snap.flags.shhTaught === true, { map: p.snap.map, shh: p.snap.flags.shhTaught });
     levels.stacks = member(p.snap, 'lucky').level;
     p = await fight('fish_1', 'cleared_ch03_silverfish');
+    const whole = () => ev(() => { const pt = window.__slime.state.party; return pt.members.every((m) => m.hp === pt.stats(m.id).maxHp && m.amp === pt.stats(m.id).maxAmp); });
+    const hurt = !(await whole());
+    p = await interact(1, 17, 'the drinking fountain');
+    check('4 the drinking fountain between the 200s and the 300s makes the band whole', (await whole()) && seenLine('narrator', 'the quietest thing in the building'), { hurt });
     p = await fight('fee_1', 'cleared_ch03_late_fees');
     p = await fight('cart', 'cleared_ch03_cart');
     check('4 the three chokepoints are cleared', ['cleared_ch03_silverfish', 'cleared_ch03_late_fees', 'cleared_ch03_cart'].every((f) => p.snap.flags[f] === true), p.snap.flags);
+    check('4 level 11 on the stacks', member(p.snap, 'lucky').level === 11 && member(p.snap, 'lucky').xp === 626, { level: member(p.snap, 'lucky').level, xp: member(p.snap, 'lucky').xp });
     p = await goTo(3, 1, 'the annex door', { until: (q) => q.snap.map !== 'ch03_stacks' });
     p = await driveIdle('the annex');
 
@@ -162,7 +175,7 @@ async function main() {
     const bankBefore = p.snap.vars.crowdBank;
     p = await goTo(17, 6, 'the stage steps', { until: (q) => q.snap.flags.ch03_setPlayed === true || q.snap.scene === 'Battle' });
     p = await drive('the set -> the verdict -> the argument -> the Great Tuber -> the incident', (q) => idleOnMap(q) && q.snap.flags.evictionFinalized === true, { timeout: 240_000 });
-    check('8 the set was played', p.snap.flags.ch03_setPlayed === true && p.snap.vars.crowdBank >= bankBefore, { before: bankBefore, bank: p.snap.vars.crowdBank });
+    check('8 the set was played, and the room liked it: the crowd bank gains 20 to 40', p.snap.flags.ch03_setPlayed === true && p.snap.vars.crowdBank - bankBefore >= 20 && p.snap.vars.crowdBank - bankBefore <= 40 && p.snap.vars.alibiNotes >= 1, { before: bankBefore, bank: p.snap.vars.crowdBank, notes: p.snap.vars.alibiNotes });
     check('9 the verdict: "...thanks."', seenLine('lucky', '...thanks.'), null);
 
     // ==== 10 / 11: the Great Tuber, WHACK, rock bottom ========================================================
@@ -170,6 +183,7 @@ async function main() {
     check('11 the word WHACK', (p.snap.words || []).includes('whack'), p.snap.words);
     check('11 FINALIZED; Lucky is BRUISED', p.deadline === 'EVICTION: FINALIZED' && cards.some((c) => c.type === 'insert' && c.sprite === 'obj_phone' && c.lines.join(' ').startsWith('EVICTION FINALIZED')) && cards.some((c) => c.type === 'insert' && c.lines.join(' ') === `RENT PORTAL  AMOUNT: ${p.snap.vars.bestSwing}`), { deadline: p.deadline });
     levels.tuber = member(p.snap, 'lucky').level;
+    check('10 Diego only talked: flawless, and level 12 arrives on the Tuber', p.snap.flags.ch03_tuberFlawless === true && member(p.snap, 'diego').level === 12, { flawless: p.snap.flags.ch03_tuberFlawless, diego: member(p.snap, 'diego').level });
 
     // ==== 12: pack it up ======================================================================================
     p = await interact(14, 5, 'under the sci-fi shelves');

@@ -30,6 +30,7 @@ import { spawnDamage } from '../ui/DamageText.js';
 import { COLORS, readMs, textStyle, wrapWords } from '../ui/theme.js';
 import { UI_KEY } from '../ui/atlas.js';
 import { CAPTION_BOX } from '../ui/DialogueBox.js';
+import { registerSmallType, smallPitch, smallText } from '../ui/SmallType.js';
 
 const FRAME = 1000 / 60;
 const DEPTH = { bg: 0, word: 90, enemy: 100, party: 110, fx: 200, icons: 210, burst: 900 };
@@ -43,19 +44,24 @@ const STEP = 8;              // the active member steps this far downstage, towa
 const WORD_SHEETS = {
   pop: 'word_pop', kraaang: 'word_kraaang', krathoom: 'word_krathoom', doom: 'word_doom', crack: 'word_crack', thud: 'word_thud', pow: 'word_pow', thwap: 'word_thwap', bonk: 'word_bonk',
   squelch: 'word_squelch', zap: 'word_zap', boom: 'word_boom', click: 'word_click', smash: 'word_smash',
+  krraaanng: 'word_krraaanng',
 };
+/** How a word reads when its sheet is not drawn yet, where the id does not spell it (the comic's own spellings). */
+const WORD_TEXT = { pop: 'POP!', krraaanng: 'KRRAAANNNG!' };
 // Each NOISE word has its own recipe (sfx.js); `thud` is the caption-card thud, the word is `thud_word`.
-const WORD_SFX = { pop: 'slime_pop', kraaang: 'kraaang', krathoom: 'krathoom', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big' };
+const WORD_SFX = { pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big' };
 const WORD_SFX_FALLBACK = { squelch: 'squelch', zap: 'crack', boom: 'krathoom', click: 'cursor', smash: 'cymbal' };
 const STATUS_SHORT = {
   DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+',
   MELTING: 'ML', HIDING: 'HD', CONFUSED: '??', TARGETED: '<>', STUNNED: 'ST', BURROWED: 'UN', HOLD_SPACE: 'HS', YIELD_UP: 'Y+',
-  SHUSHED: 'SH', DRAGGING: 'DG', BRUISED: 'BZ', READING: 'RD', HECKLED: 'HK', TUNING: 'TU',
+  SHUSHED: 'SH', DRAGGING: 'DG', BRUISED: 'BZ', READING: 'RD', HECKLED: 'HK', TUNING: 'TU', HERITAGE: 'HE',
 };
 // The enemy's line over its head (TALK): never higher than this, so it clears the stage lip and the list above it.
 const BUBBLE_TOP = 88;
 // Where BAJONKA leaves a stacked enemy: at the back of the audience against the right wall, one on another.
 const STACK = { x: 232, y: FEET_Y - 16, step: 14 };
+// Someone who is not in the fight and watches it from the back of the audience, against the left wall (Alibi).
+const WATCHER = { x: 16, y: FEET_Y + 2 };
 /** A status that puts the sprite in a held pose instead of its idle loop: the animation suffix on the sheet. */
 const STATUS_POSE = { HIDING: 'hide', BURROWED: 'burrow' };
 const HIT_WORDS = ['pow', 'thwap', 'bonk'];
@@ -84,6 +90,8 @@ export default class BattleScene extends Phaser.Scene {
     this.onDone = data.onDone;
     /** Lines over enemies' heads, by uid. */
     this.bubbles = new Map();
+    /** Who watches from the back of the audience (`stage` fx `watcher`): id -> sprite. */
+    this.watchers = new Map();
     /** BAJONKA's dark while it is down: { rect, thud }. */
     this.dark = null;
     this.stackCount = 0;
@@ -128,6 +136,8 @@ export default class BattleScene extends Phaser.Scene {
       this.drawStage();
       for (const c of this.model.combatants) this.makeActor(c);
       this.layoutEnemies(true);
+      // Someone at the back of the audience who is not in the fight (THE SET: Alibi, with his notepad).
+      for (const w of enc.watchers || []) this.playStage({ fx: 'watcher', id: w.id, sprite: w.sprite });
       this.hud = new BattleHUD(this, this.model);
       this.hud.setTear(0);
     } catch (err) {
@@ -169,6 +179,7 @@ export default class BattleScene extends Phaser.Scene {
     if (this.bg) this.bg.destroy();
     this.actors.clear();
     this.bubbles.clear();
+    this.watchers.clear();
     if (this.dark) audioCall('setMusicLevel', 1, { ramp: 0 });
     this.dark = null;
   }
@@ -1093,13 +1104,13 @@ export default class BattleScene extends Phaser.Scene {
     this.sfx(WORD_SFX[word] || 'kraaang', WORD_SFX_FALLBACK[word] || null);
     const key = WORD_SHEETS[word];
     const physical = this.model.toonLevel >= 2 || ev.scripted;
-    const targetX = physical ? 40 + Phaser.Math.Between(0, 80) : 72;
+    const targetX = physical ? (WORD_TEXT[word] && WORD_TEXT[word].length > 8 ? WIDTH / 2 : 40 + Phaser.Math.Between(0, 80)) : 72;
     const targetY = physical ? 140 : 80;
     let obj;
     if (this.textures.exists(key)) obj = this.add.image(targetX, -24, key, 0).setOrigin(0.5, 1).setDepth(DEPTH.word + (physical ? 0 : 20));
     else {
       const size = ev.level >= 4 ? 16 : (ev.level >= 2 ? 16 : 8);
-      obj = this.add.text(targetX, -24, word.toUpperCase() + (word === 'pop' ? '!' : ''), { fontFamily: PIXEL_FONT, fontSize: `${size}px`, color: ev.level >= 4 ? '#e0b0ff' : '#f4f4f4', resolution: 1 }).setOrigin(0.5, 1).setDepth(DEPTH.word + (physical ? 0 : 20));
+      obj = this.add.text(targetX, -24, WORD_TEXT[word] || word.toUpperCase(), { fontFamily: PIXEL_FONT, fontSize: `${size}px`, color: ev.level >= 4 ? '#e0b0ff' : '#f4f4f4', resolution: 1 }).setOrigin(0.5, 1).setDepth(DEPTH.word + (physical ? 0 : 20));
       obj.setShadow(2, 2, ev.level >= 4 ? '#3a1050' : '#141018', 0, false, true);
     }
     if (physical) {
@@ -1223,6 +1234,26 @@ export default class BattleScene extends Phaser.Scene {
       // The paper slip over the room's word comes off (the end of the set).
       this.sfx('tear', 'feedback');
       await this.hud.tearSlip();
+    } else if (ev.fx === 'watcher') {
+      // Someone at the back of the audience, facing the stage, who is not in the fight (Alibi, with his notepad).
+      if (this.watchers.has(ev.id)) return;
+      const key = this.textures.exists(ev.sprite) ? ev.sprite : null;
+      const spr = key ? this.add.sprite(WATCHER.x, WATCHER.y, key, 0).setOrigin(0.5, 1)
+        : this.add.rectangle(WATCHER.x, WATCHER.y, 12, 22, 0x6a7080, 1).setOrigin(0.5, 1);
+      spr.setDepth(DEPTH.enemy - 1);
+      if (key) { const up = [`${key}_idle_up`, `${key}_idle`].find((k) => this.anims.exists(k)); if (up) spr.play(up); else spr.setFrame(0); }
+      this.watchers.set(ev.id, spr);
+    } else if (ev.fx === 'note') {
+      // He writes something down: his own `note` animation when the art has one, else the pad goes up and a pencil ticks.
+      const spr = this.watchers.get(ev.id);
+      if (!spr) return;
+      const note = spr.texture ? `${spr.texture.key}_note` : null;
+      this.sfx('page_turn', 'cursor', { volume: 0.4 });
+      if (note && this.anims.exists(note)) { spr.play(note); const rest = `${spr.texture.key}_idle_up`; if (this.anims.exists(rest)) spr.chain(rest); await this.wait(360); return; }
+      const pad = this.add.rectangle(spr.x + 4, spr.y - 14, 5, 6, 0xf0dcb0, 1).setOrigin(0, 0).setDepth(DEPTH.enemy);
+      const pencil = this.add.rectangle(spr.x + 6, spr.y - 13, 1, 3, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.enemy + 1);
+      for (let i = 0; i < 3; i++) { pencil.x = spr.x + 5 + (i % 2) * 2; await this.frames(4); }
+      pad.destroy(); pencil.destroy();
     } else if (ev.fx === 'dust') {
       for (let i = 0; i < 14; i++) {
         const d = this.add.rectangle(16 + ((i * 53) % 224), -4, 1, 2, 0xc8ccd4, 1).setDepth(DEPTH.fx);
@@ -1316,7 +1347,12 @@ export default class BattleScene extends Phaser.Scene {
   /** Letters light one at a time, with a click each. Letters going out just go out. */
   async showNoise(ev) {
     if (!this.hud.word) return;
-    if (ev.delta > 0) {
+    if (ev.all) {
+      // Every letter at once (the end of the set: the slip is off and the room is the loudest thing in it).
+      this.hud.setWord(ev.letters);
+      this.sfx('letter_on', 'cursor');
+      await this.wait(200);
+    } else if (ev.delta > 0) {
       for (let n = Math.max(0, ev.letters - ev.delta) + 1; n <= ev.letters; n++) {
         this.hud.setWord(n);
         this.sfx('letter_on', 'cursor');
@@ -1358,17 +1394,22 @@ export default class BattleScene extends Phaser.Scene {
    * A line over an enemy's head: what it is saying (TALK reads it), its answer to a miss, or the question it asks
    * when Lucky says a name. It sits under the stage lip, clear of the list, and never off the screen.
    */
-  setBubble(v, text, { plain = false } = {}) {
+  setBubble(v, text, { plain = false, small = false } = {}) {
     this.clearBubble(v.uid);
+    // Small type (a room full of readers asking under its breath): six pixels a letter, when the sheet is in.
+    const tiny = small && registerSmallType(this);
+    const pitch = tiny ? smallPitch(this) : 8;
     const cols = this.bubbles.size > 0 || this.model.targetable('enemy').filter((e) => e.talk).length > 1 ? 14 : 26;
     const lines = wrapWords(String(text), cols, 3);
-    const w = Math.max(...lines.map((l) => l.length)) * 8 + 8;
+    const w = Math.max(...lines.map((l) => l.length)) * pitch + 8;
     const h = lines.length * 10 + 4;
     const y = Math.max(BUBBLE_TOP, Math.round(v.root.y - v.h - 2 - h));
     const x = Math.max(4, Math.min(WIDTH - 4 - w, Math.round(v.root.x - w / 2)));
     const back = this.add.rectangle(x, y, w, h, 0x10101c, 0.92).setOrigin(0, 0).setDepth(DEPTH.icons + 1).setStrokeStyle(1, plain ? 0xf8f8f8 : PALE_GREEN);
-    const txt = this.add.text(x + 4, y + 3, lines.join('\n'), textStyle(plain ? COLORS.text : '#a8f0b8', { lineSpacing: 0 })).setDepth(DEPTH.icons + 2);
-    this.bubbles.set(v.uid, { back, txt, text: String(text) });
+    const ink = plain ? COLORS.text : '#a8f0b8';
+    const txt = tiny ? smallText(this, x + 4, y + 3, lines.join('\n'), ink).setDepth(DEPTH.icons + 2)
+      : this.add.text(x + 4, y + 3, lines.join('\n'), textStyle(ink, { lineSpacing: 0 })).setDepth(DEPTH.icons + 2);
+    this.bubbles.set(v.uid, { back, txt, text: String(text), small: tiny });
   }
 
   clearBubble(uid) {
@@ -1416,7 +1457,7 @@ export default class BattleScene extends Phaser.Scene {
     this.clearBubbles();
     if (v && ev.question) {
       // A target with a voice asks, over its own head.
-      this.setBubble(v, ev.question, { plain: true });
+      this.setBubble(v, ev.question, { plain: true, small: !!ev.small });
       await this.wait(readMs(ev.question, 700));
       this.clearBubble(v.uid);
     } else if (v) {

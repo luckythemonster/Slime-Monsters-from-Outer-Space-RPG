@@ -1629,5 +1629,565 @@
       }
     ],
     "drops": []
+  },
+  "silverfish": {
+    "name": "Silverfish",
+    "sprite": "gnat_map",
+    "battleSprite": "gnat_b",
+    "size": 32,
+    "stats": {
+      "hp": 210,
+      "atk": 19,
+      "def": 6,
+      "spd": 15
+    },
+    "xp": 7,
+    "money": 2,
+    "weak": [
+      "PHYS"
+    ],
+    "resist": [
+      "LOW"
+    ],
+    "scan": "My brain thinks it has eaten better books than I have read.",
+    "skills": {
+      "nibble": {
+        "name": "Nibble",
+        "freq": "PHYS",
+        "pow": 70,
+        "ampLoss": 2,
+        "ampLine": "It eats the corner of a chord chart."
+      },
+      "skitter": {
+        "name": "Skitter",
+        "freq": "PHYS",
+        "pow": 60,
+        "target": "all"
+      }
+    },
+    "ai": [
+      {
+        "do": "nibble",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "if": "allies == 2",
+        "do": "skitter",
+        "target": "all",
+        "weight": 6
+      }
+    ],
+    "drops": [],
+    "dog": false,
+    "served": "The Silverfish has been served. It eats page one."
+  },
+  "squeaky_cart": {
+    "name": "Squeaky Cart",
+    "sprite": "scooter_map",
+    "battleSprite": "scooter_b",
+    "size": 32,
+    "stats": {
+      "hp": 290,
+      "atk": 23,
+      "def": 10,
+      "spd": 7
+    },
+    "xp": 10,
+    "money": 3,
+    "weak": [
+      "LOW"
+    ],
+    "resist": [
+      "PHYS"
+    ],
+    "traits": {
+      "loud": true
+    },
+    "scan": "My brain thinks one wheel is doing all the talking.",
+    "skills": {
+      "squeak": {
+        "name": "Squeak",
+        "freq": "NOISE",
+        "pow": 60,
+        "loud": 3
+      },
+      "run_over": {
+        "name": "Run Over",
+        "freq": "PHYS",
+        "pow": 120
+      }
+    },
+    "ai": [
+      {
+        "do": "squeak",
+        "target": "random",
+        "weight": 3
+      },
+      {
+        "do": "run_over",
+        "target": "random",
+        "weight": 3
+      }
+    ],
+    "drops": [],
+    "dog": false,
+    "stacked": "The cart is on its side. All four wheels are quiet."
+  },
+  "late_fee": {
+    "name": "Late Fee",
+    "sprite": "bag_map",
+    "battleSprite": "bag_b",
+    "size": 32,
+    "stats": {
+      "hp": 340,
+      "atk": 27,
+      "def": 9,
+      "spd": 11
+    },
+    "xp": 12,
+    "money": 4,
+    "weak": [
+      "HIGH"
+    ],
+    "resist": [
+      "NOISE"
+    ],
+    "traits": {
+      "compound": 10,
+      "compoundLine": "Ten cents a day. The fees compound.",
+      "holds": "It was holding it."
+    },
+    "scan": "My brain thinks it is ten cents a day. My brain thinks I know this one personally.",
+    "skills": {
+      "fine": {
+        "name": "Fine",
+        "freq": "PHYS",
+        "pow": 85,
+        "moneyLoss": 1
+      },
+      "final_notice": {
+        "name": "Final Notice",
+        "telegraph": "final_notice_due",
+        "text": "FINAL NOTICE. It is addressed to {target}."
+      },
+      "final_notice_due": {
+        "name": "Past Due",
+        "freq": "NOISE",
+        "pow": 130
+      }
+    },
+    "ai": [
+      {
+        "do": "fine",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "if": "round >= 2 && !locked",
+        "do": "final_notice",
+        "target": "random",
+        "weight": 2
+      }
+    ],
+    "drops": [],
+    "dog": false,
+    "stacked": "The Late Fee has been waived."
+  },
+  "card_catalog": {
+    "name": "Card Catalog",
+    "sprite": "obj_kit",
+    "battleSprite": "billboard_b",
+    "size": 64,
+    "stats": {
+      "hp": 520,
+      "atk": 24,
+      "def": 12,
+      "spd": 4
+    },
+    "xp": 30,
+    "money": 12,
+    "weak": [
+      "NOISE"
+    ],
+    "resist": [
+      "PHYS"
+    ],
+    "scan": "My brain thinks everything in it is filed under something else.",
+    "skills": {
+      "cross_reference": {
+        "name": "Cross-Reference",
+        "freq": "PHYS",
+        "pow": 110,
+        "target": "randomN",
+        "count": 2
+      },
+      "see_also": {
+        "name": "See Also",
+        "target": "self",
+        "calls": "silverfish",
+        "max": 2,
+        "text": "A drawer opens. SEE ALSO:",
+        "callLine": "{name}."
+      }
+    },
+    "ai": [
+      {
+        "do": "cross_reference",
+        "target": "randomN",
+        "weight": 3
+      },
+      {
+        "if": "allies < 2",
+        "do": "see_also",
+        "target": "self",
+        "weight": 2
+      }
+    ],
+    "drops": [],
+    "dog": false,
+    "served": "It files the contract. Under something else."
+  },
+  "heirloom_tomato": {
+    "name": "Heirloom Tomato",
+    "sprite": "slush_map",
+    "battleSprite": "slush_b",
+    "size": 32,
+    "stats": {
+      "hp": 640,
+      "atk": 26,
+      "def": 8,
+      "spd": 9
+    },
+    "xp": 20,
+    "money": 6,
+    "weak": [
+      "PHYS"
+    ],
+    "resist": [],
+    "traits": {
+      "bruise": {
+        "pct": 10,
+        "max": 2,
+        "line": "It bruises. It resents it."
+      }
+    },
+    "scan": "My brain thinks it has been in that drawer a long time.",
+    "skills": {
+      "seeds": {
+        "name": "Seeds",
+        "freq": "PHYS",
+        "pow": 70,
+        "target": "randomN",
+        "count": 2
+      },
+      "heritage": {
+        "name": "Heritage",
+        "target": "self",
+        "selfStatus": {
+          "id": "HERITAGE",
+          "turns": 2
+        },
+        "text": "The Heirloom Tomato remembers where it came from."
+      }
+    },
+    "ai": [
+      {
+        "do": "seeds",
+        "target": "randomN",
+        "weight": 4
+      },
+      {
+        "if": "!has('HERITAGE')",
+        "do": "heritage",
+        "target": "self",
+        "weight": 2
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? Does it have papers?",
+    "served": "It has papers of its own. It compares them.",
+    "talk": {
+      "bar": "PRIDE",
+      "start": 80,
+      "max": 100,
+      "tag": "grew",
+      "flag": "ch03_tomatoTalked",
+      "leave": "The tomato rolls home. The drawer closes itself. It is breathing slower.",
+      "states": [
+        {
+          "id": "heritage",
+          "says": "I am an heirloom. I have papers.",
+          "read": "My brain thinks it wants somebody to look at its papers.",
+          "drop": 40,
+          "handles": [
+            {
+              "id": "correct",
+              "label": "CORRECT",
+              "line": "You're a fruit, man.",
+              "answer": "I KNOW what I am."
+            },
+            {
+              "id": "admire",
+              "label": "ADMIRE",
+              "line": "That's a real lineage, man.",
+              "fit": true
+            },
+            {
+              "id": "explain",
+              "label": "EXPLAIN",
+              "line": "I had a van once.",
+              "answer": "Was it certified?"
+            }
+          ]
+        },
+        {
+          "id": "drawer",
+          "says": "Nobody checks out a tomato.",
+          "read": "My brain thinks nobody has asked about it in a long time.",
+          "drop": 40,
+          "handles": [
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "You should advertise.",
+              "answer": "I am not a brand."
+            },
+            {
+              "id": "joke",
+              "label": "JOKE",
+              "line": "Ketchup.",
+              "answer": "Get out."
+            },
+            {
+              "id": "relate",
+              "label": "RELATE",
+              "line": "Your cousins are on our merch table, man. Nightshades. They get lonely too.",
+              "fit": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "reading_room": {
+    "name": "Reading Room",
+    "sprite": "npc_noiseguy",
+    "battleSprite": "the_pit_b",
+    "size": 64,
+    "stats": {
+      "hp": 360,
+      "atk": 6,
+      "def": 0,
+      "spd": 8
+    },
+    "xp": 20,
+    "money": 0,
+    "weak": [
+      "NOISE"
+    ],
+    "resist": [],
+    "scan": "My brain thinks they came here to read.",
+    "skills": {
+      "page_turn": {
+        "name": "Page Turn",
+        "freq": "NOISE",
+        "pow": 30,
+        "text": "Somebody turns a page. Loudly. On purpose."
+      },
+      "shuffle": {
+        "name": "Shuffle",
+        "target": "all",
+        "status": {
+          "id": "TEMPO_DOWN",
+          "chance": 100,
+          "turns": 2
+        },
+        "text": "The whole room shifts in its chairs."
+      }
+    },
+    "ai": [
+      {
+        "do": "page_turn",
+        "target": "random",
+        "weight": 3
+      },
+      {
+        "do": "shuffle",
+        "target": "all",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": "(Is that a dog?)",
+    "dogSmall": true,
+    "served": "The Reading Room has been served. It was reading anyway."
+  },
+  "great_tuber": {
+    "name": "THE GREAT TUBER",
+    "sprite": "slush_map",
+    "battleSprite": "great_tuber_b",
+    "size": 48,
+    "boss": true,
+    "stats": {
+      "hp": 1,
+      "atk": 1,
+      "def": 0,
+      "spd": 8
+    },
+    "xp": 85,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "",
+    "bar": {
+      "id": "INSECURITY",
+      "start": 100,
+      "max": 200,
+      "win": 0,
+      "lose": 200
+    },
+    "forms": {
+      "small": {
+        "sheet": "great_tuber_b",
+        "size": 48
+      },
+      "medium": {
+        "sheet": "great_tuber_64_b",
+        "size": 64
+      },
+      "large": {
+        "sheet": "great_tuber_96_b",
+        "size": 96
+      }
+    },
+    "skills": {
+      "spiral": {
+        "name": "Spiral",
+        "target": "self",
+        "bar": 10,
+        "text": "It talks itself back up."
+      }
+    },
+    "ai": [
+      {
+        "do": "spiral",
+        "target": "self",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "talk": {
+      "tag": "grew",
+      "finish": {
+        "at": 40,
+        "id": "versatile",
+        "label": "VERSATILE",
+        "line": "You can be mashed! You can be fried! You are versatile!",
+        "portrait": "diego_panic"
+      },
+      "states": [
+        {
+          "id": "slime",
+          "says": "We are all slime.",
+          "drop": 25,
+          "handles": [
+            {
+              "id": "explain",
+              "label": "EXPLAIN",
+              "line": "Technically you're a tuber, man.",
+              "answer": "WE ARE ALL SLIME."
+            },
+            {
+              "id": "agree",
+              "label": "AGREE",
+              "line": "We are, man. All of us. Even the ones who drew on you.",
+              "fit": true
+            },
+            {
+              "id": "cheer_up",
+              "label": "CHEER UP",
+              "line": "Hey, slime is great!",
+              "answer": "You are not listening."
+            }
+          ]
+        },
+        {
+          "id": "ink",
+          "says": "The Sharpie ink burns our porous skin.",
+          "drop": 25,
+          "handles": [
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "It'll wash off, man.",
+              "answer": "It said PERMANENT. Twice."
+            },
+            {
+              "id": "excuse",
+              "label": "EXCUSE",
+              "line": "He said sorry.",
+              "answer": "He always says sorry."
+            },
+            {
+              "id": "hold_space",
+              "label": "HOLD SPACE",
+              "line": "I hear you, little guys. I hold space for your pain.",
+              "fit": true
+            }
+          ]
+        },
+        {
+          "id": "rice",
+          "says": "Rice is the superior side dish.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "reframe",
+              "label": "REFRAME",
+              "line": "Rice is a filler. You have potassium!",
+              "fit": true
+            },
+            {
+              "id": "agree",
+              "label": "AGREE",
+              "line": "Rice is pretty good, man.",
+              "answer": "WE KNEW IT."
+            },
+            {
+              "id": "cheer_up",
+              "label": "CHEER UP",
+              "line": "Don't think about rice.",
+              "answer": "We only think about rice."
+            }
+          ]
+        },
+        {
+          "id": "help",
+          "says": "Help us.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "What do you need me to do?",
+              "answer": "WE DO NOT KNOW."
+            },
+            {
+              "id": "reframe",
+              "label": "REFRAME",
+              "line": "Maybe you don't need help, man.",
+              "answer": "Help us."
+            },
+            {
+              "id": "listen",
+              "label": "LISTEN",
+              "line": "Okay. I'm here, man. Take your time.",
+              "fit": true
+            }
+          ]
+        }
+      ]
+    }
   }
 }
