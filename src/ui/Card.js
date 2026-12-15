@@ -18,9 +18,12 @@ export default class Card {
   }
 
   /**
-   * @param {{lines?: string[], sub?: string, pattern?: 'space', sprite?: string, ms?: number, skipAfter?: number}} opts
+   * `aside` is a line somebody says to the card while it is up ({"who": "Lucky", "text": "Pick one.", "at": 1400}):
+   * it shows in a strip at the bottom and nothing answers it. The card still leaves when it is done (CS3-02).
+   * @param {{lines?: string[], sub?: string, pattern?: 'space', sprite?: string, ms?: number, skipAfter?: number,
+   *          aside?: {who?: string, text: string, at?: number}}} opts
    */
-  show({ lines = [], sub = '', pattern = 'space', sprite = null, ms = 3600, skipAfter = 1200 } = {}) {
+  show({ lines = [], sub = '', pattern = 'space', sprite = null, ms = 3600, skipAfter = 1200, aside = null } = {}) {
     return new Promise((resolve) => {
       this._resolve = resolve;
       this.state = 'open';
@@ -29,7 +32,19 @@ export default class Card {
       const hold = ui.textInstant ? Math.min(ms, 120) : ms;
       this._timer = ui.time.delayedCall(hold, () => this._close());
       ui.time.delayedCall(ui.textInstant ? 0 : skipAfter, () => { this.canSkip = true; });
+      if (aside && aside.text) this._asideTimer = ui.time.delayedCall(ui.textInstant ? 0 : (aside.at ?? 1400), () => this.showAside(aside));
     });
+  }
+
+  /** The aside strip: the speaker's name in pink over one line of dialogue type. */
+  showAside({ who = '', text }) {
+    if (this.state !== 'open') return;
+    const ui = this.ui;
+    const d = (DEPTH.CAPTION ?? DEPTH.DIALOGUE) + 4;
+    this.objects.push(ui.add.rectangle(8, 182, SCREEN_W - 16, 32, 0x141018, 0.92).setOrigin(0, 0).setDepth(d).setStrokeStyle(1, 0xf8f8f8, 1));
+    if (who) this.objects.push(ui.add.text(16, 186, who, { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ff5fd2', resolution: 1 }).setOrigin(0, 0).setDepth(d + 1));
+    this.objects.push(ui.add.text(16, 198, text, textStyle(COLORS.text)).setOrigin(0, 0).setDepth(d + 1));
+    this.aside = { who, text };
   }
 
   build({ lines, sub, pattern, sprite }) {
@@ -95,6 +110,7 @@ export default class Card {
   _destroy() {
     if (this._timer) { this._timer.remove(); this._timer = null; }
     if (this._tick) { this._tick.remove(); this._tick = null; }
+    if (this._asideTimer) { this._asideTimer.remove(); this._asideTimer = null; }
     for (const o of this.objects) o.destroy();
     this.objects = [];
     this.stars = null;
@@ -107,6 +123,6 @@ export default class Card {
   }
 
   debugState() {
-    return { type: 'card', state: this.state };
+    return { type: 'card', state: this.state, aside: this.aside ? this.aside.text : null };
   }
 }

@@ -224,5 +224,51 @@
     "type": "key",
     "price": 0,
     "desc": "GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON."
+  },
+  "felt_pick": {
+    "name": "Felt Pick",
+    "type": "consumable",
+    "effect": {
+      "silentNext": true
+    },
+    "battleOnly": true,
+    "price": 4,
+    "desc": "The user's next riff lights no letters. Soft on purpose."
+  },
+  "folding_table": {
+    "name": "Folding Table",
+    "type": "key",
+    "price": 0,
+    "desc": "Due in 14 days. It is on Warner's card."
+  },
+  "overdue_book": {
+    "name": "Personal Finance for the Recently Graduated",
+    "type": "key",
+    "price": 0,
+    "desc": "Due nine years ago. Chapter one is highlighted. The rest is not."
+  },
+  "library_late_fee": {
+    "name": "Library Late Fee",
+    "type": "key",
+    "price": 0,
+    "desc": "3,285 DAYS AT $0.10. $328.50. It cannot be paid from here."
+  },
+  "contractor_waiver": {
+    "name": "Contractor Waiver",
+    "type": "key",
+    "price": 0,
+    "desc": "Signed. Nobody read it. Section nine has coordinates. Section 4A is blank."
+  },
+  "the_briefcase": {
+    "name": "The Briefcase",
+    "type": "key",
+    "price": 0,
+    "desc": "Exactly enough for Phoenix's rent. And then some. Phoenix has it."
+  },
+  "little_guy": {
+    "name": "Little Guy",
+    "type": "key",
+    "price": 0,
+    "desc": "A potato. Somebody wrote on him before the band did. He is buckled in."
   }
 }

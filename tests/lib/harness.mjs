@@ -324,8 +324,13 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       if (top.state === 'open') { practiceSeen.push({ member: top.member, chops: top.chops, cell: top.cell, rows: top.rows, branches: top.branches, help: top.help }); await press(onPractice ? onPractice(top, p) : 'cancel'); }
       await sleep(40);
     } else if (top.type === 'card') {
-      const key = 'card';
-      if (key !== lastCard) { lastCard = key; cards.push({ type: 'card', map: p.snap.map }); }
+      const key = `card|${top.aside || ''}`;
+      if (key !== lastCard) {
+        // A card that gains an aside while it is up is the same card: the aside is written onto it.
+        if (lastCard === 'card|' && top.aside && cards.length && cards[cards.length - 1].type === 'card') cards[cards.length - 1].aside = top.aside;
+        else cards.push({ type: 'card', map: p.snap.map, aside: top.aside || null });
+        lastCard = key;
+      }
       await press('confirm');
       await sleep(40);
     } else {
@@ -485,8 +490,11 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     notes.push(`${label}: gave up`);
     return p;
   };
-  /** Stand next to (tx, ty), face it and press confirm; settle what it starts. */
-  const interact = async (tx, ty, label = `interact ${tx},${ty}`) => {
+  /**
+   * Stand next to (tx, ty), face it and press confirm; settle what it starts. `settle: false` returns as soon as
+   * confirm is pressed, for a step that ends on the title screen: settling would answer the title menu too.
+   */
+  const interact = async (tx, ty, label = `interact ${tx},${ty}`, { settle = true } = {}) => {
     let p = await goTo(tx, ty, label, { adjacent: true });
     if (!p.player) return p;
     const dx = tx - p.player.x, dy = ty - p.player.y;
@@ -521,7 +529,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       }
     }
     await press('confirm');
-    return driveIdle(`${label}: after`);
+    return settle ? driveIdle(`${label}: after`) : probe();
   };
 
   /** Load the page, wait for the title, and turn on instant text. */

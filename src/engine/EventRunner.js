@@ -224,7 +224,7 @@ export class EventRunner {
    * `who` resolves through the speaker registry (characters.json + src/data/npcs/*.json): name tag,
    * default portrait, `window` ("ff" = the FF blue gradient, "caption" = Ryan's square box, "whisper" = the
    * potatoes' jagged green balloon) and `blip` (text_blip pitch). `"small": true` sets the line in small type
-   * (a whisper always is). `"at": "<entity>"` hangs a whisper over that entity's head, wherever the camera is.
+   * (a whisper always is; a speaker whose record says `small` always whispers, like PAGE). `"at": "<entity>"` hangs a whisper over that entity's head, wherever the camera is.
    * `{var:…}` is expanded here so wrapping sees the final text.
    */
   async cmd_say(text, cmd) {
@@ -239,7 +239,7 @@ export class EventRunner {
       blip: cmd.blip || (def ? def.blip : undefined),
       collapse: !!cmd.collapse,
       shake: !!cmd.shake,
-      small: !!cmd.small,
+      small: !!(cmd.small ?? (def ? def.small : false)),
       at: cmd.at ? this.anchorOf(cmd.at) : undefined,
     });
   }
@@ -556,14 +556,23 @@ export class EventRunner {
    * object (Toon 2 and up: sound effects are things). Tile coordinates; it bounces in, holds and is gone.
    * {"word": {"word": "shh", "text": "SHHHHHHHHH!", "fill": true}} fills the screen with it, and `"over": true`
    * draws it white over a `blackout`. A `then` beside it runs while the word is up: behind a word that fills the
-   * screen, things can come and go (`spawn`, `despawn`) and be there, or gone, when it lifts.
+   * screen, things can come and go (`spawn`, `despawn`) and be there, or gone, when it lifts. `"refresh": true`
+   * re-reads the map's entity conditions once the `then` has run, so what a flag set there shows or hides is
+   * already in place when the word lifts (the WHACK: the table on its side, the potatoes on the floor).
    */
   async cmd_word(arg, cmd, ctx) {
     if (typeof this.explore.showWord !== 'function') return undefined;
     const opts = arg && typeof arg === 'object' ? { ...arg } : { word: String(arg) };
     if (typeof opts.text === 'string') opts.text = this.text(opts.text);
     let result;
-    if (cmd && Array.isArray(cmd.then)) opts.under = async () => { result = await this.exec(cmd.then, ctx); };
+    const refresh = !!opts.refresh;
+    delete opts.refresh;
+    if (cmd && Array.isArray(cmd.then)) {
+      opts.under = async () => {
+        result = await this.exec(cmd.then, ctx);
+        if (refresh && !this.destroyed) this.explore.refreshConditions();
+      };
+    }
     await this.explore.showWord(opts);
     return result;
   }
@@ -623,15 +632,20 @@ export class EventRunner {
   /**
    * {"fieldStatus": {"who": "lucky", "id": "BRUISED", "sheet": "lucky_bruised"}}: a status a member carries from
    * map to map. Every fight opens with it, and with `sheet` their map sprite wears it. {"fieldStatus": {"who":
-   * "lucky", "clear": true}} takes it off. (A map's own `fieldStatus` is the other kind: MELTING in the Belt.)
+   * "lucky", "clear": true}} takes it off. With a `sheet` and no `id` it is a look and not a status: Lucky stays
+   * magenta from room to room after Alibi, and no fight opens with anything. (A map's own `fieldStatus` is the
+   * other kind: MELTING in the Belt.)
    */
   cmd_fieldStatus(arg) {
     const who = arg && arg.who;
     if (!who) throw new Error('fieldStatus: needs "who"');
     const vars = this.state.vars;
-    if (arg.clear || !arg.id) {
+    if (arg.clear || (!arg.id && !arg.sheet)) {
       delete vars[fieldStatusVar(who)];
       delete vars[fieldSheetVar(who)];
+    } else if (!arg.id) {
+      delete vars[fieldStatusVar(who)];
+      vars[fieldSheetVar(who)] = String(arg.sheet);
     } else {
       vars[fieldStatusVar(who)] = String(arg.id);
       if (arg.sheet) vars[fieldSheetVar(who)] = String(arg.sheet); else delete vars[fieldSheetVar(who)];
@@ -655,7 +669,8 @@ export class EventRunner {
       if (arg.inc) this.state.inc(arg.inc, 1);
     };
     const sound = arg.sfx === false ? null : (arg.sfx || 'item');
-    book(e);
+    // A helper already on the way to this one booked it when they set off: the player beat them to it.
+    if (!e.claimed) book(e);
     if (sound) this.sfx(sound);
     this.explore.despawnEntity(e.id);
     if (Array.isArray(arg.helpers) && arg.helpers.length && arg.prefix && typeof this.explore.helperPickup === 'function') {

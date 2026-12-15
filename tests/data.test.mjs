@@ -248,6 +248,8 @@ group('gear', (check) => {
     work_gloves: 'too small to draw',
     potato_belt_sticker: 'too small to draw',
     my_other_van_sticker: 'too small to draw',
+    sticker_shhhh: 'too small to draw',
+    sticker_slime: 'too small to draw',
   };
   const dressed = Object.entries(chars).filter(([, c]) => layers.some(([, e]) => e.layerOf === c.battleSprite));
   check(dressed.map(([id]) => id).sort().join(',') === 'lucky,phoenix', `gear is drawn for Lucky and Phoenix (got ${dressed.map(([id]) => id)})`);
@@ -492,7 +494,7 @@ group('scripts', (check) => {
       if (k === 'fieldStatus') {
         const f = cmd.fieldStatus || {};
         check(!!characters.characters[f.who], `script ${sid}: fieldStatus who "${f.who}" is in the band`);
-        if (!f.clear) check(!!STATUS[f.id], `script ${sid}: fieldStatus id "${f.id}" is a status`);
+        if (!f.clear) check(f.id === undefined ? typeof f.sheet === 'string' : !!STATUS[f.id], `script ${sid}: fieldStatus id "${f.id}" is a status, or it is a look (a sheet with no id)`);
         if (f.sheet !== undefined && manifest) check(!!manifest[f.sheet], `script ${sid}: fieldStatus sheet "${f.sheet}" in manifest`);
       }
       if (k === 'pickup') {
@@ -547,7 +549,9 @@ group('scripts', (check) => {
     check(things.length > 0, `script ${p.sid}: a pickup is the script of something on a map`);
     for (const { mid, m, e } of things) {
       check(String(e.id).startsWith(p.prefix), `map ${mid}/${e.id}: its id starts with the pickup's prefix "${p.prefix}"`);
-      check(e.condition === `!flags.${p.flag}${e.id}`, `map ${mid}/${e.id}: its condition is "!flags.${p.flag}${e.id}" (found ${JSON.stringify(e.condition)})`);
+      // It may wait for something first (the potatoes are on the floor only after the WHACK): `<when> && !flags.<flag><id>`.
+      const booked = `!flags.${p.flag}${e.id}`;
+      check(e.condition === booked || (typeof e.condition === 'string' && e.condition.endsWith(` && ${booked}`)), `map ${mid}/${e.id}: its condition is "${booked}", or ends "&& ${booked}" (found ${JSON.stringify(e.condition)})`);
       for (const h of p.helpers || []) check(!!characters.characters[h] || (m.entities || []).some((x) => x.id === h), `map ${mid}: pickup helper "${h}" is a band member or stands on the map`);
     }
   }
@@ -800,7 +804,8 @@ group('labels', (check) => {
   check(said.some((t) => t.startsWith(`${pawnName.toUpperCase()}. BACK IN 10.`)), `the pawnshop door sign reads ${pawnName.toUpperCase()}`);
   check(said.some((t) => t.startsWith(`${pawnName.toUpperCase()}.\nMOVED TO CEDAR. KEPT THE NAME.`)), 'the shuttered storefront on Lake Street has the name the pawnshop kept');
   check(!said.some((t) => t.toLowerCase().includes('cedar pawn')), 'nobody calls it Cedar Pawn');
-  check(ITEMS.pothole_invoice.desc.includes('$1,400') && !said.some((t) => t.includes('thousand dollars')), 'every line that prices the pothole says $1,400');
+  // (Phoenix's rent is two thousand dollars, in Chapter 3. The pothole never is.)
+  check(ITEMS.pothole_invoice.desc.includes('$1,400') && !said.some((t) => t.includes('thousand dollars') && !t.includes('two thousand dollars')), 'every line that prices the pothole says $1,400');
   check(said.some((t) => t.includes('{var:billboardsTagged} billboards')) && said.some((t) => t.includes('One billboard went down')), 'the count of billboards has a line for one');
 });
 

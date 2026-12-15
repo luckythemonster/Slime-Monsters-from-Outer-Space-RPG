@@ -1,0 +1,195 @@
+{
+  "id": "ch03_annex",
+  "name": "The Library of Things",
+  "tileset": "library",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "stacks",
+  "followers": true,
+  "winSting": "quiet",
+  "noise": {
+    "word": "SHHHHHHHHH",
+    "decay": 2,
+    "counter": "ch03_shushes",
+    "creak": [
+      "lib_creak"
+    ],
+    "onShush": "ch03_shush"
+  },
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "lib_wall_top",
+    "W": "lib_wall",
+    "A": "lib_arch",
+    ".": "lib_floor",
+    ",": "lib_floor_b",
+    "F": "lib_door_staff",
+    "[": "desk_l",
+    "-": "desk_m",
+    "]": "desk_r",
+    "Y": "tables_stack",
+    "y": "tables_stack_top",
+    "1": "things_ladder",
+    "2": "things_scope",
+    "3": "things_pan",
+    "4": "things_bass",
+    "5": "things_case"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "TW1W2WW3WWWWW4W5WWWT",
+      "Ty.................T",
+      "TY..,.......,......T",
+      "TY.................T",
+      "TY.....,...........T",
+      "TY.................T",
+      "TY..........,......T",
+      "TY.................T",
+      "T.......,.......,..T",
+      "T..,...............T",
+      "T..........,.......T",
+      "T..................T",
+      "TTTTTTTTTAATTTTTFTTT"
+    ],
+    "deco": [
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "        [--]        ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    "
+    ]
+  },
+  "spawn": {
+    "x": 9,
+    "y": 12,
+    "facing": "up"
+  },
+  "entities": [
+    {
+      "id": "to_stacks",
+      "type": "exit",
+      "x": 9,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch03_stacks",
+        "x": 3,
+        "y": 2,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "to_library",
+      "type": "exit",
+      "x": 16,
+      "y": 13,
+      "w": 1,
+      "h": 1,
+      "condition": "flags.ch03_staffDoor",
+      "to": {
+        "map": "ch03_library",
+        "x": 4,
+        "y": 3,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "staff_shut",
+      "type": "object",
+      "x": 16,
+      "y": 13,
+      "script": "ch03_annex_staff_shut",
+      "solid": true,
+      "condition": "!flags.ch03_staffDoor"
+    },
+    {
+      "id": "page",
+      "type": "npc",
+      "sprite": "npc_poet",
+      "x": 10,
+      "y": 5,
+      "facing": "down",
+      "behavior": "static"
+    },
+    {
+      "id": "desk",
+      "type": "object",
+      "x": 8,
+      "y": 6,
+      "w": 3,
+      "script": "ch03_page",
+      "solid": true
+    },
+    {
+      "id": "bell",
+      "type": "object",
+      "x": 11,
+      "y": 6,
+      "script": "ch03_annex_bell",
+      "solid": true
+    },
+    {
+      "id": "tables",
+      "type": "object",
+      "x": 1,
+      "y": 3,
+      "h": 6,
+      "script": "ch03_annex_tables",
+      "solid": true
+    },
+    {
+      "id": "thing_ladder",
+      "type": "object",
+      "x": 2,
+      "y": 1,
+      "script": "ch03_annex_ladder",
+      "solid": true
+    },
+    {
+      "id": "thing_scope",
+      "type": "object",
+      "x": 4,
+      "y": 1,
+      "script": "ch03_annex_scope",
+      "solid": true
+    },
+    {
+      "id": "thing_pan",
+      "type": "object",
+      "x": 7,
+      "y": 1,
+      "script": "ch03_annex_pan",
+      "solid": true
+    },
+    {
+      "id": "thing_bass",
+      "type": "object",
+      "x": 13,
+      "y": 1,
+      "script": "ch03_annex_bass",
+      "solid": true
+    },
+    {
+      "id": "thing_case",
+      "type": "object",
+      "x": 15,
+      "y": 1,
+      "script": "ch03_annex_case",
+      "solid": true
+    }
+  ]
+}

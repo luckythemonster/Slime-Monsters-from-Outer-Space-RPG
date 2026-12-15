@@ -993,9 +993,9 @@ export default class ExploreScene extends Phaser.Scene {
     };
     h.fetchChain = (h.fetchChain || Promise.resolve()).then(fetch).catch((err) => console.warn('[explore] helper pickup failed', err)).then(async () => {
       h.fetching = Math.max(0, (h.fetching || 0) - 1);
-      // Someone from the line walks back to it when they have nothing left to fetch.
+      // Someone from the line walks back to it when they have nothing left to fetch, and stops beside the player.
       if (!h.fetching && h.active && h.type === 'follower' && mapId === this.mapId && this.player) {
-        await h.walkPath(this.routeTo({ x: h.tileX, y: h.tileY }, { x: this.player.tileX, y: this.player.tileY }, h) ?? '', { ghost: true });
+        await h.walkPath((this.routeTo({ x: h.tileX, y: h.tileY }, { x: this.player.tileX, y: this.player.tileY }, h) ?? '').slice(0, -1), { ghost: true });
       }
     });
     return target;

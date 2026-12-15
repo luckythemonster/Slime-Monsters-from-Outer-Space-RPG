@@ -89,7 +89,7 @@ ch03_annex   ch03_things -> ch03_hasTable (+folding_table) ; the staff door open
 ch03_ya    tape rectangle [Set it up] -> ch03_tableSet (Warner goes on) -> ch03_library: ch03_rat_fight
   -> ch03_alibi -> alibiIn -> interact Alibi: ch03_the_foil -> metAlibi (Lucky magenta)
 ch03_ya    ch03_merch -> clockLive (vars.deadlineLeft; Phoenix DRAGGING) -> ch03_first_whisper -> talkUnlocked
-ch03_library  stage steps [Start the set] (autosave) -> ch03_tantrum -> setPlayed (vars.crowdBank += 20..40)
+ch03_library  stage steps [Start the set] (autosave) -> ch03_tantrum -> ch03_setPlayed (vars.crowdBank += 20..40)
   -> ch03_verdict (Lucky pale pink) -> ch03_ya: ch03_argument (autosave) -> ch03_great_tuber -> tuberDone
   (+word whack) -> ch03_whack (Lucky bruised) -> ch03_rock_bottom -> evictionFinalized
 ch03_ya    thirteen potatoes (vars.ch03_potatoes; littleGuyFound) -> stage edge [Sit down]: ch03_stage_edge
@@ -102,7 +102,7 @@ ch03_service  ch03_oil -> ch03_spill -> gridTaught, sting138Once ; two chokepoin
   -> backDoorFound (Sticky and the amp wait) -> ch03_gala
 ch03_gala  ch03_keynote -> keynoteSeen (Diego gone) -> hors d'oeuvres table: ch03_investor (NetworkingScene)
   -> networked (+trunk_fund_card) -> ch03_hall: ch03_synergy_triad -> denimDown -> ch03_crime_scene
-  -> backDoorOpen -> ch03_loadin -> loadedIn (four again)
+  -> backDoorOpen -> ch03_loadin -> ch03_loadedIn (four again)
 ch03_dining_hall  backstage [Take the stage] (autosave) -> ch03_main_course -> ch03_inner_truth
   -> splatter, turtleneck torn -> ch03_dinner_service -> domeDown -> ch03_vacuum -> shannonRescued
   -> ch03_rent -> rentPaid (-the_briefcase; money falls to 4; RENT DUE: 30 DAYS) -> ch03_stinger
@@ -128,7 +128,7 @@ sitting there when the band arrives.
 |---|---|---|---|---|---|---|
 | `ch03_van` | The van, inside | 16x14 | `space` | per scene | side door -> `ch03_dock`, later `ch03_service` | asleep on the snare case; at the mansion, on an amp in a turtleneck |
 | `ch03_dock` | The Library dock | 24x14 | `library` | `ch03_dock` | the van; the doors -> `ch03_library` | in the van's side door, after the briefcase |
-| `ch03_library` | Public Archives & Noise Shows | 36x24 | `library` | `ch03_library`, then per scene | S -> dock; W -> stacks; E -> Young Adult; staff door -> annex | on the returns cart; later at the stage edge |
+| `ch03_library` | Public Archives & Noise Shows | 36x28 | `library` | `ch03_library`, then per scene | S -> dock; W -> stacks; E -> Young Adult; staff door -> annex | on the returns cart; later at the stage edge |
 | `ch03_stacks` | The stacks | 40x26 | `library` | `ch03_stacks` | E -> library; N -> annex | no |
 | `ch03_annex` | The Library of Things | 20x14 | `library` | `ch03_stacks` | S -> stacks; staff door -> library | no |
 | `ch03_ya` | Young Adult and Sci-Fi/Fantasy | 20x14 | `library` | per scene | W -> library | on the stool, paws on the cash box |
@@ -174,9 +174,9 @@ the interlibrary loan." *(new)*
 **Triggers.** `onFirstEnter` -> CS3-02. After `ch03_signedBlind`, entering runs CS3-19. The van door after
 CS3-19: "Get in? [Get in] / [Not yet]". [Get in] autosaves and runs CS3-20.
 
-### `ch03_library` 36x24
-One big room. Towering shelves have been shoved against the walls to make a pit. The lobby and the circulation
-desk are at the south. The reading pit fills the middle: a sunken floor with reading corners around its rim and
+### `ch03_library` 36x28
+One big room. Towering shelves have been shoved against the walls to make a pit. The circulation desk is at the
+south, and the lobby is a small room of its own under the hall, between its doors and the street doors. The reading pit fills the middle: a sunken floor with reading corners around its rim and
 a stage at the north end, with a drum riser and two floor monitors. The community board is by the doors. The
 local-music shelf is on the west wall next to the arch to the stacks. The door to Young Adult is on the east
 wall. The green room door is north-east: "GREEN ROOM. HEADLINER." A staff door on the north-west wall is locked
@@ -510,7 +510,7 @@ The battle ends on the second shush. This follows it with no music.
    on the merch. The psychic interference is getting really aggressive." He hops off the stage and jogs east.
 6. Phoenix unplugs. `say phoenix portrait:phoenix_droop` "My brain thinks we are the worst band in this
    sector."
-7. `set flags.setPlayed`. `camera fade out`. -> CS3-14.
+7. `set flags.ch03_setPlayed`. `camera fade out`. -> CS3-14.
 
 ### CS3-14 `ch03_argument` (`ch03_ya`) Toon 2
 1. `teleport ch03_ya` with Diego as the player sheet. Meter to 50. He runs in. The table is untouched. Bajonka
@@ -831,7 +831,7 @@ player knows whether that is true.
 2. Diego hauls the rusted, sticker-covered amp into place. It leaks. `say narrator` "The amp puts a little oil
    on a floor that has never met oil." *(new)*
 3. Sticky clanks in behind the kit. `say sticky` "WHIRRR-CLANK." His sticks hover over the snare. **[EXT]**
-   `party field sticky`: four on stage again. `set flags.loadedIn`.
+   `party field sticky`: four on stage again. `set flags.ch03_loadedIn`.
 4. Control backstage. Bajonka is in the green room doorway: "INITIAL HERE. BEFORE THEY GET HUNGRY." A crack in
    the curtains: "Take the stage? [Take the stage] / [Not yet]".
 

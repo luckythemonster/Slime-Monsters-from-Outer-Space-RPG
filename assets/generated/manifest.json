@@ -4910,6 +4910,305 @@
       }
     ]
   },
+  "library": {
+    "type": "tileset",
+    "tileWidth": 16,
+    "tileHeight": 16,
+    "tiles": {
+      "lib_void": {
+        "index": 0,
+        "solid": true
+      },
+      "lib_floor": {
+        "index": 1,
+        "solid": false
+      },
+      "lib_floor_b": {
+        "index": 2,
+        "solid": false
+      },
+      "lib_creak": {
+        "index": 3,
+        "solid": false
+      },
+      "lib_carpet": {
+        "index": 4,
+        "solid": false
+      },
+      "lib_carpet_b": {
+        "index": 5,
+        "solid": false
+      },
+      "pit_n": {
+        "index": 6,
+        "solid": false
+      },
+      "pit_s": {
+        "index": 7,
+        "solid": false
+      },
+      "pit_w": {
+        "index": 8,
+        "solid": false
+      },
+      "pit_e": {
+        "index": 9,
+        "solid": false
+      },
+      "lib_rug": {
+        "index": 10,
+        "solid": false
+      },
+      "lib_wall_top": {
+        "index": 11,
+        "solid": true
+      },
+      "lib_wall": {
+        "index": 12,
+        "solid": true
+      },
+      "lib_wall_window": {
+        "index": 13,
+        "solid": true
+      },
+      "lib_arch": {
+        "index": 14,
+        "solid": false
+      },
+      "lib_door_l": {
+        "index": 15,
+        "solid": false
+      },
+      "lib_door_r": {
+        "index": 16,
+        "solid": false
+      },
+      "lib_door_staff": {
+        "index": 17,
+        "solid": false
+      },
+      "lib_door_green": {
+        "index": 18,
+        "solid": true
+      },
+      "shelf_top": {
+        "index": 19,
+        "solid": true
+      },
+      "shelf_top_b": {
+        "index": 20,
+        "solid": true
+      },
+      "shelf_books": {
+        "index": 21,
+        "solid": true
+      },
+      "shelf_books_b": {
+        "index": 22,
+        "solid": true
+      },
+      "shelf_books_c": {
+        "index": 23,
+        "solid": true
+      },
+      "shelf_ladder": {
+        "index": 24,
+        "solid": true
+      },
+      "shelf_low": {
+        "index": 25,
+        "solid": true
+      },
+      "shelf_low_b": {
+        "index": 26,
+        "solid": true
+      },
+      "shelf_end": {
+        "index": 27,
+        "solid": true
+      },
+      "shelf_legs": {
+        "index": 28,
+        "solid": true
+      },
+      "lib_stage": {
+        "index": 29,
+        "solid": false
+      },
+      "lib_stage_b": {
+        "index": 30,
+        "solid": false
+      },
+      "stage_lip": {
+        "index": 31,
+        "solid": true
+      },
+      "stage_steps": {
+        "index": 32,
+        "solid": false
+      },
+      "lib_riser": {
+        "index": 33,
+        "solid": true
+      },
+      "carrel": {
+        "index": 34,
+        "solid": true
+      },
+      "lib_chair": {
+        "index": 35,
+        "solid": false
+      },
+      "desk_l": {
+        "index": 36,
+        "solid": true
+      },
+      "desk_m": {
+        "index": 37,
+        "solid": true
+      },
+      "desk_r": {
+        "index": 38,
+        "solid": true
+      },
+      "rare_cage": {
+        "index": 39,
+        "solid": true
+      },
+      "community_board": {
+        "index": 40,
+        "solid": true
+      },
+      "armchair": {
+        "index": 41,
+        "solid": true
+      },
+      "beanbag": {
+        "index": 42,
+        "solid": true
+      },
+      "paperback_display": {
+        "index": 43,
+        "solid": true
+      },
+      "tables_stack": {
+        "index": 44,
+        "solid": true
+      },
+      "tables_stack_top": {
+        "index": 45,
+        "solid": true
+      },
+      "things_ladder": {
+        "index": 46,
+        "solid": true
+      },
+      "things_scope": {
+        "index": 47,
+        "solid": true
+      },
+      "things_pan": {
+        "index": 48,
+        "solid": true
+      },
+      "things_bass": {
+        "index": 49,
+        "solid": true
+      },
+      "things_case": {
+        "index": 50,
+        "solid": true
+      },
+      "tape_l": {
+        "index": 51,
+        "solid": false
+      },
+      "tape_r": {
+        "index": 52,
+        "solid": false
+      },
+      "seed_drawers": {
+        "index": 53,
+        "solid": true
+      },
+      "pencil_machine": {
+        "index": 54,
+        "solid": true
+      },
+      "returns_cart": {
+        "index": 55,
+        "solid": true
+      },
+      "dock_plate": {
+        "index": 56,
+        "solid": false
+      },
+      "dock_plate_b": {
+        "index": 57,
+        "solid": false
+      },
+      "dock_edge": {
+        "index": 58,
+        "solid": true
+      },
+      "rock": {
+        "index": 59,
+        "solid": true
+      },
+      "rock_b": {
+        "index": 60,
+        "solid": true
+      },
+      "lib_stars": {
+        "index": 61,
+        "solid": true
+      },
+      "lib_stars_b": {
+        "index": 62,
+        "solid": true
+      },
+      "ext_wall": {
+        "index": 63,
+        "solid": true
+      },
+      "ext_wall_top": {
+        "index": 64,
+        "solid": true
+      },
+      "neon_a": {
+        "index": 65,
+        "solid": true
+      },
+      "neon_b": {
+        "index": 66,
+        "solid": true
+      },
+      "neon_c": {
+        "index": 67,
+        "solid": true
+      },
+      "book_return": {
+        "index": 68,
+        "solid": true
+      },
+      "seed_cart": {
+        "index": 69,
+        "solid": true
+      },
+      "bench_l": {
+        "index": 70,
+        "solid": true
+      },
+      "bench_r": {
+        "index": 71,
+        "solid": true
+      },
+      "timetable": {
+        "index": 72,
+        "solid": true
+      }
+    }
+  },
   "lucky": {
     "type": "spritesheet",
     "frameWidth": 16,

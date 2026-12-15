@@ -1,0 +1,161 @@
+{
+  "ch03_stage_edge": [
+    { "if": "!(vars.ch03_potatoes >= 13 || (vars.ch03_potatoes >= 12 && !flags.littleGuyFound))", "then": [
+      { "say": "Pack it up first.", "who": "lucky" }
+    ], "else": [
+      { "say": "The edge of the stage. Sit down?", "who": "narrator" },
+      { "choice": [
+        { "text": "Sit down", "then": [
+          { "run": "ch03_sit_down" }
+        ] },
+        { "text": "Not yet" }
+      ] }
+    ] }
+  ],
+
+  "ch03_sit_down": [
+    { "move": { "who": "player", "to": { "x": 16, "y": 6, "first": "x" } } },
+    { "face": { "who": "player", "dir": "down" } },
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 15, "y": 6, "facing": "down", "type": "npc" } },
+    { "if": "flags.littleGuyFound", "then": [
+      { "spawn": { "id": "diego", "sprite": "diego", "x": 17, "y": 6, "facing": "down", "type": "npc" } }
+    ], "else": [
+      { "spawn": { "id": "diego", "sprite": "diego", "x": 20, "y": 12, "facing": "up", "type": "npc" } },
+      { "move": { "who": "diego", "to": { "x": 17, "y": 7, "first": "x" } } },
+      { "move": { "who": "diego", "path": "U" } },
+      { "face": { "who": "diego", "dir": "down" } },
+      { "say": "Diego sits down last. There is dust on his knees. One hand is in his jacket.", "who": "narrator" }
+    ] },
+    { "wait": 600 },
+    { "say": "My brain thinks I should start looking for a durable cardboard box near a heating vent.", "who": "phoenix", "portrait": "phoenix_droop" },
+    { "face": { "who": "player", "dir": "left" } },
+    { "say": "Lucky puts a hand on Phoenix's shoulder. The hand is pink. It is not very bright.", "who": "narrator" },
+    { "face": { "who": "player", "dir": "down" } },
+    { "wait": 1500 },
+    { "run": "ch03_briefcase" }
+  ],
+
+  "ch03_briefcase": [
+    { "say": "A tragic flaw of the Vanguard economic system. Creative labor is vastly undervalued.", "who": "voice" },
+    { "spawn": { "id": "promoter", "sprite": "npc_promoter", "x": 35, "y": 10, "facing": "left", "type": "npc" } },
+    { "camera": { "pan": { "x": 392, "y": 152, "ms": 500 } } },
+    { "move": { "who": "promoter", "to": { "x": 13, "y": 7, "first": "x" } } },
+    { "camera": { "follow": "player" } },
+    { "face": { "who": "promoter", "dir": "right" } },
+    { "word": { "word": "click", "fill": false, "ms": 600, "x": 14, "y": 6 } },
+    { "emote": { "who": "phoenix", "type": "!" } },
+    { "say": "Exactly enough for Phoenix's rent. And then some.", "who": "narrator" },
+    { "move": { "who": "player", "path": "DLL" } },
+    { "face": { "who": "player", "dir": "left" } },
+    { "say": "You. The Eclipse bureaucrat. We didn't sign your stupid forms last time, and we aren't signing them now.", "who": "lucky", "portrait": "lucky_bristle" },
+    { "say": "This isn't a recruitment drive. This is an independent contracting gig. We have a time-sensitive emergency.", "who": "promoter" },
+    { "anim": { "who": "promoter", "key": "npc_promoter_clipboard", "wait": false } },
+    { "say": "A high-ranking human Eclipse officer was recently purchased from a local Vanguard for-profit prison by a syndicate of billionaire aristocrats.", "who": "promoter", "portrait": "promoter_clipboard" },
+    { "say": "They are hosting a gala at an orbital mansion tonight. The main course is our officer. They are going to cook him.", "who": "promoter" },
+    { "face": { "who": "diego", "toward": "promoter" } },
+    { "say": "Whoa. That is the darkest possible vibe, man. Cannibalism is fundamentally un-chill.", "who": "diego", "portrait": "diego_panic" },
+    { "say": "We need your band's specific brand of 'acoustic destruction' to breach the mansion's shielding. Blow the mansion. Save the officer. Keep the cash. Just sign the contractor waiver.", "who": "promoter" },
+    { "say": "I'm a musician, not a mercenary", "who": "lucky", "collapse": true },
+    { "camera": { "pan": { "x": 248, "y": 104, "ms": 500 } } },
+    { "face": { "who": "phoenix", "dir": "left" } },
+    { "wait": 900 },
+    { "camera": { "pan": { "x": 232, "y": 120, "ms": 400 } } },
+    { "choice": [
+      { "text": "Sign it", "then": [
+        { "fieldStatus": { "who": "lucky", "sheet": "lucky_glow" } },
+        { "fieldStatus": { "who": "phoenix", "clear": true } },
+        { "sfx": "scribble" },
+        { "anim": { "who": "promoter", "key": "npc_promoter_collared", "wait": false } },
+        { "say": "Fine. Where's the mansion?", "who": "lucky" },
+        { "give": { "item": "contractor_waiver", "toast": "Signed the Contractor Waiver. Nobody read it." } },
+        { "give": { "item": "the_briefcase", "toast": "Got The Briefcase. Phoenix has it. Phoenix will keep having it." } },
+        { "set": { "flags.ch03_signedBlind": true } },
+        { "say": "The coordinates are in section nine. Section 4A remains open, should your feelings change.", "who": "promoter" },
+        { "say": "They won't.", "who": "lucky" }
+      ] },
+      { "text": "Slap it", "disabled": true, "hint": "Phoenix is looking at the briefcase." },
+      { "text": "Read it", "disabled": true, "hint": "Lucky does not read clipboards." }
+    ] },
+    { "move": { "who": "promoter", "to": { "x": 35, "y": 10, "first": "y" } } },
+    { "despawn": "promoter" },
+    { "camera": { "follow": "player" } },
+    { "despawn": "phoenix" },
+    { "despawn": "diego" }
+  ],
+
+  "ch03_warner_leaves": [
+    { "spawn": { "id": "shuttle", "sprite": "obj_van_small", "x": 21, "y": 9, "facing": "left", "type": "object" } },
+    { "spawn": { "id": "warner", "sprite": "warner", "x": 20, "y": 8, "facing": "left", "type": "npc" } },
+    { "move": { "who": "player", "to": { "x": 17, "y": 8, "first": "y" }, "band": true } },
+    { "face": { "who": "player", "dir": "right" } },
+    { "face": { "who": "warner", "toward": "player" } },
+    { "say": "That's mine. Sorry. Midterms.", "who": "warner", "portrait": "warner_sorry" },
+    { "say": "Tonight?", "who": "lucky" },
+    { "say": "It's the last one out.", "who": "warner" },
+    { "say": "Go crush it, man. Education is a process.", "who": "diego", "portrait": "diego_peace" },
+    { "move": { "who": "warner", "path": "R" } },
+    { "face": { "who": "warner", "dir": "left" } },
+    { "say": "Hey. Lucky. Back in Duluth, people are", "who": "warner" },
+    { "wait": 1000 },
+    { "say": "People are what.", "who": "lucky" },
+    { "say": "...People are excited. About the band. Sorry. That's my shuttle.", "who": "warner" },
+    { "say": "Warner had a second half of that sentence. He takes it with him.", "who": "narrator" },
+    { "move": { "who": "warner", "path": "D" } },
+    { "despawn": "warner" },
+    { "sfx": "door_slam" },
+    { "sfx": "thruster" },
+    { "camera": { "shake": 300, "intensity": 0.01 } },
+    { "move": { "who": "shuttle", "path": "RRRR", "speed": "run" } },
+    { "despawn": "shuttle" },
+    { "party": { "remove": "warner" } },
+    { "toast": "Warner left. On time." },
+    { "set": { "flags.warnerLeft": true } },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_deflated" } },
+    { "say": "The drum slot is empty again. Lucky goes pale. Not magenta. Pale.", "who": "narrator" },
+    { "say": "So who's on drums, man?", "who": "diego" },
+    { "say": "...Get in the van.", "who": "lucky", "portrait": "lucky_deflated" }
+  ],
+
+  "ch03_little_guy": [
+    { "save": { "auto": true } },
+    { "move": { "who": "player", "to": { "x": 15, "y": 7, "first": "x" }, "band": true } },
+    { "move": { "who": "diego", "to": { "x": 16, "y": 6 } } },
+    { "face": { "who": "diego", "dir": "up" } },
+    { "say": "They don't want to be merch, man. They told me.", "who": "diego" },
+    { "say": "My brain thinks those are the only thing we own.", "who": "phoenix", "portrait": "phoenix_deadpan" },
+    { "say": "We own a briefcase.", "who": "lucky" },
+    { "say": "The sign says leave one.", "who": "diego" },
+    { "sfx": "item" },
+    { "spawn": { "id": "sack_cart", "sprite": "obj_sack", "x": 16, "y": 5, "facing": "down", "type": "object" } },
+    { "wait": 500 },
+    { "sfx": "door_soft" },
+    { "sfx": "stamp" },
+    { "insert": { "slip": "ACCESSIONED." } },
+    { "camera": { "shake": 200, "intensity": 0.01 } },
+    { "take": { "item": "raw_cosmic_potatoes" } },
+    { "toast": "The potatoes belong to the Library now." },
+    { "set": { "flags.ch03_sackGiven": true } },
+    { "fieldStatus": { "who": "lucky", "clear": true } },
+    { "teleport": { "map": "ch03_van", "x": 12, "y": 4, "facing": "up" } },
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 4, "y": 6, "facing": "left", "type": "npc" } },
+    { "spawn": { "id": "bajonka_back", "sprite": "bajonka", "x": 3, "y": 6, "facing": "right", "type": "object" } },
+    { "spawn": { "id": "diego", "sprite": "diego", "x": 13, "y": 4, "facing": "up", "type": "npc" } },
+    { "if": "flags.littleGuyFound", "then": [
+      { "face": { "who": "diego", "dir": "left" } },
+      { "sfx": "item" }
+    ], "else": [
+      { "say": "Diego went back for one. It was under the sci-fi shelves. It was the one with the handwriting.", "who": "narrator" },
+      { "face": { "who": "diego", "dir": "left" } },
+      { "sfx": "item" }
+    ] },
+    { "say": "Buckle up, little guy. We're going to go fight some billionaires.", "who": "diego", "portrait": "diego_peace" },
+    { "give": { "item": "little_guy", "toast": "Little Guy is in the cup holder." } },
+    { "set": { "flags.littleGuy": true } },
+    { "sfx": "thruster" },
+    { "camera": { "shake": 500, "intensity": 0.01 } },
+    { "card": { "lines": ["SLIME MONSTERS", "FROM OUTER SPACE"], "sub": "EAT THE RICH (LITERALLY)", "pattern": "space", "sprite": "obj_van_small", "ms": 3600, "skipAfter": 1200 } },
+    { "set": { "flags.ch03_midpoint": true } },
+    { "save": { "prompt": "INITIAL HERE. THERE IS A SECOND HALF.", "pages": true } },
+    { "run": "ch03_part_one_end" }
+  ]
+}

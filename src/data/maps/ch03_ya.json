@@ -1,0 +1,334 @@
+{
+  "id": "ch03_ya",
+  "name": "Young Adult and Sci-Fi/Fantasy",
+  "tileset": "library",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "young_adult",
+  "onEnter": "ch03_ya_enter",
+  "followers": true,
+  "winSting": "quiet",
+  "noise": {
+    "word": "SHHHHHHHHH",
+    "decay": 2,
+    "counter": "ch03_shushes",
+    "creak": [
+      "lib_creak"
+    ],
+    "onShush": "ch03_shush"
+  },
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "lib_wall_top",
+    ".": "lib_floor",
+    ",": "lib_floor_b",
+    "^": "shelf_top",
+    "'": "shelf_top_b",
+    "#": "shelf_books",
+    "%": "shelf_books_b",
+    "&": "shelf_books_c",
+    "H": "shelf_ladder",
+    "L": "shelf_legs",
+    "O": "beanbag",
+    "D": "paperback_display",
+    "{": "tape_l",
+    "}": "tape_r"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "T#%&#%#&H%TLLLLLLLLT",
+      "T.........T........T",
+      "T........^'........T",
+      "T........^'........T",
+      "T........^'.LLLLLL.T",
+      ".........^'........T",
+      "....{}...^'........T",
+      "T........^'........T",
+      "T........^'........T",
+      "T..................T",
+      "T..........,.......T",
+      "T....,.............T",
+      "TTTTTTTTTTTTTTTTTTTT"
+    ],
+    "deco": [
+      "                    ",
+      "                    ",
+      "                    ",
+      "       D            ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "                    ",
+      "  O                 ",
+      "                    ",
+      "                    ",
+      "                    "
+    ]
+  },
+  "spawn": {
+    "x": 1,
+    "y": 6,
+    "facing": "right"
+  },
+  "entities": [
+    {
+      "id": "to_library",
+      "type": "exit",
+      "x": 0,
+      "y": 6,
+      "w": 1,
+      "h": 2,
+      "to": {
+        "map": "ch03_library",
+        "x": 34,
+        "y": 10,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "tape",
+      "type": "object",
+      "x": 4,
+      "y": 7,
+      "w": 2,
+      "script": "ch03_tape",
+      "condition": "!flags.ch03_tableSet"
+    },
+    {
+      "id": "table",
+      "type": "object",
+      "sprite": "obj_milk_crate",
+      "x": 4,
+      "y": 7,
+      "w": 2,
+      "solid": true,
+      "script": "ch03_table",
+      "condition": "flags.ch03_tableSet && !flags.tuberDone"
+    },
+    {
+      "id": "pile",
+      "type": "object",
+      "sprite": "obj_sack",
+      "x": 5,
+      "y": 7,
+      "solid": false,
+      "condition": "flags.ch03_tableSet && !flags.tuberDone"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 6,
+      "y": 7,
+      "facing": "left",
+      "script": "ch03_save",
+      "prompt": "INITIAL HERE. DO NOT TOUCH THE BOX.",
+      "condition": "flags.ch03_tableSet && !flags.tuberDone"
+    },
+    {
+      "id": "bajonka_floor",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 7,
+      "y": 8,
+      "facing": "left",
+      "script": "ch03_save",
+      "prompt": "INITIAL HERE. DO NOT TOUCH THE BOX.",
+      "condition": "flags.tuberDone && !flags.evictionFinalized"
+    },
+    {
+      "id": "table_down",
+      "type": "object",
+      "sprite": "obj_milk_crate",
+      "x": 4,
+      "y": 7,
+      "w": 2,
+      "solid": true,
+      "script": "ch03_table_down",
+      "condition": "flags.tuberDone"
+    },
+    {
+      "id": "cash_box",
+      "type": "object",
+      "sprite": "obj_crate",
+      "x": 6,
+      "y": 8,
+      "solid": true,
+      "script": "ch03_cash_box",
+      "condition": "flags.tuberDone"
+    },
+    {
+      "id": "gap",
+      "type": "object",
+      "x": 14,
+      "y": 5,
+      "script": "ch03_under_the_shelves",
+      "solid": true
+    },
+    {
+      "id": "wet_floor",
+      "type": "object",
+      "sprite": "obj_tape_caution",
+      "x": 15,
+      "y": 10,
+      "solid": true,
+      "script": "ch03_wet_floor",
+      "condition": "flags.metAlibi"
+    },
+    {
+      "id": "sticker",
+      "type": "object",
+      "sprite": "obj_flyer",
+      "x": 9,
+      "y": 11,
+      "script": "ch03_sticker",
+      "condition": "flags.tuberDone && flags.ch03_tuberFlawless && !flags.ch03_stickerTaken"
+    },
+    {
+      "id": "beanbag",
+      "type": "object",
+      "x": 2,
+      "y": 10,
+      "script": "ch03_beanbag",
+      "solid": true
+    },
+    {
+      "id": "display",
+      "type": "object",
+      "x": 7,
+      "y": 3,
+      "script": "ch03_display",
+      "solid": true
+    },
+    {
+      "id": "ya_shelf",
+      "type": "object",
+      "x": 3,
+      "y": 1,
+      "script": "ch03_ya_shelf",
+      "solid": true
+    },
+    {
+      "id": "scifi_shelf",
+      "type": "object",
+      "x": 13,
+      "y": 1,
+      "script": "ch03_scifi_shelf",
+      "solid": true
+    },
+    {
+      "id": "potato_1",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 2,
+      "y": 4,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_1"
+    },
+    {
+      "id": "potato_2",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 6,
+      "y": 9,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_2"
+    },
+    {
+      "id": "potato_3",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 3,
+      "y": 12,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_3"
+    },
+    {
+      "id": "potato_4",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 8,
+      "y": 11,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_4"
+    },
+    {
+      "id": "potato_5",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 5,
+      "y": 2,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_5"
+    },
+    {
+      "id": "potato_6",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 1,
+      "y": 8,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_6"
+    },
+    {
+      "id": "potato_7",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 12,
+      "y": 3,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_7"
+    },
+    {
+      "id": "potato_8",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 16,
+      "y": 8,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_8"
+    },
+    {
+      "id": "potato_9",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 13,
+      "y": 11,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_9"
+    },
+    {
+      "id": "potato_10",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 17,
+      "y": 12,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_10"
+    },
+    {
+      "id": "potato_11",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 11,
+      "y": 9,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_11"
+    },
+    {
+      "id": "potato_12",
+      "type": "object",
+      "sprite": "obj_clipboard",
+      "x": 15,
+      "y": 3,
+      "script": "ch03_potato",
+      "condition": "flags.tuberDone && !flags.ch03_got_potato_12"
+    }
+  ]
+}

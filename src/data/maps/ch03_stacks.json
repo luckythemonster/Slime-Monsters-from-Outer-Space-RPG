@@ -1,0 +1,361 @@
+{
+  "id": "ch03_stacks",
+  "name": "The stacks",
+  "tileset": "library",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "stacks",
+  "onFirstEnter": "ch03_quiet",
+  "followers": true,
+  "winSting": "quiet",
+  "noise": {
+    "word": "SHHHHHHHHH",
+    "decay": 2,
+    "counter": "ch03_shushes",
+    "creak": [
+      "lib_creak"
+    ],
+    "onShush": "ch03_shush",
+    "thin": 3
+  },
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "lib_wall_top",
+    "A": "lib_arch",
+    ".": "lib_floor",
+    ",": "lib_floor_b",
+    "c": "lib_creak",
+    "^": "shelf_top",
+    "'": "shelf_top_b",
+    "#": "shelf_books",
+    "%": "shelf_books_b",
+    "&": "shelf_books_c",
+    "H": "shelf_ladder",
+    "_": "shelf_low",
+    "=": "shelf_low_b",
+    "E": "shelf_end",
+    "K": "carrel",
+    "h": "lib_chair",
+    "Q": "rare_cage",
+    "Z": "seed_drawers"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "T&&A%%###&&H%%###&&H%%###&&H%%T##&&H%%#T",
+      "T.....,......,..%ccccc........T........T",
+      "T........'^'^'...ccccc....,...T........T",
+      "T...^'^'.&%##H....cccc........T..,.....T",
+      "T...##H&........%.............T........T",
+      "T...............%.............T........T",
+      "T'^'^'^'^'^'^'^'^'^'...'^'^'^'T........T",
+      "TH&%#&%##H&%#&%##H&%...##ZZZZZT........T",
+      "T..,.....#.............._.....T........T",
+      "T........&.____........._.....T........T",
+      "T....ccc.#....................T......,.T",
+      "T....ccc................======T........T",
+      "T....cccc#.====............,..T........T",
+      "T....cccc&....................T........T",
+      "T'...'^'^'^'^'^'^'^'^'^'^'^'^'^'^'...'^T",
+      "TH...&%##H&%#&%##H&%#&%##H&%#&###H...&%T",
+      "T..........#........,..................T",
+      "T..........%............^'^'^'..^'.....T",
+      "T..........#.cccc.......&%##HE..&%.,...T",
+      "T............cccc.......................",
+      "T...........ccccc.........,.............",
+      "T..........%ccccc..'^'^'^.....^'^'^'^..T",
+      "T.......,..#ccccc..#&%##H.....##H&%#&..T",
+      "T.,........%ccccc......................T",
+      "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    ],
+    "deco": [
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                  KKKK                  ",
+      "                               QQ       ",
+      "                               QQ       ",
+      "                                        ",
+      "                 KKK                    ",
+      "    KKKK         hhh                    ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "             KKKK                       ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "     QQQ                                ",
+      "     QQQ                                ",
+      "                                        "
+    ]
+  },
+  "spawn": {
+    "x": 38,
+    "y": 20,
+    "facing": "left"
+  },
+  "entities": [
+    {
+      "id": "to_library",
+      "type": "exit",
+      "x": 39,
+      "y": 20,
+      "w": 1,
+      "h": 2,
+      "to": {
+        "map": "ch03_library",
+        "x": 1,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "to_annex",
+      "type": "exit",
+      "x": 3,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch03_annex",
+        "x": 9,
+        "y": 12,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "fish_1",
+      "type": "enemy",
+      "sprite": "gnat_map",
+      "x": 11,
+      "y": 20,
+      "facing": "right",
+      "encounter": "ch03_silverfish",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch03_silverfish",
+      "setOnWin": "flags.cleared_ch03_silverfish",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "fish_2",
+      "type": "enemy",
+      "sprite": "gnat_map",
+      "x": 11,
+      "y": 21,
+      "facing": "right",
+      "encounter": "ch03_silverfish",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch03_silverfish",
+      "setOnWin": "flags.cleared_ch03_silverfish",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "fish_3",
+      "type": "enemy",
+      "sprite": "gnat_map",
+      "x": 10,
+      "y": 21,
+      "facing": "right",
+      "encounter": "ch03_silverfish",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch03_silverfish",
+      "setOnWin": "flags.cleared_ch03_silverfish",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "fee_1",
+      "type": "enemy",
+      "sprite": "drone_map",
+      "x": 9,
+      "y": 12,
+      "facing": "left",
+      "encounter": "ch03_late_fees",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch03_late_fees",
+      "setOnWin": "flags.cleared_ch03_late_fees",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "fee_2",
+      "type": "enemy",
+      "sprite": "drone_map",
+      "x": 6,
+      "y": 11,
+      "facing": "down",
+      "encounter": "ch03_late_fees",
+      "behavior": "patrol",
+      "path": "DDDUUU",
+      "condition": "!flags.cleared_ch03_late_fees",
+      "setOnWin": "flags.cleared_ch03_late_fees",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "cart",
+      "type": "enemy",
+      "sprite": "scooter_map",
+      "x": 16,
+      "y": 3,
+      "facing": "right",
+      "encounter": "ch03_cart_and_fish",
+      "behavior": "idle",
+      "noise": {
+        "radius": 3,
+        "every": 1000
+      },
+      "condition": "!flags.cleared_ch03_cart",
+      "setOnWin": "flags.cleared_ch03_cart",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "fish_4",
+      "type": "enemy",
+      "sprite": "gnat_map",
+      "x": 16,
+      "y": 4,
+      "facing": "right",
+      "encounter": "ch03_cart_and_fish",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch03_cart",
+      "setOnWin": "flags.cleared_ch03_cart",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "card_catalog",
+      "type": "enemy",
+      "sprite": "obj_kit",
+      "x": 34,
+      "y": 3,
+      "facing": "down",
+      "encounter": "ch03_card_catalog",
+      "behavior": "static",
+      "condition": "!flags.cleared_ch03_card_catalog",
+      "setOnWin": "flags.cleared_ch03_card_catalog",
+      "onDefeat": "ch03_card_catalog_down"
+    },
+    {
+      "id": "tomato",
+      "type": "enemy",
+      "sprite": "gnat_map",
+      "x": 27,
+      "y": 10,
+      "facing": "down",
+      "encounter": "ch03_tomato",
+      "behavior": "static",
+      "condition": "!flags.cleared_ch03_tomato",
+      "setOnWin": "flags.cleared_ch03_tomato",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "shelver",
+      "type": "npc",
+      "sprite": "scooter_map",
+      "x": 2,
+      "y": 9,
+      "facing": "right",
+      "behavior": "patrol",
+      "path": "RRRRRLLLLL",
+      "noise": {
+        "radius": 3,
+        "every": 1000
+      },
+      "script": "ch03_shelver",
+      "condition": "inventory.has('overdue_book') && !flags.ch03_overdueDone"
+    },
+    {
+      "id": "shelf_332",
+      "type": "object",
+      "x": 4,
+      "y": 8,
+      "script": "ch03_overdue_shelve",
+      "solid": true
+    },
+    {
+      "id": "student",
+      "type": "npc",
+      "sprite": "npc_sleeper",
+      "x": 18,
+      "y": 10,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch03_stacks_student"
+    },
+    {
+      "id": "carrel_bookmark",
+      "type": "object",
+      "x": 17,
+      "y": 9,
+      "script": "ch03_stacks_bookmark",
+      "solid": true
+    },
+    {
+      "id": "carrel_pick",
+      "type": "object",
+      "x": 14,
+      "y": 18,
+      "script": "ch03_stacks_felt_pick",
+      "solid": true
+    },
+    {
+      "id": "cage",
+      "type": "object",
+      "x": 5,
+      "y": 23,
+      "w": 3,
+      "script": "ch03_stacks_cage",
+      "solid": true
+    },
+    {
+      "id": "cage_b",
+      "type": "object",
+      "x": 31,
+      "y": 6,
+      "w": 2,
+      "script": "ch03_stacks_cage",
+      "solid": true
+    },
+    {
+      "id": "ladder",
+      "type": "object",
+      "x": 11,
+      "y": 1,
+      "script": "ch03_stacks_ladder",
+      "solid": true
+    },
+    {
+      "id": "sec_100",
+      "type": "object",
+      "x": 29,
+      "y": 19,
+      "script": "ch03_stacks_100s",
+      "solid": true
+    },
+    {
+      "id": "sec_700",
+      "type": "object",
+      "x": 22,
+      "y": 1,
+      "script": "ch03_stacks_700s",
+      "solid": true
+    },
+    {
+      "id": "seeds",
+      "type": "object",
+      "x": 25,
+      "y": 8,
+      "w": 5,
+      "script": "ch03_stacks_seeds",
+      "solid": true
+    }
+  ]
+}

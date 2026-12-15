@@ -182,6 +182,8 @@ export default class UIScene extends Phaser.Scene {
     const o = typeof opts === 'string' ? { sprite: opts } : { ...opts };
     if (o.text) o.text = expandVars(o.text, services.state);
     if (o.slip !== undefined && o.slip !== null) o.slip = expandVars(String(o.slip), services.state);
+    // A phone page can print a value the player made ("AMOUNT:" / "{var:bestSwing}", Chapter 3).
+    if (Array.isArray(o.pages)) o.pages = o.pages.map((pg) => [].concat(pg).map((l) => expandVars(String(l), services.state)));
     return this._runModal(ins, () => ins.show(o));
   }
 

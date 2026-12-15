@@ -422,5 +422,107 @@
     "script": "ch02_riot_solo",
     "countIn": "none",
     "groove": 3
+  },
+  "ch03_quiet_please": {
+    "name": "QUIET, PLEASE",
+    "enemies": [
+      "dev_cart",
+      "dev_fish",
+      "dev_fish"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "bajonka": false,
+    "fixedXp": 50,
+    "fixedMoney": 7,
+    "script": null
+  },
+  "ch03_silverfish": {
+    "name": "Silverfish",
+    "enemies": [
+      "dev_fish",
+      "dev_fish",
+      "dev_fish"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 22,
+    "fixedMoney": 5,
+    "script": null
+  },
+  "ch03_late_fees": {
+    "name": "Late Fees",
+    "enemies": [
+      "dev_fish",
+      "dev_fish"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 24,
+    "fixedMoney": 8,
+    "script": null
+  },
+  "ch03_cart_and_fish": {
+    "name": "A Squeaky Cart",
+    "enemies": [
+      "dev_cart",
+      "dev_fish",
+      "dev_fish"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 24,
+    "fixedMoney": 7,
+    "script": null
+  },
+  "ch03_card_catalog": {
+    "name": "THE CARD CATALOG",
+    "enemies": [
+      "dev_catalog"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 12,
+    "script": null
+  },
+  "ch03_tomato": {
+    "name": "THE HEIRLOOM TOMATO",
+    "enemies": [
+      "dev_tomato"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 20,
+    "fixedMoney": 6,
+    "script": null
+  },
+  "ch03_tantrum": {
+    "name": "THE SET",
+    "enemies": [
+      "dev_catalog"
+    ],
+    "music": "battle",
+    "noFlee": true,
+    "noLose": true,
+    "bajonka": false,
+    "fixedXp": 90,
+    "fixedMoney": 0,
+    "script": null
+  },
+  "ch03_great_tuber": {
+    "name": "THE GREAT TUBER",
+    "enemies": [
+      "dev_tomato"
+    ],
+    "music": "battle",
+    "noFlee": true,
+    "only": [
+      "diego"
+    ],
+    "noiseStart": 8,
+    "fixedXp": 80,
+    "fixedMoney": 0,
+    "script": null
   }
 }

@@ -344,10 +344,60 @@ const PATTERNS = {
       px(ctx, ox + x + 2, 50 + (phase % 4), PAL.drywall[2], 8, 2);
     }
   },
+  /** The Library's reading room: oak shelves of spines under green lamp light. One spine at a time slides out. */
+  library(ctx, phase, ox) {
+    const spines = ['#7c2c2c', '#2c4c3c', '#3c3c6c', '#8c6c2c', '#5c2c4c', '#2c5c6c', '#a8906c', '#4c3c2c'];
+    const r = prng(41);
+    for (let row = 0; row < 2; row++) {
+      const y0 = row * 32;
+      px(ctx, ox, y0, '#3a2414', TILE, 32);                           // the back of the case
+      px(ctx, ox, y0 + 28, '#7c4c2c', TILE, 3);                       // the shelf
+      px(ctx, ox, y0 + 31, PAL.outline, TILE, 1);
+      const out = (phase + row * 5) % 8;
+      let x = 0;
+      for (let i = 0; x < TILE; i++) {
+        const w = 3 + Math.floor(r() * 3);
+        const h = 16 + Math.floor(r() * 9);
+        const pull = i % 8 === out ? 2 : 0;
+        const col = spines[Math.floor(r() * spines.length)];
+        px(ctx, ox + x, y0 + 28 - h - pull, PAL.outline, Math.min(w, TILE - x), h + pull);
+        px(ctx, ox + x + 1, y0 + 29 - h - pull, col, Math.max(1, Math.min(w, TILE - x) - 1), h - 1 + pull);
+        if (h > 18) px(ctx, ox + x + 1, y0 + 32 - h - pull, '#d8c8a8', Math.max(1, Math.min(w, TILE - x) - 1), 1);
+        x += w;
+      }
+    }
+  },
+  /** The stacks: tall dark rows going back forever, one aisle light walking down them. */
+  stacks(ctx, phase, ox) {
+    const c = ['#141018', '#1c1c2c', '#2a2a40', '#3c3c58'];
+    for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+      const aisle = x % 16;
+      const lit = Math.abs(Math.floor(y / 8) - phase) <= 0 ? 1 : 0;
+      let k = aisle < 2 ? 0 : (aisle < 4 ? 1 : 2);
+      if (aisle >= 4 && (y % 8 === 7)) k = 0;                         // shelf lines
+      if (aisle >= 4 && y % 8 < 7 && (x + Math.floor(y / 8) * 3) % 3 === 0) k = 1; // spine gaps
+      px(ctx, ox + x, y, c[Math.min(3, k + lit)]);
+    }
+  },
+  /** Young Adult: paperback faces out, bright, a beanbag's worth of color. The covers cycle like a display rack. */
+  young_adult(ctx, phase, ox) {
+    const covers = ['#ff5fd2', '#39ff8a', '#40c0ff', '#ffe066', '#e07040', '#a050c0', '#f4f4f4', '#d83030'];
+    px(ctx, ox, 0, '#2a1a4a', TILE, TILE);
+    for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+      const x0 = ox + col * 16 + 2;
+      const y0 = row * 16 + 1;
+      const k = (row * 3 + col * 5 + phase) % covers.length;
+      px(ctx, x0, y0, PAL.outline, 12, 14);
+      px(ctx, x0 + 1, y0 + 1, covers[k], 10, 12);
+      px(ctx, x0 + 2, y0 + 3, PAL.outline, 8, 1);                     // the title
+      px(ctx, x0 + 3, y0 + 6, covers[(k + 3) % covers.length], 6, 4); // the cover art
+      px(ctx, ox + col * 16, y0 + 14, '#7c4c2c', 16, 1);              // the lip of the rack
+    }
+  },
 };
 
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 export const BACKGROUND_ALIASES = ALIASES;

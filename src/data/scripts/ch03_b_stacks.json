@@ -1,0 +1,209 @@
+{
+  "ch03_quiet": [
+    { "wait": 300 },
+    { "say": "The stacks. Somebody is listening.", "who": "narrator" },
+    { "toast": "The Library is listening. Loud things light a letter. Ten letters is a Shush. Walking is quiet. Running is not.", "tip": true },
+    { "spawn": { "id": "quiet_cart", "sprite": "scooter_map", "x": 34, "y": 17, "facing": "down", "type": "npc" } },
+    { "sfx": "squeak" },
+    { "move": { "who": "quiet_cart", "path": "DD" } },
+    { "sfx": "squeak" },
+    { "move": { "who": "quiet_cart", "path": "RR" } },
+    { "say": "My brain thinks that cart has never been oiled.", "who": "phoenix" },
+    { "battle": "ch03_quiet_please", "onWin": [{ "despawn": "quiet_cart" }, { "say": "Somewhere in the stacks, respectfully: Woo.", "who": "room" }, { "set": { "flags.shhTaught": true } }, { "run": "ch03_after_fight" }] }
+  ],
+
+  "ch03_page": [
+    { "if": "!flags.ch03_hasTable", "then": [
+      { "run": "ch03_things" }
+    ], "else": [
+      { "if": "flags.ch03_signedBlind", "then": [
+        { "say": "(We close when the headliner finishes.)", "who": "page" }
+      ] },
+      { "shop": "ch03_things" }
+    ] }
+  ],
+
+  "ch03_things": [
+    { "say": "(Welcome to the Library of Things.)", "who": "page" },
+    { "say": "We need a table.", "who": "lucky" },
+    { "say": "(Do you have a card?)", "who": "page" },
+    { "say": "My brain thinks I have a card. My brain thinks it is in bad standing.", "who": "phoenix", "portrait": "phoenix_glasses_push" },
+    { "say": "(It says nine years.)", "who": "page" },
+    { "say": "Use mine. Sorry. I study here.", "who": "warner" },
+    { "sfx": "stamp" },
+    { "give": { "item": "folding_table", "toast": "Got a Folding Table. Due in 14 days. It is on Warner's card." } },
+    { "set": { "flags.ch03_hasTable": true } },
+    { "say": "(We also lend instruments. Deposits are final.)", "who": "page" },
+    { "toast": "The Library of Things lends gear for a deposit. It does not buy.", "tip": true },
+    { "shop": "ch03_things" },
+    { "say": "(Take the staff door. Please. You are a lot.)", "who": "page" },
+    { "sfx": "door" },
+    { "set": { "flags.ch03_staffDoor": true } }
+  ],
+
+  "ch03_annex_staff_shut": [
+    { "say": "STAFF ONLY. It opens from this side, with a key from behind the desk.", "who": "narrator" }
+  ],
+
+  "ch03_annex_bell": [
+    { "say": "A bell. There is a note taped to it. The note says no.", "who": "narrator" }
+  ],
+
+  "ch03_annex_tables": [
+    { "say": "Folding tables, stacked to the ceiling. Every one of them is due in 14 days.", "who": "narrator" }
+  ],
+
+  "ch03_annex_ladder": [
+    { "say": "A ladder with a call number. It has never been checked out. It has never been asked.", "who": "narrator" }
+  ],
+
+  "ch03_annex_scope": [
+    { "say": "It is pointed at the dock. Somebody likes to know who is coming.", "who": "narrator" }
+  ],
+
+  "ch03_annex_pan": [
+    { "say": "Planet Wisconsin. The pan is accurate. It is due back Tuesday.", "who": "narrator" }
+  ],
+
+  "ch03_annex_bass": [
+    { "say": "A bass on a hook. The tag says REFERENCE ONLY.", "who": "narrator" }
+  ],
+
+  "ch03_annex_case": [
+    { "say": "A guitar in a case with a call number. 787.87.", "who": "narrator" }
+  ],
+
+  "ch03_stacks_student": [
+    { "say": "A student, asleep on a textbook about staying awake.", "who": "narrator" }
+  ],
+
+  "ch03_stacks_bookmark": [
+    { "if": "!flags.ch03_bookmarkCoins", "then": [
+      { "set": { "flags.ch03_bookmarkCoins": true } },
+      { "say": "A carrel. Somebody used three dollars as a bookmark.", "who": "narrator" },
+      { "give": { "money": 3, "toast": "Got $3. You lost their place." } }
+    ], "else": [
+      { "say": "A carrel. Nobody is studying in it.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch03_stacks_felt_pick": [
+    { "if": "!flags.ch03_feltPickTaken", "then": [
+      { "set": { "flags.ch03_feltPickTaken": true } },
+      { "say": "A carrel. A felt pick, left on the desk. Soft on purpose.", "who": "narrator" },
+      { "give": { "item": "felt_pick" } }
+    ], "else": [
+      { "say": "A carrel. Empty.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch03_stacks_cage": [
+    { "say": "RARE BOOKS. They are not rare. They are in a cage.", "who": "narrator" }
+  ],
+
+  "ch03_stacks_ladder": [
+    { "say": "It rolls. It would love to roll. Not tonight.", "who": "narrator" }
+  ],
+
+  "ch03_stacks_100s": [
+    { "say": "Philosophy. Somebody has shelved a cookbook here on purpose.", "who": "narrator" },
+    { "if": "!flags.ch03_cookbookCoins", "then": [
+      { "set": { "flags.ch03_cookbookCoins": true } },
+      { "say": "Four dollars are marking a recipe.", "who": "narrator" },
+      { "give": { "money": 4 } }
+    ] }
+  ],
+
+  "ch03_stacks_700s": [
+    { "say": "Music. The punk section is one shelf. It is the most stolen shelf in the building.", "who": "narrator" },
+    { "if": "!flags.ch03_punkCoins", "then": [
+      { "set": { "flags.ch03_punkCoins": true } },
+      { "say": "Somebody put four dollars back.", "who": "narrator" },
+      { "give": { "money": 4 } }
+    ] }
+  ],
+
+  "ch03_stacks_seeds": [
+    { "say": "SEEDS. Envelopes in drawers. One drawer is breathing.", "who": "narrator" }
+  ],
+
+  "ch03_shelver": [
+    { "say": "A Shelver and a cart. The cart is not quiet about it.", "who": "narrator" }
+  ],
+
+  "ch03_card_catalog_down": [
+    { "say": "One drawer stays open. SEE ALSO: ZINES.", "who": "narrator" },
+    { "give": { "item": "zine" } },
+    { "run": "ch03_after_fight" }
+  ],
+
+  "ch03_overdue_take": [
+    { "say": "My brain thinks I have had a book out since college.", "who": "phoenix", "portrait": "phoenix_glasses_push" },
+    { "say": "Which book.", "who": "lucky" },
+    { "say": "My brain thinks it is about money.", "who": "phoenix" },
+    { "choice": [
+      { "text": "Take a tab", "then": [
+        { "give": { "item": "tab_overdue", "toast": "Got a tab. OVERDUE." } },
+        { "give": { "item": "overdue_book", "toast": "Got PERSONAL FINANCE FOR THE RECENTLY GRADUATED." } },
+        { "set": { "flags.ch03_overdueTaken": true } },
+        { "set": { "vars.ch03_bookShushes": "vars.ch03_shushes" } },
+        { "toast": "Shelve it at 332.024, in the stacks. Without a Shush on the way.", "tip": true }
+      ] },
+      { "text": "Leave it" }
+    ] }
+  ],
+
+  "ch03_overdue_shelve": [
+    { "if": "inventory.has('overdue_book')", "then": [
+      { "say": "Personal finance. There is a gap exactly one book wide.", "who": "narrator" },
+      { "sfx": "book_slide" },
+      { "take": { "item": "overdue_book" } },
+      { "say": "It fits. On the end of the shelf is a roll of stickers.", "who": "narrator" },
+      { "give": { "item": "sticker_shhhh", "toast": "Got the SHHHH sticker. The tab is settled." } },
+      { "set": { "flags.ch03_overdueDone": true } }
+    ], "else": [
+      { "say": "Personal finance. There is a gap exactly one book wide.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch03_overdue_caught": [
+    { "say": "An arm in a studded sleeve comes out between two shelves. It takes the book. It opens it.", "who": "narrator" },
+    { "sfx": "stamp" },
+    { "insert": { "slip": "LATE. 3,285 DAYS AT $0.10. $328.50." } },
+    { "take": { "item": "overdue_book" } },
+    { "give": { "item": "library_late_fee" } },
+    { "set": { "flags.ch03_overdueCaught": true, "flags.ch03_overdueDone": true } },
+    { "say": "My brain thinks that is still less than rent.", "who": "phoenix", "portrait": "phoenix_droop" }
+  ],
+
+  "ch03_shush": [
+    { "if": "inventory.has('overdue_book') && !flags.ch03_overdueDone", "then": [
+      { "run": "ch03_overdue_caught" }
+    ] }
+  ],
+
+  "ch03_shelf": [
+    { "say": "LOCAL MUSIC. Three records. Somebody has filed them by regret.", "who": "narrator" },
+    { "if": "!inventory.has('credit_ch03')", "then": [
+      { "say": "The Rust & Bile EP. GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON.", "who": "narrator" },
+      { "give": { "item": "credit_ch03" } }
+    ] },
+    { "if": "!inventory.has('credit_ch02')", "then": [
+      { "say": "A split 7-inch from the Belt. CROP ROTATION / (SIDE B IS BLANK). BASS (D. NIXON).", "who": "narrator" },
+      { "give": { "item": "credit_ch02" } }
+    ] },
+    { "if": "!inventory.has('credit_ch01')", "then": [
+      { "say": "A dollar-bin compilation. CEDAR AVENUE, VOL. 4. TRACK 9. BASS: DALE NIXON.", "who": "narrator" },
+      { "give": { "item": "credit_ch01" } }
+    ] },
+    { "if": "!flags.ch03_linerNotes", "then": [
+      { "set": { "flags.ch03_linerNotes": true } },
+      { "say": "Dale Nixon played on my cousin's record, man. Cool guy.", "who": "diego" },
+      { "say": "You met him?", "who": "lucky" },
+      { "say": "No.", "who": "diego" },
+      { "if": "flags.ch03_setPlayed", "then": [
+        { "say": "My brain thinks Dale Nixon would have played that cleaner.", "who": "phoenix", "portrait": "phoenix_droop" }
+      ] }
+    ] }
+  ]
+}

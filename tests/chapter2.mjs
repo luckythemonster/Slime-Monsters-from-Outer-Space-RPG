@@ -260,7 +260,7 @@ async function main() {
     check('S20 the eviction warning, the deadline tag, and merch', has(p.snap, 'eviction_warning') && p.deadline === 'EVICTION: PENDING' && seenLine('phoenix', 'My brain thinks we need to start selling merch.'), { deadline: p.deadline });
     check('S20 orbit plays ch02_broke_orbit', p.music === 'ch02_broke_orbit', p.music);
     p = await interact(8, 7, 'the sack');
-    p = await interact(11, 4, 'the cup holder');
+    p = await interact(11, 4, 'the cup holder', { settle: false });
     p = await drive('the stinger -> the save -> the title', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true });
     check('S21 the potato: "We are all slime."', seenLine('narrator', '"We are all slime."') && seenLine('narrator', 'A potato in the cup holder. Somebody has written on it in Sharpie.'), null);
     check('S21 NEXT: THE MERCH TABLE INCIDENT', cards.some((c) => c.type === 'caption' && c.text === 'NEXT: THE MERCH TABLE INCIDENT'), cards.filter((c) => c.type === 'caption'));
@@ -280,9 +280,9 @@ async function main() {
     check('END nothing about the other drummer was said but one cut-off line', seen.filter((l) => /Ryan/i.test(l.text)).length === 1 && seen.filter((l) => /\bjar\b/i.test(l.text)).length === 0, seen.filter((l) => /Ryan|\bjar\b/i.test(l.text)));
     if (process.env.CH2_SAVE_FIXTURE_OUT) { writeFileSync(process.env.CH2_SAVE_FIXTURE_OUT, `${JSON.stringify(end, null, 2)}\n`); notes.push(`wrote ${process.env.CH2_SAVE_FIXTURE_OUT}`); }
 
-    // CONTINUE on the finished chapter: Chapter 3 is not built, so its card says so and the save is untouched.
-    p = await drive('CONTINUE -> ch03_start -> the title again', (q) => q.scene === 'Title' && !!menu(q) && cards.some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), { predFirst: true });
-    check('END CONTINUE on a finished Chapter 2 shows the Chapter 3 card and TO BE CONTINUED', cards.some((c) => c.type === 'caption' && /^CHAPTER 3/.test(c.text)), cards.filter((c) => c.type === 'caption').map((c) => c.text));
+    // CONTINUE on the finished chapter starts Chapter 3: the next night, in the van (tests/chapter3.mjs goes on).
+    p = await drive('CONTINUE -> ch03_start -> the van', (q) => q.snap.map === 'ch03_van' && idleOnMap(q));
+    check('END CONTINUE on a finished Chapter 2 starts Chapter 3: THE NEXT NIGHT, in the van, chapter 3', p.snap.chapter === 3 && p.snap.flags.ch3Started === true && cards.some((c) => c.type === 'caption' && c.text === 'THE NEXT NIGHT'), { chapter: p.snap.chapter, captions: cards.filter((c) => c.type === 'caption').map((c) => c.text) });
     await sleep(100);
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

@@ -1,0 +1,281 @@
+{
+  "ch03_ya_enter": [
+    { "if": "flags.ch03_tuberStarted && !flags.tuberDone", "then": [
+      { "run": "ch03_tuber_retry" }
+    ], "else": [
+      { "if": "flags.metAlibi && !flags.clockLive", "then": [
+        { "run": "ch03_merch" }
+      ] }
+    ] }
+  ],
+
+  "ch03_tape": [
+    { "say": "A rectangle of masking tape on the floor. MERCH. BRING YOUR OWN TABLE.", "who": "narrator" },
+    { "if": "inventory.has('folding_table')", "then": [
+      { "choice": [
+        { "text": "Set it up", "then": [
+          { "run": "ch03_set_table" }
+        ] },
+        { "text": "Not yet" }
+      ] }
+    ] }
+  ],
+
+  "ch03_set_table": [
+    { "move": { "who": "diego", "to": { "x": 5, "y": 6 } } },
+    { "face": { "who": "diego", "dir": "down" } },
+    { "sfx": "table_clack" },
+    { "spawn": { "id": "table", "sprite": "obj_milk_crate", "x": 4, "y": 7, "facing": "down", "type": "object", "w": 2, "solid": true, "script": "ch03_table" } },
+    { "sfx": "item" },
+    { "spawn": { "id": "pile", "sprite": "obj_sack", "x": 5, "y": 7, "facing": "down", "type": "object" } },
+    { "say": "A folding table. Thirteen potatoes. No prices. Nobody knows what a potato goes for.", "who": "narrator" },
+    { "blackout": { "ms": 300, "hold": 400, "refresh": true }, "then": [
+      { "sfx": "stool_scrape" },
+      { "wait": 400 },
+      { "sfx": "tin_clank" },
+      { "set": { "flags.ch03_tableSet": true } }
+    ] },
+    { "say": "A stool. A cash box. The band owns neither.", "who": "narrator" },
+    { "say": "That's me. I'm on. Sorry.", "who": "warner", "portrait": "warner_sorry" },
+    { "say": "You're opening for yourself.", "who": "lucky" },
+    { "say": "It's a double shift.", "who": "warner" },
+    { "move": { "who": "warner", "to": { "x": 0, "y": 6 } } },
+    { "party": { "bench": "warner", "note": "Opening for himself." } },
+    { "wait": 500 },
+    { "sfx": "amp_hum" },
+    { "say": "From the hall: a guitar and tape hiss.", "who": "narrator" }
+  ],
+
+  "ch03_table": [
+    { "say": "A folding table. Thirteen potatoes, signed. No prices.", "who": "narrator" }
+  ],
+
+  "ch03_table_down": [
+    { "say": "The table, on its side. One leg is bent now.", "who": "narrator" }
+  ],
+
+  "ch03_cash_box": [
+    { "say": "The cash box, on the floor. Still empty. Still hers.", "who": "narrator" }
+  ],
+
+  "ch03_wet_floor": [
+    { "say": "CAUTION. It is new.", "who": "narrator" }
+  ],
+
+  "ch03_beanbag": [
+    { "say": "A beanbag. It has consumed at least one teenager.", "who": "narrator" },
+    { "if": "!flags.ch03_beanbagCoins", "then": [
+      { "set": { "flags.ch03_beanbagCoins": true } },
+      { "say": "It gives back three dollars.", "who": "narrator" },
+      { "give": { "money": 3 } }
+    ] }
+  ],
+
+  "ch03_display": [
+    { "say": "A vampire paperback. It has been dripped on. It was like that already. No. It was not.", "who": "narrator" }
+  ],
+
+  "ch03_ya_shelf": [
+    { "say": "Young Adult Fiction. Every cover is somebody looking back over a shoulder.", "who": "narrator" }
+  ],
+
+  "ch03_scifi_shelf": [
+    { "say": "Sci-Fi/Fantasy. The shelves stand on short legs. There is a dark gap under them.", "who": "narrator" }
+  ],
+
+  "ch03_sticker": [
+    { "say": "A sticker. It was not here before the merch had a word with itself. WE ARE ALL SLIME.", "who": "narrator" },
+    { "give": { "item": "sticker_slime", "toast": "Got the WE ARE ALL SLIME sticker." } },
+    { "set": { "flags.ch03_stickerTaken": true } }
+  ],
+
+  "ch03_rat_fight": [
+    { "spawn": { "id": "warner", "sprite": "warner", "x": 16, "y": 5, "facing": "down", "type": "npc" } },
+    { "camera": { "pan": { "x": 280, "y": 136, "ms": 700 } } },
+    { "say": "Rat Fight is Warner and a tape deck tonight. Some nights it is more people than that.", "who": "narrator" },
+    { "sfx": "power_chord" },
+    { "camera": { "shake": 200, "intensity": 0.01 } },
+    { "face": { "who": "warner", "dir": "up" } },
+    { "wait": 300 },
+    { "face": { "who": "warner", "dir": "down" } },
+    { "sfx": "feedback" },
+    { "wait": 2000 },
+    { "camera": { "pan": { "x": 392, "y": 248, "ms": 500 } } },
+    { "move": { "who": "librarian", "path": "D" } },
+    { "face": { "who": "librarian", "dir": "up" } },
+    { "wait": 300 },
+    { "word": { "word": "shh", "fill": true, "ms": 1000, "text": "SHHHHHHHHH!", "shake": 400 } },
+    { "camera": { "shake": 300, "intensity": 0.02 } },
+    { "say": "Woo.", "who": "room" },
+    { "camera": { "pan": { "x": 280, "y": 136, "ms": 500 } } },
+    { "move": { "who": "warner", "to": { "x": 35, "y": 11, "first": "y" } } },
+    { "despawn": "warner" },
+    { "move": { "who": "librarian", "path": "U" } },
+    { "face": { "who": "librarian", "dir": "down" } },
+    { "run": "ch03_alibi" }
+  ],
+
+  "ch03_alibi": [
+    { "set": { "meter": 0 } },
+    { "camera": { "pan": { "x": 280, "y": 344, "ms": 700 } } },
+    { "sfx": "door" },
+    { "spawn": { "id": "alibi", "sprite": "npc_noiseguy", "x": 17, "y": 24, "facing": "up", "type": "npc", "behavior": "idle", "script": "ch03_the_foil" } },
+    { "move": { "who": "alibi", "path": "UUU" } },
+    { "face": { "who": "alibi", "dir": "left" } },
+    { "spawn": { "id": "alibi_case", "sprite": "obj_amp_guitar", "x": 16, "y": 21, "facing": "down", "type": "object", "solid": true, "script": "ch03_alibi_case" } },
+    { "word": { "word": "thud", "fill": false, "ms": 700, "shake": 300, "x": 16, "y": 21 } },
+    { "set": { "flags.ch03_boardCracked": true } },
+    { "camera": { "follow": "player" } },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_glow" } },
+    { "say": "Whoa. That's Steven Alibi. The guy behind Great Big Thing Crawling All Over Me.", "who": "lucky", "portrait": "lucky_reverent" },
+    { "face": { "who": "alibi", "dir": "right" } },
+    { "wait": 600 },
+    { "say": "He writes something down. It is short.", "who": "narrator" },
+    { "face": { "who": "alibi", "dir": "up" } },
+    { "set": { "flags.alibiIn": true } }
+  ],
+
+  "ch03_the_foil": [
+    { "face": { "who": "player", "toward": "alibi" } },
+    { "say": "Hey, Steven. Huge fan of your analog drum machine rig on the Rust & Bile EP. I'm Lucky. We're the Slime Monsters, we're opening right before you.", "who": "lucky", "portrait": "lucky_grin" },
+    { "face": { "who": "alibi", "dir": "down" } },
+    { "sfx": "click" },
+    { "wait": 150 },
+    { "sfx": "click" },
+    { "say": "I know who you are. The biological anomaly band.", "who": "alibi" },
+    { "face": { "who": "alibi", "toward": "player" } },
+    { "say": "Your guitarist relies entirely too much on fuzz to cover his sloppy phrasing, your bassist plays behind the beat, and you treat a gig like a therapy session instead of an audio engineering task.", "who": "alibi" },
+    { "anim": { "who": "player", "key": "lucky_glow_bristle", "wait": false } },
+    { "wait": 600 },
+    { "say": "Punk isn't about perfectly quantized drum machines, Alibi. It's about raw energy.", "who": "lucky", "portrait": "lucky_bristle" },
+    { "say": "'Raw energy' is an excuse for people who are too lazy to practice with a metronome. Music is math and pressure. Everything else is just a tantrum.", "who": "alibi" },
+    { "despawn": "alibi_case" },
+    { "move": { "who": "alibi", "to": { "x": 31, "y": 3 }, "wait": false } },
+    { "say": "Try not to bleed on the monitors when you have your tantrum tonight. They're vintage.", "who": "alibi" },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_rage" } },
+    { "move": { "who": "phoenix", "to": { "x": 17, "y": 22 } } },
+    { "face": { "who": "phoenix", "toward": "player" } },
+    { "say": "My brain thinks that guy sucks, but his cable management is probably incredible.", "who": "phoenix", "portrait": "phoenix_deadpan" },
+    { "despawn": "alibi" },
+    { "set": { "flags.metAlibi": true } }
+  ],
+
+  "ch03_merch": [
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 4, "y": 8, "facing": "up", "type": "npc" } },
+    { "move": { "who": "player", "path": "RR", "band": true } },
+    { "insert": { "sprite": "obj_potato_sharpie", "frame": 0, "text": "The band's spiral, in Sharpie. Thick. Crude. Permanent." } },
+    { "sfx": "phone_buzz" },
+    { "insert": { "sprite": "obj_phone", "screen": { "x": 12, "y": 23, "w": 72, "h": 92 }, "pages": [["EVICTION", "IMMINENT", "", "THE", "TOWERS", "UNIT 4"], ["PAST DUE", "$2,112", "", "TIME", "REMAINING", "20:00"]] } },
+    { "deadline": { "label": "EVICTION", "seconds": 1200 } },
+    { "set": { "flags.clockLive": true } },
+    { "fieldStatus": { "who": "phoenix", "id": "DRAGGING" } },
+    { "say": "My brain thinks there is nothing we can do in twenty minutes that makes two thousand dollars.", "who": "phoenix", "portrait": "phoenix_droop" },
+    { "say": "So we play.", "who": "lucky", "portrait": "lucky_rage" },
+    { "say": "Bajonka has her paws on the cash box. The cash box is empty. She would like to see someone try.", "who": "narrator" },
+    { "run": "ch03_first_whisper" }
+  ],
+
+  "ch03_first_whisper": [
+    { "move": { "who": "diego", "to": { "x": 4, "y": 6 } } },
+    { "face": { "who": "diego", "dir": "down" } },
+    { "say": "We are all slime.", "who": "potato", "at": "pile" },
+    { "face": { "who": "diego", "dir": "left" } },
+    { "wait": 250 },
+    { "face": { "who": "diego", "dir": "right" } },
+    { "wait": 250 },
+    { "face": { "who": "diego", "toward": "phoenix" } },
+    { "say": "Whoa. Did you just say something about the universal slime consciousness, man?", "who": "diego" },
+    { "say": "My brain thinks you've been inhaling too much amplifier dust.", "who": "phoenix", "portrait": "phoenix_deadpan" },
+    { "set": { "meter": 50 } },
+    { "face": { "who": "diego", "dir": "down" } },
+    { "say": "Help us.", "who": "potato", "at": "pile" },
+    { "say": "Rice is a more desirable side dish.", "who": "potato", "at": "pile" },
+    { "say": "Oh, wow. That's heavy. Have you guys considered that you're projecting your culinary insecurities onto the rice? You're a complex starch, man. You have value.", "who": "diego", "portrait": "diego_peace" },
+    { "toast": "Diego learned TALK. Vegetables first." },
+    { "set": { "flags.talkUnlocked": true } },
+    { "camera": { "pan": { "x": 88, "y": 120, "ms": 400 } } },
+    { "face": { "who": "bajonka", "toward": "diego" } },
+    { "camera": { "pan": { "x": 104, "y": 120, "ms": 300 } } },
+    { "say": "Bajonka is looking at Diego. It is not a kind look.", "who": "narrator" },
+    { "camera": { "follow": "player" } },
+    { "face": { "who": "diego", "toward": "phoenix" } },
+    { "say": "Phoenix, you gotta listen! The merch is telepathic! They have deep-seated self-esteem issues regarding their place on the dinner plate!", "who": "diego", "portrait": "diego_panic" },
+    { "face": { "who": "phoenix", "toward": "diego" } },
+    { "say": "Diego. We stole those from a fascist agricultural world. They are heavily irradiated. Your human brain is just lacking oxygen.", "who": "phoenix", "portrait": "phoenix_deadpan" },
+    { "move": { "who": "player", "path": "LL" } },
+    { "move": { "who": "player", "path": "RR" } },
+    { "say": "Get ready. Warner just threw up in the 'Sci-Fi/Fantasy' aisle, which means we're on in five. Sell a potato or we're sleeping in the van.", "who": "lucky", "portrait": "lucky_rage" },
+    { "move": { "who": "player", "path": "LL", "wait": false } },
+    { "move": { "who": "phoenix", "to": { "x": 2, "y": 7 } } },
+    { "face": { "who": "diego", "dir": "down" } },
+    { "say": "He used a permanent marker. The ink burns.", "who": "potato", "at": "pile" },
+    { "say": "I hear you, little guys. I hold space for your pain.", "who": "diego", "small": true },
+    { "despawn": "phoenix" },
+    { "move": { "who": "diego", "to": { "x": 2, "y": 6 } } }
+  ],
+
+  "ch03_stage_steps": [
+    { "say": "The stage. Start the set?", "who": "narrator" },
+    { "choice": [
+      { "text": "Start the set", "then": [
+        { "run": "ch03_double_shift" }
+      ] },
+      { "text": "Not yet", "then": [
+        { "move": { "who": "player", "path": "D" } }
+      ] }
+    ] }
+  ],
+
+  "ch03_double_shift": [
+    { "save": { "auto": true } },
+    { "camera": { "fade": "out", "ms": 300 } },
+    { "party": { "field": "warner" } },
+    { "setEntity": { "id": "player", "x": 16, "y": 5, "facing": "down" } },
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 14, "y": 4, "facing": "down", "type": "npc" } },
+    { "spawn": { "id": "diego", "sprite": "diego", "x": 19, "y": 4, "facing": "down", "type": "npc" } },
+    { "spawn": { "id": "warner", "sprite": "warner", "x": 17, "y": 8, "facing": "up", "type": "npc" } },
+    { "spawn": { "id": "alibi_back", "sprite": "npc_noiseguy", "x": 17, "y": 17, "facing": "up", "type": "npc" } },
+    { "setEntity": { "id": "librarian", "y": 19, "facing": "up" } },
+    { "camera": { "fade": "in", "ms": 400 } },
+    { "move": { "who": "warner", "path": "UU" } },
+    { "move": { "who": "warner", "to": { "x": 15, "y": 3 } } },
+    { "face": { "who": "warner", "dir": "down" } },
+    { "say": "I am going to die in a public library.", "who": "warner", "small": true },
+    { "face": { "who": "diego", "dir": "right" } },
+    { "say": "Diego is looking at the merch table. The merch table is two rooms away.", "who": "narrator" },
+    { "camera": { "pan": { "x": 280, "y": 264, "ms": 600 } } },
+    { "say": "Lucky has something to prove. It is standing at the back with a notepad.", "who": "narrator" },
+    { "camera": { "follow": "player" } },
+    { "battle": "ch03_tantrum", "onWin": [{ "run": "ch03_verdict" }], "onLose": [{ "run": "ch03_verdict" }] }
+  ],
+
+  "ch03_verdict": [
+    { "face": { "who": "player", "dir": "left" } },
+    { "wait": 400 },
+    { "face": { "who": "player", "dir": "right" } },
+    { "wait": 400 },
+    { "face": { "who": "player", "dir": "down" } },
+    { "camera": { "pan": { "x": 280, "y": 248, "ms": 500 } } },
+    { "face": { "who": "alibi_back", "dir": "left" } },
+    { "wait": 180 },
+    { "face": { "who": "alibi_back", "dir": "right" } },
+    { "wait": 180 },
+    { "face": { "who": "alibi_back", "dir": "up" } },
+    { "move": { "who": "alibi_back", "to": { "x": 31, "y": 3 } } },
+    { "despawn": "alibi_back" },
+    { "camera": { "follow": "player" } },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_deflated" } },
+    { "say": "The magenta goes out like a pilot light.", "who": "narrator" },
+    { "say": "{speed:slow}...thanks.", "who": "lucky", "portrait": "lucky_deflated" },
+    { "say": "Hey man, keep the fuzz warm, I gotta go check on the merch. The psychic interference is getting really aggressive.", "who": "diego", "portrait": "diego_panic" },
+    { "move": { "who": "diego", "path": "DDDDD", "speed": "run" } },
+    { "move": { "who": "diego", "to": { "x": 35, "y": 10 }, "speed": "run" } },
+    { "despawn": "diego" },
+    { "face": { "who": "phoenix", "dir": "down" } },
+    { "say": "My brain thinks we are the worst band in this sector.", "who": "phoenix", "portrait": "phoenix_droop" },
+    { "set": { "flags.ch03_setPlayed": true } },
+    { "party": { "bench": "warner", "note": "Asleep. Reading corner." } },
+    { "camera": { "fade": "out", "ms": 600 } },
+    { "run": "ch03_argument" }
+  ]
+}

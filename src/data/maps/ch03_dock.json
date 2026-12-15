@@ -1,0 +1,174 @@
+{
+  "id": "ch03_dock",
+  "name": "The Library dock",
+  "tileset": "library",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "library",
+  "onFirstEnter": "ch03_title",
+  "onEnter": "ch03_dock_enter",
+  "followers": true,
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "*": "lib_stars",
+    "+": "lib_stars_b",
+    "T": "ext_wall_top",
+    "W": "ext_wall",
+    "a": "neon_a",
+    "b": "neon_b",
+    "c": "neon_c",
+    "(": "lib_door_l",
+    ")": "lib_door_r",
+    "R": "book_return",
+    "p": "dock_plate",
+    "q": "dock_plate_b",
+    "=": "dock_edge",
+    "k": "rock",
+    "K": "rock_b",
+    "S": "seed_cart",
+    "[": "bench_l",
+    "]": "bench_r",
+    "t": "timetable"
+  },
+  "layers": {
+    "ground": [
+      "**+***+*****+****+**+***",
+      "*+**TTTTTTTTTTTTTTTT**+*",
+      "***+WWWWWWabcWWWWWWW*+**",
+      "*+**WWWWWWWWWWWWWWWW****",
+      "**+*WWWWWWW()WWRWWWW**+*",
+      "pppppppppppppppppppppppp",
+      "ppqpppppppqppppppppqpppp",
+      "pppppppppppppppppppppppp",
+      "pppqppppppppppqppppppppp",
+      "pppppppppqpppppppppppqpp",
+      "pqpppppppppppppppqpppppp",
+      "========================",
+      "kKkkKkkkKkkkkKkkKkkkkKkk",
+      "*+***+****+****+***+**+*"
+    ],
+    "deco": [
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                S    [] ",
+      "                      t ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        "
+    ]
+  },
+  "spawn": {
+    "x": 4,
+    "y": 8,
+    "facing": "right"
+  },
+  "entities": [
+    {
+      "id": "to_library",
+      "type": "exit",
+      "x": 11,
+      "y": 4,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch03_library",
+        "x": 17,
+        "y": 26,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "van",
+      "type": "object",
+      "sprite": "obj_van_rear",
+      "x": 1,
+      "y": 7,
+      "w": 3,
+      "script": "ch03_dock_van",
+      "solid": true
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 4,
+      "y": 6,
+      "facing": "down",
+      "script": "ch03_save",
+      "prompt": "INITIAL HERE. THERE IS A SECOND HALF.",
+      "condition": "flags.warnerLeft"
+    },
+    {
+      "id": "sign_l",
+      "type": "object",
+      "x": 10,
+      "y": 4,
+      "script": "ch03_dock_sign",
+      "solid": true
+    },
+    {
+      "id": "sign_r",
+      "type": "object",
+      "x": 13,
+      "y": 4,
+      "script": "ch03_dock_sign",
+      "solid": true
+    },
+    {
+      "id": "book_return",
+      "type": "object",
+      "x": 15,
+      "y": 4,
+      "script": "ch03_dock_book_return",
+      "solid": true
+    },
+    {
+      "id": "seed_cart",
+      "type": "object",
+      "x": 16,
+      "y": 5,
+      "script": "ch03_dock_seed_cart",
+      "solid": true
+    },
+    {
+      "id": "timetable",
+      "type": "object",
+      "x": 22,
+      "y": 6,
+      "script": "ch03_dock_timetable",
+      "solid": true
+    },
+    {
+      "id": "bench_punk",
+      "type": "npc",
+      "sprite": "npc_crustpunk",
+      "x": 21,
+      "y": 5,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch03_dock_punk",
+      "condition": "!flags.ch03_signedBlind"
+    },
+    {
+      "id": "dropout",
+      "type": "npc",
+      "sprite": "npc_office",
+      "x": 8,
+      "y": 5,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_dock_dropout",
+      "condition": "!flags.ch03_signedBlind"
+    }
+  ]
+}

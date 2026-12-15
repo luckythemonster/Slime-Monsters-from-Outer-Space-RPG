@@ -1,0 +1,184 @@
+{
+  "id": "ch03_van",
+  "name": "The van",
+  "tileset": "space",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "space",
+  "onEnter": "ch03_van_enter",
+  "followers": true,
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "X": "van_dark",
+    "w": "van_wall",
+    "W": "van_wall_window",
+    "D": "van_wall_door",
+    ".": "van_floor",
+    ",": "van_floor_b",
+    "t": "van_tape_deck",
+    "H": "van_wheel",
+    "d": "van_dash",
+    "A": "van_amp",
+    "h": "van_hardware",
+    "B": "van_bench",
+    "c": "van_cups",
+    "u": "van_cup_holder",
+    "S": "van_seat",
+    "s": "van_snare_case"
+  },
+  "layers": {
+    "ground": [
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XwwWwwWwwWwwwwwX",
+      "Xw..,.......,.wX",
+      "Xw....,.......wX",
+      "Xw.,.......,..wX",
+      "Xw......,.....wX",
+      "XwwwwwDwwwwwwwwX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX"
+    ],
+    "deco": [
+      "                ",
+      "                ",
+      "                ",
+      "          t Hd  ",
+      "  AhBBB  c uSS  ",
+      "  A             ",
+      "                ",
+      "   s            ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ]
+  },
+  "spawn": {
+    "x": 6,
+    "y": 7,
+    "facing": "down"
+  },
+  "entities": [
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka_sleep",
+      "x": 3,
+      "y": 7,
+      "script": "ch03_save",
+      "prompt": "INITIAL HERE. SHE IS ASLEEP.",
+      "condition": "!flags.warnerLeft"
+    },
+    {
+      "id": "tarp",
+      "type": "object",
+      "sprite": "obj_crate",
+      "x": 2,
+      "y": 6,
+      "script": "ch03_van_tarp",
+      "solid": true
+    },
+    {
+      "id": "cup_holder",
+      "type": "object",
+      "x": 11,
+      "y": 4,
+      "script": "ch03_van_cup_holder",
+      "solid": true
+    },
+    {
+      "id": "sack",
+      "type": "object",
+      "sprite": "obj_sack",
+      "x": 8,
+      "y": 7,
+      "script": "ch03_van_sack",
+      "solid": true,
+      "condition": "!flags.ch03_tableSet"
+    },
+    {
+      "id": "sharpie",
+      "type": "object",
+      "x": 9,
+      "y": 7,
+      "script": "ch03_van_sharpie"
+    },
+    {
+      "id": "stick_bag",
+      "type": "object",
+      "sprite": "bag_map",
+      "x": 2,
+      "y": 7,
+      "script": "ch03_van_stick_bag",
+      "solid": true,
+      "condition": "!flags.warnerLeft"
+    },
+    {
+      "id": "stick_space",
+      "type": "object",
+      "x": 2,
+      "y": 7,
+      "script": "ch03_van_stick_bag",
+      "condition": "flags.warnerLeft"
+    },
+    {
+      "id": "tablet",
+      "type": "object",
+      "x": 13,
+      "y": 4,
+      "script": "ch03_van_tablet",
+      "solid": true
+    },
+    {
+      "id": "side_door",
+      "type": "object",
+      "x": 6,
+      "y": 8,
+      "script": "ch03_van_door",
+      "solid": true
+    },
+    {
+      "id": "phoenix",
+      "type": "npc",
+      "sprite": "phoenix",
+      "x": 12,
+      "y": 5,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_van_phoenix",
+      "condition": "flags.ch3Started && !flags.ch03_titleSeen"
+    },
+    {
+      "id": "diego",
+      "type": "npc",
+      "sprite": "diego",
+      "x": 5,
+      "y": 5,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_van_diego",
+      "condition": "flags.ch3Started && !flags.ch03_titleSeen"
+    },
+    {
+      "id": "warner",
+      "type": "npc",
+      "sprite": "warner",
+      "x": 8,
+      "y": 6,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_van_warner",
+      "condition": "flags.ch3Started && !flags.ch03_titleSeen"
+    }
+  ]
+}

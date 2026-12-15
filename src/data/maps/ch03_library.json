@@ -1,0 +1,487 @@
+{
+  "id": "ch03_library",
+  "name": "Public Archives & Noise Shows",
+  "tileset": "library",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "library",
+  "onFirstEnter": "ch03_old_paper",
+  "onEnter": "ch03_library_enter",
+  "followers": true,
+  "winSting": "quiet",
+  "noise": {
+    "word": "SHHHHHHHHH",
+    "decay": 2,
+    "counter": "ch03_shushes",
+    "creak": [
+      "lib_creak"
+    ],
+    "onShush": "ch03_shush",
+    "hold": {
+      "at": 9,
+      "condition": "flags.evictionFinalized"
+    }
+  },
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "X": "lib_void",
+    "T": "lib_wall_top",
+    "W": "lib_wall",
+    "A": "lib_arch",
+    ".": "lib_floor",
+    ",": "lib_floor_b",
+    "~": "lib_carpet",
+    ";": "lib_carpet_b",
+    "s": "pit_s",
+    "<": "pit_w",
+    ">": "pit_e",
+    "r": "lib_rug",
+    "(": "lib_door_l",
+    ")": "lib_door_r",
+    "F": "lib_door_staff",
+    "G": "lib_door_green",
+    "^": "shelf_top",
+    "'": "shelf_top_b",
+    "#": "shelf_books",
+    "%": "shelf_books_b",
+    "&": "shelf_books_c",
+    "H": "shelf_ladder",
+    "_": "shelf_low",
+    "=": "shelf_low_b",
+    "S": "lib_stage",
+    "$": "lib_stage_b",
+    "P": "stage_lip",
+    "/": "stage_steps",
+    "R": "lib_riser",
+    "[": "desk_l",
+    "-": "desk_m",
+    "]": "desk_r",
+    "B": "community_board",
+    "a": "armchair",
+    "M": "pencil_machine",
+    "C": "returns_cart"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "T^'^W^'^'^'^'^'^'^'^'^'^'^'^'^'W^'^T",
+      "T#%&F%#&H#%#&%#%H#&#%&#%H#&%#&%G#%&T",
+      "T_.........SSSRR$SSSSSSSSS........_T",
+      "T_.rrrr....SSSSSSSSSSSSSSS...rrrr._T",
+      "T_.rrrr....SSSSSSSSSSSSSSS...rrrr._T",
+      "T_.rrrr....PPPPPP//PPPPPPP...rrrr._T",
+      "T_.......<~~~~~~~~~~~~~~~~>......._T",
+      "T=.......<~~;~~~~~~~~;~~~~>......._T",
+      "T........<~~~~~;~~~~~~~~~~>........T",
+      ".........<~~~~~~~~~;~~~~~~>.........",
+      ".........<~;~~~~~~~~~~~~;~>.........",
+      "T........<~~~~~~;~~~~~~~~~>........T",
+      "T_.rrrr..<~~~~~~~~~~~;~~~~>..rrrr._T",
+      "T_.rrrr..<~~;~~~~~~~~~~~~~>..rrrr._T",
+      "T_.rrrr..ssssssssssssssssss..rrrr._T",
+      "T_..,.........,.......,.......,..._T",
+      "T_.....,...........,.........,...._T",
+      "T_..........,..........,.........._T",
+      "T_...,...............,............_T",
+      "T_.........,.............,......,._T",
+      "T_..,..............,.............._T",
+      "T_........,............,...,......_T",
+      "TTTTTTTTTTTTTTTTT..TTTTTTTTTTTTTTTTT",
+      "XXXXXXXXXXXXTWWWWAAWWWWTXXXXXXXXXXXX",
+      "XXXXXXXXXXXXT...,......TXXXXXXXXXXXX",
+      "XXXXXXXXXXXXT......,...TXXXXXXXXXXXX",
+      "XXXXXXXXXXXXTTTTT()TTTTTXXXXXXXXXXXX"
+    ],
+    "deco": [
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "   a  a                      a  a   ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "   a                            a   ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                      [----]C       ",
+      "                                    ",
+      "            M B                     ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "             a        a             ",
+      "                                    ",
+      "                                    "
+    ]
+  },
+  "spawn": {
+    "x": 17,
+    "y": 26,
+    "facing": "up"
+  },
+  "entities": [
+    {
+      "id": "to_dock",
+      "type": "exit",
+      "x": 17,
+      "y": 27,
+      "w": 2,
+      "h": 1,
+      "condition": "!(flags.alibiIn && !flags.metAlibi)",
+      "to": {
+        "map": "ch03_dock",
+        "x": 11,
+        "y": 5,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "to_stacks",
+      "type": "exit",
+      "x": 0,
+      "y": 10,
+      "w": 1,
+      "h": 2,
+      "condition": "!(flags.alibiIn && !flags.metAlibi) && !(flags.ch03_tableSet && !flags.evictionFinalized)",
+      "to": {
+        "map": "ch03_stacks",
+        "x": 38,
+        "y": 20,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "to_ya",
+      "type": "exit",
+      "x": 35,
+      "y": 10,
+      "w": 1,
+      "h": 2,
+      "condition": "!(flags.alibiIn && !flags.metAlibi)",
+      "to": {
+        "map": "ch03_ya",
+        "x": 1,
+        "y": 6,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "gate_alibi_s",
+      "type": "trigger",
+      "x": 17,
+      "y": 23,
+      "w": 2,
+      "h": 1,
+      "condition": "flags.alibiIn && !flags.metAlibi",
+      "script": "ch03_gate_alibi_s"
+    },
+    {
+      "id": "gate_alibi_w",
+      "type": "trigger",
+      "x": 0,
+      "y": 10,
+      "w": 1,
+      "h": 2,
+      "condition": "flags.alibiIn && !flags.metAlibi",
+      "script": "ch03_gate_alibi_w"
+    },
+    {
+      "id": "gate_alibi_e",
+      "type": "trigger",
+      "x": 35,
+      "y": 10,
+      "w": 1,
+      "h": 2,
+      "condition": "flags.alibiIn && !flags.metAlibi",
+      "script": "ch03_gate_alibi_e"
+    },
+    {
+      "id": "gate_set_w",
+      "type": "trigger",
+      "x": 0,
+      "y": 10,
+      "w": 1,
+      "h": 2,
+      "condition": "flags.ch03_tableSet && !flags.evictionFinalized && !(flags.alibiIn && !flags.metAlibi)",
+      "script": "ch03_gate_set_w"
+    },
+    {
+      "id": "staff_door",
+      "type": "object",
+      "x": 4,
+      "y": 2,
+      "script": "ch03_lib_staff_door",
+      "solid": true
+    },
+    {
+      "id": "green_room",
+      "type": "object",
+      "x": 31,
+      "y": 2,
+      "script": "ch03_lib_green_room",
+      "solid": true
+    },
+    {
+      "id": "desk",
+      "type": "object",
+      "x": 22,
+      "y": 19,
+      "w": 6,
+      "script": "ch03_librarian",
+      "solid": true
+    },
+    {
+      "id": "librarian",
+      "type": "npc",
+      "sprite": "npc_nurse",
+      "x": 24,
+      "y": 18,
+      "facing": "down",
+      "behavior": "static",
+      "condition": "!flags.ch03_setPlayed || flags.evictionFinalized"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 28,
+      "y": 19,
+      "facing": "down",
+      "script": "ch03_save",
+      "prompt": "INITIAL HERE. QUIETLY.",
+      "condition": "!flags.ch03_tableSet"
+    },
+    {
+      "id": "bajonka_edge",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 21,
+      "y": 7,
+      "facing": "down",
+      "script": "ch03_save",
+      "prompt": "INITIAL HERE. HE IS STILL PLAYING.",
+      "condition": "flags.evictionFinalized && !flags.warnerLeft"
+    },
+    {
+      "id": "board",
+      "type": "object",
+      "x": 14,
+      "y": 21,
+      "script": "ch03_board",
+      "solid": true
+    },
+    {
+      "id": "pencils",
+      "type": "object",
+      "x": 12,
+      "y": 21,
+      "script": "ch03_pencil_machine",
+      "solid": true
+    },
+    {
+      "id": "local_music",
+      "type": "object",
+      "x": 1,
+      "y": 8,
+      "script": "ch03_shelf",
+      "solid": true
+    },
+    {
+      "id": "monitor_l",
+      "type": "object",
+      "sprite": "obj_monitor",
+      "x": 13,
+      "y": 5,
+      "script": "ch03_monitors",
+      "solid": true
+    },
+    {
+      "id": "monitor_r",
+      "type": "object",
+      "sprite": "obj_monitor",
+      "x": 22,
+      "y": 5,
+      "script": "ch03_monitors",
+      "solid": true
+    },
+    {
+      "id": "mic",
+      "type": "object",
+      "sprite": "obj_mic_stand",
+      "x": 16,
+      "y": 4,
+      "solid": true,
+      "script": "ch03_mic"
+    },
+    {
+      "id": "cracked_board",
+      "type": "object",
+      "x": 16,
+      "y": 21,
+      "creak": true,
+      "condition": "flags.ch03_boardCracked",
+      "script": "ch03_cracked_board"
+    },
+    {
+      "id": "stage_steps",
+      "type": "trigger",
+      "x": 17,
+      "y": 6,
+      "w": 2,
+      "h": 1,
+      "script": "ch03_stage_steps",
+      "condition": "flags.talkUnlocked && !flags.ch03_setPlayed"
+    },
+    {
+      "id": "stage_edge",
+      "type": "object",
+      "x": 14,
+      "y": 6,
+      "w": 2,
+      "script": "ch03_stage_edge",
+      "solid": true,
+      "condition": "flags.evictionFinalized && !flags.ch03_signedBlind"
+    },
+    {
+      "id": "alibi_case",
+      "type": "object",
+      "sprite": "obj_amp_guitar",
+      "x": 16,
+      "y": 21,
+      "solid": true,
+      "condition": "flags.alibiIn && !flags.metAlibi",
+      "script": "ch03_alibi_case"
+    },
+    {
+      "id": "alibi",
+      "type": "npc",
+      "sprite": "npc_noiseguy",
+      "x": 17,
+      "y": 21,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_the_foil",
+      "condition": "flags.alibiIn && !flags.metAlibi"
+    },
+    {
+      "id": "alibi_stage",
+      "type": "npc",
+      "sprite": "npc_noiseguy",
+      "x": 17,
+      "y": 4,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch03_alibi_playing",
+      "condition": "flags.evictionFinalized"
+    },
+    {
+      "id": "warner_asleep",
+      "type": "npc",
+      "sprite": "warner",
+      "x": 4,
+      "y": 14,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch03_warner_asleep",
+      "condition": "flags.evictionFinalized && !flags.ch03_signedBlind"
+    },
+    {
+      "id": "reader_1",
+      "type": "npc",
+      "sprite": "punk_a",
+      "x": 4,
+      "y": 5,
+      "facing": "right",
+      "behavior": "idle",
+      "script": "ch03_reader_1",
+      "condition": "!flags.evictionFinalized"
+    },
+    {
+      "id": "reader_2",
+      "type": "npc",
+      "sprite": "npc_crustpunk",
+      "x": 6,
+      "y": 4,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_reader_2",
+      "condition": "!flags.evictionFinalized"
+    },
+    {
+      "id": "reader_3",
+      "type": "npc",
+      "sprite": "npc_poet",
+      "x": 5,
+      "y": 13,
+      "facing": "right",
+      "behavior": "idle",
+      "script": "ch03_reader_3",
+      "condition": "!flags.evictionFinalized"
+    },
+    {
+      "id": "reader_4",
+      "type": "npc",
+      "sprite": "punk_b",
+      "x": 3,
+      "y": 14,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_reader_4"
+    },
+    {
+      "id": "reader_5",
+      "type": "npc",
+      "sprite": "npc_office",
+      "x": 30,
+      "y": 5,
+      "facing": "left",
+      "behavior": "idle",
+      "script": "ch03_reader_5",
+      "condition": "!flags.evictionFinalized"
+    },
+    {
+      "id": "reader_6",
+      "type": "npc",
+      "sprite": "npc_skater",
+      "x": 31,
+      "y": 4,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_reader_6",
+      "condition": "!flags.evictionFinalized"
+    },
+    {
+      "id": "reader_7",
+      "type": "npc",
+      "sprite": "punk_c",
+      "x": 30,
+      "y": 13,
+      "facing": "left",
+      "behavior": "idle",
+      "script": "ch03_reader_7",
+      "condition": "!flags.evictionFinalized"
+    },
+    {
+      "id": "reader_8",
+      "type": "npc",
+      "sprite": "npc_volunteer",
+      "x": 32,
+      "y": 14,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_reader_8"
+    }
+  ]
+}

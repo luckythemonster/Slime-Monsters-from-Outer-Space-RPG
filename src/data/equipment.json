@@ -25,5 +25,7 @@
   "my_other_van_sticker": { "name": "MY OTHER VAN IS A COMBINE", "slot": "sticker", "bonus": { "def": 2 }, "price": 0, "desc": "A bumper sticker. The van did not earn it. DEF +2." },
   "red_strat": { "name": "Red Strat", "slot": "instrument", "who": ["diego"], "freq": "HIGH", "bonus": { "atk": 6 }, "locked": true, "price": 0, "desc": "Red. His. ATK +6, HIGH." },
   "warner_sticks": { "name": "Drumsticks", "slot": "instrument", "who": ["warner"], "freq": "PHYS", "bonus": { "atk": 4 }, "locked": true, "price": 0, "desc": "One is chewed. ATK +4, PHYS." },
-  "rat_fight_tee": { "name": "Rat Fight Tee", "slot": "wear", "who": ["warner"], "bonus": { "def": 2 }, "locked": true, "price": 0, "desc": "They made four posters and one shirt. DEF +2." }
+  "rat_fight_tee": { "name": "Rat Fight Tee", "slot": "wear", "who": ["warner"], "bonus": { "def": 2 }, "locked": true, "price": 0, "desc": "They made four posters and one shirt. DEF +2." },
+  "sticker_shhhh": { "name": "SHHHH", "slot": "sticker", "bonus": {}, "silentFirst": true, "price": 0, "desc": "Off the end of a shelf. The wearer's first action in each fight is silent." },
+  "sticker_slime": { "name": "WE ARE ALL SLIME", "slot": "sticker", "bonus": {}, "coated": true, "price": 0, "desc": "Off the floor of Young Adult. The wearer always counts as COATED." }
 }

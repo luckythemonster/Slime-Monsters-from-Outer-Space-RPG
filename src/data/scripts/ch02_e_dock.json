@@ -270,12 +270,5 @@
         ] }
       ] }
     ] }
-  ],
-
-  "ch03_start": [
-    { "camera": { "fade": "out", "ms": 300 } },
-    { "caption": "CHAPTER 3\nTHE MERCH TABLE\nINCIDENT", "ms": 2400, "style": "flyer" },
-    { "caption": "TO BE CONTINUED", "ms": 1800 },
-    { "title": true }
   ]
 }

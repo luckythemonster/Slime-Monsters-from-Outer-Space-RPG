@@ -1,0 +1,331 @@
+{
+  "ch03_start": [
+    { "set": { "chapter": 3, "flags.ch3Started": true, "vars.ch03SaveBase": "vars.saveCount", "meter": 25 } },
+    { "party": { "heal": true } },
+    { "caption": "THE NEXT NIGHT", "ms": 2000, "style": "tape" },
+    { "teleport": { "map": "ch03_van", "x": 13, "y": 5, "facing": "up", "fade": false } },
+    { "camera": { "fade": "in", "ms": 600 } },
+    { "say": "One day in orbit. One stop for gas. One stop Lucky made alone.", "who": "narrator" },
+    { "face": { "who": "warner", "dir": "up" } },
+    { "sfx": "click" },
+    { "say": "That's twelve. Sorry. The last one's a little crooked.", "who": "warner", "portrait": "warner_sorry" },
+    { "face": { "who": "phoenix", "dir": "down" } },
+    { "say": "My brain thinks we are selling potatoes with our name on them.", "who": "phoenix", "portrait": "phoenix_deadpan" },
+    { "face": { "who": "player", "dir": "left" } },
+    { "say": "It's merch.", "who": "lucky" },
+    { "say": "It's a limited run, man.", "who": "diego", "portrait": "diego_peace" },
+    { "move": { "who": "warner", "path": "RRRU" } },
+    { "sfx": "item" },
+    { "move": { "who": "warner", "path": "DLLL" } },
+    { "face": { "who": "warner", "dir": "up" } },
+    { "say": "And this one. Somebody already did this one.", "who": "warner" },
+    { "say": "Who?", "who": "lucky" },
+    { "say": "Sorry. I thought it was you.", "who": "warner" },
+    { "face": { "who": "warner", "dir": "down" } },
+    { "sfx": "slime_pop" },
+    { "wait": 400 },
+    { "sfx": "tick_138" },
+    { "wait": 3600 },
+    { "face": { "who": "diego", "dir": "left" } },
+    { "say": "Is the van ticking, man?", "who": "diego" },
+    { "say": "No.", "who": "lucky" },
+    { "face": { "who": "diego", "dir": "down" } },
+    { "say": "I'm first tonight. Rat Fight. Then you. Then the headliner. It's a double shift. Sorry.", "who": "warner" }
+  ],
+
+  "ch03_van_enter": [
+    { "if": "flags.ch03_midpoint && !flags.ch03_secondHalf", "then": [
+      { "run": "ch03_part_one_end" }
+    ] }
+  ],
+
+  "ch03_part_one_end": [
+    { "camera": { "fade": "out", "ms": 600 } },
+    { "caption": "TO BE CONTINUED", "ms": 1800 },
+    { "title": true }
+  ],
+
+  "ch03_van_tarp": [
+    { "say": "A tarp. Lucky's knot. Under it, something is ticking. Not like a clock. A clock would be easier to be near.", "who": "narrator" }
+  ],
+
+  "ch03_van_cup_holder": [
+    { "if": "flags.littleGuy", "then": [
+      { "say": "He is buckled in. Diego used the lap belt.", "who": "narrator" }
+    ], "else": [
+      { "say": "A cup holder. Empty. The merch went inside with the rest.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch03_van_sack": [
+    { "say": "A burlap sack. VANGUARD PROPERTY. Thirteen of them have been signed by the band. The band did not ask.", "who": "narrator" }
+  ],
+
+  "ch03_van_sharpie": [
+    { "say": "PERMANENT. It says so twice.", "who": "narrator" }
+  ],
+
+  "ch03_van_stick_bag": [
+    { "if": "flags.warnerLeft", "then": [
+      { "say": "A space on the floor the size of a stick bag.", "who": "narrator" }
+    ], "else": [
+      { "say": "A stick bag with a syllabus in it.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch03_van_tablet": [
+    { "say": "Cracked. It is showing the bill for tonight. Three bands. The last one is one name.", "who": "narrator" }
+  ],
+
+  "ch03_van_phoenix": [
+    { "say": "My brain thinks we are parked. My brain is checking the phone anyway.", "who": "phoenix", "portrait": "phoenix_deadpan" }
+  ],
+
+  "ch03_van_diego": [
+    { "say": "Thirteen potatoes, man. That's a whole limited run.", "who": "diego", "portrait": "diego_peace" }
+  ],
+
+  "ch03_van_warner": [
+    { "say": "Sorry. I'm on first. I warm up by worrying.", "who": "warner", "portrait": "warner_sorry" }
+  ],
+
+  "ch03_van_door": [
+    { "sfx": "door" },
+    { "teleport": { "map": "ch03_dock", "x": 4, "y": 8, "facing": "right" } }
+  ],
+
+  "ch03_title": [
+    { "set": { "flags.ch03_titleSeen": true } },
+    { "card": { "lines": ["SLIME MONSTERS", "FROM OUTER SPACE"], "sub": "CHAPTER 3\nTHE MERCH TABLE INCIDENT\nEAT THE RICH (LITERALLY)", "pattern": "space", "sprite": "obj_van_small", "ms": 4400, "skipAfter": 2600, "aside": { "who": "Lucky", "text": "Pick one.", "at": 1600 } } },
+    { "face": { "who": "player", "dir": "up" } },
+    { "face": { "who": "phoenix", "dir": "up" } },
+    { "wait": 300 },
+    { "say": "My brain thinks the parenthetical is a threat.", "who": "phoenix", "portrait": "phoenix_my_brain_thinks" }
+  ],
+
+  "ch03_dock_enter": [
+    { "if": "flags.ch03_signedBlind && !flags.warnerLeft", "then": [
+      { "run": "ch03_warner_leaves" }
+    ] }
+  ],
+
+  "ch03_dock_van": [
+    { "if": "flags.warnerLeft", "then": [
+      { "say": "The van. The side door is open. Get in?", "who": "narrator" },
+      { "choice": [
+        { "text": "Get in", "then": [
+          { "run": "ch03_little_guy" }
+        ] },
+        { "text": "Not yet" }
+      ] }
+    ], "else": [
+      { "sfx": "door" },
+      { "teleport": { "map": "ch03_van", "x": 6, "y": 7, "facing": "up" } }
+    ] }
+  ],
+
+  "ch03_dock_sign": [
+    { "say": "PUBLIC ARCHIVES & NOISE SHOWS. Under it, smaller, in a different neon: (QUIETLY).", "who": "narrator" }
+  ],
+
+  "ch03_dock_book_return": [
+    { "say": "RETURNS. NO REFUNDS.", "who": "narrator" }
+  ],
+
+  "ch03_dock_seed_cart": [
+    { "if": "flags.ch03_sackGiven", "then": [
+      { "say": "SEED LIBRARY. TAKE ONE. LEAVE ONE. One burlap sack, stamped ACCESSIONED.", "who": "narrator" }
+    ], "else": [
+      { "say": "SEED LIBRARY. TAKE ONE. LEAVE ONE. The envelopes are stamped. Every one of them is stamped.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch03_dock_timetable": [
+    { "say": "PLANET MINNESOTA (DULUTH). ON TIME. It has never said anything else.", "who": "narrator" }
+  ],
+
+  "ch03_dock_punk": [
+    { "say": "Three bands and one librarian. She has never lost.", "who": "reader" }
+  ],
+
+  "ch03_dock_dropout": [
+    { "say": "I defected for the interlibrary loan.", "who": "dropout" }
+  ],
+
+  "ch03_old_paper": [
+    { "move": { "who": "player", "path": "UUUU", "band": true } },
+    { "camera": { "pan": { "x": 88, "y": 104, "ms": 900 } } },
+    { "camera": { "pan": { "x": 488, "y": 200, "ms": 1100 } } },
+    { "camera": { "pan": { "x": 392, "y": 296, "ms": 700 } } },
+    { "sfx": "stamp" },
+    { "camera": { "shake": 80, "intensity": 0.01, "px": 1 } },
+    { "camera": { "follow": "player" } },
+    { "say": "I kind of love this room. The acoustics smell like old paper.", "who": "lucky", "portrait": "lucky_grin" },
+    { "say": "My brain thinks we are going to have to pay for any books that get bled on.", "who": "phoenix", "portrait": "phoenix_tired" },
+    { "move": { "who": "player", "to": { "x": 24, "y": 20, "first": "y" }, "band": true } },
+    { "face": { "who": "player", "dir": "up" } },
+    { "sfx": "stamp" },
+    { "insert": { "slip": "LOAD-IN. NOISE SHOWS: READING PIT ONLY. MERCH: YOUNG ADULT. BRING YOUR OWN TABLE." } },
+    { "say": "We don't have a table, man.", "who": "diego" },
+    { "face": { "who": "librarian", "dir": "left" } },
+    { "sfx": "stamp" },
+    { "insert": { "slip": "TABLES: THE LIBRARY OF THINGS. THE ANNEX. THROUGH THE STACKS. QUIETLY." } },
+    { "face": { "who": "librarian", "dir": "down" } },
+    { "say": "Sorry. Is there a faster way?", "who": "warner" },
+    { "sfx": "stamp" },
+    { "insert": { "slip": "NO." } },
+    { "set": { "flags.ch03_needTable": true } },
+    { "toast": "Fetch a folding table from the annex. The stacks are west.", "tip": true }
+  ],
+
+  "ch03_library_enter": [
+    { "if": "flags.ch03_tableSet && !flags.alibiIn", "then": [
+      { "run": "ch03_rat_fight" }
+    ] }
+  ],
+
+  "ch03_librarian": [
+    { "if": "flags.ch03_setPlayed && !flags.evictionFinalized", "then": [
+      { "say": "The circulation desk. A stamp pad, still wet. Nobody behind it.", "who": "narrator" }
+    ], "else": [
+      { "if": "!flags.ch03_hasTable", "then": [
+        { "sfx": "stamp" },
+        { "insert": { "slip": "TABLES: THE ANNEX. THROUGH THE STACKS. QUIETLY." } }
+      ], "else": [
+        { "if": "!flags.ch03_tableSet", "then": [
+          { "sfx": "stamp" },
+          { "insert": { "slip": "MERCH: YOUNG ADULT. EAST." } }
+        ], "else": [
+          { "if": "!flags.ch03_setPlayed", "then": [
+            { "sfx": "stamp" },
+            { "insert": { "slip": "NOISE SHOWS: READING PIT ONLY." } }
+          ], "else": [
+            { "sfx": "stamp" },
+            { "insert": { "slip": "HE PLAYS UNTIL HE IS DONE." } }
+          ] }
+        ] }
+      ] }
+    ] }
+  ],
+
+  "ch03_board": [
+    { "say": "DRUMMER WANTED. The tabs are all still on it. Somebody drew a frowning face.", "who": "narrator" },
+    { "say": "TONIGHT: RAT FIGHT. SLIME MONSTERS FROM OUTER SPACE. STEVEN ALIBI. Somebody has underlined the last one twice.", "who": "narrator" },
+    { "say": "AMNESTY WEEK. RETURN ANYTHING. NO QUESTIONS. (ENDED YESTERDAY.)", "who": "narrator" },
+    { "if": "(!flags.ch03_tableSet || flags.evictionFinalized) && !flags.warnerLeft && !flags.ch03_overdueTaken", "then": [
+      { "say": "It has tabs. OVERDUE ANYWAY? TAKE ONE.", "who": "narrator" },
+      { "run": "ch03_overdue_take" }
+    ], "else": [
+      { "if": "flags.ch03_overdueTaken", "then": [
+        { "say": "One tab is gone. Yours.", "who": "narrator" }
+      ] }
+    ] }
+  ],
+
+  "ch03_pencil_machine": [
+    { "if": "!flags.ch03_pencilCoins", "then": [
+      { "set": { "flags.ch03_pencilCoins": true } },
+      { "say": "A pencil machine. SHARPENED, 25 CENTS. Something is in the coin return.", "who": "narrator" },
+      { "give": { "money": 3, "toast": "Got $3. Somebody gave up on a pencil." } }
+    ], "else": [
+      { "say": "A pencil machine. SHARPENED, 25 CENTS. The coin return is empty now.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch03_monitors": [
+    { "say": "Floor monitors. Vintage. Someone has labeled them VINTAGE.", "who": "narrator" }
+  ],
+
+  "ch03_mic": [
+    { "if": "flags.evictionFinalized", "then": [
+      { "say": "The mic. It is his now.", "who": "narrator" }
+    ], "else": [
+      { "say": "A mic on a stand. It is on. In here it is always on.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch03_lib_staff_door": [
+    { "if": "flags.ch03_tableSet && !flags.evictionFinalized", "then": [
+      { "say": "After the set.", "who": "lucky" }
+    ], "else": [
+      { "if": "flags.ch03_staffDoor", "then": [
+        { "sfx": "door" },
+        { "teleport": { "map": "ch03_annex", "x": 16, "y": 12, "facing": "up" } }
+      ], "else": [
+        { "say": "STAFF ONLY. Locked from this side.", "who": "narrator" }
+      ] }
+    ] }
+  ],
+
+  "ch03_lib_green_room": [
+    { "say": "GREEN ROOM. HEADLINER.", "who": "narrator" }
+  ],
+
+  "ch03_cracked_board": [
+    { "say": "A floorboard, cracked clean through. It will creak for the rest of the night.", "who": "narrator" }
+  ],
+
+  "ch03_alibi_case": [
+    { "say": "A guitar case. Hard shell. The floor under it gave up first.", "who": "narrator" }
+  ],
+
+  "ch03_alibi_playing": [
+    { "say": "Steven Alibi, playing. He does not look up. He does not need to.", "who": "narrator" }
+  ],
+
+  "ch03_warner_asleep": [
+    { "say": "Warner, asleep in a reading corner. The stick bag is under his head. He is apologizing in his sleep.", "who": "narrator" }
+  ],
+
+  "ch03_reader_1": [
+    { "say": "I'm here for the noise. I'm staying for the periodicals.", "who": "reader" }
+  ],
+
+  "ch03_reader_2": [
+    { "say": "You can mosh. You cannot dog-ear.", "who": "reader" }
+  ],
+
+  "ch03_reader_3": [
+    { "say": "Last month a guy stage dove into Reference. He's still in there. They're processing him.", "who": "reader" }
+  ],
+
+  "ch03_reader_4": [
+    { "say": "She shushed a smoke alarm once. It stopped.", "who": "reader" }
+  ],
+
+  "ch03_reader_5": [
+    { "say": "The headliner's records are in Reference. You can't check them out. You can only visit.", "who": "reader" }
+  ],
+
+  "ch03_reader_6": [
+    { "say": "The quiet ones get in free. Nobody has ever been quiet enough.", "who": "reader" }
+  ],
+
+  "ch03_reader_7": [
+    { "say": "My card is laminated. I did that myself.", "who": "reader" }
+  ],
+
+  "ch03_reader_8": [
+    { "say": "I'm a Vanguard dropout. Nobody here asks what I produce.", "who": "reader" }
+  ],
+
+  "ch03_gate_alibi_s": [
+    { "say": "Not yet. That's Steven Alibi.", "who": "lucky" },
+    { "move": { "who": "player", "path": "U" } }
+  ],
+
+  "ch03_gate_alibi_w": [
+    { "say": "Not yet. That's Steven Alibi.", "who": "lucky" },
+    { "move": { "who": "player", "path": "R" } }
+  ],
+
+  "ch03_gate_alibi_e": [
+    { "say": "Not yet. That's Steven Alibi.", "who": "lucky" },
+    { "move": { "who": "player", "path": "L" } }
+  ],
+
+  "ch03_gate_set_w": [
+    { "say": "After the set.", "who": "lucky" },
+    { "move": { "who": "player", "path": "R" } }
+  ]
+}
