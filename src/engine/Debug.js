@@ -68,8 +68,11 @@ export function installDebug(game) {
     game.events.on(Phaser.Core.Events.POST_STEP, h);
   });
 
-  /** Stop every gameplay scene and start Explore from the current GameState position. */
-  const restartExplore = () => new Promise((resolve) => {
+  /**
+   * Stop every gameplay scene and start Explore from the current GameState position. `data` is Explore's start data:
+   * `{ chapterEntry }` runs that chapter's entry script, as CONTINUE does on a save whose chapter is complete.
+   */
+  const restartExplore = (data = {}) => new Promise((resolve) => {
     // Called over the title menu, closeAll() answers that menu "New Game": tell the title it is closing first, so a
     // load made from the title screen is not replaced by a new game.
     const title = sm.getScene('Title');
@@ -80,7 +83,7 @@ export function installDebug(game) {
     }
     const ex = sm.getScene('Explore');
     ex.events.once(Phaser.Scenes.Events.CREATE, () => resolve(api.snapshot()));
-    sm.start('Explore', {}); // an explicit empty object: Phaser would otherwise reuse the last start data
+    sm.start('Explore', { ...data }); // always a fresh object: Phaser would otherwise reuse the last start data
     sm.bringToTop('UI');
   });
 
@@ -120,6 +123,7 @@ export function installDebug(game) {
     save(slot = 1) { return services.state.save(slot); },
     /** Start from a save object (any version): how a chapter's tests begin at tests/fixtures/chNN_start.json. */
     async loadSave(obj) { services.state.fromJSON(obj); return restartExplore(); },
+    restartExplore,
 
     warp(mapId, x, y, facing) { return requireExplore().changeMap(mapId, x, y, facing); },
     setFlag(path, value = true) {

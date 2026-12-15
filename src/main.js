@@ -1,6 +1,7 @@
-// Entry: Phaser.Game config + scene list; installs the debug API (window.__slime).
+// Entry: Phaser.Game config + scene list; installs the debug API (window.__slime) and, under ?debug=1, the debug menu.
 import Phaser from 'phaser';
 import { captureErrors, installDebug } from './engine/Debug.js';
+import { installDebugMenu, debugMenuEnabled } from './engine/DebugMenu.js';
 import { WIDTH, HEIGHT, PIXEL_FONT } from './config.js';
 import BootScene from './scenes/BootScene.js';
 import TitleScene from './scenes/TitleScene.js';
@@ -56,5 +57,7 @@ async function waitForPixelFont() {
 
 waitForPixelFont().then(() => {
   const game = new Phaser.Game(config);
-  installDebug(game);
+  const api = installDebug(game);
+  // The playtest menu (` or F9) is there only under ?debug=1.
+  if (debugMenuEnabled()) installDebugMenu(game, api);
 });

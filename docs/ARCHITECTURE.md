@@ -586,6 +586,7 @@ window.__slime = {
   waitIdle(timeoutMs = 5000),
   newGame(), load(slot), save(slot),
   loadSave(obj),                // start from a save object of any version (tests/fixtures/chNN_start.json)
+  restartExplore(data),         // restart Explore from the state's position; { chapterEntry } runs that entry script, as CONTINUE does
   warp(mapId, x, y, facing),    // from anywhere in Explore
   setFlag(path, value), give(itemId, qty), setMoney(n), addParty(id), removeParty(id),
   startBattle(encounterId, {ambush}), // resolves with 'win' | 'lose' | 'flee'; ambush: true → enemies act first in round 1
@@ -612,12 +613,39 @@ window.__slime = {
   waitFor(predicate, timeoutMs),
   steps(n),                     // wait n game steps
   snapshot(),                   // { scene, map, x, y, flags, party, inventory, money }; in Explore also entities, followers, overlay, lights and hints: { talk, glints, breathing, breath }
-  lastErrors: []                // console errors captured
+  lastErrors: [],               // console errors captured
+  debug,                        // under ?debug=1 only: the debug menu (section 9.1) { open, god, autoWin, rows, toggle(name), show() }
 };
 ```
-URL params: `?debug=1` (overlay with map/x/y/fps), `?fast=1` (fades, waits and transitions run four times faster through `scaleMs` in
+URL params: `?debug=1` (overlay with map/x/y/fps, and the debug menu below), `?fast=1` (fades, waits and transitions run four times faster through `scaleMs` in
 `src/config.js`, captions and cards are cut short, and the parking scene parks itself after two seconds; the typewriter is not changed:
 tests turn it off with `textInstant`), `?mute=1`, `?slot=N`.
+
+### 9.1 Debug menu
+
+A playtest panel, `src/engine/DebugMenu.js`, installed from `main.js` only under `?debug=1`. The backquote key (`` ` ``) or F9 opens it;
+neither key is bound to anything else. It is drawn with the game's own list menu and drives the game through the debug API above, so the
+menu and the tests reach the game the same way. Nothing it sets is saved: a reload turns every toggle off.
+
+| Where | Rows |
+|---|---|
+| Title | CHAPTER, the toggles |
+| Map (no cutscene running) | CHAPTER, WARP, PARTY, ITEMS, MONEY, SAVE, CLOCK +5:00 (only while a deadline is live), the toggles |
+| Fight | WIN NOW, HEAL BAND, the toggles. The fight holds still while the menu is up. |
+
+- **CHAPTER** lists CH 1 START (a new game) and one row per seeded save in `tests/fixtures/`: `chNN_start.json` loads through the same
+  door CONTINUE uses (the chapter's entry script runs), `chNN_mid.json` resumes where it stands. A new fixture shows up by itself. The
+  fixtures are bundled as separate chunks and only fetched when picked.
+- **WARP** lists every map (a page of ten at a time) and lands at its `spawn`.
+- **PARTY**: HEAL ALL, LEVEL +1, LEVEL +5 (a member pinned by `levelFrom` follows their anchor), ADD or DROP any character.
+- **ITEMS** gives one of any item or piece of gear. **MONEY** adds $100 or $1000, or empties the wallet. **SAVE** writes any page.
+- **WIN NOW** ends the fight in a win through `model.finish('win')`: rewards and XP are paid, but the fight script's own win lines and
+  flags do not run. **HEAL BAND** fills HP and AMP and gets the KOed up.
+- Toggles: **GOD MODE** (`model.invincible`: the band never drops under 1 HP), **AUTO-WIN** (every fight is won as it opens, same caveat
+  as WIN NOW), **NO SHHH** (`noise = 'off'`), **TEXT FAST** (`textInstant`).
+
+`tests/debug.mjs` proves it with real key presses: no menu without `?debug=1`, the title rows, a chapter jump, every map row, GOD MODE,
+WIN NOW and AUTO-WIN.
 
 The browser suites from Chapter 2 on share one driver, `tests/lib/harness.mjs`: it opens the built game, probes what the player can see,
 walks by shortest path one key press a tile (`goTo`, `interact`, `fight`), answers menus from a plan, and plays battles through the real
