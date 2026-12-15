@@ -1,0 +1,182 @@
+{
+  "ch03_yachts": [
+    { "set": { "flags.ch03_secondHalf": true } },
+    { "teleport": { "map": "ch03_approach", "x": 1, "y": 8, "facing": "right" } },
+    { "wait": 400 },
+    { "move": { "who": "player", "path": "RRRRRRRRRRRRRRRRR" } },
+    { "wait": 300 },
+    { "teleport": { "map": "ch03_van", "x": 3, "y": 6, "facing": "left" } },
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 12, "y": 5, "facing": "up", "type": "npc" } },
+    { "spawn": { "id": "diego", "sprite": "diego", "x": 8, "y": 5, "facing": "down", "type": "npc" } },
+    { "wait": 300 },
+    { "say": "Phoenix took the wheel an hour ago. Lucky went in the back and has not said why.", "who": "narrator" },
+    { "say": "My brain thinks if we so much as scratch the paint on one of these yachts, I will be legally required to sell my vital organs on the Vanguard black market.", "who": "phoenix", "portrait": "phoenix_terrified_impressed" },
+    { "run": "ch03_turtlenecks" }
+  ],
+
+  "ch03_turtlenecks": [
+    { "face": { "who": "player", "dir": "right" } },
+    { "say": "A flat box came with the briefcase. It says WARDROBE (MANDATORY).", "who": "narrator" },
+    { "give": { "item": "black_turtleneck", "toast": "Black turtlenecks on. What everyone wore is in the bag.", "equip": ["lucky", "phoenix", "diego"] } },
+    { "say": "I hate this. Whatever happened to aristocrats wearing powdered wigs and capes? Why do the mega-rich just look like they're hosting a software keynote?", "who": "lucky", "portrait": "lucky_collar" },
+    { "face": { "who": "diego", "dir": "left" } },
+    { "say": "I don't know, man, I'm kind of vibing with it. It feels very aerodynamic. It really reduces the drag on my aura.", "who": "diego", "portrait": "diego_peace" },
+    { "face": { "who": "phoenix", "dir": "down" } },
+    { "say": "My brain thinks I look employed.", "who": "phoenix", "portrait": "phoenix_glasses_push" },
+    { "say": "Bajonka's turtleneck was tailored. Nobody asks by whom.", "who": "narrator" },
+    { "set": { "flags.ch03_disguised": true } },
+    { "toast": "THE COLLAR. Lucky's SLIME riffs are closed until it comes off.", "tip": true },
+    { "run": "ch03_secret_weapon" }
+  ],
+
+  "ch03_secret_weapon": [
+    { "sfx": "dock_clunk" },
+    { "camera": { "shake": 300, "intensity": 0.01 } },
+    { "say": "Okay. We're docked. But since Warner had to go back to Duluth for midterms, how exactly are we going to achieve 'acoustic destruction' without a drummer?", "who": "phoenix" },
+    { "move": { "who": "phoenix", "to": { "x": 6, "y": 6, "first": "y" } } },
+    { "face": { "who": "phoenix", "dir": "left" } },
+    { "face": { "who": "player", "dir": "right" } },
+    { "say": "Don't worry. I bought a secret weapon at the pawn shop.", "who": "lucky", "portrait": "lucky_grin" },
+    { "face": { "who": "player", "dir": "left" } },
+    { "music": null, "cut": true },
+    { "despawn": "tarp" },
+    { "spawn": { "id": "sticky", "sprite": "sticky", "x": 2, "y": 6, "facing": "right", "type": "npc" } },
+    { "camera": { "flash": 200 } },
+    { "wait": 400 },
+    { "move": { "who": "player", "path": "D" } },
+    { "face": { "who": "player", "dir": "up" } },
+    { "move": { "who": "diego", "to": { "x": 3, "y": 6, "first": "x" } } },
+    { "face": { "who": "diego", "dir": "left" } },
+    { "move": { "who": "phoenix", "path": "L" } },
+    { "say": "Whoa. Retro. What's his deal?", "who": "diego" },
+    { "word": { "word": "schluck", "fill": false, "ms": 700, "text": "SCHLUCK", "x": 2, "y": 6, "sfx": "schluck" } },
+    { "say": "Oh. Wow. That is... incredibly sticky.", "who": "diego", "portrait": "diego_panic" },
+    { "say": "Yeah. The pawn shop guy had no idea why. We just call him Sticky. Don't hug him.", "who": "lucky" },
+    { "word": { "word": "pop", "fill": false, "ms": 500, "shake": 200, "x": 3, "y": 6 } },
+    { "move": { "who": "diego", "path": "R", "wait": false, "speed": "run" } },
+    { "wait": 120 },
+    { "move": { "who": "phoenix", "path": "R", "speed": "run" } },
+    { "face": { "who": "diego", "dir": "left" } },
+    { "face": { "who": "phoenix", "dir": "left" } },
+    { "say": "WHIRRR-CLANK-SQUEEEAAAK.", "who": "sticky" },
+    { "drill": { "text": "Sticky counts THREE, THREE, THREE, TWO, TWO. The bright pips are his accents. Tap along if you like." } },
+    { "say": "My brain thinks that is the least groovy thing in the universe.", "who": "phoenix", "portrait": "phoenix_baffled" },
+    { "say": "My brain thinks we had four dollars.", "who": "phoenix" },
+    { "say": "He took a guitar pick and a drink ticket.", "who": "lucky" },
+    { "say": "His programming is fried. He physically can't play in 4/4 time. We're just going to have to lean into it and play math-rock tonight. Grab the amps. It's time to eat the rich.", "who": "lucky" },
+    { "party": { "add": "sticky", "levelFrom": "lucky", "toast": "Sticky joined. Don't hug him." } },
+    { "give": { "chops": "level('lucky') - 8", "who": ["sticky"], "toast": false } },
+    { "toast": "Sticky has jammies to spend. PRACTICE is in the menu.", "tip": true },
+    { "set": { "flags.stickyJoined": true } },
+    { "despawn": "sticky" },
+    { "despawn": "diego" },
+    { "despawn": "phoenix" }
+  ],
+
+  "ch03_van_wardrobe": [
+    { "say": "WARDROBE (MANDATORY). The box is empty. What everyone wore is in the bag.", "who": "narrator" }
+  ],
+
+  "ch03_oil": [
+    { "wait": 300 },
+    { "say": "My brain thinks we are leaving evidence.", "who": "phoenix" },
+    { "say": "It's a vintage amp, man. It expresses itself.", "who": "diego" },
+    { "spawn": { "id": "spill_1", "sprite": "squeaky_cart_map", "x": 24, "y": 12, "facing": "down", "type": "object" } },
+    { "spawn": { "id": "spill_2", "sprite": "squeaky_cart_map", "x": 25, "y": 12, "facing": "down", "type": "object" } },
+    { "spawn": { "id": "spill_3", "sprite": "squeaky_cart_map", "x": 26, "y": 12, "facing": "down", "type": "object" } },
+    { "move": { "who": "spill_1", "path": "DD", "wait": false } },
+    { "move": { "who": "spill_2", "path": "DD", "wait": false } },
+    { "move": { "who": "spill_3", "path": "DD" } },
+    { "say": "Three floor units. They have found a stain. It is the best day of their lives.", "who": "narrator" },
+    { "battle": "ch03_spill", "onWin": [{ "despawn": "spill_1" }, { "despawn": "spill_2" }, { "despawn": "spill_3" }, { "set": { "flags.gridTaught": true } }, { "run": "ch03_after_fight" }] }
+  ],
+
+  "ch03_back_door": [
+    { "if": "flags.backDoorFound", "then": [
+      { "say": "GREEN ROOM. ACCESS FROM INSIDE ONLY.", "who": "narrator" }
+    ], "else": [
+      { "face": { "who": "player", "dir": "up" } },
+      { "say": "GREEN ROOM. ACCESS FROM INSIDE ONLY.", "who": "narrator" },
+      { "say": "The hired band is on the other side of this.", "who": "lucky" },
+      { "say": "My brain thinks it only opens from the side we are not on.", "who": "phoenix" },
+      { "say": "Then we go in the front. Like guests.", "who": "lucky" },
+      { "say": "What about him, man?", "who": "diego" },
+      { "say": "He stays with the amp. Nobody looks at an appliance.", "who": "lucky" },
+      { "move": { "who": "sticky", "to": { "x": 26, "y": 2 } } },
+      { "face": { "who": "sticky", "dir": "down" } },
+      { "move": { "who": "diego", "to": { "x": 25, "y": 3 } } },
+      { "spawn": { "id": "hand_truck", "sprite": "obj_amp_guitar", "x": 25, "y": 2, "facing": "down", "type": "object" } },
+      { "face": { "who": "diego", "dir": "up" } },
+      { "party": { "bench": "sticky", "note": "With the amp." } },
+      { "spawn": { "id": "sticky", "sprite": "sticky", "x": 26, "y": 2, "facing": "down", "type": "npc", "script": "ch03_service_sticky" } },
+      { "spawn": { "id": "fan_unit", "sprite": "squeaky_cart_map", "x": 26, "y": 6, "facing": "up", "type": "object" } },
+      { "move": { "who": "fan_unit", "path": "UUU" } },
+      { "face": { "who": "fan_unit", "dir": "up" } },
+      { "wait": 300 },
+      { "say": "A floor unit pays its respects.", "who": "narrator" },
+      { "say": "CLANK.", "who": "sticky" },
+      { "move": { "who": "fan_unit", "path": "DDDD" } },
+      { "despawn": "fan_unit" },
+      { "set": { "flags.backDoorFound": true } },
+      { "sfx": "door_soft" },
+      { "toast": "The staff door to the gala is open. It is on the north wall, past the stripe.", "tip": true }
+    ] }
+  ],
+
+  "ch03_service_stripe": [
+    { "say": "SERVICE. SERVICE. SERVICE. In case the staff forget what they are.", "who": "narrator" }
+  ],
+
+  "ch03_service_board": [
+    { "say": "DOME POLISH: DONE. SECURITY: TWO (2) UNITS, MOP CLASS.", "who": "narrator" },
+    { "say": "ENTERTAINMENT: THE SYNERGY TRIAD. LOAD-IN: THEY ARE ALREADY HERE. THEY ARE ALWAYS ALREADY HERE.", "who": "narrator" },
+    { "if": "!flags.ch03_smallPlatesTaken && !flags.ch03_loadedIn", "then": [
+      { "run": "ch03_small_plates_take" }
+    ] }
+  ],
+
+  "ch03_small_plates_take": [
+    { "say": "SMALL PLATES. TRAY 6. UNATTENDED. THE PLATES HAVE OPINIONS. TAKE A TAB.", "who": "narrator" },
+    { "choice": [
+      { "text": "Take a tab", "then": [
+        { "give": { "item": "tab_small_plates" } },
+        { "set": { "flags.ch03_smallPlatesTaken": true } }
+      ] },
+      { "text": "Leave it" }
+    ] }
+  ],
+
+  "ch03_service_wine": [
+    { "say": "Bottles. Each one has a QR code and a mission statement.", "who": "narrator" }
+  ],
+
+  "ch03_service_recycling": [
+    { "say": "Someone inside is rehearsing. He keeps starting over at 'Imagine.'", "who": "narrator" }
+  ],
+
+  "ch03_service_staff_door": [
+    { "say": "STAFF ONLY. The light over it is red.", "who": "narrator" },
+    { "say": "My brain thinks we find the hired band first.", "who": "phoenix" }
+  ],
+
+  "ch03_service_sticky": [
+    { "say": "CLANK.", "who": "sticky" }
+  ],
+
+  "ch03_service_amp": [
+    { "say": "The amp. It has made a small puddle. It seems proud of it.", "who": "narrator" }
+  ],
+
+  "ch03_service_puddle": [
+    { "say": "A puddle with a jawline.", "who": "narrator" }
+  ],
+
+  "ch03_thought_leader_down": [
+    { "if": "flags.ch03_leaderTalked", "then": [
+      { "give": { "item": "green_drink", "qty": 3 } }
+    ], "else": [
+      { "give": { "item": "green_drink", "qty": 2 } }
+    ] },
+    { "run": "ch03_after_fight" }
+  ]
+}

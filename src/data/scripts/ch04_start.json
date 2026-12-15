@@ -1,0 +1,8 @@
+{
+  "ch04_start": [
+    { "camera": { "fade": "out", "ms": 300 } },
+    { "caption": "CHAPTER 4\nBATTLE OF THE\nBANDS", "ms": 2400, "style": "flyer" },
+    { "caption": "TO BE CONTINUED", "ms": 1800 },
+    { "title": true }
+  ]
+}

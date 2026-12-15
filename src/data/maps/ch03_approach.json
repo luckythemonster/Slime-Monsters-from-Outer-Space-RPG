@@ -1,0 +1,70 @@
+{
+  "id": "ch03_approach",
+  "name": "Past the yachts",
+  "tileset": "mansion",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "gala",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "*": "mn_stars",
+    "+": "mn_stars_b",
+    "G": "mn_glass",
+    "g": "mn_glass_b",
+    "h": "mn_hull",
+    "H": "mn_hull_shade",
+    "n": "mn_hull_n",
+    "u": "mn_hull_s",
+    "l": "mn_hull_w",
+    "7": "mn_hull_nw",
+    "5": "mn_hull_sw",
+    "y": "mn_yacht_l",
+    "Y": "mn_yacht_m",
+    "z": "mn_yacht_r"
+  },
+  "layers": {
+    "ground": [
+      "*+******+*******+*******************+***",
+      "****+*******+*****+***7nnnnnnnnnnnnnnnnn",
+      "**+*******************lhhhhhhhhhhhhhhhhh",
+      "******+******+********lhhGgGgGgGgGgGgGgG",
+      "***+***************+**lhhhhhhhhhhhhhhhhh",
+      "*********+************lhhhhhhhhhhhhhhhhh",
+      "**+********+**********lhhhhhGgGgGgGgGhhh",
+      "******+***************lhhhhhhhhhhhhhhhhh",
+      "*+*******+*******+****lhhhhhhhhhhhhhhhhh",
+      "*****+***************+lhhGgGgGgGgGgGgGgG",
+      "***+*****+************lHHHHHHHHHHHHHHHHH",
+      "*+**********+*********5uuuuuuuuuuuuuuuuu",
+      "******+*****+*****+********+*******+****",
+      "**+*****+*********+****+********+*******"
+    ],
+    "deco": [
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                   yYz                  ",
+      "                   yYz                  ",
+      "                                        ",
+      "                                        ",
+      "                   yYz                  ",
+      "                       yYz   yYz  yYz   ",
+      "                          yYz   yYz     ",
+      "                                        ",
+      "                                        ",
+      "                                        "
+    ]
+  },
+  "followers": false,
+  "playerSheet": "van_map",
+  "spawn": {
+    "x": 1,
+    "y": 8,
+    "facing": "right"
+  },
+  "entities": []
+}

@@ -6,5 +6,11 @@
   "voice": { "name": "VOICE", "blip": "C3" },
   "reader": { "name": "Reader", "blip": "E4" },
   "dropout": { "name": "Dropout", "blip": "B3" },
-  "techbro": { "name": "Tech-Bro", "portrait": "techbro", "blip": "F4" }
+  "techbro": { "name": "Tech-Bro", "portrait": "techbro", "blip": "F4" },
+  "guest": { "name": "Guest", "blip": "G4" },
+  "laserstein": { "name": "Laserstein", "portrait": "laserstein", "blip": "D4" },
+  "shannon": { "name": "Shannon", "portrait": "shannon", "blip": "A3" },
+  "truffle": { "name": "The Truffle", "portrait": "truffle", "blip": "E5" },
+  "voice1": { "name": "VOICE", "blip": "B3", "small": true },
+  "voice2": { "name": "VOICE", "blip": "D3", "small": true }
 }

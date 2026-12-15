@@ -968,10 +968,12 @@ async function main() {
       let p = await drive('O CONTINUE → the van', (x) => x.scene === 'Explore' && x.snap.map === 'ch03_van' && !!x.player, { predFirst: true, timeout: 60_000 });
       check('O CONTINUE: chapter 3, in the van, the band of three, EVICTION: FINALIZED', p.snap.chapter === 3 && party(p.snap) === 'lucky,phoenix,diego' && p.snap.flags.ch03_midpoint === true && p.snap.vars.deadlineValue === 'FINALIZED', { chapter: p.snap.chapter, party: party(p.snap) });
       check('O the van after Warner: no stick bag, no sack', !ent(p, 'stick_bag') && !ent(p, 'sack') && !ent(p, 'bajonka'), p.entities.map((e) => e.id));
-      p = await drive('O TO BE CONTINUED → the title', (x) => x.scene === 'Title' && !!menu(x), { predFirst: true, timeout: 60_000 });
-      check('O part one ends where it ended: TO BE CONTINUED, and the title', cards.slice(c0).some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.slice(c0));
+      p = await drive('O the second half: the yachts', (x) => x.snap.flags.ch03_secondHalf === true && x.snap.map === 'ch03_approach', { predFirst: true, timeout: 60_000 });
+      check('O the midpoint save runs on into the mansion (CS3-21), and part one\'s ending is gone', p.snap.flags.ch03_secondHalf === true && !cards.slice(c0).some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.slice(c0));
+      p = await drive('O the turtlenecks -> Sticky', (x) => idleOnMap(x) && x.snap.map === 'ch03_van' && x.snap.flags.stickyJoined === true, { timeout: 120_000 });
+      check('O control in the van, the band of four', party(p.snap) === 'lucky,phoenix,diego,sticky' && !!ent(p, 'bajonka_amp') && !ent(p, 'tarp'), { party: party(p.snap), ents: p.entities.map((e) => e.id) });
       const kept = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
-      check('O the save is untouched', kept.flags.ch03_midpoint === true && kept.map === 'ch03_van' && kept.vars.saveCount === END.vars.saveCount, { map: kept.map, saves: kept.vars.saveCount });
+      check('O the save is untouched', kept.flags.ch03_midpoint === true && !kept.flags.ch03_secondHalf && kept.map === 'ch03_van' && kept.vars.saveCount === END.vars.saveCount, { map: kept.map, saves: kept.vars.saveCount });
     });
 
     // ==== P: everywhere: everything that talks, every map edge, every way out both ways ==========================

@@ -8017,6 +8017,301 @@
     ],
     "of": "lucky"
   },
+  "mansion": {
+    "type": "tileset",
+    "tileWidth": 16,
+    "tileHeight": 16,
+    "tiles": {
+      "mn_void": {
+        "index": 0,
+        "solid": true
+      },
+      "mn_stars": {
+        "index": 1,
+        "solid": true
+      },
+      "mn_stars_b": {
+        "index": 2,
+        "solid": true
+      },
+      "mn_floor": {
+        "index": 3,
+        "solid": false
+      },
+      "mn_floor_b": {
+        "index": 4,
+        "solid": false
+      },
+      "mn_service_floor": {
+        "index": 5,
+        "solid": false
+      },
+      "mn_service_floor_b": {
+        "index": 6,
+        "solid": false
+      },
+      "mn_berth": {
+        "index": 7,
+        "solid": false
+      },
+      "mn_airlock_floor": {
+        "index": 8,
+        "solid": false
+      },
+      "mn_pantry_floor": {
+        "index": 9,
+        "solid": false
+      },
+      "mn_pantry_floor_b": {
+        "index": 10,
+        "solid": false
+      },
+      "mn_recycle_floor": {
+        "index": 11,
+        "solid": false
+      },
+      "mn_greenroom_floor": {
+        "index": 12,
+        "solid": false
+      },
+      "mn_stage_floor": {
+        "index": 13,
+        "solid": false
+      },
+      "mn_backstage": {
+        "index": 14,
+        "solid": false
+      },
+      "mn_wall_top": {
+        "index": 15,
+        "solid": true
+      },
+      "mn_wall": {
+        "index": 16,
+        "solid": true
+      },
+      "mn_wall_stripe": {
+        "index": 17,
+        "solid": true
+      },
+      "mn_wall_service_l": {
+        "index": 18,
+        "solid": true
+      },
+      "mn_wall_service_r": {
+        "index": 19,
+        "solid": true
+      },
+      "mn_glass": {
+        "index": 20,
+        "solid": true
+      },
+      "mn_glass_b": {
+        "index": 21,
+        "solid": true
+      },
+      "mn_smart_glass": {
+        "index": 22,
+        "solid": true
+      },
+      "mn_wine_wall": {
+        "index": 23,
+        "solid": true
+      },
+      "mn_wine_wall_b": {
+        "index": 24,
+        "solid": true
+      },
+      "mn_staff_board": {
+        "index": 25,
+        "solid": true
+      },
+      "mn_pantry_door": {
+        "index": 26,
+        "solid": false
+      },
+      "mn_recycle_door": {
+        "index": 27,
+        "solid": false
+      },
+      "mn_door_sealed": {
+        "index": 28,
+        "solid": false
+      },
+      "mn_staff_door": {
+        "index": 29,
+        "solid": false
+      },
+      "mn_door_open": {
+        "index": 30,
+        "solid": false
+      },
+      "mn_slide_door": {
+        "index": 31,
+        "solid": false
+      },
+      "mn_greenroom_door": {
+        "index": 32,
+        "solid": false
+      },
+      "mn_airlock": {
+        "index": 33,
+        "solid": true
+      },
+      "mn_airlock_open": {
+        "index": 34,
+        "solid": false
+      },
+      "mn_dome_door_l": {
+        "index": 35,
+        "solid": true
+      },
+      "mn_dome_door_r": {
+        "index": 36,
+        "solid": true
+      },
+      "mn_panel": {
+        "index": 37,
+        "solid": true
+      },
+      "mn_mirror": {
+        "index": 38,
+        "solid": true
+      },
+      "mn_stage_nw": {
+        "index": 39,
+        "solid": false
+      },
+      "mn_stage_ne": {
+        "index": 40,
+        "solid": false
+      },
+      "mn_stage_sw": {
+        "index": 41,
+        "solid": false
+      },
+      "mn_stage_se": {
+        "index": 42,
+        "solid": false
+      },
+      "mn_hors_l": {
+        "index": 43,
+        "solid": true
+      },
+      "mn_hors_m": {
+        "index": 44,
+        "solid": true
+      },
+      "mn_hors_r": {
+        "index": 45,
+        "solid": true
+      },
+      "mn_bar_l": {
+        "index": 46,
+        "solid": true
+      },
+      "mn_bar_r": {
+        "index": 47,
+        "solid": true
+      },
+      "mn_long_l": {
+        "index": 48,
+        "solid": true
+      },
+      "mn_long_m": {
+        "index": 49,
+        "solid": true
+      },
+      "mn_long_r": {
+        "index": 50,
+        "solid": true
+      },
+      "mn_curtain": {
+        "index": 51,
+        "solid": true
+      },
+      "mn_curtain_gap": {
+        "index": 52,
+        "solid": true
+      },
+      "mn_dome_glass": {
+        "index": 53,
+        "solid": true
+      },
+      "mn_dome_glass_b": {
+        "index": 54,
+        "solid": true
+      },
+      "mn_dome_rim": {
+        "index": 55,
+        "solid": true
+      },
+      "mn_dome_frame": {
+        "index": 56,
+        "solid": true
+      },
+      "mn_dome_crack": {
+        "index": 57,
+        "solid": true
+      },
+      "mn_dome_crack_b": {
+        "index": 58,
+        "solid": true
+      },
+      "mn_hull": {
+        "index": 59,
+        "solid": true
+      },
+      "mn_hull_shade": {
+        "index": 60,
+        "solid": true
+      },
+      "mn_hull_n": {
+        "index": 61,
+        "solid": true
+      },
+      "mn_hull_s": {
+        "index": 62,
+        "solid": true
+      },
+      "mn_hull_w": {
+        "index": 63,
+        "solid": true
+      },
+      "mn_hull_e": {
+        "index": 64,
+        "solid": true
+      },
+      "mn_hull_nw": {
+        "index": 65,
+        "solid": true
+      },
+      "mn_hull_ne": {
+        "index": 66,
+        "solid": true
+      },
+      "mn_hull_sw": {
+        "index": 67,
+        "solid": true
+      },
+      "mn_hull_se": {
+        "index": 68,
+        "solid": true
+      },
+      "mn_yacht_l": {
+        "index": 69,
+        "solid": true
+      },
+      "mn_yacht_m": {
+        "index": 70,
+        "solid": true
+      },
+      "mn_yacht_r": {
+        "index": 71,
+        "solid": true
+      }
+    }
+  },
   "minneapolis": {
     "type": "tileset",
     "tileWidth": 16,

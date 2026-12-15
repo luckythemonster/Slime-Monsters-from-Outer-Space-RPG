@@ -26,7 +26,7 @@ const SHAKE_PX = [[0.01, 1], [0.02, 2], [0.03, 4], [0.04, 6]];
 /** The room's word on the map: a letter that is out, one that is lit, and the last one (the battle HUD draws the same). */
 const NOISE_COLORS = { dark: '#5c6068', lit: '#ffffff', last: '#ff5a5a' };
 /** What a word sounds like when it lands, unless the script names a sound (`sfx`). */
-const WORD_SFX = { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big', shh: 'shush', shh_long: 'shush', whack: 'crash_big' };
+const WORD_SFX = { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big', shh: 'shush', shh_long: 'shush', whack: 'crash_big', schluck: 'schluck', whoosh: 'door_whoosh', swoosh: 'door_whoosh', krrr_crack: 'crack_big', r_r_r_rip: 'tear', pop: 'slime_pop' };
 
 function hexToRgb(color, fallback = [0, 0, 0]) {
   if (typeof color === 'number') return [(color >> 16) & 255, (color >> 8) & 255, color & 255];

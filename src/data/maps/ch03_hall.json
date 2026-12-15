@@ -1,0 +1,217 @@
+{
+  "id": "ch03_hall",
+  "name": "The green room",
+  "tileset": "mansion",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "gala",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "mn_floor",
+    ",": "mn_floor_b",
+    "q": "mn_greenroom_floor",
+    "T": "mn_wall_top",
+    "w": "mn_wall",
+    "o": "mn_door_open",
+    "O": "mn_slide_door",
+    "E": "mn_greenroom_door",
+    "K": "mn_panel",
+    "M": "mn_mirror"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTT",
+      "TwwwwwwwwwwwwwwwwwwwwwwT",
+      "T......................T",
+      "T.....,...........,.....",
+      "T......................T",
+      "TTTTTTTTTTTTTTTTT.TTTTTT",
+      "TTTTTwwwwwMwwwMwwEwwwwKT",
+      "TTTTTqqqqqqqqqqqqqqqqqqT",
+      "TTTTTqqqqqqqqqqqqqqqqqqT",
+      "TTTTTqqqqqqqqqqqqqqqqqqT",
+      "TTTTOqqqqqqqqqqqqqqqqqqo",
+      "TTTTTqqqqqqqqqqqqqqqqqqT",
+      "TTTTTqqqqqqqqqqqqqqqqqqT",
+      "TTTTTTTTTTTTTTTTTTTTTTTT"
+    ]
+  },
+  "followers": true,
+  "spawn": {
+    "x": 22,
+    "y": 3,
+    "facing": "left"
+  },
+  "entities": [
+    {
+      "id": "to_gala",
+      "type": "exit",
+      "x": 23,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch03_gala",
+        "x": 1,
+        "y": 11,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "green_room_shut",
+      "type": "object",
+      "x": 17,
+      "y": 6,
+      "script": "ch03_synergy_triad",
+      "solid": true,
+      "condition": "!flags.denimDown"
+    },
+    {
+      "id": "bajonka_door",
+      "type": "object",
+      "sprite": "bajonka",
+      "x": 18,
+      "y": 4,
+      "script": "ch03_hall_bajonka",
+      "solid": true,
+      "condition": "flags.networked && !flags.denimDown",
+      "facing": "left"
+    },
+    {
+      "id": "to_service",
+      "type": "exit",
+      "x": 23,
+      "y": 10,
+      "w": 1,
+      "h": 1,
+      "condition": "flags.backDoorOpen",
+      "to": {
+        "map": "ch03_service",
+        "x": 27,
+        "y": 2,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "back_door_shut",
+      "type": "object",
+      "x": 23,
+      "y": 10,
+      "script": "ch03_hall_back_door",
+      "solid": true,
+      "condition": "!flags.backDoorOpen"
+    },
+    {
+      "id": "panel",
+      "type": "object",
+      "x": 22,
+      "y": 6,
+      "script": "ch03_hall_panel",
+      "solid": true
+    },
+    {
+      "id": "to_stage",
+      "type": "exit",
+      "x": 4,
+      "y": 10,
+      "w": 1,
+      "h": 1,
+      "condition": "flags.ch03_loadedIn",
+      "to": {
+        "map": "ch03_dining_hall",
+        "x": 3,
+        "y": 16,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "stage_door_shut",
+      "type": "object",
+      "x": 4,
+      "y": 10,
+      "script": "ch03_hall_stage_door",
+      "solid": true,
+      "condition": "!flags.ch03_loadedIn"
+    },
+    {
+      "id": "water",
+      "type": "object",
+      "sprite": "obj_drip",
+      "x": 12,
+      "y": 9,
+      "script": "ch03_hall_water",
+      "solid": false,
+      "condition": "flags.denimDown"
+    },
+    {
+      "id": "guitar_1",
+      "type": "object",
+      "sprite": "obj_bass_stand_empty",
+      "x": 14,
+      "y": 8,
+      "script": "ch03_hall_guitar",
+      "solid": true,
+      "condition": "flags.denimDown"
+    },
+    {
+      "id": "guitar_2",
+      "type": "object",
+      "sprite": "obj_bass_stand_empty",
+      "x": 16,
+      "y": 9,
+      "script": "ch03_hall_guitar",
+      "solid": true,
+      "condition": "flags.denimDown"
+    },
+    {
+      "id": "guitar_3",
+      "type": "object",
+      "sprite": "obj_bass_stand_empty",
+      "x": 15,
+      "y": 11,
+      "script": "ch03_hall_guitar",
+      "solid": true,
+      "condition": "flags.denimDown"
+    },
+    {
+      "id": "denim_stack",
+      "type": "object",
+      "sprite": "npc_denim",
+      "x": 6,
+      "y": 7,
+      "script": "ch03_hall_stack",
+      "solid": true,
+      "condition": "flags.denimDown"
+    },
+    {
+      "id": "mirror_1",
+      "type": "object",
+      "x": 10,
+      "y": 6,
+      "script": "ch03_hall_mirror",
+      "solid": true
+    },
+    {
+      "id": "mirror_2",
+      "type": "object",
+      "x": 14,
+      "y": 6,
+      "script": "ch03_hall_mirror",
+      "solid": true
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 5,
+      "y": 9,
+      "facing": "down",
+      "script": "ch03_save",
+      "prompt": "INITIAL HERE. BEFORE THEY GET HUNGRY.",
+      "condition": "flags.ch03_loadedIn && !flags.ch03_domeStarted"
+    }
+  ]
+}

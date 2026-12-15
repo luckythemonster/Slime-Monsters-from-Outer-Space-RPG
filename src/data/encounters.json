@@ -564,5 +564,94 @@
     ],
     "canFlee": true,
     "script": null
+  },
+  "ch03_spill": {
+    "name": "THE SPILL",
+    "enemies": [
+      "dev_cart",
+      "dev_cart",
+      "dev_cart"
+    ],
+    "music": "battle",
+    "noFlee": true,
+    "bailReason": "The oil is yours.",
+    "fixedXp": 40,
+    "fixedMoney": 0,
+    "script": null
+  },
+  "ch03_pairing": {
+    "name": "The Pairing",
+    "enemies": [
+      "dev_cart",
+      "dev_fish",
+      "dev_cart"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "script": null
+  },
+  "ch03_pane": {
+    "name": "The Smart Pane",
+    "enemies": [
+      "dev_fish",
+      "dev_cart"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "script": null
+  },
+  "ch03_ice": {
+    "name": "THE ICE SCULPTURE",
+    "enemies": [
+      "dev_catalog"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "script": null
+  },
+  "ch03_thought_leader": {
+    "name": "THE THOUGHT LEADER",
+    "enemies": [
+      "dev_tomato"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "script": null
+  },
+  "ch03_small_plates": {
+    "name": "SMALL PLATES",
+    "enemies": [
+      "dev_tomato",
+      "dev_fish",
+      "dev_fish"
+    ],
+    "musicContinue": true,
+    "canFlee": true,
+    "bajonka": false,
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "script": null
+  },
+  "ch03_dinner_service": {
+    "name": "THE REINFORCED DOME",
+    "enemies": [
+      "dev_catalog",
+      "dev_fish",
+      "dev_fish"
+    ],
+    "music": "battle",
+    "noFlee": true,
+    "toonStart": 50,
+    "fixedXp": 95,
+    "fixedMoney": 0,
+    "script": null
   }
 }

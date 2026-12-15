@@ -857,6 +857,122 @@ SFX.book_slide = function book_slide(s, { when, volume, pitch, dest }) {
   return 0.34;
 };
 
+// ---- Chapter 3: the mansion --------------------------------------------------------------------------------------
+
+/** The van docks: a hull bump, the clamps biting one after the other, and the seal hissing shut. */
+SFX.dock_clunk = function dock_clunk(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.1, volume: 0.55 * volume, filter: { type: 'lowpass', freq: 600 }, dest });
+  s.tone({ wave: 'triangle', freq: 55 * pitch, slideFrom: 110 * pitch, slideTime: 0.1, when, duration: 0.16, volume: 0.6 * volume, env: E(0.001, 0.12, 0.2, 0.05), dest });
+  [0.22, 0.32].forEach((dt) => {
+    s.noise({ when: when + dt, duration: 0.03, volume: 0.4 * volume, filter: { type: 'bandpass', freq: 1800 * pitch, Q: 2.5 }, dest });
+    s.tone({ wave: 'square', freq: 330 * pitch, when: when + dt, duration: 0.05, volume: 0.1 * volume, env: E(0.001, 0.04, 0.1, 0.03), dest });
+  });
+  s.noise({ when: when + 0.42, duration: 0.4, volume: 0.18 * volume, filter: { type: 'highpass', freq: 5000 }, env: E(0.01, 0.2, 0.5, 0.15), dest });
+  return 0.85;
+};
+
+/** SCHLUCK: a hand meets the residue. A wet low suck that bends down and does not let go, and a small tacky pop. */
+SFX.schluck = function schluck(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.22, volume: 0.45 * volume, filter: { type: 'bandpass', freq: 900 * pitch, freqTo: 300 * pitch, sweep: 0.2, Q: 3 }, env: E(0.01, 0.15, 0.4, 0.05), dest });
+  s.tone({ wave: 'sine', freq: 70 * pitch, slideFrom: 190 * pitch, slideTime: 0.18, when, duration: 0.24, volume: 0.5 * volume, env: E(0.005, 0.18, 0.3, 0.05), vibrato: { rate: 24, depth: 14 }, dest });
+  s.tone({ wave: 'pulse', duty: 0.25, freq: 240 * pitch, slideFrom: 120 * pitch, slideTime: 0.03, when: when + 0.26, duration: 0.04, volume: 0.16 * volume, env: E(0.001, 0.03, 0.2, 0.02), dest });
+  return 0.34;
+};
+
+/** Golf clap: eight small, dry, polite claps, thinning out. Nobody is moved. */
+SFX.golf_clap = function golf_clap(s, { when, volume, pitch, dest }) {
+  const at = [0, 0.11, 0.2, 0.33, 0.41, 0.56, 0.71, 0.95];
+  at.forEach((dt, i) => {
+    const v = (1 - i * 0.09) * volume;
+    s.noise({ when: when + dt, duration: 0.02, volume: 0.28 * v, filter: { type: 'bandpass', freq: (1500 + (i % 3) * 300) * pitch, Q: 1.4 }, dest });
+  });
+  return 1.0;
+};
+
+/** The next slide: a projector's click and the shutter dropping. */
+SFX.slide_click = function slide_click(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.012, volume: 0.4 * volume, filter: { type: 'bandpass', freq: 3200 * pitch, Q: 2 }, dest });
+  s.noise({ when: when + 0.06, duration: 0.03, volume: 0.3 * volume, filter: { type: 'lowpass', freq: 1500 }, dest });
+  s.tone({ wave: 'triangle', freq: 420 * pitch, when: when + 0.06, duration: 0.03, volume: 0.15 * volume, env: E(0.001, 0.02, 0.2, 0.02), dest });
+  return 0.12;
+};
+
+/** A sliding door, fast: air pushed down a band from high to low, and the soft stop in its track. */
+SFX.door_whoosh = function door_whoosh(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.3, volume: 0.5 * volume, filter: { type: 'bandpass', freq: 3800 * pitch, freqTo: 500 * pitch, sweep: 0.28, Q: 0.9 }, env: E(0.03, 0.2, 0.4, 0.06), dest });
+  s.noise({ when: when + 0.3, duration: 0.04, volume: 0.3 * volume, filter: { type: 'lowpass', freq: 800 }, dest });
+  return 0.4;
+};
+
+/** One bark, professional: short, low, finished. A dog who has done this before. */
+SFX.bark_pro = function bark_pro(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sawtooth', freq: 260 * pitch, slideFrom: 420 * pitch, slideTime: 0.06, when, duration: 0.13, volume: 0.35 * volume, env: E(0.004, 0.08, 0.3, 0.04), dest });
+  s.tone({ wave: 'pulse', duty: 0.25, freq: 520 * pitch, slideFrom: 760 * pitch, slideTime: 0.05, when, duration: 0.1, volume: 0.14 * volume, env: E(0.004, 0.06, 0.2, 0.03), dest });
+  s.noise({ when, duration: 0.1, volume: 0.22 * volume, filter: { type: 'bandpass', freq: 1300 * pitch, Q: 1.6 }, env: E(0.004, 0.07, 0.2, 0.03), dest });
+  return 0.18;
+};
+
+/** A panel accepts: a bright two-note chirp (up a fifth), and a bolt drawn back. */
+SFX.door_unlock = function door_unlock(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'pulse', duty: 0.25, freq: 1318.5 * pitch, when, duration: 0.05, volume: 0.2 * volume, env: E(0.001, 0.04, 0.5, 0.02), dest });
+  s.tone({ wave: 'pulse', duty: 0.25, freq: 1975.5 * pitch, when: when + 0.06, duration: 0.07, volume: 0.2 * volume, env: E(0.001, 0.05, 0.5, 0.03), dest });
+  s.noise({ when: when + 0.16, duration: 0.05, volume: 0.35 * volume, filter: { type: 'bandpass', freq: 1700 * pitch, Q: 2.5 }, dest });
+  s.tone({ wave: 'triangle', freq: 180 * pitch, when: when + 0.16, duration: 0.06, volume: 0.3 * volume, env: E(0.001, 0.05, 0.2, 0.03), dest });
+  return 0.26;
+};
+
+/** The silver cover comes off: a ring of polished metal, high and thin, that rings on after the lift. */
+SFX.cloche = function cloche(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.02, volume: 0.25 * volume, filter: { type: 'highpass', freq: 4000 }, dest });
+  [[2093, 0.2], [3136, 0.12], [4186, 0.08]].forEach(([f, v]) => {
+    s.tone({ wave: 'sine', freq: f * pitch, when, duration: 1.0, volume: v * volume, env: E(0.002, 0.3, 0.3, 0.6), dest });
+  });
+  return 1.1;
+};
+
+/** The rotisserie's lasers: a held, slightly sour hum with a slow beat between its two voices. */
+SFX.laser_hum = function laser_hum(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sawtooth', freq: 233 * pitch, when, duration: 0.9, volume: 0.12 * volume, env: E(0.05, 0.2, 0.8, 0.15), dest });
+  s.tone({ wave: 'sawtooth', freq: 236.5 * pitch, when, duration: 0.9, volume: 0.12 * volume, env: E(0.05, 0.2, 0.8, 0.15), dest });
+  s.tone({ wave: 'sine', freq: 932 * pitch, when, duration: 0.9, volume: 0.05 * volume, env: E(0.05, 0.2, 0.8, 0.15), vibrato: { rate: 6, depth: 8 }, dest });
+  return 1.0;
+};
+
+/** The pane hums a hit back: glass rated for four-four, ringing in a clean major third, unbothered. */
+SFX.glass_hum = function glass_hum(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sine', freq: 880 * pitch, when, duration: 0.6, volume: 0.16 * volume, env: E(0.01, 0.2, 0.5, 0.3), vibrato: { rate: 5, depth: 4 }, dest });
+  s.tone({ wave: 'sine', freq: 1108.7 * pitch, when, duration: 0.6, volume: 0.1 * volume, env: E(0.01, 0.2, 0.5, 0.3), dest });
+  return 0.7;
+};
+
+/** A crack runs in the glass: a sharp tick and a short glassy split. */
+SFX.crack_small = function crack_small(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.015, volume: 0.5 * volume, filter: { type: 'highpass', freq: 5000 }, dest });
+  s.noise({ when: when + 0.01, duration: 0.12, volume: 0.25 * volume, filter: { type: 'bandpass', freq: 6000 * pitch, freqTo: 2500 * pitch, sweep: 0.12, Q: 3 }, dest });
+  s.tone({ wave: 'triangle', freq: 2637 * pitch, when, duration: 0.08, volume: 0.12 * volume, env: E(0.001, 0.06, 0.1, 0.03), dest });
+  return 0.16;
+};
+
+/** KRRR-CRACK: the dome goes. A tearing run of cracks that speeds up, a low split, and the glass letting go. */
+SFX.crack_big = function crack_big(s, { when, volume, pitch, dest }) {
+  let t = when;
+  for (let i = 0; i < 9; i++) {
+    s.noise({ when: t, duration: 0.02, volume: (0.3 + i * 0.03) * volume, filter: { type: 'bandpass', freq: (4800 - i * 250) * pitch, Q: 2.5 }, dest });
+    t += 0.09 - i * 0.008;
+  }
+  s.noise({ when: t, duration: 0.5, volume: 0.6 * volume, filter: { type: 'lowpass', freq: 1400 }, env: E(0.002, 0.2, 0.3, 0.2), dest });
+  s.tone({ wave: 'triangle', freq: 45 * pitch, slideFrom: 120 * pitch, slideTime: 0.2, when: t, duration: 0.45, volume: 0.7 * volume, env: E(0.002, 0.3, 0.2, 0.15), dest });
+  s.noise({ when: t + 0.05, duration: 1.2, volume: 0.3 * volume, filter: { type: 'highpass', freq: 6000 }, env: E(0.01, 0.4, 0.3, 0.6), dest });
+  return t - when + 1.3;
+};
+
+/** A gasp: air back in the lungs. A quick in-breath, rising through a narrow band. */
+SFX.gasp = function gasp(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.28, volume: 0.4 * volume, filter: { type: 'bandpass', freq: 900 * pitch, freqTo: 2400 * pitch, sweep: 0.25, Q: 1.3 }, env: E(0.02, 0.15, 0.6, 0.06), dest });
+  s.noise({ when, duration: 0.28, volume: 0.12 * volume, filter: { type: 'highpass', freq: 4500 }, env: E(0.03, 0.15, 0.5, 0.05), dest });
+  return 0.34;
+};
+
 /** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
@@ -870,6 +986,8 @@ export const SFX_NAMES = Object.freeze([
   'rifle_clatter', 'clipboard_slap', 'phone_buzz', 'crash_big',
   'shush', 'letter_on', 'squeak', 'tick', 'stamp', 'whisper', 'page_turn',
   'tick_138', 'table_clack', 'stool_scrape', 'tin_clank', 'scribble', 'book_slide',
+  'dock_clunk', 'schluck', 'golf_clap', 'slide_click', 'door_whoosh', 'bark_pro', 'door_unlock', 'cloche', 'laser_hum', 'glass_hum',
+  'crack_small', 'crack_big', 'gasp',
 ]);
 
 export default SFX;

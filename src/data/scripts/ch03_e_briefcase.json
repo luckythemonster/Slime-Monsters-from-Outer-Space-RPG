@@ -161,6 +161,6 @@
     { "card": { "lines": ["SLIME MONSTERS", "FROM OUTER SPACE"], "sub": "EAT THE RICH (LITERALLY)", "pattern": "space", "sprite": "obj_van_small", "ms": 3600, "skipAfter": 1200 } },
     { "set": { "flags.ch03_midpoint": true } },
     { "save": { "prompt": "INITIAL HERE. THERE IS A SECOND HALF.", "pages": true } },
-    { "run": "ch03_part_one_end" }
+    { "run": "ch03_yachts" }
   ]
 }

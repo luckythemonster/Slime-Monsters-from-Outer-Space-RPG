@@ -1,0 +1,287 @@
+{
+  "id": "ch03_service",
+  "name": "The service corridor",
+  "tileset": "mansion",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "mansion_service",
+  "onFirstEnter": "ch03_oil",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "X": "mn_void",
+    ":": "mn_service_floor",
+    ";": "mn_service_floor_b",
+    "b": "mn_berth",
+    "a": "mn_airlock_floor",
+    "f": "mn_pantry_floor",
+    "F": "mn_pantry_floor_b",
+    "r": "mn_recycle_floor",
+    "T": "mn_wall_top",
+    "W": "mn_wall_stripe",
+    "S": "mn_wall_service_l",
+    "s": "mn_wall_service_r",
+    "Z": "mn_smart_glass",
+    "V": "mn_wine_wall",
+    "v": "mn_wine_wall_b",
+    "B": "mn_staff_board",
+    "P": "mn_pantry_door",
+    "R": "mn_recycle_door",
+    "Q": "mn_door_sealed",
+    "D": "mn_staff_door",
+    "A": "mn_airlock",
+    "U": "mn_airlock_open"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "TSsWWWSBWSsWDSsWWSsWWSsWWSsQWT",
+      "T::::;:::::::::::::::::;:::::T",
+      "T:::::::::::::;::::::::::::::T",
+      "T:;::::::::::::::::::::::;:::T",
+      "TTTT:TTTTTTTTTTTTTTTTTTT:::TTT",
+      "TWWWRWWWWTTTTTTTTTTTTTTT:Z:TTT",
+      "TrrrrrrrrTTTTTTTTTTTTTTT:::TTT",
+      "TrrrrrrrrTTTTTTTTTTTTTTT:::TTT",
+      "TrrrrrrrrTTTTTTTTTTTTTTT;::TTT",
+      "TrrrrrrrrTTTTTTTTTTTTTTT:::VTT",
+      "TTTTTTTTTTTTTTTTTTTTTTTT:::vTT",
+      "TTTTTTTTTTTTWWWWWWWWWTTT:;:VTT",
+      "TTTTTTTTTTTTfFffffFfffP::::TTT",
+      "TTTTTTTTTTTTfffFffffffT:;::TTT",
+      "TTTTTTTTTTTTffFfffFfffT::::TTT",
+      "TTTTTTTTTTTTfffffffFffT:::;TTT",
+      "TTTTTTTTTTTTTTTTTTTTTTT:a:;TTT",
+      "TTTTTTTTTTTTTTTTTTTTTTTAUATTTT",
+      "XXXXXXXXXXXXXXXXXXXXXXXbbbXXXX"
+    ]
+  },
+  "followers": true,
+  "spawn": {
+    "x": 24,
+    "y": 17,
+    "facing": "up"
+  },
+  "entities": [
+    {
+      "id": "to_van",
+      "type": "exit",
+      "x": 24,
+      "y": 18,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch03_van",
+        "x": 6,
+        "y": 7,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "staff_door_shut",
+      "type": "object",
+      "x": 12,
+      "y": 1,
+      "script": "ch03_service_staff_door",
+      "solid": true,
+      "condition": "!flags.backDoorFound"
+    },
+    {
+      "id": "to_gala",
+      "type": "exit",
+      "x": 12,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "condition": "flags.backDoorFound",
+      "to": {
+        "map": "ch03_gala",
+        "x": 12,
+        "y": 20,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "green_room_door",
+      "type": "object",
+      "x": 27,
+      "y": 1,
+      "script": "ch03_back_door",
+      "solid": true,
+      "condition": "!flags.backDoorOpen"
+    },
+    {
+      "id": "to_hall",
+      "type": "exit",
+      "x": 27,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "condition": "flags.backDoorOpen",
+      "to": {
+        "map": "ch03_hall",
+        "x": 22,
+        "y": 10,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "stripe",
+      "type": "object",
+      "x": 3,
+      "y": 1,
+      "script": "ch03_service_stripe",
+      "solid": true
+    },
+    {
+      "id": "staff_board",
+      "type": "object",
+      "x": 7,
+      "y": 1,
+      "script": "ch03_service_board",
+      "solid": true
+    },
+    {
+      "id": "wine_wall",
+      "type": "object",
+      "x": 27,
+      "y": 11,
+      "script": "ch03_service_wine",
+      "solid": true
+    },
+    {
+      "id": "recycling_door",
+      "type": "trigger",
+      "x": 4,
+      "y": 6,
+      "w": 1,
+      "h": 1,
+      "script": "ch03_service_recycling",
+      "once": true
+    },
+    {
+      "id": "sticky",
+      "type": "npc",
+      "sprite": "sticky",
+      "x": 26,
+      "y": 2,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_service_sticky",
+      "condition": "flags.backDoorFound && !flags.ch03_loadedIn"
+    },
+    {
+      "id": "hand_truck",
+      "type": "object",
+      "sprite": "obj_amp_guitar",
+      "x": 25,
+      "y": 2,
+      "script": "ch03_service_amp",
+      "solid": true,
+      "condition": "flags.backDoorFound && !flags.ch03_loadedIn"
+    },
+    {
+      "id": "unit_1",
+      "type": "enemy",
+      "sprite": "squeaky_cart_map",
+      "x": 24,
+      "y": 10,
+      "facing": "down",
+      "encounter": "ch03_pairing",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch03_pairing",
+      "setOnWin": "flags.cleared_ch03_pairing",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "drone",
+      "type": "enemy",
+      "sprite": "drone_map",
+      "x": 25,
+      "y": 10,
+      "facing": "down",
+      "encounter": "ch03_pairing",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch03_pairing",
+      "setOnWin": "flags.cleared_ch03_pairing",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "unit_2",
+      "type": "enemy",
+      "sprite": "squeaky_cart_map",
+      "x": 26,
+      "y": 10,
+      "facing": "down",
+      "encounter": "ch03_pairing",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch03_pairing",
+      "setOnWin": "flags.cleared_ch03_pairing",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "pane",
+      "type": "enemy",
+      "sprite": "obj_monitor",
+      "x": 24,
+      "y": 6,
+      "facing": "down",
+      "encounter": "ch03_pane",
+      "behavior": "static",
+      "condition": "!flags.cleared_ch03_pane",
+      "setOnWin": "flags.cleared_ch03_pane",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "unit_3",
+      "type": "enemy",
+      "sprite": "squeaky_cart_map",
+      "x": 26,
+      "y": 6,
+      "facing": "down",
+      "encounter": "ch03_pane",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch03_pane",
+      "setOnWin": "flags.cleared_ch03_pane",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "ice",
+      "type": "enemy",
+      "sprite": "slush_map",
+      "x": 15,
+      "y": 14,
+      "facing": "down",
+      "encounter": "ch03_ice",
+      "behavior": "static",
+      "condition": "!flags.cleared_ch03_ice",
+      "setOnWin": "flags.cleared_ch03_ice",
+      "onDefeat": "ch03_after_fight"
+    },
+    {
+      "id": "thought_leader",
+      "type": "enemy",
+      "sprite": "npc_office",
+      "x": 5,
+      "y": 8,
+      "facing": "left",
+      "encounter": "ch03_thought_leader",
+      "behavior": "static",
+      "condition": "!flags.cleared_ch03_thought_leader",
+      "setOnWin": "flags.cleared_ch03_thought_leader",
+      "onDefeat": "ch03_thought_leader_down"
+    },
+    {
+      "id": "puddle",
+      "type": "object",
+      "sprite": "obj_drip",
+      "x": 15,
+      "y": 14,
+      "script": "ch03_service_puddle",
+      "solid": false,
+      "condition": "flags.cleared_ch03_ice"
+    }
+  ]
+}

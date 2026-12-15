@@ -319,9 +319,11 @@ export class EventRunner {
       await this.toast(arg.toast || `Got $${arg.money}!`);
     }
     // {"give": {"chops": 1, "who": ["lucky", "phoenix", "diego"]}}: skill points (docs/PROGRESSION.md), to members in the band.
+    // The count may be an expression: Sticky joins with one for every level from 9 ("level('lucky') - 8").
     if (arg.chops) {
-      for (const id of [].concat(arg.who || [])) { const m = this.state.party.get(id); if (m) m.chops = (m.chops || 0) + arg.chops; }
-      if (arg.toast !== false) await this.toast(arg.toast || `JAMMY +${arg.chops}.`);
+      const n = Math.max(0, Math.round(Number(resolveValue(arg.chops, this.state))) || 0);
+      for (const id of [].concat(arg.who || [])) { const m = this.state.party.get(id); if (m) m.chops = (m.chops || 0) + n; }
+      if (n > 0 && arg.toast !== false) await this.toast(arg.toast || `JAMMY +${n}.`);
     }
     // {"give": {"word": "squelch"}}: a NOISE word collected from a set piece (GameState.words).
     if (arg.word && !this.state.words.includes(arg.word)) {

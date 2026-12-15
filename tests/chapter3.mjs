@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Chapter 3, "The Merch Table Incident": the honest playthrough (docs/chapters/CH03_DESIGN.md "Tests").
-// From tests/fixtures/ch03_start.json (a real end-of-Chapter-2 save) through CONTINUE on the title screen to the
-// midpoint save in the van, the way a player goes: every step is a key press, every map is walked, the chokepoint
+// From tests/fixtures/ch03_start.json (a real end-of-Chapter-2 save) through CONTINUE on the title screen, past the
+// midpoint save in the van, through the mansion to the stinger and the end-of-chapter save, the way a player goes: every step is a key press, every map is walked, the chokepoint
 // fights are fought when the band walks into them, and the scripted fights are played. The player watches the word
 // (nothing they pick lights its last letter), calls BAJONKA once at the first chokepoint and initials the page at
 // the next save point. Nothing is warped and no flag is set by hand. The only debug hooks used are the ones the
@@ -9,6 +9,7 @@
 //
 //   node tests/chapter3.mjs                     (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   CH3_SAVE_FIXTURE_OUT=path node tests/chapter3.mjs   also writes the midpoint save (tests/fixtures/ch03_mid.json)
+//   CH3_END_FIXTURE_OUT=path node tests/chapter3.mjs    also writes the end-of-chapter save (tests/fixtures/ch04_start.json)
 //
 // Prints one JSON line and exits non-zero on any failure, console error included.
 
@@ -41,7 +42,9 @@ async function main() {
     if (l0 === 'Start the set') return 0;
     if (l0 === 'Sit down') return 0;
     if (l0 === 'Sign it') return 0;
-    if (l0 === 'Take a tab') return 1; // OVERDUE is off the critical path
+    if (l0 === 'Take a tab') return 1; // OVERDUE and SMALL PLATES are off the critical path
+    if (l0 === 'Take the stage') return 0;
+    if (l0 === 'Say "synergy"') return 0;
     if (l0 === 'BUY') return labels.indexOf('LEAVE');
     if (l0.startsWith('Learn ')) return 1;
     notes.push(`menu with no policy: ${JSON.stringify(labels)}; picked 0`);
@@ -74,7 +77,21 @@ async function main() {
     { name: 'ch3_21_warner_leaves', when: (p) => p.snap.map === 'ch03_dock' && say(p).who === 'warner' && say(p).state === 'complete' },
     { name: 'ch3_22_cup_holder', when: (p) => p.snap.map === 'ch03_van' && say(p).who === 'diego' && say(p).state === 'complete' && p.snap.flags.ch03_sackGiven === true },
     { name: 'ch3_23_second_card', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'card') && p.snap.flags.ch03_sackGiven === true },
-    { name: 'ch3_24_to_be_continued', when: (p) => cap(p).text === 'TO BE CONTINUED' },
+    { name: 'ch3_24_yachts', when: (p) => p.snap.map === 'ch03_approach' && p.snap.flags.ch03_secondHalf === true, delay: 600 },
+    { name: 'ch3_25_turtlenecks', when: (p) => p.snap.map === 'ch03_van' && say(p).who === 'diego' && say(p).state === 'complete' && p.snap.flags.ch03_secondHalf === true && !p.snap.flags.stickyJoined },
+    { name: 'ch3_26_sticky', when: (p) => p.snap.map === 'ch03_van' && say(p).who === 'sticky' && say(p).state === 'complete' },
+    { name: 'ch3_b4_the_spill', when: (p) => battleMenu(p, 'ch03_spill') },
+    { name: 'ch3_27_back_door', when: (p) => p.snap.map === 'ch03_service' && say(p).who === 'sticky' && say(p).state === 'complete' && p.snap.flags.cleared_ch03_pane === true },
+    { name: 'ch3_28_keynote', when: (p) => p.snap.map === 'ch03_gala' && say(p).who === 'laserstein' && say(p).state === 'complete' },
+    { name: 'ch3_29_networking', when: (p) => p.scene === 'Networking', delay: 500 },
+    { name: 'ch3_30_synergy_triad', when: (p) => p.snap.map === 'ch03_hall' && say(p).who === 'lucky' && say(p).state === 'complete' && !p.snap.flags.denimDown },
+    { name: 'ch3_31_crime_scene', when: (p) => p.snap.map === 'ch03_hall' && say(p).who === 'diego' && say(p).state === 'complete' && p.snap.flags.denimDown === true },
+    { name: 'ch3_32_main_course', when: (p) => p.snap.map === 'ch03_dining_hall' && say(p).who === 'shannon' && say(p).state === 'complete' && !p.snap.flags.splatter },
+    { name: 'ch3_33_inner_truth', when: (p) => p.snap.map === 'ch03_dining_hall' && say(p).portrait === 'lucky_deflated' && say(p).state === 'complete' },
+    { name: 'ch3_b5_dome', when: (p) => battleMenu(p, 'ch03_dinner_service') },
+    { name: 'ch3_34_vacuum', when: (p) => p.snap.map === 'ch03_dining_hall' && p.snap.flags.ch03_domeStarted === true && say(p).who === 'narrator' && say(p).state === 'complete' && p.scene !== 'Battle' },
+    { name: 'ch3_35_rent', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'insert' && p.ui.top.sprite === 'obj_phone' && p.ui.top.state === 'open' && p.snap.flags.domeDown === true), delay: 150 },
+    { name: 'ch3_36_stinger', when: (p) => p.snap.map === 'apartment' && say(p).who === 'shannon' && say(p).state === 'complete' },
   ];
   // The Chapter 2 plan, and Diego reads the Great Tuber: TALK every turn (`__slime.talk = 'fit'` picks the handle
   // that fits what it is saying, and VERSATILE when it is on the list). He never hits it.
@@ -250,23 +267,82 @@ async function main() {
     p = await driveIdle('Warner leaves');
     check('14 Warner leaves on the last shuttle', p.snap.flags.warnerLeft === true && party(p.snap) === 'lucky,phoenix,diego' && seenLine('warner', "That's mine. Sorry. Midterms."), party(p.snap));
     p = await interact(1, 7, 'the van', { settle: false });
-    p = await drive('the seed cart -> the cup holder -> the second card -> the save -> TO BE CONTINUED', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 120_000 });
+    p = await drive('the seed cart -> the cup holder -> the second card -> the save -> the second half', (q) => q.snap.flags.ch03_secondHalf === true, { predFirst: true, timeout: 120_000 });
     check('14 the potatoes are accessioned', p.snap.flags.ch03_sackGiven === true && !has(p.snap, 'raw_cosmic_potatoes') && cards.some((c) => c.type === 'insert' && c.lines.join(' ').includes('ACCESSIONED.')), p.snap.inventory);
     check('14 Little Guy in the cup holder', has(p.snap, 'little_guy') && p.snap.flags.littleGuy === true, p.snap.inventory);
-    check('14 TO BE CONTINUED', cards.some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.filter((c) => c.type === 'caption'));
 
     // ==== the midpoint save ===================================================================================
     const mid = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
-    levels.end = (mid.party.find((m) => m.id === 'lucky') || {}).level;
-    check('END the save on page 1: chapter 3, ch03_midpoint, in the van', mid.chapter === 3 && mid.flags.ch03_midpoint === true && mid.map === 'ch03_van' && !mid.flags.ch3Complete, { chapter: mid.chapter, map: mid.map });
-    check('END the band is three; Warner left', mid.party.map((m) => m.id).join(',') === 'lucky,phoenix,diego', mid.party.map((m) => m.id));
-    check('END level 12', levels.end === 12, levels);
-    check('END one page called, none due', mid.vars.bajonkaPages === 1 && !mid.flags.bajonkaPageDue, { pages: mid.vars.bajonkaPages, due: mid.flags.bajonkaPageDue });
-    check('END the tag reads EVICTION: FINALIZED', mid.vars.deadlineLabel === 'EVICTION' && mid.vars.deadlineValue === 'FINALIZED', { label: mid.vars.deadlineLabel, value: mid.vars.deadlineValue });
-    check('END the sack is gone and the warning with it is not', !mid.inventory.some((e) => e.id === 'raw_cosmic_potatoes'), mid.inventory.map((e) => e.id));
-    check('END the briefcase, the waiver and Little Guy are in the bag', ['the_briefcase', 'contractor_waiver', 'little_guy'].every((id) => mid.inventory.some((e) => e.id === id)), mid.inventory.map((e) => e.id));
-    check('END nobody says the word', seen.filter((l) => /\bjar\b/i.test(l.text)).length === 0, seen.filter((l) => /\bjar\b/i.test(l.text)));
+    levels.mid = (mid.party.find((m) => m.id === 'lucky') || {}).level;
+    check('MID the save on page 1: chapter 3, ch03_midpoint, in the van, before the second half', mid.chapter === 3 && mid.flags.ch03_midpoint === true && !mid.flags.ch03_secondHalf && mid.map === 'ch03_van' && !mid.flags.ch3Complete, { chapter: mid.chapter, map: mid.map });
+    check('MID the band is three; Warner left', mid.party.map((m) => m.id).join(',') === 'lucky,phoenix,diego', mid.party.map((m) => m.id));
+    check('MID level 12', levels.mid === 12, levels);
+    check('MID one page called, none due', mid.vars.bajonkaPages === 1 && !mid.flags.bajonkaPageDue, { pages: mid.vars.bajonkaPages, due: mid.flags.bajonkaPageDue });
+    check('MID the tag reads EVICTION: FINALIZED', mid.vars.deadlineLabel === 'EVICTION' && mid.vars.deadlineValue === 'FINALIZED', { label: mid.vars.deadlineLabel, value: mid.vars.deadlineValue });
+    check('MID the sack is gone', !mid.inventory.some((e) => e.id === 'raw_cosmic_potatoes'), mid.inventory.map((e) => e.id));
+    check('MID the briefcase, the waiver and Little Guy are in the bag', ['the_briefcase', 'contractor_waiver', 'little_guy'].every((id) => mid.inventory.some((e) => e.id === id)), mid.inventory.map((e) => e.id));
     if (process.env.CH3_SAVE_FIXTURE_OUT) { writeFileSync(process.env.CH3_SAVE_FIXTURE_OUT, `${JSON.stringify(mid, null, 2)}\n`); notes.push(`wrote ${process.env.CH3_SAVE_FIXTURE_OUT}`); }
+
+    // ==== 15 / 16: the yachts, the turtlenecks, Sticky ========================================================
+    p = await drive('the yachts -> the turtlenecks -> Sticky', (q) => idleOnMap(q) && q.snap.map === 'ch03_van' && q.snap.flags.stickyJoined === true, { timeout: 120_000 });
+    check('15 the approach, then the van in transit', seenLine('phoenix', 'My brain thinks if we so much as scratch the paint on one of these yachts, I will be legally required to sell my vital organs on the Vanguard black market.'), null);
+    const worn = (q, id) => (member(q.snap, id) || { equip: {} }).equip.wear;
+    check('15 WARDROBE (MANDATORY): turtlenecks on Lucky, Phoenix and Diego', ['lucky', 'phoenix', 'diego'].every((id) => worn(p, id) === 'black_turtleneck') && p.snap.flags.ch03_disguised === true, ['lucky', 'phoenix', 'diego'].map((id) => worn(p, id)));
+    check('16 Sticky joins at Lucky\'s level, with a jammy for every level from 9', party(p.snap) === 'lucky,phoenix,diego,sticky' && member(p.snap, 'sticky').level === member(p.snap, 'lucky').level && member(p.snap, 'sticky').chops === member(p.snap, 'lucky').level - 8, member(p.snap, 'sticky'));
+    check('16 "It\'s time to eat the rich."', seenLine('lucky', "His programming is fried. He physically can't play in 4/4 time. We're just going to have to lean into it and play math-rock tonight. Grab the amps. It's time to eat the rich."), null);
+    p = await interact(2, 5, 'Bajonka on the amp');
+    check('16 the save point on the amp: TINKER and the first Challah', p.snap.flags.ch03_tinkered === true && has(p.snap, 'challah'), p.snap.inventory);
+
+    // ==== 17: the service corridor ============================================================================
+    p = await interact(6, 8, 'the side door', { settle: false });
+    p = await drive('the oil -> THE SPILL', (q) => idleOnMap(q) && q.snap.map === 'ch03_service' && q.snap.flags.gridTaught === true, { timeout: 180_000 });
+    check('17 THE SPILL teaches the grid; the sting in thirteen once, and "Better."', p.snap.flags.gridTaught === true && p.snap.flags.sting138Once === true && seenLine('lucky', 'Better.'), p.snap.flags);
+    p = await fight('unit_1', 'cleared_ch03_pairing');
+    check('17 the next win: "It went back."', p.snap.flags.stingWentBack === true && seenLine('lucky', 'It went back.'), null);
+    p = await fight('pane', 'cleared_ch03_pane');
+    check('17 both chokepoints are cleared', p.snap.flags.cleared_ch03_pairing === true && p.snap.flags.cleared_ch03_pane === true, p.snap.flags);
+    p = await interact(27, 1, 'the sealed door');
+    check('17 the back door: Sticky stays with the amp; the staff door opens', p.snap.flags.backDoorFound === true && p.snap.flags.bench_sticky === true && !p.followers.some((f) => f.id === 'sticky') && !!ent(p, 'sticky'), { flags: p.snap.flags.backDoorFound, followers: p.followers.map((f) => f.id) });
+
+    // ==== 18 / 19: the gala, the investor =====================================================================
+    p = await goTo(12, 1, 'the staff door', { until: (q) => q.snap.map !== 'ch03_service' });
+    p = await driveIdle('the keynote');
+    check('18 the keynote; Bajonka is not in the room, and neither is Diego', p.snap.map === 'ch03_gala' && p.snap.flags.keynoteSeen === true && p.snap.flags.bench_diego === true && seenLine('lucky', 'Wait, where did Diego go?') && !ent(p, 'bajonka_crowd'), pos(p));
+    p = await interact(28, 11, 'Diego at the hors d\'oeuvres table');
+    check('19 the investor: THE TRUNK FUND, and "Steve Jobs" once', p.snap.flags.networked === true && has(p.snap, 'trunk_fund_card') && seen.filter((l, i) => /Steve Jobs/.test(l.text) && !(i > 0 && seen[i - 1].text === l.text)).length === 1, p.snap.inventory);
+    check('19 three again', !p.snap.flags.bench_diego && p.followers.some((f) => f.id === 'diego'), p.followers.map((f) => f.id));
+
+    // ==== 20 / 21: the green room, load-in ====================================================================
+    p = await goTo(0, 11, 'west to the green room', { until: (q) => q.snap.map !== 'ch03_gala' });
+    p = await driveIdle('the hall');
+    p = await interact(17, 6, 'the green room door');
+    check('20 THE SYNERGY TRIAD, then the lights go out', seenLine('voice2', "Ope, a little flat there, Brent. Let's pivot our frequency.") && seenLine('voice2', 'augh!'), null);
+    check('20 the crime scene: no thumbs, no explanation', seenLine('diego', 'Bajonka... how did you tie those knots without thumbs?') && seenLine('narrator', 'Bajonka offers no explanation.'), null);
+    check('21 load-in: the back door open, four on stage again, control backstage', p.snap.flags.denimDown === true && p.snap.flags.backDoorOpen === true && p.snap.flags.ch03_loadedIn === true && !p.snap.flags.bench_sticky && p.snap.map === 'ch03_dining_hall', { map: p.snap.map, bench: p.snap.flags.bench_sticky });
+
+    // ==== 22 / 23: the main course, the Dome, the vacuum, rent, the armchair ==================================
+    p = await interact(15, 14, 'the crack in the curtains', { settle: false });
+    p = await drive('the main course -> the inner truth -> the Dome -> the vacuum -> rent -> the stinger -> the save', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 300_000 });
+    check('22 "I was wearing the glasses! I said \'synergy\'!"', seenLine('lucky', "I was wearing the glasses! I said 'synergy'!") && seenLine('shannon', 'Lucky? Is that you?'), null);
+    check('23 the vacuum: a door where the hole was', seenLine('narrator', 'Somebody has put a door where the hole was.') && seenLine('narrator', 'A yacht leaves. It does not look back.'), null);
+    check('24 rent: the fees print one at a time', cards.some((c) => c.type === 'insert' && c.sprite === 'obj_phone' && c.lines.join(' ').includes('FEE FEE')), cards.filter((c) => c.type === 'insert' && c.sprite === 'obj_phone').slice(-1));
+    check('25 the armchair, Pete, and the caption', seenLine('shannon', "I'll take the chair. I have been horizontal all day.") && seenLine('narrator', "Bajonka's eyes narrow.") && cards.some((c) => c.type === 'caption' && c.text === 'NEXT: BATTLE OF THE BANDS'), cards.filter((c) => c.type === 'caption'));
+
+    // ==== the end-of-chapter save =============================================================================
+    const end = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
+    levels.end = (end.party.find((m) => m.id === 'lucky') || {}).level;
+    const endWorn = (id) => ((end.party.find((m) => m.id === id) || { equip: {} }).equip || {}).wear;
+    check('END the save on page 1: chapter 3, ch3Complete, in the apartment', end.chapter === 3 && end.flags.ch3Complete === true && end.map === 'apartment', { chapter: end.chapter, map: end.map });
+    check('END the band is four: Sticky in, Warner out', end.party.map((m) => m.id).join(',') === 'lucky,phoenix,diego,sticky', end.party.map((m) => m.id));
+    check('END the bag: Little Guy, the waiver, the business card and the Rent Receipt; no briefcase, no sack, no warning', ['little_guy', 'contractor_waiver', 'trunk_fund_card', 'rent_receipt'].every((id) => end.inventory.some((e) => e.id === id)) && !['the_briefcase', 'raw_cosmic_potatoes', 'eviction_warning'].some((id) => end.inventory.some((e) => e.id === id)), end.inventory.map((e) => e.id));
+    check('END the tag reads RENT DUE: 30 DAYS', end.vars.deadlineLabel === 'RENT DUE' && end.vars.deadlineValue === '30 DAYS', { label: end.vars.deadlineLabel, value: end.vars.deadlineValue });
+    check('END broke: four dollars at most', end.money <= 4, end.money);
+    check('END SPLATTER; the word WHACK', end.flags.splatter === true && (end.words || []).includes('whack'), end.words);
+    check('END Lucky out of the turtleneck; Phoenix and Diego still in theirs', endWorn('lucky') !== 'black_turtleneck' && endWorn('phoenix') === 'black_turtleneck' && endWorn('diego') === 'black_turtleneck', ['lucky', 'phoenix', 'diego'].map(endWorn));
+    check('END Shannon is rescued, and lives here now', end.flags.shannonRescued === true && end.flags.domeDown === true && end.flags.rentPaid === true, end.flags);
+    check('END one page called, none due', end.vars.bajonkaPages === 1 && !end.flags.bajonkaPageDue, { pages: end.vars.bajonkaPages, due: end.flags.bajonkaPageDue });
+    check('END nobody says the word', seen.filter((l) => /\bjar\b/i.test(l.text)).length === 0, seen.filter((l) => /\bjar\b/i.test(l.text)));
+    if (process.env.CH3_END_FIXTURE_OUT) { writeFileSync(process.env.CH3_END_FIXTURE_OUT, `${JSON.stringify(end, null, 2)}\n`); notes.push(`wrote ${process.env.CH3_END_FIXTURE_OUT}`); }
     void seenIndex;
     await sleep(100);
   } catch (err) {

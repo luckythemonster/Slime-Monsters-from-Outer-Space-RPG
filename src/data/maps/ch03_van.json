@@ -86,7 +86,29 @@
       "x": 2,
       "y": 6,
       "script": "ch03_van_tarp",
-      "solid": true
+      "solid": true,
+      "condition": "!flags.stickyJoined"
+    },
+    {
+      "id": "bajonka_amp",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 2,
+      "y": 5,
+      "facing": "right",
+      "script": "ch03_save",
+      "prompt": "INITIAL HERE. SHE IS IN A TURTLENECK.",
+      "condition": "flags.ch03_secondHalf && !flags.domeDown"
+    },
+    {
+      "id": "wardrobe",
+      "type": "object",
+      "sprite": "obj_crate",
+      "x": 7,
+      "y": 7,
+      "script": "ch03_van_wardrobe",
+      "solid": true,
+      "condition": "flags.ch03_secondHalf && !flags.domeDown"
     },
     {
       "id": "cup_holder",
