@@ -8,6 +8,7 @@
  * - The guitar is two sawtooths a fifth apart (`gtr` and `gtr5`, the same patterns transposed up 7), eighth-note
  *   downstrokes in E, plus a 12.5% pulse an octave up for the fizz.
  * - `yell` is Warner at the mic: a wide pulse that slides into its notes and never quite lands on them.
+ * - `pa` is the PA's hum, a low sine held under all of it from the moment the tape starts.
  * The script cuts the song on the last chord (`{"music": null, "cut": true}`); if it runs long it loops.
  */
 const GTR = {
@@ -27,6 +28,11 @@ export default {
   loop: true,
   loopStart: 1,
   channels: {
+    pa: {
+      wave: 'sine', volume: 0.07,
+      env: { attack: 0.05, decay: 0.1, sustain: 1, release: 0.1 },
+      patterns: { H: 'E2 = = = = = = = | = = = = = = = =' },
+    },
     tape: {
       wave: 'noise', volume: 0.4,
       patterns: { T: 'k . h . s . h k | k . h . s . h .' },
@@ -65,21 +71,21 @@ export default {
     },
   },
   order: [
-    { tape: 'T', thump: 'K' },
-    { tape: 'T', thump: 'K', gtr: 'A', gtr5: 'A', fizz: 'A' },
-    { tape: 'T', thump: 'K', gtr: 'A', gtr5: 'A', fizz: 'A' },
-    { tape: 'T', thump: 'K', gtr: 'B', gtr5: 'B', fizz: 'B' },
-    { tape: 'T', thump: 'K', gtr: 'B', gtr5: 'B', fizz: 'B' },
-    { tape: 'T', thump: 'K', gtr: 'A', gtr5: 'A', fizz: 'A', yell: 'Y1' },
-    { tape: 'T', thump: 'K', gtr: 'A', gtr5: 'A', fizz: 'A', yell: 'Y2' },
-    { tape: 'T', thump: 'K', gtr: 'B', gtr5: 'B', fizz: 'B', yell: 'Y1' },
-    { tape: 'T', thump: 'K', gtr: 'B', gtr5: 'B', fizz: 'B', yell: 'Y2' },
-    { tape: 'T', thump: 'K', gtr: 'C', gtr5: 'C', fizz: 'C', yell: 'Y3' },
-    { tape: 'T', thump: 'K', gtr: 'D', gtr5: 'D', fizz: 'D', yell: 'Y4' },
-    { tape: 'T', thump: 'K', gtr: 'C', gtr5: 'C', fizz: 'C', yell: 'Y3' },
-    { tape: 'T', thump: 'K', gtr: 'D', gtr5: 'D', fizz: 'D', yell: 'Y4' },
-    { tape: 'T', thump: 'K', gtr: 'C', gtr5: 'C', fizz: 'C', yell: 'Y3' },
-    { tape: 'T', thump: 'K', gtr: 'D', gtr5: 'D', fizz: 'D', yell: 'Y4' },
-    { tape: 'T', thump: 'K', gtr: 'E', gtr5: 'E', fizz: 'E' },
+    { pa: 'H', tape: 'T', thump: 'K' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'A', gtr5: 'A', fizz: 'A' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'A', gtr5: 'A', fizz: 'A' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'B', gtr5: 'B', fizz: 'B' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'B', gtr5: 'B', fizz: 'B' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'A', gtr5: 'A', fizz: 'A', yell: 'Y1' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'A', gtr5: 'A', fizz: 'A', yell: 'Y2' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'B', gtr5: 'B', fizz: 'B', yell: 'Y1' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'B', gtr5: 'B', fizz: 'B', yell: 'Y2' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'C', gtr5: 'C', fizz: 'C', yell: 'Y3' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'D', gtr5: 'D', fizz: 'D', yell: 'Y4' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'C', gtr5: 'C', fizz: 'C', yell: 'Y3' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'D', gtr5: 'D', fizz: 'D', yell: 'Y4' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'C', gtr5: 'C', fizz: 'C', yell: 'Y3' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'D', gtr5: 'D', fizz: 'D', yell: 'Y4' },
+    { pa: 'H', tape: 'T', thump: 'K', gtr: 'E', gtr5: 'E', fizz: 'E' },
   ],
 };

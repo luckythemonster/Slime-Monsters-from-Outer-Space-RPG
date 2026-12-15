@@ -5,8 +5,9 @@
  * - `lead` is the tune from ch03_library, one staccato note per beat, with rests where the long notes were.
  * - `counter` sneaks between the beats on a 12.5% pulse.
  * - `steps` is a closed hat on the off-beats: someone walking on the balls of their feet.
+ * - `room` is the building's hum from ch03_library, a sine on E3, so the stacks are never quite silent.
  * The room thins it (`thin`): a voice goes for every three letters lit, the lead first, then the counter, then
- * the steps, so a loud player hears the room go quiet around them until only the bass is left.
+ * the steps, so a loud player hears the room go quiet around them until only the bass and the hum are left.
  */
 export default {
   id: 'ch03_stacks',
@@ -18,6 +19,11 @@ export default {
   volume: 0.9,
   thin: ['lead', 'counter', 'steps'],
   channels: {
+    room: {
+      wave: 'sine', volume: 0.06,
+      env: { attack: 0.4, decay: 0.1, sustain: 1, release: 0.4 },
+      patterns: { R: 'E3 = = = = = = = | = = = = = = = =' },
+    },
     pluck: {
       wave: 'triangle', volume: 0.46,
       env: { attack: 0.003, decay: 0.09, sustain: 0.1, release: 0.05 },
@@ -57,13 +63,13 @@ export default {
     },
   },
   order: [
-    { pluck: 'C', lead: 'L1', counter: 'K1', steps: 'S' },
-    { pluck: 'A', lead: 'L2', counter: 'K2', steps: 'S' },
-    { pluck: 'F', lead: 'L3', counter: 'K3', steps: 'S' },
-    { pluck: 'G', lead: 'L4', counter: 'K4', steps: 'S2' },
-    { pluck: 'C', counter: 'K1', steps: 'S' },
-    { pluck: 'A', counter: 'K2', steps: 'S' },
-    { pluck: 'F', lead: 'L3', counter: 'K3', steps: 'S' },
-    { pluck: 'G', lead: 'L4', counter: 'K4', steps: 'S2' },
+    { room: 'R', pluck: 'C', lead: 'L1', counter: 'K1', steps: 'S' },
+    { room: 'R', pluck: 'A', lead: 'L2', counter: 'K2', steps: 'S' },
+    { room: 'R', pluck: 'F', lead: 'L3', counter: 'K3', steps: 'S' },
+    { room: 'R', pluck: 'G', lead: 'L4', counter: 'K4', steps: 'S2' },
+    { room: 'R', pluck: 'C', counter: 'K1', steps: 'S' },
+    { room: 'R', pluck: 'A', counter: 'K2', steps: 'S' },
+    { room: 'R', pluck: 'F', lead: 'L3', counter: 'K3', steps: 'S' },
+    { room: 'R', pluck: 'G', lead: 'L4', counter: 'K4', steps: 'S2' },
   ],
 };

@@ -2,17 +2,17 @@
  * ch03_great_tuber — "Root Vegetable Waltz" (Chapter 3, the mid-boss).
  * Thirteen detuned voices over a waltz. 3/4, 108 BPM, eighth-note grid, 16 bars, loops. C minor.
  * - The waltz is `oom` (a triangle on the downbeat) and `pah` and `pah2` (two 25% pulses on beats two and three).
- * - The voices are thirteen potatoes humming one tune in unison and not quite agreeing on the pitch: each is
+ * - The voices are thirteen potatoes humming one tune in unison, legato, and not quite agreeing on the pitch: each is
  *   detuned a little further from the last, with its own slow wobble. Seven hum at pitch (`v1`-`v7`), three an
  *   octave down (`v8`-`v10`), three an octave up (`v11`-`v13`).
  * - A voice thicker at each size: the battle script thins the song by the Tuber's size (`thin`), so the small
  *   Tuber is the seven, the medium one adds the low three, and the large one is all thirteen.
  */
 const MELODY = {
-  M1: 'G4 = = = = .', M2: 'Ab4 = G4 = = .', M3: 'F4 = = = = .', M4: 'Eb4 = F4 = = .',
-  M5: 'D4 = = = = .', M6: 'F4 = Eb4 = D4 =', M7: 'Eb4 = = = = .', M8: 'C4 = = = = .',
-  M9: 'C5 = = = = .', M10: 'Bb4 = Ab4 = = .', M11: 'Ab4 = = = G4 =', M12: 'F4 = = = = .',
-  M13: 'G4 = = = = .', M14: 'B3 = D4 = F4 =', M15: 'Eb4 = = = D4 =', M16: 'C4 = = = = .',
+  M1: 'G4 = = = = =', M2: 'Ab4 = G4 = = =', M3: 'F4 = = = = =', M4: 'Eb4 = F4 = = =',
+  M5: 'D4 = = = = =', M6: 'F4 = Eb4 = D4 =', M7: 'Eb4 = = = = =', M8: 'C4 = = = = =',
+  M9: 'C5 = = = = =', M10: 'Bb4 = Ab4 = = =', M11: 'Ab4 = = = G4 =', M12: 'F4 = = = = =',
+  M13: 'G4 = = = = =', M14: 'B3 = D4 = F4 =', M15: 'Eb4 = = = D4 =', M16: 'C4 = = = = =',
 };
 // Bar by bar: the downbeat root and the two chord tones on beats two and three.
 const HARMONY = [
