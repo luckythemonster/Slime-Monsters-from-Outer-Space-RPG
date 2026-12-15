@@ -146,7 +146,8 @@ corkboard says HELP WANTED. So the quest board is a corkboard, and the quest is 
 3. Its fights are on the map and stay dead, like every other fight.
 4. It stays out of the rooms the fourth-wall rules list under "Never here." One exception, and it is Lucky's: the
    line under LUCKY: COME HOME. It has no dialogue and it is not a gag.
-5. No potato enemies, ever. The potatoes are people.
+5. No potato enemies, ever. The potatoes are people. The Great Tuber (Chapter 3) is the one place potatoes are
+   across a fight, and it is won by treating them as people: Diego talks it down.
 
 ### Where they are
 

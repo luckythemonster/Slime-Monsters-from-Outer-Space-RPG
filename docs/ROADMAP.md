@@ -10,8 +10,10 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **Shipped:** Chapter 2, "Gig in the Potato Belt". The morning after to the potato in the cup holder, about 65
   minutes. It ends on `flags.ch2Complete`, a save, and a return to the title screen. The band is four.
 - **In place:** Foundations (below).
-- **Next:** Chapter 3, "The Merch Table Incident". Its brief, `docs/chapters/CH03_BRIEF.md`, holds the beats,
-  the build plan, the sidequests and the gags. The first step is the design spec.
+- **Building:** Chapter 3, "The Merch Table Incident / Eat the Rich (Literally)", from its spec,
+  `docs/chapters/CH03_DESIGN.md`, in two halves. Part one, the Library, is built: the van to the midpoint save
+  in the van. It ends on `flags.ch03_midpoint`, a save, and TO BE CONTINUED. Part two, the
+  mansion, is next.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
@@ -84,10 +86,10 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | A timer bar racing a shield bar | Ch 3, the Dome | Ch 5 embargo clock |
 | Solo-character chapters with their own verbs | Ch 4, Bajonka | Ch 5 Phoenix and Sticky; Ch 11 Bajonka |
 | A swung timing window (the hit sits late, on the back third of the beat) | Ch 4, the poopoopeepee man | Ch 10, Alibi plays late |
-| A threat bar in place of enemy HP (IMMINENT) | Ch 4, the poopoopeepee man | |
+| A bar in place of enemy HP | Ch 3, the Great Tuber (INSECURITY) | Ch 4, the poopoopeepee man (IMMINENT) |
 | A list the player can keep asking for or cut off | Ch 4, the poopoopeepee man | |
 | A boss with no HP (a meter you fill by playing wrong) | Ch 4, THE FINGER | Ch 8 |
-| Locked commands (RIFF greyed out) | Ch 4 stinger | Ch 5, Ch 7, Ch 9 beam |
+| Locked commands, each with its reason (RIFF greyed out) | Ch 3, SHUSHED and BAIL | Ch 4 stinger, Ch 5, Ch 7, Ch 9 beam |
 | Form toggle (Cyan Phoenix) | Ch 5 | Disc 2 |
 | A fight that cannot be won, with honest numbers | Ch 6 | |
 | Disc flip: INTERMISSION, fake cartridge card, save relabel | Ch 6 | |
@@ -99,6 +101,7 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | CALL THE CHANGE (Lucky sets the meter each round) | Ch 10 | Ch 12 |
 | A guest party member with a fixed kit | Ch 10, Alibi | Ch 11, Sledge; Ch 12, David |
 | A person you cannot attack | Ch 10, the rider | |
+| The BAJONKA command (Lucky's cancel key; one page a call, initialed at a save point) | Ch 3, the stacks | every chapter; Ch 9 the beam; Ch 10 the rider |
 | A summon (SPOUSAL PRIVILEGE) | Ch 10, one branch | Ch 11, Ch 12 |
 | Lucky "clear": no color, no crits, flat count-ins | Ch 11 | Ch 12 until Phase 3 |
 | Postcards at save points | Ch 11 | |
@@ -142,7 +145,7 @@ brief also holds the beats, the sidequests and the gags, so a chapter is planned
 |---|---|---|
 | 1 | Coagulation (VERTICAL SLICE) | Shipped |
 | 2 | Gig in the Potato Belt | Shipped |
-| 3 | The Merch Table Incident / Eat the Rich (Literally) | Next |
+| 3 | The Merch Table Incident / Eat the Rich (Literally) | Part one built (the Library); part two next |
 | 4 | Battle of the Bands |  |
 | 5 | The Acoustic Embargo (Days 14–30) |  |
 | 6 | Planets Collide (MIDPOINT) |  |
@@ -169,11 +172,12 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | Zerkel Pit Tape (key item, optional) | Ch 1, Extreme Noise on the gig night | nothing after Ch 1 | the band's own live tape, bought for $3; SIDE A is cut |
 | Mystery 7-inch (key item, optional) | Ch 1, the Completist | nothing yet | |
 | Tinny Ride Cymbal | Ch 1 | Ch 6 (saved), Ch 10 (hung on the wire) | never pays off mechanically, on purpose |
-| `vars.crowdBank` | every gig: Ch 1 banks 80 (Zerkel Pit 40, Palmer's 40); Ch 2 banks 40 to 60 (the set, by how much of it was on the crash) | Ch 12 Phase 3 | |
-| Raw Cosmic Potatoes (key item) | Ch 2, the dock | Ch 3 (the merch) | VANGUARD PROPERTY; the door money |
-| Eviction Warning (key item), `flags.evictionWarned`, `vars.deadlineLabel` / `deadlineValue` | Ch 2, orbit | Ch 3 (the clock goes live) | the tag reads EVICTION: PENDING until then |
+| `vars.crowdBank` | every gig: Ch 1 banks 80 (Zerkel Pit 40, Palmer's 40); Ch 2 banks 40 to 60 (the set, by how much of it was on the crash); Ch 3 banks the Library set | Ch 12 Phase 3 | |
+| Raw Cosmic Potatoes (key item) | Ch 2, the dock | Ch 3 (the merch; accessioned at the dock) | VANGUARD PROPERTY; the door money. Gone after Ch 3 |
+| Eviction Warning (key item), `flags.evictionWarned`, `vars.deadlineLabel` / `deadlineValue` | Ch 2, orbit | Ch 3 (the clock goes live, then FINALIZED) | the tag reads EVICTION: PENDING until the merch table |
 | Warner in the party (pinned to Lucky's level, no jammies) | Ch 2, the door | Ch 3 (he leaves at the dock) | |
-| `flags.bajonkaSummon` | Ch 2, the dock | Ch 3 (the BAJONKA command) | planted, not built |
+| `flags.bajonkaSummon`, `flags.bajonkaTaught`, `flags.bajonkaUsed` | Ch 2, the dock; Ch 3, the first fight with the legend; the first call | the legend on Lucky's window, every chapter; Ch 9 (the beam grays it); Ch 10 (the rider) | built in Ch 3 |
+| `vars.bajonkaPages`, `vars.bajonkaLog`, `flags.bajonkaPageDue`, `flags.bajonkaPageSeen` | every call; every save point | every save point; Ch 7 (READ); Ch 10 (the rider) | a page must be initialed before the next call |
 | `flags.clipboardSlapped` | Ch 2, the dock | Ch 3 (signed blind), Ch 7 (read) | [Read it] is on the prompt, gray |
 | The word SQUELCH (`state.words`) | Ch 2, the descent | every chapter | |
 | GUITAR SWING (`flags.guitarSwing`) | Ch 2, the Riot Solo | every chapter with a drummer on stage | |
@@ -184,8 +188,21 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `flags.parkSkipSeen` | the first parking Bajonka is offered | Ch 2 (VALET: the skip line is not said again) | there is no third parking |
 | `flags.metDavid` | Ch 8, the VFW (optional) | Ch 11 (the last postcard), Ch 12 (the airlock) | default: not met |
 | `smfos.settings` (TIMING, volumes, text speed) and `smfos.meta` | Ch 2, Options | every later rhythm system | kept on the machine, outside the save |
-| Little Guy | Ch 3 | cup holder to the end; Ch 11 goes with Diego | |
-| Contract signed unread | Ch 3 | Ch 7 (Lucky reads every page) | |
+| Little Guy (key item), `flags.littleGuy`, `flags.littleGuyFound` | Ch 3, under the sci-fi shelves; the cup holder | the cup holder to the end; Ch 11 goes with Diego | |
+| Contractor Waiver (key item), `flags.ch03_signedBlind`; The Briefcase (Phoenix carries it) | Ch 3, the stage edge | Ch 3 part two; Ch 7 (Lucky reads every page, and section 4A) | signed unread |
+| `flags.warnerLeft` | Ch 3, the dock | every later apartment scene; Ch 8 (Duluth) | the band is three until Sticky |
+| `flags.talkUnlocked`, Diego's TALK nodes | Ch 3, the first whisper | Ch 4 ("Which greats?"); Ch 8 (COMMUNE); gone in Ch 11 | |
+| The word WHACK | Ch 3, the merch | every chapter | |
+| `vars.alibiNotes` (0 to 13) | Ch 3, the set | Ch 4 (his ledger); Ch 10 | |
+| Folding Table (key item) | Ch 3, the Library of Things | Ch 7 (the debris) | still on Warner's card |
+| OVERDUE: `flags.ch03_overdueDone`, `flags.ch03_overdueCaught`, the Library Late Fee (key item, if caught) | Ch 3, the stacks | PAST DUE | optional |
+| `credit_ch01`, `credit_ch02`, `credit_ch03` (key items, optional) | Ch 3, the local-music shelf | LINER NOTES; Ch 12 | |
+| The SHHHH and WE ARE ALL SLIME stickers (optional) | Ch 3, OVERDUE; Young Adult | every chapter | |
+| What the annex lent (Dewey Decimator, Reference Bass, Card Catalog Cab, Studded Cardigan) | Ch 3, the Library of Things | every chapter until the collision takes what is not worn | |
+| `flags.ch03_thickSeen`, `vars.contractPages` | Ch 3, a save point | Ch 7 (READ); Ch 10 (the rider) | |
+| `flags.ch03_boardCracked` | Ch 3, Alibi's entrance | Ch 11, if the band comes back this way | |
+| `flags.ch03_tuberFlawless`, `flags.ch03_tomatoTalked`, `vars.ch03_shushes` | Ch 3, along the way | optional lines later | |
+| The jammy name on screen | Ch 3 | every chapter | the save field stays `chops` |
 | The XXX-666 | Ch 4 seen, Ch 5 slip, Ch 10 burnt out | Ch 11 STICKY-R | thirteenth of a baker's dozen |
 | Greg's bass | Ch 4 | Ch 12 | it is a rascal |
 | How far down the list the player got (0 to 7) | Ch 4, the opening round | Ch 10 ("You asked." / "All seven.") | all seven also awards the ONE OF THE GREATS sticker |

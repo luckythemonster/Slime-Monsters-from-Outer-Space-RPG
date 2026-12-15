@@ -866,6 +866,17 @@ group('chapters', (check) => {
     check(['raw_cosmic_potatoes', 'eviction_warning', 'pothole_invoice', 'tinny_ride_cymbal'].every((id) => c3.inventory.some((e) => e.id === id)), 'and the potatoes, the eviction warning, the invoice and the cymbal');
     check(nextChapterEntry(c3) === 'ch03_start', 'CONTINUE on it runs ch03_start');
   }
+  // The seeded Chapter 3 midpoint: the save the real Chapter 3 playthrough ends part one on.
+  const midPath = path.join(ROOT, 'tests', 'fixtures', 'ch03_mid.json');
+  check(existsSync(midPath), 'tests/fixtures/ch03_mid.json exists (CH3_SAVE_FIXTURE_OUT=tests/fixtures/ch03_mid.json node tests/chapter3.mjs)');
+  if (existsSync(midPath)) {
+    const mid = readJson(midPath);
+    check(mid.version === SAVE_VERSION && mid.chapter === 3 && mid.flags.ch03_midpoint === true && mid.map === 'ch03_van' && !mid.flags.ch3Complete, `the midpoint is a current save in the van, part one done (version ${mid.version}, chapter ${mid.chapter}, ${mid.map})`);
+    check(mid.party.map((m) => m.id).join() === 'lucky,phoenix,diego' && mid.flags.warnerLeft === true, `it carries the band of three: ${mid.party.map((m) => m.id).join()}`);
+    check(['the_briefcase', 'contractor_waiver', 'little_guy', 'folding_table'].every((id) => mid.inventory.some((e) => e.id === id)) && !mid.inventory.some((e) => e.id === 'raw_cosmic_potatoes'), 'the briefcase, the waiver, Little Guy and the table, and no sack');
+    check(mid.vars.deadlineLabel === 'EVICTION' && mid.vars.deadlineValue === 'FINALIZED' && mid.vars.bajonkaPages === 1 && !mid.flags.bajonkaPageDue, 'EVICTION: FINALIZED, and one page called and initialed');
+    check(nextChapterEntry(mid) === null, 'CONTINUE on it resumes in the van');
+  }
 });
 
 group('practice', (check) => {

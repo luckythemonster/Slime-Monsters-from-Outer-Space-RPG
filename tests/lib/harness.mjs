@@ -166,6 +166,15 @@ export function probeFn() {
       riffs: mine ? m.riffMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled, timed: !!e.timed, reason: e.reason || null })) : [],
       syncs: mine ? m.syncMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled })) : [],
       noise: mine ? m.noiseMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled })) : [],
+      // The room's word, and how many letters each of the actor's choices would light (a felt pick is not spent).
+      word: m.noise ? { letters: m.noise.letters, max: m.noise.max, stage: !!m.noise.stage } : null,
+      loud: mine && m.noise ? (() => {
+        const keep = cur.silentNext;
+        const o = { strum: m.loudness(cur, { cmd: 'strum' }), sync: m.loudness(cur, { cmd: 'sync' }), riffs: {} };
+        for (const e of m.riffMenu(cur.uid)) { o.riffs[e.id] = m.loudness(cur, { cmd: 'riff', riff: e.id }); cur.silentNext = keep; }
+        cur.silentNext = keep;
+        return o;
+      })() : null,
       items: m.usableItems().map((e) => ({ id: e.id, qty: e.qty, disabled: !!e.disabled })),
       log: m.log.length,
     };
@@ -382,9 +391,20 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     if (!plan || plan.key !== key) {
       if (onBattleMenu && m.kind === 'command') await onBattleMenu(p);
       plan = { key, ...makePlan(b) };
-      battleLog.push({ id: b.id, round: b.round, actor: b.actor, cmd: plan.cmd, entry: plan.entry || null, target: plan.target || null, bail: !!(b.commands.find((c) => c.id === 'bail') || {}).disabled });
+      battleLog.push({ id: b.id, round: b.round, actor: b.actor, cmd: plan.cmd, entry: plan.entry || null, target: plan.target || null, bail: !!(b.commands.find((c) => c.id === 'bail') || {}).disabled, word: b.word && !b.word.stage ? b.word.letters : null });
     }
     if (m.kind === 'command') {
+      // BAJONKA is not on the grid: the cancel key opens its one row, the way a player calls her.
+      if (plan.cmd === 'bajonka' && b.commands.some((c) => c.id === 'bajonka' && !c.disabled)) {
+        await press('cancel');
+        for (let i = 0; i < 25; i++) {
+          const q = await probe();
+          const qm = q.battle && q.battle.menu;
+          if (!qm || qm.kind !== 'command' || qm.state !== 'open') break;
+          await sleep(40);
+        }
+        return true;
+      }
       let idx = m.items.findIndex((it) => it.id === plan.cmd);
       if (idx < 0 || m.items[idx].disabled) { plan = { key, cmd: 'strum', target: plan.target }; idx = m.items.findIndex((it) => it.id === 'strum'); }
       if (idx < 0 || m.items[idx].disabled) idx = m.items.findIndex((it) => it.id === 'tune');

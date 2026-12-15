@@ -2,9 +2,10 @@
 // Chapter 3, "The Merch Table Incident": the honest playthrough (docs/chapters/CH03_DESIGN.md "Tests").
 // From tests/fixtures/ch03_start.json (a real end-of-Chapter-2 save) through CONTINUE on the title screen to the
 // midpoint save in the van, the way a player goes: every step is a key press, every map is walked, the chokepoint
-// fights are fought when the band walks into them, and the scripted fights are played. Nothing is warped and no
-// flag is set by hand. The only debug hooks used are the ones the spec names for a test: `__slime.beat = 'on'`
-// (the timed riffs land) and `?fast=1`.
+// fights are fought when the band walks into them, and the scripted fights are played. The player watches the word
+// (nothing they pick lights its last letter), calls BAJONKA once at the first chokepoint and initials the page at
+// the next save point. Nothing is warped and no flag is set by hand. The only debug hooks used are the ones the
+// spec names for a test: `__slime.beat = 'on'` (the timed riffs land) and `?fast=1`.
 //
 //   node tests/chapter3.mjs                     (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   CH3_SAVE_FIXTURE_OUT=path node tests/chapter3.mjs   also writes the midpoint save (tests/fixtures/ch03_mid.json)
@@ -77,14 +78,43 @@ async function main() {
   ];
   // The Chapter 2 plan, and Diego reads the Great Tuber: TALK every turn (`__slime.talk = 'fit'` picks the handle
   // that fits what it is saying, and VERSATILE when it is on the list). He never hits it.
+  // In the Library the player has read QUIET, PLEASE ("Every riff lights letters. STRUM lights one. TUNE puts one
+  // out."), so nothing they pick lights the last letter: a riff that would is a STRUM if a STRUM fits, else TUNE.
+  const hush = (b, a) => {
+    const w = b.word;
+    if (!w || w.stage || !b.loud || !a) return a;
+    const room = w.max - 1 - w.letters;
+    const n = a.cmd === 'strum' ? b.loud.strum : a.cmd === 'riff' ? (b.loud.riffs[a.entry] ?? 0) : a.cmd === 'sync' ? b.loud.sync : 0;
+    if (n <= room) return a;
+    const foe = b.enemies.filter((c) => c.present && !c.ko && !c.fled && !c.offPanel && c.hp > 0).sort((x, y) => x.hp - y.hp)[0];
+    if (foe && b.loud.strum <= room) return { cmd: 'strum', target: foe.uid };
+    return { cmd: 'tune' };
+  };
+  // BAJONKA once, at the first chokepoint, on the healthiest silverfish (the spec's honest player calls her once).
+  let dogCalled = false;
   const ch3Plan = (b) => {
     const me = b.party.find((c) => c.uid === b.actor);
+    if (!dogCalled && b.id === 'ch03_silverfish' && me && me.id === 'lucky' && b.commands.some((c) => c.id === 'bajonka' && !c.disabled)) {
+      const fish = b.enemies.filter((c) => c.id === 'silverfish' && c.present && !c.ko && !c.fled && c.hp > 0).sort((x, y) => y.hp - x.hp)[0];
+      if (fish) { dogCalled = true; return { cmd: 'bajonka', entry: 'bajonka', target: fish.uid }; }
+    }
     const tuber = b.enemies.find((c) => c.id === 'great_tuber');
     if (me && me.id === 'diego' && tuber && b.commands.some((c) => c.id === 'talk' && !c.disabled)) return { cmd: 'talk', target: tuber.uid };
-    return ch2Plan(b);
+    return hush(b, ch2Plan(b));
   };
   const d = makeDriver(game, { defaultPick, makePlan: ch3Plan, wants: WANTS, notes });
   const { ev, drive, driveIdle, goTo, interact, fight, at, pos, seen, seenLine, seenIndex, cards } = d;
+
+  // A player who read QUIET, PLEASE stands still after a loud fight until the word is dark (it puts a letter out
+  // every two seconds), so the stacks do not shush the band on the next creak. A Shush in the stacks is the wrong
+  // path's to test.
+  const hushUp = async (label) => {
+    let p = await driveIdle(`${label}: before the hush`);
+    const t0 = Date.now();
+    while ((p.snap.vars.noise || 0) > 1 && Date.now() - t0 < 30_000) { await sleep(250); p = await driveIdle(`${label}: hush`); }
+    if ((p.snap.vars.noise || 0) > 1) notes.push(`${label}: the word stayed at ${p.snap.vars.noise}`);
+    return p;
+  };
 
   const fixture = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json'), 'utf8'));
 
@@ -127,13 +157,20 @@ async function main() {
     // ==== 4: the stacks =======================================================================================
     check('4 the stacks: QUIET, PLEASE is fought on the way in and teaches the word', p.snap.map === 'ch03_stacks' && p.snap.flags.shhTaught === true, { map: p.snap.map, shh: p.snap.flags.shhTaught });
     levels.stacks = member(p.snap, 'lucky').level;
+    p = await hushUp('after QUIET, PLEASE');
     p = await fight('fish_1', 'cleared_ch03_silverfish');
+    check('4 the first fight with the legend teaches it, once', seenLine('lucky', "That wasn't on there yesterday.") && seenLine('phoenix', 'My brain thinks a lot happened at the dock.'), null);
+    check('4 BAJONKA, called once on a silverfish: one page, and one due', d.battleLog.some((e) => e.id === 'ch03_silverfish' && e.cmd === 'bajonka') && p.snap.vars.bajonkaPages === 1 && /silverfish/.test(p.snap.vars.bajonkaLog || '') && p.snap.flags.bajonkaPageDue === true, { pages: p.snap.vars.bajonkaPages, log: p.snap.vars.bajonkaLog, due: p.snap.flags.bajonkaPageDue });
+    check('4 and nobody saw it', seenLine('phoenix', 'My brain thinks we did not see that.') && seenLine('lucky', 'Nobody did.'), null);
     const whole = () => ev(() => { const pt = window.__slime.state.party; return pt.members.every((m) => m.hp === pt.stats(m.id).maxHp && m.amp === pt.stats(m.id).maxAmp); });
     const hurt = !(await whole());
     p = await interact(1, 17, 'the drinking fountain');
     check('4 the drinking fountain between the 200s and the 300s makes the band whole', (await whole()) && seenLine('narrator', 'the quietest thing in the building'), { hurt });
+    p = await hushUp('after the silverfish');
     p = await fight('fee_1', 'cleared_ch03_late_fees');
+    p = await hushUp('after the late fees');
     p = await fight('cart', 'cleared_ch03_cart');
+    p = await hushUp('after the cart');
     check('4 the three chokepoints are cleared', ['cleared_ch03_silverfish', 'cleared_ch03_late_fees', 'cleared_ch03_cart'].every((f) => p.snap.flags[f] === true), p.snap.flags);
     check('4 level 11 on the stacks', member(p.snap, 'lucky').level === 11 && member(p.snap, 'lucky').xp === 626, { level: member(p.snap, 'lucky').level, xp: member(p.snap, 'lucky').xp });
     p = await goTo(3, 1, 'the annex door', { until: (q) => q.snap.map !== 'ch03_stacks' });
@@ -146,6 +183,9 @@ async function main() {
     p = await goTo(16, 13, 'the staff door', { until: (q) => q.snap.map !== 'ch03_annex' });
     p = await driveIdle('back in the Library');
     check('4 the staff door lets out in the Library', p.snap.map === 'ch03_library' && at(p, 4, 3), pos(p));
+
+    p = await interact(28, 19, 'Bajonka, the save point');
+    check('4 the save point in the hall: the new page is read once and initialed', !p.snap.flags.bajonkaPageDue && p.snap.flags.bajonkaPageSeen === true && seenLine('narrator', 'There is a new page on top. It is already filled in, in very small print. There is a line at the bottom.'), { due: p.snap.flags.bajonkaPageDue, seen: p.snap.flags.bajonkaPageSeen });
 
     // ==== 5: Rat Fight ========================================================================================
     p = await goTo(35, 10, 'east to Young Adult', { until: (q) => q.snap.map !== 'ch03_library' });
@@ -220,6 +260,10 @@ async function main() {
     levels.end = (mid.party.find((m) => m.id === 'lucky') || {}).level;
     check('END the save on page 1: chapter 3, ch03_midpoint, in the van', mid.chapter === 3 && mid.flags.ch03_midpoint === true && mid.map === 'ch03_van' && !mid.flags.ch3Complete, { chapter: mid.chapter, map: mid.map });
     check('END the band is three; Warner left', mid.party.map((m) => m.id).join(',') === 'lucky,phoenix,diego', mid.party.map((m) => m.id));
+    check('END level 12', levels.end === 12, levels);
+    check('END one page called, none due', mid.vars.bajonkaPages === 1 && !mid.flags.bajonkaPageDue, { pages: mid.vars.bajonkaPages, due: mid.flags.bajonkaPageDue });
+    check('END the tag reads EVICTION: FINALIZED', mid.vars.deadlineLabel === 'EVICTION' && mid.vars.deadlineValue === 'FINALIZED', { label: mid.vars.deadlineLabel, value: mid.vars.deadlineValue });
+    check('END the sack is gone and the warning with it is not', !mid.inventory.some((e) => e.id === 'raw_cosmic_potatoes'), mid.inventory.map((e) => e.id));
     check('END the briefcase, the waiver and Little Guy are in the bag', ['the_briefcase', 'contractor_waiver', 'little_guy'].every((id) => mid.inventory.some((e) => e.id === id)), mid.inventory.map((e) => e.id));
     check('END nobody says the word', seen.filter((l) => /\bjar\b/i.test(l.text)).length === 0, seen.filter((l) => /\bjar\b/i.test(l.text)));
     if (process.env.CH3_SAVE_FIXTURE_OUT) { writeFileSync(process.env.CH3_SAVE_FIXTURE_OUT, `${JSON.stringify(mid, null, 2)}\n`); notes.push(`wrote ${process.env.CH3_SAVE_FIXTURE_OUT}`); }
