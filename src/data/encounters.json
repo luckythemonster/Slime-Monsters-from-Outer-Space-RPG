@@ -9,6 +9,46 @@
     "canFlee": true,
     "script": null
   },
+  "dev_quiet_fish": {
+    "name": "Dev Fish",
+    "enemies": [
+      "dev_fish"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "dev_quiet_stack": {
+    "name": "Dev Stack",
+    "enemies": [
+      "dev_fish",
+      "dev_cart",
+      "dev_catalog"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "dev_quiet_talk": {
+    "name": "Dev Tomato",
+    "enemies": [
+      "dev_tomato"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "dev_quiet_loud": {
+    "name": "Dev Loud Room",
+    "enemies": [
+      "dev_catalog"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "noiseStart": 8,
+    "bajonka": false,
+    "script": null
+  },
   "alley_drone": {
     "name": "Retrieval Drone",
     "enemies": [

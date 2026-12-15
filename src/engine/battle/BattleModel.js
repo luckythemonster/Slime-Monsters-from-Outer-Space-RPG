@@ -17,7 +17,7 @@
 // status: [{id, turns}], ko, fled, offPanel, acted, tuning, auto, minHp, controllable, riffs, syncs, … }.
 import { makeRng } from './rng.js';
 import * as F from './formulas.js';
-import { STATUS, applyStatus, removeStatus, clearStatuses, hasStatus, hasFlag, tickRound, statusMods, buffs, statusId, damageTakenMult } from './statuses.js';
+import { STATUS, applyStatus, removeStatus, clearStatuses, hasStatus, hasFlag, tickRound, statusMods, buffs, statusId, damageTakenMult, pinnedReason } from './statuses.js';
 import * as AI from './BattleAI.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficultyOf, scaleEnemyHp } from './difficulty.js';
 
@@ -25,10 +25,14 @@ export const EVENT_TYPES = [
   'start', 'round', 'setlist', 'turn', 'text', 'say', 'caption', 'toast', 'anim', 'damage', 'heal', 'amp', 'meter', 'toon',
   'transform', 'status', 'ko', 'join', 'leave', 'spawn', 'scan', 'word', 'background', 'uiTear', 'lockInput', 'prompt',
   'music', 'sfx', 'shake', 'flash', 'wait', 'win', 'lose', 'flee', 'reward', 'levelup', 'mood', 'skip',
-  'timing', 'lock', 'lockBreak', 'rally', 'groove', 'stage', 'plan',
+  'timing', 'lock', 'lockBreak', 'rally', 'groove', 'stage', 'plan', 'roundEnd', 'sync',
+  // Chapter 3: the noise meter and the Shush, TALK and bars, BAJONKA.
+  'noise', 'shush', 'bubble', 'talk', 'bar', 'legend', 'bajonka', 'stack', 'serve',
 ];
 
 export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
+/** Commands a member can have besides the six: TALK takes BAIL's place in Diego's window, BAJONKA is Lucky's legend. */
+export const EXTRA_COMMANDS = ['talk', 'bajonka'];
 export const ROSTER_ORDER = ['lucky', 'phoenix', 'brian', 'diego', 'ryan', 'warner'];
 /** The words every band has: three by Toon level, three only a script can fire. */
 const NOISE_WORDS = ['pop', 'kraaang', 'krathoom', 'doom', 'crack', 'thud'];
@@ -37,9 +41,48 @@ const ENCORE_PCT = 25;
 /** Toon a timed action adds when it lands on the crash (docs/chapters/CH02_DESIGN.md "The beat"). */
 export const TOON_ON_CRASH = 6;
 /** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
-export const PASSIVES = ['lock_in', 'second_opinion'];
+export const PASSIVES = ['lock_in', 'second_opinion', 'sincerity'];
 /** Lock In: Phoenix's bonus when their action follows the drummer's. */
 export const LOCK_IN_MULT = 1.3;
+
+// ---- Chapter 3 (docs/chapters/CH03_DESIGN.md "Battle additions") -----------------------------------------------
+/** The Shush takes this much Toon. */
+export const SHUSH_TOON = 25;
+/** Letters a word lights, by its Toon level: 4, 6, and all of them. */
+const WORD_LOUD = [0, 4, 6, Infinity];
+/** DRAGGING: Phoenix is playing heavy. LOW riffs gain a tenth. */
+export const DRAGGING_LOW_MULT = 1.1;
+/** A miss on a TALK handle raises the bar by this much. */
+export const TALK_MISS = 10;
+/** After this many misses in a row on one state, the handle that fits is marked. */
+export const TALK_MERCY = 2;
+/** The tags TALK reaches: the star node reaches what grew, Sincerity adds people. */
+const TALK_TAGS = { grew: null, person: 'sincerity' };
+/** BAJONKA's lines. The question is the comic's; the rest are the spec's. */
+export const BAJONKA_LINES = {
+  call: 'Lucky says her name.',
+  question: 'Hey... is that a dog?',
+  stacked: '{name} is stacked. Like cordwood.',
+  served: '{name} has been served. It reads.',
+  fixture: 'It is part of the building. The building did not sign.',
+  reading: 'It is still on page one.',
+  due: 'There is a page to initial.',
+  quiet: 'The word does not light. Nobody heard a thing.',
+  page: 'One page.',
+  hint: 'The lights go out. One of them is gone.',
+};
+
+/** The room's word as the model keeps it, or null on a map with none (the encounter's `"noise": "stage"` covers it). */
+function makeNoise(noise, encounter) {
+  if (!noise || !noise.word) return null;
+  const word = String(noise.word);
+  const max = Math.max(1, noise.max | 0 || word.length);
+  return {
+    word, max, decay: noise.decay ?? 2, counter: noise.counter || null,
+    letters: Math.max(0, Math.min(max - 1, noise.letters | 0)),
+    stage: encounter.noise === 'stage', shushes: 0, pending: false,
+  };
+}
 
 export class BattleModel {
   /**
@@ -57,8 +100,10 @@ export class BattleModel {
    * @param {number} [o.money]
    * @param {object} [o.vars] GameState.vars (scripts read/write it: `vars.setOnBeat`)
    * @param {string[]} [o.words] collected NOISE words (GameState.words): riff ids with `collected: true`
+   * @param {{word: string, decay?: number, letters?: number, counter?: string}|null} [o.noise] the map's noise meter
+   *        (the SHHH word) and the letters it had lit when the fight started
    */
-  constructor({ encounter = {}, encounterId = null, party = [], enemies = null, data = {}, inventory = [], rng = makeRng(), meter = null, flags = {}, vars = {}, words = [], script = null, money = 0, difficulty = DEFAULT_DIFFICULTY } = {}) {
+  constructor({ encounter = {}, encounterId = null, party = [], enemies = null, data = {}, inventory = [], rng = makeRng(), meter = null, flags = {}, vars = {}, words = [], script = null, money = 0, difficulty = DEFAULT_DIFFICULTY, noise = null } = {}) {
     this.encounter = encounter;
     /** Options, DIFFICULTY: scales enemy HP and the damage enemies do (difficulty.js). */
     this.difficulty = DIFFICULTIES.includes(difficulty) ? difficulty : DEFAULT_DIFFICULTY;
@@ -103,6 +148,14 @@ export class BattleModel {
     this.noFlee = !!encounter.noFlee || encounter.canFlee === false;
     this.bailReason = encounter.bailReason || 'the dog has the contract';
     this.noLose = !!encounter.noLose;
+    /** Locks: a command, a riff or a branch grayed for this fight, each with its reason (see `lockFor`). */
+    this.locks = (encounter.locks || []).map((l) => ({ ...l }));
+    /** The room's word (the noise meter), or null. */
+    this.noise = makeNoise(noise, encounter);
+    /** Extra AMP every riff costs a member this round, by id (the Library set: Lucky's +0, +1, +2, +3). */
+    this.surcharge = {};
+    /** What the action being resolved did: hits that landed and hits that missed (scripts read it in onAction). */
+    this.actionStats = { hits: 0, misses: 0 };
     this.wipeFired = false;
     this.ambush = !!encounter.ambush;
     /** Script-imposed command whitelist (tutorial round 1); null = everything. @type {string[]|null} */
@@ -155,9 +208,15 @@ export class BattleModel {
     const def = (this.data.enemies || {})[id];
     if (!def) throw new Error(`BattleModel: unknown enemy "${id}"`);
     const stats = { ...(def.stats || {}), ...(over.stats || {}) };
-    stats.hp = scaleEnemyHp(stats.hp, this.difficulty);
+    // A bar in place of HP (the Great Tuber's INSECURITY): nothing does damage, and a hit is an event for the script.
+    const noHp = !!def.bar;
+    stats.hp = noHp ? 1 : scaleEnemyHp(stats.hp, this.difficulty);
     const dup = this.combatants.filter((c) => c.side === 'enemy' && c.id === id).length;
     const uid = over.uid || (dup === 0 ? id : `${id}_${dup + 1}`);
+    // TALK works on the enemy's bar. An enemy with HP and a `talk` record gets a bar of its own (the Tomato's PRIDE).
+    const talk = def.talk ? { ...def.talk, state: 0, misses: 0 } : null;
+    const barDef = def.bar || (talk ? { id: talk.bar || 'PRIDE', start: talk.start ?? 100, max: talk.max ?? 100, win: 0, lose: null } : null);
+    const bar = barDef ? { id: barDef.id, value: barDef.start ?? 0, max: barDef.max ?? 100, win: barDef.win ?? 0, lose: barDef.lose ?? null, held: 0 } : null;
     return {
       uid, id, side: 'enemy', slot, name: over.name || def.name || id, data: def,
       hp: stats.hp, maxHp: stats.hp, amp: 0, maxAmp: 0,
@@ -168,7 +227,9 @@ export class BattleModel {
       ai: over.ai || def.ai || [], skills: def.skills || {}, scan: over.scan || def.scan || '',
       minHp: over.minHp ?? def.minHp ?? 0, immune: [...(def.immune || [])],
       status: [], ko: false, fled: false, offPanel: false, acted: false, tuning: false, usedRows: new Set(),
-      auto: false, controllable: false, present: true, traits: {},
+      auto: false, controllable: false, present: true, traits: { ...(def.traits || {}) },
+      /** A boss is served, never stacked. A bar replaces HP or sits beside it. A `talk` record is what TALK reads. */
+      boss: !!(over.boss ?? def.boss), noHp, bar, talk,
       /** ARMORED: a hit that is not a crit does half damage. */
       armored: !!(over.armored ?? def.armored),
       /** A telegraphed skill's lock: { target: uid, fire: skill id } between the lock turn and the shot. */
@@ -234,17 +295,116 @@ export class BattleModel {
     const riffs = this.data.riffs || {};
     // A riff with `flag` is learned in the story (GUITAR SWING, in the Riot Solo), not at a level.
     const base = (c.riffs || []).filter((id) => riffs[id] && riffs[id].kind === 'riff' && !riffs[id].node && (riffs[id].level || 1) <= (c.level || 1) && (!riffs[id].flag || !!this.flags[riffs[id].flag]));
-    // A riff with `node` is bought on the PRACTICE page: it is known when its member owns that node.
+    // A riff with `node` is bought on the PRACTICE page: it is known when its member owns that node. One that is
+    // marked `talk` (Complex Starch) is listed under TALK, not under RIFF.
     const owned = c.nodes || [];
-    const bought = owned.length ? Object.keys(riffs).filter((id) => riffs[id].kind === 'riff' && riffs[id].node && riffs[id].who === c.id && owned.includes(riffs[id].node)) : [];
+    const bought = owned.length ? Object.keys(riffs).filter((id) => riffs[id].kind === 'riff' && riffs[id].node && !riffs[id].talk && riffs[id].who === c.id && owned.includes(riffs[id].node)) : [];
     return [...base, ...bought];
   }
 
   /** True when a party member owns a PRACTICE node. */
   hasNode(c, id) { return !!(c && c.nodes && c.nodes.includes(id)); }
 
-  /** What a riff costs this member right now (This One's Called makes the next one free). */
-  riffCost(c, r) { return this.freeRiff && c.side === 'party' ? 0 : (r.amp || 0); }
+  /** What a riff costs this member right now (This One's Called makes the next one free; a surcharge adds to it). */
+  riffCost(c, r) { return this.freeRiff && c.side === 'party' ? 0 : (r.amp || 0) + (c.side === 'party' ? (this.surcharge[c.id] || 0) : 0); }
+
+  /**
+   * Why a command, a riff or a branch is closed to this member right now, or null (docs/chapters/CH03_DESIGN.md
+   * "Locked commands, with the reason"). A lock comes from the encounter (`"locks"`), from a status (SHUSHED) or
+   * from something worn. `{ cmd }` asks about a command; `{ riff }` about one riff, its branch, and Syncs.
+   */
+  lockFor(c, { cmd = null, riff = null } = {}) {
+    if (!c || c.side !== 'party') return null;
+    const r = riff ? (this.data.riffs || {})[riff] : null;
+    const hit = (l) => {
+      if (l.who && l.who !== c.id) return false;
+      // A riff is closed by its own lock, by its branch's, by a lock on RIFF itself, and a Sync by a lock on Syncs.
+      if (r) return (!!l.riff && l.riff === riff) || (!!l.branch && l.branch === r.branch) || l.cmd === 'riff' || (l.cmd === 'sync' && r.kind === 'sync');
+      return !!cmd && l.cmd === cmd;
+    };
+    for (const l of this.locks) if (hit(l)) return l.reason || 'Not now.';
+    for (const st of c.status || []) for (const l of (STATUS[st.id] && STATUS[st.id].locks) || []) if (hit(l)) return l.reason || STATUS[st.id].name;
+    for (const g of this.equipped(c)) for (const l of g.locks || []) if (hit(l)) return l.reason || 'Not now.';
+    return null;
+  }
+
+  // ---- TALK (docs/chapters/CH03_DESIGN.md "TALK") -------------------------------------------------------------
+
+  /** True when this member has TALK: the trait names the flag the story sets (Diego, from CS3-11). */
+  hasTalk(c) { return !!(c && c.side === 'party' && c.traits && c.traits.talk && this.flags[c.traits.talk]); }
+
+  /** What a talkable enemy is saying right now: its state record. */
+  talkState(t) {
+    const states = (t && t.talk && t.talk.states) || [];
+    return states.length ? states[t.talk.state % states.length] : null;
+  }
+
+  /** Why this member cannot talk to this enemy, or null. */
+  talkReason(c, t) {
+    if (!t || !t.talk || !this.talkState(t)) return 'It did not grow, man.';
+    const tag = t.talk.tag || 'grew';
+    if (!(tag in TALK_TAGS)) return 'It did not grow, man.';
+    if (TALK_TAGS[tag] && !this.hasNode(c, TALK_TAGS[tag])) return 'People are harder, man.';
+    return null;
+  }
+
+  /** Why Complex Starch cannot be played on this enemy, or null: an ordinary enemy below half HP hears it. */
+  starchReason(c, t) {
+    const r = (this.data.riffs || {}).complex_starch;
+    if (!r || !this.hasNode(c, r.node)) return 'not learned';
+    if (!t || t.noHp || t.boss || (t.traits && t.traits.fixture) || t.hp * 2 >= t.maxHp) return 'It is not ready to hear that, man.';
+    const cost = this.riffCost(c, r);
+    if (c.amp < cost) return `needs ${cost} AMP`;
+    return null;
+  }
+
+  /**
+   * The TALK list for one target: the handles of what it is saying (one fits), the finishing handle when its bar is
+   * low enough, and Complex Starch under a rule when Diego owns it. `desc` is what Diego would say.
+   */
+  talkMenu(uid, targetUid) {
+    const c = this.find(uid);
+    const t = this.find(targetUid);
+    const out = [];
+    if (t && !this.talkReason(c, t)) {
+      const st = this.talkState(t);
+      const mercy = t.talk.misses >= TALK_MERCY || this.difficulty === 'easy';
+      const fin = t.talk.finish;
+      if (fin && t.bar && t.bar.value <= fin.at) out.push({ id: fin.id, kind: 'talk', label: fin.label, desc: fin.line, mark: true, fit: true, disabled: false });
+      for (const h of st.handles || []) out.push({ id: h.id, kind: 'talk', label: h.label, desc: h.line || '', mark: mercy && !!h.fit, disabled: false });
+    }
+    const starch = (this.data.riffs || {}).complex_starch;
+    if (starch && this.hasNode(c, starch.node)) {
+      const why = this.starchReason(c, t);
+      if (out.length) out.push({ divider: true, label: '' });
+      out.push({ id: 'complex_starch', kind: 'starch', label: starch.name, cost: this.riffCost(c, starch), disabled: !!why, reason: why, desc: starch.desc || '' });
+    }
+    return out;
+  }
+
+  // ---- BAJONKA (docs/chapters/CH03_DESIGN.md "BAJONKA") ------------------------------------------------------
+
+  /**
+   * Lucky's legend. null when there is none on this member's window (nobody else has it; an encounter with
+   * `"bajonka": false` does not draw it); else `{ ready, reason }`, gray with its reason while a page is due or the
+   * fight locks her.
+   */
+  bajonkaState(c) {
+    if (!c || c.side !== 'party' || c.id !== 'lucky' || !this.flags.bajonkaSummon || this.encounter.bajonka === false) return null;
+    const lock = this.lockFor(c, { cmd: 'bajonka' });
+    if (lock) return { ready: false, reason: lock };
+    if (this.flags.bajonkaPageDue) return { ready: false, reason: BAJONKA_LINES.due };
+    return { ready: true, reason: null };
+  }
+
+  /** What BAJONKA does to a target: `{ fate: 'stack' | 'serve' }`, or `{ gray: reason }` for what she does not touch. */
+  bajonkaFate(t) {
+    if (!t || t.side !== 'enemy') return { gray: BAJONKA_LINES.fixture };
+    if (t.traits && t.traits.fixture) return { gray: BAJONKA_LINES.fixture };
+    if (hasStatus(t, 'READING')) return { gray: BAJONKA_LINES.reading };
+    const last = this.living('enemy').length <= 1;
+    return { fate: (t.size || 32) > 32 || t.boss || last ? 'serve' : 'stack' };
+  }
 
   /** Why a once-a-round or once-a-fight riff cannot be played again yet, or null. */
   onceReason(c, r) {
@@ -264,8 +424,16 @@ export class BattleModel {
       { id: 'noise', label: 'NOISE', disabled: !!c.traits.noNoise || deaf || this.toonLevel < 1, reason: c.traits.noNoise || (deaf ? 'DEAF' : 'needs Toon 1') },
       { id: 'item', label: 'ITEM', disabled: items.length === 0, reason: 'no items' },
       { id: 'tune', label: 'TUNE', disabled: false },
-      { id: 'bail', label: 'BAIL', disabled: this.noFlee, reason: this.bailReason },
+      // Diego does not walk out of a conversation: once he has TALK it takes BAIL's place in his window.
+      this.hasTalk(c)
+        ? { id: 'talk', label: 'TALK', disabled: this.targetable('enemy').length === 0, reason: 'Nobody to talk to.' }
+        : { id: 'bail', label: 'BAIL', disabled: this.noFlee, reason: this.bailReason },
     ];
+    // A lock says why, and its reason wins over an ordinary one ("no items").
+    for (const e of list) { const why = this.lockFor(c, { cmd: e.id }); if (why) { e.disabled = true; e.reason = why; } }
+    // BAJONKA is a seventh entry, drawn as a legend on the edge of Lucky's window and opened with cancel.
+    const dog = this.bajonkaState(c);
+    if (dog) list.push({ id: 'bajonka', label: 'BAJONKA', legend: true, disabled: !dog.ready, reason: dog.reason });
     if (this.allowedCommands) {
       for (const e of list) if (!this.allowedCommands.includes(e.id) && !e.disabled) { e.disabled = true; e.reason = 'Not yet.'; }
     }
@@ -284,8 +452,9 @@ export class BattleModel {
     return this.knownRiffs(c).map((id) => {
       const r = { id, ...this.data.riffs[id] };
       const cost = this.riffCost(c, r);
-      let reason = null;
-      if (deaf) reason = 'DEAF';
+      let reason = this.lockFor(c, { riff: id });
+      if (reason) { /* a lock says why */ }
+      else if (deaf) reason = 'DEAF';
       else if (this.onceReason(c, r)) reason = this.onceReason(c, r);
       else if (r.notSelf && this.living('party').length < 2) reason = 'nobody to reach';
       else if (r.target === 'fallen' && !this.fallen().length) reason = 'nobody is down';
@@ -308,8 +477,9 @@ export class BattleModel {
       const partnerId = (s.sync || s.pair || []).find((p) => p !== c.id);
       const partner = this.find(partnerId);
       const pname = partner ? partner.name : (this.data.characters && this.data.characters[partnerId] ? this.data.characters[partnerId].name : partnerId);
-      let reason = null;
-      if (c.traits.noSync) reason = c.traits.noSync;
+      let reason = this.lockFor(c, { riff: id });
+      if (reason) { /* a lock says why */ }
+      else if (c.traits.noSync) reason = c.traits.noSync;
       else if (!partner || !partner.present) reason = `needs ${pname}`;
       else if (!this.isAlive(partner)) reason = `${pname} is down`;
       else if (partner.traits.noSync) reason = partner.traits.noSync;
@@ -336,6 +506,7 @@ export class BattleModel {
       const n = riffs[w];
       let reason = null;
       if (n.scripted) reason = '???';
+      else if (this.lockFor(c, { cmd: 'noise' })) reason = this.lockFor(c, { cmd: 'noise' });
       else if (c.traits.noNoise) reason = c.traits.noNoise;
       else if (hasStatus(c, 'DEAF')) reason = 'DEAF';
       else if (lvl < n.level) reason = `needs Toon ${n.level}`;
@@ -363,6 +534,22 @@ export class BattleModel {
     const c = this.find(uid);
     if (cmd === 'strum') return { mode: 'enemy', targets: this.targetable('enemy').map((e) => e.uid) };
     if (cmd === 'tune' || cmd === 'bail') return { mode: 'none', targets: [] };
+    if (cmd === 'talk') {
+      // Every enemy is on the cursor. One Diego cannot reach is gray, with the line that says why, unless Complex
+      // Starch gives him something to say to it anyway.
+      const all = this.targetable('enemy');
+      const starch = this.hasNode(c, ((this.data.riffs || {}).complex_starch || {}).node);
+      const gray = {};
+      for (const e of all) { const why = this.talkReason(c, e); if (why && !starch) gray[e.uid] = why; }
+      return { mode: 'enemy', targets: all.map((e) => e.uid), gray };
+    }
+    if (cmd === 'bajonka') {
+      // Her cursor skips nothing: a fixture or a reader is gray with its reason, and the name plate says which.
+      const all = this.targetable('enemy');
+      const gray = {}; const tags = {};
+      for (const e of all) { const f = this.bajonkaFate(e); if (f.gray) gray[e.uid] = f.gray; else tags[e.uid] = f.fate === 'stack' ? 'STACK' : 'SERVE'; }
+      return { mode: 'enemy', targets: all.map((e) => e.uid), gray, tags };
+    }
     if (cmd === 'item') {
       const it = (this.data.items || {})[entryId];
       const mode = it && it.effect && (it.effect.ampAll || it.effect.statusAll) ? 'party' : 'ally';
@@ -373,12 +560,19 @@ export class BattleModel {
     const mode = move.target || 'enemy';
     if (mode === 'enemy') return { mode, targets: this.targetable('enemy').map((e) => e.uid) };
     if (mode === 'allEnemies' || mode === 'all') return { mode: 'allEnemies', targets: this.targetable('enemy').map((e) => e.uid) };
-    if (mode === 'ally') return { mode, targets: this.living('party').filter((e) => !move.notSelf || e !== c).map((e) => e.uid) };
+    // An encounter can put an enemy on the ally cursor (`allyTargets`: Diego holds space for the Great Tuber).
+    if (mode === 'ally') return { mode, targets: [...this.living('party').filter((e) => !move.notSelf || e !== c), ...this.allyTargets()].map((e) => e.uid) };
     if (mode === 'party') return { mode, targets: this.living('party').map((e) => e.uid) };
     // A revive riff (Pit Rule) picks from the band members who are down, the way a revive item does.
     if (mode === 'fallen') return { mode: 'ally', targets: this.fallen().map((e) => e.uid) };
     if (mode === 'self') return { mode, targets: [c.uid] };
     return { mode, targets: this.targetable('enemy').map((e) => e.uid) };
+  }
+
+  /** Enemies an ally riff can be aimed at in this fight (`encounter.allyTargets`, by enemy id). */
+  allyTargets() {
+    const ids = this.encounter.allyTargets || [];
+    return ids.length ? this.targetable('enemy').filter((e) => ids.includes(e.id) || ids.includes(e.uid)) : [];
   }
 
   // ---- events --------------------------------------------------------------------------------
@@ -421,6 +615,8 @@ export class BattleModel {
     this.emit({ type: 'start', encounterId: this.encounterId });
     this.emit({ type: 'meter', value: this.meter, level: this.toonLevel });
     this.toonFired = this.toonLevel;
+    // A field status that changes a member's sheet shows from the first frame (BRUISED).
+    for (const c of this.party()) if (hasStatus(c, 'BRUISED')) this.updateMood(c);
     this.hook('onStart');
     if (!this.ended) this.beginRound();
     return this;
@@ -432,6 +628,8 @@ export class BattleModel {
     rolled.sort((a, b) => (b.init - a.init) || ((a.c.side === 'party' ? 0 : 1) - (b.c.side === 'party' ? 0 : 1)) || (roster(a.c) - roster(b.c)));
     // Touched from behind: the enemy gets round 1 first (DESIGN "Exploration & interaction").
     if (this.ambush && this.round === 1) rolled.sort((a, b) => (a.c.side === 'enemy' ? 0 : 1) - (b.c.side === 'enemy' ? 0 : 1));
+    // DRAGGING: behind the beat. Whoever carries it plays last, whatever they rolled.
+    rolled.sort((a, b) => (hasFlag(a.c, 'last') ? 1 : 0) - (hasFlag(b.c, 'last') ? 1 : 0));
     return rolled.map((r) => r.c.uid);
   }
 
@@ -482,8 +680,12 @@ export class BattleModel {
         this.emit({ type: 'status', target: c.uid, status: id, on: false });
         if (id === 'BRISTLING') this.updateMood(c);
       }
+      if (c.bar && c.bar.held > 0) c.bar.held -= 1;
     }
+    // The end of every round puts letters out (the map's `decay`).
+    if (this.noise) this.addNoise(-this.noise.decay, 'decay');
     this.emit({ type: 'roundEnd', n: this.round });
+    this.hook('onRoundEnd', this.round);
   }
 
   /**
@@ -522,8 +724,11 @@ export class BattleModel {
         removeStatus(actor, skip.id);
         this.emit({ type: 'status', target: actor.uid, status: skip.id, on: false });
         this.emit({ type: 'skip', who: actor.uid, reason: skip.id });
-        this.text(skip.id === 'STUNNED' ? `${actor.name} is stunned!` : `${actor.name} is dazed!`);
+        const line = STATUS[skip.id].skipLine;
+        this.text(line ? line.replace('{name}', actor.name) : (skip.id === 'STUNNED' ? `${actor.name} is stunned!` : `${actor.name} is dazed!`));
         actor.acted = true;
+        this.hook('onSkip', actor, skip.id);
+        if (this.ended) return null;
         continue;
       }
       if (hasStatus(actor, 'CONFUSED')) {
@@ -550,6 +755,7 @@ export class BattleModel {
       if (this.ended) return null;
       if (actor.acted || !this.isAlive(actor)) continue; // a hook may consume the turn
       const needsInput = actor.side === 'party' && actor.controllable && !actor.auto && !this.inputLocked;
+      if (needsInput) this.openWindow(actor);
       return { actor, needsInput };
     }
     return null;
@@ -616,9 +822,15 @@ export class BattleModel {
     if (!this.isAlive(actor)) { this.warn(`act: ${uid} cannot act`); return false; }
     const a = { ...action };
     this.log.push({ round: this.round, who: uid, action: a });
-    // Lock In (Phoenix, BASS): acting directly after the drummer is worth 30%.
+    this.actionStats = { hits: 0, misses: 0 };
+    // A locked command is refused with its reason. A script's own forced action is not a choice and is not asked.
+    if (actor.side === 'party' && !a.scripted && a.cmd !== 'skill') {
+      const why = this.lockFor(actor, { cmd: a.cmd === 'sync' ? 'riff' : a.cmd }) || ((a.cmd === 'riff' || a.cmd === 'sync') ? this.lockFor(actor, { riff: a.riff || a.sync }) : null);
+      if (why) { this.text(why); return false; }
+    }
+    // Lock In (Phoenix, BASS): acting directly after the drummer is worth 30%. DRAGGING never locks in.
     const prev = this.lastActed ? this.find(this.lastActed) : null;
-    actor.lockedIn = actor.side === 'party' && this.hasNode(actor, 'lock_in') && !!prev && prev !== actor && !!(prev.traits && prev.traits.drummer);
+    actor.lockedIn = actor.side === 'party' && this.hasNode(actor, 'lock_in') && !hasStatus(actor, 'DRAGGING') && !!prev && prev !== actor && !!(prev.traits && prev.traits.drummer);
     let ok = true;
     switch (a.cmd) {
       case 'strum': ok = this.doStrum(actor, a); break;
@@ -628,6 +840,8 @@ export class BattleModel {
       case 'item': ok = this.doItem(actor, a); break;
       case 'tune': ok = this.doTune(actor); break;
       case 'bail': ok = this.doBail(actor); break;
+      case 'talk': ok = this.doTalk(actor, a); break;
+      case 'bajonka': ok = this.doBajonka(actor, a); break;
       case 'skill': ok = this.doSkill(actor, a); break;
       case 'flee': this.leave(actor, 'flee'); break;
       case 'wait': this.text(`${actor.name} waits.`); break;
@@ -645,16 +859,111 @@ export class BattleModel {
       actor.lastRiff = played;
     }
     if (actor.lostLock && a.cmd === 'skill') actor.lostLock = false; // the turn after a broken lock has been spent (Bump)
-    if (actor.side === 'party') {
+    // A BAJONKA turn adds nothing to the Toon meter: nobody saw anything.
+    if (actor.side === 'party' && a.cmd !== 'bajonka') {
       if (actor.auto) {
         const per = (actor.forms && actor.form && actor.forms[actor.form] && actor.forms[actor.form].toonPerAction) ?? actor.toonPerAction;
         if (per) this.addToon(per, 'ryan');
       }
       for (const piece of this.equipped(actor)) if (piece.toonPerAction) this.addToon(piece.toonPerAction, 'sticker');
     }
+    // The room's word: what was played lights letters, and the tenth is a Shush as soon as the action has resolved.
+    if (this.noise) {
+      this.addNoise(this.loudness(actor, a), a.cmd);
+      actor.actedOnce = true;
+    }
     this.hook('onAction', actor, a);
+    if (this.noise && this.noise.pending && !this.ended) this.shush();
     this.checkEnd();
     return true;
+  }
+
+  // ---- the room's word (docs/chapters/CH03_DESIGN.md "The SHHH meter") -----------------------------------------
+
+  /**
+   * Letters an action lights. STRUM 1; a riff with a `freq` 2, or 3 when it hits everyone or several times; a Sync
+   * 4; a word 4, 6 or all of them by its Toon level; TUNE puts one out; everything else is silent. `loud` on a riff
+   * or an enemy's move overrides its row, and `silent` means 0. Enemies are quiet unless a move says otherwise.
+   */
+  loudness(actor, a) {
+    const z = this.noise;
+    if (!z) return 0;
+    const party = actor.side === 'party';
+    let n = 0;
+    if (a.cmd === 'tune') return -1;
+    if (a.cmd === 'strum') n = 1;
+    else if (a.cmd === 'sync') n = 4;
+    else if (a.cmd === 'noise') { const w = this.moveFor(actor, a.word); n = Math.min(z.max, WORD_LOUD[Math.max(1, Math.min(3, (w && w.level) || 1))]); }
+    else if (a.cmd === 'riff' || a.cmd === 'skill') {
+      const r = this.moveFor(actor, a.riff || a.skill);
+      if (!r || r.silent) n = 0;
+      else if (r.loud !== undefined) n = r.loud;
+      else if (!party || !r.freq) n = 0;
+      else n = (r.target === 'allEnemies' || r.target === 'all' || r.scatter || (r.hits || 1) > 1) ? 3 : 2;
+    }
+    if (n <= 0 || !party) return n;
+    // Gear: a sticker makes the wearer's first action of the fight silent, a felt pick their next riff, and a cab
+    // takes a letter off every riff.
+    if (!actor.actedOnce && this.equipped(actor).some((g) => g.silentFirst)) return 0;
+    if (a.cmd === 'riff') {
+      if (actor.silentNext) { actor.silentNext = false; return 0; }
+      n = Math.max(0, n - Math.max(0, ...this.equipped(actor).map((g) => g.quiet || 0)));
+    }
+    return n;
+  }
+
+  /** Light (or put out) letters on the room's word. The tenth sets the Shush for when the action has resolved. */
+  addNoise(n, source = '') {
+    const z = this.noise;
+    if (!z || z.stage || !n) return 0;
+    const before = z.letters;
+    z.letters = Math.max(0, Math.min(z.max, z.letters + Math.trunc(n)));
+    if (z.letters === before) return 0;
+    this.emit({ type: 'noise', letters: z.letters, delta: z.letters - before, max: z.max, source });
+    if (z.letters >= z.max) z.pending = true;
+    this.hook('onNoise', z.letters, z.letters - before);
+    return z.letters - before;
+  }
+
+  /**
+   * The Shush: the word fills the screen, every band member is SHUSHED until the end of the next round, the Toon
+   * meter loses 25, every loud enemy is DAZED for a round, and the word goes dark. A setback, never a loss.
+   */
+  shush({ scripted = false } = {}) {
+    const z = this.noise;
+    if (!z) return false;
+    z.pending = false;
+    z.shushes += 1;
+    this.emit({ type: 'shush', word: z.word, n: z.shushes, scripted });
+    for (const c of this.living('party')) this.inflict(c, 'SHUSHED', 2);
+    this.setMeter(this.meter - SHUSH_TOON, { source: 'shush' });
+    for (const e of this.living('enemy')) if (e.traits && e.traits.loud) this.inflict(e, 'DAZED', 1);
+    if (z.letters !== 0) { z.letters = 0; this.emit({ type: 'noise', letters: 0, delta: -z.max, max: z.max, source: 'shush' }); }
+    if (z.counter) this.vars[z.counter] = (this.vars[z.counter] || 0) + 1;
+    this.hook('onShush', z.shushes);
+    return true;
+  }
+
+  /**
+   * A controllable member's command window is about to open. A talkable enemy's line goes over its head for whoever
+   * has TALK, and the first live BAJONKA legend is taught, once.
+   */
+  openWindow(actor) {
+    if (this.hasTalk(actor)) {
+      for (const e of this.targetable('enemy')) {
+        const st = !this.talkReason(actor, e) ? this.talkState(e) : null;
+        if (st && st.says) this.emit({ type: 'bubble', who: e.uid, text: st.says, state: st.id || null });
+      }
+    }
+    const dog = this.bajonkaState(actor);
+    if (dog && dog.ready && !this.flags.bajonkaTaught) {
+      this.flags.bajonkaTaught = true;
+      this.emit({ type: 'legend', who: actor.uid, slide: true });
+      this.say('lucky', "That wasn't on there yesterday.");
+      const phoenix = this.find('phoenix');
+      if (phoenix && this.isAlive(phoenix)) this.say('phoenix', 'My brain thinks a lot happened at the dock.', { portrait: 'phoenix_my_brain_thinks' });
+      this.toast('X: BAJONKA. The lights go out. One of them is gone. It costs a page.', { tip: true });
+    }
   }
 
   resolveSingle(actor, target, mode = 'enemy') {
@@ -669,7 +978,8 @@ export class BattleModel {
     const targets = this.resolveSingle(actor, a.target, 'enemy');
     if (!targets.length) return false;
     this.emit({ type: 'anim', who: actor.uid, key: 'attack' });
-    const move = { id: 'strum', name: 'STRUM', kind: 'strum', freq: actor.freq, pow: 100 };
+    // SHUSHED: she is looking right at you. A STRUM does half.
+    const move = { id: 'strum', name: 'STRUM', kind: 'strum', freq: actor.freq, pow: hasStatus(actor, 'SHUSHED') ? 50 : 100 };
     const res = this.applyMove(actor, move, targets, 'strum');
     if (res.hits > 0) {
       // STRUM puts 2 AMP in the tank; a rig can make it more (the Feed-Trough Cab: 3).
@@ -711,7 +1021,7 @@ export class BattleModel {
     if (r.notSelf) targets = targets.filter((t) => t !== actor);
     if (r.notSelf && !targets.length) targets = this.living('party').filter((c) => c !== actor).slice(0, 1);
     let move = r;
-    if (r.bandBonus && [...this.riffedThisRound].some((uid) => uid !== actor.uid)) move = { ...r, pow: Math.floor((r.pow * (100 + r.bandBonus)) / 100) };
+    if (r.bandBonus && !this.noBandBonus && [...this.riffedThisRound].some((uid) => uid !== actor.uid)) move = { ...r, pow: Math.floor((r.pow * (100 + r.bandBonus)) / 100) };
     // Walking Line: each use in a row adds to the POW, up to `ramp.max` times.
     if (r.ramp) {
       const n = actor.lastRiff === r.id ? Math.min(r.ramp.max, actor.rampN + 1) : 0;
@@ -804,9 +1114,11 @@ export class BattleModel {
       if (eff.hp) this.healHp(t, eff.hp);
       if (eff.amp) this.changeAmp(t, eff.amp);
       if (eff.ampAll) this.changeAmp(t, eff.ampAll === 'max' ? t.maxAmp : eff.ampAll);
-      for (const id of eff.cure || []) if (removeStatus(t, id)) this.emit({ type: 'status', target: t.uid, status: id, on: false });
+      for (const id of eff.cure || []) this.cure(t, id);
       if (eff.statusAll) this.inflict(t, eff.statusAll.id, eff.statusAll.turns);
       if (eff.status) this.inflict(t, eff.status.id, eff.status.turns);
+      // The Felt Pick: their next riff in this fight lights no letters.
+      if (eff.silentNext) t.silentNext = true;
     }
     return true;
   }
@@ -819,9 +1131,186 @@ export class BattleModel {
   doTune(actor) {
     actor.tuning = true;
     this.changeAmp(actor, 4);
-    if (removeStatus(actor, 'OUT_OF_TUNE')) this.emit({ type: 'status', target: actor.uid, status: 'OUT_OF_TUNE', on: false });
+    // A pinned OUT OF TUNE stays, and says why after the tuning.
+    const pinned = pinnedReason(actor, 'OUT_OF_TUNE');
+    if (!pinned) this.cure(actor, 'OUT_OF_TUNE');
     this.emit({ type: 'anim', who: actor.uid, key: 'tune' });
     this.text(`${actor.name} tunes up.`);
+    if (pinned) this.cure(actor, 'OUT_OF_TUNE');
+    return true;
+  }
+
+  /**
+   * Cure one status. A pinned one (a status no cure reaches) stays, and says why when it has a line.
+   * Returns true when the status came off.
+   */
+  cure(target, id) {
+    const pinned = pinnedReason(target, id);
+    if (pinned) { if (typeof pinned === 'string') this.text(pinned); return false; }
+    if (!removeStatus(target, id)) return false;
+    this.emit({ type: 'status', target: target.uid, status: id, on: false });
+    return true;
+  }
+
+  /** Put a status on a member that no cure reaches and no round counts down (Diego's OUT OF TUNE, in the Library set). */
+  pin(target, id, reason = true) {
+    const sid = statusId(id);
+    if (!sid || !target) return false;
+    applyStatus(target, sid, 0);
+    const entry = target.status.find((x) => x.id === sid);
+    if (!entry) return false;
+    entry.pinned = reason || true;
+    this.emit({ type: 'status', target: target.uid, status: sid, on: true });
+    return true;
+  }
+
+  // ---- TALK ------------------------------------------------------------------------------------------------------
+
+  /**
+   * TALK: `{ cmd: 'talk', target, handle }`. A handle that fits what the enemy is saying lowers its bar by the state's
+   * number, plays the member's line and moves the enemy on; a miss raises the bar by 10 and the enemy answers. At
+   * zero the enemy walks away, or its script ends the fight. `handle: 'complex_starch'` plays Complex Starch.
+   * It costs nothing, it is silent and it ends the turn.
+   */
+  doTalk(actor, a) {
+    if (!this.hasTalk(actor)) { this.warn(`talk: ${actor.id} cannot talk`); return false; }
+    const t = this.find(a.target);
+    if (!t || t.side !== 'enemy' || !this.isAlive(t) || hasFlag(t, 'untargetable')) return false;
+    if (a.handle === 'complex_starch') return this.doStarch(actor, t);
+    const why = this.talkReason(actor, t);
+    if (why) { this.text(why); return false; }
+    const st = this.talkState(t);
+    const fin = t.talk.finish;
+    const finishing = !!fin && a.handle === fin.id && t.bar.value <= fin.at;
+    const h = finishing ? { ...fin, fit: true } : (st.handles || []).find((x) => x.id === a.handle);
+    if (!h) { this.warn(`talk: no handle ${a.handle}`); return false; }
+    this.emit({ type: 'anim', who: actor.uid, key: 'talk' });
+    if (h.line) this.say(actor.id, h.line, h.portrait ? { portrait: h.portrait } : {});
+    if (h.fit) {
+      t.talk.misses = 0;
+      const drop = finishing ? t.bar.value : (h.drop ?? st.drop ?? 30);
+      this.emit({ type: 'talk', who: actor.uid, target: t.uid, handle: h.id, fit: true, state: st.id || null });
+      t.talk.state = (t.talk.state + 1) % t.talk.states.length;
+      this.hook('onTalk', actor, t, { fit: true, handle: h.id, finishing });
+      this.changeBar(t, -drop, { by: actor, source: 'talk' });
+    } else {
+      t.talk.misses += 1;
+      this.emit({ type: 'talk', who: actor.uid, target: t.uid, handle: h.id, fit: false, state: st.id || null });
+      if (h.answer) this.emit({ type: 'bubble', who: t.uid, text: h.answer, answer: true });
+      this.hook('onTalk', actor, t, { fit: false, handle: h.id, finishing: false });
+      this.changeBar(t, TALK_MISS, { by: actor, source: 'talk' });
+    }
+    return true;
+  }
+
+  /** Complex Starch: an ordinary enemy below half HP walks away. Full XP, no money. */
+  doStarch(actor, t) {
+    const r = this.moveFor(actor, 'complex_starch');
+    const why = this.starchReason(actor, t);
+    if (!r || why) { if (why) this.text(why); return false; }
+    this.changeAmp(actor, -this.riffCost(actor, r));
+    this.emit({ type: 'anim', who: actor.uid, key: 'talk' });
+    this.text(`${actor.name}: ${r.name}!`);
+    if (r.line) this.say(actor.id, r.line);
+    this.walkAway(t, { pay: 0, line: `${t.name} thinks about it. It leaves.` });
+    return true;
+  }
+
+  /**
+   * An enemy leaves because somebody talked to it. Full XP, and `pay` times its money (nothing, unless it is a person
+   * and Diego meant it). The `onLeave(m, who, 'walk')` hook runs before the end check.
+   */
+  walkAway(c, { pay = 0, line = null } = {}) {
+    if (!c || !this.isAlive(c)) return false;
+    this.clearLock(c);
+    c.walked = { pay };
+    c.fled = true;
+    this.emit({ type: 'leave', who: c.uid, how: 'walk' });
+    this.text(line || (c.talk && c.talk.leave) || `${c.name} walks away.`);
+    if (c.talk && c.talk.flag) this.flags[c.talk.flag] = true;
+    this.hook('onLeave', c.uid, 'walk');
+    this.checkEnd();
+    return true;
+  }
+
+  // ---- bars ------------------------------------------------------------------------------------------------------
+
+  /**
+   * Move an enemy's bar. It cannot rise while it is held (Hold Space on the Great Tuber) unless `force` is passed.
+   * At `win` or `lose` the script's `onBarWin` / `onBarLose` decides; with no script, a bar talked to zero walks the
+   * enemy away and a bar that fills loses the fight.
+   */
+  changeBar(target, delta, { force = false, source = '', by = null } = {}) {
+    const b = target && target.bar;
+    if (!b || !delta || target.barDone) return 0;
+    if (delta > 0 && b.held > 0 && !force) return 0;
+    const before = b.value;
+    b.value = Math.max(0, Math.min(b.max, Math.round(b.value + delta)));
+    if (b.value === before) return 0;
+    this.emit({ type: 'bar', who: target.uid, id: b.id, value: b.value, max: b.max, delta: b.value - before, source });
+    if (b.value <= b.win) this.barDone(target, 'win', by);
+    else if (b.lose !== null && b.value >= b.lose) this.barDone(target, 'lose', by);
+    return b.value - before;
+  }
+
+  barDone(target, how, by = null) {
+    if (target.barDone) return;
+    target.barDone = how;
+    const name = how === 'win' ? 'onBarWin' : 'onBarLose';
+    if (typeof this.script[name] === 'function') { this.hook(name, target, by); return; }
+    if (how === 'lose') { this.finish('lose'); return; }
+    // A person who is talked down pays half again (Sincerity). What grew pays nothing.
+    const person = target.talk && target.talk.tag === 'person';
+    this.walkAway(target, { pay: person ? 1.5 : 0 });
+  }
+
+  // ---- BAJONKA ---------------------------------------------------------------------------------------------------
+
+  /**
+   * BAJONKA: `{ cmd: 'bajonka', target }`. The question, the lights go out, THUD in the dark, and the lights come up
+   * on the result: a 32 px enemy that is not the last one standing is stacked (it has fallen, for every hook and for
+   * the rewards), and anything bigger, any boss and the last one standing is served and READING. It costs Lucky's
+   * turn and one page, and the page has to be initialed at a save point before she comes again. The scene plays
+   * the dark; nothing here names her as an actor.
+   */
+  doBajonka(actor, a) {
+    const st = this.bajonkaState(actor);
+    if (!st) { this.warn(`bajonka: ${actor.id} has no legend`); return false; }
+    if (!st.ready) { this.text(st.reason); return false; }
+    const t = this.find(a.target);
+    if (!t || t.side !== 'enemy' || !this.isAlive(t) || hasFlag(t, 'untargetable')) return false;
+    const f = this.bajonkaFate(t);
+    if (f.gray) { this.text(f.gray); return false; }
+    const def = t.data || {};
+    const fill = (line) => String(line).replace('{name}', t.name);
+    this.text(BAJONKA_LINES.call);
+    // A target with a voice asks. One with none (`"dog": false`) looks at the wings and gets the "?".
+    const question = def.dog === false ? null : (def.dog || BAJONKA_LINES.question);
+    this.emit({ type: 'bajonka', who: actor.uid, target: t.uid, fate: f.fate, question });
+    if (f.fate === 'stack') {
+      t.stacked = true;
+      t.hp = 0;
+      this.handleZero(t, { stacked: fill(def.stacked || BAJONKA_LINES.stacked) });
+    } else {
+      this.inflict(t, 'READING', 1);
+      this.emit({ type: 'serve', who: t.uid });
+      this.text(fill(def.served || BAJONKA_LINES.served));
+    }
+    if (this.noise && !this.noise.stage) this.text(BAJONKA_LINES.quiet);
+    this.say('narrator', BAJONKA_LINES.page);
+    // One page: the agreement is a page longer, the log remembers who (a star if it was served), and the new page
+    // has to be initialed before she comes again.
+    this.vars.bajonkaPages = (this.vars.bajonkaPages || 0) + 1;
+    this.vars.bajonkaLog = [this.vars.bajonkaLog, `${t.id}${f.fate === 'serve' ? '*' : ''}`].filter(Boolean).join(',');
+    this.flags.bajonkaPageDue = true;
+    const phoenix = this.find('phoenix');
+    if (!this.flags.bajonkaUsed && phoenix && this.isAlive(phoenix)) {
+      // The first call, once. It waits for a fight Phoenix is standing in.
+      this.flags.bajonkaUsed = true;
+      this.say('phoenix', 'My brain thinks we did not see that.', { portrait: 'phoenix_deadpan' });
+      this.say('lucky', 'Nobody did.');
+    }
+    this.hook('onBajonka', t, f.fate);
     return true;
   }
 
@@ -928,7 +1417,7 @@ export class BattleModel {
     if (mode === 'party') return this.living('party');
     if (mode === 'allEnemies' || mode === 'all') return this.targetable('enemy');
     if (mode === 'ally') {
-      if (chosen) { const t = this.find(chosen); if (t && this.isAlive(t) && t.side === 'party') return [t]; }
+      if (chosen) { const t = this.find(chosen); if (t && this.isAlive(t) && (t.side === 'party' || this.allyTargets().includes(t))) return [t]; }
       return [actor];
     }
     if (mode === 'fallen') {
@@ -961,6 +1450,11 @@ export class BattleModel {
       if (move.scan) {
         this.emit({ type: 'scan', target: target.uid, info: { name: target.name, hp: target.hp, maxHp: target.maxHp, weak: target.weak || [], resist: target.resist || [], text: target.scan || '' } });
         if (target.scan) this.say('phoenix', target.scan, { portrait: 'phoenix_deadpan' });
+        // A talkable enemy: Phoenix reads what it is saying in plain words. With Second Opinion they name the handle.
+        const st = target.talk ? this.talkState(target) : null;
+        if (st && st.read) this.say('phoenix', st.read, { portrait: 'phoenix_deadpan' });
+        const fits = st && this.hasNode(actor, 'second_opinion') ? (st.handles || []).find((x) => x.fit) : null;
+        if (fits) this.say('phoenix', `My brain thinks it wants ${fits.label}.`, { portrait: 'phoenix_deadpan' });
         if (this.hasNode(actor, 'second_opinion')) this.planFor(target);
         continue;
       }
@@ -975,7 +1469,7 @@ export class BattleModel {
       if (move.allyHealPct) this.healHp(target, Math.floor((target.maxHp * move.allyHealPct) / 100));
       if (move.allyAmp) this.changeAmp(target, move.allyAmp);
       if (move.allyStatus) this.inflict(target, move.allyStatus.id, move.allyStatus.turns);
-      for (const id of move.cure || []) if (removeStatus(target, id)) this.emit({ type: 'status', target: target.uid, status: id, on: false });
+      for (const id of move.cure || []) this.cure(target, id);
 
       if (!move.pow) {
         if (move.status && this.statusFits(move.status, target) && (move.status.chance !== undefined ? this.rng.chance(move.status.chance) : true)) this.inflict(target, move.status.id, move.status.turns);
@@ -1011,7 +1505,7 @@ export class BattleModel {
     const gear = this.equipped(actor);
     // A timed action is not rolled: the press was the roll. It always connects.
     const alwaysHit = !!timing || !!move.alwaysHit || gear.some((g) => g.hit100) || !!actor.hit100;
-    const noCrit = !!move.noCrit || gear.some((g) => g.noCrit) || !!actor.noCrit;
+    const noCrit = !!move.noCrit || gear.some((g) => g.noCrit) || !!actor.noCrit || hasFlag(actor, 'noCrit');
     const hitPct = F.hitChance({ attSpd: ea.spd, tgtSpd: et.spd, accMod: move.acc || 0, outOfTune: hasStatus(actor, 'OUT_OF_TUNE'), alwaysHit });
     // Flying Squirrel: flat on the floor, the next PHYS hit goes over. That spends it.
     if (hasStatus(target, 'FLAT') && [].concat(move.freq || actor.freq || 'PHYS').includes('PHYS')) {
@@ -1020,16 +1514,28 @@ export class BattleModel {
       this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source });
       this.emit({ type: 'sfx', name: 'miss' });
       this.text(`It goes over ${target.name}.`);
+      this.actionStats.misses += 1;
       return { hit: false, crit: false, dmg: 0, ko: false };
     }
     if (actor.lockedIn) extraMult *= LOCK_IN_MULT;
     if (!timing && !this.rng.chance(hitPct)) {
       this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source });
       this.emit({ type: 'sfx', name: 'miss' });
+      this.actionStats.misses += 1;
       return { hit: false, crit: false, dmg: 0, ko: false };
     }
-    const crit = timing ? timing === 'on' : this.rng.chance(F.critChance({ lck: ea.lck, toon: isParty ? this.toonLevel : 0, noCrit }));
+    const crit = timing ? (timing === 'on' && !hasFlag(actor, 'noCrit')) : this.rng.chance(F.critChance({ lck: ea.lck, toon: isParty ? this.toonLevel : 0, noCrit }));
     const freq = move.freq || actor.freq || 'PHYS';
+    this.actionStats.hits += 1;
+    // A bar in place of HP: nothing does damage. The hit is handed to the script, which decides what it means.
+    if (target.noHp) {
+      this.emit({ type: 'damage', target: target.uid, amount: 0, crit, miss: false, freq, source, by: actor.uid, bar: true });
+      this.emit({ type: 'sfx', name: 'hit' });
+      this.hook('onBarHit', target, { by: actor, move, source, crit });
+      return { hit: true, crit, dmg: 0, ko: false };
+    }
+    // DRAGGING: playing heavy. A LOW hit lands a tenth harder.
+    if (hasStatus(actor, 'DRAGGING') && [].concat(freq).includes('LOW')) extraMult *= DRAGGING_LOW_MULT;
     // ARMORED: anything that is not a crit does half. Hold Space halves what its holder takes.
     const armored = !!target.armored && !crit;
     if (armored) extraMult *= 0.5;
@@ -1067,7 +1573,7 @@ export class BattleModel {
 
   /** Apply damage with minHp / invincibility floors, mood swaps, KO and onHpBelow. Returns true on KO. */
   damage(target, amount, { crit = false, freq = null, source = 'skill', by = null, scripted = false, armored = false, timing = null } = {}) {
-    if (!target || !this.isAlive(target)) return false;
+    if (!target || !this.isAlive(target) || target.noHp) return false;
     let dmg = Math.max(0, Math.floor(amount));
     const floor = target.minHp || (target.side === 'party' && this.invincible ? 1 : 0);
     if (floor > 0) dmg = Math.min(dmg, Math.max(0, target.hp - floor));
@@ -1087,12 +1593,20 @@ export class BattleModel {
     return false;
   }
 
-  handleZero(target) {
+  handleZero(target, { stacked = null } = {}) {
     if (target.side === 'enemy') {
       this.hook('onDefeat', target.uid);
-      if (!target.present || target.fled || target.offPanel || target.hp > 0) return false;
+      if (!target.present || target.fled || target.offPanel || target.hp > 0) { target.stacked = false; return false; }
       this.clearLock(target); // knocked down: whoever it was aiming at is no longer TARGETED
       target.ko = true;
+      if (stacked) {
+        // BAJONKA stacked it: it has fallen, for the hooks and the rewards. It is not knocked out on screen. It is at
+        // the back of the audience in a bow, and nobody saw, so nothing goes on the Toon meter.
+        this.emit({ type: 'stack', who: target.uid });
+        this.text(stacked);
+        this.checkEnd();
+        return true;
+      }
       this.emit({ type: 'ko', who: target.uid });
       this.emit({ type: 'sfx', name: 'ko' });
       this.text(`${target.name} is done.`);
@@ -1167,7 +1681,8 @@ export class BattleModel {
       this.emit({ type: 'status', target: target.uid, status: sid, on: true });
       if (line) this.text(line);
       if (sid === 'BRISTLING') this.updateMood(target);
-      if (STATUS[sid].skipsTurn && target.lock) this.breakLock(target);
+      if (STATUS[sid].skipsTurn && !STATUS[sid].keepsLock && target.lock) this.breakLock(target);
+      if (STATUS[sid].halvesToon || sid === 'BRUISED') this.updateMood(target);
     }
     return ok;
   }
@@ -1176,7 +1691,7 @@ export class BattleModel {
   updateMood(c) {
     if (!c || !c.moodSheets) return;
     let mood = 'calm';
-    if (c.ko) mood = 'bruised';
+    if (c.ko || hasStatus(c, 'BRUISED')) mood = 'bruised';
     else if (hasStatus(c, 'BRISTLING') || this.flags.luckyRageLocked) mood = 'rage';
     else if (c.hp * 4 < c.maxHp) mood = 'deflated';
     if (c.mood !== mood) {
@@ -1188,7 +1703,7 @@ export class BattleModel {
   /** Add Toon points (party-only fills). Brian halves; player cap 99. */
   addToon(points, source = '') {
     if (points <= 0 || this.meter >= this.meterCap) return 0;
-    const gain = F.toonGain(points, { halved: this.hasBrian() });
+    const gain = F.toonGain(points, { halved: this.hasBrian() || this.party().some((c) => hasFlag(c, 'halvesToon')) });
     if (gain <= 0) return 0;
     this.setMeter(this.meter + gain, { source });
     return gain;
@@ -1352,8 +1867,10 @@ export class BattleModel {
   computeRewards() {
     const enc = this.encounter || {};
     const killed = this.enemies().filter((c) => c.ko);
-    const xp = enc.fixedXp ?? killed.reduce((s, c) => s + (c.xp || 0), 0);
-    let money = (enc.fixedMoney ?? killed.reduce((s, c) => s + (c.money || 0), 0)) + (this.bonusMoney || 0);
+    // An enemy that was talked into leaving pays its XP in full, and its money only if it is a person (`walked.pay`).
+    const walked = this.enemies().filter((c) => c.walked && !c.ko);
+    const xp = enc.fixedXp ?? [...killed, ...walked].reduce((s, c) => s + (c.xp || 0), 0);
+    let money = (enc.fixedMoney ?? (killed.reduce((s, c) => s + (c.money || 0), 0) + walked.reduce((s, c) => s + Math.floor((c.money || 0) * (c.walked.pay || 0)), 0))) + (this.bonusMoney || 0);
     // Stickers (POTATO BELT): +N% money from fights, once, the largest one on stage.
     const pct = Math.max(0, ...this.party().flatMap((c) => this.equipped(c).map((g) => g.moneyPct || 0)));
     if (pct > 0 && money > 0) money += Math.max(1, Math.floor((money * pct) / 100));

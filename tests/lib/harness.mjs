@@ -537,6 +537,8 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     ev, probe, press, shot, screenshots, uiPlan, menus, seen, cards, seenLine, seenIndex, battleLog, drive, driveIdle, walk, goTo, interact, fight, at, pos, boot, title,
     set onBattleMenu(fn) { onBattleMenu = fn; },
     set onPractice(fn) { onPractice = fn; },
+    /** Forget the last battle decision: the next command window is new even when it looks like the last fight's. */
+    resetPlan() { plan = null; },
     practiceSeen,
     log,
   };

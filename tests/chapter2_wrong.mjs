@@ -731,7 +731,7 @@ async function main() {
       await press('menu');
       p = await driveIdle('G practice with no chops');
       const broke = d.practiceSeen.slice(pages0);
-      check('G PRACTICE with no chops: confirm on a node buys nothing and asks nothing', broke.length >= 4 && broke[2].cell && broke[2].cell.kind === 'node' && broke[2].cell.affordable === false && /Needs 1 chop\./.test(broke[2].help.replace(/\n/g, ' ')) && !d.menus.some((x) => /^Learn /.test(x.labels[0])) && member(p.snap, 'lucky').nodes.length === 0, broke.slice(0, 4));
+      check('G PRACTICE with no chops: confirm on a node buys nothing and asks nothing', broke.length >= 4 && broke[2].cell && broke[2].cell.kind === 'node' && broke[2].cell.affordable === false && /Needs 1 jammy\./.test(broke[2].help.replace(/\n/g, ' ')) && !d.menus.some((x) => /^Learn /.test(x.labels[0])) && member(p.snap, 'lucky').nodes.length === 0, broke.slice(0, 4));
       // With a chop: [Not yet] keeps it.
       p = await setup('G practice, not yet', { through: 'ramp', map: 'ch02_ramp', x: 8, y: 10, level: 9, chops: 1 });
       pressed = 0; choice.learn = 'Not yet';

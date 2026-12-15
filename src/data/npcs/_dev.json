@@ -13,5 +13,9 @@
   "dev_pawn": {
     "name": "Pawnbroker",
     "portrait": "pawnbroker"
+  },
+  "dev_whisperer": {
+    "name": "Dev Whisperer",
+    "window": "whisper"
   }
 }

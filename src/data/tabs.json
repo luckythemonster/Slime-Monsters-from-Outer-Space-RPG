@@ -1,0 +1,38 @@
+{
+  "chapters": 12,
+  "tabs": [
+    {
+      "id": "no",
+      "chapter": 1,
+      "name": "ANSWERS TO 'NO.'",
+      "from": "The hydrant on Cedar.",
+      "line": "LOST: CAT. ANSWERS TO 'NO.'",
+      "held": "flags.noTabTaken",
+      "item": "no_tab"
+    },
+    {
+      "id": "valet",
+      "chapter": 2,
+      "name": "VALET",
+      "from": "The scarecrow post in the Belt.",
+      "line": "DRIVER WANTED. COMBINE, CLASS 9. MUST PARK.",
+      "held": "flags.ch02_valetTaken",
+      "done": "flags.ch02_valetDone"
+    },
+    {
+      "id": "overdue",
+      "chapter": 3,
+      "name": "OVERDUE",
+      "from": "The Library's community board.",
+      "line": "OVERDUE ANYWAY? TAKE ONE.",
+      "held": "flags.ch03_overdueTaken",
+      "done": "flags.ch03_overdueDone",
+      "item": "tab_overdue"
+    }
+  ],
+  "credits": [
+    { "chapter": 1, "item": "credit_ch01", "text": "CEDAR AVENUE, VOL. 4. TRACK 9. BASS: DALE NIXON." },
+    { "chapter": 2, "item": "credit_ch02", "text": "CROP ROTATION / (SIDE B IS BLANK). BASS (D. NIXON)." },
+    { "chapter": 3, "item": "credit_ch03", "text": "GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON." }
+  ]
+}

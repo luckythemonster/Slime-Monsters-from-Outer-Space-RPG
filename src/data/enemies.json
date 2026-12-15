@@ -31,6 +31,205 @@
     ],
     "drops": []
   },
+  "dev_fish": {
+    "name": "Dev Fish",
+    "sprite": "pigeon_map",
+    "battleSprite": "pigeon_b",
+    "size": 32,
+    "stats": {
+      "hp": 12,
+      "atk": 2,
+      "def": 1,
+      "spd": 3
+    },
+    "xp": 3,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it's a dev-room fish.",
+    "skills": {
+      "poke": {
+        "name": "Poke",
+        "freq": "PHYS",
+        "pow": 60
+      }
+    },
+    "ai": [
+      {
+        "do": "poke",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": false,
+    "stacked": "DEV: the fish is on the pile. It is quiet there.",
+    "served": "DEV: {name} has been served. It eats page one."
+  },
+  "dev_cart": {
+    "name": "Dev Cart",
+    "sprite": "scooter",
+    "battleSprite": "scooter_b",
+    "size": 32,
+    "stats": {
+      "hp": 60,
+      "atk": 2,
+      "def": 2,
+      "spd": 4
+    },
+    "xp": 3,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it's a dev-room cart.",
+    "skills": {
+      "squeak": {
+        "name": "Squeak",
+        "freq": "NOISE",
+        "pow": 40,
+        "loud": 3
+      }
+    },
+    "ai": [
+      {
+        "do": "squeak",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "traits": {
+      "loud": true
+    },
+    "stacked": "DEV: the cart is on its side. All four wheels are quiet."
+  },
+  "dev_catalog": {
+    "name": "Dev Catalog",
+    "sprite": "obj_kiosk",
+    "battleSprite": "billboard_b",
+    "size": 64,
+    "stats": {
+      "hp": 90,
+      "atk": 2,
+      "def": 2,
+      "spd": 2
+    },
+    "xp": 3,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it's a dev-room card catalog.",
+    "skills": {
+      "poke": {
+        "name": "Poke",
+        "freq": "PHYS",
+        "pow": 60
+      }
+    },
+    "ai": [
+      {
+        "do": "poke",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": []
+  },
+  "dev_tomato": {
+    "name": "Dev Tomato",
+    "sprite": "slush_map",
+    "battleSprite": "slush_b",
+    "size": 32,
+    "stats": {
+      "hp": 80,
+      "atk": 2,
+      "def": 2,
+      "spd": 3
+    },
+    "xp": 3,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it's a dev-room tomato.",
+    "skills": {
+      "poke": {
+        "name": "Poke",
+        "freq": "PHYS",
+        "pow": 60
+      }
+    },
+    "ai": [
+      {
+        "do": "poke",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": "DEV: is that a dog? Does it have papers?",
+    "talk": {
+      "bar": "PRIDE",
+      "start": 80,
+      "max": 100,
+      "tag": "grew",
+      "states": [
+        {
+          "id": "heritage",
+          "says": "DEV: I am an heirloom.",
+          "read": "My brain thinks it wants to be looked at.",
+          "drop": 40,
+          "handles": [
+            {
+              "id": "admire",
+              "label": "ADMIRE",
+              "line": "DEV: you are a beautiful tomato, man.",
+              "fit": true
+            },
+            {
+              "id": "agree",
+              "label": "AGREE",
+              "line": "DEV: totally, man.",
+              "answer": "DEV: do not agree with me. Look at me."
+            },
+            {
+              "id": "reframe",
+              "label": "REFRAME",
+              "line": "DEV: what if you are a fruit, man?",
+              "answer": "DEV: I know what I am."
+            }
+          ]
+        },
+        {
+          "id": "drawer",
+          "says": "DEV: it was dark in the drawer.",
+          "read": "My brain thinks it has been alone.",
+          "drop": 40,
+          "handles": [
+            {
+              "id": "relate",
+              "label": "RELATE",
+              "line": "DEV: I have been in a drawer, man.",
+              "fit": true
+            },
+            {
+              "id": "listen",
+              "label": "LISTEN",
+              "line": "...",
+              "answer": "DEV: say something."
+            },
+            {
+              "id": "admire",
+              "label": "ADMIRE",
+              "line": "DEV: nice drawer, man.",
+              "answer": "DEV: it was not nice."
+            }
+          ]
+        }
+      ],
+      "leave": "DEV: the Tomato rolls off. It has been seen.",
+      "flag": "devTomatoTalked"
+    }
+  },
   "drone": {
     "name": "Retrieval Drone",
     "fullName": "Vanguard Retrieval Drone",

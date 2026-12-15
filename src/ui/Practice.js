@@ -1,5 +1,5 @@
-// Runs the PRACTICE page until the player backs out: the grid (PracticePanel), the question, the chop spent.
-// The pause menu opens it, and so does the `practice` script command the first time a chop arrives.
+// Runs the PRACTICE page until the player backs out: the grid (PracticePanel), the question, the jammy spent.
+// The pause menu opens it, and so does the `practice` script command the first time a jammy arrives.
 import practice from '../data/practice.json';
 import { audioCall } from '../engine/Audio.js';
 import { buyNode, findNode, practicing } from '../engine/Practice.js';
@@ -18,7 +18,7 @@ export async function runPractice(ui, state, closed = () => false) {
   for (;;) {
     const members = practicing(practice, party.members);
     if (!members.length) { await ui.say({ text: 'Nobody here has anything to practice.', who: 'narrator' }); return; }
-    const res = await ui.practice({ practice, members, nameOf, chapter: state.chapter || 1, sel });
+    const res = await ui.practice({ practice, members, nameOf, chapter: state.chapter || 1, flags: state.flags, sel });
     if (closed() || !res || res.type !== 'node') return;
     sel = res.sel || sel;
     const member = party.get(res.member);
@@ -27,7 +27,7 @@ export async function runPractice(ui, state, closed = () => false) {
     const pick = await ui.choice([`Learn ${found.node.name}`, 'Not yet'], { cancelIndex: 1 });
     if (closed()) return;
     if (pick === 0) {
-      const bought = buyNode(practice, member, res.node, state.chapter || 1);
+      const bought = buyNode(practice, member, res.node, state.chapter || 1, state.flags);
       if (bought.ok) {
         audioCall('sfx', 'item');
         await ui.toast(`${nameOf(res.member)} learned ${found.node.name}.`);

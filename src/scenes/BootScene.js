@@ -9,6 +9,7 @@ import { makeAudioShim, isAudioEngine } from '../engine/Audio.js';
 import { Settings } from '../engine/Settings.js';
 import { PARAMS, PIXEL_FONT, WIDTH, HEIGHT } from '../config.js';
 import { registerAtlasFrames, hasUiFrames, UI_KEY, REQUIRED_FRAMES } from '../ui/atlas.js';
+import { registerSmallType } from '../ui/SmallType.js';
 
 // Non-eager globs: an empty object when src/audio/ is not there yet, a lazy loader when it is.
 const audioLoaders = import.meta.glob('/src/audio/AudioEngine.js');
@@ -46,6 +47,7 @@ export default class BootScene extends Phaser.Scene {
       if (named && this.textures.exists(key)) registerAtlasFrames(this.textures, key, entry);
     }
     if (!hasUiFrames(this.textures)) buildFallbackUiAtlas(this);
+    registerSmallType(this);
     this.registerAnimations(manifest);
     this.makeBlankTexture();
 

@@ -1,12 +1,17 @@
 // ExploreScene: overworld — map, player, followers, NPCs, triggers, exits, enemies, night dressing
-// and the camera effects (ARCHITECTURE §4, §10, §12.3; DESIGN.md E12, E14–E17).
+// and the camera effects (ARCHITECTURE §4, §10, §12.3; DESIGN.md E12, E14–E17). Chapter 3 adds the room's word
+// (the SHHH meter, engine/Noise.js), the live deadline tag (engine/Deadline.js), the bench, statuses a member
+// carries from map to map, and the band helping with a pickup (docs/chapters/CH03_DESIGN.md).
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { TILE, DEPTH, PIXEL_FONT, PARAMS, FADE_MS, WIDTH, HEIGHT, scaleMs } from '../config.js';
-import { buildMap, isSolidAt } from '../engine/MapLoader.js';
-import { Entity, DELTA } from '../engine/Entities.js';
+import { buildMap, isSolidAt, tileNamesAt } from '../engine/MapLoader.js';
+import { Entity, DELTA, PATH_DIR } from '../engine/Entities.js';
 import { dressedSheet, gearRoot, gearSignature } from '../engine/Gear.js';
-import { EventRunner, SAVE_PROMPT } from '../engine/EventRunner.js';
+import { EventRunner, SAVE_PROMPT, pathTo } from '../engine/EventRunner.js';
+import * as Deadline from '../engine/Deadline.js';
+import { FIELD, FieldMeter, noiseRecord, shown, addLetters, setLetters, thinLevel, tilesApart } from '../engine/Noise.js';
+import { fieldStatuses, fieldSheetVar, isBenched } from '../engine/battle/setup.js';
 import { evaluate } from '../engine/Conditions.js';
 import { audioCall } from '../engine/Audio.js';
 import InteractHints from '../engine/InteractHints.js';
@@ -18,6 +23,10 @@ const BEND_STRIP = 8; // px
 const TEAR_SPLIT = 112; // y of the panel tear
 /** `camera.shake` intensity → whole pixels (DESIGN.md "Transitions"). */
 const SHAKE_PX = [[0.01, 1], [0.02, 2], [0.03, 4], [0.04, 6]];
+/** The room's word on the map: a letter that is out, one that is lit, and the last one (the battle HUD draws the same). */
+const NOISE_COLORS = { dark: '#5c6068', lit: '#ffffff', last: '#ff5a5a' };
+/** What a word sounds like when it lands, unless the script names a sound (`sfx`). */
+const WORD_SFX = { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big', shh: 'shush', shh_long: 'shush', whack: 'crash_big' };
 
 function hexToRgb(color, fallback = [0, 0, 0]) {
   if (typeof color === 'number') return [(color >> 16) & 255, (color >> 8) & 255, color & 255];
@@ -64,6 +73,14 @@ export default class ExploreScene extends Phaser.Scene {
     this.ambientTimer = null;
     this.deadline = null;
     this.stepCount = 0;
+    /** The room's word (engine/Noise.js): the counters between letters, the word on the HUD, and a Shush in progress. */
+    this.meter = new FieldMeter();
+    this.noiseHud = null;
+    this.shushing = false;
+    /** How the player took their last step ('walk' | 'run'): running is loud. */
+    this.lastStepSpeed = 'walk';
+    /** Holds on the deadline clock (the save prompt, a script spinning it down). While any is open it does not run. */
+    this.clockHolds = 0;
     /** Glints and the talk bubble (InteractHints.js); rebuilt with every start of the scene. */
     this.hints = new InteractHints(this);
   }
@@ -140,6 +157,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.overlay = null;
     this.lights = [];
     this.deadline = null;
+    this.noiseHud = null;
     this.fx = { shake: null, objects: [] };
     if (this.textures.exists(SNAP_KEY)) this.textures.remove(SNAP_KEY);
   }
@@ -177,7 +195,7 @@ export default class ExploreScene extends Phaser.Scene {
     const chars = this.gameData.characters.characters;
     // A vehicle map (`"playerSheet": "van_map"`) draws the band as what it is riding in: one tile of collision,
     // whatever the frame size. Such a map also sets `"followers": false`.
-    const sprite = def.playerSheet || this.playerSheet(leader && chars[leader.id] ? chars[leader.id].sprite : 'lucky');
+    const sprite = def.playerSheet || this.playerSheet(leader && chars[leader.id] ? chars[leader.id].sprite : 'lucky', leader ? leader.id : null);
     this.player = new Entity(this, {
       id: 'player', type: 'player', sprite, behavior: 'idle',
       x: x ?? def.spawn.x, y: y ?? def.spawn.y, facing: facing || def.spawn.facing,
@@ -197,6 +215,10 @@ export default class ExploreScene extends Phaser.Scene {
     this.startAmbient(def.ambient);
     this.stepCount = 0;
     this.refreshDeadline();
+    // The word: its letters go out when the band walks onto a map that is not listening.
+    this.meter.reset();
+    if (!this.noiseRec()) setLetters(this.state, 0);
+    this.refreshNoise();
     this.events.emit('mapload', mapId);
   }
 
@@ -214,36 +236,223 @@ export default class ExploreScene extends Phaser.Scene {
 
   /**
    * The sheet a follower walks in: a gait a script set for them (`flags.gait_<id>`: Diego crawling out of the
-   * raid), else the map's field-status sheet, else their own.
+   * raid), else the sheet of a status they carry (`{"fieldStatus": …}`: Phoenix DRAGGING the amp), else the map's
+   * field-status sheet, else their own.
    */
   followerSheet(id) {
     const chars = this.gameData.characters.characters;
     const base = chars[id] ? chars[id].sprite : id;
     const gait = this.state.flags[`gait_${id}`];
     if (typeof gait === 'string' && gait && this.manifest && this.manifest[gait]) return gait;
+    const carried = this.carriedSheet(id);
+    if (carried) return carried;
     const fs = this.fieldStatus();
     if (fs && fs.who === id && fs.sheet && this.manifest && this.manifest[fs.sheet]) return fs.sheet;
     return base;
   }
 
-  /**
-   * The deadline tag (docs/chapters/CH02_DESIGN.md "UI and presentation"): a small label at the top right of the
-   * map, shown while `vars.deadlineLabel` is set. Chapter 2 shows EVICTION: PENDING; Chapter 3 makes it count.
-   */
-  refreshDeadline() {
-    const label = this.state.vars.deadlineLabel;
-    const text = label ? `${label}${this.state.vars.deadlineValue !== undefined && this.state.vars.deadlineValue !== '' ? `: ${this.state.vars.deadlineValue}` : ''}` : '';
-    if (!text) {
-      if (this.deadline) { this.deadline.back.destroy(); this.deadline.text.destroy(); this.deadline = null; }
+  /** The sheet of a status a member carries from map to map (`vars.fieldSheet_<id>`), when the art exists. */
+  carriedSheet(id) {
+    const sheet = id ? this.state.vars[fieldSheetVar(id)] : null;
+    return typeof sheet === 'string' && sheet && this.manifest && this.manifest[sheet] ? sheet : null;
+  }
+
+  /** A script changed what a member carries (`{"fieldStatus": …}`): their map sprite changes now, mid-scene. */
+  refreshFieldSheet(who) {
+    const leader = this.state.party.members[0];
+    const chars = this.gameData.characters.characters;
+    if (leader && leader.id === who && this.player) {
+      if (this.mapDef && this.mapDef.playerSheet) return;
+      const want = this.playerSheet(chars[who] ? chars[who].sprite : who, who);
+      if (this.player.sheet !== want) this.player.setSheet(want);
       return;
     }
-    if (this.deadline && this.deadline.text.active && this.deadline.text.text === text) return;
-    if (this.deadline) { this.deadline.back.destroy(); this.deadline.text.destroy(); }
-    const w = text.length * 8 + 8;
-    const back = this.add.rectangle(WIDTH - 4 - w, 4, w, 12, 0x10101c, 0.9).setOrigin(0, 0).setScrollFactor(0).setDepth(DEPTH.OVER + 40).setStrokeStyle(1, 0xd83030);
-    const t = this.add.text(WIDTH - w, 6, text, { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ff5a5a', resolution: 1 }).setScrollFactor(0).setDepth(DEPTH.OVER + 41);
-    back.isFx = true; t.isFx = true;
-    this.deadline = { back, text: t };
+    const f = this.follower(who);
+    if (!f) return;
+    const want = this.followerSheet(who);
+    if (f.wantSheet !== want) f.setSheet(want);
+    f.wantSheet = want;
+  }
+
+  /**
+   * The deadline tag (docs/chapters/CH02_DESIGN.md "UI and presentation"): a small label at the top right of the
+   * map, shown while `vars.deadlineLabel` is set. Chapter 2 shows EVICTION: PENDING. Chapter 3 makes it count
+   * (engine/Deadline.js): a live clock is white, red under two minutes, and blinks at 0:00.
+   */
+  refreshDeadline() {
+    const tag = Deadline.tag(this.state);
+    let d = this.deadline;
+    if (!tag) {
+      if (d) { d.back.destroy(); d.text.destroy(); this.deadline = null; }
+      return;
+    }
+    if (!d || !d.text.active || d.len !== tag.text.length) {
+      if (d) { d.back.destroy(); d.text.destroy(); }
+      const w = tag.text.length * 8 + 8;
+      const back = this.add.rectangle(WIDTH - 4 - w, 4, w, 12, 0x10101c, 0.9).setOrigin(0, 0).setScrollFactor(0).setDepth(DEPTH.OVER + 40);
+      const t = this.add.text(WIDTH - w, 6, tag.text, { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ff5a5a', resolution: 1 }).setScrollFactor(0).setDepth(DEPTH.OVER + 41);
+      back.isFx = true; t.isFx = true;
+      d = this.deadline = { back, text: t, len: tag.text.length, look: null };
+    }
+    if (d.text.text !== tag.text) d.text.setText(tag.text);
+    // A label that is not counting is red, as Chapter 2 drew it. A live clock is white until two minutes are left.
+    const look = tag.live && !tag.urgent ? 'calm' : 'red';
+    if (d.look !== look) {
+      d.look = look;
+      d.text.setColor(look === 'calm' ? '#f8f8f8' : '#ff5a5a');
+      d.back.setStrokeStyle(1, look === 'calm' ? 0xc8ccd4 : 0xd83030);
+    }
+    d.text.setVisible(!(tag.out && Math.floor(this.time.now / 500) % 2 === 1));
+  }
+
+  /** One frame of the live clock: the field and its cutscenes are play time (engine/Deadline.js). */
+  tickDeadline(delta) {
+    if (!Deadline.isLive(this.state)) return;
+    if (this.clockHolds === 0) {
+      const r = Deadline.tick(this.state, delta);
+      if (r && r.out) audioCall('sfx', 'phone_buzz');
+      else if (r && r.second) audioCall('sfx', 'tick', { volume: 0.5 });
+    }
+    this.refreshDeadline();
+  }
+
+  /** Hold the deadline clock (`true`) or let it go (`false`). Counted, so two holders can overlap. */
+  holdClock(on) {
+    this.clockHolds = Math.max(0, this.clockHolds + (on ? 1 : -1));
+  }
+
+  // ---- the room's word (docs/chapters/CH03_DESIGN.md "The SHHH meter") --------------------------------
+
+  /** The map's noise record while the room is listening (engine/Noise.js), or null. `__slime.noise = 'off'` turns it off. */
+  noiseRec() {
+    if (typeof window !== 'undefined' && window.__slime && window.__slime.noise === 'off') return null;
+    return noiseRecord(this.mapDef, this.state, evaluate);
+  }
+
+  /**
+   * Draw the word at the top left of the map, one letter per unit: a lit letter is white and the last one is red.
+   * A map that is not listening has no word. The map's song thins with it (`"thin"`).
+   */
+  refreshNoise() {
+    const rec = this.noiseRec();
+    let hud = this.noiseHud;
+    if (hud && (!rec || hud.word !== rec.word || !hud.back.active)) {
+      hud.back.destroy();
+      for (const t of hud.letters) t.destroy();
+      hud = this.noiseHud = null;
+    }
+    if (!rec) { audioCall('setMusicThin', 0); return; }
+    if (!hud) {
+      const back = this.add.rectangle(4, 4, rec.max * 8 + 8, 12, 0x10101c, 0.9).setOrigin(0, 0).setScrollFactor(0).setDepth(DEPTH.OVER + 40).setStrokeStyle(1, 0x5c6068);
+      back.isFx = true;
+      const letters = [...rec.word].map((ch, i) => {
+        const t = this.add.text(8 + i * 8, 6, ch, { fontFamily: PIXEL_FONT, fontSize: '8px', color: NOISE_COLORS.dark, resolution: 1 }).setScrollFactor(0).setDepth(DEPTH.OVER + 41);
+        t.isFx = true;
+        return t;
+      });
+      hud = this.noiseHud = { back, letters, word: rec.word, lit: -1 };
+    }
+    const lit = shown(this.state, rec);
+    if (hud.lit !== lit) {
+      hud.lit = lit;
+      hud.letters.forEach((t, i) => t.setColor(i < lit ? (i === hud.letters.length - 1 ? NOISE_COLORS.last : NOISE_COLORS.lit) : NOISE_COLORS.dark));
+    }
+    audioCall('setMusicThin', thinLevel(this.state, rec));
+  }
+
+  /**
+   * Light letters (or, with a negative number, put some out), redraw the word, and call the Shush when the last
+   * one lights. True when it did.
+   */
+  lightLetters(rec, n) {
+    const r = addLetters(this.state, rec, n);
+    if (!r.delta) return false;
+    if (r.delta > 0) audioCall('sfx', 'letter_on', { volume: 0.5 });
+    this.refreshNoise();
+    if (!r.shush) return false;
+    this.fieldShush(rec);
+    return true;
+  }
+
+  /** One frame with the player in control: loud things in earshot light letters, and quiet puts them out. */
+  tickNoise(delta) {
+    const rec = this.noiseRec();
+    if (!rec || rec.hold !== null || this.shushing) return;
+    const p = this.player;
+    const sources = [];
+    for (const e of this.entities.values()) {
+      const n = e.def && e.def.noise;
+      if (!n || e === p || !e.active || e.type === 'follower') continue;
+      if (tilesApart(e.tileX, e.tileY, p.tileX, p.tileY) <= (n.radius ?? FIELD.nearTiles)) sources.push({ id: e.id, every: n.every, sfx: n.sfx });
+    }
+    const n = this.meter.tick(delta, { sources, running: p.moving && this.lastStepSpeed === 'run' });
+    if (n > 0) audioCall('sfx', sources[0].sfx || 'squeak', { volume: 0.6 });
+    if (n) this.lightLetters(rec, n);
+  }
+
+  /** The player finished a step of their own: a run, or a creaky board, lights letters. True on a Shush. */
+  stepNoise() {
+    const rec = this.noiseRec();
+    if (!rec || rec.hold !== null || this.shushing) return false;
+    const p = this.player;
+    let creak = rec.creak.length > 0 && tileNamesAt(this.mapDef, p.tileX, p.tileY).some((name) => rec.creak.includes(name));
+    if (!creak) for (const e of this.entities.values()) if (e !== p && e.def && e.def.creak && e.active && e.tileX === p.tileX && e.tileY === p.tileY) { creak = true; break; }
+    if (creak) audioCall('sfx', 'squeak', { volume: 0.6, pitch: 0.5 });
+    const n = this.meter.step({ ran: this.lastStepSpeed === 'run', creak });
+    return n ? this.lightLetters(rec, n) : false;
+  }
+
+  /**
+   * Ten letters on the field is a Shush: the word fills the screen, the room holds still, and every enemy within
+   * eight tiles gives chase. A fight that starts inside that chase opens with the band SHUSHED (startBattle). The
+   * chase ends at the fight (onEnemyTouch puts the enemy back to what it was doing), or when the band leaves the map.
+   */
+  async fieldShush(rec) {
+    if (this.shushing) return;
+    this.shushing = true;
+    this.lockInput(true);
+    const mapId = this.mapId;
+    try {
+      setLetters(this.state, 0);
+      this.meter.reset();
+      if (rec.counter) this.state.inc(`vars.${rec.counter}`, 1);
+      audioCall('sfx', 'shush');
+      await services.ui.bigWord({ word: 'shh', text: `${rec.word}!`, fill: true, ms: scaleMs(FIELD.freezeMs), shake: scaleMs(300) });
+      if (mapId !== this.mapId || !this.player) return;
+      this.refreshNoise();
+      for (const e of this.entities.values()) {
+        if (e.type !== 'enemy' || e.engaged || !e.active) continue;
+        if (tilesApart(e.tileX, e.tileY, this.player.tileX, this.player.tileY) > FIELD.chaseTiles) continue;
+        if (!e.shushFrom) e.shushFrom = { behavior: e.behavior, sight: e.sight };
+        e.behavior = 'chase';
+        e.sight = Math.max(e.sight || 0, FIELD.chaseSight);
+        e.shushChase = true;
+        e.nextThink = 0;
+        e.showEmote('!', 500);
+      }
+    } finally {
+      this.shushing = false;
+      this.lockInput(false);
+    }
+    if (rec.onShush && this.scripts(rec.onShush) && mapId === this.mapId && !this.leaving) await this.runner.run(rec.onShush, { hook: 'shush' });
+  }
+
+  /**
+   * `{"noise": …}` from a script: `letters` sets them, `add` lights some (or puts some out) and stops one short of
+   * a Shush, `fade` puts them all out.
+   */
+  scriptNoise({ letters, add, fade } = {}) {
+    const rec = this.noiseRec();
+    const max = rec ? rec.max : 10;
+    if (letters !== undefined) setLetters(this.state, letters, max);
+    else if (fade) setLetters(this.state, 0);
+    else if (add && rec) {
+      const before = shown(this.state, rec);
+      const after = setLetters(this.state, Math.min(max - 1, before + add), max);
+      if (after > before) audioCall('sfx', 'letter_on', { volume: 0.5 });
+    }
+    this.meter.reset();
+    this.refreshNoise();
   }
 
   /**
@@ -293,7 +502,10 @@ export default class ExploreScene extends Phaser.Scene {
     for (const e of new Set([...this.entities.values(), ...this.followers])) e.refreshGear();
   }
 
-  playerSheet(base) {
+  playerSheet(base, id = null) {
+    // A status the leader carries wins (Lucky, BRUISED): it is what happened to them last.
+    const carried = this.carriedSheet(id);
+    if (carried) return carried;
     if (base === 'lucky' && this.state.flags.luckyRageLocked && this.manifest && this.manifest.lucky_rage) return 'lucky_rage';
     return base;
   }
@@ -358,7 +570,8 @@ export default class ExploreScene extends Phaser.Scene {
       if (want && !have) {
         if (cur) this.entities.delete(e.id); // a follower was parked under this id; the map NPC wins
         this.entities.set(e.id, new Entity(this, e));
-      } else if (!want && have && !cur.temporary) {
+      } else if (!want && have && !cur.temporary && !cur.claimed) {
+        // (`claimed`: a helper is on the way to pick it up. It is booked already, and it goes when they get there.)
         cur.destroy();
         this.entities.delete(e.id);
       }
@@ -366,6 +579,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.refreshOverlay();
     this.refreshFollowers();
     this.refreshDeadline();
+    this.refreshNoise();
   }
 
   spawnEntity(def) {
@@ -419,7 +633,8 @@ export default class ExploreScene extends Phaser.Scene {
    */
   refreshFollowers() {
     if (!this.player || !this.mapDef) return;
-    const want = this.followersEnabled ? this.state.party.members.slice(1).map((m) => m.id) : [];
+    // A benched member is in the band and not in the line (`{"party": {"bench": id}}`).
+    const want = this.followersEnabled ? this.state.party.members.slice(1).filter((m) => !isBenched(this.state, m.id)).map((m) => m.id) : [];
     for (const f of [...this.followers]) {
       if (want.includes(f.memberId)) continue;
       if (this.entities.get(f.memberId) === f) this.entities.delete(f.memberId);
@@ -461,6 +676,7 @@ export default class ExploreScene extends Phaser.Scene {
   trailFollowers(fromX, fromY, speed) {
     let tx = fromX, ty = fromY;
     for (const f of this.followers) {
+      if (f.fetching) continue; // off picking something up (helperPickup): the line closes up without them
       const px = f.tileX, py = f.tileY;
       if (!f.moving && (px !== tx || py !== ty)) {
         const dist = Math.abs(tx - px) + Math.abs(ty - py);
@@ -515,6 +731,7 @@ export default class ExploreScene extends Phaser.Scene {
 
   update(time, delta) {
     this.state.tick(delta);
+    this.tickDeadline(delta);
     if (this.debugText && this.player && this.game.loop.frame % 10 === 0) {
       this.debugText.setText(`${this.mapId} ${this.player.tileX},${this.player.tileY} ${Math.round(this.game.loop.actualFps)}fps`);
     }
@@ -526,6 +743,8 @@ export default class ExploreScene extends Phaser.Scene {
     const frozen = this.inputLocked;
     if (!frozen) for (const e of this.entities.values()) if (e !== this.player) e.updateBehavior(time);
     if (this.inputLocked) return; // re-read: a behavior above may have started an encounter (lockInput) this frame
+    this.tickNoise(delta);
+    if (this.inputLocked) return; // the last letter lit: the room is holding still
 
     const input = services.input;
     if (input.justPressed('menu')) { this.openMenu(); return; }
@@ -555,6 +774,8 @@ export default class ExploreScene extends Phaser.Scene {
   /** Bajonka's clipboard for a `save` entity (interact, or SAVE in the pause menu next to her). */
   runSave(e) {
     this.player.faceToward(e);
+    // A save point with a script of its own runs that (Chapter 3: `ch03_save`, the contract gag and the new page).
+    if (e.def.script && this.scripts(e.def.script)) return this.runner.run(e.def.script, { entity: e });
     return this.runner.run([
       { sfx: 'sneeze' },
       { say: 'Bajonka holds out the clipboard.', who: 'narrator' },
@@ -569,6 +790,7 @@ export default class ExploreScene extends Phaser.Scene {
 
   /** Called by Entity when a step begins (followers trail the leader, E14). */
   onEntityStepStart(entity, fromX, fromY, speed) {
+    if (entity === this.player) this.lastStepSpeed = speed === 'run' ? 'run' : 'walk';
     if (entity === this.player && this.followers.length && (!this.runner.running || entity.trailBand)) this.trailFollowers(fromX, fromY, speed);
   }
 
@@ -612,6 +834,8 @@ export default class ExploreScene extends Phaser.Scene {
         this.runner.run(z.script);
         return;
       }
+      // After the zones, so an exit or a trigger on this tile wins. A Shush owns the rest of the step.
+      if (this.stepNoise()) return;
     }
     this.checkEnemyContact(entity);
   }
@@ -641,7 +865,8 @@ export default class ExploreScene extends Phaser.Scene {
    */
   async onEnemyTouch(enemy, { initiator = 'enemy', emote = true } = {}) {
     if (enemy.engaged || !enemy.active || this.inputLocked || this.leaving) return;
-    const behavior = enemy.behavior;
+    // What it goes back to after a BAIL. A chase a Shush started ends at this fight.
+    const behavior = enemy.shushFrom ? enemy.shushFrom.behavior : enemy.behavior;
     enemy.engaged = true;
     this.lockInput(true);
     try {
@@ -653,7 +878,12 @@ export default class ExploreScene extends Phaser.Scene {
       if (enemy.def.script) {
         await this.runner.run(enemy.def.script, { entity: enemy, ambush, onBattle: (r) => { result = r; } });
       } else {
-        result = await this.startBattle(enemy.def.encounter, { ambush });
+        result = await this.startBattle(enemy.def.encounter, { ambush, shushed: !!enemy.shushChase });
+      }
+      if (enemy.shushFrom) {
+        enemy.sight = enemy.shushFrom.sight;
+        enemy.shushFrom = null;
+        enemy.shushChase = false;
       }
       if (result === 'win') {
         if (enemy.def.setOnWin) this.state.set(enemy.def.setOnWin, true);
@@ -675,20 +905,100 @@ export default class ExploreScene extends Phaser.Scene {
   /**
    * An SFX word lands on the map as an object ({"word": {"word": "squelch", "x", "y", "ms", "shake"}}): Toon 2
    * and up, sound effects are things. Tile coordinates (default: over the player). It drops in, holds and goes.
+   * With `fill` the word fills the screen on a panel of its own, and with `over` it is white on a blackout
+   * (UIScene.bigWord). `text` is what it says when there is no `word_<word>` art. `under` runs while the word
+   * is up: behind a `fill`, or after an ordinary word has landed.
    */
-  async showWord({ word = 'thud', x, y, ms = 900, shake = 0, sfx = null } = {}) {
+  async showWord({ word = 'thud', x, y, ms = 900, shake = 0, sfx = null, fill = false, over = false, text = null, color = null, ink = null, under = null } = {}) {
+    if (fill || over) {
+      if (sfx !== false) audioCall('sfx', sfx || WORD_SFX[word] || 'thud');
+      await services.ui.bigWord({ word, text, fill: !!fill, over: !!over, ms: scaleMs(ms), shake: scaleMs(shake), color, ink, under });
+      return;
+    }
     const key = `word_${word}`;
     const px = (x ?? this.player.tileX) * TILE + TILE / 2;
     const py = (y ?? this.player.tileY) * TILE;
     const obj = this.textures.exists(key)
       ? this.add.image(px, py - 48, key, 0).setOrigin(0.5, 1)
-      : this.add.text(px, py - 48, String(word).toUpperCase(), { fontFamily: PIXEL_FONT, fontSize: '16px', color: '#f8f8f8', resolution: 1 }).setOrigin(0.5, 1);
+      : this.add.text(px, py - 48, String(text || word).toUpperCase(), { fontFamily: PIXEL_FONT, fontSize: '16px', color: '#f8f8f8', resolution: 1 }).setOrigin(0.5, 1);
     obj.setDepth(DEPTH.OVER + 5);
-    if (sfx !== false) audioCall('sfx', sfx || { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big' }[word] || 'thud');
+    if (sfx !== false) audioCall('sfx', sfx || WORD_SFX[word] || 'thud');
     await new Promise((resolve) => this.tweens.add({ targets: obj, y: py, duration: scaleMs(260), ease: 'Bounce.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: resolve }));
     if (shake) this.shake(scaleMs(shake), 0.02);
+    if (typeof under === 'function') await under();
     await new Promise((resolve) => this.time.delayedCall(scaleMs(ms), resolve));
     obj.destroy();
+  }
+
+  // ---- the band helps (`{"pickup": …}`) ------------------------------------------------------------
+
+  /** A walkable route between two tiles as a path string (breadth-first over the collision grid), or null. */
+  routeTo(from, to, self = null) {
+    if (!this.built) return null;
+    const W = this.built.width, H = this.built.height;
+    const key = (tx, ty) => ty * W + tx;
+    const prev = new Map([[key(from.x, from.y), null]]);
+    const queue = [[from.x, from.y]];
+    for (let i = 0; i < queue.length; i++) {
+      const [tx, ty] = queue[i];
+      if (tx === to.x && ty === to.y) break;
+      for (const [ch, dx, dy] of [['U', 0, -1], ['D', 0, 1], ['L', -1, 0], ['R', 1, 0]]) {
+        const nx = tx + dx, ny = ty + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || prev.has(key(nx, ny))) continue;
+        if (!(nx === to.x && ny === to.y) && this.isBlocked(nx, ny, self)) continue;
+        prev.set(key(nx, ny), [tx, ty, ch]);
+        queue.push([nx, ny]);
+      }
+    }
+    if (!prev.has(key(to.x, to.y))) return null;
+    let path = '';
+    for (let cur = prev.get(key(to.x, to.y)); cur; cur = prev.get(key(cur[0], cur[1]))) path = cur[2] + path;
+    return path;
+  }
+
+  /**
+   * The player picked one up, so a helper picks up another: whoever has the least to carry walks to the nearest one
+   * left, faces it and takes it. It is booked the moment they set off (`book`), so a save in between stays true.
+   * Helpers are members standing in the room (a map NPC or a spawned stand-in under their id) or in the line.
+   * @param {{prefix: string, helpers: string[], book: (target: Entity) => void, sfx?: string|null}} o
+   * @returns {Entity|null} what the helper is going for
+   */
+  helperPickup({ prefix, helpers = [], book, sfx = null }) {
+    const dist = (a, b) => tilesApart(a.tileX, a.tileY, b.tileX, b.tileY);
+    const left = [...this.entities.values()].filter((e) => e.active && !e.claimed && e !== this.player && typeof e.id === 'string' && prefix && e.id.startsWith(prefix));
+    const crew = helpers.map((id) => this.entities.get(id) || this.follower(id)).filter((h) => h && h.active && h.visible && h !== this.player);
+    if (!left.length || !crew.length) return null;
+    const nearest = (h) => left.reduce((best, e) => (!best || dist(h, e) < dist(h, best) ? e : best), null);
+    crew.sort((a, b) => (a.fetching || 0) - (b.fetching || 0) || dist(a, nearest(a)) - dist(b, nearest(b)));
+    const h = crew[0];
+    const target = nearest(h);
+    target.claimed = true;
+    book(target);
+    h.fetching = (h.fetching || 0) + 1;
+    const mapId = this.mapId;
+    const fetch = async () => {
+      if (!h.active || !target.active || mapId !== this.mapId) return;
+      const goal = { x: target.tileX, y: target.tileY };
+      // Around the furniture when there is a way, and straight there when there is not. The last step is the reach.
+      const route = this.routeTo({ x: h.tileX, y: h.tileY }, goal, h) ?? pathTo(h, goal);
+      await h.walkPath(route.slice(0, -1), { ghost: true });
+      if (!h.active || mapId !== this.mapId) return;
+      const reach = PATH_DIR[route.slice(-1)];
+      if (reach) h.face(reach);
+      await h.pause(scaleMs(180));
+      if (target.active && mapId === this.mapId) {
+        this.despawnEntity(target.id);
+        if (sfx) audioCall('sfx', sfx, { volume: 0.5 });
+      }
+    };
+    h.fetchChain = (h.fetchChain || Promise.resolve()).then(fetch).catch((err) => console.warn('[explore] helper pickup failed', err)).then(async () => {
+      h.fetching = Math.max(0, (h.fetching || 0) - 1);
+      // Someone from the line walks back to it when they have nothing left to fetch.
+      if (!h.fetching && h.active && h.type === 'follower' && mapId === this.mapId && this.player) {
+        await h.walkPath(this.routeTo({ x: h.tileX, y: h.tileY }, { x: this.player.tileX, y: this.player.tileY }, h) ?? '', { ghost: true });
+      }
+    });
+    return target;
   }
 
   // ---- sub-scenes --------------------------------------------------------------------------------
@@ -696,15 +1006,32 @@ export default class ExploreScene extends Phaser.Scene {
   /**
    * Launch Battle, sleep until it calls back (ARCHITECTURE §12.4).
    * @param {string} encounterId
-   * @param {{ambush?: boolean}} [opts] ambush: the enemy touched the player from behind (enemies act first in round 1)
+   * @param {{ambush?: boolean, shushed?: boolean}} [opts] ambush: the enemy touched the player from behind (enemies
+   *        act first in round 1). shushed: the fight starts inside the chase after a Shush (the band opens SHUSHED).
    */
-  async startBattle(encounterId, { ambush = false } = {}) {
+  async startBattle(encounterId, { ambush = false, shushed = false } = {}) {
     const encounter = this.gameData.encounters[encounterId];
     if (!encounter) { console.error(`[explore] unknown encounter "${encounterId}"`); return 'win'; }
     services.ui.closeAll();
     audioCall('sfx', 'kraaang');
     await services.ui.fade('out', scaleMs(200));
-    return this.runSub('Battle', { encounterId, encounter, background: this.mapDef.battleBackground || 'street', ambush: !!ambush, fieldStatus: this.fieldStatus() });
+    // It is one meter on the field and in battle: the fight opens with the letters the map had lit…
+    const rec = this.noiseRec();
+    const mapId = this.mapId;
+    const result = await this.runSub('Battle', {
+      encounterId, encounter, background: this.mapDef.battleBackground || 'street', ambush: !!ambush,
+      fieldStatus: fieldStatuses(this.state, this.fieldStatus()),
+      noise: rec ? { word: rec.word, decay: rec.decay, counter: rec.counter, letters: shown(this.state, rec) } : null,
+      shushed: !!shushed, winSting: this.mapDef.winSting || null,
+    });
+    // …and hands back what it has left. (The set draws the word under a slip and lights nothing: `stage`.)
+    const left = services.lastBattle && services.lastBattle.encounterId === encounterId ? services.lastBattle.noise : null;
+    if (rec && left && mapId === this.mapId) {
+      if (!left.stage && rec.hold === null) setLetters(this.state, left.letters, rec.max);
+      this.meter.reset();
+      this.refreshNoise();
+    }
+    return result;
   }
 
   /** Launch a special scene (e.g. 'Freefall') and sleep until it calls back. */

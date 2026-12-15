@@ -200,5 +200,29 @@
     "type": "key",
     "price": 0,
     "desc": "It's a number."
+  },
+  "tab_overdue": {
+    "name": "Tab (OVERDUE)",
+    "type": "key",
+    "price": 0,
+    "desc": "A strip off the community board. One word. The word is OVERDUE."
+  },
+  "credit_ch01": {
+    "name": "Credit: Cedar Avenue",
+    "type": "key",
+    "price": 0,
+    "desc": "CEDAR AVENUE, VOL. 4. TRACK 9. BASS: DALE NIXON."
+  },
+  "credit_ch02": {
+    "name": "Credit: Crop Rotation",
+    "type": "key",
+    "price": 0,
+    "desc": "CROP ROTATION / (SIDE B IS BLANK). BASS (D. NIXON)."
+  },
+  "credit_ch03": {
+    "name": "Credit: Rust & Bile",
+    "type": "key",
+    "price": 0,
+    "desc": "GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON."
   }
 }

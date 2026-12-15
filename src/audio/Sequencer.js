@@ -83,6 +83,11 @@ export function validateSong(song) {
       });
     }
   }
+  // `thin`: the voices a song gives up, in order, as the room gets loud (AudioEngine.setMusicThin).
+  if (song.thin !== undefined) {
+    if (!Array.isArray(song.thin)) errs.push(`${id}: thin must be an array of channel names`);
+    else for (const name of song.thin) if (!song.channels[name]) errs.push(`${id}: thin names unknown channel "${name}"`);
+  }
   song.order.forEach((bar, b) => {
     if (!bar || typeof bar !== 'object') { errs.push(`${id}: order[${b}] is not an object`); return; }
     for (const [name, pname] of Object.entries(bar)) {
@@ -197,6 +202,8 @@ export class Sequencer {
     this._timer = null;
     this._fadeEnd = 0;
     this._listeners = { tick: new Set(), end: new Set(), stop: new Set() };
+    /** Channel names that are not scheduled right now (setMuted). */
+    this._muted = new Set();
     if (onTick) this.on('tick', onTick);
     if (onEnd) this.on('end', onEnd);
     this._onVisibility = () => {
@@ -289,6 +296,17 @@ export class Sequencer {
   }
 
   /**
+   * Mute channels by name (an empty list plays them all). Takes hold with the next step scheduled: a note that is
+   * already ringing finishes, so a voice leaves at the end of its note and comes back on its next one.
+   */
+  setMuted(names = []) {
+    this._muted = new Set(names || []);
+    return this;
+  }
+
+  get mutedChannels() { return Array.from(this._muted); }
+
+  /**
    * Current playback position (null when not playing). `step` grows forever;
    * `songStep` wraps at the loop; `bar`/`beat`/`stepInBar` describe the song position.
    */
@@ -335,6 +353,7 @@ export class Sequencer {
   _scheduleStep(songStep, when) {
     const c = this.compiled;
     for (const ch of c.channels) {
+      if (this._muted.has(ch.name)) continue;
       const evs = ch.byStep.get(songStep);
       if (!evs) continue;
       for (const ev of evs) {

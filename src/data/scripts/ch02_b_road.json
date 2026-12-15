@@ -124,7 +124,7 @@
         { "text": "Clip it", "then": [
           { "battle": "ch02_toll_booth", "onWin": [
             { "set": { "flags.tollClipped": true } },
-            { "give": { "chops": 1, "who": ["lucky", "phoenix", "diego"], "toast": "CHOP +1 each. The till was open." } },
+            { "give": { "chops": 1, "who": ["lucky", "phoenix", "diego"], "toast": "JAMMY +1 each. The till was open." } },
             { "say": "...I said DON'T clip it.", "who": "lucky" },
             { "say": "My brain thinks I didn't.", "who": "phoenix" },
             { "say": "Then who did?", "who": "lucky" },
@@ -147,7 +147,7 @@
     ] },
     { "if": "!flags.practiceSeen && level('lucky') >= 9", "then": [
       { "set": { "flags.practiceSeen": true } },
-      { "toast": "CHOP +1. PRACTICE is in the menu.", "tip": true },
+      { "toast": "JAMMY +1. PRACTICE is in the menu.", "tip": true },
       { "practice": true }
     ] }
   ],

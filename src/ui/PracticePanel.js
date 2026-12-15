@@ -3,11 +3,11 @@
 // it cannot. The top row picks the member with left and right. The window under the grid says what the cursor is on.
 //
 // The panel is one modal. It resolves when the player backs out, or confirms on a node that is open: the caller
-// asks the question (there is no respec), spends the chop, and opens the panel again where it was.
+// asks the question (there is no respec), spends the jammy, and opens the panel again where it was.
 import Window from './Window.js';
 import { CHAR_W, LINE_H, FONT_SIZE, COLORS, DEPTH, SCREEN_W, textStyle, sfx, wrapWords } from './theme.js';
 import { UI_KEY } from './atlas.js';
-import { grid } from '../engine/Practice.js';
+import { grid, jammies } from '../engine/Practice.js';
 
 const X = 8;
 const Y = 8;
@@ -34,14 +34,16 @@ export default class PracticePanel {
    * @param {{id: string, chops?: number, nodes?: string[]}[]} o.members the members who have a tree
    * @param {(id: string) => string} o.nameOf
    * @param {number} o.chapter
+   * @param {Record<string, any>} [o.flags] the story flags (a branch the story opens reads one)
    * @param {{member?: number, row?: number, col?: number, slot?: number}} [o.sel] where the cursor starts
    */
-  constructor(ui, { practice, members, nameOf, chapter, sel = {} }) {
+  constructor(ui, { practice, members, nameOf, chapter, flags = null, sel = {} }) {
     this.ui = ui;
     this.practice = practice;
     this.members = members;
     this.nameOf = nameOf;
     this.chapter = chapter;
+    this.flags = flags;
     this.member = Math.max(0, Math.min(members.length - 1, sel.member | 0));
     // row -1 is the member row; rows 0..4 are the tiers.
     this.row = Number.isInteger(sel.row) ? sel.row : -1;
@@ -96,8 +98,8 @@ export default class PracticePanel {
     const ui = this.ui;
     const add = (o) => { this.gridObjects.push(o); return o; };
     const m = this.who;
-    this.grid = grid(this.practice, m, this.chapter);
-    this.chopsText.setText(`CHOPS ${m.chops || 0}`);
+    this.grid = grid(this.practice, m, this.chapter, this.flags);
+    this.chopsText.setText(`JAMMIES ${m.chops || 0}`);
     this.nameText.setText(this.members.length > 1 ? `< ${this.nameOf(m.id).toUpperCase()} >` : this.nameOf(m.id).toUpperCase());
     this.grid.branches.forEach((b, c) => {
       add(ui.add.text(COL_X + c * COL_W, HEAD_Y, b.name, textStyle(b.closed ? COLORS.disabled : COLORS.tip)).setDepth(this.depth + 2));
@@ -145,14 +147,14 @@ export default class PracticePanel {
       const n = (m.nodes || []).length;
       this.helpName.setText(this.nameOf(m.id));
       this.helpCost.setText('');
-      this.setHelp(`${n} learned. ${m.chops || 0} ${m.chops === 1 ? 'chop' : 'chops'} to spend.${this.members.length > 1 ? ' Left and right change the member.' : ''} A node bought stays bought.`);
+      this.setHelp(`${n} learned. ${jammies(m.chops || 0)} to spend.${this.members.length > 1 ? ' Left and right change the member.' : ''} A node bought stays bought.`);
       return;
     }
     this.cursor.setPosition(COL_X + this.col * COL_W + this.slot * SLOT_DX, ROW_Y + this.row * ROW_H);
     this.helpName.setText(cell.name);
     const tier = this.grid.rows[this.row];
     let cost = '';
-    if (cell.kind === 'node') cost = cell.state === 'owned' ? 'LEARNED' : `${tier.cost} ${tier.cost === 1 ? 'CHOP' : 'CHOPS'}`;
+    if (cell.kind === 'node') cost = cell.state === 'owned' ? 'LEARNED' : jammies(tier.cost).toUpperCase();
     this.helpCost.setText(cost);
     const tail = cell.kind === 'node' && cell.state !== 'owned' && !(cell.state === 'open' && cell.affordable) ? ` ${cell.reason}` : '';
     this.setHelp(`${cell.help}${tail}`);

@@ -27,6 +27,7 @@ npm test                    # everything; about 35 minutes
 npm test -- --chapter 2     # the fast tests, the build, and one chapter's suites
 node tests/data.test.mjs    # fast: every id in every data file resolves
 node tests/battle.test.mjs  # fast: the battle model and every scripted battle
+node tests/field.test.mjs   # fast: the room's word, the deadline clock and the TABS page
 node tests/gear.mjs         # browser: equipment drawn on the map and battle sprites
 node tests/chapter2.mjs     # browser: one chapter's honest playthrough (chapter2_wrong.mjs is its twin)
 python3 tools/gen_assets.py --check       # validate the ASCII art
@@ -136,3 +137,7 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   the drones were eased), the section sets up a 1 HP band, loses the boss on purpose, and retries it from the breach
   autosave, which keeps the HP the set left. The retry uses an unseeded RNG and can lose again until the drive times
   out. If it recurs, seed the retry or heal the band before it. Do not delete the check.
+- `tests/chapter2.mjs` hit a game over once in "Bajonka on the landing: step", then passed on the rerun. The
+  trench fights had left Diego and Warner down, and the duster caught the band on the ramp before it reached the
+  save point. The fights use an unseeded RNG. If it recurs, seed the trench fights or have the test heal before
+  the ramp. Do not delete the check.

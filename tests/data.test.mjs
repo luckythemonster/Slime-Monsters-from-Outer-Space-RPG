@@ -20,6 +20,8 @@ import { expandVars } from '../src/engine/TextVars.js';
 import { normalizeShop, stockFor, sellPrice, buyPrice } from '../src/engine/Shop.js';
 import { gearLayers, gearRoot, gearSignature } from '../src/engine/Gear.js';
 import { PASSIVES } from '../src/engine/battle/BattleModel.js';
+import { STATUS } from '../src/engine/battle/statuses.js';
+import { tabsPage } from '../src/engine/Tabs.js';
 import { nodeState, buyNode, grid, findNode, practicing } from '../src/engine/Practice.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,6 +34,7 @@ const equipment = readJson(path.join(DATA, 'equipment.json'));
 const enemies = readJson(path.join(DATA, 'enemies.json'));
 const encounters = readJson(path.join(DATA, 'encounters.json'));
 const start = readJson(path.join(DATA, 'start.json'));
+const tabs = readJson(path.join(DATA, 'tabs.json'));
 const manifestPath = path.join(ROOT, 'assets', 'generated', 'manifest.json');
 const devManifestPath = path.join(ROOT, 'assets', 'generated', '_dev_manifest.json');
 // Same merge as src/engine/Data.js: the art agent's manifest wins; _dev_manifest.json only fills gaps.
@@ -331,6 +334,21 @@ group('maps', (check) => {
       if (l.condition) { try { tokenize(l.condition); } catch (err) { check(false, `map ${id}: light condition parse: ${err.message}`); } }
     }
     if (m.followers !== undefined) check(typeof m.followers === 'boolean', `map ${id}: followers is a boolean`);
+    if (m.winSting !== undefined) check(m.winSting === 'quiet', `map ${id}: winSting "${m.winSting}" is quiet`);
+    // The room's word (src/engine/Noise.js): a map that listens. It is drawn at the top left, 8 px a letter, and the
+    // deadline tag sits at the top right: fourteen letters is what fits beside a clock.
+    if (m.noise !== undefined) {
+      const n = m.noise || {};
+      check(typeof n.word === 'string' && n.word.length >= 2 && n.word.length <= 14, `map ${id}: noise.word is 2 to 14 letters ("${n.word}")`);
+      if (n.decay !== undefined) check(Number.isInteger(n.decay) && n.decay >= 0, `map ${id}: noise.decay is a number of letters`);
+      if (n.counter !== undefined) check(/^[A-Za-z0-9_]+$/.test(n.counter), `map ${id}: noise.counter names a var`);
+      if (n.thin !== undefined) check(Number.isInteger(n.thin) && n.thin >= 1, `map ${id}: noise.thin is a number of letters`);
+      if (n.onShush !== undefined) check(!!scripts[n.onShush], `map ${id}: noise.onShush script "${n.onShush}" exists`);
+      if (n.creak !== undefined) check(Array.isArray(n.creak), `map ${id}: noise.creak is a list of tile names`);
+      if (Array.isArray(n.creak) && tileset) for (const name of n.creak) check(!!tileset.tiles[name], `map ${id}: noise.creak tile "${name}" exists in tileset ${m.tileset}`);
+      if (n.hold !== undefined) check(!!n.hold && Number.isInteger(n.hold.at) && n.hold.at >= 0 && n.hold.at <= String(n.word || '').length, `map ${id}: noise.hold.at is a number of letters`);
+      for (const cond of [n.condition, n.hold && n.hold.condition]) if (cond) { try { tokenize(cond); } catch (err) { check(false, `map ${id}: noise condition parse: ${err.message}`); } }
+    }
     const ids = new Set();
     for (const e of m.entities || []) {
       check(!ids.has(e.id), `map ${id}: duplicate entity id ${e.id}`); ids.add(e.id);
@@ -352,6 +370,13 @@ group('maps', (check) => {
       if (e.w !== undefined) check(Number.isInteger(e.w) && e.w >= 1 && e.x + e.w <= w, `map ${id}/${e.id}: w ${e.w} fits the map`);
       if (e.footprint !== undefined) check(Array.isArray(e.footprint) && e.footprint.length === 2 && e.footprint.every((n) => Number.isInteger(n) && n >= 1), `map ${id}/${e.id}: footprint [w,h]`);
       if (e.type === 'save' && e.prompt !== undefined) check(typeof e.prompt === 'string', `map ${id}/${e.id}: save prompt is a string`);
+      // A loud thing (the Squeaky Cart) and a creaky board light letters, so the map has to be listening.
+      if (e.noise !== undefined) {
+        const n = e.noise || {};
+        check(typeof e.noise === 'object' && (n.radius === undefined || (Number.isInteger(n.radius) && n.radius >= 1)) && (n.every === undefined || (Number.isFinite(n.every) && n.every >= 200)), `map ${id}/${e.id}: noise { radius, every }`);
+        check(!!m.noise, `map ${id}/${e.id}: a loud thing needs a map with a noise record`);
+      }
+      if (e.creak !== undefined) check(e.creak === true && !!m.noise, `map ${id}/${e.id}: creak is true, on a map with a noise record`);
       if (e.condition) {
         try { tokenize(e.condition); } catch (err) { check(false, `map ${id}/${e.id}: condition parse: ${err.message}`); }
       }
@@ -369,14 +394,47 @@ group('riffs', (check) => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// The battle screen's two text boxes (src/ui/BattleHUD.js MSG_COLS, src/scenes/BattleScene.js setBubble).
+const STRIP_COLS = 29;
+const BUBBLE_COLS = 26;
 group('encounters', (check) => {
   for (const [id, enc] of Object.entries(encounters)) {
     check(Array.isArray(enc.enemies) && enc.enemies.length > 0, `encounter ${id}: enemies`);
     for (const e of enc.enemies || []) check(!!enemies[e], `encounter ${id}: enemy "${e}" exists`);
+    // docs/chapters/CH03_DESIGN.md "Battle additions": the word's opening count, who is on stage, who BAJONKA skips.
+    if (enc.noiseStart !== undefined) check(Number.isInteger(enc.noiseStart) && enc.noiseStart >= 0 && enc.noiseStart <= 9, `encounter ${id}: noiseStart is 0 to 9 letters`);
+    if (enc.noise !== undefined) check(enc.noise === 'stage', `encounter ${id}: noise "${enc.noise}" is stage`);
+    if (enc.bajonka !== undefined) check(enc.bajonka === false, `encounter ${id}: bajonka is false, or it is not written`);
+    if (enc.only !== undefined) check(Array.isArray(enc.only) && enc.only.length > 0 && enc.only.every((c) => !!characters.characters[c]), `encounter ${id}: only names band members`);
+    if (enc.allyTargets !== undefined) check(Array.isArray(enc.allyTargets) && enc.allyTargets.every((e) => (enc.enemies || []).includes(e)), `encounter ${id}: allyTargets are enemies in this fight`);
   }
   for (const [id, e] of Object.entries(enemies)) {
     check(e.stats && e.stats.hp > 0, `enemy ${id}: stats.hp`);
     for (const d of e.drops || []) check(!!items[d.item], `enemy ${id}: drop item "${d.item}" exists`);
+    // What BAJONKA finds: the question it asks (false: it has no voice), and the lines for a stack and a serve.
+    if (e.dog !== undefined) check(e.dog === false || (typeof e.dog === 'string' && wrapWords(e.dog, BUBBLE_COLS).length <= 3), `enemy ${id}: dog is false or a question that fits its bubble`);
+    for (const f of ['served', 'stacked']) if (e[f] !== undefined) check(typeof e[f] === 'string' && wrapWords(e[f].replace('{name}', e.name), STRIP_COLS).length <= 3, `enemy ${id}: ${f} fits the message strip`);
+    if (e.bar !== undefined) check(!!e.bar && typeof e.bar.id === 'string' && e.bar.id.length <= 11 && Number.isFinite(e.bar.start) && e.bar.max > 0 && e.bar.start <= e.bar.max, `enemy ${id}: bar { id, start, max }`);
+    // TALK: every state has a line over its head and a short list of handles, and exactly one handle fits.
+    if (e.talk !== undefined) {
+      const t = e.talk || {};
+      check(['grew', 'person'].includes(t.tag || 'grew'), `enemy ${id}: talk.tag "${t.tag}" is grew or person`);
+      check(Array.isArray(t.states) && t.states.length > 0, `enemy ${id}: talk.states`);
+      if (t.bar !== undefined) check(typeof t.bar === 'string' && t.bar.length <= 11 && t.start > 0 && t.max >= t.start, `enemy ${id}: talk bar { bar, start, max }`);
+      else check(!!e.bar, `enemy ${id}: TALK needs a bar to move (talk.bar or the enemy's own bar)`);
+      if (t.leave !== undefined) check(typeof t.leave === 'string' && wrapWords(t.leave, STRIP_COLS).length <= 3, `enemy ${id}: talk.leave fits the message strip`);
+      const lines = (h) => typeof h.label === 'string' && h.label.length <= 14 && typeof h.line === 'string' && wrapWords(h.line, STRIP_COLS).length <= 3;
+      if (t.finish !== undefined) check(!!t.finish && typeof t.finish.id === 'string' && Number.isFinite(t.finish.at) && lines(t.finish), `enemy ${id}: talk.finish { at, id, label, line }`);
+      for (const st of t.states || []) {
+        check(typeof st.id === 'string' && typeof st.says === 'string' && wrapWords(st.says, BUBBLE_COLS).length <= 3, `enemy ${id}/${st.id}: what it says fits its bubble`);
+        check(Array.isArray(st.handles) && st.handles.length >= 2 && st.handles.length <= 4 && st.handles.filter((h) => h.fit).length === 1, `enemy ${id}/${st.id}: two to four handles, and exactly one fits`);
+        check(new Set((st.handles || []).map((h) => h.id)).size === (st.handles || []).length, `enemy ${id}/${st.id}: handle ids are its own`);
+        for (const h of st.handles || []) {
+          check(lines(h), `enemy ${id}/${st.id}/${h.id}: a label of 14 or fewer and a line that fits the strip`);
+          if (!h.fit) check(typeof h.answer === 'string' && wrapWords(h.answer, BUBBLE_COLS).length <= 3, `enemy ${id}/${st.id}/${h.id}: a miss gets an answer that fits the bubble`);
+        }
+      }
+    }
   }
 });
 
@@ -384,8 +442,14 @@ group('encounters', (check) => {
 group('scripts', (check) => {
   const WHO_OK = new Set(['narrator', 'ryan_caption', 'player', ...Object.keys(characters.characters), ...Object.keys(npcs)]);
   const CAPTION_STYLES = new Set(['plain', 'tape', 'flyer']);
-  const SAY_WINDOWS = new Set(['ff', 'flat', 'window', 'caption', 'tip']);
+  const SAY_WINDOWS = new Set(['ff', 'flat', 'window', 'caption', 'tip', 'whisper']);
   const tipLines = [];
+  /** Every `pickup`, with the script it is in: checked against the maps after the walk. */
+  const pickups = [];
+  // The Librarian's slip is cut to its text (src/ui/InsertWindow.js SLIP): this many columns, and six rows at most.
+  const slipCols = Number((readFileSync(path.join(ROOT, 'src', 'ui', 'InsertWindow.js'), 'utf8').match(/export const SLIP = \{ cols: (\d+)/) || [])[1]);
+  check(slipCols >= 16 && slipCols <= 28, `read the slip's width from InsertWindow.js: ${slipCols}`);
+  const whispers = (cmd) => cmd.window === 'whisper' || (cmd.window === undefined && !!npcs[cmd.who] && npcs[cmd.who].window === 'whisper');
   const walk = (cmds, sid, labels) => {
     check(Array.isArray(cmds), `script ${sid}: commands array`);
     for (const cmd of cmds || []) {
@@ -395,13 +459,49 @@ group('scripts', (check) => {
       if (k === 'say' && cmd.who) check(WHO_OK.has(cmd.who), `script ${sid}: say who "${cmd.who}" unknown`);
       if (k === 'say' && cmd.window !== undefined) check(SAY_WINDOWS.has(cmd.window), `script ${sid}: say window "${cmd.window}" is ${[...SAY_WINDOWS].join('|')}`);
       if (k === 'say' && cmd.window === 'tip') tipLines.push(cmd.say);
+      // A whisper can hang over whoever says it (`at`: an entity or a band member). Nothing else can.
+      if (k === 'say' && cmd.at !== undefined) check(typeof cmd.at === 'string' && cmd.at.length > 0 && whispers(cmd), `script ${sid}: say "at" needs the whisper window`);
+      if (k === 'say' && cmd.small !== undefined) check(typeof cmd.small === 'boolean', `script ${sid}: say small is true or false`);
       if (k === 'choice') for (const opt of cmd.choice) { check(typeof opt.text === 'string', `script ${sid}: choice text`); walk(opt.then || [], sid, labels); }
-      if (k === 'blackout') walk(cmd.then || [], sid, labels);
+      if (k === 'blackout' || k === 'word') walk(cmd.then || [], sid, labels);
+      if (k === 'word' && cmd.word && typeof cmd.word === 'object') {
+        for (const f of ['fill', 'over']) if (cmd.word[f] !== undefined) check(typeof cmd.word[f] === 'boolean', `script ${sid}: word ${f} is true or false`);
+        check(!(cmd.word.fill && cmd.word.over), `script ${sid}: a word fills the screen or goes over the dark, not both`);
+      }
       if (k === 'if') { try { tokenize(cmd.if); } catch (err) { check(false, `script ${sid}: if parse: ${err.message}`); } walk(cmd.then || [], sid, labels); walk(cmd.else || [], sid, labels); }
       if (k === 'give' || k === 'take') { if (cmd[k].item) check(!!items[cmd[k].item] || !!equipment[cmd[k].item], `script ${sid}: ${k} item "${cmd[k].item}" exists`); }
       if (k === 'give' && cmd.give.equip !== undefined) check(!!characters.characters[cmd.give.equip] && !!equipment[cmd.give.item] && (!equipment[cmd.give.item].who || equipment[cmd.give.item].who.includes(cmd.give.equip)), `script ${sid}: give equip "${cmd.give.equip}" can wear "${cmd.give.item}"`);
       if (k === 'give' && cmd.give.tip !== undefined) { check(typeof cmd.give.tip === 'string' && cmd.give.tip.length > 0, `script ${sid}: give tip is text`); tipLines.push(cmd.give.tip); }
       if (k === 'party' && cmd.party.add) check(!!characters.characters[cmd.party.add], `script ${sid}: party.add "${cmd.party.add}" exists`);
+      if (k === 'party') for (const f of ['bench', 'field']) if (cmd.party[f] !== undefined) check(!!characters.characters[cmd.party[f]], `script ${sid}: party.${f} "${cmd.party[f]}" is in the band`);
+      if (k === 'party' && cmd.party.note !== undefined) check(typeof cmd.party.note === 'string' && !!cmd.party.bench && cmd.party.note.length <= 26, `script ${sid}: a bench note is a line of 26 or fewer, beside "bench"`);
+      if (k === 'music' && cmd.cut !== undefined) check(cmd.cut === true, `script ${sid}: music cut is true, or it is not written`);
+      if (k === 'deadline' && cmd.deadline !== null) {
+        const d = cmd.deadline;
+        check(!!d && typeof d === 'object' && (d.runOut === true || d.seconds !== undefined || typeof d.label === 'string'), `script ${sid}: deadline is null, {runOut}, {label, seconds} or {label, value}`);
+        if (d && d.seconds !== undefined) check(typeof d.label === 'string' && ((typeof d.seconds === 'number' && d.seconds > 0) || isExpression(d.seconds)), `script ${sid}: a clock needs a label and its seconds`);
+        // The tag is 8 px a letter at the top right, beside a ten-letter word at the top left: nineteen fit.
+        if (d && typeof d.label === 'string') check(`${d.label}: ${d.value !== undefined ? d.value : '00:00'}`.length <= 19, `script ${sid}: the deadline tag "${d.label}: ${d.value !== undefined ? d.value : '00:00'}" is 19 letters or fewer`);
+      }
+      if (k === 'noise') {
+        const n = cmd.noise;
+        check(!!n && typeof n === 'object' && [n.letters !== undefined, n.add !== undefined, n.fade === true].filter(Boolean).length === 1, `script ${sid}: noise is {letters}, {add} or {fade}`);
+        if (n && n.letters !== undefined) check(Number.isInteger(n.letters) && n.letters >= 0, `script ${sid}: noise letters is a count`);
+        if (n && n.add !== undefined) check(Number.isInteger(n.add) && n.add !== 0, `script ${sid}: noise add is a number of letters`);
+      }
+      if (k === 'fieldStatus') {
+        const f = cmd.fieldStatus || {};
+        check(!!characters.characters[f.who], `script ${sid}: fieldStatus who "${f.who}" is in the band`);
+        if (!f.clear) check(!!STATUS[f.id], `script ${sid}: fieldStatus id "${f.id}" is a status`);
+        if (f.sheet !== undefined && manifest) check(!!manifest[f.sheet], `script ${sid}: fieldStatus sheet "${f.sheet}" in manifest`);
+      }
+      if (k === 'pickup') {
+        const p = cmd.pickup || {};
+        check(typeof p.prefix === 'string' && p.prefix.length > 0 && typeof p.flag === 'string' && /^[A-Za-z0-9_]+$/.test(p.flag), `script ${sid}: pickup needs a prefix and a flag`);
+        if (p.inc !== undefined) check(/^vars\.[A-Za-z0-9_]+$/.test(p.inc), `script ${sid}: pickup inc "${p.inc}" is a var`);
+        if (p.helpers !== undefined) check(Array.isArray(p.helpers) && p.helpers.every((h) => typeof h === 'string'), `script ${sid}: pickup helpers is a list of ids`);
+        pickups.push({ sid, ...p });
+      }
       if (k === 'move' && cmd.move.to) check(Number.isInteger(cmd.move.to.x) && Number.isInteger(cmd.move.to.y) && cmd.move.path === undefined && [undefined, 'x', 'y'].includes(cmd.move.to.first), `script ${sid}: move to ${JSON.stringify(cmd.move.to)} is a tile (and no path)`);
       else if (k === 'move') check(/^[UDLR.]+$/.test(cmd.move.path || ''), `script ${sid}: move path "${cmd.move.path}"`);
       if (k === 'move' && cmd.move.band) check(cmd.move.who === 'player', `script ${sid}: move band only on the player`);
@@ -424,10 +524,12 @@ group('scripts', (check) => {
       if (k === 'caption' && cmd.style !== undefined) check(CAPTION_STYLES.has(cmd.style), `script ${sid}: caption style "${cmd.style}"`);
       if (k === 'insert') {
         const ins = typeof cmd.insert === 'string' ? { sprite: cmd.insert } : cmd.insert;
-        check(ins && typeof ins.sprite === 'string', `script ${sid}: insert needs a sprite`);
+        check(ins && (typeof ins.sprite === 'string' || typeof ins.slip === 'string'), `script ${sid}: insert needs a sprite or a slip`);
+        if (ins && ins.slip !== undefined) check(typeof ins.slip === 'string' && ins.sprite === undefined && wrapWords(ins.slip, slipCols).length <= 6, `script ${sid}: a slip is text alone, six rows of ${slipCols} at most`);
         if (ins && ins.sprite && manifest && !manifest[ins.sprite]) process.stderr.write(`[data] note: script ${sid}: insert sprite "${ins.sprite}" not in manifest yet (placeholder will show)\n`);
       }
-      if (k === 'save' && cmd.save && typeof cmd.save === 'object') check(cmd.save.auto === true || typeof cmd.save.prompt === 'string', `script ${sid}: save needs {auto:true} or {prompt}`);
+      // `pages` keeps the Band Agreement's page count; with no prompt of its own the save point's is used.
+      if (k === 'save' && cmd.save && typeof cmd.save === 'object') check(cmd.save.auto === true || typeof cmd.save.prompt === 'string' || cmd.save.pages === true, `script ${sid}: save needs {auto:true}, {prompt} or {pages:true}`);
       if (k === 'shop') check(!!shops[cmd.shop], `script ${sid}: shop "${cmd.shop}" exists in shops.json`);
       if (k === 'set') for (const [, v] of Object.entries(cmd.set)) if (typeof v === 'string' && isExpression(v)) { try { tokenize(v); } catch (err) { check(false, `script ${sid}: set expression "${v}": ${err.message}`); } }
     }
@@ -437,6 +539,18 @@ group('scripts', (check) => {
     walk(cmds, sid, labels);
   }
   check(Object.keys(scripts).length > 0, 'at least one script');
+  // A thing that can be picked up is a map entity whose script is the pickup's: its id starts with the prefix and
+  // its condition is the flag the pickup books, so it stays gone. A helper is a band member or stands on that map.
+  for (const p of pickups) {
+    const things = [];
+    for (const [mid, m] of Object.entries(maps)) for (const e of m.entities || []) if (e.script === p.sid) things.push({ mid, m, e });
+    check(things.length > 0, `script ${p.sid}: a pickup is the script of something on a map`);
+    for (const { mid, m, e } of things) {
+      check(String(e.id).startsWith(p.prefix), `map ${mid}/${e.id}: its id starts with the pickup's prefix "${p.prefix}"`);
+      check(e.condition === `!flags.${p.flag}${e.id}`, `map ${mid}/${e.id}: its condition is "!flags.${p.flag}${e.id}" (found ${JSON.stringify(e.condition)})`);
+      for (const h of p.helpers || []) check(!!characters.characters[h] || (m.entities || []).some((x) => x.id === h), `map ${mid}: pickup helper "${h}" is a band member or stands on the map`);
+    }
+  }
   // Captions have no wrap: each '\n'-separated line must fit its card (tape: 30 + 8n + 16 + the 6 px tape
   // overhang <= 256 -> 25 cols; flyer: 10 px pitch inside a 248 px card -> 23; plain: 8n <= 256 -> 32).
   const CAPTION_COLS = { tape: 25, flyer: 23, plain: 32 };
@@ -503,7 +617,8 @@ group('speakers', (check) => {
     check(/^[a-z0-9_]+$/.test(id), `speaker ${id}: id is snake_case`);
     check(def && typeof def.name === 'string' && def.name.length > 0, `speaker ${id}: name`);
     if (def.portrait !== undefined) check(typeof def.portrait === 'string', `speaker ${id}: portrait is a string`);
-    if (def.window !== undefined) check(['ff', 'flat', 'caption'].includes(def.window), `speaker ${id}: window "${def.window}" is ff|flat|caption`);
+    if (def.window !== undefined) check(['ff', 'flat', 'caption', 'whisper'].includes(def.window), `speaker ${id}: window "${def.window}" is ff|flat|caption|whisper`);
+    if (def.small !== undefined) check(typeof def.small === 'boolean', `speaker ${id}: small is true or false`);
     if (def.blip !== undefined) check(typeof def.blip === 'string' || typeof def.blip === 'number', `speaker ${id}: blip`);
     if (characters.characters[id]) check(false, `speaker ${id}: shadows characters.json (use characters.json for party members)`);
   }
@@ -731,26 +846,35 @@ group('practice', (check) => {
         seen.add(n.id);
         check(practice.tiers.some((t) => t.tier === n.tier), `${n.id}: tier ${n.tier} exists`);
         check(typeof n.name === 'string' && n.name.length <= 20, `${n.id}: the name fits beside its price ("${n.name}")`);
-        check(typeof n.help === 'string' && wrapWords(`${n.help} Needs 1 chop.`, 28).length <= 5, `${n.id}: the help fits five rows of 28`);
+        check(typeof n.help === 'string' && wrapWords(`${n.help} Needs 1 jammy.`, 28).length <= 5, `${n.id}: the help fits five rows of 28`);
         check(!!n.riff !== !!n.passive, `${n.id}: a riff or a passive, one of the two`);
         if (n.riff) check(!!riffs[n.riff] && riffs[n.riff].kind === 'riff' && riffs[n.riff].node === n.id && riffs[n.riff].who === who, `${n.id}: riffs.json "${n.riff}" names the node and its member`);
         if (n.passive) check(PASSIVES.includes(n.passive), `${n.id}: the model knows the passive "${n.passive}"`);
       }
     }
   }
-  check(count === 14, `fourteen nodes are written: ${count}`);
+  check(count === 16, `sixteen nodes are written (Chapter 2's fourteen and TALK's two): ${count}`);
   for (const [id, r] of Object.entries(riffs)) if (r.node) check(seen.has(r.node), `riff "${id}" belongs to a node that exists (${r.node})`);
-  check(practice.members.phoenix.find((b) => b.id === 'synth').closed === true && practice.members.diego.find((b) => b.id === 'talk').closed === true, "Phoenix's SYNTH and Diego's TALK are closed columns");
+  check(practice.members.phoenix.find((b) => b.id === 'synth').closed === true, "Phoenix's SYNTH is a closed column");
+  // Diego's TALK column is written, and the story opens it (CS3-11 sets flags.talkUnlocked).
+  const talk = practice.members.diego.find((b) => b.id === 'talk');
+  check(!talk.closed && talk.opens === 'talkUnlocked' && talk.nodes.map((n) => n.id).join() === 'complex_starch,sincerity', `Diego's TALK column opens on flags.talkUnlocked: ${JSON.stringify(talk.nodes.map((n) => n.id))}`);
+  const diego = { id: 'diego', chops: 1, nodes: [] };
+  check(nodeState(practice, diego, 'sincerity', 3).state === 'locked' && nodeState(practice, diego, 'sincerity', 3).reason === 'Not yet.' && buyNode(practice, diego, 'sincerity', 3).ok === false, 'before the potatoes speak, TALK is a padlock: Not yet.');
+  check(grid(practice, diego, 3).rows.every((r) => r.cells[2].length === 1 && r.cells[2][0].kind === 'closed') && grid(practice, diego, 3).branches[2].closed === true, 'and its column is drawn closed');
+  const heard = { talkUnlocked: true };
+  check(nodeState(practice, diego, 'sincerity', 3, heard).state === 'open' && grid(practice, diego, 3, heard).rows[1].cells[2].map((c) => c.id).join() === 'complex_starch,sincerity' && grid(practice, diego, 3, heard).rows[0].cells[2][0].help === 'TALK.', 'after, the column is open and its kit is TALK');
+  check(buyNode(practice, diego, 'sincerity', 3, heard).ok === true && diego.chops === 0 && diego.nodes.join() === 'sincerity', 'one jammy buys Sincerity');
 
   // The page's rules (src/engine/Practice.js).
   const lucky = { id: 'lucky', chops: 0, nodes: [] };
   check(nodeState(practice, lucky, 'long_leg', 1).state === 'locked' && nodeState(practice, lucky, 'long_leg', 1).reason === 'Opens in Chapter 2.', 'in Chapter 1 tier 1 is locked: Opens in Chapter 2.');
   const broke = nodeState(practice, lucky, 'long_leg', 2);
-  check(broke.state === 'open' && broke.affordable === false && broke.cost === 1 && broke.reason === 'Needs 1 chop.', `with no chops a tier 1 node is open and out of reach: ${JSON.stringify(broke)}`);
+  check(broke.state === 'open' && broke.affordable === false && broke.cost === 1 && broke.reason === 'Needs 1 jammy.', `with no jammies a tier 1 node is open and out of reach: ${JSON.stringify(broke)}`);
   check(buyNode(practice, lucky, 'long_leg', 2).ok === false && lucky.nodes.length === 0, 'and cannot be bought');
   lucky.chops = 1;
   const bought = buyNode(practice, lucky, 'long_leg', 2);
-  check(bought.ok === true && lucky.chops === 0 && lucky.nodes.join() === 'long_leg' && bought.node.name === 'Long Leg', 'one chop buys Long Leg');
+  check(bought.ok === true && lucky.chops === 0 && lucky.nodes.join() === 'long_leg' && bought.node.name === 'Long Leg', 'one jammy buys Long Leg');
   check(nodeState(practice, lucky, 'long_leg', 2).state === 'owned' && buyNode(practice, lucky, 'long_leg', 2).ok === false, 'a node is bought once');
   check(nodeState(practice, lucky, 'tupperware', 2).state === 'locked' && findNode(practice, 'lucky', 'tupperware') === null, "Lucky cannot learn Phoenix's nodes");
   const g = grid(practice, { id: 'phoenix', chops: 1, nodes: ['lock_in'] }, 2);
@@ -786,7 +910,51 @@ group('nobody sees Bajonka do anything', (check) => {
       if (Array.isArray(cmd.choice)) for (const opt of cmd.choice) scan(opt.then, sid, dark);
     }
   };
-  for (const [sid, cmds] of Object.entries(scripts)) if (scriptOwner[sid] !== 'dev.json') scan(cmds, sid, false);
+  for (const [sid, cmds] of Object.entries(scripts)) if (!/^dev(_|\.)/.test(scriptOwner[sid])) scan(cmds, sid, false);
+});
+
+// ---------------------------------------------------------------------------------------------
+group('chapter 3 engine', (check) => {
+  // Small type: the sheet has one 6x8 cell for every character src/ui/SmallType.js names (it imports Phaser, so its
+  // text is read here, the way the battle backgrounds are).
+  const src = readFileSync(path.join(ROOT, 'src', 'ui', 'SmallType.js'), 'utf8');
+  const ascii = Number((src.match(/SMALL_CHARS = `\$\{Array\.from\(\{ length: (\d+) \}/) || [])[1]);
+  const extra = [...((src.match(/SMALL_CHARS = `\$\{[^`]*\}([^`]*)`/) || [])[1] || '')].length;
+  const cellW = Number((src.match(/SMALL_W = (\d+)/) || [])[1]);
+  const cellH = Number((src.match(/SMALL_H = (\d+)/) || [])[1]);
+  check(ascii === 95 && extra === 1, `SmallType.js names printable ASCII and the ellipsis (${ascii} + ${extra})`);
+  const font = manifest && manifest.font_small;
+  check(!!font && font.type === 'spritesheet', 'font_small is in the manifest');
+  if (font) check(font.frames === ascii + extra && font.frameWidth === cellW && font.frameHeight === cellH, `font_small has a ${cellW}x${cellH} cell for each of the ${ascii + extra} characters: ${font.frames} of ${font.frameWidth}x${font.frameHeight}`);
+
+  // The TABS page (src/data/tabs.json, src/engine/Tabs.js): every tab and credit resolves, and a save reads right.
+  check(Number.isInteger(tabs.chapters) && tabs.chapters === 12, `tabs.json: twelve chapters of liner notes (${tabs.chapters})`);
+  const tabIds = new Set();
+  for (const t of tabs.tabs || []) {
+    check(typeof t.id === 'string' && !tabIds.has(t.id), `tab ${t.id}: an id of its own`); tabIds.add(t.id);
+    check(Number.isInteger(t.chapter) && t.chapter >= 1 && t.chapter <= tabs.chapters, `tab ${t.id}: chapter ${t.chapter}`);
+    check(typeof t.name === 'string' && t.name.length > 0 && t.name.length <= 20 && typeof t.from === 'string' && typeof t.line === 'string', `tab ${t.id}: a name of 20 or fewer, where it came from and its line`);
+    check(typeof t.held === 'string' || typeof t.item === 'string', `tab ${t.id}: held by a flag or by an item`);
+    for (const cond of [t.held, t.done]) if (cond !== undefined) { try { tokenize(cond); } catch (err) { check(false, `tab ${t.id}: condition parse: ${err.message}`); } }
+    if (t.item !== undefined) check(!!items[t.item] && items[t.item].type === 'key', `tab ${t.id}: item "${t.item}" is a key item`);
+  }
+  const creditChapters = new Set();
+  for (const c of tabs.credits || []) {
+    check(Number.isInteger(c.chapter) && c.chapter >= 1 && c.chapter <= tabs.chapters && !creditChapters.has(c.chapter), `credit for chapter ${c.chapter}: one a chapter`); creditChapters.add(c.chapter);
+    check(!!items[c.item] && items[c.item].type === 'key', `credit for chapter ${c.chapter}: item "${c.item}" is a key item`);
+    check(typeof c.text === 'string' && c.text.length > 0 && c.text === items[c.item]?.desc, `credit for chapter ${c.chapter}: its line is the item's description`);
+  }
+  const fresh = new GameState({ characters, items, equipment, start }, null).newGame();
+  const none = tabsPage(fresh, tabs);
+  check(none.any === false && none.tabs.length === 0 && none.found === 0 && none.credits.length === 12 && none.credits.every((c) => c.text === null), 'a new game has no TABS page: no tab, and twelve blanks');
+  fresh.set('flags.ch02_valetTaken', true);
+  fresh.inventory.add('credit_ch03', 1);
+  fresh.inventory.add('tab_overdue', 1);
+  const some = tabsPage(fresh, tabs);
+  check(some.any === true && some.tabs.map((t) => t.id).join() === 'valet,overdue' && some.tabs.every((t) => t.done === false), `a tab is held by its flag or by its item, in chapter order: ${some.tabs.map((t) => t.id)}`);
+  check(some.found === 1 && some.credits[2].text === items.credit_ch03.desc && some.credits[0].text === null && some.credits[1].text === null, 'a credit sits on its chapter\'s line, with blanks above it');
+  fresh.set('flags.ch02_valetDone', true);
+  check(tabsPage(fresh, tabs).tabs.find((t) => t.id === 'valet').done === true, 'a settled tab is marked done');
 });
 
 group('canon (chapter 2)', (check) => {

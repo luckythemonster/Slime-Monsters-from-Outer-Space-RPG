@@ -1,5 +1,6 @@
-// MenuScene: pause menu overlay (Esc) above a paused Explore. Items / Riffs / Equip / Status /
+// MenuScene: pause menu overlay (Esc) above a paused Explore. Items / Tabs / Riffs / Equip / Status /
 // Save / Quit, all driven through the UI service's menus so the windowed UI owns the look.
+// TABS is the clipboard's own page (ui/TabsPage.js): it joins the list the first time a tab or a credit is held.
 // EQUIP swaps instruments/accessories from the bag (DESIGN.md "Items, equipment, shops"); SAVE is
 // grayed "Find the dog" unless a Bajonka `save` entity is adjacent, and then opens her clipboard.
 import Phaser from 'phaser';
@@ -7,13 +8,19 @@ import { services } from '../engine/services.js';
 import { audioCall } from '../engine/Audio.js';
 import { EQUIP_SLOTS } from '../engine/Party.js';
 import { riffs as RIFFS } from '../engine/battle/data.js';
+import { isBenched } from '../engine/battle/setup.js';
+import { BENCH_NOTE, benchNoteVar } from '../engine/EventRunner.js';
+import { tabsPage } from '../engine/Tabs.js';
 import { runOptions } from '../ui/Options.js';
 
-/** PRACTICE joins the list when its first tier opens (Chapter 2); Chapter 1's menu is as it shipped. */
-const TOP_ITEMS = ['Items', 'Riffs', 'Practice', 'Equip', 'Status', 'Save', 'Options', 'Quit'];
+/**
+ * PRACTICE joins the list when its first tier opens (Chapter 2); Chapter 1's menu is as it shipped. TABS joins it
+ * the first time a tab or a credit is held (docs/chapters/CH03_DESIGN.md "The TABS page").
+ */
+const TOP_ITEMS = ['Items', 'Tabs', 'Riffs', 'Practice', 'Equip', 'Status', 'Save', 'Options', 'Quit'];
 const PRACTICE_FROM_CHAPTER = 2;
 /** Every row has a hint, so the hint window under the menu is never blank. Save's depends on the dog. */
-const TOP_HINTS = { Items: 'Use what is in the bag.', Riffs: 'What the band can play.', Practice: 'Spend chops. Learn things.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Options: 'Timing, volume, text.', Quit: 'Back to the title.' };
+const TOP_HINTS = { Items: 'Use what is in the bag.', Tabs: 'Clipped to the agreement.', Riffs: 'What the band can play.', Practice: 'Spend jammies. Learn things.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Options: 'Timing, volume, text.', Quit: 'Back to the title.' };
 const SLOT_LABEL = { instrument: 'Inst', rig: 'Rig', wear: 'Wear', sticker: 'Stkr' };
 const SLOT_COLS = 26; // w 234 fits once ListMenu clamps x
 
@@ -49,7 +56,8 @@ export default class MenuScene extends Phaser.Scene {
     let selected = 0;
     while (!this.closed) {
       const dog = this.nearbySave();
-      const rows = TOP_ITEMS.filter((label) => label !== 'Practice' || (this.state.chapter || 1) >= PRACTICE_FROM_CHAPTER);
+      const tabs = tabsPage(this.state, services.data.tabs);
+      const rows = TOP_ITEMS.filter((label) => (label !== 'Practice' || (this.state.chapter || 1) >= PRACTICE_FROM_CHAPTER) && (label !== 'Tabs' || tabs.any));
       const items = rows.map((label) => (label === 'Save' ? { label, disabled: !dog, hint: dog ? 'Bajonka is here.' : 'Find the dog' } : { label, hint: TOP_HINTS[label] }));
       const idx = await this.ui.menu(items, { x: 48, y: rows.length > 7 ? 54 : 60, cancelable: true, selected });
       if (this.closed) return;
@@ -57,6 +65,7 @@ export default class MenuScene extends Phaser.Scene {
       selected = idx;
       switch (rows[idx]) {
         case 'Items': await this.items(); break;
+        case 'Tabs': await this.ui.tabs(tabs); break;
         case 'Riffs': await this.riffs(); break;
         case 'Practice': await this.ui.runPractice(this.state, () => this.closed); break;
         case 'Equip': await this.equip(); break;
@@ -98,6 +107,21 @@ export default class MenuScene extends Phaser.Scene {
     return `${this.state.party.def(m.id).name} ${m.hp <= 0 ? 'DOWN' : `HP${m.hp}/${s.maxHp}`}`;
   }
 
+  /** Where a benched member is ("With the amp."), or null for someone on stage. */
+  benchNote(m) {
+    if (!isBenched(this.state, m.id)) return null;
+    return String(this.state.vars[benchNoteVar(m.id)] || BENCH_NOTE);
+  }
+
+  /**
+   * Rows for a list of the band. While anyone is on the bench every row says where its member is, so the hint
+   * window under the list is never blank.
+   */
+  memberRows(members, label) {
+    const anyBenched = members.some((m) => this.benchNote(m));
+    return members.map((m) => (anyBenched ? { label: label(m), hint: this.benchNote(m) || 'On stage.' } : { label: label(m) }));
+  }
+
   async items() {
     const inv = this.state.inventory;
     while (!this.closed) {
@@ -109,7 +133,7 @@ export default class MenuScene extends Phaser.Scene {
       const members = this.state.party.members;
       let m = 0;
       if (members.length > 1) {
-        m = await this.ui.menu(members.map((mm) => ({ label: this.memberLabel(mm) })), { x: 128, y: 120, cancelable: true });
+        m = await this.ui.menu(this.memberRows(members, (mm) => this.memberLabel(mm)), { x: 128, y: 120, cancelable: true });
         if (this.closed || m < 0) continue;
       }
       const eff = item.def.effect || {};
@@ -154,7 +178,7 @@ export default class MenuScene extends Phaser.Scene {
     const nameOf = (id) => (id ? (eq[id] || {}).name || id : '-');
     while (!this.closed) {
       const members = p.members;
-      const mi = await this.ui.menu(members.map((m) => ({ label: p.def(m.id).name })), { x: 128, y: 72, cancelable: true });
+      const mi = await this.ui.menu(this.memberRows(members, (m) => p.def(m.id).name), { x: 128, y: 72, cancelable: true });
       if (this.closed || mi < 0) return;
       const m = members[mi];
       // The hint says what the piece does, and carries the full name when the row had to be cut to fit.
@@ -187,7 +211,9 @@ export default class MenuScene extends Phaser.Scene {
     const p = this.state.party;
     for (const m of p.members) {
       const s = p.stats(m.id);
-      const text = `${p.def(m.id).name} Lv${p.levelOf(m.id)}${p.def(m.id).levelFrom ? '' : ` XP${m.xp}`}\nHP ${m.hp}/${s.maxHp} AMP ${m.amp}/${s.maxAmp}\nATK ${s.atk} DEF ${s.def} SPD ${s.spd}`;
+      // Someone on the bench is not on stage: the line says where they are, in place of what they would hit with.
+      const note = this.benchNote(m);
+      const text = `${p.def(m.id).name} Lv${p.levelOf(m.id)}${p.def(m.id).levelFrom ? '' : ` XP${m.xp}`}\nHP ${m.hp}/${s.maxHp} AMP ${m.amp}/${s.maxAmp}\n${note || `ATK ${s.atk} DEF ${s.def} SPD ${s.spd}`}`;
       await this.ui.say({ text, who: 'narrator' });
       if (this.closed) return;
     }

@@ -203,9 +203,25 @@
       {
         "id": "talk",
         "name": "TALK",
-        "tag": "",
-        "closed": true,
-        "nodes": []
+        "tag": "support",
+        "kit": "TALK.",
+        "opens": "talkUnlocked",
+        "nodes": [
+          {
+            "id": "complex_starch",
+            "tier": 1,
+            "name": "Complex Starch",
+            "riff": "complex_starch",
+            "help": "4 AMP. Silent. Under TALK: an enemy below half HP walks away. Full XP, no money."
+          },
+          {
+            "id": "sincerity",
+            "tier": 1,
+            "name": "Sincerity",
+            "passive": "sincerity",
+            "help": "Always on. TALK reaches people. A person talked down pays half again."
+          }
+        ]
       }
     ]
   }
