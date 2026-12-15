@@ -22,6 +22,8 @@ import { gearLayers, gearRoot, gearSignature } from '../src/engine/Gear.js';
 import { PASSIVES } from '../src/engine/battle/BattleModel.js';
 import { STATUS } from '../src/engine/battle/statuses.js';
 import { tabsPage } from '../src/engine/Tabs.js';
+import { SONGS, ALIASES } from '../src/audio/songs/index.js';
+import { mapMusic } from '../src/engine/Audio.js';
 import { nodeState, buyNode, grid, findNode, practicing } from '../src/engine/Practice.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -441,6 +443,40 @@ group('encounters', (check) => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Music: every song a map, an encounter or a script names is registered (src/audio/songs/index.js). A map's music
+// can follow the story: a list of { if, id } where the first that holds wins (src/engine/Audio.js mapMusic).
+const songKnown = (id) => !!SONGS[id] || !!(ALIASES[id] && SONGS[ALIASES[id]]);
+group('music', (check) => {
+  const state = new GameState({ characters, items, equipment, start }, null).newGame();
+  for (const [id, m] of Object.entries(maps)) {
+    const mu = m.music;
+    if (mu === undefined || mu === null) continue;
+    if (typeof mu === 'string') { check(songKnown(mu), `map ${id}: music "${mu}" is a song`); continue; }
+    check(Array.isArray(mu) && mu.length > 0, `map ${id}: music is a song id, null, or a list`);
+    if (!Array.isArray(mu)) continue;
+    mu.forEach((e, i) => {
+      check(!!e && typeof e === 'object' && Object.keys(e).every((k) => k === 'if' || k === 'id'), `map ${id}: music[${i}] is { if, id }`);
+      if (!e || typeof e !== 'object') return;
+      check(e.id === null || songKnown(e.id), `map ${id}: music[${i}].id "${e.id}" is a song or null`);
+      if (e.if !== undefined) { try { evaluate(e.if, state); } catch (err) { check(false, `map ${id}: music[${i}].if: ${err.message}`); } }
+    });
+    check(mu[mu.length - 1].if === undefined, `map ${id}: the last music entry has no "if" (what plays otherwise)`);
+  }
+  for (const [id, enc] of Object.entries(encounters)) {
+    if (enc && enc.music) check(songKnown(enc.music), `encounter ${id}: music "${enc.music}" is a song`);
+  }
+  // The Library's hall: the room tone before the set, nothing after it, Alibi's machines once the merch is gone.
+  const lib = maps.ch03_library;
+  if (lib) {
+    const at = (flags) => { const st = new GameState({ characters, items, equipment, start }, null).newGame(); Object.assign(st.flags, flags); return mapMusic(lib, st); };
+    check(at({}) === 'ch03_library', 'ch03_library: the hall tune before the show');
+    check(at({ ch03_setPlayed: true }) === null, 'ch03_library: silence after the set');
+    check(at({ ch03_setPlayed: true, evictionFinalized: true }) === 'ch03_alibi_set', "ch03_library: Alibi's set once the eviction is final");
+  }
+  check(mapMusic({ music: 'snow' }, state) === 'snow' && mapMusic({ music: null }, state) === null && mapMusic({}, state) === null, 'mapMusic: a string is the song, null and missing are silence');
+});
+
+// ---------------------------------------------------------------------------------------------
 group('scripts', (check) => {
   const WHO_OK = new Set(['narrator', 'ryan_caption', 'player', ...Object.keys(characters.characters), ...Object.keys(npcs)]);
   const CAPTION_STYLES = new Set(['plain', 'tape', 'flyer']);
@@ -478,6 +514,7 @@ group('scripts', (check) => {
       if (k === 'party') for (const f of ['bench', 'field']) if (cmd.party[f] !== undefined) check(!!characters.characters[cmd.party[f]], `script ${sid}: party.${f} "${cmd.party[f]}" is in the band`);
       if (k === 'party' && cmd.party.note !== undefined) check(typeof cmd.party.note === 'string' && !!cmd.party.bench && cmd.party.note.length <= 26, `script ${sid}: a bench note is a line of 26 or fewer, beside "bench"`);
       if (k === 'music' && cmd.cut !== undefined) check(cmd.cut === true, `script ${sid}: music cut is true, or it is not written`);
+      if (k === 'music' && typeof cmd.music === 'string') check(songKnown(cmd.music), `script ${sid}: music "${cmd.music}" is a song in src/audio/songs`);
       if (k === 'deadline' && cmd.deadline !== null) {
         const d = cmd.deadline;
         check(!!d && typeof d === 'object' && (d.runOut === true || d.seconds !== undefined || typeof d.label === 'string'), `script ${sid}: deadline is null, {runOut}, {label, seconds} or {label, value}`);

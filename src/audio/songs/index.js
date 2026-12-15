@@ -42,6 +42,13 @@ import ch02_belt from './ch02_belt.js';
 import ch02_barn from './ch02_barn.js';
 import ch02_parking from './ch02_parking.js';
 import ch02_broke_orbit from './ch02_broke_orbit.js';
+// Chapter 3, the Library: the dock, the hall, the stacks, Rat Fight, Alibi's set, the Great Tuber
+import ch03_dock from './ch03_dock.js';
+import ch03_library from './ch03_library.js';
+import ch03_stacks from './ch03_stacks.js';
+import ch03_rat_fight from './ch03_rat_fight.js';
+import ch03_alibi_set from './ch03_alibi_set.js';
+import ch03_great_tuber from './ch03_great_tuber.js';
 
 export const SONGS = Object.freeze({
   title, snow, battle,
@@ -51,6 +58,7 @@ export const SONGS = Object.freeze({
   band_spud_nothin, band_they_came_from_the_sky, band_hunger, band_red_star_vanguard, band_eclipse_of_liberation, band_monsters,
   blue_line, dollar_bin,
   ch02_belt, ch02_barn, ch02_parking, ch02_broke_orbit,
+  ch03_dock, ch03_library, ch03_stacks, ch03_rat_fight, ch03_alibi_set, ch03_great_tuber,
 });
 
 export const ALIASES = Object.freeze({

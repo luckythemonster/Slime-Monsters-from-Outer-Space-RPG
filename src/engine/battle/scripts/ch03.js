@@ -186,6 +186,8 @@ function ch03_tantrum() {
  */
 export const TUBER = { hit: 15, wordHit: 30, shush: 15, vibration: 10, potato: 20, chatter: 6, chatterBig: 8, hold: 2 };
 const SIZES = ['small', 'medium', 'large'];
+/** The song's `thin` level at each size: seven voices, then ten, then all thirteen (ch03_great_tuber). */
+const SIZE_THIN = { small: 6, medium: 3, large: 0 };
 
 function ch03_great_tuber() {
   let hits = 0;
@@ -195,13 +197,17 @@ function ch03_great_tuber() {
   const tuber = (m) => m.enemies().find((c) => c.id === 'great_tuber');
   const grow = (m, t) => {
     const i = SIZES.indexOf(t.form || 'small');
-    if (i >= 0 && i < SIZES.length - 1) m.transform(t.uid, { form: SIZES[i + 1] });
+    if (i >= 0 && i < SIZES.length - 1) {
+      m.transform(t.uid, { form: SIZES[i + 1] });
+      m.emit({ type: 'music', thin: SIZE_THIN[SIZES[i + 1]] });
+    }
   };
   return {
     onStart(m) {
       const t = tuber(m);
       if (!t) return;
       t.form = 'small';
+      m.emit({ type: 'music', thin: SIZE_THIN.small });
       // Diego's first action is a STRUM, out of habit, before the first round: the window opens on what it did.
       const diego = m.find('diego');
       if (!diego || !m.isAlive(diego)) return;

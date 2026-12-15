@@ -247,6 +247,7 @@ export default class BattleScene extends Phaser.Scene {
       const a = services.audio;
       if (ex && ex.musicBeforeSub !== undefined) ex.musicBeforeSub = a ? (a.currentMusic ?? null) : null;
     }
+    if (this.thinned) audioCall('setMusicThin', 0);
     const cb = this.onDone;
     this.scene.stop();
     if (cb) cb(result);
@@ -971,6 +972,8 @@ export default class BattleScene extends Phaser.Scene {
         await this.playPrompt(ev);
         break;
       case 'music':
+        // `thin` alone thins the playing song (the Great Tuber, a voice thicker at each size); the map takes it back.
+        if (ev.thin !== undefined && ev.id === undefined) { this.thinned = true; audioCall('setMusicThin', ev.thin); break; }
         // `cut` stops every voice at once, with no tail (the end of the set): silence is scored.
         if (ev.id) this.playMusic(ev.id); else audioCall('stopMusic', { fade: ev.cut ? 0 : 0.2 });
         break;

@@ -2,7 +2,7 @@
   "id": "ch03_stacks",
   "name": "The stacks",
   "tileset": "library",
-  "music": null,
+  "music": "ch03_stacks",
   "ambient": null,
   "battleBackground": "stacks",
   "onFirstEnter": "ch03_quiet",
@@ -137,7 +137,7 @@
     {
       "id": "fish_1",
       "type": "enemy",
-      "sprite": "gnat_map",
+      "sprite": "silverfish_map",
       "x": 11,
       "y": 20,
       "facing": "right",
@@ -150,7 +150,7 @@
     {
       "id": "fish_2",
       "type": "enemy",
-      "sprite": "gnat_map",
+      "sprite": "silverfish_map",
       "x": 11,
       "y": 21,
       "facing": "right",
@@ -163,7 +163,7 @@
     {
       "id": "fish_3",
       "type": "enemy",
-      "sprite": "gnat_map",
+      "sprite": "silverfish_map",
       "x": 10,
       "y": 21,
       "facing": "right",
@@ -176,7 +176,7 @@
     {
       "id": "fee_1",
       "type": "enemy",
-      "sprite": "drone_map",
+      "sprite": "late_fee_map",
       "x": 9,
       "y": 12,
       "facing": "left",
@@ -189,7 +189,7 @@
     {
       "id": "fee_2",
       "type": "enemy",
-      "sprite": "drone_map",
+      "sprite": "late_fee_map",
       "x": 6,
       "y": 11,
       "facing": "down",
@@ -203,7 +203,7 @@
     {
       "id": "cart",
       "type": "enemy",
-      "sprite": "scooter_map",
+      "sprite": "squeaky_cart_map",
       "x": 16,
       "y": 3,
       "facing": "right",
@@ -220,7 +220,7 @@
     {
       "id": "fish_4",
       "type": "enemy",
-      "sprite": "gnat_map",
+      "sprite": "silverfish_map",
       "x": 16,
       "y": 4,
       "facing": "right",
@@ -233,7 +233,7 @@
     {
       "id": "card_catalog",
       "type": "enemy",
-      "sprite": "obj_kit",
+      "sprite": "card_catalog_map",
       "x": 34,
       "y": 3,
       "facing": "down",
@@ -246,7 +246,7 @@
     {
       "id": "tomato",
       "type": "enemy",
-      "sprite": "gnat_map",
+      "sprite": "tomato_map",
       "x": 27,
       "y": 10,
       "facing": "down",
@@ -259,7 +259,7 @@
     {
       "id": "shelver",
       "type": "npc",
-      "sprite": "scooter_map",
+      "sprite": "squeaky_cart_map",
       "x": 2,
       "y": 9,
       "facing": "right",

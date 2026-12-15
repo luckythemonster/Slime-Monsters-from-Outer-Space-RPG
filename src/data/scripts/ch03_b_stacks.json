@@ -3,7 +3,7 @@
     { "wait": 300 },
     { "say": "The stacks. Somebody is listening.", "who": "narrator" },
     { "toast": "The Library is listening. Loud things light a letter. Ten letters is a Shush. Walking is quiet. Running is not.", "tip": true },
-    { "spawn": { "id": "quiet_cart", "sprite": "scooter_map", "x": 34, "y": 17, "facing": "down", "type": "npc" } },
+    { "spawn": { "id": "quiet_cart", "sprite": "squeaky_cart_map", "x": 34, "y": 17, "facing": "down", "type": "npc" } },
     { "sfx": "squeak" },
     { "move": { "who": "quiet_cart", "path": "DD" } },
     { "sfx": "squeak" },

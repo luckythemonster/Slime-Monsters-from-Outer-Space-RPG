@@ -1,0 +1,29 @@
+# The cash box (16x16): green tin, a handle, a brass catch. It is empty. Bajonka would like to see someone try.
+name: obj_cash_box
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  g = #3c8c40     # green tin
+  G = #39ff8a     # tin light
+  y = #f8d820     # the catch
+  s = #30303c     # shadow
+anim: idle  frames: 0  fps: 1
+
+frame 0: shut
+................
+................
+................
+................
+................
+......kkkk......
+......k..k......
+..kkkkkkkkkkkk..
+..kGGGGGGGGGGk..
+..kggggggggggk..
+..kkkkkkkkkkkk..
+..kggggyyggggk..
+..kggggggggggk..
+..kggggggggggk..
+..kkkkkkkkkkkk..
+...ssssssssss...

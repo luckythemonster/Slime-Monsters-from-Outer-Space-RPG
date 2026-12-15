@@ -193,6 +193,38 @@ for (const id of ['win_sting', 'level_up', 'game_over']) {
   const max = { win_sting: 3, level_up: 2, game_over: 7 }[id];
   check(`${id}: one-shot jingle (loop:false, ≤ ${max} s)`, !c.loop && c.duration <= max, { duration: c.duration });
 }
+// Chapter 3, the Library: six songs. The stacks give up a voice for every three letters, the lead first and the bass
+// never; Alibi's set is 120 exactly with no accents and one kit bar; the Tuber is a 3/4 waltz with thirteen voices
+// in unison, each tuned its own way, and the battle thins it by size (seven, ten, thirteen).
+const CH3_SONGS = ['ch03_dock', 'ch03_library', 'ch03_stacks', 'ch03_rat_fight', 'ch03_alibi_set', 'ch03_great_tuber'];
+check('Chapter 3: the six Library songs are registered', CH3_SONGS.every((id) => SONGS[id]), { missing: CH3_SONGS.filter((id) => !SONGS[id]) });
+if (compiled.ch03_stacks) {
+  const thin = SONGS.ch03_stacks.thin || [];
+  check('ch03_stacks: the room thins it (lead, counter, steps) and the plucked bass never goes',
+    thin.join() === 'lead,counter,steps' && !thin.includes('pluck') && compiled.ch03_stacks.bpm === 96, { thin });
+}
+if (compiled.ch03_alibi_set) {
+  const c = compiled.ch03_alibi_set;
+  const accents = c.channels.reduce((n, ch) => n + ch.events.filter((e) => e.accent).length, 0);
+  const kitBars = new Set(['kick', 'clap', 'hats'].flatMap((n) => Object.values(SONGS.ch03_alibi_set.channels[n].patterns)));
+  const osmium = chan('ch03_alibi_set', 'osmium').events.filter((e) => e.note);
+  check('ch03_alibi_set: 120 BPM exactly, no accents, one bar per machine, one osmium note',
+    c.bpm === 120 && accents === 0 && kitBars.size === 3 && osmium.length === 1, { bpm: c.bpm, accents, kitBars: kitBars.size, osmium: osmium.length });
+}
+if (compiled.ch03_rat_fight) {
+  const c = compiled.ch03_rat_fight;
+  check('ch03_rat_fight: 190 BPM, about twenty seconds, the tape alone for one bar', c.bpm === 190 && c.duration >= 18 && c.duration <= 22 && SONGS.ch03_rat_fight.loopStart === 1,
+    { bpm: c.bpm, duration: c.duration });
+}
+if (compiled.ch03_great_tuber) {
+  const song = SONGS.ch03_great_tuber, c = compiled.ch03_great_tuber;
+  const voices = Object.keys(song.channels).filter((n) => /^v\d+$/.test(n));
+  const tunings = new Set(voices.map((n) => `${song.channels[n].detune}/${song.channels[n].octave || 0}`));
+  const unison = voices.every((n) => song.channels[n].patterns === song.channels.v1.patterns);
+  check('ch03_great_tuber: a 3/4 waltz at 108, thirteen voices in unison each tuned its own way, thinned 6/3/0 by size',
+    c.beatsPerBar === 3 && c.bpm === 108 && voices.length === 13 && tunings.size === 13 && unison && song.thin.length === 6 && song.thin.every((v) => voices.includes(v)),
+    { beatsPerBar: c.beatsPerBar, voices: voices.length, tunings: tunings.size, thin: song.thin });
+}
 check('parser: rejects bad note token', (() => { try { parseToken('H4'); return false; } catch { return true; } })());
 check('parser: rejects bad drum token', (() => { try { parseToken('x', 'drum'); return false; } catch { return true; } })());
 check('parser: accepts slide+accent', (() => { const t = parseToken('F#5~!'); return t.type === 'note' && t.slide && t.accent && t.midi === 78; })());

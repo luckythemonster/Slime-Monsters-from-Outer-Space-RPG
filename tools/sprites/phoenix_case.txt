@@ -1,0 +1,446 @@
+# Phoenix with The Briefcase (16x24): the phoenix sheet with a silver briefcase in the hanging hand, in every frame
+# that has a hand. Phoenix has it. Phoenix will keep having it. Written by tools from phoenix.txt; redraw both together.
+name: phoenix_case
+frame: 16x24
+palette:
+  . = transparent
+  k = #141018     # outline
+  s = #9aa0a8     # gray slime
+  S = #c8ccd4     # slime highlight / lens
+  z = #5c6068     # slime shadow / hoodie highlight
+  h = #30303c     # hoodie
+  e = #1c0c2c     # hoodie shadow
+  w = #f8f8f8     # lens glint
+  j = #3c5c9c     # jeans
+  J = #24386c     # jeans shadow
+  r = #6c2828     # bass body
+  B = #7c4c2c     # bass neck
+anim: walk_down  frames: 0 1 0 2  fps: 8
+anim: walk_up    frames: 3 4 3 5  fps: 8
+anim: walk_left  frames: 6 7 6 8  fps: 8
+anim: walk_right frames: 6 7 6 8  fps: 8  flipX: true
+anim: idle_down  frames: 0  fps: 1
+anim: idle_up    frames: 3  fps: 1
+anim: idle_left  frames: 6  fps: 1
+anim: idle_right frames: 6  fps: 1  flipX: true
+anim: melt       frames: 9 10  fps: 4  repeat: 0
+anim: puddle     frames: 11  fps: 1
+anim: glasses_push frames: 12 13  fps: 4  repeat: 0
+anim: trash_bag  frames: 14  fps: 1                    # CS-04: the trash bag
+anim: bass_mute  frames: 15  fps: 1                    # CS-15: hand flat on the strings
+
+frame 0: down stand (with the briefcase)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzheeeeeeeehhk.
+.kzessssssssehk.
+.kzkkkkSSkkkkhk.
+.kzkwSkkkkSwkhk.
+.kzkSSksskSSkhk.
+.kzkkkksskkkkhk.
+.kzessssssssehk.
+.kzesszkkzssehk.
+..khheeeeeehhk..
+..kkhhhhhhhhkk..
+.kzhhhhhhhhhhhk.
+.kzhzhhhhhhzhhk.
+.kzhzeeeeeezhhk.
+.kshzhhhhhhkkkk.
+.kkehkhhhhkkekkk
+...kjjk..kkSSSSk
+...kjJk..kkSzzSk
+...keek..kkSSSSk
+...kkkk..kkkkkkk
+
+frame 1: down step a (right foot lifted) (with the briefcase)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzheeeeeeeehhk.
+.kzessssssssehk.
+.kzkkkkSSkkkkhk.
+.kzkwSkkkkSwkhk.
+.kzkSSksskSSkhk.
+.kzkkkksskkkkhk.
+.kzessssssssehk.
+.kzesszkkzssehk.
+..khheeeeeehhk..
+..kkhhhhhhhhkk..
+.kzhhhhhhhhhhhk.
+.kzhzhhhhhhzhhk.
+.kshzeeeeeezhhk.
+.kkhzhhhhhhkkkk.
+..kehkhhhhkkekkk
+...kjjk..kkSSSSk
+...kjJk..kkSzzSk
+...keek...kSSSSk
+...kkkk...kkkkkk
+
+frame 2: down step b (left foot lifted) (with the briefcase)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzheeeeeeeehhk.
+.kzessssssssehk.
+.kzkkkkSSkkkkhk.
+.kzkwSkkkkSwkhk.
+.kzkSSksskSSkhk.
+.kzkkkksskkkkhk.
+.kzessssssssehk.
+.kzesszkkzssehk.
+..khheeeeeehhk..
+..kkhhhhhhhhkk..
+.kzhhhhhhhhhhhk.
+.kzhzhhhhhhzhhk.
+.kzhzeeeeeezhsk.
+.kshzhhhhhhkkkk.
+.kkehkhhhhkkekkk
+...keek..kkSSSSk
+...kkkk..kkSzzSk
+.........kkSSSSk
+.........kkkkkkk
+
+frame 3: up stand (with the briefcase)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzhhhhhhhhhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+..khhhhhhehhhk..
+..kkhhhhhhhhkk..
+..kkhhhhhhhhkk..
+.kzhhhhhhhhhhhk.
+.kzhzhhhhhhzhhk.
+.kzhzhhhhhhzhhk.
+.kkkkhhhhhhzhsk.
+kkkekkhhhhkhekk.
+kSSSSkk..kjjk...
+kSzzSkk..kJjk...
+kSSSSkk..keek...
+kkkkkkk..kkkk...
+
+frame 4: up step a (with the briefcase)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzhhhhhhhhhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+..khhhhhhehhhk..
+..kkhhhhhhhhkk..
+..kkhhhhhhhhkk..
+.kzhhhhhhhhhhhk.
+.kzhzhhhhhhzhhk.
+.kshzhhhhhhzhhk.
+.kkkkhhhhhhzhsk.
+kkkekkhhhhkhekk.
+kSSSSkk..keek...
+kSzzSkk..kkkk...
+kSSSSkk.........
+kkkkkkk.........
+
+frame 5: up step b (with the briefcase)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzhhhhhhhhhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+.kzhhhhhhehhhhk.
+..khhhhhhehhhk..
+..kkhhhhhhhhkk..
+..kkhhhhhhhhkk..
+.kzhhhhhhhhhhhk.
+.kzhzhhhhhhzhhk.
+.kzhzhhhhhhzhsk.
+.kkkkhhhhhhzhkk.
+kkkekkhhhhkhek..
+kSSSSkk..kjjk...
+kSzzSkk..kJjk...
+kSSSSk...keek...
+kkkkkk...kkkk...
+
+frame 6: left stand (with the briefcase)
+................
+......kkkkkk....
+....kkhhhhhhkk..
+...khhhhhhhhhhk.
+..khzhhhhhhhhhk.
+..keeeeehhhhhhk.
+..kesssehhhhhhk.
+.kkkkssehhhhhhk.
+.kwSkkkkhhhhhhk.
+.kSSkssehhhhhhk.
+.kkkkssehhhhhhk.
+..kesssehhhhhhk.
+..keskkehhhhhhk.
+...kheeehhhhhhk.
+....kkhhhhhhhkk.
+...khhhhhhhhhhhk
+..khhzhhhhhhhhhk
+..khhzhheeeeehhk
+..kkkkhhhhhhhhhk
+.kkkekkhhhhkhekk
+.kSSSSkjkjjk....
+.kSzzSkJkJjk....
+.kSSSSkekeek....
+.kkkkkkkkkkk....
+
+frame 7: left step a (near leg forward) (with the briefcase)
+................
+......kkkkkk....
+....kkhhhhhhkk..
+...khhhhhhhhhhk.
+..khzhhhhhhhhhk.
+..keeeeehhhhhhk.
+..kesssehhhhhhk.
+.kkkkssehhhhhhk.
+.kwSkkkkhhhhhhk.
+.kSSkssehhhhhhk.
+.kkkkssehhhhhhk.
+..kesssehhhhhhk.
+..keskkehhhhhhk.
+...kheeehhhhhhk.
+....kkhhhhhhhkk.
+...khhhhhhhhhhhk
+..khhzhhhhhhhhhk
+..kshzhheeeeehhk
+..kkkkhhhhhhhhhk
+.kkkekkhhhhkhekk
+.kSSSSkjkjjk....
+.kSzzSkk.kJJk...
+.kSSSSk...keek..
+.kkkkkk...kkkk..
+
+frame 8: left step b (far leg forward) (with the briefcase)
+................
+......kkkkkk....
+....kkhhhhhhkk..
+...khhhhhhhhhhk.
+..khzhhhhhhhhhk.
+..keeeeehhhhhhk.
+..kesssehhhhhhk.
+.kkkkssehhhhhhk.
+.kwSkkkkhhhhhhk.
+.kSSkssehhhhhhk.
+.kkkkssehhhhhhk.
+..kesssehhhhhhk.
+..keskkehhhhhhk.
+...kheeehhhhhhk.
+....kkhhhhhhhkk.
+...khhhhhhhhhhhk
+...khhzhhhhhhhhk
+...khhzhheeeeehk
+..kkkkzhhhhhhhhk
+.kkkkkkkhhhhkhek
+.kSSSSkjkjjk....
+.kSzzSkk.kjjk...
+.kSSSSk...keek..
+.kkkkkk...kkkk..
+
+frame 9: melt a (slumping, slime oozing out of the hem)
+................
+................
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzheeeeeeeehhk.
+.kzessssssssehk.
+.kzkkkkSSkkkkhk.
+.kzkwSkkkkSwkhk.
+.kzkSSksskSSkhk.
+.kzkkkksskkkkhk.
+.kzessssssssehk.
+.kzesszkkzssehk.
+..khheeeeeehhk..
+..kkhhhhhhhhkk..
+.kzhhhhhhhhhhhk.
+.kzhzhhhhhhzhhk.
+.kshzeeeeeezhsk.
+kssszhhhhhhzsssk
+kSssssssssssssSk
+kssssssssssssszk
+kkkkkkkkkkkkkkkk
+
+frame 10: melt b (hood sagging wide into the puddle)
+................
+................
+................
+................
+................
+................
+................
+................
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+.khhhhhhhhhhhhk.
+.kzheeeeeeeehhk.
+.kzessssssssehk.
+.kzkkkkSSkkkkhk.
+.kzkwSkkkkSwkhk.
+.kzkSSksskSSkhk.
+.kzkkkksskkkkhk.
+.kzessssssssehk.
+kkhheeeeeeeehhkk
+kssshhhhhhhhsssk
+kSssssssssssssSk
+kssssssssssssszk
+kkkkkkkkkkkkkkkk
+
+frame 11: puddle (gray puddle, hood and glasses floating on top)
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+....kkkkkkkk....
+..kkhhhhhhhhkk..
+.khhhhhhhhhhhhk.
+kkzkkkkSSkkkkzkk
+kskkwSkkkkSwkksk
+kSskSSksskSSksSk
+kssssssssssssszk
+kkkkkkkkkkkkkkkk
+
+frame 12: glasses push a (right hand up to the frames) (with the briefcase)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzheeeeeeeehhk.
+.kzessssssssehk.
+.kzkkkkSSkkkkhk.
+.kzkwSkkkkSwssk.
+.kzkSSksskSSksk.
+.kzkkkksskkkksk.
+.kzessssssssezk.
+.kzesszkkzssezk.
+..khheeeeeehzk..
+..kkhhhhhhhhzk..
+.kzhhhhhhhhhzhk.
+.kzhzhhhhhhzzhk.
+.kzhzeeeeeezhhk.
+.kshzhhhhhhkkkk.
+.kkehkhhhhkkhkkk
+...kjjk..kkSSSSk
+...kjJk..kkSzzSk
+...keek..kkSSSSk
+...kkkk..kkkkkkk
+
+frame 13: glasses push b (glasses nudged up a pixel) (with the briefcase)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzheeeeeeeehhk.
+.kzkkkkSSkkkkhk.
+.kzkwSkkkkSwssk.
+.kzkSSksskSSssk.
+.kzkkkksskkkksk.
+.kzessssssssezk.
+.kzessssssssezk.
+.kzesszkkzssezk.
+..khheeeeeehzk..
+..kkhhhhhhhhzk..
+.kzhhhhhhhhhzhk.
+.kzhzhhhhhhzzhk.
+.kzhzeeeeeezhhk.
+.kshzhhhhhhkkkk.
+.kkehkhhhhkkhkkk
+...kjjk..kkSSSSk
+...kjJk..kkSzzSk
+...keek..kkSSSSk
+...kkkk..kkkkkkk
+
+frame 14: trash_bag (bag in the right hand)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzheeeeeeeehhk.
+.kzessssssssehk.
+.kzkkkkSSkkkkhk.
+.kzkwSkkkkSwkhk.
+.kzkSSksskSSkhk.
+.kzkkkksskkkkhk.
+.kzessssssssehk.
+.kzesszkkzssehk.
+..khheeeeeehhk..
+..kkhhhhhhhhkk..
+.kzhhhhhhhhhhhk.
+.kzhzhhhhhhzhhk.
+.kzhzeeeeeezhhk.
+.kshzhhhhhhzhsk.
+.kkehkhhhhkhekk.
+...kjjk..kjjkkk.
+...kjJk..kJjkeek
+...keek..keekzek
+...kkkk..kkkkkkk
+
+frame 15: bass_mute (hand on the strings) (with the briefcase)
+................
+.....kkkkkk.....
+...kkhhhhhhkk...
+..khhhhhhhhhhk..
+.khzhhhhhhhhhhk.
+.kzheeeeeeeehhk.
+.kzessssssssehk.
+.kzkkkkSSkkkkhk.
+.kzkwSkkkkSwkhk.
+.kzkSSksskSSkhk.
+.kzkkkksskkkkhk.
+.kzessssssssehk.
+.kzesszkkzssehk.
+..khheeeeeehhk..
+..kkhhhhhhhhkk..
+kBBBBBBBkkkkkkk.
+kBBsBBBkrrrrrrk.
+kkkkkkkkrrsrrrk.
+.kshzhhkrrrkkkk.
+.kkehkhhkkkkkkkk
+...kjjk..kkSSSSk
+...kjJk..kkSzzSk
+...keek..kkSSSSk
+...kkkk..kkkkkkk

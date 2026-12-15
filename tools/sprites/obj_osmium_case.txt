@@ -1,0 +1,51 @@
+# Steven Alibi's case (16x16). Osmium: the densest thing there is, dull blue-gray, no stickers. open: two drum
+# machines in black foam, one lamp each.
+name: obj_osmium_case
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  m = #9aa0a8     # osmium
+  S = #c8ccd4     # osmium light
+  d = #5c6068     # osmium shade
+  j = #3c5c9c     # the blue in it
+  e = #1c0c2c     # foam
+  g = #39ff8a     # drum machine lamps
+anim: idle  frames: 0  fps: 1
+anim: open  frames: 1  fps: 1
+
+frame 0: shut
+................
+................
+................
+................
+......kkkk......
+......kddk......
+.kkkkkkkkkkkkkk.
+.kSSSSSSSSSSSSk.
+.kSmmmmmmmmmmdk.
+.kSmmmmmmmmmmdk.
+.kjjkjjjjjjkjjk.
+.kSmmmmmmmmmmdk.
+.kSmmmmmmmmmmdk.
+.kddddddddddddk.
+.kkkkkkkkkkkkkk.
+................
+
+frame 1: open
+................
+.kkkkkkkkkkkkkk.
+.kmmmmmmmmmmmmk.
+.kddddddddddddk.
+.kddddddddddddk.
+.kddddddddddddk.
+.kkkkkkkkkkkkkk.
+.kkkkkkkkkkkkkk.
+.keeeeeeeeeeeek.
+.keddddeeddddek.
+.kedgddeedgddek.
+.keddddeeddddek.
+.keddddeeddddek.
+.keeeeeeeeeeeek.
+.kkkkkkkkkkkkkk.
+................

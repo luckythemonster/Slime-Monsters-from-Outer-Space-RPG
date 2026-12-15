@@ -258,7 +258,7 @@ Maps are authored as ASCII rows with a legend, so humans and agents can draw the
   "id": "alley",
   "name": "Alley behind Palmer's",
   "tileset": "minneapolis",          // manifest tileset name
-  "music": "snow",                    // song id, or null
+  "music": "snow",                    // song id, null, or [{ "if": condition, "id": song or null }, …]: the first that holds
   "ambient": "wind",                  // optional looping SFX id (re-fired 300 ms before the recipe's reported end)
   "battleBackground": "alley",        // the battle background for every fight that starts on this map
   "legend": { "#": "brick_wall", ".": "snow", "=": "sidewalk", "D": "dumpster", "W": "window_lit" },
@@ -442,9 +442,15 @@ mute apply. If Phaser falls back to no-audio, create our own context and resume 
 SFX are code recipes (`sfx.js`): `cursor, confirm, cancel, text_blip, hit, crit, miss, squelch, slime_pop, kraaang,
 level_up, item, door, sneeze, feedback, drum_hit, cymbal, ko, flee, save`. Chapter 2 adds `thruster, door_soft, toll_chime,
 bonk_hull, validate, squelch_big, fuzz_click, lock_on, zap, roof_boom, rifle_clatter, clipboard_slap, phone_buzz, crash_big`.
+Chapter 3 adds `shush, letter_on, squeak, tick, stamp, whisper, page_turn, tick_138, table_clack, stool_scrape,
+tin_clank, scribble, book_slide`. Every recipe lasts 3 seconds or less.
 
 `audio.beatInfo()` reports where the playing song is: `{ time, barDur, beatsPerBar }`, or null when nothing is playing. The
 beat lamp and the timed riffs read it. `audio.setMusicLevel(level, { ramp })` moves the music level without restarting the song.
+A song can list `thin: [channel, …]`, the voices it gives up in order; `audio.setMusicThin(n)` mutes the first `n` in
+whatever plays until it is set back to 0. The field sets it from the room's word (`noise.thin`: a voice per that many letters).
+A battle script thins its own song with `m.emit({ type: 'music', thin: n })` (the Great Tuber, a voice thicker at each size),
+and the battle sets it back to 0 when it ends.
 
 ## 8. Battle model contract
 
@@ -690,7 +696,7 @@ explore.gameOver(text) / explore.toTitle()        // close widgets, stop sub-sce
 Explore's own create fade-in counts as a transition (`explore.transitioning`): no steps, triggers, menu or
 encounters until the screen is lit, then the enter hooks run. On WAKE (a sub-scene returned) Explore restores
 the song that was current when it launched the sub-scene — a script's cue, or silence after `{"music": null}` —
-never `mapDef.music`; RESUME (the pause menu closed) leaves the music alone.
+never the map's own song; RESUME (the pause menu closed) leaves the music alone.
 Movement is **grid-locked 4-direction tile stepping** (FF/Pokémon style) with smooth interpolation:
 walk 7 tiles/s, run 11 tiles/s; input is buffered so holding a key chains steps. The player never occupies
 a solid tile or an entity's tile. `Debug.press('up')` therefore moves exactly one tile, which tests rely on.

@@ -13,7 +13,7 @@ import * as Deadline from '../engine/Deadline.js';
 import { FIELD, FieldMeter, noiseRecord, shown, addLetters, setLetters, thinLevel, tilesApart } from '../engine/Noise.js';
 import { fieldStatuses, fieldSheetVar, isBenched } from '../engine/battle/setup.js';
 import { evaluate } from '../engine/Conditions.js';
-import { audioCall } from '../engine/Audio.js';
+import { audioCall, mapMusic } from '../engine/Audio.js';
 import InteractHints from '../engine/InteractHints.js';
 
 const CamEvents = Phaser.Cameras.Scene2D.Events;
@@ -103,7 +103,7 @@ export default class ExploreScene extends Phaser.Scene {
       // Battle / Freefall returned: put back what was playing when we slept (a script's own cue, or the
       // silence after {"music": null}), not the map's default song.
       services.input.consume();
-      const id = this.musicBeforeSub === undefined ? ((this.mapDef && this.mapDef.music) || null) : this.musicBeforeSub;
+      const id = this.musicBeforeSub === undefined ? mapMusic(this.mapDef, this.state) : this.musicBeforeSub;
       this.musicBeforeSub = undefined;
       if (id) audioCall('playMusic', id, { fade: 0.3 }); else audioCall('stopMusic', { fade: 0.3 });
     };
@@ -210,7 +210,8 @@ export default class ExploreScene extends Phaser.Scene {
     cam.startFollow(this.player, true, 1, 1);
     this.state.setPosition(mapId, this.player.tileX, this.player.tileY, this.player.facing);
     this.queuedDir = null;
-    if (def.music) audioCall('playMusic', def.music, { fade: 0.5 });
+    const song = mapMusic(def, this.state);
+    if (song) audioCall('playMusic', song, { fade: 0.5 });
     else audioCall('stopMusic', { fade: 0.5 });
     this.startAmbient(def.ambient);
     this.stepCount = 0;

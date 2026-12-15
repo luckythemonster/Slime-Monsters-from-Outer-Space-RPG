@@ -1891,11 +1891,11 @@ New songs, all synthesized, in `src/audio/songs/`:
 | id | Where | Notes |
 |---|---|---|
 | `ch03_dock` | the dock, the first card | a neon hum and a slow two-chord figure; 84 BPM |
-| `ch03_library` | the hall before the show | room tone, a clock, page turns for percussion; very quiet; 72 BPM |
-| `ch03_stacks` | the stacks, the annex | the library tune on tiptoe: plucked bass and rests; 96 BPM. It loses a voice for every three letters lit, so a loud player hears the room go quiet around them |
+| `ch03_library` | the hall and Young Adult before the show | room tone, a clock, page turns for percussion; very quiet; 72 BPM |
+| `ch03_stacks` | the stacks, the annex | the library tune on tiptoe: plucked bass and rests; 96 BPM. It loses a voice for every three letters lit (the lead, then the counter-melody, then the footsteps), so a loud player hears the room go quiet around them |
 | `ch03_rat_fight` | CS3-07 | one guitar, a tape-deck drum loop with wow and flutter; 190 BPM; twenty seconds |
-| `ch03_alibi_set` | scenes 12 and 13 | drum machines and one osmium note; 120 BPM exactly; no swing, no change in velocity, nothing wrong with it |
-| `ch03_great_tuber` | the mid-boss | thirteen detuned voices over a root-vegetable waltz; 3/4, 108 BPM; a voice thicker at each size |
+| `ch03_alibi_set` | the hall, from the eviction on: Alibi's set | drum machines and one osmium note; 120 BPM exactly; no swing, no change in velocity, nothing wrong with it |
+| `ch03_great_tuber` | the mid-boss | thirteen detuned voices over a root-vegetable waltz; 3/4, 108 BPM. Seven voices sing while it is small, ten at medium, all thirteen at large |
 | `ch03_yachts` | the approach | lounge; a bossa preset from an expensive keyboard; 100 BPM |
 | `ch03_sticky_case` | CS3-23 | one bar of thirteen on a snare case, looping; 150 BPM |
 | `ch03_service` | the service corridor | the yachts tune through a wall, over a floor unit's hum |
@@ -1903,6 +1903,10 @@ New songs, all synthesized, in `src/audio/songs/`:
 | `battle_138` | ordinary fights with Sticky | the battle theme re-barred in thirteen (3 3 3 2 2); 150 BPM |
 | `win_sting_138` | once | the sting, started in four, down the stairs in thirteen, landed |
 | `band_eclipse_of_liberation_138` | the Dome | the band's song re-barred in thirteen at 150 BPM |
+
+A map's `music` can be a list of conditions, so a room changes song with the story. The hall plays the library
+tune before the show, nothing after the set, and Alibi's set once the eviction is final. Young Adult plays the
+library tune until the set and nothing after it.
 
 Used from the repo as they are: `band_red_star_vanguard` (the set, its first appearance in the game),
 `band_eclipse_of_liberation` (the source for the Dome's arrangement), `four_dollars` (the ride home),
@@ -1915,28 +1919,31 @@ New SFX (recipes in `sfx.js`): `stamp`, `shush`, `letter_on`, `squeak`, `page_tu
 `crack_small`, `crack_big`, `gasp`. Twenty-six. BAJONKA adds none: `thud_word` is shipped, and a page turned
 by a served enemy is `page_turn`.
 
-**Silence is scored.** Three places cut the music to nothing on purpose: after Rat Fight, after the set and
-in the vacuum. `music null` must stop every voice at once, with no tail.
+**Silence is scored.** The music cuts to nothing on purpose after Rat Fight, before the set, on the set's last
+shush, under the WHACK and in the vacuum. `music null` with `cut` stops every voice at once, with no tail. While
+Phoenix reads the paper in the briefcase scene the hall's song drops to a third, and it comes back when the
+paper is signed.
 
 ## Content inventory
 
 ### Overworld sprites (16x24 unless noted)
-`sticky` (a walk in four directions, `powerup`, `drum`), `alibi` (walk, `case_down`, `note`, `shake`, and a
-carry set with two drum machines), `librarian` (seated and stamping, standing on the desk, pointing), `page`,
-`npc_reader_a` to `npc_reader_e` (punks, aliens and dropouts with books, two palettes each), `npc_student`
-(asleep), `warner_stage` (a guitar, a mic, on his knees), `warner_sleep`, `phoenix_case`, `lucky_bruised` (a
-palette of `lucky`), `collar` and `rip` frames on `lucky`, `stuck` and a hand-truck gait on `diego`,
+`sticky` (a walk in four directions, `powerup`, `drum`), `alibi` (walk, `note`, `case_down`, and a carry set
+with two drum machines; his head shake is three quick turns), `librarian` (seated and stamping, standing on the desk, pointing), `page`,
+`npc_reader_a` to `npc_reader_e` (punks, aliens and dropouts with books; three palette variants make eight readers), `npc_student`
+(asleep), `warner_stage` (a guitar, a mic, on his knees), `warner_sleep`, `phoenix_case` (`phoenix` with the briefcase held in both arms), `phoenix_drag` (a palette of
+`phoenix`, gray-blue, for DRAGGING), `lucky_bruised` (a palette of `lucky`), `collar` and `rip` frames on `lucky`, `stuck` and a hand-truck gait on `diego`,
 `collared` frames on `npc_promoter`, `laserstein` (pace, steeple, flourish), `shannon` (stand, sit), `pete`
 (one frame; it reads as a mop first and a dog second), `mop_vest` (the same, in a security vest and lanyard,
 with a tumbling set), `npc_techbro`, `npc_guest_a` to `npc_guest_c` (turtlenecks, palettes to make ten),
 `npc_waiter`, `bajonka_stool`, `bajonka_turtleneck`, and map sprites for the enemies: `silverfish_map`,
-`squeaky_cart_map`, `late_fee_map`, `card_catalog_map` (32x32), `tomato_map`, `shelver_map`, `floor_unit_map`,
+`squeaky_cart_map` (the Shelver walks the stacks on it), `late_fee_map`, `card_catalog_map` (32x32), `tomato_map`,
+`floor_unit_map`,
 `sommelier_map`, `smart_pane_map` (16x32), `ice_sculpture_map` (32x32), `thought_leader_map`. Gear layers:
 `black_turtleneck` on `lucky`, `phoenix` and `diego`; `studded_cardigan` on `lucky` and `phoenix`.
 
 ### Objects
-`obj_tarp` (32x32, with a lift), `obj_folding_table` (folded, set, on its side), `obj_potato_pile` (with a
-`gather` set), `obj_potato` (8x8, plain and glowing), `obj_stool`, `obj_cash_box`, `obj_osmium_case` (shut,
+`obj_tarp` (16x24, with a tick and a lift), `obj_folding_table` (set, folded), `obj_folding_table_side` (on its
+side), `obj_potato_pile` (with a `gather` set that ends on one spiral), `obj_potato` (16x16, plain and glowing), `obj_stool`, `obj_cash_box`, `obj_osmium_case` (shut,
 open), `obj_drum_machines`, `obj_tape_deck`, `obj_slip` (the paper insert, 96x64), `obj_stamp_arm`,
 `obj_seed_cart`, `obj_book_return`, `obj_shuttle` (48x32, door open and shut), `obj_briefcase` (shut, open,
 and five steps of glow for the fees), `obj_wardrobe_box`, `obj_hand_truck` (with the amp), `obj_oil_line`,
@@ -1950,12 +1957,13 @@ objects: the spiral on `obj_potato_sharpie`, Little Guy buckled into `obj_cup_ho
 `sticky_battle` (idle with five accent frames, attack, riff, hurt, ko, win), `talk` frames on `diego_battle`,
 `splatter` and `rip` frames on `lucky_battle` and each mood sheet, `slump` on `warner_battle`, `fx_coated` (the
 overlay), `fx_stacked` (32x16: the bow and the tag, drawn over an enemy on its side), `fx_contract` (16x16: a
-stack of paper), `alibi_b` (in the audience, with the notepad), `silverfish_b`, `squeaky_cart_b`, `late_fee_b`,
+stack of paper), `silverfish_b`, `squeaky_cart_b`, `late_fee_b`,
 `tomato_b`, `floor_unit_b`, `sommelier_b`, `thought_leader_b`, `canape_beet_b`, `canape_radish_b`,
 `canape_pea_b`, `laser_emitter_b` (lit and dark), `truffle_b`, `great_tuber_b` (48), `smart_pane_b` (48, with
 cracks), `laserstein_b` (48), `shannon_rotisserie_b` (48, turning, with a wince), `card_catalog_b` (64),
-`reading_room_b` (64), `ice_sculpture_b` (64, three stages of melt), `great_tuber_b2` (64), `great_tuber_b3`
-(96). Gear layers on the battle sheets: the Dewey Decimator, the Reference Bass, the cab for both, the cardigan
+`reading_room_b` (64), `ice_sculpture_b` (64, three stages of melt), `great_tuber_64_b` (64), `great_tuber_96_b`
+(96). Alibi watches the set from the back of the hall on the map, with `alibi`'s `note` frames; he has no
+battle sheet. Gear layers on the battle sheets: the Dewey Decimator, the Reference Bass, the cab for both, the cardigan
 for both, the turtleneck for three.
 
 ### Words, portraits, tiles, UI

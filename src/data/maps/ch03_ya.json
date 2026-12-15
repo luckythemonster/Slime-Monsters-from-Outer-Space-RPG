@@ -2,7 +2,15 @@
   "id": "ch03_ya",
   "name": "Young Adult and Sci-Fi/Fantasy",
   "tileset": "library",
-  "music": null,
+  "music": [
+    {
+      "if": "flags.ch03_setPlayed",
+      "id": null
+    },
+    {
+      "id": "ch03_library"
+    }
+  ],
   "ambient": null,
   "battleBackground": "young_adult",
   "onEnter": "ch03_ya_enter",
@@ -103,7 +111,7 @@
     {
       "id": "table",
       "type": "object",
-      "sprite": "obj_milk_crate",
+      "sprite": "obj_folding_table",
       "x": 4,
       "y": 7,
       "w": 2,
@@ -114,7 +122,7 @@
     {
       "id": "pile",
       "type": "object",
-      "sprite": "obj_sack",
+      "sprite": "obj_potato_pile",
       "x": 5,
       "y": 7,
       "solid": false,
@@ -145,7 +153,7 @@
     {
       "id": "table_down",
       "type": "object",
-      "sprite": "obj_milk_crate",
+      "sprite": "obj_folding_table_side",
       "x": 4,
       "y": 7,
       "w": 2,
@@ -156,7 +164,7 @@
     {
       "id": "cash_box",
       "type": "object",
-      "sprite": "obj_crate",
+      "sprite": "obj_cash_box",
       "x": 6,
       "y": 8,
       "solid": true,
@@ -174,7 +182,7 @@
     {
       "id": "wet_floor",
       "type": "object",
-      "sprite": "obj_tape_caution",
+      "sprite": "obj_wet_floor_sign",
       "x": 15,
       "y": 10,
       "solid": true,
@@ -225,7 +233,7 @@
     {
       "id": "potato_1",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 2,
       "y": 4,
       "script": "ch03_potato",
@@ -234,7 +242,7 @@
     {
       "id": "potato_2",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 6,
       "y": 9,
       "script": "ch03_potato",
@@ -243,7 +251,7 @@
     {
       "id": "potato_3",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 3,
       "y": 12,
       "script": "ch03_potato",
@@ -252,7 +260,7 @@
     {
       "id": "potato_4",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 8,
       "y": 11,
       "script": "ch03_potato",
@@ -261,7 +269,7 @@
     {
       "id": "potato_5",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 5,
       "y": 2,
       "script": "ch03_potato",
@@ -270,7 +278,7 @@
     {
       "id": "potato_6",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 1,
       "y": 8,
       "script": "ch03_potato",
@@ -279,7 +287,7 @@
     {
       "id": "potato_7",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 12,
       "y": 3,
       "script": "ch03_potato",
@@ -288,7 +296,7 @@
     {
       "id": "potato_8",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 16,
       "y": 8,
       "script": "ch03_potato",
@@ -297,7 +305,7 @@
     {
       "id": "potato_9",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 13,
       "y": 11,
       "script": "ch03_potato",
@@ -306,7 +314,7 @@
     {
       "id": "potato_10",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 17,
       "y": 12,
       "script": "ch03_potato",
@@ -315,7 +323,7 @@
     {
       "id": "potato_11",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 11,
       "y": 9,
       "script": "ch03_potato",
@@ -324,7 +332,7 @@
     {
       "id": "potato_12",
       "type": "object",
-      "sprite": "obj_clipboard",
+      "sprite": "obj_potato",
       "x": 15,
       "y": 3,
       "script": "ch03_potato",

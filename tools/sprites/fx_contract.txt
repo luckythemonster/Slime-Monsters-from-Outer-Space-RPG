@@ -1,0 +1,29 @@
+# BAJONKA's contract (16x16): a stack of paper at a served enemy's feet. The top sheet is filled in, in very small
+# print, with a line at the bottom.
+name: fx_contract
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # the top sheet
+  S = #c8ccd4     # small print, shadow
+  j = #3c5c9c     # the line
+anim: idle  frames: 0  fps: 1
+
+frame 0: a stack
+................
+................
+................
+................
+....kkkkkkkkkk..
+...kkkkkkkkkkk..
+..kkkkkkkkkkkk..
+..kwwwwwwwwkkk..
+..kwSSSSSSwkkk..
+..kwwwwwwwwkkk..
+..kwSSSSSSwkkk..
+..kwwwwwwwwkkk..
+..kwjjjwkwwkkk..
+..kwwwwwkkkkk...
+..kkkkkkkkkk....
+.SSSSSSSSSSSSSS.

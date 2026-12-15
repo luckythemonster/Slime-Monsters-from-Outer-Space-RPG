@@ -1,6 +1,7 @@
 // Audio access helpers: a silent shim with the AudioEngine method names (ARCHITECTURE §7) for
 // when the real engine cannot start, and a guarded call so audio problems never break gameplay.
 import { services } from './services.js';
+import { evaluate } from './Conditions.js';
 
 /** Method names every audio service must expose. */
 export const AUDIO_METHODS = ['playMusic', 'stopMusic', 'sfx', 'setVolume', 'mute', 'resume', 'registerSong'];
@@ -35,4 +36,19 @@ export function audioCall(method, ...args) {
     console.warn(`[audio] ${method} failed:`, err && err.message ? err.message : err);
     return null;
   }
+}
+
+/**
+ * A map's song. `music` is a song id, null (silence), or a list of `{ "if": condition, "id": song }` tried in
+ * order: the first whose condition holds wins, an entry with no `if` always holds, and `"id": null` is silence.
+ * A list with nothing that holds is silence too.
+ */
+export function mapMusic(def, state) {
+  const m = def ? def.music : null;
+  if (!Array.isArray(m)) return m || null;
+  for (const e of m) {
+    if (!e || typeof e !== 'object') continue;
+    if (e.if === undefined || evaluate(e.if, state)) return e.id || null;
+  }
+  return null;
 }

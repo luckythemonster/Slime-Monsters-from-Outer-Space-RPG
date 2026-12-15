@@ -1,0 +1,25 @@
+# Gear layer: the Studded Cardigan on Phoenix's battle sprite, over the hoodie and under the bass. Red knit,
+# open at the front, a patch of studs. Nothing on the ko frame.
+name: phoenix_battle__studded_cardigan
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  j = #d83030     # red knit
+  D = #6c2828     # knit shadow / seams
+  w = #c8ccd4     # studs
+
+piece vest: 12x10
+.jjj.....jjj
+..jjj...jjj.
+..jjjj..jjjj
+Djjjjj..jjjD
+Djjjjj..jjjD
+Djjjjj..jwjD
+Djjjjj..jjjD
+Djjjjj..jjjD
+Djjjjj..jjjD
+.DDDDD..DDD.
+
+place: frames: 0 1 2 3 4 5 6 9 10  piece: vest  at: 8,18
+place: frames: 7                   piece: vest  at: 10,18

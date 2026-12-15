@@ -1,0 +1,27 @@
+# Gear layer: the Card Catalog Cab on the floor in front of Phoenix's battle sprite. A card catalog stood on end
+# with a speaker cut into it: oak, drawer rows, brass pulls, one green lamp. Nothing on the ko frame.
+name: phoenix_battle__card_catalog_cab
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  L = #c89060     # oak, the lit top
+  m = #7c4c2c     # oak
+  d = #48281c     # drawer rows
+  s = #30303c     # the cone
+  b = #f8d820     # brass pulls
+  g = #39ff8a     # it is on
+
+piece cab: 8x9
+.kkkkkk.
+kLLLLLLk
+kkkkkkkk
+kmmkkmdk
+kmksskgk
+kmksskdk
+kbmkkmdk
+kmdmdmdk
+kkkkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10  piece: cab  at: 0,23

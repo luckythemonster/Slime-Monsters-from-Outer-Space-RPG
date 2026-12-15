@@ -531,7 +531,7 @@
     "watchers": [
       {
         "id": "alibi",
-        "sprite": "npc_noiseguy"
+        "sprite": "alibi"
       }
     ]
   },
@@ -541,7 +541,7 @@
       "great_tuber"
     ],
     "background": "young_adult",
-    "music": "battle",
+    "music": "ch03_great_tuber",
     "musicContinue": true,
     "noFlee": true,
     "only": [

@@ -2,7 +2,7 @@
   "id": "ch03_annex",
   "name": "The Library of Things",
   "tileset": "library",
-  "music": null,
+  "music": "ch03_stacks",
   "ambient": null,
   "battleBackground": "stacks",
   "followers": true,
@@ -14,7 +14,8 @@
     "creak": [
       "lib_creak"
     ],
-    "onShush": "ch03_shush"
+    "onShush": "ch03_shush",
+    "thin": 3
   },
   "encounters": {
     "rate": 0,
@@ -119,7 +120,7 @@
     {
       "id": "page",
       "type": "npc",
-      "sprite": "npc_poet",
+      "sprite": "page",
       "x": 10,
       "y": 5,
       "facing": "down",

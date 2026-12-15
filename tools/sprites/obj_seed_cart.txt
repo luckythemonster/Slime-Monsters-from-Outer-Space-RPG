@@ -1,0 +1,32 @@
+# The seed cart at the dock (16x16): a flatbed hand cart with two burlap sacks, one stamped with a green sprout.
+name: obj_seed_cart
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  m = #9aa0a8     # cart bed
+  d = #5c6068     # wheels
+  c = #f0dcb0     # burlap
+  C = #f8f8f8     # burlap light
+  b = #c89060     # burlap shade
+  g = #39ff8a     # the sprout stamp
+  s = #30303c     # shadow
+anim: idle  frames: 0  fps: 1
+
+frame 0: loaded
+................
+................
+.........kkk....
+...kkkk.kCCck..k
+..kCccckCcgcck.k
+..kcccckccggbk.k
+..kccbbkkcbbk.k.
+.kkkkkkkkkkkkkk.
+.kmmmmmmmmmmmmk.
+.kmmmmmmmmmmmmk.
+.kmmmmmmmmmmmmk.
+.kkkkkkkkkkkkkk.
+.kddk.....kddk..
+.kddk.....kddk..
+..kk.......kk...
+.ssssssssssssss.

@@ -2,7 +2,19 @@
   "id": "ch03_library",
   "name": "Public Archives & Noise Shows",
   "tileset": "library",
-  "music": null,
+  "music": [
+    {
+      "if": "flags.evictionFinalized",
+      "id": "ch03_alibi_set"
+    },
+    {
+      "if": "flags.ch03_setPlayed",
+      "id": null
+    },
+    {
+      "id": "ch03_library"
+    }
+  ],
   "ambient": null,
   "battleBackground": "library",
   "onFirstEnter": "ch03_old_paper",
@@ -245,7 +257,7 @@
     {
       "id": "librarian",
       "type": "npc",
-      "sprite": "npc_nurse",
+      "sprite": "librarian",
       "x": 24,
       "y": 18,
       "facing": "down",
@@ -357,7 +369,7 @@
     {
       "id": "alibi_case",
       "type": "object",
-      "sprite": "obj_amp_guitar",
+      "sprite": "obj_osmium_case",
       "x": 16,
       "y": 21,
       "solid": true,
@@ -367,7 +379,7 @@
     {
       "id": "alibi",
       "type": "npc",
-      "sprite": "npc_noiseguy",
+      "sprite": "alibi",
       "x": 17,
       "y": 21,
       "facing": "up",
@@ -378,7 +390,7 @@
     {
       "id": "alibi_stage",
       "type": "npc",
-      "sprite": "npc_noiseguy",
+      "sprite": "alibi",
       "x": 17,
       "y": 4,
       "facing": "down",
@@ -400,7 +412,7 @@
     {
       "id": "reader_1",
       "type": "npc",
-      "sprite": "punk_a",
+      "sprite": "npc_reader_a",
       "x": 4,
       "y": 5,
       "facing": "right",
@@ -411,7 +423,7 @@
     {
       "id": "reader_2",
       "type": "npc",
-      "sprite": "npc_crustpunk",
+      "sprite": "npc_reader_b",
       "x": 6,
       "y": 4,
       "facing": "down",
@@ -422,7 +434,7 @@
     {
       "id": "reader_3",
       "type": "npc",
-      "sprite": "npc_poet",
+      "sprite": "npc_reader_c",
       "x": 5,
       "y": 13,
       "facing": "right",
@@ -433,7 +445,7 @@
     {
       "id": "reader_4",
       "type": "npc",
-      "sprite": "punk_b",
+      "sprite": "npc_reader_d",
       "x": 3,
       "y": 14,
       "facing": "up",
@@ -443,7 +455,7 @@
     {
       "id": "reader_5",
       "type": "npc",
-      "sprite": "npc_office",
+      "sprite": "npc_reader_c_2",
       "x": 30,
       "y": 5,
       "facing": "left",
@@ -454,7 +466,7 @@
     {
       "id": "reader_6",
       "type": "npc",
-      "sprite": "npc_skater",
+      "sprite": "npc_reader_e",
       "x": 31,
       "y": 4,
       "facing": "down",
@@ -465,7 +477,7 @@
     {
       "id": "reader_7",
       "type": "npc",
-      "sprite": "punk_c",
+      "sprite": "npc_reader_a_2",
       "x": 30,
       "y": 13,
       "facing": "left",
@@ -476,7 +488,7 @@
     {
       "id": "reader_8",
       "type": "npc",
-      "sprite": "npc_volunteer",
+      "sprite": "npc_reader_b_2",
       "x": 32,
       "y": 14,
       "facing": "up",

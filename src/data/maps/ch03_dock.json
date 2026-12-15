@@ -2,7 +2,7 @@
   "id": "ch03_dock",
   "name": "The Library dock",
   "tileset": "library",
-  "music": null,
+  "music": "ch03_dock",
   "ambient": null,
   "battleBackground": "library",
   "onFirstEnter": "ch03_title",

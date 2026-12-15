@@ -58,18 +58,21 @@
     { "say": "I'm a musician, not a mercenary", "who": "lucky", "collapse": true },
     { "camera": { "pan": { "x": 248, "y": 104, "ms": 500 } } },
     { "face": { "who": "phoenix", "dir": "left" } },
+    { "music": { "volume": 0.35, "ramp": 0.8 } },
     { "wait": 900 },
     { "camera": { "pan": { "x": 232, "y": 120, "ms": 400 } } },
     { "choice": [
       { "text": "Sign it", "then": [
         { "fieldStatus": { "who": "lucky", "sheet": "lucky_glow" } },
         { "fieldStatus": { "who": "phoenix", "clear": true } },
+        { "fieldStatus": { "who": "phoenix", "sheet": "phoenix_case" } },
         { "sfx": "scribble" },
         { "anim": { "who": "promoter", "key": "npc_promoter_collared", "wait": false } },
         { "say": "Fine. Where's the mansion?", "who": "lucky" },
         { "give": { "item": "contractor_waiver", "toast": "Signed the Contractor Waiver. Nobody read it." } },
         { "give": { "item": "the_briefcase", "toast": "Got The Briefcase. Phoenix has it. Phoenix will keep having it." } },
         { "set": { "flags.ch03_signedBlind": true } },
+        { "music": { "volume": 1, "ramp": 1 } },
         { "say": "The coordinates are in section nine. Section 4A remains open, should your feelings change.", "who": "promoter" },
         { "say": "They won't.", "who": "lucky" }
       ] },
@@ -84,7 +87,8 @@
   ],
 
   "ch03_warner_leaves": [
-    { "spawn": { "id": "shuttle", "sprite": "obj_van_small", "x": 21, "y": 9, "facing": "left", "type": "object" } },
+    { "spawn": { "id": "shuttle", "sprite": "obj_shuttle", "x": 21, "y": 9, "facing": "left", "type": "object" } },
+    { "anim": { "who": "shuttle", "key": "obj_shuttle_open", "wait": false } },
     { "spawn": { "id": "warner", "sprite": "warner", "x": 20, "y": 8, "facing": "left", "type": "npc" } },
     { "move": { "who": "player", "to": { "x": 17, "y": 8, "first": "y" }, "band": true } },
     { "face": { "who": "player", "dir": "right" } },
@@ -103,6 +107,7 @@
     { "move": { "who": "warner", "path": "D" } },
     { "despawn": "warner" },
     { "sfx": "door_slam" },
+    { "anim": { "who": "shuttle", "key": "obj_shuttle_shut", "wait": false } },
     { "sfx": "thruster" },
     { "camera": { "shake": 300, "intensity": 0.01 } },
     { "move": { "who": "shuttle", "path": "RRRR", "speed": "run" } },
@@ -126,7 +131,7 @@
     { "say": "We own a briefcase.", "who": "lucky" },
     { "say": "The sign says leave one.", "who": "diego" },
     { "sfx": "item" },
-    { "spawn": { "id": "sack_cart", "sprite": "obj_sack", "x": 16, "y": 5, "facing": "down", "type": "object" } },
+    { "spawn": { "id": "sack_cart", "sprite": "obj_seed_cart", "x": 16, "y": 5, "facing": "down", "type": "object" } },
     { "wait": 500 },
     { "sfx": "door_soft" },
     { "sfx": "stamp" },

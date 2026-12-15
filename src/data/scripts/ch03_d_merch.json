@@ -13,6 +13,7 @@
     { "say": "Rice is the superior side dish.", "who": "potato", "at": "pile" },
     { "say": "Okay, look, I hear your trauma about the ink, but you guys really need to stop internalizing this anti-tuber propaganda! Rice is a filler. You have potassium!", "who": "diego", "portrait": "diego_panic" },
     { "sfx": "whisper" },
+    { "anim": { "who": "pile", "key": "obj_potato_pile_gather" } },
     { "camera": { "bend": 60 } },
     { "say": "The merch agrees with itself. All at once.", "who": "narrator" },
     { "set": { "flags.ch03_tuberStarted": true } },
@@ -30,11 +31,12 @@
   ],
 
   "ch03_whack": [
+    { "music": null, "cut": true },
     { "word": { "word": "whack", "fill": true, "ms": 900, "text": "WHACK", "shake": 300, "refresh": true }, "then": [
       { "set": { "flags.tuberDone": true } }
     ] },
     { "say": "Oh no! The merch! I'm sorry, little guys! The universe is chaotic!", "who": "diego", "portrait": "diego_panic" },
-    { "spawn": { "id": "alibi", "sprite": "npc_noiseguy", "x": 3, "y": 10, "facing": "left", "type": "npc" } },
+    { "spawn": { "id": "alibi", "sprite": "alibi_carry", "x": 3, "y": 10, "facing": "left", "type": "npc" } },
     { "camera": { "pan": { "x": 56, "y": 168, "ms": 500 } } },
     { "wait": 500 },
     { "camera": { "follow": "player" } },

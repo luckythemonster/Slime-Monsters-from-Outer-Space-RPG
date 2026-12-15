@@ -1,0 +1,38 @@
+# Gear layer: the Studded Cardigan on Phoenix's map sprite. Red knit over the hoodie, one silver stud on the
+# front and a square of them on the back.
+name: phoenix__studded_cardigan
+layer: phoenix
+frame: 16x24
+palette:
+  . = transparent
+  j = #d83030     # red knit
+  D = #6c2828     # knit shadow, the ribbing
+  w = #c8ccd4     # a stud
+
+piece front: 8x4
+Djj..jjD
+Djj..wjD
+Djj..jjD
+Djj..jjD
+
+piece back: 8x4
+DjjjjjjD
+DjjwwjjD
+DjjwwjjD
+DjjjjjjD
+
+piece side: 10x4
+DjjjjjjjjD
+DjjjjjjjjD
+DjjjjjjjjD
+DjjjjjjjjD
+
+piece melt: 8x3
+Djj..jjD
+Djj..wjD
+Djj..jjD
+
+place: frames: 0 1 2 12 13 14  piece: front  at: 4,15
+place: frames: 3 4 5           piece: back   at: 4,15
+place: frames: 6 7 8           piece: side   at: 5,15
+place: frames: 9               piece: melt   at: 4,17

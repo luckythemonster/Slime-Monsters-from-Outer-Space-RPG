@@ -82,7 +82,7 @@
     {
       "id": "tarp",
       "type": "object",
-      "sprite": "obj_crate",
+      "sprite": "obj_tarp",
       "x": 2,
       "y": 6,
       "script": "ch03_van_tarp",

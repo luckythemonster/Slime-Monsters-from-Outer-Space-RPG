@@ -29,6 +29,10 @@ palette:
   s = #30303c     # shadow (black meter highlight)
   u = #a050c0     # purple meter (Toon 4)
   U = #6a2a8a     # purple meter shadow
+  t = #c89060     # potato / skin shadow (Chapter 3 icons)
+  b = #7c4c2c     # potato shade, wood
+  B = #6c2828     # tomato shade
+  c = #f0dcb0     # paper cream
 
 region win_tl:
 .kkkkkkk
@@ -790,3 +794,105 @@ kkkkkkkk
 kLmkkmdk
 kmmmmmdk
 kkkkkkkk
+
+# --- Chapter 3 additions (appended; regions above keep their atlas positions) ---
+# Status icons, 8x8, in the style of icon_dazed.
+
+# SHUSHED: a finger to the lips.
+region icon_shushed:
+...kk...
+..kwwk..
+..kwLk..
+kkkwLkkk
+krrwLrrk
+.kBwLBk.
+..kkkk..
+........
+
+# DRAGGING: a ball and chain.
+region icon_dragging:
+m.......
+.m......
+..mkkkk.
+..kLLmmk
+..kLmmmk
+..kmmmdk
+..kmmddk
+...kkkk.
+
+# BRUISED: a bruise with a bandage across it.
+region icon_bruised:
+..kkkk..
+.kuUUuk.
+kkuUUukk
+kcckkcck
+kcckkcck
+kkuUUukk
+.kuuuuk.
+..kkkk..
+
+# HECKLED: a thrown tomato.
+region icon_heckled:
+..kgGk..
+.krgGrk.
+krwrrrrk
+krrrrrrk
+krrrrrBk
+krrrrBBk
+.kBBBBk.
+..kkkk..
+
+# READING: an open book.
+region icon_reading:
+........
+.kk..kk.
+kwwkkwwk
+kwLwkLwk
+kwwwkwwk
+kwLwkLwk
+kkkkkkkk
+........
+
+# TALK's mercy mark: a small potato.
+region icon_potato:
+........
+..kkkk..
+.kcttttk
+kttbtttk
+kttttbtk
+ktbtttbk
+.kbbbbk.
+..kkkk..
+
+# BASS UP (and HERITAGE): an orange arrow up off the low end.
+region icon_bass_up:
+...kk...
+..kook..
+.kooook.
+kookkook
+kkkookkk
+..kook..
+kkkkkkkk
+kmmmmmmk
+
+# BASS DOWN: a purple arrow down into the low end.
+region icon_bass_down:
+kmmmmmmk
+kkkkkkkk
+..kUUk..
+kkkUUkkk
+kUUkkUUk
+.kUUUUk.
+..kUUk..
+...kk...
+
+# DEADPAN: a flat face.
+region icon_deadpan:
+..kkkk..
+.kLLLLk.
+kLLLLLLk
+kLkkLkkk
+kLLLLLLk
+kLLkkkLk
+.kLLLLk.
+..kkkk..

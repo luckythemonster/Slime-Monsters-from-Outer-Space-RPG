@@ -1632,8 +1632,8 @@
   },
   "silverfish": {
     "name": "Silverfish",
-    "sprite": "gnat_map",
-    "battleSprite": "gnat_b",
+    "sprite": "silverfish_map",
+    "battleSprite": "silverfish_b",
     "size": 32,
     "stats": {
       "hp": 210,
@@ -1684,8 +1684,8 @@
   },
   "squeaky_cart": {
     "name": "Squeaky Cart",
-    "sprite": "scooter_map",
-    "battleSprite": "scooter_b",
+    "sprite": "squeaky_cart_map",
+    "battleSprite": "squeaky_cart_b",
     "size": 32,
     "stats": {
       "hp": 290,
@@ -1736,8 +1736,8 @@
   },
   "late_fee": {
     "name": "Late Fee",
-    "sprite": "bag_map",
-    "battleSprite": "bag_b",
+    "sprite": "late_fee_map",
+    "battleSprite": "late_fee_b",
     "size": 32,
     "stats": {
       "hp": 340,
@@ -1796,8 +1796,8 @@
   },
   "card_catalog": {
     "name": "Card Catalog",
-    "sprite": "obj_kit",
-    "battleSprite": "billboard_b",
+    "sprite": "card_catalog_map",
+    "battleSprite": "card_catalog_b",
     "size": 64,
     "stats": {
       "hp": 520,
@@ -1850,8 +1850,8 @@
   },
   "heirloom_tomato": {
     "name": "Heirloom Tomato",
-    "sprite": "slush_map",
-    "battleSprite": "slush_b",
+    "sprite": "tomato_map",
+    "battleSprite": "tomato_b",
     "size": 32,
     "stats": {
       "hp": 640,
@@ -1973,7 +1973,7 @@
   "reading_room": {
     "name": "Reading Room",
     "sprite": "npc_noiseguy",
-    "battleSprite": "the_pit_b",
+    "battleSprite": "reading_room_b",
     "size": 64,
     "stats": {
       "hp": 360,
@@ -2025,7 +2025,7 @@
   },
   "great_tuber": {
     "name": "THE GREAT TUBER",
-    "sprite": "slush_map",
+    "sprite": "great_tuber_b",
     "battleSprite": "great_tuber_b",
     "size": 48,
     "boss": true,
