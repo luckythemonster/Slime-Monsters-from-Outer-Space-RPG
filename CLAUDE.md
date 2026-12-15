@@ -22,13 +22,14 @@ Then, as needed: `docs/PROGRESSION.md` (levels, skill trees and equipment for th
 
 ```
 npm install
-npm run dev                 # play at http://localhost:5173 (?fast=1 skips fades)
+npm run dev                 # play at http://localhost:5173 (?fast=1 skips fades, ?debug=1 adds the debug menu on ` or F9)
 npm test                    # everything; about 35 minutes
 npm test -- --chapter 2     # the fast tests, the build, and one chapter's suites
 node tests/data.test.mjs    # fast: every id in every data file resolves
 node tests/battle.test.mjs  # fast: the battle model and every scripted battle
 node tests/field.test.mjs   # fast: the room's word, the deadline clock and the TABS page
 node tests/gear.mjs         # browser: equipment drawn on the map and battle sprites
+node tests/debug.mjs        # browser: the debug menu (ARCHITECTURE.md section 9.1)
 node tests/chapter2.mjs     # browser: one chapter's honest playthrough (chapter2_wrong.mjs is its twin)
 python3 tools/gen_assets.py --check       # validate the ASCII art
 python3 tools/regen_assets.py .           # regenerate art, keep only PNGs whose pixels changed

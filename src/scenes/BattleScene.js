@@ -134,6 +134,7 @@ export default class BattleScene extends Phaser.Scene {
       else if (typeof dbg.noise === 'number') noise = { word: 'SHHHHHHHHH', decay: 2, ...(noise || {}), letters: dbg.noise };
       if (dbg.bajonka === 'ready' || dbg.bajonka === 'due') { services.state.flags.bajonkaSummon = true; services.state.flags.bajonkaPageDue = dbg.bajonka === 'due'; }
       this.model = buildBattle({ state: services.state, data: this.data_, encounterId: this.encounterId, encounter: enc, rng: makeRng(debugSeed()), ambush: this.ambush, fieldStatus: this.fieldStatus, difficulty: services.settings ? services.settings.difficulty : undefined, noise, shushed: this.shushed });
+      if (dbg.debug && dbg.debug.god) this.model.invincible = true; // the debug menu's GOD MODE
       services.battle = this;
       this.clock = this.makeClock(enc);
       this.bg = new BattleBackground(this, enc.background || this.backgroundId, { depth: DEPTH.bg });
@@ -194,6 +195,9 @@ export default class BattleScene extends Phaser.Scene {
   async run() {
     await this.entry();
     this.model.start();
+    // The debug menu's AUTO-WIN: the fight is won as it opens (its script's own win lines never play).
+    const dbg = typeof window !== 'undefined' && window.__slime ? window.__slime.debug : null;
+    if (dbg && dbg.autoWin && !this.model.ended) this.model.finish('win');
     await this.playEvents(this.model.drain());
     while (!this.model.ended && !this.finished) {
       const turn = this.model.advance();

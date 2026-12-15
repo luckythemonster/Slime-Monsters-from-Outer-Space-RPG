@@ -68,6 +68,12 @@ using the debug API on `window.__slime`, and write screenshots to
 Append `?fast=1` to the dev URL to shorten fades and waits, which is what the
 tests use.
 
+Append `?debug=1` for playtesting. Press the backquote key (`` ` ``) or F9 to
+open the debug menu: jump to any chapter, warp to any map, heal and level the
+band, give items and money, save anywhere, and turn on god mode or auto-win.
+In a fight it can end the fight in a win. Nothing it does is saved, and
+without `?debug=1` the menu does not exist.
+
 ## How it is built
 
 Everything in the game is generated from text in this repository. There are
