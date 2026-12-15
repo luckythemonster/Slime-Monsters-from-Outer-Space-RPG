@@ -8,6 +8,7 @@ import { runShop } from './Shop.js';
 import { slotRows } from './SaveSlots.js';
 import * as Deadline from './Deadline.js';
 import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
+import { wornBeforeVar } from './Party.js';
 import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 
@@ -17,7 +18,7 @@ export const COMMANDS = new Set([
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
-  'deadline', 'noise', 'fieldStatus', 'pickup',
+  'deadline', 'noise', 'fieldStatus', 'pickup', 'drill',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -287,6 +288,20 @@ export class EventRunner {
 
   /** {"give": {"item"|"money", "qty", "toast", "tip"}}: `tip` is a help line shown after the toast, in beige. */
   async cmd_give(arg) {
+    // Forced WEAR: `equip: ["lucky", "phoenix", "diego"]` puts one on each of them (the turtlenecks, CS3-22). What
+    // each was wearing goes in the bag, and is remembered so a `take ... from` can put it back on.
+    if (arg.item && Array.isArray(arg.equip)) {
+      const eq = this.state.party.equipment[arg.item];
+      for (const id of arg.equip) {
+        if (!eq || !this.state.party.has(id)) continue;
+        const prev = this.state.party.equip(id, arg.item);
+        this.state.vars[wornBeforeVar(id, eq.slot)] = prev || '';
+        if (prev) this.state.inventory.add(prev, 1);
+      }
+      if (arg.toast !== false) await this.toast(arg.toast || `${this.itemName(arg.item)} on.`);
+      if (arg.tip) await this.toast(arg.tip, { tip: true });
+      return;
+    }
     if (arg.item) {
       const qty = arg.qty || 1;
       // `equip: "<member>"` puts the piece straight on (what it replaces goes in the bag); otherwise the bag.
@@ -316,6 +331,20 @@ export class EventRunner {
   }
 
   async cmd_take(arg) {
+    // `from: "lucky"`: off the member (the turtleneck at the curtain). What they wore before goes back on, out of the bag.
+    if (arg.item && arg.from) {
+      const party = this.state.party;
+      const eq = party.equipment[arg.item];
+      const m = party.get(arg.from);
+      if (eq && m && m.equip[eq.slot] === arg.item) {
+        const key = wornBeforeVar(arg.from, eq.slot);
+        const before = this.state.vars[key];
+        m.equip[eq.slot] = null;
+        if (before && this.state.inventory.count(before) > 0) { this.state.inventory.remove(before, 1); party.equip(arg.from, before); }
+        delete this.state.vars[key];
+      }
+      return;
+    }
     if (arg.item) this.state.inventory.remove(arg.item, arg.qty || 1);
     if (arg.money) this.state.addMoney(-arg.money);
   }
@@ -453,6 +482,20 @@ export class EventRunner {
    * window showing the sprite; with `text` a narrator line opens under it and confirm closes both,
    * without `text` (or the string form {"insert": "obj_flyer"}) confirm closes the window alone.
    */
+  /**
+   * {"drill": {"text": "Sticky counts THREE, THREE, THREE, TWO, TWO. ..."}}: Sticky's lamp over a box (CS3-23). Taps
+   * light the accents and score nothing; a confirm after a full bar moves on. Skipped under ?fast=1 and autoAdvance.
+   */
+  async cmd_drill(arg) {
+    const opts = typeof arg === 'string' ? { text: arg } : { ...(arg || {}) };
+    if (opts.text !== undefined) opts.text = this.text(opts.text);
+    // Skipped under ?fast=1 and auto-advance, unless a test asks for it (`__slime.drill = 'play'`; it closes itself then).
+    const forced = typeof window !== 'undefined' && window.__slime ? window.__slime.drill : null;
+    if (typeof this.ui.drill !== 'function') return;
+    if (forced !== 'play' && (PARAMS.fast || (this.ui && this.ui.autoAdvance))) return;
+    await this.ui.drill(opts);
+  }
+
   async cmd_insert(arg) {
     const opts = typeof arg === 'string' ? { sprite: arg } : { ...arg };
     if (opts.text !== undefined) opts.text = this.text(opts.text);

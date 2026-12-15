@@ -22,6 +22,8 @@ import { gearLayers, gearRoot, gearSignature } from '../src/engine/Gear.js';
 import { PASSIVES } from '../src/engine/battle/BattleModel.js';
 import { STATUS } from '../src/engine/battle/statuses.js';
 import { tabsPage } from '../src/engine/Tabs.js';
+import * as Pitch from '../src/engine/Networking.js';
+import { isLocked, wornBeforeVar } from '../src/engine/Party.js';
 import { SONGS, ALIASES } from '../src/audio/songs/index.js';
 import { mapMusic } from '../src/engine/Audio.js';
 import { nodeState, buyNode, grid, findNode, practicing } from '../src/engine/Practice.js';
@@ -508,7 +510,11 @@ group('scripts', (check) => {
       }
       if (k === 'if') { try { tokenize(cmd.if); } catch (err) { check(false, `script ${sid}: if parse: ${err.message}`); } walk(cmd.then || [], sid, labels); walk(cmd.else || [], sid, labels); }
       if (k === 'give' || k === 'take') { if (cmd[k].item) check(!!items[cmd[k].item] || !!equipment[cmd[k].item], `script ${sid}: ${k} item "${cmd[k].item}" exists`); }
-      if (k === 'give' && cmd.give.equip !== undefined) check(!!characters.characters[cmd.give.equip] && !!equipment[cmd.give.item] && (!equipment[cmd.give.item].who || equipment[cmd.give.item].who.includes(cmd.give.equip)), `script ${sid}: give equip "${cmd.give.equip}" can wear "${cmd.give.item}"`);
+      if (k === 'give' && cmd.give.equip !== undefined) {
+        // One member, or a list (forced WEAR): each must be able to wear it.
+        for (const who of [].concat(cmd.give.equip)) check(!!characters.characters[who] && !!equipment[cmd.give.item] && (!equipment[cmd.give.item].who || equipment[cmd.give.item].who.includes(who)), `script ${sid}: give equip "${who}" can wear "${cmd.give.item}"`);
+      }
+      if (k === 'take' && cmd.take.from !== undefined) check(!!characters.characters[cmd.take.from] && !!equipment[cmd.take.item], `script ${sid}: take "${cmd.take.item}" from "${cmd.take.from}"`);
       if (k === 'give' && cmd.give.tip !== undefined) { check(typeof cmd.give.tip === 'string' && cmd.give.tip.length > 0, `script ${sid}: give tip is text`); tipLines.push(cmd.give.tip); }
       if (k === 'party' && cmd.party.add) check(!!characters.characters[cmd.party.add], `script ${sid}: party.add "${cmd.party.add}" exists`);
       if (k === 'party') for (const f of ['bench', 'field']) if (cmd.party[f] !== undefined) check(!!characters.characters[cmd.party[f]], `script ${sid}: party.${f} "${cmd.party[f]}" is in the band`);
@@ -559,7 +565,7 @@ group('scripts', (check) => {
         if (manifest && cmd.drop.sheet) check(!!manifest[cmd.drop.sheet], `script ${sid}: drop sheet "${cmd.drop.sheet}" in manifest`);
         if (manifest && cmd.drop.sheet && cmd.drop.anim) check(((manifest[cmd.drop.sheet] || {}).anims || []).some((a) => a.key === cmd.drop.anim), `script ${sid}: drop anim "${cmd.drop.anim}" belongs to sheet "${cmd.drop.sheet}"`);
       }
-      if (k === 'scene') check(['freefall', 'viewport', 'parking'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
+      if (k === 'scene') check(['freefall', 'viewport', 'parking', 'networking'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
       if (k === 'caption' && cmd.style !== undefined) check(CAPTION_STYLES.has(cmd.style), `script ${sid}: caption style "${cmd.style}"`);
       if (k === 'insert') {
         const ins = typeof cmd.insert === 'string' ? { sprite: cmd.insert } : cmd.insert;
@@ -906,7 +912,7 @@ group('practice', (check) => {
       }
     }
   }
-  check(count === 16, `sixteen nodes are written (Chapter 2's fourteen and TALK's two): ${count}`);
+  check(count === 22, `twenty-two nodes are written (Chapter 2's fourteen, TALK's two, Sticky's six): ${count}`);
   for (const [id, r] of Object.entries(riffs)) if (r.node) check(seen.has(r.node), `riff "${id}" belongs to a node that exists (${r.node})`);
   check(practice.members.phoenix.find((b) => b.id === 'synth').closed === true, "Phoenix's SYNTH is a closed column");
   // Diego's TALK column is written, and the story opens it (CS3-11 sets flags.talkUnlocked).
@@ -1016,6 +1022,40 @@ group('chapter 3 engine', (check) => {
   check(potatoes.join() === 'great_tuber', `the Great Tuber is the only potato enemy: ${potatoes.join(', ')}`);
   check(!!gt.bar && !!gt.talk && Object.values(gt.skills || {}).every((sk) => !sk.pow), 'it has a bar and no HP, it can be talked to, and none of its moves is an attack');
   check(Object.values(encounters).filter((e) => (e.enemies || []).some((x) => potatoes.includes(typeof x === 'string' ? x : x.id))).every((e) => (e.only || []).join() === 'diego'), 'and only Diego ever faces it');
+
+  // The pitch (engine/Networking.js): six prompts, each with a sincere and a jargon reply; the honest answer wins it.
+  check(Pitch.PROMPTS.length === 6 && Pitch.PROMPTS.every((p) => p.says && p.sincere && p.jargon), 'networking: six prompts, each with a sincere and a jargon reply');
+  const pitchText = [...Pitch.PROMPTS.flatMap((p) => [p.says, p.sincere, p.jargon]), ...Pitch.SINCERE_REACTIONS, Pitch.JARGON_REACTION, Pitch.SILENCE_REACTION, Pitch.MERCY_LINE];
+  check(pitchText.every((t) => !/\u2014/.test(t) && !/\bjars?\b/i.test(t)), 'networking: no em-dash, and not the word');
+  check(Array.from({ length: 12 }, (_, n) => Pitch.sincereGain(n)).every((g) => g >= 18 && g <= 25), 'networking: a sincere reply raises the bar 18 to 25');
+  const play = (kinds) => { let roi = Pitch.ROI_START; let n = 0; for (const k of kinds) { if (roi >= Pitch.ROI_FULL || n >= Pitch.MAX_EXCHANGES) break; roi = Pitch.pitchStep(roi, k, n); n++; } return { roi, n }; };
+  const honest = play(Array(10).fill('sincere'));
+  check(honest.roi === 100 && honest.n === 4, `networking: four sincere replies fill the bar from 20 (${honest.roi} in ${honest.n})`);
+  const jargon = play(Array(10).fill('jargon'));
+  check(jargon.roi === 0 && jargon.n === 10, `networking: ten jargon replies never fill it (${jargon.roi}); the mercy line does`);
+  const silent = play(Array(10).fill('silence'));
+  check(silent.roi === 70 && silent.n === 10, `networking: ten silences hold it at 70 (${silent.roi})`);
+  const learned = play(['jargon', 'sincere', 'sincere', 'sincere', 'sincere', 'sincere']);
+  check(learned.roi === 100 && learned.n <= 6, `networking: a jargon reply and then the truth still fills it (${learned.n} exchanges)`);
+  check(Pitch.pitchReaction('sincere', 0) === 'Wow.' && Pitch.pitchReaction('sincere', 9) === Pitch.SINCERE_REACTIONS[3], 'networking: his answers to sincerity climb and hold');
+  check([0, 1, 2, 3].every((n) => Pitch.pitchReplies(n)[2].label === '...') && Pitch.pitchReplies(0)[0].kind === 'sincere' && Pitch.pitchReplies(1)[0].kind === 'jargon', 'networking: the sincere reply swaps with the jargon every other prompt; "..." is last');
+
+  // Forced WEAR (CS3-22) and its return at the curtain: the turtleneck goes on three, and what each wore comes back.
+  const worn = new GameState({ characters, items, equipment, start }, null).newGame();
+  for (const id of ['phoenix', 'diego']) worn.party.add(id);
+  const tee = Object.keys(equipment).find((id) => equipment[id].slot === 'wear' && (equipment[id].who || []).includes('lucky') && !equipment[id].locked);
+  if (tee) worn.party.equip('lucky', tee);
+  const wr = new EventRunner({ scripts: {}, state: worn, explore: {}, characters });
+  wr.cmd_give({ item: 'black_turtleneck', equip: ['lucky', 'phoenix', 'diego'], toast: false });
+  check(['lucky', 'phoenix', 'diego'].every((id) => worn.party.get(id).equip.wear === 'black_turtleneck'), 'forced WEAR: the turtleneck is on all three');
+  check(!tee || (worn.inventory.count(tee) === 1 && worn.vars[wornBeforeVar('lucky', 'wear')] === tee), `forced WEAR: what Lucky wore (${tee}) is in the bag and remembered`);
+  check(isLocked(equipment.black_turtleneck, worn.flags) && !isLocked(equipment.black_turtleneck, { splatter: true }), 'the turtleneck is locked until SPLATTER');
+  wr.cmd_take({ item: 'black_turtleneck', from: 'lucky' });
+  check(worn.party.get('lucky').equip.wear === (tee || null) && (!tee || worn.inventory.count(tee) === 0) && worn.vars[wornBeforeVar('lucky', 'wear')] === undefined, 'take ... from: the turtleneck comes off Lucky and what they wore goes back on');
+  check(equipment.black_turtleneck.portraitAs?.lucky === 'lucky_collar' && equipment.black_turtleneck.portraitStrip?.phoenix === 'collar_strip' && equipment.black_turtleneck.portraitStrip?.diego === 'collar_strip', 'in disguise: Lucky\'s collar portrait, and the strip on Phoenix and Diego');
+  // Sticky's save-point bench (E3-20): TINKER once, then Challah whenever the bag has no loaf.
+  const save = JSON.stringify(scripts.ch03_save || []);
+  check(/red_strat_tinkered/.test(save) && /flags\.ch03_tinkered/.test(save) && /inventory\.has\('challah'\)/.test(save), 'ch03_save: TINKER once and Challah when the bag holds none');
 });
 
 group('canon (chapter 2)', (check) => {

@@ -227,7 +227,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 51, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 63, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1209,7 +1209,7 @@ group('ch2: PRACTICE (the fourteen tier 1 nodes)', (check) => {
       else check(PASSIVES.includes(n.passive), `${n.id}: passive ${n.passive} is one the model knows`);
     }
   }
-  check(nodes === 16, `sixteen tier 1 nodes (the fourteen, and TALK's two from Chapter 3): ${nodes}`);
+  check(nodes === 22, `twenty-two tier 1 nodes (the fourteen, TALK's two and Sticky's six from Chapter 3): ${nodes}`);
 
   // A node riff is not in the RIFF list until its node is owned.
   const plain = model({ party: [seed('lucky', 9)], enemyIds: big, rng: calmRng });
@@ -2243,6 +2243,188 @@ group('ch3: BAJONKA', (check) => {
 // =============================================================================================
 
 /** The band as the end-of-Chapter-2 save brings it: Lucky in the beat-up guitar, Phoenix in the hoodie, Warner a guest. */
+// ---------------------------------------------------------------------------------------------
+// Part two: the 13-step grid, cracks, SPLATTER, the four Syncs, THE COLLAR, STUCK (docs/chapters/CH03_DESIGN.md)
+ch3data.enemies.t_pane2 = CH3_ENEMIES.t_pane2 = tEnemy({ name: 'Test Glass', traits: { dampened: true }, stats: { hp: 900, atk: 10, def: 8, spd: 4 } });
+ch3data.enemies.t_chef = CH3_ENEMIES.t_chef = tEnemy({ name: 'Test Chef', traits: { offMenu: true, actsLast: true }, stats: { hp: 300, atk: 10, def: 8, spd: 30 } });
+const ST = (lv = 12, extra = {}) => seed('sticky', lv, extra);
+const gridDmg = (m) => m.events.filter((e) => e.type === 'damage' && !e.miss && e.grid);
+
+group('ch3: Sticky, the grid and cracks', (check) => {
+  const s12 = levelStats(data.characters.sticky, 12), s13 = levelStats(data.characters.sticky, 13);
+  check(JSON.stringify(s12) === JSON.stringify({ hp: 126, amp: 16, atk: 27, def: 29, spd: 12, lck: 11 }), `Sticky at 12: 126/16/27/29/12/11 (${JSON.stringify(s12)})`);
+  check(JSON.stringify(s13) === JSON.stringify({ hp: 134, amp: 16, atk: 28, def: 31, spd: 12, lck: 11 }), `Sticky at 13: 134/16/28/31/12/11 (${JSON.stringify(s13)})`);
+  const band = ['lucky', 'phoenix', 'diego'].map((id) => levelStats(data.characters[id], 12).def);
+  check(band.every((d) => d < s12.def), 'the highest DEF in the band');
+  check(data.equipment.glued_sticks.locked && data.characters.sticky.equip.instrument === 'glued_sticks', 'Glued Sticks, locked');
+  check(!data.equipment.black_turtleneck.who.includes('sticky') && /no size/.test(data.characters.sticky.traits.wearLine), 'the turtleneck will not go on him');
+
+  // The grid: five accents, the first always lands, each landed accent one hit with its word.
+  const run = (taps, nodes = [], enemyIds = ['t_big']) => { const m = ch3({ party: [ST(12, { nodes }), seed('lucky', 12)], enemyIds, rng: calmRng }); m.start(); m.find('sticky').amp = 99; m.act('sticky', { cmd: 'riff', riff: 'thirteen_eight', target: enemyIds[0], taps }); return m; };
+  const all = run(null);
+  const words = all.events.filter((e) => e.type === 'grid').map((e) => e.word);
+  check(JSON.stringify(words) === JSON.stringify(['clang', 'splat', 'bam', 'whirr', 'crash']), `the comic's order: ${words.join(' ')}`);
+  check(gridDmg(all).length === 5, `AUTO (no taps): five hits (${gridDmg(all).length})`);
+  check(gridDmg(run('none')).length === 1 || gridDmg(run([0, 0, 0, 0, 0])).length === 1, 'no taps landed: the one still lands');
+  check(gridDmg(run([1, 1, 0, 1, 1])).length === 4, 'one accent missed: four hits');
+  check(gridDmg(run([0, 0, 0, 0, 0])).length === 1, 'the first accent always lands');
+  const lean = run([1, 0, 0, 0, 0], ['lean_into_it']);
+  const ld = gridDmg(lean);
+  check(ld.length === 5 && ld.slice(1).every((e) => Math.abs(e.amount - Math.floor(ld[0].amount * 0.5)) <= 2), `Lean Into It: a missed accent does half (${ld.map((e) => e.amount).join(', ')})`);
+  check(lean.events.filter((e) => e.type === 'grid' && e.lean).length === 4, 'the missed accents are marked as leaned into');
+
+  // DAMPENED: a tenth from anyone but Sticky, until he cracks it.
+  const g = ch3({ party: [ST(), seed('lucky', 12), seed('phoenix', 12)], enemyIds: ['t_pane2'], rng: calmRng });
+  g.start();
+  const pane = g.find('t_pane2');
+  const hit = (who, action) => { const f = g.events.length; g.find(who).amp = 99; g.find(who).acted = false; g.act(who, action); return { dmg: g.events.slice(f).filter((e) => e.type === 'damage' && !e.miss).reduce((a, e) => a + e.amount, 0), texts: textsOf(g, f) }; };
+  const hum = hit('lucky', { cmd: 'riff', riff: 'power_chord', target: 't_pane2' });
+  check(hum.texts.includes('The glass hums it back. It is rated for four-four.'), 'the hum line');
+  check(pane.cracks === 0, 'no crack yet');
+  hit('sticky', { cmd: 'riff', riff: 'thirteen_eight', target: 't_pane2', taps: [1, 1, 0, 1, 0] });
+  check(pane.cracks === 3, `three landed accents, three cracks (${pane.cracks})`);
+  const full = hit('lucky', { cmd: 'riff', riff: 'power_chord', target: 't_pane2' });
+  check(full.texts.includes('It goes in through the crack.') && pane.cracks === 2 && full.dmg >= hum.dmg * 8, `a crack spent, the hit lands in full (${hum.dmg} -> ${full.dmg})`);
+  hit('sticky', { cmd: 'strum', target: 't_pane2' });
+  check(pane.cracks === 3, 'his STRUM sets one');
+  for (let i = 0; i < 3; i++) hit('sticky', { cmd: 'riff', riff: 'thirteen_eight', target: 't_pane2' });
+  check(pane.cracks === 5, `five at most (${pane.cracks})`);
+  const plain = ch3({ party: [ST(12, { nodes: ['odd_accent'] })], enemyIds: ['t_big'], rng: calmRng }); plain.start();
+  const shield = ch3({ party: [ST(12, { nodes: ['odd_accent'] })], enemyIds: ['t_pane2'], rng: calmRng }); shield.start();
+  const oa = (m, t) => { const f = m.events.length; m.find('sticky').amp = 99; m.act('sticky', { cmd: 'riff', riff: 'odd_accent', target: t }); return m.events.slice(f).find((e) => e.type === 'damage' && !e.miss); };
+  const o1 = oa(plain, 't_big'), o2 = oa(shield, 't_pane2');
+  check(!!o1 && !!o2 && shield.find('t_pane2').cracks === 1, 'Odd Accent sets a crack');
+  check(o2.amount > o1.amount * 1.2 * (CH3_ENEMIES.t_big.stats.def > CH3_ENEMIES.t_pane2.stats.def ? 1 : 0.7), `Odd Accent: half again against a shield (${o1.amount} plain, ${o2.amount} on glass)`);
+});
+
+group('ch3: SPLATTER, COATED and the four Syncs', (check) => {
+  const B = (flags = {}, extra = {}) => { const m = ch3({ party: [seed('lucky', 12, extra.lucky || {}), seed('phoenix', 12, extra.phoenix || {}), seed('diego', 12, extra.diego || {}), ST(12, extra.sticky || {})], enemyIds: ['t_big', 't_fish'], rng: calmRng, flags }); m.start(); for (const id of ['lucky', 'phoenix', 'diego', 'sticky']) m.find(id).amp = 99; return m; };
+  const dry = B();
+  check(!dry.riffMenu('lucky').some((r) => r.id === 'splatter'), 'SPLATTER is not known before the curtain');
+  check(!dry.syncMenu('lucky').some((s) => s.id === 'no_guitar_solo'), 'No Guitar Solo is not listed without Play Fast');
+  const mr = dry.syncMenu('lucky').find((s) => s.id === 'math_rock');
+  check(!!mr && mr.disabled && mr.reason === 'The slime has not met him yet', `Math Rock is listed, gray with Sticky's line (${mr && mr.reason})`);
+  const le = dry.syncMenu('phoenix').find((s) => s.id === 'low_end_man');
+  check(!!le && le.disabled && le.reason === 'The slime has not met him yet', `Low End, Man: gray with Diego's line (${le && le.reason})`);
+  check(!dry.syncMenu('phoenix').some((s) => s.id === 'rhythm_section'), 'Rhythm Section needs Lock In and Odd Accent');
+
+  const wet = B({ splatter: true }, { lucky: { nodes: ['play_fast'] }, phoenix: { nodes: ['lock_in'] }, sticky: { nodes: ['odd_accent'] } });
+  const ngs = wet.syncMenu('lucky').find((s) => s.id === 'no_guitar_solo');
+  check(!!ngs && ngs.disabled && ngs.reason === 'Diego is dry.', `after the curtain: "Diego is dry." (${ngs && ngs.reason})`);
+  const sp = wet.riffMenu('lucky').find((r) => r.id === 'splatter');
+  check(!!sp && !sp.disabled && sp.cost === 0, 'SPLATTER is free');
+  let f = wet.events.length;
+  wet.act('lucky', { cmd: 'riff', riff: 'splatter', target: 'diego' });
+  check(hasStatus(wet.find('diego'), 'COATED') && !wet.find('lucky').acted, 'SPLATTER coats Diego and keeps the turn');
+  check(!wet.events.slice(f).some((e) => e.type === 'damage'), 'and hurts nobody');
+  const again = wet.riffMenu('lucky').find((r) => r.id === 'splatter');
+  check(again.disabled, `once a round (${again.reason})`);
+  const ngs2 = wet.syncMenu('lucky').find((s) => s.id === 'no_guitar_solo');
+  check(!!ngs2 && !ngs2.disabled, `coated, Diego can Sync (${ngs2 && ngs2.reason})`);
+  for (const id of ['lucky', 'diego']) wet.find(id).amp = wet.find(id).maxAmp;
+  f = wet.events.length;
+  wet.act('lucky', { cmd: 'sync', sync: 'no_guitar_solo' });
+  const hits = wet.events.slice(f).filter((e) => e.type === 'damage' && !e.miss);
+  check(new Set(hits.map((e) => e.target)).size === 2 && wet.find('diego').acted, `No Guitar Solo Necessary: every enemy (${hits.length} hits)`);
+  check(wet.find('lucky').amp === wet.find('lucky').maxAmp - 6 && wet.find('diego').amp === wet.find('diego').maxAmp - 6, `6 AMP each (${wet.find('lucky').amp}, ${wet.find('diego').amp})`);
+
+  // A coat lasts three rounds.
+  const c3 = B({ splatter: true });
+  c3.act('lucky', { cmd: 'riff', riff: 'splatter', target: 'sticky' });
+  let rounds = 0;
+  while (hasStatus(c3.find('sticky'), 'COATED') && rounds < 6) { c3.endRound(); c3.beginRound(); rounds++; }
+  check(rounds === 3, `COATED: three rounds (${rounds})`);
+  const allSlime = B({ splatter: true });
+  allSlime.inflict(allSlime.find('diego'), 'COATED', 3); allSlime.inflict(allSlime.find('sticky'), 'COATED', 3);
+  check(allSlime.riffMenu('lucky').find((r) => r.id === 'splatter').reason === 'Everyone is slime.', 'nobody dry: "Everyone is slime."');
+  const sticker = B({ splatter: true }, { diego: { equip: { instrument: 'red_strat', sticker: 'sticker_slime' } } });
+  check(sticker.isSlime(sticker.find('diego')), 'the WE ARE ALL SLIME sticker counts as coated');
+
+  // Math Rock: a grid action, thirteen hits at POW 25 when every accent lands.
+  const m = B({ splatter: true });
+  m.inflict(m.find('sticky'), 'COATED', 3);
+  f = m.events.length;
+  m.act('lucky', { cmd: 'sync', sync: 'math_rock', taps: null });
+  const mh = m.events.slice(f).filter((e) => e.type === 'damage' && !e.miss);
+  check(mh.length === 13, `Math Rock, every accent: thirteen hits (${mh.length})`);
+  const m2 = B({ splatter: true }); m2.inflict(m2.find('sticky'), 'COATED', 3);
+  f = m2.events.length;
+  m2.act('lucky', { cmd: 'sync', sync: 'math_rock', taps: [1, 0, 1, 0, 1] });
+  check(m2.events.slice(f).filter((e) => e.type === 'damage' && !e.miss).length === 8, 'three accents (3, 3, 2): eight hits');
+  const mg = ch3({ party: [seed('lucky', 12), ST(12, { status: ['COATED'] })], enemyIds: ['t_pane2'], rng: calmRng, flags: { splatter: true } }); mg.start();
+  mg.find('lucky').amp = 99; mg.find('sticky').amp = 99;
+  f = mg.events.length;
+  mg.act('lucky', { cmd: 'sync', sync: 'math_rock' });
+  check(!textsOf(mg, f).includes('The glass hums it back. It is rated for four-four.'), 'Math Rock is on his beat: no hum');
+
+  // Rhythm Section and Low End, Man.
+  const rs = B({ splatter: true }, { phoenix: { nodes: ['lock_in'] }, sticky: { nodes: ['odd_accent'], status: ['COATED'] } });
+  rs.act('phoenix', { cmd: 'sync', sync: 'rhythm_section', target: 't_big' });
+  check(['lucky', 'phoenix', 'diego', 'sticky'].every((id) => hasStatus(rs.find(id), 'TEMPO_UP')), 'Rhythm Section: the band gets TEMPO UP');
+  const lo = B({ splatter: true }, { diego: { status: ['COATED'] } });
+  lo.act('phoenix', { cmd: 'sync', sync: 'low_end_man' });
+  check(['lucky', 'phoenix', 'diego', 'sticky'].every((id) => hasStatus(lo.find(id), 'HOLD_SPACE')) && ['t_big', 't_fish'].every((id) => hasStatus(lo.find(id), 'TEMPO_DOWN')), 'Low End, Man: half damage for the band, TEMPO DOWN for every enemy');
+  const refused = B({ splatter: true });
+  f = refused.events.length;
+  check(refused.act('phoenix', { cmd: 'sync', sync: 'low_end_man' }) === false || !refused.events.slice(f).some((e) => e.type === 'sync'), 'a dry partner: the model refuses it too');
+});
+
+group('ch3: THE COLLAR, STUCK, the bench kit', (check) => {
+  const col = ch3({ party: [seed('lucky', 12, { equip: { instrument: 'dewey_decimator', wear: 'black_turtleneck' } }), seed('phoenix', 12, { equip: { instrument: 'reference_bass', wear: 'black_turtleneck' } })], enemyIds: ['t_big'], rng: maxRng });
+  col.start();
+  const slap = col.riffMenu('lucky').find((r) => r.id === 'pseudopod_slap');
+  check(slap && slap.disabled && slap.reason === 'It is under the collar.', `THE COLLAR: the SLIME branch is gray (${slap && slap.reason})`);
+  check(!col.riffMenu('lucky').find((r) => r.id === 'power_chord').disabled, 'GUITAR is open');
+  check(!col.riffMenu('phoenix').some((r) => r.disabled && r.reason === 'It is under the collar.'), 'Phoenix wears theirs with no lock');
+  let f = col.events.length;
+  for (let i = 0; i < 4; i++) { col.find('lucky').acted = false; col.act('lucky', { cmd: 'strum', target: 't_big' }); }
+  const crits = col.events.slice(f).filter((e) => e.type === 'damage' && e.crit).length;
+  check(crits > 0 && !hasStatus(col.find('t_big'), 'SLIMED'), `Lucky still crits (${crits}) and nothing is SLIMED`);
+  // STUCK: SCHLUCK, Don't Hug Him, a lost turn with its line.
+  const sk = ch3({ party: [ST(12, { nodes: ['dont_hug_him', 'glued_on'] })], enemyIds: ['t_fish'], rng: calmRng });
+  sk.start();
+  sk.inflict(sk.find('sticky'), 'DAZED', 1);
+  check(!hasStatus(sk.find('sticky'), 'DAZED'), 'Glued Sticks: immune to DAZED');
+  f = sk.events.length;
+  sk.act('t_fish', { cmd: 'skill', skill: 'poke', target: ['sticky'] });
+  check(hasStatus(sk.find('t_fish'), 'STUCK') && textsOf(sk, f).includes('Test Fish is stuck to Sticky.'), "Don't Hug Him: a PHYS hit on him leaves the enemy STUCK");
+  const sch = ch3({ party: [ST(12)], enemyIds: ['t_fish'], rng: calmRng });
+  sch.start(); sch.find('sticky').amp = 99;
+  sch.act('sticky', { cmd: 'riff', riff: 'schluck', target: 't_fish' });
+  check(hasStatus(sch.find('t_fish'), 'STUCK'), 'SCHLUCK: 50% STUCK (the calm roll lands it)');
+  check(STATUS.STUCK.skipsTurn && STATUS.STUCK.skipLine === '{name} is stuck.', 'STUCK loses the next turn, with its line');
+  // Croissant, Custodial Unit, Challah.
+  const wk = ch3({ party: [ST(12, { nodes: ['croissant', 'custodial_unit'] }), seed('lucky', 12, { status: ['HECKLED', 'OUT_OF_TUNE'] }), seed('phoenix', 12)], enemyIds: ['t_fish'], rng: calmRng, inventory: [{ id: 'challah', qty: 1 }] });
+  wk.start(); wk.find('sticky').amp = 99;
+  wk.act('sticky', { cmd: 'riff', riff: 'custodial_unit', target: 'lucky' });
+  check(!hasStatus(wk.find('lucky'), 'HECKLED') && !hasStatus(wk.find('lucky'), 'OUT_OF_TUNE'), 'Custodial Unit: every status off one ally');
+  const ph = wk.find('phoenix'); ph.hp = 1; const lk = wk.find('lucky'); lk.hp = 1;
+  wk.find('sticky').acted = false; wk.find('sticky').hp = 1;
+  wk.act('sticky', { cmd: 'item', item: 'challah' });
+  check([ph, lk, wk.find('sticky')].every((c) => c.hp === 1 + Math.floor(c.maxHp * 0.2)), 'Challah: everyone heals 20%');
+  // WHACK: to the bottom of the SETLIST, DAZED.
+  const wh = ch3({ party: [seed('lucky', 12)], enemyIds: ['t_fish', 't_big'], rng: calmRng, meter: 99, words: ['whack'] });
+  wh.start();
+  const order0 = [...wh.order];
+  const lead = order0.find((u) => u !== 'lucky' && order0.indexOf(u) > order0.indexOf('lucky'));
+  if (lead) {
+    wh.act('lucky', { cmd: 'noise', word: 'whack', target: lead });
+    check(wh.order[wh.order.length - 1] === lead && hasStatus(wh.find(lead), 'DAZED'), 'WHACK: the target goes to the bottom of the SETLIST, DAZED');
+  } else check(false, 'WHACK test: an enemy after Lucky in the order');
+  // The chef: off the menu, acts last, and BAJONKA reaches her.
+  const ch = ch3({ party: [seed('lucky', 12)], enemyIds: ['t_fish', 't_chef'], rng: calmRng, flags: { bajonkaSummon: true, bajonkaTaught: true } });
+  ch.start();
+  check(!ch.targetable('enemy').some((e) => e.uid === 't_chef') && ch.order[ch.order.length - 1] === 't_chef', 'offMenu: not on the cursor; actsLast: last on the SETLIST');
+  const bj = ch.targetsFor('lucky', 'bajonka');
+  check(!!bj && (bj.targets || []).includes('t_chef'), 'BAJONKA reaches her');
+  // Stage bars.
+  ch.setStageBar('left', { label: 'SHIELD', value: 100, max: 100, color: 'white' });
+  ch.setStageBar('left', { value: 140 });
+  check(ch.stageBars.left.value === 100 && lastOf(ch, 'stageBar').bar.label === 'SHIELD', 'a stage bar keeps its label and stays in its range');
+  ch.setStageBar('left', null);
+  check(!ch.stageBars.left && lastOf(ch, 'stageBar').bar === null, 'and comes down');
+});
+
 function libState({ level = 10, inv = [{ id: 'coffee', qty: 2 }], money = 12, flags = {}, vars = {} } = {}) {
   const gs = new GameState({ characters, items, equipment, start }, null).newGame();
   for (const id of ['phoenix', 'diego', 'warner']) gs.party.add(id);

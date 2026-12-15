@@ -155,6 +155,9 @@ export function layoutText(text, maxCols, perPage = LINES_PER_PAGE) {
 }
 
 /** Speaker entry from the registry (characters.json + npcs/*.json) when the caller gave none. */
+/** The word face (Sticky): the NOISE words' yellow, on their dark red edge. */
+const WORD_FACE = { ink: '#f8d820', edge: '#6c2828' };
+
 function speakerDef(who) {
   if (!who) return null;
   const data = services.data;
@@ -169,6 +172,32 @@ function resolveName(who, name) {
   const def = speakerDef(who);
   if (def && def.name) return String(def.name);
   return String(who).toUpperCase();
+}
+
+/**
+ * The frame laid over a speaker's portrait by what they wear (E3-21): a worn piece's `portraitStrip` names a
+ * frame for each member it covers. Null when nothing applies. Only the speaker's own portrait gets it.
+ */
+export function portraitStripFor(who) {
+  return wornPortraitKey(who, 'portraitStrip');
+}
+
+/** A worn piece's whole-portrait swap (`portraitAs`, Lucky's `lucky_collar`), or null. */
+export function portraitAsFor(who) {
+  return wornPortraitKey(who, 'portraitAs');
+}
+
+function wornPortraitKey(who, key) {
+  const state = services.state;
+  const party = state?.party;
+  const m = party && who && typeof party.get === 'function' ? party.get(who) : null;
+  if (!m || !m.equip) return null;
+  const table = party.equipment || state?.data?.equipment || {};
+  for (const id of Object.values(m.equip)) {
+    const map = id && table[id] && table[id][key];
+    if (map && map[who]) return String(map[who]);
+  }
+  return null;
 }
 
 function resolvePortraitId(who, portrait) {
@@ -238,6 +267,8 @@ export default class DialogueBox {
     this.tagWin = null;
     this.tagText = null;
     this.portrait = null;
+    this.portraitStrip = null;
+    this.stripId = null;
     this.arrow = null;
     this.moodRing = [];
     this.runs = [];
@@ -278,11 +309,19 @@ export default class DialogueBox {
       this.textColor = caption ? COLORS.caption : tip ? COLORS.tip : whisper ? WHISPER.ink : COLORS.text;
       this.name = bare ? '' : resolveName(who, name);
       const pid = bare ? null : resolvePortraitId(who, portrait);
-      this.portraitId = hasPortrait(this.ui.textures, pid) ? pid : null;
+      // A say names its speaker's default portrait when it names none (EventRunner); only a face it chose is left alone.
+      const own = !portrait || String(portrait) === String(speakerDef(who)?.portrait || who);
+      const swap = pid && own ? portraitAsFor(who) : null;
+      this.portraitId = swap && hasPortrait(this.ui.textures, swap) ? swap : hasPortrait(this.ui.textures, pid) ? pid : null;
+      // A named portrait (a say's own `portrait`) is drawn as asked; the strip only covers the speaker's default face.
+      this.stripId = this.portraitId && own ? portraitStripFor(who) : null;
       this.collapse = !!collapse && !caption && !whisper;
       this.shakeBox = !!shake && caption;
       this.shakeText = !!shake && whisper;
       const def = speakerDef(who);
+      // Sticky speaks in the word face: the comic's sound-effect lettering, yellow on a dark edge, no portrait.
+      this.wordFace = !bare && !!(def && def.face === 'word');
+      if (this.wordFace) { this.textColor = WORD_FACE.ink; this.portraitId = null; }
       // Small type needs its sheet. Without it the line is set in the ordinary face and wraps to that.
       this.small = (whisper || !!small || !!(def && def.small)) && hasSmallType(this.ui);
       this.charW = this.small ? SMALL_W : CHAR_W;
@@ -343,6 +382,14 @@ export default class DialogueBox {
       }
       if (this.portraitId) {
         this.portrait = ui.add.image(PORTRAIT.x, PORTRAIT.y, PORTRAIT_KEY, this.portraitId).setOrigin(0, 0).setDepth(this.depth + 2);
+        // The collar strip (E3-21): a frame over the bottom rows while the turtleneck is on. Until the frame is drawn,
+        // a black band six rows tall stands in.
+        const strip = this.stripId;
+        if (strip && hasPortrait(ui.textures, strip)) {
+          this.portraitStrip = ui.add.image(PORTRAIT.x, PORTRAIT.y, PORTRAIT_KEY, strip).setOrigin(0, 0).setDepth(this.depth + 3);
+        } else if (strip) {
+          this.portraitStrip = ui.add.rectangle(PORTRAIT.x, PORTRAIT.y + PORTRAIT.h - 6, PORTRAIT.w, 6, 0x101010).setOrigin(0, 0).setDepth(this.depth + 3);
+        }
       }
     }
     // The caption box and the balloon have no spare column, so their "more" arrow hangs just under the right corner.
@@ -413,6 +460,7 @@ export default class DialogueBox {
       r.y = this.geo.textY + r.line * this.geo.lineH;
       const color = resolveColor(r.color, this.textColor);
       r.obj = (this.small ? smallText(ui, r.x, r.y, '', color) : ui.add.text(r.x, r.y, '', textStyle(color))).setDepth(this.depth + 2);
+      if (this.wordFace && r.obj.setShadow) r.obj.setShadow(1, 1, WORD_FACE.edge, 0, false, true);
     }
     this.runs = runs;
     this.steps = steps;
@@ -600,6 +648,8 @@ export default class DialogueBox {
     this.arrow = null;
     this.portrait?.destroy();
     this.portrait = null;
+    this.portraitStrip?.destroy();
+    this.portraitStrip = null;
     this.tagText?.destroy();
     this.tagText = null;
     for (const r of this.moodRing) r.destroy();
@@ -637,11 +687,12 @@ export default class DialogueBox {
     this._stopBoxShaker();
     this.arrow?.destroy();
     this.portrait?.destroy();
+    this.portraitStrip?.destroy();
     this.tagText?.destroy();
     this.tagWin?.destroy();
     for (const r of this.moodRing) r.destroy();
     this.win?.destroy();
-    this.arrow = this.portrait = this.tagText = this.tagWin = this.win = null;
+    this.arrow = this.portrait = this.portraitStrip = this.tagText = this.tagWin = this.win = null;
     this.moodRing = [];
     this._finish();
   }

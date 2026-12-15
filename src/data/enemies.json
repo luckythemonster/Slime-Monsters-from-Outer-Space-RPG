@@ -66,6 +66,40 @@
     "stacked": "DEV: the fish is on the pile. It is quiet there.",
     "served": "DEV: {name} has been served. It eats page one."
   },
+  "dev_pane": {
+    "name": "Dev Pane",
+    "sprite": "pigeon_map",
+    "battleSprite": "pigeon_b",
+    "size": 32,
+    "stats": {
+      "hp": 400,
+      "atk": 2,
+      "def": 6,
+      "spd": 2
+    },
+    "xp": 3,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": { "dampened": true },
+    "scan": "My brain thinks it's a dev-room window.",
+    "skills": {
+      "poke": {
+        "name": "Poke",
+        "freq": "PHYS",
+        "pow": 20
+      }
+    },
+    "ai": [
+      {
+        "do": "poke",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": false
+  },
   "dev_cart": {
     "name": "Dev Cart",
     "sprite": "scooter",

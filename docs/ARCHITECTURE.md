@@ -316,12 +316,12 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 
 | Command | Meaning |
 |---|---|
-| `{"say": "text", "who": "phoenix", "portrait": "phoenix_tired"}` | Dialogue box. `who` = character id (name tag + default portrait) or `"narrator"` (caption-style box, no tag) or `"ryan_caption"` (Ryan's rigid square internal caption). `portrait` optional override. `"small": true` sets the line in small type (a speaker whose record says `small` always whispers, like PAGE); `"at": "pile"` hangs a whisper balloon over that entity's head wherever the camera is (the potatoes, whose speaker record has `"window": "whisper"`). `"window": "tip"` is the onboarding window: beige rule and text, no tag, no portrait, no blips; every tutorial and how-to line uses it (`"ff"` and `"caption"` force the other two families). Text markup: `\n` newline, `{pause:300}`, `{speed:fast|slow|instant}`, `{color:pink}` … `{/color}`, `{shake}` … `{/shake}`. Box auto-paginates on overflow. |
+| `{"say": "text", "who": "phoenix", "portrait": "phoenix_tired"}` | Dialogue box. `who` = character id (name tag + default portrait) or `"narrator"` (caption-style box, no tag) or `"ryan_caption"` (Ryan's rigid square internal caption). `portrait` optional override. `"small": true` sets the line in small type (a speaker whose record says `small` always whispers, like PAGE); `"at": "pile"` hangs a whisper balloon over that entity's head wherever the camera is (the potatoes, whose speaker record has `"window": "whisper"`). A speaker whose record says `"face": "word"` (Sticky) speaks in the word face: the comic's sound-effect lettering, yellow on a dark edge, and no portrait. A worn piece's `portraitAs` and `portraitStrip` change the default portrait (section 8.3). `"window": "tip"` is the onboarding window: beige rule and text, no tag, no portrait, no blips; every tutorial and how-to line uses it (`"ff"` and `"caption"` force the other two families). Text markup: `\n` newline, `{pause:300}`, `{speed:fast|slow|instant}`, `{color:pink}` … `{/color}`, `{shake}` … `{/shake}`. Box auto-paginates on overflow. |
 | `{"choice": [{"text": "Yes", "then": [ … ]}, {"text": "No", "then": [ … ]}], "cancelIndex": 1}` | Choice menu under the dialogue box. An option may carry `"if"` (hidden when false), or `"disabled": true` with a `"hint"`: it is drawn gray and the cursor steps over it ([Read it]). `cancelIndex` is the option `cancel` picks; without it the menu cannot be cancelled. |
 | `{"if": "<condition>", "then": [ … ], "else": [ … ]}` | Branch (section 5.3). |
 | `{"set": {"flags.metPhoenix": true, "vars.coffeeCount": 2}}` | Assign into GameState. Dotted paths. |
 | `{"inc": {"vars.coffeeCount": 1}}` | Increment. |
-| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"give": {"chops": 1, "who": ["lucky", "phoenix"]}}` / `{"give": {"word": "squelch"}}` / `{"take": …}` | Inventory & money. `"equip": "lucky"` puts a piece of equipment straight on that member (what it replaces goes in the bag). `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. `chops` go to the members named in `who` who are in the band (`"toast": false` gives them silently). A `word` joins `state.words` once. |
+| `{"give": {"item": "pizza_slice", "qty": 1}}` / `{"give": {"money": 4}}` / `{"give": {"chops": 1, "who": ["lucky", "phoenix"]}}` / `{"give": {"word": "squelch"}}` / `{"take": …}` | Inventory & money. `"equip": "lucky"` puts a piece of equipment straight on that member (what it replaces goes in the bag). `"equip": ["lucky", "phoenix", "diego"]` is forced WEAR: the piece goes on each of them, what each wore goes in the bag and is remembered under `vars.wornBefore_<id>_<slot>`, and `{"take": {"item": "black_turtleneck", "from": "lucky"}}` takes it off and puts the remembered piece back on. A piece with `locked` stays on until its `lockedUntil` flag is set. `"toast"` overrides the "Got …!" toast; `"tip"` adds a how-to line after it, as a beige tip toast. `chops` go to the members named in `who` who are in the band (`"toast": false` gives them silently). A `word` joins `state.words` once. |
 | `{"party": {"add": "phoenix"}}` / `{"party": {"remove": "brian"}}` / `{"party": {"heal": true}}` | Party roster. `"levelFrom": "lucky"` on an add brings the member in at that member's level and XP. `"toast"` overrides the join line. |
 | `{"move": {"who": "phoenix", "path": "LLUU", "wait": true, "speed": "walk|run"}}` | Walk an entity (`"player"` allowed). `path` chars `U D L R` and `.` (pause one step). A scripted move ignores collision; `"collide": true` opts back in. `"to": {"x": 13, "y": 8, "first": "y"}` instead of `path` walks to a tile from wherever the entity stands, one leg per axis (`first` defaults to `x`). `"band": true` on the player makes the followers trail the walk as they do when the player steps by hand. |
 | `{"drop": {"who": "player", "sheet": "lucky_fall", "anim": "lucky_fall_glide_shades", "from": 192, "ms": 900, "shadow": true}}` | Fall onto the entity's own tile from `from` px above (default 176), accelerating over `ms` (default 600). `sheet`/`anim` optional, for the airborne pose. The faller draws over the whole map and a pixel shadow grows on the landing tile (`"shadow": false` to skip). Makes the entity visible. Waits for impact unless `"wait": false`. |
@@ -336,7 +336,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"}` | Title card over black. `style` is `plain` (the default), `tape` or `flyer`. |
 | `{"music": "rehearsal"}` / `{"music": null}` / `{"sfx": "squelch"}` | Audio. `{"music": {"volume": 0.4, "ramp": 0.5}}` moves the level of the song that is playing without restarting it. |
 | `{"battle": "encounterId", "onWin": [ … ], "onLose": "gameover" | [ … ]}` | Run a battle; continue after. |
-| `{"scene": "freefall", "data": {}}` | Run a special scene (`freefall`, `viewport`, `parking`); resume after it calls back. The key is the scene's own key in lower case. `data` is handed to the scene. `"variant"` on the command is shorthand for `data.variant`: `{"scene": "parking", "variant": "combine"}`. What the scene hands back under `set` is written into GameState. `ParkingScene` has two variants, `van` (the default) and `combine`, with the same rules on a fixed 60 Hz step, and each writes its own record: `flags.parked`, `flags.bajonkaParked`, `vars.parkTries` for the van; `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` for the combine. `ViewportScene` takes `data.captions`, a list of `{ "at": ms, "text": "…" }` on its 11 s clock (scaled under `?fast=1`), and types each one out under the frame until the next. |
+| `{"scene": "freefall", "data": {}}` | Run a special scene (`freefall`, `viewport`, `parking`, `networking`); resume after it calls back. The key is the scene's own key in lower case. `data` is handed to the scene. `"variant"` on the command is shorthand for `data.variant`: `{"scene": "parking", "variant": "combine"}`. What the scene hands back under `set` is written into GameState. `ParkingScene` has two variants, `van` (the default) and `combine`, with the same rules on a fixed 60 Hz step, and each writes its own record: `flags.parked`, `flags.bajonkaParked`, `vars.parkTries` for the van; `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` for the combine. `ViewportScene` takes `data.captions`, a list of `{ "at": ms, "text": "…" }` on its 11 s clock (scaled under `?fast=1`), and types each one out under the frame until the next. `NetworkingScene` (Chapter 3) takes `data.intro`, the lines it opens on, and hands back `vars.ch03_roi`, `flags.ch03_roiByPlay` and `vars.ch03_pitches`. |
 | `{"save": true}` | Open the save prompt (Bajonka). `{"save": {"prompt": "…"}}` changes the line on the clipboard. `{"save": {"auto": true}}` saves silently to the active page (`?slot=N`, else the last page initialed, else page 1) and writes the map to `vars.lastAutosave`. |
 | `{"shop": "pawnshop"}` | Open a shop (`src/data/shops.json`). A list row is built by `shopRow(name, price, cols)` in `src/engine/Shop.js`: the name on the left, the price flush right. A name that does not fit is cut at a word, or inside its last word when a word cut would leave less than two thirds of the room, and the row's hint opens with the whole name. A `{var:name}` in an item's name is filled in. |
 | `{"run": "otherScriptId"}` | Call another script (returns when done). |
@@ -359,6 +359,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"card": {…, "aside": {"who": "Lucky", "text": "Pick one.", "at": 1600}}}` | A line somebody says to a title card while it is up, in a strip along the bottom: the name in pink, the line in dialogue type, `at` ms after the card opens. |
 | `{"toast": "text", "tip": true}` | A toast from a script. `tip` draws it in the tutorial beige. Every script toast, the ones `give` and `party` raise included, holds for `readMs(text)` (`src/ui/theme.js`): 1.2 s for a short line, longer for a long one, never past 4 s. |
 | `{"practice": true}` | Open the PRACTICE page (the first chop does, once). |
+| `{"drill": {"text": "Sticky counts THREE, THREE, THREE, TWO, TWO."}}` | The thirteen-step drill (`src/ui/GridDrill.js`): the lamp over a tip box, on the playing song's clock when it is in thirteen. A confirm near an accent lights its pip; nothing is scored. A confirm after one full bar closes it. Skipped under `?fast=1` and on auto-advance (`__slime.drill = 'play'` opens it anyway, and it closes itself on auto-advance). |
 | `{"title": true}` / `{"title": {"fade": 1000}}` | Chapter end: fade to black (default 1000 ms, honours `?fast=1`), close every widget, stop Explore and its sub-scenes and start Title with CONTINUE enabled — the page the preceding `save` initialed is the most recent save, so it is what CONTINUE loads, or where its page list puts the cursor when more than one page is initialed (`src/engine/SaveSlots.js` builds the rows for both menus). Ends the script. |
 
 ### 5.2 Script hooks
@@ -444,6 +445,11 @@ level_up, item, door, sneeze, feedback, drum_hit, cymbal, ko, flee, save`. Chapt
 bonk_hull, validate, squelch_big, fuzz_click, lock_on, zap, roof_boom, rifle_clatter, clipboard_slap, phone_buzz, crash_big`.
 Chapter 3 adds `shush, letter_on, squeak, tick, stamp, whisper, page_turn, tick_138, table_clack, stool_scrape,
 tin_clank, scribble, book_slide`. Every recipe lasts 3 seconds or less.
+
+**Thirteen.** A song may set `beatsPerBar: 13` with `stepsPerBeat: 2` and `accents: [1, 4, 7, 10, 12]`, 1-based steps that
+must start on 1 (`validateSong` refuses anything else). `beatInfo()` then carries `accents`. `BeatClock.gridAccents(info)`
+turns a bar into five accent times; `judgeAccent(ms, atMs, mode)` judges a tap against one. The battle song is the encounter's
+own `music`, else `battle_138` when a member with `traits.grid13` is on stage, else `battle`.
 
 `audio.beatInfo()` reports where the playing song is: `{ time, barDur, beatsPerBar }`, or null when nothing is playing. The
 beat lamp and the timed riffs read it. `audio.setMusicLevel(level, { ramp })` moves the music level without restarting the song.
@@ -568,7 +574,32 @@ and `decide()` holds the enemy to it).
   nothing cures), `model.minHp` on an enemy (it holds there). A member who comes in wearing a `_rage` or `_deflated` look keeps that mood
   for the fight (`moodLock`).
 - **Statuses** added: SHUSHED, DRAGGING (last every round, never locked in), BRUISED, READING (served: it loses its next turn), HERITAGE
-  (the Heirloom Tomato's ATK up).
+  (the Heirloom Tomato's ATK up), COATED (3 rounds of slime on a member who is not slime; the scene tints them pink), STUCK (loses one
+  turn), NOTED (ATK x1.2), OPAQUE (DEF x1.5).
+- **The grid.** A riff or Sync with `"grid": true` takes `taps` in its act, five 0/1 for the accents (`normalizeTaps`; null lands all,
+  and so does AUTO). Each landed accent is a hit, the first is free; with Lean Into It a missed one still does half
+  (`LEAN_MULT`). `"groupHits": [3, 3, 3, 2, 2]` splits a Sync's hits by the 3 3 3 2 2 groups. Events: `grid` (`{ landed, words }`;
+  the words are `GRID_WORDS`, CLANG SPLAT BAM WHIRR CRASH).
+- **Dampened and cracks.** An enemy with `traits.dampened` takes a tenth (`DAMPENED_MULT`) and hums (`DAMPENED_LINES.hum`), except from a
+  member with `traits.keepsTheBeat` on a landed accent, an `ignoresDampened` move, or a hit through a crack. `addCrack(target)` sets one
+  (Sticky's STRUM, Odd Accent, `"crack": true`; `MAX_CRACKS` at most); the next hit spends it. Event: `crack` (`{ target, cracks, spent }`).
+- **Stage bars.** `model.setStageBar('left' | 'right', { label, value, max } | null)`: two bars across the stage a script owns (SHIELD,
+  DONENESS). Event: `stageBar`.
+- **SPLATTER and the Syncs.** A riff with `"notSlime": true` can only target a member who is not slime (`traits.slime` on the record),
+  with the gray reason "Everyone is slime." `"keepTurn": true` with `"once": "round"` is free and keeps the turn once a round.
+  `allyStatus` puts a status on the target. A Sync with `"parts": [riff, riff]` needs each partner to own their part; a member with
+  `traits.noSyncUntil` cannot Sync until that flag is set (`traits.noSync` is the reason), and one who is not slime and not COATED is
+  "dry". `"bandStatus": { id, turns }` lands on every member after it.
+- **Other move fields.** `"toBottom": true` sends the target to the bottom of the setlist (WHACK). `"allyCureAll": true` clears every
+  bad status on an ally (Custodial Unit). `"vsShield": 1.5` is half again against `dampened` and a DEF buff. An item with
+  `"hpPctAll": 20` heals every standing member by that percent, in battle and from the menu (Challah).
+- **Enemy traits** added: `offMenu` (not a target for anyone; BAJONKA's cursor still reaches it), `actsLast` (always the bottom of the
+  setlist). **Passives** added: `lean_into_it`, `dont_hug_him` (a PHYS hit on him leaves the hitter STUCK: "{name} is stuck to Sticky."),
+  `glued_on` (no DAZED).
+- **Worn locks.** Equipment may carry `"locks": [{ who, branch | riff | cmd, reason }]` (closed while it is worn: THE COLLAR), and
+  `"noCritSlime": "<id>"` (no SLIMED crits from that member while it is on). `"portraitAs": { who: frame }` swaps that member's
+  default portrait while it is worn (`lucky_collar`); `"portraitStrip": { who: frame }` lays a frame over it (`collar_strip`; a black
+  band six rows tall stands in until the frame is drawn).
 
 ## 9. Debug API (required; tests depend on it)
 
@@ -580,7 +611,7 @@ window.__slime = {
   isReady,                      // the same, as a boolean
   game, state: GameState,
   services,                     // the registry (section 12.1)
-  scene: () => activeSceneKey,  // 'Boot' | 'Title' | 'Explore' | 'Menu' | 'Battle' | 'Parking' | 'Viewport' | 'Freefall' | 'GameOver', or null
+  scene: () => activeSceneKey,  // 'Boot' | 'Title' | 'Explore' | 'Menu' | 'Battle' | 'Parking' | 'Networking' | 'Viewport' | 'Freefall' | 'GameOver', or null
   explore(),                    // the Explore scene while it is running, else null
   idle(),                       // true when no widget is open, no script is running, the player is still and input is not locked
   waitIdle(timeoutMs = 5000),
@@ -605,6 +636,10 @@ window.__slime = {
                                 // turns the meter off; null is the game's own
   talk: null,                   // 'fit' | 'miss' picks TALK's handle for the player; null asks
   bajonka: null,                // 'ready' | 'due' sets BAJONKA's charge at the start of a fight; null is the save's own
+  grid: null,                   // 'all' | 'none' | [1, 0, 1, 1, 0] lands those of a grid action's five accents; null is the player's
+  drill: null,                  // 'play' opens the drill even under ?fast=1 and auto-advance
+  networking: null,             // 'sincere' | 'jargon' resolves the networking scene at once; null plays it (?fast=1 makes the
+                                // pitch itself); 'play' always plays it
   seed: null,                   // a number fixes every fight's dice (engine/battle/rng.js); null rolls on the clock
   deadline(seconds),            // the deadline tag { text, live, urgent, out, left }, or null; a number puts that many seconds on it
   settings,                     // services.settings: Options values and the game-over count (smfos.settings, smfos.meta)

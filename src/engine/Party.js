@@ -24,6 +24,17 @@ const EMPTY_EQUIP = () => ({ instrument: null, rig: null, wear: null, sticker: n
 export const CHOPS_FROM_LEVEL = 9;
 
 /**
+ * True when a piece of equipment cannot come off. `locked` holds for good; with `lockedUntil` it holds until the story
+ * sets that flag (the Black Turtleneck on Phoenix and Diego: the lock lifts when Lucky tears theirs off).
+ */
+export function isLocked(def, flags = {}) {
+  return !!(def && def.locked && !(def.lockedUntil && flags && flags[def.lockedUntil]));
+}
+
+/** The var that remembers what a member wore in a slot before the story put something on them (forced WEAR). */
+export const wornBeforeVar = (id, slot) => `wornBefore_${id}_${slot}`;
+
+/**
  * Base stats of a character definition at a level (before equipment): `growth` per stat is a number
  * (per level) or a per-level array. With `growthLate: { from, ...rates }` a numeric stat grows by `growth`
  * up to level `from - 1` and by the late rate after it (fractions floor), so the early game's tables never move.

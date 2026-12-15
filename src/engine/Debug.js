@@ -36,7 +36,7 @@ export function markReady(scene) {
   readyResolve();
 }
 
-const SCENE_PRIORITY = ['GameOver', 'Freefall', 'Viewport', 'Parking', 'Battle', 'Menu', 'Explore', 'Title', 'Boot'];
+const SCENE_PRIORITY = ['GameOver', 'Freefall', 'Viewport', 'Parking', 'Networking', 'Battle', 'Menu', 'Explore', 'Title', 'Boot'];
 
 /**
  * @param {Phaser.Game} game
@@ -168,6 +168,15 @@ export function installDebug(game) {
     },
     /** TALK's handle, chosen for the player: 'fit' takes the finishing handle, 'miss' the first wrong one. null asks. */
     talk: null,
+    /**
+     * The thirteen-step grid's taps (Sticky's grid riffs and Syncs): 'all' lands every accent, 'none' only the first
+     * (it always lands), an array of five 0/1 lands those. null is the player's own (AUTO lands every accent).
+     */
+    grid: null,
+    /** 'play' opens the drill (CS3-23) even under ?fast=1 and auto-advance, where it is skipped; it closes itself on auto-advance. */
+    drill: null,
+    /** Resolve the networking scene at once: 'sincere' (filled by play) | 'jargon' (ten exchanges, the rule fills it). 'play' always plays it. */
+    networking: null,
     /** BAJONKA's charge at the start of a fight: 'ready' | 'due' (the page is not initialed). null is the save's own. */
     bajonka: null,
     /** A number seeds every fight's dice (engine/battle/rng.js), so a test can replay one exactly. null rolls on the clock. */

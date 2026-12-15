@@ -28,12 +28,14 @@ export const EVENT_TYPES = [
   'timing', 'lock', 'lockBreak', 'rally', 'groove', 'stage', 'plan', 'roundEnd', 'sync',
   // Chapter 3: the noise meter and the Shush, TALK and bars, BAJONKA.
   'noise', 'shush', 'bubble', 'talk', 'bar', 'legend', 'bajonka', 'stack', 'serve',
+  // Chapter 3, the mansion: the 13-step grid, cracks in what is rated for four-four, the stage bars.
+  'grid', 'crack', 'stageBar',
 ];
 
 export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
 /** Commands a member can have besides the six: TALK takes BAIL's place in Diego's window, BAJONKA is Lucky's legend. */
 export const EXTRA_COMMANDS = ['talk', 'bajonka'];
-export const ROSTER_ORDER = ['lucky', 'phoenix', 'brian', 'diego', 'ryan', 'warner'];
+export const ROSTER_ORDER = ['lucky', 'phoenix', 'brian', 'diego', 'ryan', 'warner', 'sticky'];
 /** The words every band has: three by Toon level, three only a script can fire. */
 const NOISE_WORDS = ['pop', 'kraaang', 'krathoom', 'doom', 'crack', 'thud'];
 // ENCORE (the Lighter): the share of max HP a member stands back up with when the room calls them back.
@@ -41,7 +43,7 @@ const ENCORE_PCT = 25;
 /** Toon a timed action adds when it lands on the crash (docs/chapters/CH02_DESIGN.md "The beat"). */
 export const TOON_ON_CRASH = 6;
 /** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
-export const PASSIVES = ['lock_in', 'second_opinion', 'sincerity'];
+export const PASSIVES = ['lock_in', 'second_opinion', 'sincerity', 'lean_into_it', 'dont_hug_him', 'glued_on'];
 /** Lock In: Phoenix's bonus when their action follows the drummer's. */
 export const LOCK_IN_MULT = 1.3;
 
@@ -58,6 +60,19 @@ export const TALK_MISS = 10;
 export const TALK_MERCY = 2;
 /** The tags TALK reaches: the star node reaches what grew, Sincerity adds people. */
 const TALK_TAGS = { grew: null, person: 'sincerity' };
+/** The 13-step grid: the five accents of a bar (3 3 3 2 2) and the sound each one prints when it lands. */
+export const GRID_ACCENTS = 5;
+export const GRID_WORDS = ['clang', 'splat', 'bam', 'whirr', 'crash'];
+/** Lean Into It: a missed accent still does this much. */
+export const LEAN_MULT = 0.5;
+/** DAMPENED: what a hit off Sticky's beat does to something rated for four-four. */
+export const DAMPENED_MULT = 0.1;
+/** Cracks a target can carry. */
+export const MAX_CRACKS = 5;
+export const DAMPENED_LINES = {
+  hum: 'The glass hums it back. It is rated for four-four.',
+  crack: 'It goes in through the crack.',
+};
 /** BAJONKA's lines. The question is the comic's; the rest are the spec's. */
 export const BAJONKA_LINES = {
   call: 'Lucky says her name.',
@@ -150,6 +165,8 @@ export class BattleModel {
     this.noLose = !!encounter.noLose;
     /** Locks: a command, a riff or a branch grayed for this fight, each with its reason (see `lockFor`). */
     this.locks = (encounter.locks || []).map((l) => ({ ...l }));
+    /** Two bars on the lip of the stage that a script owns (the Dome's SHIELD and DONENESS), by side. */
+    this.stageBars = {};
     /** The room's word (the noise meter), or null. */
     this.noise = makeNoise(noise, encounter);
     /** Extra AMP every riff costs a member this round, by id (the Library set: Lucky's +0, +1, +2, +3). */
@@ -201,6 +218,8 @@ export class BattleModel {
     };
     if (c.ko) { c.hp = 0; c.status = c.status.filter((s) => s.id !== 'KO'); }
     if (c.form && c.forms && c.forms[c.form]) { c.sprite = c.forms[c.form].sheet || c.sprite; c.size = c.forms[c.form].size || c.size; }
+    // Glued Sticks (the node): his arms do not know he is dazed, and now neither does he.
+    if (c.nodes.includes('glued_on') && !c.immune.includes('DAZED')) c.immune.push('DAZED');
     return c;
   }
 
@@ -236,6 +255,8 @@ export class BattleModel {
       armored: !!(over.armored ?? def.armored),
       /** A telegraphed skill's lock: { target: uid, fire: skill id } between the lock turn and the shot. */
       lock: null, lostLock: false,
+      /** Cracks Sticky has set in something rated for four-four (`traits.dampened`), five at most. */
+      cracks: 0,
     };
   }
 
@@ -250,8 +271,11 @@ export class BattleModel {
 
   isAlive(c) { return !!c && c.present && !c.ko && !c.fled && !c.offPanel && c.hp > 0; }
   living(side) { return this.combatants.filter((c) => (!side || c.side === side) && this.isAlive(c)); }
-  /** The living on a side who can be chosen as a target: not HIDING behind the 4x10, not BURROWED. */
-  targetable(side) { return this.living(side).filter((c) => !hasFlag(c, 'untargetable')); }
+  /**
+   * The living on a side who can be chosen as a target: not HIDING behind the 4x10, not BURROWED, and not off the
+   * menu (`traits.offMenu`: Laserstein, whom only BAJONKA's cursor reaches).
+   */
+  targetable(side) { return this.living(side).filter((c) => !hasFlag(c, 'untargetable') && !(c.traits && c.traits.offMenu)); }
   /** A living party member who is the drummer (the beat lamp is theirs; timed riffs need one). */
   drummer() { return this.living('party').find((c) => c.traits && c.traits.drummer) || null; }
   party() { return this.combatants.filter((c) => c.side === 'party' && c.present); }
@@ -461,13 +485,57 @@ export class BattleModel {
       else if (deaf) reason = 'DEAF';
       else if (this.onceReason(c, r)) reason = this.onceReason(c, r);
       else if (r.notSelf && this.living('party').length < 2) reason = 'nobody to reach';
+      else if (r.notSlime && !this.living('party').some((m) => m !== c && !this.isSlime(m))) reason = 'Everyone is slime.';
       else if (r.target === 'fallen' && !this.fallen().length) reason = 'nobody is down';
       else if (c.amp < cost) reason = `needs ${cost} AMP`;
       else if (r.money && this.money - this.moneySpent < r.money) reason = `needs $${r.money}`;
       else if (r.timed && !this.drummer()) reason = 'needs a drummer';
       else if ((r.target || 'enemy') === 'enemy' && r.pow && this.targetable('enemy').length === 0) reason = 'Nothing to hit.';
-      return { id, kind: 'riff', label: r.name, cost, disabled: !!reason, reason, desc: r.desc || '', target: r.target || 'enemy', timed: !!r.timed };
+      return { id, kind: 'riff', label: r.name, cost, disabled: !!reason, reason, desc: r.desc || '', target: r.target || 'enemy', timed: !!r.timed, grid: !!r.grid };
     });
+  }
+
+  // ---- slime and Syncs (docs/chapters/CH03_DESIGN.md "SPLATTER, COATED and four Syncs") --------------------------
+
+  /** Only slime can Sync. Lucky and Phoenix are slime; anyone else counts while COATED, or under the sticker. */
+  isSlime(c) {
+    return !!(c && ((c.traits && c.traits.slime) || hasStatus(c, 'COATED') || this.equipped(c).some((g) => g.coated)));
+  }
+
+  /** A member's `noSync` line, unless the story has lifted it (`noSyncUntil` names the flag: Diego, at the curtain). */
+  noSyncReason(c) {
+    const t = (c && c.traits) || {};
+    if (!t.noSync) return null;
+    return t.noSyncUntil && this.flags[t.noSyncUntil] ? null : t.noSync;
+  }
+
+  /** True when a member owns their part of a Sync: the riff is known, or the node is owned (Lock In is passive). */
+  ownsPart(c, part) {
+    return !!(c && part && (this.knownRiffs(c).includes(part) || this.hasNode(c, part)));
+  }
+
+  /**
+   * Why a Sync cannot be played by this member right now, or null; `{ hidden: true }` when it is not listed at all.
+   * A Sync with `parts` is listed only when both partners own their part, and is gray while either is dry.
+   */
+  syncReason(c, s, id) {
+    const partnerId = (s.sync || s.pair || []).find((p) => p !== c.id);
+    const partner = this.find(partnerId);
+    const pname = partner ? partner.name : (this.data.characters && this.data.characters[partnerId] ? this.data.characters[partnerId].name : partnerId);
+    if (s.parts && (!this.ownsPart(c, s.parts[c.id]) || !partner || !partner.present || !this.ownsPart(partner, s.parts[partnerId]))) return { hidden: true };
+    const dry = s.parts ? [c, partner].find((m) => m && !this.isSlime(m)) : null;
+    let reason = this.lockFor(c, { riff: id });
+    if (reason) { /* a lock says why */ }
+    else if (this.noSyncReason(c)) reason = this.noSyncReason(c);
+    else if (!partner || !partner.present) reason = `needs ${pname}`;
+    else if (!this.isAlive(partner)) reason = `${pname} is down`;
+    else if (this.noSyncReason(partner)) reason = this.noSyncReason(partner);
+    else if (dry) reason = `${dry.name} is dry.`;
+    else if ((c.level || 1) < (s.level || 1) || (partner.level || 1) < (s.level || 1)) reason = `both need L${s.level}`;
+    else if (hasStatus(c, 'DEAF') || hasStatus(partner, 'DEAF')) reason = 'DEAF';
+    else if (partner.acted) reason = `${pname} already played`;
+    else if (c.amp < (s.amp || 0) || partner.amp < (s.amp || 0)) reason = `needs ${s.amp} AMP`;
+    return { reason, partnerId };
   }
 
   /** RIFF submenu: SYNC entries (below the divider), grayed with reasons. */
@@ -478,20 +546,9 @@ export class BattleModel {
     for (const id of c.syncs || []) {
       const s = riffs[id];
       if (!s || s.kind !== 'sync' || s.aiOnly) continue;
-      const partnerId = (s.sync || s.pair || []).find((p) => p !== c.id);
-      const partner = this.find(partnerId);
-      const pname = partner ? partner.name : (this.data.characters && this.data.characters[partnerId] ? this.data.characters[partnerId].name : partnerId);
-      let reason = this.lockFor(c, { riff: id });
-      if (reason) { /* a lock says why */ }
-      else if (c.traits.noSync) reason = c.traits.noSync;
-      else if (!partner || !partner.present) reason = `needs ${pname}`;
-      else if (!this.isAlive(partner)) reason = `${pname} is down`;
-      else if (partner.traits.noSync) reason = partner.traits.noSync;
-      else if ((c.level || 1) < (s.level || 1) || (partner.level || 1) < (s.level || 1)) reason = `both need L${s.level}`;
-      else if (hasStatus(c, 'DEAF') || hasStatus(partner, 'DEAF')) reason = 'DEAF';
-      else if (partner.acted) reason = `${pname} already played`;
-      else if (c.amp < (s.amp || 0) || partner.amp < (s.amp || 0)) reason = `needs ${s.amp} AMP`;
-      out.push({ id, kind: 'sync', label: s.name, cost: s.amp || 0, disabled: !!reason, reason, desc: s.desc || '', partner: partnerId, target: s.target || 'allEnemies' });
+      const r = this.syncReason(c, s, id);
+      if (r.hidden) continue;
+      out.push({ id, kind: 'sync', label: s.name, cost: s.amp || 0, disabled: !!r.reason, reason: r.reason, desc: s.desc || '', partner: r.partnerId, target: s.target || 'allEnemies', grid: !!s.grid });
     }
     return out;
   }
@@ -529,7 +586,7 @@ export class BattleModel {
     const it = (this.data.items || {})[itemId];
     if (!it || !it.effect) return [];
     if (it.effect.revive) return this.fallen();
-    if (it.effect.ampAll || it.effect.statusAll) return this.living('party');
+    if (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll) return this.living('party');
     return this.living('party');
   }
 
@@ -548,15 +605,16 @@ export class BattleModel {
       return { mode: 'enemy', targets: all.map((e) => e.uid), gray };
     }
     if (cmd === 'bajonka') {
-      // Her cursor skips nothing: a fixture or a reader is gray with its reason, and the name plate says which.
-      const all = this.targetable('enemy');
+      // Her cursor skips nothing: a fixture or a reader is gray with its reason, and the name plate says which. It is
+      // the only cursor that reaches someone off the menu (Laserstein).
+      const all = this.living('enemy').filter((e) => !hasFlag(e, 'untargetable'));
       const gray = {}; const tags = {};
       for (const e of all) { const f = this.bajonkaFate(e); if (f.gray) gray[e.uid] = f.gray; else tags[e.uid] = f.fate === 'stack' ? 'STACK' : 'SERVE'; }
       return { mode: 'enemy', targets: all.map((e) => e.uid), gray, tags };
     }
     if (cmd === 'item') {
       const it = (this.data.items || {})[entryId];
-      const mode = it && it.effect && (it.effect.ampAll || it.effect.statusAll) ? 'party' : 'ally';
+      const mode = it && it.effect && (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll) ? 'party' : 'ally';
       return { mode, targets: this.itemTargets(entryId).map((t) => t.uid) };
     }
     const move = this.moveFor(c, entryId);
@@ -565,7 +623,8 @@ export class BattleModel {
     if (mode === 'enemy') return { mode, targets: this.targetable('enemy').map((e) => e.uid) };
     if (mode === 'allEnemies' || mode === 'all') return { mode: 'allEnemies', targets: this.targetable('enemy').map((e) => e.uid) };
     // An encounter can put an enemy on the ally cursor (`allyTargets`: Diego holds space for the Great Tuber).
-    if (mode === 'ally') return { mode, targets: [...this.living('party').filter((e) => !move.notSelf || e !== c), ...this.allyTargets()].map((e) => e.uid) };
+    // SPLATTER (`notSlime`) reaches only a bandmate who is dry.
+    if (mode === 'ally') return { mode, targets: [...this.living('party').filter((e) => (!move.notSelf || e !== c) && (!move.notSlime || !this.isSlime(e))), ...this.allyTargets()].map((e) => e.uid) };
     if (mode === 'party') return { mode, targets: this.living('party').map((e) => e.uid) };
     // A revive riff (Pit Rule) picks from the band members who are down, the way a revive item does.
     if (mode === 'fallen') return { mode: 'ally', targets: this.fallen().map((e) => e.uid) };
@@ -633,7 +692,9 @@ export class BattleModel {
     // Touched from behind: the enemy gets round 1 first (DESIGN "Exploration & interaction").
     if (this.ambush && this.round === 1) rolled.sort((a, b) => (a.c.side === 'enemy' ? 0 : 1) - (b.c.side === 'enemy' ? 0 : 1));
     // DRAGGING: behind the beat. Whoever carries it plays last, whatever they rolled.
-    rolled.sort((a, b) => (hasFlag(a.c, 'last') ? 1 : 0) - (hasFlag(b.c, 'last') ? 1 : 0));
+    // `traits.actsLast` is the same rule for an enemy that always closes the round (Laserstein announcing a course).
+    const last = (c) => (hasFlag(c, 'last') || (c.traits && c.traits.actsLast) ? 1 : 0);
+    rolled.sort((a, b) => last(a.c) - last(b.c));
     return rolled.map((r) => r.c.uid);
   }
 
@@ -990,6 +1051,8 @@ export class BattleModel {
     // SHUSHED: she is looking right at you. A STRUM does half.
     const move = { id: 'strum', name: 'STRUM', kind: 'strum', freq: actor.freq, pow: hasStatus(actor, 'SHUSHED') ? 50 : 100 };
     const res = this.applyMove(actor, move, targets, 'strum');
+    // Sticky's STRUM is on his own beat: it sets a crack in something rated for four-four.
+    if (res.hits > 0 && actor.traits && actor.traits.grid13) this.addCrack(targets[0]);
     if (res.hits > 0) {
       // STRUM puts 2 AMP in the tank; a rig can make it more (the Feed-Trough Cab: 3).
       this.changeAmp(actor, Math.max(2, ...this.equipped(actor).map((g) => g.strumAmp || 0)));
@@ -1038,7 +1101,11 @@ export class BattleModel {
       if (n > 0) move = { ...move, pow: move.pow + r.ramp.add * n };
     }
     let res;
-    if (r.scatter) {
+    if (r.grid) {
+      // A grid action: one bar of thirteen, and each accent the player landed is a hit (docs/chapters/CH03_DESIGN.md
+      // "The 13-step grid"). The scene judged the taps and passes them in.
+      res = this.playGrid(actor, move, targets, a.taps);
+    } else if (r.scatter) {
       // Play Fast: `scatter` hits, each on a random enemy still standing.
       res = { hits: 0, crits: 0, kos: 0, best: 0 };
       for (let i = 0; i < r.scatter; i++) {
@@ -1074,6 +1141,11 @@ export class BattleModel {
     const partner = this.find(partnerId);
     if (!partner || !this.isAlive(partner) || partner.acted || hasStatus(partner, 'DEAF') || hasStatus(actor, 'DEAF')) return false;
     if (!s.aiOnly && (actor.amp < (s.amp || 0) || partner.amp < (s.amp || 0))) return false;
+    // Only slime can Sync: a Sync with parts is refused while either partner is dry, with the line that says so.
+    if (s.parts && actor.side === 'party' && !a.scripted) {
+      const r = this.syncReason(actor, s, s.id);
+      if (r.hidden || r.reason) { if (r.reason) this.text(r.reason); return false; }
+    }
     if (s.minToon && this.meter < s.minToon) return false;
     this.changeAmp(actor, -(s.amp || 0));
     this.changeAmp(partner, -(s.amp || 0));
@@ -1082,10 +1154,77 @@ export class BattleModel {
     this.emit({ type: 'anim', who: partner.uid, key: 'riff' });
     this.emit({ type: 'sync', who: actor.uid, partner: partner.uid, sync: s.id });
     this.text(`${actor.name} + ${partner.name}: ${s.name}!`);
-    const targets = s.target === 'party' ? [actor, partner] : this.targetsForMove(actor, s, null);
-    this.applyMove(actor, s, targets, 'sync');
+    if (s.grid) this.playGrid(partner.traits && partner.traits.grid13 ? partner : actor, s, [], a.taps, 'sync');
+    else {
+      const targets = s.target === 'party' ? [actor, partner] : this.targetsForMove(actor, s, a.target || null);
+      this.applyMove(actor, s, targets, 'sync');
+    }
+    // A Sync can put something on the whole band (Rhythm Section's TEMPO UP, Low End, Man's half damage).
+    if (s.bandStatus) for (const m of this.living('party')) this.inflict(m, s.bandStatus.id, s.bandStatus.turns);
     this.addToon(F.TOON_FILL.sync + (s.toon || 0), 'sync');
     return true;
+  }
+
+  // ---- the 13-step grid (docs/chapters/CH03_DESIGN.md "The 13-step grid") ---------------------------------------
+
+  /**
+   * One bar of thirteen. `taps` says which of the five accents the player landed; the first always lands, it is the
+   * one, and a missing list is a bar with every accent (AUTO). Each accent that lands is a hit on the target and
+   * prints its sound over it: CLANG, SPLAT, BAM, WHIRR, CRASH! With Lean Into It a missed accent still does half.
+   * `move.groupHits` releases that many hits per accent on random targets instead (Math Rock: 3, 3, 3, 2, 2).
+   * Every accent Sticky lands on something `dampened` sets a crack. Returns { hits, crits, kos, best, landed }.
+   */
+  playGrid(actor, move, targets, taps, source = 'riff') {
+    const land = this.normalizeTaps(taps);
+    const lean = this.hasNode(actor, 'lean_into_it');
+    const res = { hits: 0, crits: 0, kos: 0, best: 0, landed: land.filter(Boolean).length };
+    const hitMove = { ...move, alwaysHit: true, hits: 1, grid: false };
+    this.gridAccents = (this.gridAccents || 0) + res.landed;
+    for (let i = 0; i < GRID_ACCENTS; i++) {
+      const landed = land[i];
+      const word = GRID_WORDS[i];
+      this.emit({ type: 'grid', who: actor.uid, i, word, landed, lean: !landed && lean });
+      if (!landed && !lean) continue;
+      const n = move.groupHits ? (move.groupHits[i] || 0) : 1;
+      for (let k = 0; k < n; k++) {
+        const pool = this.targetable('enemy');
+        let t = move.groupHits ? (pool.length ? this.rng.pick(pool) : null) : (targets && targets[0]);
+        if (t && !this.isAlive(t)) t = null;
+        if (!t) break;
+        const r = this.attack(actor, t, hitMove, { source, extraMult: landed ? 1 : LEAN_MULT, grid: { i, landed } });
+        if (r.hit) { res.hits++; if (r.crit) res.crits++; if (r.ko) res.kos++; if (r.dmg > res.best) res.best = r.dmg; }
+        // His accent, on his beat: a crack in whatever was built for four-four.
+        if (landed && actor.traits && actor.traits.grid13 && !move.groupHits) this.addCrack(t);
+      }
+    }
+    this.hook('onGrid', actor, { landed: res.landed, taps: land, move: move.id || null });
+    return res;
+  }
+
+  /** Five accents, the first always landed. `true` or a non-zero number counts as landed. */
+  normalizeTaps(taps) {
+    const out = [];
+    for (let i = 0; i < GRID_ACCENTS; i++) out.push(taps == null ? true : !!(taps[i] && taps[i] !== '0'));
+    out[0] = true;
+    return out;
+  }
+
+  /** Set a crack in a target rated for four-four (`traits.dampened`), five at most. */
+  addCrack(t) {
+    if (!t || !this.isAlive(t) || !(t.traits && t.traits.dampened) || t.cracks >= MAX_CRACKS) return false;
+    t.cracks += 1;
+    this.emit({ type: 'crack', who: t.uid, cracks: t.cracks });
+    this.hook('onCrack', t, t.cracks);
+    return true;
+  }
+
+  /** Put up, move or take down one of the two bars on the lip of the stage (`side`: 'left' | 'right'). */
+  setStageBar(side, bar) {
+    if (!bar) { delete this.stageBars[side]; this.emit({ type: 'stageBar', side, bar: null }); return; }
+    const cur = { ...(this.stageBars[side] || {}), ...bar };
+    cur.value = Math.max(0, Math.min(cur.max ?? 100, Math.round(cur.value ?? 0)));
+    this.stageBars[side] = cur;
+    this.emit({ type: 'stageBar', side, bar: { ...cur } });
   }
 
   doNoise(actor, a) {
@@ -1100,8 +1239,19 @@ export class BattleModel {
     this.text(`${actor.name}: ${n.name}!`);
     const targets = this.targetsForMove(actor, n, a.target);
     this.applyMove(actor, n, targets, 'noise');
+    // WHACK: the target goes to the bottom of the SETLIST (if it has not played yet this round).
+    if (n.toBottom) for (const t of targets) this.toBottom(t);
     if (n.uiTear) this.emit({ type: 'uiTear', level: n.uiTear });
     return true;
+  }
+
+  /** Moves a combatant who has not acted yet to the end of this round's SETLIST. */
+  toBottom(t) {
+    const i = this.order.indexOf(t && t.uid);
+    if (i <= this.turnIndex || i === this.order.length - 1) return;
+    this.order.splice(i, 1);
+    this.order.push(t.uid);
+    this.emit({ type: 'setlist', order: this.getTurnOrder() });
   }
 
   doItem(actor, a) {
@@ -1110,7 +1260,7 @@ export class BattleModel {
     if (!it || !it.effect || !entry || entry.qty <= 0) { this.warn(`item: cannot use ${a.item}`); return false; }
     const eff = it.effect;
     let targets;
-    if (eff.ampAll || eff.statusAll) targets = this.living('party');
+    if (eff.ampAll || eff.statusAll || eff.hpPctAll) targets = this.living('party');
     else if (eff.revive) targets = this.resolveItemTarget(a.target, this.fallen());
     else targets = this.resolveItemTarget(a.target, this.living('party'));
     if (!targets.length) return false;
@@ -1121,6 +1271,8 @@ export class BattleModel {
     for (const t of targets) {
       if (eff.revive && t.ko) this.revive(t, Math.floor((t.maxHp * eff.revive) / 100));
       if (eff.hp) this.healHp(t, eff.hp);
+      // Challah: everyone heals a share of their max HP.
+      if (eff.hpPctAll) this.healHp(t, Math.floor((t.maxHp * eff.hpPctAll) / 100));
       if (eff.amp) this.changeAmp(t, eff.amp);
       if (eff.ampAll) this.changeAmp(t, eff.ampAll === 'max' ? t.maxAmp : eff.ampAll);
       for (const id of eff.cure || []) this.cure(t, id);
@@ -1493,6 +1645,11 @@ export class BattleModel {
       if (move.allyAmp) this.changeAmp(target, move.allyAmp);
       if (move.allyStatus) this.inflict(target, move.allyStatus.id, move.allyStatus.turns);
       for (const id of move.cure || []) this.cure(target, id);
+      // Custodial Unit: every bad status comes off one ally (a field status pinned by the story stays).
+      if (move.allyCureAll) {
+        for (const id of clearStatuses(target, { onlyBad: true })) this.emit({ type: 'status', target: target.uid, status: id, on: false });
+        this.updateMood(target);
+      }
 
       if (!move.pow) {
         if (move.status && this.statusFits(move.status, target) && (move.status.chance !== undefined ? this.rng.chance(move.status.chance) : true)) this.inflict(target, move.status.id, move.status.turns);
@@ -1522,7 +1679,7 @@ export class BattleModel {
   }
 
   /** One hit roll + damage + on-hit status. Returns { hit, crit, dmg, ko }. */
-  attack(actor, target, move, { source = 'strum', extraMult = 1, isParty = actor.side === 'party', timing = null } = {}) {
+  attack(actor, target, move, { source = 'strum', extraMult = 1, isParty = actor.side === 'party', timing = null, grid = null } = {}) {
     const ea = this.eff(actor);
     const et = this.eff(target);
     const gear = this.equipped(actor);
@@ -1559,6 +1716,10 @@ export class BattleModel {
     }
     // DRAGGING: playing heavy. A LOW hit lands a tenth harder.
     if (hasStatus(actor, 'DRAGGING') && [].concat(freq).includes('LOW')) extraMult *= DRAGGING_LOW_MULT;
+    // Odd Accent: half again against a shield or a DEF buff, and anything rated for four-four counts as a shield.
+    if (move.vsShield && target.side === 'enemy' && ((target.traits && target.traits.dampened) || this.hasDefBuff(target))) extraMult *= move.vsShield;
+    // DAMPENED: a hit off Sticky's beat does a tenth, unless a crack lets it in.
+    if (isParty && target.traits && target.traits.dampened) extraMult *= this.dampen(actor, target, move, timing);
     // ARMORED: anything that is not a crit does half. Hold Space halves what its holder takes.
     const armored = !!target.armored && !crit;
     if (armored) extraMult *= 0.5;
@@ -1571,7 +1732,8 @@ export class BattleModel {
       atk: ea.atk, def: et.def, pow: move.pow || 100, variance: this.rng.int(0, 20), freqMult: fm,
       toon: this.toonLevel, isParty, crit, tuning: target.tuning, ignoreDef: !!move.ignoreDef, extraMult,
     });
-    const ko = this.damage(target, dmg, { crit, freq, source, by: actor.uid, armored, timing });
+    const ko = this.damage(target, dmg, { crit, freq, source, by: actor.uid, armored, timing, grid });
+    if (move.crack) this.addCrack(target);
     if (crit) this.emit({ type: 'sfx', name: 'crit' });
     else this.emit({ type: 'sfx', name: 'hit' });
     if (isParty && dmg > this.bestHit) this.bestHit = dmg;
@@ -1579,6 +1741,10 @@ export class BattleModel {
     if (timing === 'on' && target.lock && this.isAlive(target)) this.breakLock(target);
     // On-hit statuses.
     if (move.status && this.isAlive(target) && this.statusFits(move.status, target) && this.rng.chance(move.status.chance ?? 100)) this.inflict(target, move.status.id, move.status.turns);
+    // Don't Hug Him: an enemy that hits Sticky with PHYS stays stuck to him.
+    if (target.side === 'party' && actor.side === 'enemy' && this.isAlive(actor) && this.hasNode(target, 'dont_hug_him') && [].concat(freq).includes('PHYS')) {
+      this.inflict(actor, 'STUCK', 1, `${actor.name} is stuck to ${target.name}.`);
+    }
     // Nibble: the hit eats AMP too.
     if (move.ampLoss && target.side === 'party' && this.isAlive(target) && this.changeAmp(target, -move.ampLoss) < 0 && move.ampLine) this.text(move.ampLine);
     // Bruise: a PHYS hit makes it angrier, `max` times at most (the Heirloom Tomato).
@@ -1589,7 +1755,9 @@ export class BattleModel {
       if (bruise.line) this.text(bruise.line);
     }
     if (source === 'strum' && isParty) {
-      if (crit && actor.traits.critSlimes && target.side === 'enemy') this.inflict(target, 'SLIMED', 4);
+      // THE COLLAR: under the turtleneck, Lucky's crits slime nothing.
+      const collared = this.equipped(actor).some((g) => g.noCritSlime === true || g.noCritSlime === actor.id);
+      if (crit && actor.traits.critSlimes && !collared && target.side === 'enemy') this.inflict(target, 'SLIMED', 4);
       const inst = (this.data.equipment || {})[actor.equip.instrument];
       if (inst && inst.onHit && target.side === 'enemy' && this.rng.chance(inst.onHit.chance)) this.inflict(target, inst.onHit.status, inst.onHit.turns);
     }
@@ -1598,20 +1766,42 @@ export class BattleModel {
 
   // ---- state changes ---------------------------------------------------------------------------
 
+  /** A DEF buff on a combatant: a status that is not bad and raises DEF (DEADPAN, OPAQUE, BAKED). */
+  hasDefBuff(c) {
+    return (c.status || []).some((st) => { const d = STATUS[st.id]; return d && !d.bad && d.mods && ((d.mods.defMult || 1) > 1 || (d.mods.defAdd || 0) > 0); });
+  }
+
+  /**
+   * What a band member's hit does to something rated for four-four (`traits.dampened`): Sticky is on his own beat,
+   * and so are GUITAR SWING on the crash and Math Rock (`ignoresDampened`). Anyone else does a tenth, unless the
+   * target has a crack: the hit spends one and lands in full. Each line is said once an action.
+   */
+  dampen(actor, target, move, timing) {
+    if ((actor.traits && actor.traits.grid13) || move.ignoresDampened || (move.id === 'guitar_swing' && timing === 'on')) return 1;
+    if (target.cracks > 0) {
+      target.cracks -= 1;
+      this.emit({ type: 'crack', who: target.uid, cracks: target.cracks, spent: true });
+      if (!this.actionStats.crackSaid) { this.actionStats.crackSaid = true; this.text(DAMPENED_LINES.crack); }
+      return 1;
+    }
+    if (!this.actionStats.humSaid) { this.actionStats.humSaid = true; this.text(DAMPENED_LINES.hum); this.hook('onDampened', target, actor); }
+    return DAMPENED_MULT;
+  }
+
   /** `status.only` limits an on-hit status to one member (the Feral Hose's Soak only melts Phoenix). */
   statusFits(status, target) {
     return !status.only || status.only === target.id || status.only === target.uid;
   }
 
   /** Apply damage with minHp / invincibility floors, mood swaps, KO and onHpBelow. Returns true on KO. */
-  damage(target, amount, { crit = false, freq = null, source = 'skill', by = null, scripted = false, armored = false, timing = null } = {}) {
+  damage(target, amount, { crit = false, freq = null, source = 'skill', by = null, scripted = false, armored = false, timing = null, grid = null } = {}) {
     if (!target || !this.isAlive(target) || target.noHp) return false;
     let dmg = Math.max(0, Math.floor(amount));
     const floor = target.minHp || (target.side === 'party' && this.invincible ? 1 : 0);
     if (floor > 0) dmg = Math.min(dmg, Math.max(0, target.hp - floor));
     const before = target.hp;
     target.hp = Math.max(0, target.hp - dmg);
-    this.emit({ type: 'damage', target: target.uid, amount: dmg, crit, miss: false, freq, source, by, scripted, armored, timing });
+    this.emit({ type: 'damage', target: target.uid, amount: dmg, crit, miss: false, freq, source, by, scripted, armored, timing, grid });
     if (target.side === 'party' && dmg > 0 && !scripted) this.addToon(F.TOON_FILL.damaged, 'damaged');
     if (target.side === 'party') this.updateMood(target);
     // onHpBelow thresholds (fire once per threshold).

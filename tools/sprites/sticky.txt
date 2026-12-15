@@ -1,0 +1,448 @@
+# Sticky (16x24 map sheet): a rusted 1950s tin-can robot. Dome head, two round yellow eyes, a grill mouth, a ribbed
+# can body with dents and rust, accordion arms, wooden drumsticks glued to the claws, a wind-up key on his back.
+# He glistens: a half-clear residue (cyan sheen). Frames: walks, idles, `off` and `flicker` (the reveal), `blur`.
+name: sticky
+frame: 16x24
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # glint
+  L = #c8ccd4     # tin light
+  m = #9aa0a8     # tin
+  d = #5c6068     # tin shade, joints
+  s = #30303c     # deep shade
+  r = #a84838     # rust
+  R = #6c2828     # rust dark
+  y = #f8d820     # eyes
+  o = #e88830     # eyes, flickering
+  c = #40e0f0     # the residue, glistening
+  N = #f0dcb0     # drumsticks
+  n = #7c4c2c     # stick shade
+anim: idle        frames: 0 1  fps: 2
+anim: idle_down   frames: 0 1  fps: 2
+anim: idle_up     frames: 2 3  fps: 2
+anim: idle_left   frames: 4 5  fps: 2
+anim: idle_right  frames: 4 5  fps: 2  flipX: true
+anim: walk_down   frames: 0 6 0 7  fps: 8
+anim: walk_up     frames: 2 8 2 9  fps: 8
+anim: walk_left   frames: 4 10 4 11  fps: 8
+anim: walk_right  frames: 4 10 4 11  fps: 8  flipX: true
+anim: off         frames: 12  fps: 1
+anim: power_on    frames: 12 13 12 13 0  fps: 6  repeat: 0
+anim: blur        frames: 14 15  fps: 14
+
+frame 0: down a
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kLmkkmmkkmdk..
+..kLkyykkyykdk..
+..kLkyykkyykdk..
+..kLmkkmmkkmdk..
+..kmmmcmmmmmdk..
+..kmmdkdkdkmdk..
+.kkkkkkkkkkkkkk.
+kmdkLmmmmmmdkmdk
+kdskLwcmmmmdkdsk
+kmdkLddddddskmdk
+kdskLmmdmrRdkdsk
+kmdkLmLmmcrdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNk.kdskkdsk.kNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.
+
+frame 1: down b
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kLmkkmmkkmdk..
+..kLkookkookdk..
+..kLkookkookdk..
+..kLmkkmmkkmdk..
+..kmmmcmmmmmdk..
+..kmmdkdkdkmdk..
+.kkkkkkkkkkkkkk.
+kmdkLmmmmmmdkmdk
+kdskLwcmmmmdkdsk
+kmdkLddddddskmdk
+kdskLmmdmrRdkdsk
+kmdkLmLmmcrdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNk.kdskkdsk.kNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.
+
+frame 2: up a
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmmmmmdk..
+..kLmmmmmmmmdk..
+..kLmmmrmmmmdk..
+..kLmmmRrmmmdk..
+..kLmmmmmmmmdk..
+..kmmmmmmmcmdk..
+..kmmmmmmmmmdk..
+.kkkkkkkkkkkkkk.
+kmdkLmmmcmmdkmdk
+kdskLwmmmmRdkdsk
+kmdkLddddddskmdk
+kdskLmLddLmdkdsk
+kmdkLrLkkdmdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNk.kdskkdsk.kNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.
+
+frame 3: up b
+................
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmmmmmdk..
+..kLmmmmmmmmdk..
+..kLmmmrmmmmdk..
+..kLmmmRrmmmdk..
+..kLmmmmmmmmdk..
+..kmmmmmmmcmdk..
+.kkmmmmmmmmmdkk.
+kmdkLmmmcmmdkmdk
+kdskLwmmmmRdkdsk
+kmdkLddddddskmdk
+kdskLmLddLmdkdsk
+kmdkLrLkkdmdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNk.kdskkdsk.kNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.
+
+frame 4: left a
+................
+.......kkkk.....
+.....kkLwLmkk...
+....kLwLmmmmdk..
+...kLLmmmmmmmdk.
+...kLmmmmmmdmdk.
+..kkkkmmmmmmmdk.
+..kyykmmmmmmmdk.
+..kyykmmmmmmmdk.
+..kkkkmmmmmcmdk.
+..kdkdmmmmmmmdk.
+..kkdkmmmmmmmdk.
+...kkkkkkkkkkk..
+....kLmmmmddk...
+....kLwdmmddkk..
+....kLdmddsskdk.
+....kLmdmmrRLLk.
+....kLmmmmddkdk.
+....kLmdmmddkk..
+....kNddddssk...
+...kNkdkkdkk....
+..knkkdkkdk.....
+...kmmmmmmk.....
+....kkkkkk......
+
+frame 5: left b
+................
+.......kkkk.....
+.....kkLwLmkk...
+....kLwLmmmmdk..
+...kLLmmmmmmmdk.
+...kLmmmmmmdmdk.
+..kkkkmmmmmmmdk.
+..kookmmmmmmmdk.
+..kookmmmmmmmdk.
+..kkkkmmmmmcmdk.
+..kdkdmmmmmmmdk.
+..kkdkmmmmmmmdk.
+...kkkkkkkkkkk..
+....kLmmmmddk...
+....kLwdmmddkk..
+....kLdmddsskdk.
+....kLmdmmrRLLk.
+....kLmmmmddkdk.
+....kLmdmmddkk..
+....kNddddssk...
+...kNkdkkdkk....
+..knkkdkkdk.....
+...kmmmmmmk.....
+....kkkkkk......
+
+frame 6: walk down a
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kLmkkmmkkmdk..
+..kLkyykkyykdk..
+..kLkyykkyykdk..
+..kLmkkmmkkmdk..
+..kmmmcmmmmmdk..
+..kmmdkdkdkmdk..
+...kkkkkkkkkkkk.
+.kkkLmmmmmmdkmdk
+kmdkLwcmmmmdkdsk
+kdskLddddddskmdk
+kmdkLmmdmrRdkdsk
+kdskLmLmmcrdkmdk
+kmdkLmmmmmmdkdsk
+kdskLddddddskddk
+kddkkddkkdsk.kNk
+kNkkLmmmkdsk.kNk
+kNk.kkkkLmmdkknk
+.k......kkkk..k.
+
+frame 7: walk down b
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kLmkkmmkkmdk..
+..kLkyykkyykdk..
+..kLkyykkyykdk..
+..kLmkkmmkkmdk..
+..kmmmcmmmmmdk..
+..kmmdkdkdkmdk..
+.kkkkkkkkkkkk...
+kmdkLmmmmmmdkkk.
+kdskLwcmmmmdkmdk
+kmdkLddddddskdsk
+kdskLmmdmrRdkmdk
+kmdkLmLmmcrdkdsk
+kdskLmmmmmmdkmdk
+kddkLddddddskdsk
+kNk.kdskkddkkddk
+kNk.kdskLmmmkkNk
+knkkLmmdkkkk.kNk
+.k..kkkk......k.
+
+frame 8: walk up a
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmmmmmdk..
+..kLmmmmmmmmdk..
+..kLmmmrmmmmdk..
+..kLmmmRrmmmdk..
+..kLmmmmmmmmdk..
+..kmmmmmmmcmdk..
+..kmmmmmmmmmdk..
+...kkkkkkkkkkkk.
+.kkkLmmmcmmdkmdk
+kmdkLwmmmmRdkdsk
+kdskLddddddskmdk
+kmdkLmLddLmdkdsk
+kdskLrLkkdmdkmdk
+kmdkLmmmmmmdkdsk
+kdskLddddddskddk
+kddkkddkkdsk.kNk
+kNkkLmmmkdsk.kNk
+kNk.kkkkLmmdkknk
+.k......kkkk..k.
+
+frame 9: walk up b
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmmmmmdk..
+..kLmmmmmmmmdk..
+..kLmmmrmmmmdk..
+..kLmmmRrmmmdk..
+..kLmmmmmmmmdk..
+..kmmmmmmmcmdk..
+..kmmmmmmmmmdk..
+.kkkkkkkkkkkk...
+kmdkLmmmcmmdkkk.
+kdskLwmmmmRdkmdk
+kmdkLddddddskdsk
+kdskLmLddLmdkmdk
+kmdkLrLkkdmdkdsk
+kdskLmmmmmmdkmdk
+kddkLddddddskdsk
+kNk.kdskkddkkddk
+kNk.kdskLmmmkkNk
+knkkLmmdkkkk.kNk
+.k..kkkk......k.
+
+frame 10: walk left a
+................
+.......kkkk.....
+.....kkLwLmkk...
+....kLwLmmmmdk..
+...kLLmmmmmmmdk.
+...kLmmmmmmdmdk.
+..kkkkmmmmmmmdk.
+..kyykmmmmmmmdk.
+..kyykmmmmmmmdk.
+..kkkkmmmmmcmdk.
+..kdkdmmmmmmmdk.
+..kkdkmmmmmmmdk.
+...kkkkkkkkkkk..
+....kLmmmmddk...
+....kLwmdmddkk..
+....kLddmdsskdk.
+....kLmmdmrRLLk.
+....kLmcmmddkdk.
+....kLmmdmddkk..
+....kLNdddssk...
+....kNdkkdkk....
+...knmmkkdk.....
+....kkkmmmk.....
+.......kkk......
+
+frame 11: walk left b
+................
+.......kkkk.....
+.....kkLwLmkk...
+....kLwLmmmmdk..
+...kLLmmmmmmmdk.
+...kLmmmmmmdmdk.
+..kkkkmmmmmmmdk.
+..kyykmmmmmmmdk.
+..kyykmmmmmmmdk.
+..kkkkmmmmmcmdk.
+..kdkdmmmmmmmdk.
+..kkdkmmmmmmmdk.
+...kkkkkkkkkkk..
+....kLmmmmddk...
+....kLdmmmddkk..
+....kLmdddsskdk.
+....kLdmmmrRLLk.
+....kLmmmmddkdk.
+....kLmdmmddkk..
+...kNdddddssk...
+..kNkkdkkdkk....
+.knkkkdmmmk.....
+..kkmmmkkk......
+....kkk.........
+
+frame 12: off (under the tarp, eyes dark)
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kLmkkmmkkmdk..
+..kLksskksskdk..
+..kLksskksskdk..
+..kLmkkmmkkmdk..
+..kmmmcmmmmmdk..
+..kmmdkdkdkmdk..
+.kkkkkkkkkkkkkk.
+kmdkLmmmmmmdkmdk
+kdskLwcmmmmdkdsk
+kmdkLddddddskmdk
+kdskLmmdmrRdkdsk
+kmdkLmLmmcrdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNk.kdskkdsk.kNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.
+
+frame 13: flicker
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kLmkkmmkkmdk..
+..kLkookkookdk..
+..kLkookkookdk..
+..kLmkkmmkkmdk..
+..kmmmcmmmmmdk..
+..kmmdkdkdkmdk..
+.kkkkkkkkkkkkkk.
+kmdkLmmmmmmdkmdk
+kdskLwcmmmmdkdsk
+kmdkLddddddskmdk
+kdskLmmdmrRdkdsk
+kmdkLmLmmcrdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNk.kdskkdsk.kNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.
+
+frame 14: blur, arms up
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kLmkkmmkkmdk..
+..kLkyykkyykdk..
+k.kLkyykkyykdk.k
+NkkLmkkmmkkmdkkN
+kNkmmmcmmmmmdkNk
+kLkmmdkdkdkmdkLk
+.kLkkkkkkkkkkLk.
+kLkkLmmmmmmdkkLk
+wk.kLwcmmmmdk.kw
+k..kLddddddsk..k
+...kLmmdmrRdk...
+...kLmLmmcrdk...
+...kLmmmmmmdk...
+...kLddddddsk...
+....kdskkdsk....
+....kdskkdsk....
+...kLmmdLmmdk...
+....kkkkkkkk....
+
+frame 15: blur, arms down
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kLmkkmmkkmdk..
+..kLkyykkyykdk..
+..kLkyykkyykdk..
+..kLmkkmmkkmdk..
+..kmmmcmmmmmdk..
+..kmmdkdkdkmdk..
+...kkkkkkkkkk...
+...kLmmmmmmdk...
+k..kLwcmmmmdk..k
+wkkkLddddddskkkw
+kkLkLmmdmrRdkLkk
+kLkkLmLmmcrdkkLk
+kLkkLmmmmmmdkkLk
+kNkkLddddddskkNk
+Nk..kdskkdsk..kN
+k...kdskkdsk...k
+...kLmmdLmmdk...
+....kkkkkkkk....

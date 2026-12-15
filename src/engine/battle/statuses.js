@@ -78,6 +78,14 @@ export const STATUS = {
   HERITAGE: { name: 'HERITAGE', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
   // BAJONKA served it. It loses its next turn to the contract, and a lock it held fires a turn late.
   READING: { name: 'READING', turns: 1, tick: 'turn', icon: 'icon_reading', bad: true, sticky: true, skipsTurn: true, keepsLock: true, skipLine: '{name} turns a page.' },
+  // The mansion (docs/chapters/CH03_DESIGN.md "Statuses"). SPLATTER: the holder counts as slime, so it can Sync.
+  COATED: { name: 'COATED', turns: 3, tick: 'round', icon: 'icon_coated', bad: false },
+  // SCHLUCK, Don't Hug Him: the holder loses its next turn.
+  STUCK: { name: 'STUCK', turns: 1, tick: 'turn', icon: 'icon_stuck', bad: true, skipsTurn: true, skipLine: '{name} is stuck.' },
+  // Shannon gave a note and the holder took it (a HECKLED member who TUNEs, in the Dome). ATK up 20%.
+  NOTED: { name: 'NOTED', turns: 3, tick: 'round', icon: 'icon_noted', bad: false, mods: { atkMult: 1.2 } },
+  // The Smart Pane's Opaque: its DEF is up, which is a shield (Odd Accent's half again).
+  OPAQUE: { name: 'OPAQUE', turns: 2, tick: 'round', icon: 'icon_deadpan', bad: false, mods: { defMult: 1.5 } },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 

@@ -223,6 +223,74 @@
           }
         ]
       }
+    ],
+    "sticky": [
+      {
+        "id": "grid",
+        "name": "13/8",
+        "tag": "NOISE",
+        "kit": "Thirteen-Eight. Down the Stairs.",
+        "nodes": [
+          {
+            "id": "odd_accent",
+            "tier": 1,
+            "name": "Odd Accent",
+            "riff": "odd_accent",
+            "help": "4 AMP. POW 130. Half again against shields and DEF buffs. Sets a crack."
+          },
+          {
+            "id": "lean_into_it",
+            "tier": 1,
+            "name": "Lean Into It",
+            "passive": "lean_into_it",
+            "help": "Always on. A missed grid tap still does half."
+          }
+        ]
+      },
+      {
+        "id": "adhesive",
+        "name": "ADHESIVE",
+        "tag": "PHYS",
+        "kit": "SCHLUCK. The highest DEF in the band.",
+        "nodes": [
+          {
+            "id": "dont_hug_him",
+            "tier": 1,
+            "name": "Don't Hug Him",
+            "passive": "dont_hug_him",
+            "help": "Always on. An enemy that hits Sticky with PHYS is STUCK."
+          },
+          {
+            "id": "glued_on",
+            "tier": 1,
+            "name": "Glued Sticks",
+            "passive": "glued_on",
+            "help": "Always on. Immune to DAZED."
+          }
+        ]
+      },
+      {
+        "id": "workshop",
+        "name": "WORKSHOP",
+        "tag": "support",
+        "kit": "Challah, at every save.",
+        "nodes": [
+          {
+            "id": "croissant",
+            "tier": 1,
+            "name": "Croissant",
+            "riff": "croissant",
+            "help": "5 AMP. Revive an ally at 30%."
+          },
+          {
+            "id": "custodial_unit",
+            "tier": 1,
+            "name": "Custodial Unit",
+            "riff": "custodial_unit",
+            "help": "4 AMP. Cure every status on one ally."
+          }
+        ]
+      }
     ]
   }
 }

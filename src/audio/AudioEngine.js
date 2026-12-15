@@ -218,6 +218,7 @@ export class AudioEngine {
     return {
       id: cur.id, bpm: c.bpm, time: ctx.currentTime - seq.startTime - latency,
       barDur: c.stepDur * c.stepsPerBar, beatsPerBar: Math.max(1, Math.round(c.stepsPerBar / c.stepsPerBeat)),
+      accents: c.accents || null,
     };
   }
 

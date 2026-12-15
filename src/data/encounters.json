@@ -555,5 +555,14 @@
     "fixedXp": 85,
     "fixedMoney": 0,
     "script": "ch03_great_tuber"
+  },
+  "dev_quiet_grid": {
+    "name": "Dev Grid",
+    "enemies": [
+      "dev_pane",
+      "dev_fish"
+    ],
+    "canFlee": true,
+    "script": null
   }
 }

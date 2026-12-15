@@ -21,7 +21,7 @@ import { battleData } from '../engine/battle/data.js';
 import { makeRng } from '../engine/battle/rng.js';
 import { STATUS, hasStatus } from '../engine/battle/statuses.js';
 import { BeatClock, TIMED_BARS, TIMING_WINDOWS } from '../engine/battle/BeatClock.js';
-import { BAJONKA_LINES } from '../engine/battle/BattleModel.js';
+import { BAJONKA_LINES, GRID_WORDS } from '../engine/battle/BattleModel.js';
 import * as Deadline from '../engine/Deadline.js';
 import { dressedSheet } from '../engine/Gear.js';
 import BattleHUD, { PALE_GREEN, wordPlate } from '../ui/BattleHUD.js';
@@ -44,22 +44,27 @@ const STEP = 8;              // the active member steps this far downstage, towa
 const WORD_SHEETS = {
   pop: 'word_pop', kraaang: 'word_kraaang', krathoom: 'word_krathoom', doom: 'word_doom', crack: 'word_crack', thud: 'word_thud', pow: 'word_pow', thwap: 'word_thwap', bonk: 'word_bonk',
   squelch: 'word_squelch', zap: 'word_zap', boom: 'word_boom', click: 'word_click', smash: 'word_smash',
-  krraaanng: 'word_krraaanng',
+  krraaanng: 'word_krraaanng', whack: 'word_whack',
+  // Sticky's five accents, in the comic's order (docs/chapters/CH03_DESIGN.md "The 13-step grid").
+  clang: 'word_clang', splat: 'word_splat', bam: 'word_bam', whirr: 'word_whirr', crash: 'word_crash',
 };
 /** How a word reads when its sheet is not drawn yet, where the id does not spell it (the comic's own spellings). */
-const WORD_TEXT = { pop: 'POP!', krraaanng: 'KRRAAANNNG!' };
+const WORD_TEXT = { pop: 'POP!', krraaanng: 'KRRAAANNNG!', crash: 'CRASH!' };
+/** COATED: a pink overlay on the battle sprite (a multiply tint, put back after every hit flash). */
+const COATED_TINT = 0xff9ae6;
 /** `__slime.seed` (tests): a number fixes every fight's dice. Unset, they roll on the clock. */
 const debugSeed = () => {
   const v = typeof window !== 'undefined' && window.__slime ? window.__slime.seed : null;
   return typeof v === 'number' ? v : undefined;
 };
 // Each NOISE word has its own recipe (sfx.js); `thud` is the caption-card thud, the word is `thud_word`.
-const WORD_SFX = { pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big' };
+const WORD_SFX = { whack: 'table_clack', pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big' };
 const WORD_SFX_FALLBACK = { squelch: 'squelch', zap: 'crack', boom: 'krathoom', click: 'cursor', smash: 'cymbal' };
 const STATUS_SHORT = {
   DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+',
   MELTING: 'ML', HIDING: 'HD', CONFUSED: '??', TARGETED: '<>', STUNNED: 'ST', BURROWED: 'UN', HOLD_SPACE: 'HS', YIELD_UP: 'Y+',
   SHUSHED: 'SH', DRAGGING: 'DG', BRUISED: 'BZ', READING: 'RD', HECKLED: 'HK', TUNING: 'TU', HERITAGE: 'HE',
+  COATED: 'CO', STUCK: 'SK', NOTED: 'NO', OPAQUE: 'OP',
 };
 // The enemy's line over its head (TALK): never higher than this, so it clears the stage lip and the list above it.
 const BUBBLE_TOP = 88;
@@ -163,20 +168,45 @@ export default class BattleScene extends Phaser.Scene {
   makeClock(enc) {
     const a = services.audio;
     let bpm = enc.bpm || 0;
+    let beatsPerBar = 4;
+    let accents = null;
     try {
-      const id = a && typeof a.resolveSongId === 'function' ? a.resolveSongId(enc.music || 'battle') : null;
+      const id = a && typeof a.resolveSongId === 'function' ? a.resolveSongId(this.songId()) : null;
       const song = id && a.songs && typeof a.songs.get === 'function' ? a.songs.get(id) : null;
       if (!bpm && song && song.bpm > 0) bpm = song.bpm;
+      if (song && song.beatsPerBar > 0) beatsPerBar = song.beatsPerBar;
+      if (song && Array.isArray(song.accents)) accents = song.accents;
     } catch { /* the shim has no songs: 120 */ }
+    // Sticky cannot play in four: with him on stage and no song to say so, the frame clock is in thirteen anyway.
+    const grid = this.gridOnStage();
+    if (beatsPerBar === 4 && grid) { beatsPerBar = 13; accents = [1, 4, 7, 10, 12]; bpm = 300; }
     return new BeatClock({
       bpm: bpm || 120,
+      beatsPerBar,
+      accents,
+      strict: grid,
       now: () => this.time.now,
       song: () => { try { return a && typeof a.beatInfo === 'function' ? a.beatInfo() : null; } catch { return null; } },
     });
   }
 
+  /** True when Sticky (anyone on the 13-step grid) is on stage in this fight. */
+  gridOnStage() {
+    return !!(this.model && this.model.combatants.some((c) => c.side === 'party' && c.present !== false && c.traits && c.traits.grid13));
+  }
+
+  /**
+   * The fight's song. A scripted fight names its own; an ordinary one plays `battle`, or `battle_138` when Sticky is
+   * on stage: whenever he plays, the song is in thirteen.
+   */
+  songId() {
+    if (this.encounter && this.encounter.music) return this.encounter.music;
+    return this.gridOnStage() ? 'battle_138' : 'battle';
+  }
+
   cleanup() {
     if (services.battle === this) services.battle = null;
+    this.grid = null;
     for (const g of this.lockLines.values()) g.destroy();
     this.lockLines.clear();
     this.timed = null;
@@ -229,6 +259,7 @@ export default class BattleScene extends Phaser.Scene {
       if (!this.encounter.musicContinue) this.playVictory();
       this.hud.refresh();
       await this.wait(T.text);
+      if (this.stingLine) { await this.ui.say({ who: 'lucky', text: this.stingLine }); this.stingLine = null; }
       if (summary.levelups.length) this.sfx('level_up'); // DESIGN cue list: the arpeggio follows the sting when earned
       await this.hud.rewards(summary, this.model);
     } else if (result === 'lose') {
@@ -288,7 +319,7 @@ export default class BattleScene extends Phaser.Scene {
     await this.countIn();
     // `musicContinue`: the song is already playing (the set runs straight into the raid) and must not restart.
     const a = services.audio;
-    const want = this.encounter.music || 'battle';
+    const want = this.songId();
     const same = a && typeof a.resolveSongId === 'function' && a.currentMusic && a.currentMusic === a.resolveSongId(want);
     if (!(this.encounter.musicContinue && same)) this.playMusic(want);
   }
@@ -506,6 +537,7 @@ export default class BattleScene extends Phaser.Scene {
     view.icons = [];
     if (view.stacked) return; // out of the fight, in a bow
     const c = view.c;
+    this.restTint(view);
     const ids = (c.status || []).map((s) => s.id).filter((id) => STATUS[id]);
     if (c.tuning) ids.push('TUNING');
     // Over a tall member's head the icons would sit on the room's word: they drop to just under its plate.
@@ -590,11 +622,20 @@ export default class BattleScene extends Phaser.Scene {
         if (syncs.length) entries.push({ divider: true, label: 'SYNC' }, ...syncs);
         const e = await this.hud.listMenu(entries);
         if (!e) continue;
-        if (e.kind === 'sync') return { cmd: 'sync', sync: e.id };
+        if (e.kind === 'sync') {
+          // A Sync on one enemy (Rhythm Section) picks it; a grid Sync (Math Rock) plays a bar on Sticky's lamp.
+          const st = await this.pickTarget(m.targetsFor(actor.uid, 'riff', e.id));
+          if (st === null) continue;
+          const out = { cmd: 'sync', sync: e.id, target: st };
+          if (e.grid) out.taps = await this.gridPress(m.find(e.partner) && m.find(e.partner).traits.grid13 ? m.find(e.partner) : actor);
+          return out;
+        }
         const t = await this.pickTarget(m.targetsFor(actor.uid, 'riff', e.id));
         if (t === null) continue;
         // A timed riff waits for one more confirm, and the press is judged against the crash.
         if (e.timed) return { cmd: 'riff', riff: e.id, target: t, timing: await this.timedPress(actor) };
+        // A grid action plays one bar of thirteen, and the player taps the accents.
+        if (e.grid) return { cmd: 'riff', riff: e.id, target: t, taps: await this.gridPress(actor) };
         return { cmd: 'riff', riff: e.id, target: t };
       }
       if (id === 'noise') {
@@ -671,6 +712,73 @@ export default class BattleScene extends Phaser.Scene {
     this.hud.clearMessage();
     if (v) this.restPose(v);
     return result;
+  }
+
+  /**
+   * A grid action (docs/chapters/CH03_DESIGN.md "The 13-step grid"): the lamp doubles at the centre of the screen,
+   * the last two steps of the running bar count in, and one bar plays. Each confirm is judged against the nearest
+   * accent with the TIMING window; the first accent always lands. Returns the five taps, or null for every accent.
+   * `__slime.grid = 'all' | 'none' | [1, 1, 0, 1, 1]` forces them; AUTO, and autoAdvance with nothing forced, land
+   * them all.
+   * @returns {Promise<boolean[]|null>}
+   */
+  async gridPress(actor) {
+    const forced = typeof window !== 'undefined' && window.__slime ? window.__slime.grid : null;
+    if (forced === 'all') return null;
+    if (forced === 'none') return [true, false, false, false, false];
+    if (Array.isArray(forced)) return forced.slice(0, 5).map((x) => !!x);
+    const mode = (services.settings && services.settings.timing) || 'normal';
+    if (mode === 'auto' || (this.ui && this.ui.autoAdvance)) return null;
+    const info = this.clock.read();
+    this.hud.markAccent(null);
+    this.hud.setLampBig(true);
+    this.hud.setLampLabel('CLANG SPLAT BAM WHIRR CRASH!');
+    this.hud.showMessage('Confirm on the accents.', { tip: true });
+    services.input?.consume?.();
+    const taps = await new Promise((resolve) => {
+      this.grid = { resolve, mode, actor, bar: info.bar + 1, taps: [false, false, false, false, false], done: new Set(), counted: new Set(), started: this.time.now };
+    });
+    this.grid = null;
+    this.hud.setLampBig(false);
+    this.hud.setLampLabel('CRASH');
+    this.hud.clearMessage();
+    this.time.delayedCall(scaleMs(600), () => { if (this.hud && !this.grid) this.hud.markAccent(null); });
+    return taps;
+  }
+
+  /** The grid bar, once a frame: the count-in, each tap judged, each accent that passes marked, then the answer. */
+  updateGrid() {
+    const g = this.grid;
+    if (!g) return;
+    const info = this.clock.read();
+    // The clock re-anchored under us (the song dropped out): start the bar again from the next downbeat.
+    if (info.bar < g.bar - 2) g.bar = info.bar + 1;
+    const acc = this.clock.gridAccents(info);
+    const rel = (info.bar - g.bar) * info.barMs + info.inBar; // ms from the grid bar's downbeat (negative: before it)
+    const windowMs = TIMING_WINDOWS[g.mode] ?? TIMING_WINDOWS.normal;
+    // The count-in: the last two steps of the running bar tick.
+    for (const k of [2, 1]) if (rel >= -k * acc.stepMs && rel < 0 && !g.counted.has(k)) { g.counted.add(k); this.sfx('tick_138', 'count_click', { volume: 0.5 }); }
+    const input = services.input;
+    if (input && input.justPressed('confirm') && rel > -windowMs) {
+      let best = -1; let off = Infinity;
+      acc.at.forEach((at, i) => { const d = Math.abs(rel - at); if (!g.done.has(i) && d < off) { off = d; best = i; } });
+      if (best >= 0 && off <= windowMs) { g.taps[best] = true; g.done.add(best); this.hud.markAccent(best, true); this.gridHit(g.actor, best); }
+    }
+    acc.at.forEach((at, i) => {
+      if (g.done.has(i)) return;
+      // The one always lands, on its own: it is the downbeat.
+      if (i === 0 && rel >= 0) { g.taps[0] = true; g.done.add(0); this.hud.markAccent(0, true); this.gridHit(g.actor, 0); return; }
+      if (rel > at + windowMs) { g.done.add(i); this.hud.markAccent(i, false); }
+    });
+    if (g.done.size >= acc.at.length || this.time.now - g.started > 4 * info.barMs) g.resolve(g.taps);
+  }
+
+  /** Sticky hits an accent: his sprite and a drum. */
+  gridHit(actor, i) {
+    this.sfx(i === 4 ? 'cymbal' : 'drum_hit', 'drum_hit', { volume: 0.6 });
+    const v = actor ? this.actors.get(actor.uid) : null;
+    const key = v ? `${v.sheet.key}_${i === 0 ? 'crash' : 'accent'}` : null;
+    if (v && key && this.anims.exists(key)) { v.sprite.play(key); const rest = this.restKey(v); if (rest) v.sprite.chain(rest); }
   }
 
   /** Answer the timed press: a confirm judged against the crash, or the two-bar timeout. */
@@ -754,6 +862,7 @@ export default class BattleScene extends Phaser.Scene {
     this.updateShake();
     this.updateBeat();
     this.updateTimed();
+    this.updateGrid();
     this.updateDeadline(delta);
     const input = services.input;
     if (this.hud && this.hud.hasMenu() && input && !(this.ui && this.ui.isBusy())) {
@@ -800,14 +909,18 @@ export default class BattleScene extends Phaser.Scene {
       this.lastBar = info.bar;
       this.lastCrash = info.bar;
       this.drummerHit(drummer);
+    } else if (info.accents && drummer.traits && drummer.traits.grid13 && !this.grid) {
+      // Sticky hits every accent of his bar, not only the one.
+      const key = info.bar * 32 + info.beat;
+      if (key !== this.lastAccent && info.accents.includes(info.beat + 1) && info.beat > 0) { this.lastAccent = key; this.drummerHit(drummer, 'accent'); }
     }
     for (const [uid, g] of this.lockLines) this.drawLockLine(uid, g);
   }
 
   /** The drummer's crash. Only from the idle loop: a hit, a hurt frame or his own attack is not interrupted. */
-  drummerHit(drummer) {
+  drummerHit(drummer, anim = 'crash') {
     const v = this.actors.get(drummer.uid);
-    const crash = v ? `${v.sheet.key}_crash` : null;
+    const crash = v ? `${v.sheet.key}_${anim}` : null;
     const cur = v && v.sprite.anims.currentAnim ? v.sprite.anims.currentAnim.key : '';
     if (v && crash && this.anims.exists(crash) && (!cur || cur === this.restKey(v))) { v.sprite.play(crash); const rest = this.restKey(v); if (rest) v.sprite.chain(rest); }
   }
@@ -1001,6 +1114,16 @@ export default class BattleScene extends Phaser.Scene {
       case 'legend':
         await this.hud.setLegend({ disabled: false }, { slide: !!ev.slide });
         break;
+      case 'grid':
+        // One accent of the bar: a landed one rings; a missed one is a dull tick (or half, leaned into).
+        if (!ev.landed) this.sfx('tick', 'cursor', { volume: ev.lean ? 0.6 : 0.3 });
+        break;
+      case 'crack':
+        this.drawCracks(ev.who, ev.spent);
+        break;
+      case 'stageBar':
+        this.hud.setStageBar(ev.side, ev.bar);
+        break;
       case 'bajonka':
         await this.playBajonka(ev);
         break;
@@ -1075,7 +1198,7 @@ export default class BattleScene extends Phaser.Scene {
       this.hitWord(v, ev);
       const p = spawnDamage(this, x, top, { amount: ev.amount, crit: ev.crit });
       await this.frames(4);
-      if (spr && spr.clearTint) { spr.clearTint(); spr.setTintMode(Phaser.TintModes.MULTIPLY); }
+      if (spr && spr.clearTint) { spr.clearTint(); spr.setTintMode(Phaser.TintModes.MULTIPLY); this.restTint(v); }
       v.root.x = this.homeX(v) + 2; await this.frames(1);
       v.root.x = this.homeX(v) - 2; await this.frames(1);
       v.root.x = this.homeX(v);
@@ -1089,6 +1212,8 @@ export default class BattleScene extends Phaser.Scene {
   /** Every hit spawns a small POW / THWAP / BONK word scaled by Toon level (level 1+). */
   hitWord(view, ev) {
     const lvl = this.model.toonLevel;
+    // A grid hit always prints its accent's sound over the target: CLANG, SPLAT, BAM, WHIRR, CRASH!
+    if (ev.grid && !ev.scripted) { this.gridWord(view, ev.grid); return; }
     if (lvl < 1 || ev.scripted) return;
     const word = HIT_WORDS[Math.floor(Math.random() * HIT_WORDS.length)];
     const key = WORD_SHEETS[word];
@@ -1099,6 +1224,48 @@ export default class BattleScene extends Phaser.Scene {
     if (obj.setShadow) obj.setShadow(1, 1, '#141018', 0, false, true);
     obj.setAngle(Phaser.Math.Between(-15, 15));
     this.tweens.add({ targets: obj, y: y - 6, duration: scaleMs(200), ease: 'Quad.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: () => this.burstWord(obj, { shards: 8 }) });
+  }
+
+  /** The accent's sound over the target, in the comic's order; smaller and gray for a missed accent leaned into. */
+  gridWord(view, grid) {
+    const word = GRID_WORDS[grid.i] || 'clang';
+    const key = WORD_SHEETS[word];
+    const x = view.root.x + (grid.i - 2) * 6, y = view.root.y - Math.floor(view.h / 2) - 4 - (grid.i % 2) * 6;
+    let obj;
+    if (this.textures.exists(key)) obj = this.add.image(x, y, key, 0).setDepth(DEPTH.fx);
+    else obj = this.add.text(x, y, WORD_TEXT[word] || word.toUpperCase(), { fontFamily: PIXEL_FONT, fontSize: '8px', color: grid.landed ? '#ffe066' : '#9aa0a8', resolution: 1 }).setOrigin(0.5).setDepth(DEPTH.fx);
+    if (obj.setShadow) obj.setShadow(1, 1, '#141018', 0, false, true);
+    if (!grid.landed) obj.setAlpha(0.7);
+    this.tweens.add({ targets: obj, y: y - 6, duration: scaleMs(180), ease: 'Quad.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: () => this.burstWord(obj, { shards: 6 }) });
+  }
+
+  /**
+   * Cracks Sticky has set in something rated for four-four: short white lines across its sprite, one for each,
+   * in fixed places. A spent crack flashes out.
+   */
+  drawCracks(uid, spent = false) {
+    const v = this.actors.get(uid);
+    if (!v) return;
+    if (!v.cracks) { v.cracks = this.add.graphics(); v.root.add(v.cracks); }
+    const n = Math.max(0, v.c.cracks || 0);
+    const g = v.cracks;
+    g.clear();
+    const SPOTS = [[-6, 0.3], [5, 0.5], [-2, 0.7], [8, 0.25], [-9, 0.6]];
+    for (let i = 0; i < n; i++) {
+      const [dx, fy] = SPOTS[i];
+      const x = dx, y = -Math.round(v.h * fy);
+      g.lineStyle(1, 0xf8f8f8, 1);
+      g.lineBetween(x, y, x + 3, y + 2); g.lineBetween(x + 3, y + 2, x + 1, y + 5); g.lineBetween(x + 3, y + 2, x + 6, y + 1);
+    }
+    this.sfx(spent ? 'crack' : 'tin_clank', 'crack', { volume: 0.5 });
+  }
+
+  /** The sprite's tint at rest: pink while COATED, none otherwise. */
+  restTint(v) {
+    const spr = v && v.sprite;
+    if (!spr || !spr.setTint) return;
+    if (hasStatus(v.c, 'COATED') && !v.c.ko) { spr.setTint(COATED_TINT); if (spr.setTintMode) spr.setTintMode(Phaser.TintModes.MULTIPLY); }
+    else if (spr.clearTint) spr.clearTint();
   }
 
   /**
@@ -1686,6 +1853,18 @@ export default class BattleScene extends Phaser.Scene {
   playVictory() {
     const a = services.audio;
     const has = (s) => { try { return !!a && typeof a.hasSong === 'function' && a.hasSong(s); } catch { return false; } };
+    // The first win with Sticky on stage: the sting starts in four, falls down the stairs in thirteen and lands on its
+    // feet (`win_sting_138`, once). The next win's sting went back. end() says the line for each.
+    const flags = services.state && services.state.flags ? services.state.flags : {};
+    this.stingLine = null;
+    if (this.gridOnStage() && !flags.sting138Once) {
+      flags.sting138Once = true;
+      this.stingLine = 'Better.';
+      if (has('win_sting_138')) { audioCall('playMusic', 'win_sting_138', { fade: 0, volume: this.winSting === 'quiet' ? 0.33 : 1 }); return; }
+    } else if (flags.sting138Once && !flags.stingWentBack) {
+      flags.stingWentBack = true;
+      this.stingLine = 'It went back.';
+    }
     // A map may ask for the sting at a third of its volume (`"winSting": "quiet"`: the Library).
     if (has('win_sting')) audioCall('playMusic', 'win_sting', { fade: 0, volume: this.winSting === 'quiet' ? 0.33 : 1 });
     else audioCall('stopMusic', { fade: 0.1 });

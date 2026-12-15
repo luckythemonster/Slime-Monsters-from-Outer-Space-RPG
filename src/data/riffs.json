@@ -42,7 +42,8 @@
       "chance": 60,
       "turns": 1
     },
-    "desc": "Single. 60% DAZED."
+    "desc": "Single. 60% DAZED.",
+    "branch": "slime"
   },
   "headache": {
     "name": "Headache",
@@ -71,7 +72,8 @@
       "id": "BRISTLING",
       "turns": 3
     },
-    "desc": "Self BRISTLING 3."
+    "desc": "Self BRISTLING 3.",
+    "branch": "slime"
   },
   "guitar_swing": {
     "name": "Guitar Swing",
@@ -336,7 +338,8 @@
     "allyAmp": 4,
     "keepTurn": true,
     "once": "round",
-    "desc": "Ally: cures OUT OF TUNE, +4 AMP. Keeps the turn."
+    "desc": "Ally: cures OUT OF TUNE, +4 AMP. Keeps the turn.",
+    "branch": "slime"
   },
   "flying_squirrel": {
     "name": "Flying Squirrel",
@@ -349,7 +352,8 @@
       "id": "FLAT",
       "turns": 0
     },
-    "desc": "The next PHYS hit on Lucky misses."
+    "desc": "The next PHYS hit on Lucky misses.",
+    "branch": "slime"
   },
   "walking_line": {
     "name": "Walking Line",
@@ -680,5 +684,215 @@
     "word": "thud",
     "desc": "???",
     "toonCost": 100
+  },
+  "splatter": {
+    "name": "SPLATTER",
+    "kind": "riff",
+    "who": "lucky",
+    "level": 1,
+    "flag": "splatter",
+    "branch": "slime",
+    "amp": 0,
+    "target": "ally",
+    "notSelf": true,
+    "notSlime": true,
+    "allyStatus": {
+      "id": "COATED",
+      "turns": 3
+    },
+    "keepTurn": true,
+    "once": "round",
+    "silent": true,
+    "anim": "riff",
+    "desc": "Free. Coats a dry bandmate for 3. Keeps the turn."
+  },
+  "thirteen_eight": {
+    "name": "Thirteen-Eight",
+    "kind": "riff",
+    "who": "sticky",
+    "level": 1,
+    "amp": 3,
+    "freq": "NOISE",
+    "pow": 40,
+    "target": "enemy",
+    "grid": true,
+    "anim": "riff",
+    "desc": "Grid. Tap the accents. Up to five hits."
+  },
+  "down_the_stairs": {
+    "name": "Down the Stairs",
+    "kind": "riff",
+    "who": "sticky",
+    "level": 1,
+    "amp": 4,
+    "freq": "PHYS",
+    "pow": 40,
+    "scatter": 5,
+    "target": "allEnemies",
+    "anim": "riff",
+    "desc": "Five hits. Random targets."
+  },
+  "schluck": {
+    "name": "SCHLUCK",
+    "kind": "riff",
+    "who": "sticky",
+    "level": 1,
+    "amp": 3,
+    "freq": "PHYS",
+    "pow": 100,
+    "target": "enemy",
+    "status": {
+      "id": "STUCK",
+      "chance": 50,
+      "turns": 1
+    },
+    "anim": "riff",
+    "desc": "Single. 50% STUCK."
+  },
+  "odd_accent": {
+    "name": "Odd Accent",
+    "kind": "riff",
+    "who": "sticky",
+    "node": "odd_accent",
+    "amp": 4,
+    "freq": "NOISE",
+    "pow": 130,
+    "target": "enemy",
+    "vsShield": 1.5,
+    "crack": true,
+    "anim": "riff",
+    "desc": "Single. Half again vs shields. Sets a crack."
+  },
+  "croissant": {
+    "name": "Croissant",
+    "kind": "riff",
+    "who": "sticky",
+    "node": "croissant",
+    "amp": 5,
+    "target": "fallen",
+    "revive": 30,
+    "anim": "riff",
+    "desc": "Revive an ally at 30% HP."
+  },
+  "custodial_unit": {
+    "name": "Custodial Unit",
+    "kind": "riff",
+    "who": "sticky",
+    "node": "custodial_unit",
+    "amp": 4,
+    "target": "ally",
+    "allyCureAll": true,
+    "anim": "riff",
+    "desc": "Ally: cures every status."
+  },
+  "no_guitar_solo": {
+    "name": "No Guitar Solo Necessary",
+    "kind": "sync",
+    "level": 1,
+    "amp": 6,
+    "freq": "HIGH",
+    "pow": 200,
+    "target": "allEnemies",
+    "parts": {
+      "lucky": "play_fast",
+      "diego": "nice_phrasing"
+    },
+    "desc": "All enemies. HIGH, POW 200.",
+    "sync": [
+      "lucky",
+      "diego"
+    ]
+  },
+  "math_rock": {
+    "name": "Math Rock",
+    "kind": "sync",
+    "level": 1,
+    "amp": 5,
+    "freq": "NOISE",
+    "pow": 25,
+    "grid": true,
+    "groupHits": [
+      3,
+      3,
+      3,
+      2,
+      2
+    ],
+    "ignoresDampened": true,
+    "target": "allEnemies",
+    "parts": {
+      "lucky": "power_chord",
+      "sticky": "thirteen_eight"
+    },
+    "desc": "Grid. Thirteen hits, random targets.",
+    "sync": [
+      "lucky",
+      "sticky"
+    ]
+  },
+  "rhythm_section": {
+    "name": "Rhythm Section",
+    "kind": "sync",
+    "level": 1,
+    "amp": 6,
+    "freq": [
+      "LOW",
+      "PHYS"
+    ],
+    "pow": 240,
+    "target": "enemy",
+    "bandStatus": {
+      "id": "TEMPO_UP",
+      "turns": 2
+    },
+    "parts": {
+      "phoenix": "lock_in",
+      "sticky": "odd_accent"
+    },
+    "desc": "Single. LOW and PHYS. Band TEMPO UP for 2.",
+    "sync": [
+      "phoenix",
+      "sticky"
+    ]
+  },
+  "low_end_man": {
+    "name": "Low End, Man",
+    "kind": "sync",
+    "level": 1,
+    "amp": 6,
+    "target": "allEnemies",
+    "status": {
+      "id": "TEMPO_DOWN",
+      "turns": 3
+    },
+    "bandStatus": {
+      "id": "HOLD_SPACE",
+      "turns": 1
+    },
+    "parts": {
+      "phoenix": "drone_note",
+      "diego": "hold_space"
+    },
+    "desc": "Band takes half damage for a round. All enemies TEMPO DOWN.",
+    "sync": [
+      "phoenix",
+      "diego"
+    ]
+  },
+  "whack": {
+    "name": "WHACK",
+    "kind": "noise",
+    "level": 1,
+    "collected": true,
+    "target": "enemy",
+    "status": {
+      "id": "DAZED",
+      "chance": 100,
+      "turns": 1
+    },
+    "toBottom": true,
+    "word": "whack",
+    "desc": "One enemy to the end of the SETLIST, DAZED. From the merch table.",
+    "toonCost": 25
   }
 }
