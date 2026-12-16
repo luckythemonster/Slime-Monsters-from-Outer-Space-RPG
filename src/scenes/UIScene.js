@@ -82,20 +82,21 @@ export default class UIScene extends Phaser.Scene {
       if (ev.repeat || this._held.has(ev.code)) return;
       this._held.add(ev.code);
     }
-    this.press(action);
+    this.press(action, ev);
   }
 
   /**
    * Feed a logical action to the top-most open widget (used by key events and the debug API).
    * A key a widget consumed is also consumed from the gameplay Input, otherwise Explore would
    * read the same `justPressed` on the next step (Phaser 4 dispatches keys synchronously, so a
-   * confirm that closes the last page can end the script before that step runs).
+   * confirm that closes the last page can end the script before that step runs). The key event goes with it, so
+   * the gameplay Input's own listener, if it runs after this one, does not read the same press again.
    */
-  press(action) {
+  press(action, ev) {
     const top = this._stack[this._stack.length - 1];
     if (top && typeof top.onAction === 'function') {
       top.onAction(action);
-      if (services.input && typeof services.input.consume === 'function') services.input.consume();
+      if (services.input && typeof services.input.consume === 'function') services.input.consume(ev);
     }
   }
 

@@ -6,6 +6,8 @@
 //   D. On the map: WARP to the pod bay; PARTY -> HEAL ALL and LEVEL +1; ITEMS gives one; MONEY +$100; SAVE to page 3.
 //   E. GOD MODE and WIN NOW in a fight: the band floors at 1 HP, WIN NOW ends it in a win, the map comes back.
 //   F. AUTO-WIN: the next fight is won as it opens.
+//   G. TEXT FAST and a one-line look (the sleeping student in the stacks): one press opens the line, the next closes
+//      it, and the press that closed it does not start the look again.
 // Zero console errors throughout. Builds with Vite unless EXPLORE_KEEP_DIST=1. Prints one JSON line.
 //
 //   node tests/debug.mjs
@@ -207,6 +209,62 @@ async function main() {
     await page.evaluate(() => { window.__slime.services.lastBattle = null; window.__slime.startBattle('hub_goose'); });
     p = await throughRewards('back on the map after AUTO-WIN', (q) => q.scene === 'Explore' && q.idle && q.lastBattle && q.lastBattle.encounterId === 'hub_goose');
     check('F AUTO-WIN wins the next fight as it opens', p.lastBattle.result === 'win', p.lastBattle);
+
+    // ---- G: TEXT FAST and a one-line look ----
+    // With TEXT FAST on a closing window has no animation, so the press that closed the last line used to reach the
+    // map as a fresh confirm and start the same look again: the line never went away.
+    await key('Backquote');
+    p = await until('the toggles', (q) => q.debug.open && q.menu && q.menu.labels.some((l) => l.startsWith('TEXT FAST')));
+    check('G TEXT FAST reads ON', p.debug.rows.some((r) => /^TEXT FAST\s+ON/.test(r)), p.debug.rows);
+    await key('KeyX');
+    await toMap('toggles shut');
+    await page.evaluate(() => { window.__slime.warp('ch03_stacks', 18, 11, 'up'); });
+    await until('in the stacks', (q) => q.map === 'ch03_stacks');
+    // The stacks' roaming readers can catch the band on the way in (AUTO-WIN wins it): confirm through, then send
+    // them home so none walks into the look.
+    const settle = async (label) => {
+      const t0 = Date.now();
+      for (;;) {
+        const q = await P();
+        if (q.scene === 'Explore' && q.idle && !q.debug.open) return q;
+        if (Date.now() - t0 > 60_000) { check(`${label} (timed out)`, false, q); throw new Error(`timed out: ${label}`); }
+        if (q.scene === 'Battle') await key('KeyZ');
+        else if (q.top === 'say' || q.top === 'insert') await page.evaluate(() => window.__slime.services.ui.press('confirm'));
+        await sleep(80);
+      }
+    };
+    await settle('in the stacks');
+    await page.evaluate(() => {
+      const ex = window.__slime.explore();
+      for (const e of [...ex.entities.values()]) if (e.type === 'enemy') ex.despawnEntity(e.id);
+      const pl = ex.player;
+      if (pl.tileX !== 18 || pl.tileY !== 11 || pl.facing !== 'up') ex.changeMap('ch03_stacks', 18, 11, 'up');
+    });
+    await settle('at the student');
+    await page.evaluate(() => {
+      const ex = window.__slime.explore();
+      for (const e of [...ex.entities.values()]) if (e.type === 'enemy') ex.despawnEntity(e.id);
+    });
+    await page.evaluate(() => {
+      const r = window.__slime.explore().runner;
+      const run = r.run.bind(r);
+      window.__looks = 0;
+      r.run = (id, ...rest) => { if (id === 'ch03_stacks_student') window.__looks++; return run(id, ...rest); };
+    });
+    const looks = () => page.evaluate(() => window.__looks);
+    await key('KeyZ');
+    p = await until('the student line', (q) => q.top === 'say');
+    check('G one press on the sleeping student opens one line', (await looks()) === 1, await looks());
+    await key('KeyZ');
+    await sleep(300);
+    p = await P();
+    check('G the next press closes it and the map is idle, the look not started again', p.scene === 'Explore' && p.idle && p.top === null && (await looks()) === 1, { top: p.top, idle: p.idle, looks: await looks() });
+    await key('KeyZ');
+    p = await until('the student line again', (q) => q.top === 'say');
+    await key('KeyZ');
+    await sleep(300);
+    p = await P();
+    check('G a third press looks again, a fourth closes it: two looks in all', p.idle && p.top === null && (await looks()) === 2, { top: p.top, idle: p.idle, looks: await looks() });
 
     await page.screenshot({ path: path.join(SHOTS, 'debug.png') });
     const errs = (await P()).errors.concat(g.failures, g.consoleMessages.filter((m) => m.type === 'error').map((m) => m.text));
