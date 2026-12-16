@@ -49,6 +49,14 @@ import ch03_stacks from './ch03_stacks.js';
 import ch03_rat_fight from './ch03_rat_fight.js';
 import ch03_alibi_set from './ch03_alibi_set.js';
 import ch03_great_tuber from './ch03_great_tuber.js';
+// Chapter 3, the mansion: the yachts, the service corridor, the keynote, Sticky's case, the Dome in 13/8
+import ch03_yachts from './ch03_yachts.js';
+import ch03_service from './ch03_service.js';
+import ch03_keynote from './ch03_keynote.js';
+import ch03_sticky_case from './ch03_sticky_case.js';
+import battle_138 from './battle_138.js';
+import win_sting_138 from './win_sting_138.js';
+import band_eclipse_of_liberation_138 from './band_eclipse_of_liberation_138.js';
 
 export const SONGS = Object.freeze({
   title, snow, battle,
@@ -59,6 +67,7 @@ export const SONGS = Object.freeze({
   blue_line, dollar_bin,
   ch02_belt, ch02_barn, ch02_parking, ch02_broke_orbit,
   ch03_dock, ch03_library, ch03_stacks, ch03_rat_fight, ch03_alibi_set, ch03_great_tuber,
+  ch03_yachts, ch03_service, ch03_keynote, ch03_sticky_case, battle_138, win_sting_138, band_eclipse_of_liberation_138,
 });
 
 export const ALIASES = Object.freeze({

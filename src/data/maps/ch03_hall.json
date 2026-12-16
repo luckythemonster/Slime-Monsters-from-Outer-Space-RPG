@@ -2,7 +2,8 @@
   "id": "ch03_hall",
   "name": "The green room",
   "tileset": "mansion",
-  "music": null,
+  "music": "ch03_keynote",
+  "musicVolume": 0.45,
   "ambient": null,
   "battleBackground": "gala",
   "encounters": {
@@ -72,7 +73,7 @@
     {
       "id": "bajonka_door",
       "type": "object",
-      "sprite": "bajonka",
+      "sprite": "bajonka_turtleneck",
       "x": 18,
       "y": 4,
       "script": "ch03_hall_bajonka",
@@ -149,7 +150,7 @@
     {
       "id": "guitar_1",
       "type": "object",
-      "sprite": "obj_bass_stand_empty",
+      "sprite": "obj_acoustic_guitar",
       "x": 14,
       "y": 8,
       "script": "ch03_hall_guitar",
@@ -159,7 +160,7 @@
     {
       "id": "guitar_2",
       "type": "object",
-      "sprite": "obj_bass_stand_empty",
+      "sprite": "obj_acoustic_guitar",
       "x": 16,
       "y": 9,
       "script": "ch03_hall_guitar",
@@ -169,7 +170,7 @@
     {
       "id": "guitar_3",
       "type": "object",
-      "sprite": "obj_bass_stand_empty",
+      "sprite": "obj_acoustic_guitar",
       "x": 15,
       "y": 11,
       "script": "ch03_hall_guitar",
@@ -179,7 +180,7 @@
     {
       "id": "denim_stack",
       "type": "object",
-      "sprite": "npc_denim",
+      "sprite": "obj_denim_stack",
       "x": 6,
       "y": 7,
       "script": "ch03_hall_stack",
@@ -205,7 +206,7 @@
     {
       "id": "bajonka",
       "type": "save",
-      "sprite": "bajonka",
+      "sprite": "bajonka_turtleneck",
       "x": 5,
       "y": 9,
       "facing": "down",

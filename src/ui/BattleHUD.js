@@ -65,7 +65,8 @@ export function wordPlate(noise) {
   return { x: L.x - L.pad - 1, y: L.y - L.pad, w: (noise ? noise.max : 10) * CHAR_W + 2 * L.pad + 2, h: L.h };
 }
 const WORD_COLORS = { dark: '#5c6068', lit: COLORS.text, last: COLORS.red };
-const LAMP_COLORS = { off: 0x30303c, on: 0xf8f8f8, crash: 0xf8d820, crashOff: 0x7c4c2c, groove: 0x39ff8a, accent: 0xe88830, landed: 0x39ff8a, missed: 0x6c2828 };
+// `stepOff`: an unlit step on the lamp in thirteen, gray so it shows on the dark strip.
+const LAMP_COLORS = { off: 0x30303c, stepOff: 0x5c6068, on: 0xf8f8f8, crash: 0xf8d820, crashOff: 0x7c4c2c, groove: 0x39ff8a, accent: 0xe88830, landed: 0x39ff8a, missed: 0x6c2828 };
 const STAGE_BAR_COLORS = { white: 0xf8f8f8, orange: 0xe88830, pink: 0xff5fd2, green: 0x39ff8a, yellow: 0xf8d820 };
 const METER_FRAMES = ['meter_seg_pink', 'meter_seg_green', 'meter_seg_purple', 'meter_seg_black'];
 
@@ -607,7 +608,7 @@ export default class BattleHUD {
       const frames = accent ? ['icon_accent_off', 'icon_accent_on'] : ['icon_step_off', 'icon_step_on'];
       const art = frames.every((f) => hasFrame(s, f));
       const h = accent ? L13.accentH : L13.pipH;
-      const obj = art ? s.add.image(0, 0, UI_KEY, frames[0]).setOrigin(0, 0) : s.add.rectangle(0, 0, L13.pip, h, accent ? LAMP_COLORS.crashOff : LAMP_COLORS.off, 1).setOrigin(0, 0);
+      const obj = art ? s.add.image(0, 0, UI_KEY, frames[0]).setOrigin(0, 0) : s.add.rectangle(0, 0, L13.pip, h, accent ? LAMP_COLORS.crashOff : LAMP_COLORS.stepOff, 1).setOrigin(0, 0);
       obj.setDepth(DEPTH.strip).setVisible(lamp.shown);
       lamp.pips.push({ obj, art, frames, accent, h });
     }
@@ -713,7 +714,7 @@ export default class BattleHUD {
         const mark = lamp.marks && a >= 0 && lamp.marks[a] !== undefined ? lamp.marks[a] : null;
         if (p.art && mark === null) p.obj.setFrame(p.frames[live ? 1 : 0]);
         else if (p.art) p.obj.setFrame(p.frames[1]).setTint(mark ? LAMP_COLORS.landed : LAMP_COLORS.missed);
-        else p.obj.setFillStyle(mark !== null ? (mark ? LAMP_COLORS.landed : LAMP_COLORS.missed) : (live ? (p.accent ? LAMP_COLORS.crash : LAMP_COLORS.on) : (p.accent ? LAMP_COLORS.accent : LAMP_COLORS.off)), 1);
+        else p.obj.setFillStyle(mark !== null ? (mark ? LAMP_COLORS.landed : LAMP_COLORS.missed) : (live ? (p.accent ? LAMP_COLORS.crash : LAMP_COLORS.on) : (p.accent ? LAMP_COLORS.accent : LAMP_COLORS.stepOff)), 1);
         if (p.art && mark === null && p.obj.clearTint) p.obj.clearTint();
       });
       return;

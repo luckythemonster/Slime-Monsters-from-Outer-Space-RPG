@@ -2,7 +2,7 @@
   "id": "ch03_service",
   "name": "The service corridor",
   "tileset": "mansion",
-  "music": null,
+  "music": "ch03_service",
   "ambient": null,
   "battleBackground": "mansion_service",
   "onFirstEnter": "ch03_oil",
@@ -175,7 +175,7 @@
     {
       "id": "hand_truck",
       "type": "object",
-      "sprite": "obj_amp_guitar",
+      "sprite": "obj_hand_truck",
       "x": 25,
       "y": 2,
       "script": "ch03_service_amp",
@@ -185,7 +185,7 @@
     {
       "id": "unit_1",
       "type": "enemy",
-      "sprite": "squeaky_cart_map",
+      "sprite": "floor_unit_map",
       "x": 24,
       "y": 10,
       "facing": "down",
@@ -198,7 +198,7 @@
     {
       "id": "drone",
       "type": "enemy",
-      "sprite": "drone_map",
+      "sprite": "sommelier_map",
       "x": 25,
       "y": 10,
       "facing": "down",
@@ -211,7 +211,7 @@
     {
       "id": "unit_2",
       "type": "enemy",
-      "sprite": "squeaky_cart_map",
+      "sprite": "floor_unit_map",
       "x": 26,
       "y": 10,
       "facing": "down",
@@ -224,7 +224,7 @@
     {
       "id": "pane",
       "type": "enemy",
-      "sprite": "obj_monitor",
+      "sprite": "smart_pane_map",
       "x": 24,
       "y": 6,
       "facing": "down",
@@ -237,7 +237,7 @@
     {
       "id": "unit_3",
       "type": "enemy",
-      "sprite": "squeaky_cart_map",
+      "sprite": "floor_unit_map",
       "x": 26,
       "y": 6,
       "facing": "down",
@@ -250,7 +250,7 @@
     {
       "id": "ice",
       "type": "enemy",
-      "sprite": "slush_map",
+      "sprite": "ice_sculpture_map",
       "x": 15,
       "y": 14,
       "facing": "down",
@@ -263,7 +263,7 @@
     {
       "id": "thought_leader",
       "type": "enemy",
-      "sprite": "npc_office",
+      "sprite": "thought_leader_map",
       "x": 5,
       "y": 8,
       "facing": "left",
@@ -278,6 +278,16 @@
       "type": "object",
       "sprite": "obj_drip",
       "x": 15,
+      "y": 14,
+      "script": "ch03_service_puddle",
+      "solid": false,
+      "condition": "flags.cleared_ch03_ice"
+    },
+    {
+      "id": "wet_sign",
+      "type": "object",
+      "sprite": "obj_wet_floor_sign",
+      "x": 16,
       "y": 14,
       "script": "ch03_service_puddle",
       "solid": false,

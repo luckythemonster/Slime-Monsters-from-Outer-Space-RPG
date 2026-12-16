@@ -10,7 +10,7 @@ import Window from './Window.js';
 
 const BOX = { x: 8, y: 104, w: 240, h: 60 };
 const PIPS = { y: 118, pip: 6, h: 12, accentH: 16, gap: 2, groupGap: 6, groups: [3, 3, 3, 2, 2] };
-const COLOR = { off: 0x30303c, accentOff: 0x7c4c2c, live: 0xf8f8f8, liveAccent: 0xf8d820, lit: 0x39ff8a };
+const COLOR = { off: 0x5c6068, accentOff: 0x7c4c2c, live: 0xf8f8f8, liveAccent: 0xf8d820, lit: 0x39ff8a };
 const AUTO_MS = 60;
 
 export default class GridDrill {

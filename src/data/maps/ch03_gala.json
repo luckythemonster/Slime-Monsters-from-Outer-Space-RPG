@@ -2,7 +2,7 @@
   "id": "ch03_gala",
   "name": "The gala",
   "tileset": "mansion",
-  "music": null,
+  "music": "ch03_keynote",
   "ambient": null,
   "battleBackground": "gala",
   "onFirstEnter": "ch03_keynote",
@@ -143,7 +143,7 @@
     {
       "id": "mop",
       "type": "object",
-      "sprite": "obj_mic_stand",
+      "sprite": "mop_vest",
       "x": 19,
       "y": 2,
       "script": "ch03_gala_mop",
@@ -204,7 +204,7 @@
     {
       "id": "laserstein",
       "type": "npc",
-      "sprite": "npc_manager",
+      "sprite": "laserstein",
       "x": 15,
       "y": 10,
       "facing": "down",
@@ -251,7 +251,7 @@
     {
       "id": "guest_1",
       "type": "npc",
-      "sprite": "npc_agent_a",
+      "sprite": "npc_guest_a",
       "x": 5,
       "y": 9,
       "facing": "right",
@@ -261,7 +261,7 @@
     {
       "id": "guest_2",
       "type": "npc",
-      "sprite": "npc_agent_b",
+      "sprite": "npc_guest_b2",
       "x": 8,
       "y": 4,
       "facing": "down",
@@ -271,7 +271,7 @@
     {
       "id": "guest_3",
       "type": "npc",
-      "sprite": "npc_office",
+      "sprite": "npc_guest_c",
       "x": 12,
       "y": 6,
       "facing": "right",
@@ -281,7 +281,7 @@
     {
       "id": "guest_4",
       "type": "npc",
-      "sprite": "npc_manager",
+      "sprite": "npc_guest_a3",
       "x": 20,
       "y": 5,
       "facing": "left",
@@ -291,7 +291,7 @@
     {
       "id": "guest_5",
       "type": "npc",
-      "sprite": "npc_intern",
+      "sprite": "npc_guest_b",
       "x": 23,
       "y": 8,
       "facing": "down",
@@ -301,7 +301,7 @@
     {
       "id": "guest_6",
       "type": "npc",
-      "sprite": "analyst",
+      "sprite": "npc_guest_c2",
       "x": 9,
       "y": 13,
       "facing": "up",
@@ -311,7 +311,7 @@
     {
       "id": "guest_7",
       "type": "npc",
-      "sprite": "npc_agent_a",
+      "sprite": "npc_guest_a2",
       "x": 13,
       "y": 15,
       "facing": "right",
@@ -321,7 +321,7 @@
     {
       "id": "guest_8",
       "type": "npc",
-      "sprite": "npc_agent_b",
+      "sprite": "npc_guest_b3",
       "x": 20,
       "y": 13,
       "facing": "left",
@@ -331,7 +331,7 @@
     {
       "id": "guest_9",
       "type": "npc",
-      "sprite": "npc_surveyor",
+      "sprite": "npc_guest_c3",
       "x": 25,
       "y": 16,
       "facing": "up",
@@ -341,7 +341,7 @@
     {
       "id": "guest_10",
       "type": "npc",
-      "sprite": "npc_office",
+      "sprite": "npc_guest_a4",
       "x": 6,
       "y": 17,
       "facing": "right",

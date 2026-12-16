@@ -2,7 +2,7 @@
   "id": "ch03_approach",
   "name": "Past the yachts",
   "tileset": "mansion",
-  "music": null,
+  "music": "ch03_yachts",
   "ambient": null,
   "battleBackground": "gala",
   "encounters": {

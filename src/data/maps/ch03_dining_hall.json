@@ -95,7 +95,7 @@
     {
       "id": "curtain_crack",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain_crack",
       "x": 15,
       "y": 14,
       "script": "ch03_take_stage",
@@ -105,7 +105,7 @@
     {
       "id": "curtain_1",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 1,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -115,7 +115,7 @@
     {
       "id": "curtain_2",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 2,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -125,7 +125,7 @@
     {
       "id": "curtain_3",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 3,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -135,7 +135,7 @@
     {
       "id": "curtain_4",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 4,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -145,7 +145,7 @@
     {
       "id": "curtain_5",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 5,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -155,7 +155,7 @@
     {
       "id": "curtain_6",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 6,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -165,7 +165,7 @@
     {
       "id": "curtain_7",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 7,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -175,7 +175,7 @@
     {
       "id": "curtain_8",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 8,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -185,7 +185,7 @@
     {
       "id": "curtain_9",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 9,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -195,7 +195,7 @@
     {
       "id": "curtain_10",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 10,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -205,7 +205,7 @@
     {
       "id": "curtain_11",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 11,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -215,7 +215,7 @@
     {
       "id": "curtain_12",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 12,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -225,7 +225,7 @@
     {
       "id": "curtain_13",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 13,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -235,7 +235,7 @@
     {
       "id": "curtain_14",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 14,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -245,7 +245,7 @@
     {
       "id": "curtain_16",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 16,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -255,7 +255,7 @@
     {
       "id": "curtain_17",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 17,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -265,7 +265,7 @@
     {
       "id": "curtain_18",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 18,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -275,7 +275,7 @@
     {
       "id": "curtain_19",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 19,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -285,7 +285,7 @@
     {
       "id": "curtain_20",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 20,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -295,7 +295,7 @@
     {
       "id": "curtain_21",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 21,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -305,7 +305,7 @@
     {
       "id": "curtain_22",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 22,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -315,7 +315,7 @@
     {
       "id": "curtain_23",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 23,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -325,7 +325,7 @@
     {
       "id": "curtain_24",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 24,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -335,7 +335,7 @@
     {
       "id": "curtain_25",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 25,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -345,7 +345,7 @@
     {
       "id": "curtain_26",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 26,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -355,7 +355,7 @@
     {
       "id": "curtain_27",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 27,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -365,7 +365,7 @@
     {
       "id": "curtain_28",
       "type": "object",
-      "sprite": "obj_tarp",
+      "sprite": "obj_curtain",
       "x": 28,
       "y": 14,
       "script": "ch03_dining_curtain",
@@ -375,7 +375,7 @@
     {
       "id": "diner_1",
       "type": "npc",
-      "sprite": "npc_agent_a",
+      "sprite": "npc_guest_b4",
       "x": 8,
       "y": 6,
       "facing": "down",
@@ -386,7 +386,7 @@
     {
       "id": "diner_2",
       "type": "npc",
-      "sprite": "npc_agent_b",
+      "sprite": "npc_guest_a",
       "x": 11,
       "y": 6,
       "facing": "down",
@@ -397,7 +397,7 @@
     {
       "id": "diner_3",
       "type": "npc",
-      "sprite": "npc_office",
+      "sprite": "npc_guest_c2",
       "x": 14,
       "y": 6,
       "facing": "down",
@@ -408,7 +408,7 @@
     {
       "id": "diner_4",
       "type": "npc",
-      "sprite": "npc_manager",
+      "sprite": "npc_guest_b",
       "x": 17,
       "y": 6,
       "facing": "down",
@@ -419,7 +419,7 @@
     {
       "id": "diner_5",
       "type": "npc",
-      "sprite": "npc_intern",
+      "sprite": "npc_guest_a3",
       "x": 9,
       "y": 8,
       "facing": "up",
@@ -430,7 +430,7 @@
     {
       "id": "diner_6",
       "type": "npc",
-      "sprite": "analyst",
+      "sprite": "npc_guest_c",
       "x": 12,
       "y": 8,
       "facing": "up",
@@ -441,7 +441,7 @@
     {
       "id": "diner_7",
       "type": "npc",
-      "sprite": "npc_agent_a",
+      "sprite": "npc_guest_b2",
       "x": 15,
       "y": 8,
       "facing": "up",
@@ -452,7 +452,7 @@
     {
       "id": "diner_8",
       "type": "npc",
-      "sprite": "npc_agent_b",
+      "sprite": "npc_guest_a2",
       "x": 18,
       "y": 8,
       "facing": "up",
@@ -463,8 +463,8 @@
     {
       "id": "laserstein",
       "type": "npc",
-      "sprite": "npc_manager",
-      "x": 23,
+      "sprite": "laserstein",
+      "x": 22,
       "y": 8,
       "facing": "left",
       "behavior": "idle",
@@ -474,7 +474,7 @@
     {
       "id": "cart",
       "type": "object",
-      "sprite": "obj_folding_table",
+      "sprite": "obj_rotisserie",
       "x": 24,
       "y": 9,
       "script": "ch03_dining_cart",

@@ -2,7 +2,10 @@
   "id": "ch03_van",
   "name": "The van",
   "tileset": "space",
-  "music": null,
+  "music": [
+    { "if": "flags.ch03_secondHalf && !flags.stickyJoined", "id": "ch03_yachts" },
+    { "id": null }
+  ],
   "ambient": null,
   "battleBackground": "space",
   "onEnter": "ch03_van_enter",
@@ -92,7 +95,7 @@
     {
       "id": "bajonka_amp",
       "type": "save",
-      "sprite": "bajonka",
+      "sprite": "bajonka_turtleneck_amp",
       "x": 2,
       "y": 5,
       "facing": "right",
@@ -103,7 +106,7 @@
     {
       "id": "wardrobe",
       "type": "object",
-      "sprite": "obj_crate",
+      "sprite": "obj_wardrobe_box",
       "x": 7,
       "y": 7,
       "script": "ch03_van_wardrobe",

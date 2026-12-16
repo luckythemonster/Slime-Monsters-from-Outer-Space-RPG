@@ -76,11 +76,11 @@ const STACK = { x: 232, y: FEET_Y - 16, step: 14 };
 // Someone who is not in the fight and watches it from the back of the audience, against the left wall (Alibi).
 const WATCHER = { x: 16, y: FEET_Y + 2 };
 // Someone in the fight but off the menu: behind the line, against the left wall (Laserstein, behind the table).
-const OFF_MENU = { x: 20, y: FEET_Y - 18 };
+const OFF_MENU = { x: 26, y: FEET_Y - 18, top: 95 }; // `top`: a tall one stands low enough to show his head under the stage bars
 // The back wall of the room, behind the audience and centred (the Dome): it is hit, and it never steps forward.
 const BACK_WALL = { x: 128, y: FEET_Y - 14 };
 /** A status that puts the sprite in a held pose instead of its idle loop: the animation suffix on the sheet. */
-const STATUS_POSE = { HIDING: 'hide', BURROWED: 'burrow' };
+const STATUS_POSE = { HIDING: 'hide', BURROWED: 'burrow', OPAQUE: 'opaque' };
 const HIT_WORDS = ['pow', 'thwap', 'bonk'];
 const T = { text: 420, textPerChar: 25, hit: 220, turn: 160, word: 520, wordHold: 700, ko: 260, status: 200, join: 400 };
 
@@ -154,7 +154,8 @@ export default class BattleScene extends Phaser.Scene {
       for (const c of this.model.combatants) this.makeActor(c);
       this.layoutEnemies(true);
       // Someone at the back of the audience who is not in the fight (THE SET: Alibi, with his notepad).
-      for (const w of enc.watchers || []) this.playStage({ fx: 'watcher', id: w.id, sprite: w.sprite });
+      // A watcher may stand somewhere of its own (`x`, `y`: Shannon on the rotisserie, at the right of the Dome).
+      for (const w of enc.watchers || []) this.playStage({ fx: 'watcher', id: w.id, sprite: w.sprite, x: w.x, y: w.y });
       this.hud = new BattleHUD(this, this.model);
       this.hud.setTear(0);
     } catch (err) {
@@ -517,8 +518,8 @@ export default class BattleScene extends Phaser.Scene {
     for (const c of standing.filter((x) => x.traits && x.traits.offMenu)) {
       const view = this.actors.get(c.uid);
       if (!view) continue;
-      view.baseX = OFF_MENU.x; view.baseY = OFF_MENU.y;
-      view.root.setPosition(OFF_MENU.x, OFF_MENU.y);
+      view.baseX = OFF_MENU.x; view.baseY = Math.max(OFF_MENU.y, OFF_MENU.top + (view.h || 32));
+      view.root.setPosition(view.baseX, view.baseY);
     }
     for (const c of standing.filter((x) => x.traits && x.traits.backWall)) {
       const view = this.actors.get(c.uid);
@@ -860,6 +861,9 @@ export default class BattleScene extends Phaser.Scene {
     }
     if (c.lock && this.anims.exists(`${key}_lock`)) return `${key}_lock`;
     if (v.sheet.kind === 'map') return `${key}_idle_left`;
+    // A sheet can wear down: `idle_worn1` below two thirds of its HP, `idle_worn2` below a third (the Ice Sculpture melts).
+    const frac = c.maxHp > 0 ? c.hp / c.maxHp : 1;
+    for (const [n, at] of [[2, 1 / 3], [1, 2 / 3]]) if (frac <= at && this.anims.exists(`${key}_idle_worn${n}`)) return `${key}_idle_worn${n}`;
     return [`${key}_idle`, `${key}_loop`].find((k) => this.anims.exists(k)) || null;
   }
 
@@ -1443,8 +1447,9 @@ export default class BattleScene extends Phaser.Scene {
       // Someone at the back of the audience, facing the stage, who is not in the fight (Alibi, with his notepad).
       if (this.watchers.has(ev.id)) return;
       const key = this.textures.exists(ev.sprite) ? ev.sprite : null;
-      const spr = key ? this.add.sprite(WATCHER.x, WATCHER.y, key, 0).setOrigin(0.5, 1)
-        : this.add.rectangle(WATCHER.x, WATCHER.y, 12, 22, 0x6a7080, 1).setOrigin(0.5, 1);
+      const wx = Number.isFinite(ev.x) ? ev.x : WATCHER.x, wy = Number.isFinite(ev.y) ? ev.y : WATCHER.y;
+      const spr = key ? this.add.sprite(wx, wy, key, 0).setOrigin(0.5, 1)
+        : this.add.rectangle(wx, wy, 12, 22, 0x6a7080, 1).setOrigin(0.5, 1);
       spr.setDepth(DEPTH.enemy - 1);
       if (key) { const up = [`${key}_idle_up`, `${key}_idle`].find((k) => this.anims.exists(k)); if (up) spr.play(up); else spr.setFrame(0); }
       this.watchers.set(ev.id, spr);

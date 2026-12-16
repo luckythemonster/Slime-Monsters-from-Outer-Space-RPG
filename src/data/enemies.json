@@ -2226,8 +2226,8 @@
   },
   "floor_unit": {
     "name": "Floor Unit",
-    "sprite": "squeaky_cart_map",
-    "battleSprite": "squeaky_cart_b",
+    "sprite": "floor_unit_map",
+    "battleSprite": "floor_unit_b",
     "size": 32,
     "stats": {
       "hp": 300,
@@ -2289,8 +2289,8 @@
   },
   "sommelier_drone": {
     "name": "Sommelier Drone",
-    "sprite": "drone_map",
-    "battleSprite": "drone_b",
+    "sprite": "sommelier_map",
+    "battleSprite": "sommelier_b",
     "size": 32,
     "stats": {
       "hp": 520,
@@ -2360,8 +2360,8 @@
   },
   "smart_pane": {
     "name": "Smart Pane",
-    "sprite": "obj_monitor",
-    "battleSprite": "riot_drone_b",
+    "sprite": "smart_pane_map",
+    "battleSprite": "smart_pane_b",
     "size": 48,
     "stats": {
       "hp": 600,
@@ -2414,8 +2414,8 @@
   },
   "ice_sculpture": {
     "name": "Ice Sculpture",
-    "sprite": "slush_map",
-    "battleSprite": "toll_booth_b",
+    "sprite": "ice_sculpture_map",
+    "battleSprite": "ice_sculpture_b",
     "size": 64,
     "armored": true,
     "stats": {
@@ -2466,8 +2466,8 @@
   },
   "thought_leader": {
     "name": "Thought Leader",
-    "sprite": "npc_office",
-    "battleSprite": "npc_agent_b",
+    "sprite": "thought_leader_map",
+    "battleSprite": "thought_leader_b",
     "size": 32,
     "stats": {
       "hp": 820,
@@ -2630,7 +2630,7 @@
   "canape_beet": {
     "name": "Cube of Beet",
     "sprite": "tomato_map",
-    "battleSprite": "tomato_b",
+    "battleSprite": "canape_beet_b",
     "size": 32,
     "stats": {
       "hp": 60,
@@ -2748,7 +2748,7 @@
   "canape_radish": {
     "name": "Radish Sphere",
     "sprite": "tomato_map",
-    "battleSprite": "slush_b",
+    "battleSprite": "canape_radish_b",
     "size": 32,
     "stats": {
       "hp": 60,
@@ -2866,7 +2866,7 @@
   "canape_pea": {
     "name": "Foam of Pea",
     "sprite": "tomato_map",
-    "battleSprite": "gnat_b",
+    "battleSprite": "canape_pea_b",
     "size": 32,
     "stats": {
       "hp": 60,
@@ -2984,7 +2984,7 @@
   "laser_emitter": {
     "name": "Laser Emitter",
     "sprite": "obj_monitor",
-    "battleSprite": "sprinkler_b",
+    "battleSprite": "laser_emitter_b",
     "size": 32,
     "stats": {
       "hp": 300,
@@ -3025,7 +3025,7 @@
   "truffle": {
     "name": "The Truffle",
     "sprite": "slush_map",
-    "battleSprite": "bag_b",
+    "battleSprite": "truffle_b",
     "size": 32,
     "stats": {
       "hp": 220,
@@ -3166,7 +3166,7 @@
   "the_dome": {
     "name": "THE DOME",
     "sprite": "obj_van_rear",
-    "battleSprite": "billboard_b",
+    "battleSprite": "the_dome_b",
     "size": 64,
     "stats": {
       "hp": 1600,
@@ -3191,9 +3191,9 @@
   },
   "laserstein": {
     "name": "Laserstein",
-    "sprite": "npc_manager",
-    "battleSprite": "npc_agent_b",
-    "size": 32,
+    "sprite": "laserstein",
+    "battleSprite": "laserstein_b",
+    "size": 48,
     "boss": true,
     "stats": {
       "hp": 999,

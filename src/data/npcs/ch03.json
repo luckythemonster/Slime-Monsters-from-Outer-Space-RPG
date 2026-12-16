@@ -7,7 +7,7 @@
   "reader": { "name": "Reader", "blip": "E4" },
   "dropout": { "name": "Dropout", "blip": "B3" },
   "techbro": { "name": "Tech-Bro", "portrait": "techbro", "blip": "F4" },
-  "guest": { "name": "Guest", "blip": "G4" },
+  "guest": { "name": "Guest", "portrait": "gala_guest", "blip": "G4" },
   "laserstein": { "name": "Laserstein", "portrait": "laserstein", "blip": "D4" },
   "shannon": { "name": "Shannon", "portrait": "shannon", "blip": "A3" },
   "truffle": { "name": "The Truffle", "portrait": "truffle", "blip": "E5" },

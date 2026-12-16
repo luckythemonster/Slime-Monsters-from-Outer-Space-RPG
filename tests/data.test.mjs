@@ -255,8 +255,20 @@ group('gear', (check) => {
     sticker_shhhh: 'too small to draw',
     sticker_slime: 'too small to draw',
   };
-  const dressed = Object.entries(chars).filter(([, c]) => layers.some(([, e]) => e.layerOf === c.battleSprite));
-  check(dressed.map(([id]) => id).sort().join(',') === 'lucky,phoenix', `gear is drawn for Lucky and Phoenix (got ${dressed.map(([id]) => id)})`);
+  // Lucky and Phoenix show everything they put on. Diego shows only the costume the story locks on him
+  // (the gala turtleneck); a piece he picks himself is not drawn on him, as with Warner, Brian and Sticky.
+  const COSTUME_ONLY = ['diego'];
+  const dressedAll = Object.entries(chars).filter(([, c]) => layers.some(([, e]) => e.layerOf === c.battleSprite));
+  check(dressedAll.map(([id]) => id).sort().join(',') === 'diego,lucky,phoenix', `gear is drawn for Lucky, Phoenix and Diego (got ${dressedAll.map(([id]) => id)})`);
+  for (const cid of COSTUME_ONLY) {
+    const c = chars[cid];
+    for (const [key, e] of layers.filter(([, e]) => e.layerOf === c.sprite || e.layerOf === c.battleSprite)) {
+      const id = key.slice(e.layerOf.length + 2);
+      check(!!equipment[id] && equipment[id].locked === true, `${cid}'s layer ${key} is a locked costume piece`);
+    }
+    check(gearLayers(manifest, c.battleSprite, c.equip).length === 0 && gearLayers(manifest, c.sprite, c.equip).length === 0, `${cid}'s starting gear needs no layer`);
+  }
+  const dressed = dressedAll.filter(([id]) => !COSTUME_ONLY.includes(id));
   for (const [cid, c] of dressed) {
     for (const [id, eq] of Object.entries(equipment)) {
       if (eq.locked || (eq.who && !eq.who.includes(cid)) || NO_LAYER[id]) continue;

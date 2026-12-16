@@ -8,6 +8,8 @@
 //   4. In battle the sunglasses, the jacket and the Thrift Telecaster are on Lucky, Phoenix has no bass with the
 //      Trash Bag and has one with the Beat-Up Bass, and a mood sheet keeps the gear.
 //   5. Characters nobody drew gear for (Brian) do not change.
+//   6. The gala turtleneck: black knit and AR glasses on Lucky (three lenses), Phoenix and Diego, on the map and in
+//      battle. Diego's are the first gear layers on his sheets.
 // Builds with Vite unless EXPLORE_KEEP_DIST=1. Prints one JSON line and exits non-zero on failure.
 //
 //   node tests/gear.mjs
@@ -261,6 +263,32 @@ async function main() {
     check('Brian is drawn as he always was, vest or no vest', f.sheet === 'brian' && f.tex === 'brian', f);
     await ev(() => { window.__slime.services.state.party.equip('phoenix', 'hoodie'); window.__slime.removeParty('brian'); });
 
+    // ---- 3b. the gala turtleneck: black knit and AR glasses on Lucky, Phoenix and Diego ----------------
+    // Diego's first gear layer. Lucky's glasses have a lens for each of the three eyes.
+    const KNIT = [28, 12, 44, 255];
+    await ev(() => {
+      const s = window.__slime; s.addParty('diego'); s.give('black_turtleneck', 3);
+      const party = s.services.state.party; for (const id of ['lucky', 'phoenix', 'diego']) party.equip(id, 'black_turtleneck');
+    });
+    await waitFn(() => { const ex = window.__slime.explore(); const d = ex.follower('diego'); return !!d && d.texture.key === 'diego+black_turtleneck' && ex.player.texture.key === 'lucky+black_turtleneck'; }).catch(() => {});
+    p = await look('player', [0, 13, 15]);
+    check('Lucky in the turtleneck: black knit on the map', p.tex === 'lucky+black_turtleneck' && same(p.px, KNIT), p);
+    const arLenses = [];
+    for (const x of [5, 8, 11]) arLenses.push((await look('player', [0, x, 6])).px);
+    check('the AR glasses have three lenses, one for each eye', arLenses.every((c) => same(c, CYAN)), arLenses);
+    f = await look('phoenix', [0, 7, 7]);
+    check('Phoenix in the turtleneck, a lens on the AR glasses', f.tex === 'phoenix+black_turtleneck' && same(f.px, CYAN), f);
+    let dg = await look('diego', [0, 4, 8]);
+    check('Diego in the turtleneck: the first gear drawn on him', dg.tex === 'diego+black_turtleneck' && same(dg.px, CYAN), dg);
+    dg = await look('diego', [0, 6, 20]);
+    check('and the knit is on him', same(dg.px, KNIT), dg.px);
+    await shot('gear_map_turtleneck');
+    // Back to what they wore. Diego stays in the band for the battle.
+    await ev(() => { const party = window.__slime.services.state.party; party.equip('lucky', 'slime_sunglasses'); party.equip('phoenix', 'hoodie'); party.get('diego').equip.wear = null; });
+    await waitFn(() => window.__slime.explore().follower('diego').texture.key === 'diego').catch(() => {});
+    dg = await look('diego');
+    check('Diego out of it is the plain sheet again', dg.tex === 'diego', dg);
+
     // ---- 4. battle -----------------------------------------------------------------------------------
     await ev(() => { const party = window.__slime.services.state.party; party.equip('lucky', 'thrift_telecaster'); party.equip('lucky', 'fried_pedalboard'); party.equip('phoenix', 'denim_vest'); });
     await ev(() => { window.__slime.startBattle('hub_slush'); });
@@ -299,6 +327,20 @@ async function main() {
     check('a mood sheet in battle keeps the gear', a.base === 'lucky_battle_rage' && a.tex === 'lucky_battle_rage+slime_sunglasses+fried_pedalboard+thrift_telecaster' && same(a.px[0], CYAN) && same(a.px[1], [255, 26, 160, 255]), a);
     await page.waitForTimeout(300);
     await shot('gear_battle_bass_rage');
+    // The turtleneck in battle, redrawn the same way: three lenses on Lucky, a lens on Phoenix, and Diego's first.
+    await ev(() => {
+      const b = window.__slime.services.battle;
+      for (const id of ['lucky', 'phoenix', 'diego']) { const v = b.actors.get(id); v.c.equip.wear = 'black_turtleneck'; b.applySheet(v, v.sheet); b.placeActor(v); }
+    });
+    a = await actor('lucky', [[10, 8], [15, 8], [20, 8], [19, 22]]);
+    check('Lucky fights in the turtleneck', /^lucky_battle_rage\+black_turtleneck\+/.test(a.tex) && same(a.px[3], KNIT), a);
+    check('three lenses on the AR glasses in battle', a.px.slice(0, 3).every((c) => same(c, CYAN)), a.px);
+    ph = await actor('phoenix', [[14, 8]]);
+    check('Phoenix fights in it, a lens on the glasses', ph.tex === 'phoenix_battle+black_turtleneck+pbass_copy' && same(ph.px[0], CYAN), ph);
+    const dgb = await actor('diego', [[10, 8], [16, 21]]);
+    check('Diego fights in it, the first gear drawn on his battle sheet', dgb.tex === 'diego_battle+black_turtleneck' && same(dgb.px[0], CYAN) && same(dgb.px[1], KNIT), dgb);
+    await page.waitForTimeout(300);
+    await shot('gear_battle_turtleneck');
     const enemy = await ev(() => { const b = window.__slime.services.battle; const v = [...b.actors.values()].find((x) => x.c.side === 'enemy'); return { key: v.sheet.key, base: v.sheet.base }; });
     check('enemies are drawn as they always were', enemy.key === enemy.base, enemy);
 

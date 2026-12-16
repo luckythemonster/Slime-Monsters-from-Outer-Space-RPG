@@ -572,7 +572,6 @@
       "floor_unit",
       "floor_unit"
     ],
-    "music": "battle",
     "background": "mansion_service",
     "noFlee": true,
     "bailReason": "The oil is yours.",
@@ -589,7 +588,6 @@
       "floor_unit",
       "floor_unit"
     ],
-    "music": "battle",
     "canFlee": true,
     "fixedXp": 30,
     "fixedMoney": 0,
@@ -601,7 +599,6 @@
       "smart_pane",
       "floor_unit"
     ],
-    "music": "battle",
     "canFlee": true,
     "fixedXp": 30,
     "fixedMoney": 0,
@@ -612,7 +609,6 @@
     "enemies": [
       "ice_sculpture"
     ],
-    "music": "battle",
     "canFlee": true,
     "fixedXp": 30,
     "fixedMoney": 0,
@@ -624,7 +620,6 @@
     "enemies": [
       "thought_leader"
     ],
-    "music": "battle",
     "canFlee": true,
     "fixedXp": 30,
     "fixedMoney": 0,
@@ -675,10 +670,11 @@
       "laser_emitter",
       "laserstein"
     ],
-    "music": "battle",
+    "music": "band_eclipse_of_liberation_138",
     "background": "dining_hall",
     "noFlee": true,
     "toonStart": 50,
+    "watchers": [{ "id": "shannon", "sprite": "shannon_rotisserie_b", "x": 230, "y": 134 }],
     "noSting": true,
     "fixedXp": 95,
     "fixedMoney": 0,
