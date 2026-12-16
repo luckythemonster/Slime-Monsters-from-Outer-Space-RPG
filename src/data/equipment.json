@@ -31,5 +31,8 @@
   "card_catalog_cab": { "name": "Card Catalog Cab", "slot": "rig", "who": ["lucky", "phoenix"], "bonus": { "amp": 5 }, "quiet": 1, "price": 54, "desc": "AMP +5. The wearer's riffs light one letter fewer on a noise meter." },
   "studded_cardigan": { "name": "Studded Cardigan", "slot": "wear", "who": ["lucky", "phoenix"], "bonus": { "def": 5 }, "price": 22, "desc": "She has one. This is not hers. Probably. DEF +5." },
   "sticker_shhhh": { "name": "SHHHH", "slot": "sticker", "bonus": {}, "silentFirst": true, "price": 0, "desc": "Off the end of a shelf. The wearer's first action in each fight is silent." },
-  "sticker_slime": { "name": "WE ARE ALL SLIME", "slot": "sticker", "bonus": {}, "coated": true, "price": 0, "desc": "Off the floor of Young Adult. The wearer always counts as COATED." }
+  "sticker_slime": { "name": "WE ARE ALL SLIME", "slot": "sticker", "bonus": {}, "coated": true, "price": 0, "desc": "Off the floor of Young Adult. The wearer always counts as COATED." },
+  "glued_sticks": { "name": "Glued Sticks", "slot": "instrument", "who": ["sticky"], "freq": "PHYS", "bonus": { "atk": 5 }, "locked": true, "price": 0, "desc": "They are glued on. So is the slot. ATK +5, PHYS." },
+  "red_strat_tinkered": { "name": "Red Strat, tinkered", "slot": "instrument", "who": ["diego"], "freq": "HIGH", "bonus": { "atk": 9 }, "locked": true, "price": 0, "desc": "Red. His. Somebody has been in it. ATK +9, HIGH." },
+  "black_turtleneck": { "name": "Black Turtleneck", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": { "def": 2 }, "locked": true, "lockedUntil": "splatter", "locks": [{ "who": "lucky", "branch": "slime", "reason": "It is under the collar." }], "noCritSlime": "lucky", "portraitAs": { "lucky": "lucky_collar" }, "portraitStrip": { "phoenix": "collar_strip", "diego": "collar_strip" }, "price": 0, "desc": "Mandatory. DEF +2." }
 }

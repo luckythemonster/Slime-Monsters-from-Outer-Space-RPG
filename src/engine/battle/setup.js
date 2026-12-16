@@ -189,6 +189,14 @@ export function applyResults(state, model) {
         m.hp = s.maxHp; m.amp = s.maxAmp; m.status = [];
         const ev = r.levelups.find((l) => l.who === m.id);
         summary.levelups.push({ who: m.id, from: up.from, to: up.to, riffs: ev ? ev.riffs : [], chops: up.chops || 0 });
+        // Whoever plays at this member's level levels too (Sticky, with Lucky), and gets the jammies for it.
+        for (const p of up.pinned || []) {
+          const pm = party.get(p.id);
+          if (!pm) continue;
+          const ps = party.stats(p.id);
+          pm.hp = ps.maxHp; pm.amp = ps.maxAmp; pm.status = [];
+          if (p.chops > 0) summary.levelups.push({ who: p.id, from: p.from, to: p.to, riffs: [], chops: p.chops });
+        }
       }
     }
     state.meter = meterCarryover(model.meter);

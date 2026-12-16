@@ -1,0 +1,210 @@
+{
+  "ch03_keynote": [
+    { "set": { "meter": 0 } },
+    { "move": { "who": "player", "path": "UU", "band": true } },
+    { "despawn": "phoenix" },
+    { "despawn": "diego" },
+    { "spawn": { "id": "phoenix_crowd", "sprite": "phoenix", "x": 11, "y": 18, "facing": "up", "type": "npc" } },
+    { "spawn": { "id": "diego_crowd", "sprite": "diego", "x": 13, "y": 18, "facing": "up", "type": "npc" } },
+    { "spawn": { "id": "bajonka_crowd", "sprite": "bajonka_turtleneck", "x": 12, "y": 19, "facing": "up", "type": "object" } },
+    { "face": { "who": "player", "dir": "up" } },
+    { "wait": 300 },
+    { "camera": { "pan": { "x": 248, "y": 168, "ms": 900 } } },
+    { "say": "For centuries, the culinary world has been limited by traditional biology. But tonight, we transcend.", "who": "laserstein" },
+    { "say": "Tonight, we ask the question: What if our protein was... disruptive? What if our meal was ethically sourced from the Vanguard penal system?", "who": "laserstein" },
+    { "sfx": "golf_clap" },
+    { "wait": 600 },
+    { "camera": { "pan": { "x": 200, "y": 264, "ms": 700 } } },
+    { "camera": { "follow": "player" } },
+    { "say": "My brain thinks this entire room should be legally classified as a haunted house.", "who": "phoenix", "small": true },
+    { "say": "I am going to enjoy breaking his windows. Bajonka, go scout the green room. We need to neutralize the hired band so we can get the amps in.", "who": "lucky", "portrait": "lucky_collar" },
+    { "blackout": { "ms": 250, "hold": 500, "refresh": true }, "then": [
+      { "sfx": "slide_click" },
+      { "despawn": "bajonka_crowd" },
+      { "despawn": "diego_crowd" },
+      { "party": { "bench": "diego", "note": "At the hors d'oeuvres." } },
+      { "set": { "flags.keynoteSeen": true } }
+    ] },
+    { "say": "The next slide is a pie chart. Bajonka is not in the room.", "who": "narrator" },
+    { "face": { "who": "player", "dir": "down" } },
+    { "wait": 300 },
+    { "face": { "who": "player", "dir": "right" } },
+    { "wait": 300 },
+    { "say": "Wait, where did Diego go?", "who": "lucky" },
+    { "despawn": "phoenix_crowd" }
+  ],
+
+  "ch03_gala_laserstein": [
+    { "if": "vars.ch03_keynoteLine >= 2", "then": [
+      { "say": "Please hold your disruption until the end.", "who": "laserstein" }
+    ], "else": [
+      { "if": "vars.ch03_keynoteLine >= 1", "then": [
+        { "say": "The future is farm to table. The farm is a prison.", "who": "laserstein" },
+        { "set": { "vars.ch03_keynoteLine": 2 } }
+      ], "else": [
+        { "say": "We don't say 'eat.' We say 'onboard.'", "who": "laserstein" },
+        { "set": { "vars.ch03_keynoteLine": 1 } }
+      ] }
+    ] }
+  ],
+
+  "ch03_gala_stage": [
+    { "say": "The headset is still warm.", "who": "narrator" }
+  ],
+
+  "ch03_gala_mop": [
+    { "say": "A mop. It has a lanyard. The lanyard says SECURITY. The mop does not blink. Mops do not blink.", "who": "narrator" }
+  ],
+
+  "ch03_gala_bar": [
+    { "if": "!flags.ch03_barDrink", "then": [
+      { "set": { "flags.ch03_barDrink": true } },
+      { "give": { "item": "green_drink" } },
+      { "say": "It tastes like a notification.", "who": "narrator" }
+    ], "else": [
+      { "say": "The bar pours one thing, and you have had it.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch03_gala_dome_door": [
+    { "say": "DINING HALL. SEATING AT THE CHEF'S PLEASURE.", "who": "narrator" }
+  ],
+
+  "ch03_gala_hall_shut": [
+    { "say": "My brain thinks we find Diego first.", "who": "phoenix" }
+  ],
+
+  "ch03_gala_table": [
+    { "if": "!flags.networked", "then": [
+      { "run": "ch03_investor" }
+    ], "else": [
+      { "if": "flags.ch03_smallPlatesTaken && !flags.ch03_smallPlatesDone && !flags.ch03_loadedIn", "then": [
+        { "run": "ch03_small_plates" }
+      ], "else": [
+        { "say": "The appetizers float. Nobody asks how. It would be rude.", "who": "narrator" }
+      ] }
+    ] }
+  ],
+
+  "ch03_guest_1": [
+    { "say": "I don't eat. I iterate.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_guest_2": [
+    { "say": "We're pre-revenue and post-shame.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_guest_3": [
+    { "say": "I own the air rights to this conversation.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_guest_4": [
+    { "say": "My therapist is a dashboard.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_guest_5": [
+    { "say": "I have three passports and none of them are mine.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_guest_6": [
+    { "say": "I'm not rich. I'm liquidity-adjacent.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_guest_7": [
+    { "say": "I had my childhood optimized. It shipped late.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_guest_8": [
+    { "say": "We don't have employees. We have a vibe and a lawyer.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_guest_9": [
+    { "say": "I'm in stealth. You can see me because I allow it.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_guest_10": [
+    { "say": "I bought a moon. It's mostly a tax thing.", "who": "guest" },
+    { "if": "!flags.ch03_synergyAsked", "then": [
+      { "set": { "flags.ch03_synergyAsked": true } },
+      { "run": "ch03_synergy" }
+    ] }
+  ],
+
+  "ch03_synergy": [
+    { "choice": [
+      { "text": "Say \"synergy\"", "then": [
+        { "say": "...Synergy.", "who": "lucky", "portrait": "lucky_collar" },
+        { "say": "Deeply.", "who": "guest" },
+        { "set": { "flags.ch03_saidSynergy": true } }
+      ] },
+      { "text": "Say nothing" }
+    ] }
+  ],
+
+  "ch03_investor": [
+    { "move": { "who": "player", "to": { "x": 28, "y": 13, "first": "y" }, "band": true } },
+    { "face": { "who": "player", "dir": "up" } },
+    { "spawn": { "id": "techbro", "sprite": "npc_techbro", "x": 29, "y": 11, "facing": "left", "type": "npc" } },
+    { "wait": 300 },
+    { "scene": "networking", "data": { "intro": [{ "who": "techbro", "text": "Great networking synergy tonight, brother. I'm leveraging orbital real estate. What's your primary vertical?" }, { "who": "diego", "text": "Oh, hey man. Vertical? Like... standing up? I play guitar." }, { "who": "techbro", "text": "Love the metaphor! 'Playing guitar.' So you're a disruptor in the acoustic-data space. Are you seeking series-A funding for a new platform? Pitch me." }, { "who": "diego", "text": "Well... I mean, I have been thinking a lot recently about, like... the profound emotional trauma of agricultural starch." }] } },
+    { "face": { "who": "diego", "dir": "right" } },
+    { "say": "It's all about cosmic potato empathy, man. They internalize the propaganda that rice is the superior side dish. We have to elevate the tuber's self-worth.", "who": "diego", "portrait": "diego_peace" },
+    { "say": "Emotional starch? That is incredible ROI! Reprogramming the psychological baseline of the agricultural sector? What's your blockchain?! How do I buy in?!", "who": "techbro" },
+    { "give": { "item": "trunk_fund_card", "toast": "Got a business card: THE TRUNK FUND." } },
+    { "insert": { "sprite": "obj_business_card", "text": "THE TRUNK FUND. Heavy stock. A gold edge. No name and no number. On the back, small: WE WILL BE IN TOUCH." } },
+    { "move": { "who": "player", "path": "U" } },
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "He's not taking investors right now! Come on, Steve Jobs, Bajonka found the green room.", "who": "lucky" },
+    { "move": { "who": "player", "path": "DD", "wait": false } },
+    { "wait": 150 },
+    { "move": { "who": "diego", "path": "DD" } },
+    { "despawn": "techbro" },
+    { "despawn": "diego" },
+    { "party": { "field": "diego" } },
+    { "set": { "flags.networked": true } },
+    { "if": "flags.ch03_roiByPlay", "then": [
+      { "give": { "item": "green_drink", "toast": "He gave Diego a gift bag. It is mostly bag.", "qty": 2 } }
+    ] }
+  ],
+
+  "ch03_small_plates": [
+    { "say": "Three canapés on a tray. They are discussing you.", "who": "narrator" },
+    { "battle": "ch03_small_plates", "onWin": [{ "give": { "chops": 1, "who": ["lucky", "phoenix", "diego", "sticky"], "toast": "JAMMY +1. The tray is empty. It left on its own." } }, { "set": { "flags.ch03_smallPlatesDone": true } }] }
+  ]
+}

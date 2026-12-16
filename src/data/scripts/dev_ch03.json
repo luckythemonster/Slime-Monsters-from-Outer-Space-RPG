@@ -73,5 +73,26 @@
     { "noise": { "add": -3 } },
     { "set": { "vars.devNoiseD": "vars.noise" } },
     { "noise": { "fade": true } }
+  ],
+  "dev_quiet_collar": [
+    { "give": { "item": "black_turtleneck", "equip": ["lucky", "phoenix", "diego"] } },
+    { "say": "DEV: the strip.", "who": "phoenix" },
+    { "say": "DEV: the strip.", "who": "diego" },
+    { "say": "DEV: three lenses.", "who": "lucky" }
+  ],
+  "dev_quiet_uncollar": [
+    { "take": { "item": "black_turtleneck", "from": "lucky" } }
+  ],
+  "dev_quiet_sticky": [
+    { "say": "WHIRRR-CLANK.", "who": "sticky" }
+  ],
+  "dev_quiet_drill": [
+    { "drill": { "text": "DEV: count along." } }
+  ],
+  "dev_quiet_pitch": [
+    { "scene": "networking", "data": { "intro": [
+      { "who": "techbro", "text": "DEV: pitch me." },
+      { "who": "diego", "text": "DEV: okay." }
+    ] } }
   ]
 }

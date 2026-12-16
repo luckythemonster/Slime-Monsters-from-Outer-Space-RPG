@@ -13,7 +13,7 @@ import * as Deadline from '../engine/Deadline.js';
 import { FIELD, FieldMeter, noiseRecord, shown, addLetters, setLetters, thinLevel, tilesApart } from '../engine/Noise.js';
 import { fieldStatuses, fieldSheetVar, isBenched } from '../engine/battle/setup.js';
 import { evaluate } from '../engine/Conditions.js';
-import { audioCall, mapMusic } from '../engine/Audio.js';
+import { audioCall, mapMusic, mapMusicVolume } from '../engine/Audio.js';
 import InteractHints from '../engine/InteractHints.js';
 
 const CamEvents = Phaser.Cameras.Scene2D.Events;
@@ -26,7 +26,7 @@ const SHAKE_PX = [[0.01, 1], [0.02, 2], [0.03, 4], [0.04, 6]];
 /** The room's word on the map: a letter that is out, one that is lit, and the last one (the battle HUD draws the same). */
 const NOISE_COLORS = { dark: '#5c6068', lit: '#ffffff', last: '#ff5a5a' };
 /** What a word sounds like when it lands, unless the script names a sound (`sfx`). */
-const WORD_SFX = { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big', shh: 'shush', shh_long: 'shush', whack: 'crash_big' };
+const WORD_SFX = { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big', shh: 'shush', shh_long: 'shush', whack: 'crash_big', schluck: 'schluck', whoosh: 'door_whoosh', swoosh: 'door_whoosh', krrr_crack: 'crack_big', r_r_r_rip: 'tear', pop: 'slime_pop' };
 
 function hexToRgb(color, fallback = [0, 0, 0]) {
   if (typeof color === 'number') return [(color >> 16) & 255, (color >> 8) & 255, color & 255];
@@ -103,9 +103,11 @@ export default class ExploreScene extends Phaser.Scene {
       // Battle / Freefall returned: put back what was playing when we slept (a script's own cue, or the
       // silence after {"music": null}), not the map's default song.
       services.input.consume();
-      const id = this.musicBeforeSub === undefined ? mapMusic(this.mapDef, this.state) : this.musicBeforeSub;
+      const own = mapMusic(this.mapDef, this.state);
+      const id = this.musicBeforeSub === undefined ? own : this.musicBeforeSub;
       this.musicBeforeSub = undefined;
-      if (id) audioCall('playMusic', id, { fade: 0.3 }); else audioCall('stopMusic', { fade: 0.3 });
+      const volume = id && id === own ? mapMusicVolume(this.mapDef) : 1;
+      if (id) audioCall('playMusic', id, { fade: 0.3, volume }); else audioCall('stopMusic', { fade: 0.3 });
     };
     this.events.on(Phaser.Scenes.Events.RESUME, this.onResume);
     this.events.on(Phaser.Scenes.Events.WAKE, this.onWake);
@@ -211,7 +213,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.state.setPosition(mapId, this.player.tileX, this.player.tileY, this.player.facing);
     this.queuedDir = null;
     const song = mapMusic(def, this.state);
-    if (song) audioCall('playMusic', song, { fade: 0.5 });
+    if (song) audioCall('playMusic', song, { fade: 0.5, volume: mapMusicVolume(def) });
     else audioCall('stopMusic', { fade: 0.5 });
     this.startAmbient(def.ambient);
     this.stepCount = 0;
@@ -1066,7 +1068,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     services.ui.closeAll();
-    for (const k of ['Battle', 'Menu', 'Freefall', 'Viewport', 'Parking']) {
+    for (const k of ['Battle', 'Menu', 'Freefall', 'Viewport', 'Parking', 'Networking']) {
       if (this.scene.isActive(k) || this.scene.isPaused(k) || this.scene.isSleeping(k)) this.scene.stop(k);
     }
     this.scene.start(key, data);

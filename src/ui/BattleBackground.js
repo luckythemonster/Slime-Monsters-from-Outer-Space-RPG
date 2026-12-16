@@ -394,10 +394,86 @@ const PATTERNS = {
       px(ctx, ox + col * 16, y0 + 14, '#7c4c2c', 16, 1);              // the lip of the rack
     }
   },
+  /** The mansion's back of house: white panels, the gray SERVICE stripe at shoulder height, a gleam walking along it. */
+  mansion_service(ctx, phase, ox) {
+    px(ctx, ox, 0, '#e8e8f0', TILE, TILE);
+    for (let x = 0; x < TILE; x += 16) px(ctx, ox + x, 0, '#c8c8d4', 1, 44);        // panel seams
+    px(ctx, ox, 26, '#8c8ca0', TILE, 6);                                          // the stripe
+    for (let i = 0; i < 7; i++) px(ctx, ox + 6 + i * 4, 28, '#e8e8f0', 2, 2);      // SERVICE, small
+    const g = (phase * 8) % TILE;
+    px(ctx, ox + g, 26, '#b8b8cc', 6, 6);                                          // the gleam
+    px(ctx, ox, 44, '#b8b8cc', TILE, 1);
+    px(ctx, ox, 45, '#d8d8e0', TILE, 19);                                          // the floor
+    for (let x = 0; x < TILE; x += 8) px(ctx, ox + x + ((phase >> 1) % 2) * 4, 52, '#f4f4f4', 3, 1); // the shine on it
+    px(ctx, ox, 58, '#141018', TILE, 1);                                           // somebody's oil line
+  },
+  /** The gala: blinding white, glass, and one green. Stars behind the glass; the drink glows. */
+  gala(ctx, phase, ox) {
+    px(ctx, ox, 0, '#f4f4f4', TILE, TILE);
+    const r = prng(57);
+    for (let pane = 0; pane < 2; pane++) {
+      const x0 = ox + pane * 32 + 3;
+      px(ctx, x0, 6, '#c8c8d4', 26, 36);
+      px(ctx, x0 + 1, 7, '#1a0a2a', 24, 34);                                       // space, through the glass
+      for (let i = 0; i < 6; i++) {
+        const sx = Math.floor(r() * 22), sy = Math.floor(r() * 32);
+        px(ctx, x0 + 2 + sx, 8 + sy, (i + phase) % 4 === 0 ? '#f4f4f4' : '#8ea0c8');
+      }
+      px(ctx, x0 + 1, 7, '#e8e8f0', 2, 34);                                        // the glare on the glass
+    }
+    px(ctx, ox, 46, '#d8d8e0', TILE, 1);
+    px(ctx, ox, 47, '#e8e8f0', TILE, 17);
+    const glow = phase % 4 < 2 ? '#39ff8a' : '#2c8c3c';
+    px(ctx, ox + 44, 50, '#8c8ca0', 4, 8);                                         // a glass, and in it
+    px(ctx, ox + 45, 51, glow, 2, 5);                                              // the one green
+  },
+  /** The dining hall: the reinforced dome over everything. A glass lattice on the stars; the stars drift. */
+  dining_hall(ctx, phase, ox) {
+    px(ctx, ox, 0, '#0a0612', TILE, TILE);
+    const r = prng(63);
+    for (let i = 0; i < 22; i++) {
+      const sx = (Math.floor(r() * TILE) + phase) % TILE, sy = Math.floor(r() * TILE);
+      px(ctx, ox + sx, sy, i % 5 === 0 ? '#f4f4f4' : (i % 2 ? '#505878' : '#8ea0c8'));
+    }
+    for (let i = 0; i < TILE; i++) {
+      px(ctx, ox + i, (i * 3 >> 1) % 32, '#3c3c58');                              // the lattice, one way
+      px(ctx, ox + i, 31 - ((i * 3 >> 1) % 32), '#3c3c58');                       // and the other
+      px(ctx, ox + i, 32 + ((i * 3 >> 1) % 32), '#3c3c58');
+      px(ctx, ox + i, 63 - ((i * 3 >> 1) % 32), '#3c3c58');
+    }
+    px(ctx, ox, 0, '#8ea0c8', TILE, 1);
+  },
+  /** The dome at a third of its SHIELD gone: one crack runs across the lattice, and it catches the light. */
+  dining_hall_crack1(ctx, phase, ox) {
+    PATTERNS.dining_hall(ctx, phase, ox);
+    domeCrack(ctx, ox, phase, 1);
+  },
+  /** Two thirds gone: the first long crack, and a second one off it. */
+  dining_hall_crack2(ctx, phase, ox) {
+    PATTERNS.dining_hall(ctx, phase, ox);
+    domeCrack(ctx, ox, phase, 2);
+  },
 };
 
+/** A crack in the dome's glass: a jagged white line across the tile (and a second from it at `n` 2). It glints. */
+function domeCrack(ctx, ox, phase, n) {
+  const glint = phase % 4 === 0 ? '#f4f4f4' : '#c8d8f0';
+  let y = 18;
+  for (let x = 0; x < TILE; x++) {
+    if (x % 5 === 0) y += (x % 10 === 0 ? 2 : -1);
+    px(ctx, ox + x, y, x % 3 === 0 ? glint : '#8ea0c8');
+  }
+  if (n < 2) return;
+  let x2 = 30;
+  for (let yy = 19; yy < 52; yy++) {
+    if (yy % 4 === 0) x2 += (yy % 8 === 0 ? 2 : -1);
+    px(ctx, ox + x2, yy, yy % 3 === 0 ? glint : '#8ea0c8');
+    if (yy % 9 === 0) px(ctx, ox + x2 + 1, yy, '#f4f4f4');
+  }
+}
+
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 export const BACKGROUND_ALIASES = ALIASES;

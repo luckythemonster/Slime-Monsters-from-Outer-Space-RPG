@@ -9,6 +9,7 @@
 //   ui.insert({ slip: "text" }) -> Promise<void>             (Chapter 3: the Librarian's stamped slip)
 //   ui.bigWord({ word, text, fill, over, ms, shake, under }) -> Promise<void>   (a word that fills the screen)
 //   ui.tabs(page) -> Promise<void>                           (the TABS page: engine/Tabs.js tabsPage())
+//   ui.drill({ text }) -> Promise<void>                      (Sticky's lamp over a box, CS3-23: taps score nothing)
 //   ui.status(text | null)                                   (small persistent window, top-right: shop money)
 //   ui.fade('out'|'in', ms = 400, color = 0x000000) / ui.flash(ms = 150, color = 0xffffff) -> Promise<void>
 //   ui.setTextInstant(bool); ui.setAutoAdvance(bool); ui.chooseIndex = 0   (test hooks)
@@ -28,6 +29,7 @@ import InsertWindow from '../ui/InsertWindow.js';
 import Card from '../ui/Card.js';
 import PracticePanel from '../ui/PracticePanel.js';
 import TabsPage from '../ui/TabsPage.js';
+import GridDrill from '../ui/GridDrill.js';
 import { runPractice } from '../ui/Practice.js';
 import Window from '../ui/Window.js';
 import { expandVars } from '../engine/TextVars.js';
@@ -185,6 +187,14 @@ export default class UIScene extends Phaser.Scene {
     // A phone page can print a value the player made ("AMOUNT:" / "{var:bestSwing}", Chapter 3).
     if (Array.isArray(o.pages)) o.pages = o.pages.map((pg) => [].concat(pg).map((l) => expandVars(String(l), services.state)));
     return this._runModal(ins, () => ins.show(o));
+  }
+
+  /** The drill (CS3-23): Sticky's thirteen pips over a box. Taps light accents; a confirm after a full bar moves on. */
+  drill(opts = {}) {
+    const d = new GridDrill(this);
+    const o = { ...opts };
+    if (o.text) o.text = expandVars(o.text, services.state);
+    return this._runModal(d, () => d.show(o));
   }
 
   /** The TABS page: the tabs and credits clipped to the Band Agreement. Resolves when it is put away. */

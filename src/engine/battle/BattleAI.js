@@ -6,7 +6,7 @@ import { evaluateWith } from '../Conditions.js';
 import { hasStatus } from './statuses.js';
 
 /**
- * Identifier context for AI `if` strings: hp, hpPct, maxHp, round, allies, enemies, toon, meter,
+ * Identifier context for AI `if` strings: hp, hpPct, maxHp, round, allies, kin, enemies, toon, meter,
  * every(n), partyHas('STATUS'), has('STATUS'), partner('id'), flags.*, acted.
  */
 export function aiContext(model, actor) {
@@ -19,6 +19,8 @@ export function aiContext(model, actor) {
     hpPct: actor.maxHp > 0 ? Math.floor((actor.hp * 100) / actor.maxHp) : 0,
     round: model.round,
     allies: sameSide.length,
+    // Others of its own kind still standing (a Floor Unit follows the line while two or more are up).
+    kin: sameSide.filter((c) => c.id === actor.id).length,
     enemies: opponents.length,
     toon: model.meter,
     meter: model.meter,
@@ -92,8 +94,12 @@ export function resolveTargets(model, actor, mode, move = {}, rng = model.rng) {
       return opponents;
     case 'party':
       return friends;
-    case 'ally':
-      return friends.length ? [rng.pick(friends)] : [];
+    case 'ally': {
+      // A fixture is furniture and someone off the menu is not in the line: nobody pours for either (the Dome).
+      const near = friends.filter((c) => !(c.traits && (c.traits.fixture || c.traits.offMenu)));
+      const pool = near.length ? near : friends;
+      return pool.length ? [rng.pick(pool)] : [];
+    }
     case 'lowestHp': {
       let best = null;
       for (const c of opponents) if (!best || c.hp < best.hp) best = c;

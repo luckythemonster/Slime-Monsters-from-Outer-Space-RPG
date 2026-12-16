@@ -23,7 +23,7 @@ One night, one eviction clock. **Locations:** the Earth-Remnant Library station 
 
 **Mid-boss — THE GREAT TUBER (Insecurity 100%).** The potatoes coalesce into one telepathic spud. Attacking it makes it bigger (it internalizes); only Diego's TALK tree lowers Insecurity: "You can be mashed! You can be fried! You are versatile!" One survivor rides in the cup holder forever: Little Guy.
 
-**Boss — THE REINFORCED DOME, "Dinner Service" (Toon 3).** Sticky's debut: his turns arrive on a 13-step grid the player taps; odd accents crack the dome. Shannon heckles as a live debuff ("I'm begging you to just play Joni Mitchell!"). SHIELD bar vs. DONENESS timer. KRRR-CRACK — vacuum.
+**Boss: THE REINFORCED DOME, "Dinner Service" (Toon 3).** Sticky's debut boss: his grid riff plays one bar of thirteen (3 3 3 2 2) and the player taps its five accents. Only his accents hurt the glass, and every crack lets the band in. Shannon heckles as a live debuff ("I'm begging you to just play Joni Mitchell!"). SHIELD bar vs. DONENESS timer. KRRR-CRACK, then the vacuum.
 
 **Stinger:** Holding breath in the void; Bajonka has the van door against the breach. Laserstein's yacht jumps; a mop-dog in a security vest floats past (seed). Rent paid — and a new 30-day clock. Shannon takes the armchair. Pete comes with her. Bajonka's eyes narrow.
 
@@ -55,6 +55,6 @@ One night, one eviction clock. **Locations:** the Earth-Remnant Library station 
 ## Fourth wall
 
 - **The title card.** Lucky: "Pick one." Phoenix: "My brain thinks the parenthetical is a threat."
-- **The contract.** At the third save point of the chapter, when Bajonka holds out the clipboard: Lucky: "Was this always this thick?" Phoenix: "My brain thinks it grows a page every time she sits down." Lucky: "Then stop sitting down." Bajonka sits down. One page. (The slice already counts `contractPages = 3 + saveCount`. This is the player's first hint the rider is in there.)
+- **The contract.** At a save point, once the band has initialed three times this chapter, when Bajonka holds out the clipboard: Lucky: "Was this always this thick?" Phoenix: "My brain thinks it grows a page every time she sits down." Lucky: "Then stop sitting down." Bajonka sits down. One page. (The agreement counts its pages: 3, one for every save and one for every BAJONKA call. This is the player's first hint the rider is in there.)
 - **312 on rent.** EVICTION FINALIZED. If the band still holds the number from the Riot Solo, Lucky types it into the rent portal: the player's own best swing, the one the key item is named for. PAYMENT DECLINED: NOT A CURRENCY. Lucky keeps the number. Then Phoenix's canon line: "My brain thinks we are officially unhoused."
 - **13/8, once.** Sticky's first win: the sting starts in 4/4, falls down the stairs in 13/8, lands on its feet. Lucky: "Better." (Shipped line.) The next win it is back to 4/4. Lucky: "It went back."

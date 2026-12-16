@@ -290,7 +290,10 @@ THE SYNERGY TRIAD.
 Inside, after CS3-28: spilled sparkling water, three knocked-over acoustic guitars, and in the corner three
 mustached men stacked like cordwood in their own denim (one 32x24 object). A back-door access panel. A stage
 door.
-**Interactables.** All *(new)*. The water: "Sparkling. Unflavored. It was the wildest thing in the room." A
+**Interactables.** All *(new)*. The water: "Sparkling. Unflavored. It was the wildest thing in the room." The
+screen fades and the band is whole again: "The band drinks what did not spill. HP and AMP restored." It works every
+time, like the fountain in the stacks. It is the only heal in the mansion. Without it the spill and the two
+chokepoints send a careful band into the Dome at about half its HP. A
 guitar: "An acoustic guitar. It has never been in an argument." The stack: "Three Denim Boys. The knots are
 professional. One of them is humming a harmony."
 
@@ -926,7 +929,7 @@ The fight ends on Lucky's chord, and its last event is this.
 4. `blackout`. In the dark: `say narrator` "Bajonka's eyes narrow." *(new, brief)* The lights come up. Bajonka
    is sitting in the middle of the room, facing Pete. Pete is facing the wall.
 5. `set flags.ch3Complete`. `camera fade out`. `caption "NEXT: BATTLE OF THE BANDS"`.
-6. `save { prompt: "INITIAL HERE TO END CHAPTER 3" }`. `title`.
+6. `save { prompt: "INITIAL HERE TO END CHAPTER 3", pages: true }`: the last initial keeps the agreement's page count true. `title`.
 
 Pete was posted under the cart to guard the main course. Shannon thinks he stayed out of loyalty. Both mops
 were on the staff board in the service corridor: SECURITY, TWO UNITS, MOP CLASS. One of them is still out

@@ -6,7 +6,7 @@
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { audioCall } from '../engine/Audio.js';
-import { EQUIP_SLOTS } from '../engine/Party.js';
+import { EQUIP_SLOTS, isLocked } from '../engine/Party.js';
 import { riffs as RIFFS } from '../engine/battle/data.js';
 import { isBenched } from '../engine/battle/setup.js';
 import { BENCH_NOTE, benchNoteVar } from '../engine/EventRunner.js';
@@ -131,6 +131,17 @@ export default class MenuScene extends Phaser.Scene {
       if (this.closed || i < 0) return;
       const item = list[i];
       const members = this.state.party.members;
+      const all = item.def.effect || {};
+      // A loaf heals everyone 20%: no one to pick (Challah).
+      if (all.hpPctAll) {
+        for (const mm of members) {
+          if (mm.hp > 0) this.state.party.heal(mm.id, { hp: Math.floor((this.state.party.stats(mm.id).maxHp * all.hpPctAll) / 100) });
+        }
+        inv.remove(item.id, 1);
+        audioCall('sfx', 'item');
+        await this.ui.toast(`Everyone: +${all.hpPctAll}% HP.`);
+        continue;
+      }
       let m = 0;
       if (members.length > 1) {
         m = await this.ui.menu(this.memberRows(members, (mm) => this.memberLabel(mm)), { x: 128, y: 120, cancelable: true });
@@ -193,15 +204,18 @@ export default class MenuScene extends Phaser.Scene {
       if (this.closed || si < 0) continue;
       const slot = EQUIP_SLOTS[si];
       const cur = m.equip[slot] ? eq[m.equip[slot]] : null;
-      if (cur && cur.locked) { await this.ui.say({ text: `${nameOf(m.equip[slot])} stays on. It is not up for discussion.`, who: 'narrator' }); continue; }
-      const fits = inv.list().filter((e) => e.def.type === 'equipment' && e.def.slot === slot && !e.def.locked && (!e.def.who || e.def.who.includes(m.id)));
-      if (!fits.length) { await this.ui.say({ text: `Nothing in the bag fits ${p.def(m.id).name}'s ${slot}.`, who: 'narrator' }); continue; }
+      const flags = this.state.flags;
+      if (cur && isLocked(cur, flags)) { await this.ui.say({ text: `${nameOf(m.equip[slot])} stays on. It is not up for discussion.`, who: 'narrator' }); continue; }
+      const fits = inv.list().filter((e) => e.def.type === 'equipment' && e.def.slot === slot && !isLocked(e.def, flags) && (!e.def.who || e.def.who.includes(m.id)));
+      // Sticky's WEAR: "There was no turtleneck in his size. There was no size."
+      const wearLine = slot === 'wear' && (p.def(m.id).traits || {}).wearLine;
+      if (!fits.length) { await this.ui.say({ text: wearLine || `Nothing in the bag fits ${p.def(m.id).name}'s ${slot}.`, who: 'narrator' }); continue; }
       const ii = await this.ui.menu(fits.map((e) => ({ label: e.def.name.slice(0, 26), hint: e.def.desc || '' })), { x: 128, y: 168, cancelable: true });
       if (this.closed || ii < 0) continue;
       const pick = fits[ii];
       const prev = p.equip(m.id, pick.id);
       inv.remove(pick.id, 1);
-      if (prev && eq[prev] && !eq[prev].locked) inv.add(prev, 1);
+      if (prev && eq[prev] && !isLocked(eq[prev], flags)) inv.add(prev, 1);
       audioCall('sfx', 'item');
       await this.ui.toast(`${p.def(m.id).name}: ${pick.def.name} on.`);
     }

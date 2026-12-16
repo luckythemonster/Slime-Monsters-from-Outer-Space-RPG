@@ -36,6 +36,11 @@ export const LAYOUT = {
   // The beat lamp (docs/chapters/CH02_DESIGN.md "UI and presentation"): four 6x6 pips under the SETLIST strip,
   // the first a cymbal; GROOVE pips under it in the Riot Solo. During a timed action it doubles at the centre.
   lamp: { x: 100, y: 18, pip: 6, gap: 3, grooveY: 27, bigY: 84 },
+  // Sticky's lamp (docs/chapters/CH03_DESIGN.md "The 13-step grid"): thirteen 4 px pips in five groups, 3 3 3 2 2,
+  // one pixel inside a group and three between groups. The first pip of each group is an accent, and taller.
+  lamp13: { x: 100, y: 17, pip: 3, pipH: 6, accentH: 8, gap: 1, groupGap: 3, groups: [3, 3, 3, 2, 2] },
+  // The lip of the stage, between the band and the audience: up to two bars (the Dome's SHIELD and DONENESS).
+  stageBar: { y: 86, h: 7, left: { x: 8 }, right: { x: 132 }, w: 116, barW: 56 },
   // The room's word: ten 8 px letters under the TOON meter, on a dark plate as on the map. The slip is the set's:
   // one strip of paper, one line.
   word: { x: 152, y: 24, pad: 2, h: 12 },
@@ -60,7 +65,9 @@ export function wordPlate(noise) {
   return { x: L.x - L.pad - 1, y: L.y - L.pad, w: (noise ? noise.max : 10) * CHAR_W + 2 * L.pad + 2, h: L.h };
 }
 const WORD_COLORS = { dark: '#5c6068', lit: COLORS.text, last: COLORS.red };
-const LAMP_COLORS = { off: 0x30303c, on: 0xf8f8f8, crash: 0xf8d820, crashOff: 0x7c4c2c, groove: 0x39ff8a };
+// `stepOff`: an unlit step on the lamp in thirteen, gray so it shows on the dark strip.
+const LAMP_COLORS = { off: 0x30303c, stepOff: 0x5c6068, on: 0xf8f8f8, crash: 0xf8d820, crashOff: 0x7c4c2c, groove: 0x39ff8a, accent: 0xe88830, landed: 0x39ff8a, missed: 0x6c2828 };
+const STAGE_BAR_COLORS = { white: 0xf8f8f8, orange: 0xe88830, pink: 0xff5fd2, green: 0x39ff8a, yellow: 0xf8d820 };
 const METER_FRAMES = ['meter_seg_pink', 'meter_seg_green', 'meter_seg_purple', 'meter_seg_black'];
 
 const DEPTH = { base: 400, text: 402, cursor: 403, strip: 404, message: 405, menu: 410, rewards: 420 };
@@ -342,7 +349,7 @@ class Prompt {
  * The small potato (TALK's mercy mark): `icon_potato` from the ui atlas when it has one, else seven pixels of one.
  * Returns the objects to destroy with the row.
  */
-function potatoMark(scene, x, y, depth) {
+export function potatoMark(scene, x, y, depth) {
   if (hasFrame(scene, 'icon_potato')) return [scene.add.image(x, y, UI_KEY, 'icon_potato').setOrigin(0, 0).setDepth(depth)];
   return [
     scene.add.rectangle(x + 1, y + 2, 6, 4, 0x7c4c2c, 1).setOrigin(0, 0).setDepth(depth),
@@ -568,7 +575,7 @@ export default class BattleHUD {
   buildLamp() {
     const s = this.scene;
     const L = LAYOUT.lamp;
-    this.lamp = { pips: [], groove: [], grooveMax: 0, big: false, shown: false, beat: -1, band: null, label: null };
+    this.lamp = { pips: [], groove: [], grooveMax: 0, big: false, shown: false, beat: -1, band: null, label: null, steps: 4, marks: null };
     for (let i = 0; i < 4; i++) {
       // Atlas frames when the ui sheet has them, flat pips otherwise.
       const frames = i === 0 ? ['icon_crash_off', 'icon_crash_on'] : ['icon_beat_off', 'icon_beat_on'];
@@ -582,7 +589,46 @@ export default class BattleHUD {
     this.layoutLamp();
   }
 
+  /** Rebuild the pips for a bar of `steps`: four (the crash and three) or Sticky's thirteen. */
+  buildPips(steps) {
+    const s = this.scene;
+    const lamp = this.lamp;
+    if (lamp.steps === steps) return;
+    for (const p of lamp.pips) p.obj.destroy();
+    lamp.pips = [];
+    lamp.steps = steps;
+    lamp.beat = -1;
+    lamp.marks = null;
+    if (steps !== 13) { this.buildLampPips4(); this.layoutLamp(); return; }
+    const L13 = LAYOUT.lamp13;
+    const accents = new Set(); let at = 0;
+    for (const g of L13.groups) { accents.add(at); at += g; }
+    for (let i = 0; i < 13; i++) {
+      const accent = accents.has(i);
+      const frames = accent ? ['icon_accent_off', 'icon_accent_on'] : ['icon_step_off', 'icon_step_on'];
+      const art = frames.every((f) => hasFrame(s, f));
+      const h = accent ? L13.accentH : L13.pipH;
+      const obj = art ? s.add.image(0, 0, UI_KEY, frames[0]).setOrigin(0, 0) : s.add.rectangle(0, 0, L13.pip, h, accent ? LAMP_COLORS.crashOff : LAMP_COLORS.stepOff, 1).setOrigin(0, 0);
+      obj.setDepth(DEPTH.strip).setVisible(lamp.shown);
+      lamp.pips.push({ obj, art, frames, accent, h });
+    }
+    this.layoutLamp();
+  }
+
+  buildLampPips4() {
+    const s = this.scene;
+    const L = LAYOUT.lamp;
+    for (let i = 0; i < 4; i++) {
+      const frames = i === 0 ? ['icon_crash_off', 'icon_crash_on'] : ['icon_beat_off', 'icon_beat_on'];
+      const art = frames.every((f) => hasFrame(s, f));
+      const obj = art ? s.add.image(0, 0, UI_KEY, frames[0]).setOrigin(0, 0) : s.add.rectangle(0, 0, L.pip, L.pip, LAMP_COLORS.off, 1).setOrigin(0, 0);
+      obj.setDepth(DEPTH.strip).setVisible(this.lamp.shown);
+      this.lamp.pips.push({ obj, art, frames });
+    }
+  }
+
   layoutLamp() {
+    if (this.lamp.steps === 13) { this.layoutLamp13(); return; }
     const L = LAYOUT.lamp;
     const big = this.lamp.big;
     const scale = big ? 2 : 1;
@@ -592,6 +638,46 @@ export default class BattleHUD {
     this.lamp.pips.forEach((p, i) => { p.obj.setPosition(x0 + i * step, y).setScale(scale).setDepth(big ? DEPTH.message + 4 : DEPTH.strip); });
     this.lamp.band.setVisible(big && this.lamp.shown);
     this.lamp.label.setVisible(big && this.lamp.shown);
+  }
+
+  layoutLamp13() {
+    const L = LAYOUT.lamp13;
+    const big = this.lamp.big;
+    const scale = big ? 2 : 1;
+    let total = 0;
+    L.groups.forEach((g, gi) => { total += g * L.pip + (g - 1) * L.gap + (gi ? L.groupGap : 0); });
+    const x0 = big ? Math.round((WIDTH - total * scale) / 2) : L.x;
+    const yBase = (big ? LAYOUT.lamp.bigY : L.y) + L.accentH * scale;
+    let x = x0, i = 0;
+    L.groups.forEach((g, gi) => {
+      if (gi) x += L.groupGap * scale;
+      for (let k = 0; k < g; k++, i++) {
+        const p = this.lamp.pips[i];
+        if (k) x += L.gap * scale;
+        p.obj.setPosition(x, yBase - p.h * scale).setScale(scale).setDepth(big ? DEPTH.message + 4 : DEPTH.strip);
+        x += L.pip * scale;
+      }
+    });
+    this.lamp.band.setVisible(big && this.lamp.shown);
+    this.lamp.label.setVisible(big && this.lamp.shown);
+  }
+
+  /**
+   * The grid bar's own marks over the lamp: each accent the player landed stays green, each one missed goes dark
+   * red, until the bar is over (`null` clears them).
+   */
+  markAccent(i, landed) {
+    const lamp = this.lamp;
+    if (lamp.steps !== 13) return;
+    if (i === null) { lamp.marks = null; lamp.beat = -1; return; }
+    lamp.marks = lamp.marks || {};
+    lamp.marks[i] = !!landed;
+    lamp.beat = -1;
+  }
+
+  /** The label under the big lamp: CRASH for a timed action, the count for a grid bar. */
+  setLampLabel(text) {
+    if (this.lamp.label) this.lamp.label.setText(text);
   }
 
   /** Double the lamp at the centre of the screen for a timed action (and put it back). */
@@ -614,6 +700,25 @@ export default class BattleHUD {
       this.layoutLamp();
     }
     if (!show) return;
+    // Sticky is on stage: thirteen pips, the live step white, the accents orange, a landed tap green.
+    const steps = info.beatsPerBar === 13 ? 13 : 4;
+    if (lamp.steps !== steps) this.buildPips(steps);
+    if (steps === 13) {
+      if (info.beat === lamp.beat) return;
+      lamp.beat = info.beat;
+      const accentIdx = [];
+      lamp.pips.forEach((p, i) => { if (p.accent) accentIdx.push(i); });
+      lamp.pips.forEach((p, i) => {
+        const live = i === info.beat;
+        const a = accentIdx.indexOf(i);
+        const mark = lamp.marks && a >= 0 && lamp.marks[a] !== undefined ? lamp.marks[a] : null;
+        if (p.art && mark === null) p.obj.setFrame(p.frames[live ? 1 : 0]);
+        else if (p.art) p.obj.setFrame(p.frames[1]).setTint(mark ? LAMP_COLORS.landed : LAMP_COLORS.missed);
+        else p.obj.setFillStyle(mark !== null ? (mark ? LAMP_COLORS.landed : LAMP_COLORS.missed) : (live ? (p.accent ? LAMP_COLORS.crash : LAMP_COLORS.on) : (p.accent ? LAMP_COLORS.accent : LAMP_COLORS.stepOff)), 1);
+        if (p.art && mark === null && p.obj.clearTint) p.obj.clearTint();
+      });
+      return;
+    }
     // A bar of three (or five) lights its beats across the same four pips: the crash is always the first.
     const beat = Math.min(3, Math.floor((info.beat * 4) / Math.max(1, info.beatsPerBar)));
     if (beat === lamp.beat) return;
@@ -623,6 +728,35 @@ export default class BattleHUD {
       if (p.art) p.obj.setFrame(p.frames[live ? 1 : 0]);
       else p.obj.setFillStyle(i === 0 ? (live ? LAMP_COLORS.crash : LAMP_COLORS.crashOff) : (live ? LAMP_COLORS.on : LAMP_COLORS.off), 1);
     });
+  }
+
+  // ---- the stage bars (docs/chapters/CH03_DESIGN.md "Bars") ----------------------------------------------------
+
+  /**
+   * One of the two bars on the lip of the stage: `side` 'left' | 'right', `bar` `{ label, value, max, color }`, or
+   * null to take it down. A label, a bar, a number, in small type.
+   */
+  setStageBar(side, bar) {
+    const s = this.scene;
+    const L = LAYOUT.stageBar;
+    this.stageBarObjs = this.stageBarObjs || {};
+    let o = this.stageBarObjs[side];
+    if (!bar) { if (o) { for (const x of o.objs) x.destroy(); delete this.stageBarObjs[side]; } return; }
+    const x = (L[side] || L.left).x;
+    if (!o) {
+      const back = s.add.rectangle(x, L.y, L.w, L.h, 0x10101c, 1).setOrigin(0, 0).setDepth(DEPTH.strip); // opaque: the dome stands behind the lip
+      const label = smallText(s, x + 2, L.y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
+      const frame = s.add.rectangle(x + L.w - L.barW - 22, L.y + 1, L.barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
+      const fill = s.add.rectangle(x + L.w - L.barW - 21, L.y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+      const num = smallText(s, x + L.w - 20, L.y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
+      o = this.stageBarObjs[side] = { objs: [back, label, frame, fill, num], label, fill, num };
+    }
+    const max = Math.max(1, bar.max ?? 100);
+    o.label.setText(String(bar.label || '').slice(0, 10));
+    o.fill.width = Math.max(0, Math.min(L.barW - 2, Math.round(((L.barW - 2) * (bar.value || 0)) / max)));
+    o.fill.setFillStyle(STAGE_BAR_COLORS[bar.color] ?? (typeof bar.color === 'number' ? bar.color : 0xf8f8f8), 1);
+    o.num.setText(String(Math.round(bar.value || 0)));
+    for (const x2 of o.objs) x2.setVisible(this.visible !== false);
   }
 
   /** GROOVE pips under the lamp (the Riot Solo): `value` of `max` lit. */
@@ -645,8 +779,10 @@ export default class BattleHUD {
     for (const t of this.meterTiles) t.setVisible(v);
     for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); if (r.hpSmall) r.hpSmall.setVisible(v && r.hpSmall.text !== ''); if (r.icon) r.icon.setVisible(v); }
     for (const c of this.setlistCells) { c.rect.setVisible(v); c.letter.setVisible(v); c.cross.setVisible(v && c.consumed); }
+    if (this.setlistNote) { this.setlistNote.text.setVisible(v); this.setlistNote.strike.setVisible(v && !!(this.model.setlistNote && this.model.setlistNote.struck)); }
     if (this.word) { this.word.back.setVisible(v); for (const t of this.word.letters) t.setVisible(v); for (const o of this.word.slip || []) o.setVisible(v); }
     for (const p of this.barPlates.values()) for (const o of p.objs) o.setVisible(v);
+    for (const sb of Object.values(this.stageBarObjs || {})) for (const o of sb.objs) o.setVisible(v);
     if (this.legend) { this.legend.back.setVisible(v); this.legend.text.setVisible(v); }
     if (this.deadlineTag) { this.deadlineTag.back.setVisible(v); this.deadlineTag.text.setVisible(v); }
   }
@@ -717,6 +853,31 @@ export default class BattleHUD {
       this.setlistCells.push({ rect, letter, cross, consumed: !!entry.consumed, uid: entry.uid });
       x += 10;
     }
+    this.setSetlistNote(this.model.setlistNote);
+  }
+
+  /**
+   * A line under the SETLIST, in small type: what is coming that is not a turn (the Dome's next course). `struck`
+   * draws a red line through it (BAJONKA served Laserstein: that course is not coming).
+   */
+  setSetlistNote(note) {
+    const s = this.scene;
+    if (!note || !note.text) {
+      if (this.setlistNote) { this.setlistNote.text.destroy(); this.setlistNote.strike.destroy(); this.setlistNote = null; }
+      return;
+    }
+    if (!this.setlistNote) {
+      const text = hasSmallType(s) ? smallText(s, 8, LAYOUT.setlistY + 9, '', '#f8f8f8') : s.add.text(8, LAYOUT.setlistY + 9, '', textStyle(COLORS.text));
+      text.setDepth(DEPTH.strip + 1);
+      const strike = s.add.rectangle(8, LAYOUT.setlistY + 12, 1, 1, 0xe03040, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+      this.setlistNote = { text, strike };
+    }
+    const n = this.setlistNote;
+    n.text.setText(String(note.text).slice(0, 18));
+    if (note.struck) n.text.setTint?.(0x9aa0a8); else n.text.clearTint?.();
+    n.strike.width = Math.max(1, String(note.text).slice(0, 18).length * SMALL_W);
+    n.text.setVisible(this.visible !== false);
+    n.strike.setVisible(this.visible !== false && !!note.struck);
   }
 
   setMeter(value, level, { beige = this.beige } = {}) {
@@ -928,9 +1089,12 @@ export default class BattleHUD {
     const equip = model.data.equipment || {};
     const cols = colsIn(L.w); // 20
     const push = (t, c) => { for (const row of wrapWords(t, cols)) lines.push({ t: row, c }); };
+    // An encounter's own line under the money ("Nobody here carries cash.").
+    if (model.encounter && model.encounter.rewardLine) push(model.encounter.rewardLine, COLORS.text);
     for (const d of summary.drops) push(`Got ${(items[d] || equip[d] || { name: d }).name}`, COLORS.green);
     for (const up of summary.levelups) {
-      push(`${(model.find(up.who) || { name: up.who }).name} LV ${up.to}!`, COLORS.pink);
+      // A member on the bench levels too (Sticky with the amp): the name comes from the record.
+      push(`${(model.find(up.who) || (model.data.characters || {})[up.who] || { name: up.who }).name} LV ${up.to}!`, COLORS.pink);
       if (up.chops > 0) lines.push({ t: ` +${jammies(up.chops)}`, c: COLORS.tip });
       for (const r of up.riffs) for (const row of wrapWords(`+${r}`, cols - 1)) lines.push({ t: ` ${row}`, c: COLORS.text });
     }
@@ -960,6 +1124,7 @@ export default class BattleHUD {
     this.closeMenus();
     for (const c of this.setlistCells) { c.rect.destroy(); c.letter.destroy(); c.cross.destroy(); }
     this.setlistCells = [];
+    if (this.setlistNote) { this.setlistNote.text.destroy(); this.setlistNote.strike.destroy(); this.setlistNote = null; }
     this.barPlates.clear();
     this.word = null; this.legend = null; this.deadlineTag = null;
   }

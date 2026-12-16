@@ -52,3 +52,9 @@ export function mapMusic(def, state) {
   }
   return null;
 }
+
+/** A map's song volume, 0..1: `"musicVolume": 0.45` plays the map's song low (the hall: the keynote through a wall). */
+export function mapMusicVolume(def) {
+  const v = def ? Number(def.musicVolume) : NaN;
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+}

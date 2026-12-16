@@ -1,0 +1,506 @@
+{
+  "id": "ch03_dining_hall",
+  "name": "The dining hall",
+  "tileset": "mansion",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "dining_hall",
+  "onEnter": "ch03_dining_hall_enter",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "mn_floor",
+    ",": "mn_floor_b",
+    "_": "mn_stage_floor",
+    "=": "mn_backstage",
+    "T": "mn_wall_top",
+    "o": "mn_door_open",
+    "{": "mn_long_l",
+    "~": "mn_long_m",
+    "}": "mn_long_r",
+    "d": "mn_dome_glass",
+    "e": "mn_dome_glass_b",
+    "L": "mn_dome_rim",
+    "I": "mn_dome_frame"
+  },
+  "layers": {
+    "ground": [
+      "dedddeddeddddeddeddedddeddddde",
+      "ddeddddedddedddeddddeddedddedd",
+      "deddedddddeddddddedddddeddeddd",
+      "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+      "IIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+      "T............................T",
+      "T.......,..............,.....T",
+      "T............................T",
+      "T..............,.............T",
+      "T....,..................,....T",
+      "T............................T",
+      "T____________________________T",
+      "T____________________________T",
+      "T____________________________T",
+      "T============================T",
+      "T============================T",
+      "o============================T",
+      "T============================T",
+      "T============================T",
+      "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    ],
+    "deco": [
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "       {~~~~~~~~~~~~~}        ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              ",
+      "                              "
+    ]
+  },
+  "followers": true,
+  "spawn": {
+    "x": 3,
+    "y": 16,
+    "facing": "right"
+  },
+  "entities": [
+    {
+      "id": "to_green_room",
+      "type": "exit",
+      "x": 0,
+      "y": 16,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch03_hall",
+        "x": 5,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "curtain_crack",
+      "type": "object",
+      "sprite": "obj_curtain_crack",
+      "x": 15,
+      "y": 14,
+      "script": "ch03_take_stage",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_1",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 1,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_2",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 2,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_3",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 3,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_4",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 4,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_5",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 5,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_6",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 6,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_7",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 7,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_8",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 8,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_9",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 9,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_10",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 10,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_11",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 11,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_12",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 12,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_13",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 13,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_14",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 14,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_16",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 16,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_17",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 17,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_18",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 18,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_19",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 19,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_20",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 20,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_21",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 21,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_22",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 22,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_23",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 23,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_24",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 24,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_25",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 25,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_26",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 26,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_27",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 27,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "curtain_28",
+      "type": "object",
+      "sprite": "obj_curtain",
+      "x": 28,
+      "y": 14,
+      "script": "ch03_dining_curtain",
+      "solid": true,
+      "condition": "!flags.splatter"
+    },
+    {
+      "id": "diner_1",
+      "type": "npc",
+      "sprite": "npc_guest_b4",
+      "x": 8,
+      "y": 6,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_dining_diner",
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "diner_2",
+      "type": "npc",
+      "sprite": "npc_guest_a",
+      "x": 11,
+      "y": 6,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_dining_diner",
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "diner_3",
+      "type": "npc",
+      "sprite": "npc_guest_c2",
+      "x": 14,
+      "y": 6,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_dining_diner",
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "diner_4",
+      "type": "npc",
+      "sprite": "npc_guest_b",
+      "x": 17,
+      "y": 6,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_dining_diner",
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "diner_5",
+      "type": "npc",
+      "sprite": "npc_guest_a3",
+      "x": 9,
+      "y": 8,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_dining_diner",
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "diner_6",
+      "type": "npc",
+      "sprite": "npc_guest_c",
+      "x": 12,
+      "y": 8,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_dining_diner",
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "diner_7",
+      "type": "npc",
+      "sprite": "npc_guest_b2",
+      "x": 15,
+      "y": 8,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_dining_diner",
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "diner_8",
+      "type": "npc",
+      "sprite": "npc_guest_a2",
+      "x": 18,
+      "y": 8,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_dining_diner",
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "laserstein",
+      "type": "npc",
+      "sprite": "laserstein",
+      "x": 22,
+      "y": 8,
+      "facing": "left",
+      "behavior": "idle",
+      "script": "ch03_dining_laserstein",
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "cart",
+      "type": "object",
+      "sprite": "obj_rotisserie",
+      "x": 24,
+      "y": 9,
+      "script": "ch03_dining_cart",
+      "solid": true,
+      "condition": "!flags.domeDown"
+    },
+    {
+      "id": "stage_amp",
+      "type": "object",
+      "sprite": "obj_amp_guitar",
+      "x": 12,
+      "y": 15,
+      "script": "ch03_dining_amp",
+      "solid": true,
+      "condition": "flags.ch03_loadedIn && !flags.domeDown"
+    },
+    {
+      "id": "stage_kit",
+      "type": "object",
+      "sprite": "obj_kit",
+      "x": 17,
+      "y": 15,
+      "script": "ch03_dining_kit",
+      "solid": true,
+      "condition": "flags.ch03_loadedIn && !flags.domeDown",
+      "w": 2
+    }
+  ]
+}

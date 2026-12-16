@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Chapter 3, the wrong-path twin of tests/chapter3.mjs (docs/chapters/CH03_DESIGN.md "Tests"), the Library half.
-// Every branch, loss, refusal and edge the honest playthrough does not take, as far as the midpoint save: a Shush on
+// Chapter 3, the wrong-path twin of tests/chapter3.mjs (docs/chapters/CH03_DESIGN.md "Tests"). Every branch, loss,
+// refusal and edge the honest playthrough does not take, in both halves.
+//
+// The Library, sections A to P, as far as the midpoint save: a Shush on
 // the field and the chase after it, a fight entered with letters lit and one entered SHUSHED, a Shush inside a fight
 // with a cart in it, the quiet sting and the small count-in. OVERDUE left, shelved clean, caught on the field, caught
 // in a fight and still open at the dock. The three credits and the rumor, before the set and after it. The Library
@@ -14,9 +16,21 @@
 // with twelve and with thirteen; [Slap it] and [Read it] asked for, and gray. The midpoint save loaded cold. Everything
 // that talks on every map, every edge, every exit both ways.
 //
-// Unlike the honest run this suite is allowed to arrange things: each section starts from the Chapter 3 start save
-// (tests/fixtures/ch03_start.json) with the flags of the real midpoint save (tests/fixtures/ch03_mid.json) up to the
-// place it needs, then stands the band there. Inside a section every step is still a key press.
+// The mansion, sections Q to Z: TINKER once and a Challah at every save point, declined or not, the oven line once.
+// The drill skipped when nobody asks for it, and played. THE SPILL with no taps, every tap and Lean Into It; the
+// sting in thirteen once. The pane and the collar, and the Floor Unit docked. The Ice Sculpture melting, leaning,
+// calving and served. The Thought Leader beaten, talked home and served, his Green Drinks paid once. SMALL PLATES
+// with its locks, bailed on and won by talking; "synergy" said and not said. Networking sincere, on jargon and played.
+// The Dome lost with nobody tapping and retried from its autosave, the last clipboard declined. The Dome with every
+// part of it: Laserstein served, the Truffle walked, NOTED, SEAR tuned through, the emitters down and rebooted, each
+// new Sync used and gray with its reason. Everything that talks on every mansion map, every edge, every exit both
+// ways, and [Not yet] at the curtain.
+//
+// Unlike the honest run this suite is allowed to arrange things. A Library section starts from the Chapter 3 start
+// save (tests/fixtures/ch03_start.json) with the flags of the real midpoint save (tests/fixtures/ch03_mid.json) up to
+// the place it needs. A mansion section starts from the midpoint save with the flags of the real end save
+// (tests/fixtures/ch04_start.json) up to the place it needs. Then it stands the band there. Inside a section every
+// step is still a key press.
 //
 //   node tests/chapter3_wrong.mjs               (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   CH3W_ONLY=A,F node tests/chapter3_wrong.mjs only those sections (by letter)
@@ -25,8 +39,10 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ROOT, openGame, makeDriver, ch2Plan, idleOnMap, menu, has, qty, party, ent, sleep, GameOverSignal } from './lib/harness.mjs';
+import { ROOT, openGame, makeDriver, ch2Plan, mansionPlan, gridEarFn, idleOnMap, menu, has, qty, party, ent, sleep, GameOverSignal } from './lib/harness.mjs';
 import { evaluateWith } from '../src/engine/Conditions.js';
+import { FIRST_BAR, COURSES, HECKLES, domeCourse } from '../src/engine/battle/scripts/ch03.js';
+import { MERCY_LINE, MAX_EXCHANGES } from '../src/engine/Networking.js';
 
 const START = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json'), 'utf8'));
 const END = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch03_mid.json'), 'utf8'));
@@ -117,12 +133,73 @@ function liveZones(snap) {
 }
 const levelThrough = (place) => (at(place) < at('stacks') ? 10 : at(place) < at('tuber') ? 11 : 12);
 
+// ---- the mansion: the midpoint save, with the flags of the real end save (tests/fixtures/ch04_start.json) by place --
+const MEND = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch04_start.json'), 'utf8'));
+// 'mid' is the midpoint save itself, before any of the mansion.
+const MPLACES = ['yachts', 'sticky', 'tinker', 'spill', 'pairing', 'pane', 'backdoor', 'keynote', 'networked', 'hall', 'loadin', 'water', 'curtain', 'dome', 'rent', 'end'];
+const MNAMED = {
+  ch03_secondHalf: 'yachts', ch03_disguised: 'yachts', stickyJoined: 'sticky', ch03_tinkered: 'tinker', ch03_challahSeen: 'tinker',
+  sting138Once: 'spill', gridTaught: 'spill', stingWentBack: 'pairing', cleared_ch03_pairing: 'pairing', cleared_ch03_pane: 'pane',
+  backDoorFound: 'backdoor', bench_sticky: 'backdoor', keynoteSeen: 'keynote', bench_diego: 'keynote', networked: 'networked', ch03_roiByPlay: 'networked',
+  denimDown: 'loadin', backDoorOpen: 'loadin', ch03_loadedIn: 'loadin', splatter: 'curtain', ch03_domeStarted: 'curtain',
+  ch03_mopSeen: 'dome', domeDown: 'dome', shannonRescued: 'dome', rentPaid: 'rent', ch3Complete: 'end',
+};
+const MVISITED = { ch03_approach: 'yachts', ch03_service: 'spill', ch03_gala: 'keynote', ch03_hall: 'hall', ch03_dining_hall: 'loadin' };
+const MLOOKED = { service_green_room_door: 'backdoor', hall_green_room_shut: 'hall', hall_water: 'water', dining_hall_curtain_crack: 'curtain' };
+const mplaceOf = (flag) => {
+  if (MNAMED[flag]) return MNAMED[flag];
+  let m = /^visited_(ch03_\w+)$/.exec(flag);
+  if (m) return MVISITED[m[1]] || null;
+  m = /^looked_ch03_(\w+)$/.exec(flag);
+  if (m) {
+    if (MLOOKED[m[1]]) return MLOOKED[m[1]];
+    for (const [pre, place] of [['service_', 'spill'], ['gala_', 'keynote'], ['hall_', 'hall'], ['dining_hall_', 'loadin']]) if (m[1].startsWith(pre)) return place;
+  }
+  return null;
+};
+const mat = (place) => (place === 'mid' ? -1 : MPLACES.indexOf(place));
+const mreached = (through, place) => mat(place) <= mat(through);
+/** The end save's flags as they stood when the band had finished `place` in the mansion. */
+function mflagsThrough(place) {
+  const out = { ...END.flags };
+  for (const [k, v] of Object.entries(MEND.flags)) {
+    if (k in END.flags && END.flags[k] === v) continue;
+    const p = mplaceOf(k);
+    if (p && mreached(place, p)) out[k] = v;
+  }
+  // The bench: Sticky stays with the amp from the back door to load-in; Diego is at the hors d'oeuvres from the
+  // keynote until the investor.
+  out.bench_sticky = mreached(place, 'backdoor') && !mreached(place, 'loadin');
+  out.bench_diego = mreached(place, 'keynote') && !mreached(place, 'networked');
+  return out;
+}
+function mvarsThrough(place) {
+  const v = { ...END.vars };
+  if (mreached(place, 'yachts')) for (const k of ['wornBefore_phoenix_wear', 'wornBefore_diego_wear']) v[k] = MEND.vars[k];
+  if (mreached(place, 'networked')) Object.assign(v, { ch03_roi: MEND.vars.ch03_roi, ch03_pitches: MEND.vars.ch03_pitches });
+  if (mreached(place, 'rent')) Object.assign(v, { deadlineLabel: 'RENT DUE', deadlineValue: '30 DAYS' });
+  return v;
+}
+function mitemsThrough(place) {
+  const give = [];
+  const take = [];
+  if (mreached(place, 'yachts')) give.push(['hoodie', 1]);
+  if (mreached(place, 'tinker')) give.push(['challah', 1]);
+  if (mreached(place, 'networked')) give.push(['trunk_fund_card', 1], ['green_drink', 2]);
+  if (mreached(place, 'rent')) { take.push('the_briefcase', 'eviction_warning'); give.push(['rent_receipt', 1]); }
+  return { give, take };
+}
+
 // ---- the in-page recorder: what each fight said and did, the songs asked for, and the tag as it changed ----------
 function installRecorderFn() {
   if (window.__w3) return true;
   const s = window.__slime;
-  const w = (window.__w3 = { battles: [], music: [], tags: [], audio: false });
+  const w = (window.__w3 = { battles: [], music: [], tags: [], toasts: [], status: [], audio: false });
   const a = s.services.audio;
+  // What the field says in passing: every toast, and the money counter's line top right (AUTOPAY).
+  const ui = s.services.ui;
+  if (ui && typeof ui.toast === 'function') { const t = ui.toast.bind(ui); ui.toast = (text, ...rest) => { w.toasts.push(String(text)); return t(text, ...rest); }; }
+  if (ui && typeof ui.status === 'function') { const st = ui.status.bind(ui); ui.status = (text) => { w.status.push(text === null || text === undefined ? null : String(text)); if (w.status.length > 400) w.status.shift(); return st(text); }; }
   if (a && typeof a.playMusic === 'function') {
     const pm = a.playMusic.bind(a);
     a.playMusic = (id, o) => {
@@ -150,6 +227,7 @@ function installRecorderFn() {
       for (const e of evs || []) {
         const o = {};
         for (const [k, v] of Object.entries(e)) if (v === null || ['string', 'number', 'boolean'].includes(typeof v)) o[k] = v;
+        if (e.note) { o.noteText = e.note.text; o.noteStruck = !!e.note.struck; }
         r.ev.push(o);
       }
       for (const c of sc.model.enemies()) if (!r.enemies.some((x) => x.uid === c.uid)) r.enemies.push({ uid: c.uid, id: c.id });
@@ -198,9 +276,12 @@ async function main() {
   };
   const unknown = Object.keys(END.flags).filter((k) => placeOf(k) === null);
   check('every flag the real chapter sets has a place in this suite\'s table', unknown.length === 0, unknown);
+  const unknownM = Object.keys(MEND.flags).filter((k) => !(k in END.flags) && mplaceOf(k) === null && placeOf(k) === null);
+  check('every flag the mansion sets has a place in this suite\'s table', unknownM.length === 0, unknownM);
 
   // What the driver answers when no plan covers a menu. Sections change one answer for the branch they are on.
-  const choice = { save: 'DECLINE', tab: 'Leave it', shop: 'LEAVE', set: 'Start the set', sit: 'Not yet', table: 'Not yet', van: 'Not yet' };
+  const CHOICE = { save: 'DECLINE', tab: 'Leave it', shop: 'LEAVE', set: 'Start the set', sit: 'Not yet', table: 'Not yet', van: 'Not yet', synergy: 'Say nothing', stage: 'Take the stage' };
+  const choice = { ...CHOICE };
   const defaultPick = (labels, m) => {
     const l0 = labels[0] || '';
     const at0 = (label) => Math.max(0, labels.indexOf(label));
@@ -213,6 +294,8 @@ async function main() {
     if (l0 === 'Sit down') return at0(choice.sit);
     if (l0 === 'Set it up') return at0(choice.table);
     if (l0 === 'Get in') return at0(choice.van);
+    if (l0 === 'Say "synergy"') return at0(choice.synergy);
+    if (l0 === 'Take the stage') return at0(choice.stage);
     if (l0 === 'Sign it') return 0;
     if (l0.startsWith('Learn ')) return 1;
     if (l0 === 'Items') return 'cancel';
@@ -245,7 +328,7 @@ async function main() {
   const windows = [];
   const makePlan = (b) => {
     const me = meOf(b);
-    windows.push({ id: b.id, round: b.round, who: me.id || null, commands: b.commands, word: b.word ? b.word.letters : null, status: me.status || [], riffs: b.riffs });
+    windows.push({ id: b.id, round: b.round, who: me.id || null, commands: b.commands, word: b.word ? b.word.letters : null, status: me.status || [], riffs: b.riffs, syncs: b.syncs });
     if (windows.length > 3000) windows.splice(0, 1000);
     return planFn(b);
   };
@@ -262,6 +345,8 @@ async function main() {
   const lastRec = async (id) => (await recs()).filter((r) => r.id === id).pop() || null;
   const clearRec = () => ev(() => { const w = window.__w3; if (w) { w.battles.length = 0; w.music.length = 0; w.tags.length = 0; delete w.lastTag; } });
   const tagLog = async () => ev(() => window.__w3.tags.slice());
+  const toastsAt = () => ev(() => window.__w3.toasts.length);
+  const toastsSince = (k) => ev((i) => window.__w3.toasts.slice(i), k);
 
   /**
    * Stand the band at a place: the Chapter 3 start save, the real flags and vars through `through`, the band as it
@@ -271,7 +356,7 @@ async function main() {
   const setup = async (label, { through, map, x, y, facing = 'down', level = null, money = 20, flags = {}, vars = {}, give = [], take = [], nodes = {}, hp = null, hpOf = {}, ampOf = {}, save = false, idle = true }) => {
     uiPlan.length = 0;
     d.resetPlan();
-    Object.assign(choice, { save: 'DECLINE', tab: 'Leave it', shop: 'LEAVE', set: 'Start the set', sit: 'Not yet', table: 'Not yet', van: 'Not yet' });
+    Object.assign(choice, CHOICE);
     const lv = level ?? levelThrough(through);
     const it = itemsThrough(through);
     const inv = new Map(START.inventory.map((e) => [e.id, e.qty]));
@@ -286,22 +371,57 @@ async function main() {
       flags: { ...flagsThrough(through), ...flags }, vars: { ...varsThrough(through), ...vars },
       party: members, inventory: [...inv].map(([id, n]) => ({ id, qty: n })), words: reached(through, 'tuber') ? ['squelch', 'whack'] : ['squelch'],
     };
-    await ev(async (o) => {
-      const s = window.__slime;
-      s.autoAdvance(false);
-      s.noise = null; s.bajonka = null; s.beat = 'on'; s.talk = 'fit'; s.seed = null;
-      await s.loadSave(o.save);
-      const st = s.state;
-      st.party.healAll();
-      for (const m of st.party.members) {
-        if (o.hp !== null) m.hp = Math.min(m.hp, o.hp);
-        if (o.hpOf[m.id] !== undefined) m.hp = o.hpOf[m.id];
-        if (o.ampOf[m.id] !== undefined) m.amp = o.ampOf[m.id];
-      }
-      const ex = s.explore();
-      if (ex) { ex.refreshFollowers(); ex.refreshConditions(); }
-      if (o.slot) st.save(1);
-    }, { save: saveObj, hp, hpOf, ampOf, slot: save });
+    await loadSave(saveObj, { hp, hpOf, ampOf, save });
+    return idle ? driveIdle(`${label}: setup`) : probe();
+  };
+  /** Load a made save and make the band whole; `hp`, `hpOf` and `ampOf` then take some of it away. */
+  const loadSave = (saveObj, { hp = null, hpOf = {}, ampOf = {}, save = false } = {}) => ev(async (o) => {
+    const s = window.__slime;
+    s.autoAdvance(false);
+    s.noise = null; s.bajonka = null; s.beat = 'on'; s.talk = 'fit'; s.seed = null; s.drill = null; s.networking = null; s.grid = null;
+    if (window.__gridEar) window.__gridEar.pattern = null;
+    await s.loadSave(o.save);
+    const st = s.state;
+    st.party.healAll();
+    for (const m of st.party.members) {
+      if (o.hp !== null) m.hp = Math.min(m.hp, o.hp);
+      if (o.hpOf[m.id] !== undefined) m.hp = o.hpOf[m.id];
+      if (o.ampOf[m.id] !== undefined) m.amp = o.ampOf[m.id];
+    }
+    const ex = s.explore();
+    if (ex) { ex.refreshFollowers(); ex.refreshConditions(); }
+    if (o.slot) st.save(1);
+  }, { save: saveObj, hp, hpOf, ampOf, slot: save });
+  /**
+   * Stand the band in the mansion: the midpoint save, the real end save's flags and vars through `through` (or 'mid'
+   * for none of it), the band as it was there (the turtlenecks from the yachts to the curtain, Sticky from the van, the
+   * tinkered Strat), a map and a tile.
+   */
+  const msetup = async (label, { through, map, x, y, facing = 'down', level = 12, money = END.money, flags = {}, vars = {}, give = [], take = [], nodes = {}, hp = null, hpOf = {}, ampOf = {}, save = false, idle = true }) => {
+    uiPlan.length = 0;
+    d.resetPlan();
+    Object.assign(choice, CHOICE);
+    const it = mitemsThrough(through);
+    const inv = new Map(END.inventory.map((e) => [e.id, e.qty]));
+    for (const id of it.take) inv.delete(id);
+    for (const [id, n] of [...it.give, ...give]) inv.set(id, (inv.get(id) || 0) + n);
+    for (const id of take) inv.delete(id);
+    const members = END.party.map((m) => {
+      const equip = { ...m.equip };
+      if (mreached(through, 'yachts') && !(m.id === 'lucky' && mreached(through, 'curtain'))) equip.wear = 'black_turtleneck';
+      if (m.id === 'diego' && mreached(through, 'tinker')) equip.instrument = 'red_strat_tinkered';
+      return { ...m, level, xp: XP_TABLE[level - 1], equip, nodes: [...(nodes[m.id] || m.nodes || [])], status: [] };
+    });
+    if (mreached(through, 'sticky')) {
+      const st = MEND.party.find((m) => m.id === 'sticky');
+      members.push({ ...st, level: 12, xp: XP_TABLE[11], nodes: [...(nodes.sticky || st.nodes || [])], status: [] });
+    }
+    const saveObj = {
+      ...END, chapter: 3, money, map, x, y, facing,
+      flags: { ...mflagsThrough(through), ...flags }, vars: { ...mvarsThrough(through), ...vars },
+      party: members, inventory: [...inv].map(([id, n]) => ({ id, qty: n })),
+    };
+    await loadSave(saveObj, { hp, hpOf, ampOf, save });
     return idle ? driveIdle(`${label}: setup`) : probe();
   };
   const section = async (name, fn) => {
@@ -968,10 +1088,12 @@ async function main() {
       let p = await drive('O CONTINUE → the van', (x) => x.scene === 'Explore' && x.snap.map === 'ch03_van' && !!x.player, { predFirst: true, timeout: 60_000 });
       check('O CONTINUE: chapter 3, in the van, the band of three, EVICTION: FINALIZED', p.snap.chapter === 3 && party(p.snap) === 'lucky,phoenix,diego' && p.snap.flags.ch03_midpoint === true && p.snap.vars.deadlineValue === 'FINALIZED', { chapter: p.snap.chapter, party: party(p.snap) });
       check('O the van after Warner: no stick bag, no sack', !ent(p, 'stick_bag') && !ent(p, 'sack') && !ent(p, 'bajonka'), p.entities.map((e) => e.id));
-      p = await drive('O TO BE CONTINUED → the title', (x) => x.scene === 'Title' && !!menu(x), { predFirst: true, timeout: 60_000 });
-      check('O part one ends where it ended: TO BE CONTINUED, and the title', cards.slice(c0).some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.slice(c0));
+      p = await drive('O the second half: the yachts', (x) => x.snap.flags.ch03_secondHalf === true && x.snap.map === 'ch03_approach', { predFirst: true, timeout: 60_000 });
+      check('O the midpoint save runs on into the mansion (CS3-21), and part one\'s ending is gone', p.snap.flags.ch03_secondHalf === true && !cards.slice(c0).some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.slice(c0));
+      p = await drive('O the turtlenecks -> Sticky', (x) => idleOnMap(x) && x.snap.map === 'ch03_van' && x.snap.flags.stickyJoined === true, { timeout: 120_000 });
+      check('O control in the van, the band of four', party(p.snap) === 'lucky,phoenix,diego,sticky' && !!ent(p, 'bajonka_amp') && !ent(p, 'tarp'), { party: party(p.snap), ents: p.entities.map((e) => e.id) });
       const kept = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
-      check('O the save is untouched', kept.flags.ch03_midpoint === true && kept.map === 'ch03_van' && kept.vars.saveCount === END.vars.saveCount, { map: kept.map, saves: kept.vars.saveCount });
+      check('O the save is untouched', kept.flags.ch03_midpoint === true && !kept.flags.ch03_secondHalf && kept.map === 'ch03_van' && kept.vars.saveCount === END.vars.saveCount, { map: kept.map, saves: kept.vars.saveCount });
     });
 
     // ==== P: everywhere: everything that talks, every map edge, every way out both ways ==========================
@@ -1037,6 +1159,601 @@ async function main() {
       await ev(() => { window.__pathAvoid = null; });
       const words = seen.filter((l) => /\bjar\b/i.test(l.text));
       check('P nobody says the word', words.length === 0, words);
+    });
+
+    // ==================================================================================================================
+    // The mansion. Each section starts from the midpoint save (tests/fixtures/ch03_mid.json) with the flags of the real
+    // end save (tests/fixtures/ch04_start.json) up to the place it needs.
+    // ==================================================================================================================
+
+    // ==== Q: the mansion's save points: TINKER once, a Challah at every one after, the agreement's pages ===========
+    await section('Q TINKER and the Challah', async () => {
+      const strat = (q) => (q.snap.party.find((m) => m.id === 'diego') || { equip: {} }).equip.instrument;
+      let p = await msetup('Q the van', { through: 'sticky', map: 'ch03_van', x: 6, y: 7 });
+      choice.save = 'PAGE';
+      const s0 = p.snap.vars.saveCount;
+      let n = seen.length;
+      let t0 = await toastsAt();
+      p = await interact(2, 5, 'Q the amp, the first save with Sticky');
+      let toasts = await toastsSince(t0);
+      check('Q TINKER: Sticky takes the Strat, and Diego gets the tinkered Red Strat back', since(n, 'narrator', 'Sticky takes the Strat.') && since(n, 'diego', "It's heavier in a good way, man.") && strat(p) === 'red_strat_tinkered' && p.snap.flags.ch03_tinkered === true && toasts.some((t) => t.includes('TINKER: the Red Strat reads ATK +9.')), { strat: strat(p), toasts });
+      check('Q the first Challah, and the oven line', since(n, 'narrator', 'Sticky has baked. Nobody saw an oven.') && qty(p.snap, 'challah') === 1 && p.snap.flags.ch03_challahSeen === true, qty(p.snap, 'challah'));
+      check('Q initialed: a page for the save, and the agreement\'s count stays true', p.snap.vars.saveCount === s0 + 1 && p.snap.vars.contractPages === 3 + p.snap.vars.saveCount + p.snap.vars.bajonkaPages, { saves: p.snap.vars.saveCount, pages: p.snap.vars.contractPages, called: p.snap.vars.bajonkaPages });
+      n = seen.length;
+      p = await interact(2, 5, 'Q the amp again, with a loaf in the bag');
+      check('Q TINKER is once', !since(n, 'narrator', 'Sticky takes the Strat.') && strat(p) === 'red_strat_tinkered' && p.snap.vars.saveCount === s0 + 2, seen.slice(n).map((l) => l.text));
+      check('Q one loaf at a time, and the oven line is said once', qty(p.snap, 'challah') === 1 && !since(n, 'narrator', 'Sticky has baked.'), qty(p.snap, 'challah'));
+      // A later save point, the loaf eaten: another one, as a toast, and DECLINE still gets it.
+      p = await msetup('Q the green room', { through: 'water', map: 'ch03_hall', x: 22, y: 10, take: ['challah'] });
+      n = seen.length;
+      t0 = await toastsAt();
+      choice.save = 'DECLINE';
+      p = await interact(5, 9, 'Q the green room clipboard, declined');
+      toasts = await toastsSince(t0);
+      check('Q the green room clipboard: a Challah again, said as a toast, no oven line and no TINKER', qty(p.snap, 'challah') === 1 && toasts.some((t) => /challah/i.test(t)) && !since(n, 'narrator', 'Sticky has baked.') && !since(n, 'narrator', 'Sticky takes the Strat.') && since(n, 'narrator', 'The clipboard does not move.'), { challah: qty(p.snap, 'challah'), toasts, said: seen.slice(n).map((l) => l.text) });
+    });
+
+    // ==== R: the drill: skipped when nobody asks, and played ======================================================
+    await section('R the drill', async () => {
+      await ev(() => {
+        const ui = window.__slime.services.ui;
+        if (!ui.__drillCount) { const o = ui.drill.bind(ui); ui.drill = (opts) => { window.__drills = (window.__drills || 0) + 1; return o(opts); }; ui.__drillCount = true; }
+        window.__drills = 0;
+        return true;
+      });
+      let p = await msetup('R skipped', { through: 'mid', map: 'ch03_van', x: 6, y: 7, idle: false });
+      p = await drive('R the yachts -> the turtlenecks -> Sticky', (x) => idleOnMap(x) && x.snap.flags.stickyJoined === true, { timeout: 150_000 });
+      const skipped = await ev(() => window.__drills);
+      check('R nobody asks for the drill (?fast=1): it is skipped, and Sticky joins', skipped === 0 && party(p.snap) === 'lucky,phoenix,diego,sticky', { skipped, party: party(p.snap) });
+
+      p = await msetup('R played', { through: 'mid', map: 'ch03_van', x: 6, y: 7, idle: false });
+      await ev(() => { window.__drills = 0; window.__slime.drill = 'play'; });
+      const isDrill = (x) => !!(x.ui && x.ui.top && x.ui.top.type === 'drill' && x.ui.top.state === 'open');
+      p = await drive('R to the drill', isDrill, { predFirst: true, timeout: 150_000 });
+      const n = seen.length;
+      let full = false;
+      let closed = false;
+      for (let i = 0; i < 60 && !closed; i++) {
+        await sleep(250);
+        const q = await probe();
+        if (!isDrill(q)) { closed = true; break; }
+        if (q.ui.top.full) { full = true; await press('confirm'); }
+      }
+      p = await drive('R after the drill -> Sticky', (x) => idleOnMap(x) && x.snap.flags.stickyJoined === true, { timeout: 120_000 });
+      await ev(() => { window.__slime.drill = null; });
+      const played = await ev(() => window.__drills);
+      check('R asked for, the drill opens, runs a full bar, and a confirm puts it away', played === 1 && full && closed, { played, full, closed });
+      check('R and the scene goes on after it', since(n, 'phoenix', 'least groovy thing') && party(p.snap) === 'lucky,phoenix,diego,sticky', seen.slice(n).map((l) => l.text).slice(0, 3));
+    });
+
+    // ==== S: THE SPILL with no taps, every tap and Lean Into It; the sting in thirteen once, "It went back." once ===
+    await section('S the grid and the sting', async () => {
+      planFn = (b) => mansionPlan(b);
+      const spill = async (label, pattern, nodes = {}) => {
+        let p = await msetup(label, { through: 'tinker', map: 'ch03_van', x: 6, y: 7, nodes });
+        await ev(gridEarFn, pattern);
+        await clearRec();
+        const n = seen.length;
+        p = await interact(6, 8, `${label}: the side door`, { settle: false });
+        p = await drive(`${label}: the oil -> THE SPILL`, (q) => idleOnMap(q) && q.snap.map === 'ch03_service' && q.snap.flags.gridTaught === true, { timeout: 300_000 });
+        const rec = await lastRec('ch03_spill');
+        const sticky = (rec ? rec.party : []).find((c) => c.id === 'sticky');
+        const bars = [];
+        for (const e of recEv(rec, 'grid')) {
+          if (!sticky || e.who !== sticky.uid) continue;
+          if (e.i === 0) bars.push([]);
+          if (bars.length) bars[bars.length - 1].push(e);
+        }
+        return { p, rec, bars, n };
+      };
+      const landed = (bar) => (bar || []).filter((e) => e.landed).length;
+
+      // No taps: only the one lands, on its own.
+      let r = await spill('S no taps', null);
+      check('S no taps: the one lands on its own and nothing else does, bar after bar', r.bars.length > 0 && r.bars.every((b) => landed(b) === 1 && b[0].landed && !b.some((e) => e.lean)), r.bars.map(landed));
+      check(`S no taps: "${FIRST_BAR[1]}"`, recTexts(r.rec).includes(FIRST_BAR[1]), recTexts(r.rec).slice(0, 6));
+      const music = await ev(() => window.__w3.music.map((m) => m.id));
+      check('S the first win on the grid: the sting in thirteen, and "Better."', r.p.snap.flags.sting138Once === true && music.filter((id) => id === 'win_sting_138').length === 1 && since(r.n, 'lucky', 'Better.'), { music: music.filter((id) => /sting/.test(id)) });
+      // THE SPILL with no taps is a long fight. The band rests before the next one: this section is about the stings.
+      await ev(() => window.__slime.state.party.healAll());
+      let n = seen.length;
+      let p = await fight('unit_1', 'cleared_ch03_pairing', 'S the pairing');
+      check('S the next win: "It went back."', p.snap.flags.stingWentBack === true && since(n, null, 'It went back.'), seen.slice(n).map((l) => l.text).slice(0, 6));
+      p = await fight('pane', 'cleared_ch03_pane', 'S the pane');
+      const music2 = await ev(() => window.__w3.music.map((m) => m.id));
+      check('S and both are once: the sting in thirteen and "It went back."', count(n, null, 'It went back.') === 1 && music2.filter((id) => id === 'win_sting_138').length === 1 && music2.filter((id) => id === 'win_sting').length >= 2, { went: count(n, null, 'It went back.'), music: music2.filter((id) => /sting/.test(id)) });
+
+      // Every tap.
+      r = await spill('S every tap', [1, 1, 1, 1, 1]);
+      const ear = await ev(() => window.__gridEar);
+      const k = landed(r.bars[0]);
+      check('S every tap: the ear presses every accent, and they land', r.bars.length > 0 && k >= 4 && ear.pressed >= 4, { first: r.bars[0], ear });
+      check(`S every tap: the first bar's line matches what landed ("${FIRST_BAR[k >= 5 ? 5 : 3]}")`, recTexts(r.rec).includes(FIRST_BAR[k >= 5 ? 5 : k >= 3 ? 3 : 1]), recTexts(r.rec).slice(0, 6));
+
+      // Lean Into It: no taps, and every missed accent still does half.
+      r = await spill('S Lean Into It', null, { sticky: ['lean_into_it'] });
+      const lean = r.bars[0] || [];
+      const ev0 = r.rec ? r.rec.ev : [];
+      let leaned = 0;
+      for (let i = 0; i < ev0.length; i++) {
+        const e = ev0[i];
+        if (e.type !== 'grid' || !e.lean) continue;
+        for (let j = i + 1; j < ev0.length && ev0[j].type !== 'grid'; j++) if (ev0[j].type === 'damage') { leaned += 1; break; }
+      }
+      check('S Lean Into It: the one lands, and the four misses still hit', landed(lean) === 1 && lean.filter((e) => e.lean).length === 4 && leaned >= 4, { lean, leaned });
+      check(`S Lean Into It: still "${FIRST_BAR[1]}"`, recTexts(r.rec).includes(FIRST_BAR[1]), recTexts(r.rec).slice(0, 6));
+    });
+
+    // ==== T: the pane: THE COLLAR on Lucky, a hit before a crack and after one, BAJONKA gray on it and the Floor Unit stacked
+    await section('T the pane, the collar and the Floor Unit', async () => {
+      let p = await msetup('T', { through: 'pairing', map: 'ch03_service', x: 24, y: 17 });
+      let cursor = null;
+      let called = false;
+      d.onBattleMenu = async (q) => {
+        const me = q.battle.party.find((c) => c.uid === q.battle.actor) || {};
+        if (q.battle.id !== 'ch03_pane' || me.id !== 'lucky' || cursor) return;
+        cursor = await ev(() => {
+          const m = window.__slime.battle.model;
+          const l = m.party().find((c) => c.id === 'lucky');
+          const t = m.targetsFor(l.uid, 'bajonka');
+          const id = (uid) => (m.find(uid) || {}).id;
+          return { targets: t.targets.map(id), gray: Object.fromEntries(Object.entries(t.gray || {}).map(([u, r]) => [id(u), r])), tags: Object.fromEntries(Object.entries(t.tags || {}).map(([u, r]) => [id(u), r])) };
+        });
+      };
+      planFn = (b) => {
+        if (b.id !== 'ch03_pane') return mansionPlan(b);
+        const me = meOf(b);
+        const pane = foes(b).find((c) => c.id === 'smart_pane');
+        const unit = foes(b).find((c) => c.id === 'floor_unit');
+        if (me.id === 'lucky' && unit && !called && cmdOk(b, 'bajonka')) { called = true; return callOn(unit.uid); }
+        if (me.id === 'sticky' && b.round === 1) return { cmd: 'tune' }; // nothing cracked in round 1
+        if ((me.id === 'diego' || me.id === 'phoenix') && pane) return { cmd: 'strum', target: pane.uid };
+        return mansionPlan(b);
+      };
+      const w0 = windows.length;
+      await clearRec();
+      p = await fight('pane', 'cleared_ch03_pane', 'T the pane');
+      d.onBattleMenu = null;
+      const rec = await lastRec('ch03_pane');
+      const mine = windows.slice(w0).filter((w) => w.id === 'ch03_pane' && w.who === 'lucky');
+      const slime = mine.flatMap((w) => (w.riffs || []).filter((r) => r.id === 'pseudopod_slap'));
+      check('T THE COLLAR: SLIME is gray on Lucky\'s list, "It is under the collar."', slime.length > 0 && slime.every((r) => r.disabled && r.reason === 'It is under the collar.'), slime.slice(0, 2));
+      check('T on her cursor the pane is gray, part of the building, and the Floor Unit beside it is a STACK', !!cursor && cursor.targets.includes('smart_pane') && cursor.gray.smart_pane === 'It is part of the building. The building did not sign.' && cursor.tags.floor_unit === 'STACK', cursor);
+      const baj = recEv(rec, 'bajonka')[0];
+      check('T the Floor Unit is stacked: docked, and not its dock', called && !!baj && baj.fate === 'stack' && recHas(rec, 'The Floor Unit is docked. It is not its dock.'), baj);
+      const evs = rec ? rec.ev : [];
+      const hum = evs.findIndex((e) => e.type === 'text' && e.text === 'The glass hums it back. It is rated for four-four.');
+      const crack = evs.findIndex((e) => e.type === 'crack' && !e.spent);
+      const through = evs.findIndex((e) => e.type === 'text' && e.text === 'It goes in through the crack.');
+      check('T a hit before a crack hums back, and the toast says what Sticky\'s accents are for', hum >= 0 && (crack < 0 || hum < crack) && recHas(rec, "The pane is rated for four-four. Sticky's accents crack it."), { hum, crack });
+      check('T a hit after a crack goes in through it', crack >= 0 && through > crack, { crack, through });
+      check('T and the pane is down', p.snap.flags.cleared_ch03_pane === true, p.snap.flags.cleared_ch03_pane);
+    });
+
+    // ==== U: the Ice Sculpture fought (BAJONKA serves it), and outlasted ===========================================
+    await section('U the Ice Sculpture', async () => {
+      let p = await msetup('U fought', { through: 'pane', map: 'ch03_service', x: 24, y: 17 });
+      let called = false;
+      planFn = (b) => {
+        const ice = foes(b).find((c) => c.id === 'ice_sculpture');
+        if (b.id === 'ch03_ice' && ice && !called && meOf(b).id === 'lucky' && cmdOk(b, 'bajonka')) { called = true; return callOn(ice.uid); }
+        return mansionPlan(b);
+      };
+      await clearRec();
+      p = await fight('ice', 'cleared_ch03_ice', 'U the ice, fought');
+      let rec = await lastRec('ch03_ice');
+      const baj = recEv(rec, 'bajonka')[0];
+      check('U BAJONKA serves the Ice Sculpture: it reads, and drips on the signature line', called && !!baj && baj.fate === 'serve' && recHas(rec, 'It reads. It drips on the signature line.'), baj);
+      check('U it is melting, and cannot do anything about that', recHas(rec, 'It is melting. It cannot do anything about that.'), recTexts(rec).slice(0, 3));
+      let n = seen.length;
+      p = await interact(16, 14, 'U the wet floor sign');
+      check('U beaten: a puddle with a jawline', p.snap.flags.cleared_ch03_ice === true && !!ent(p, 'puddle') && since(n, 'narrator', 'A puddle with a jawline.'), p.entities.filter((e) => /puddle|sign|ice/.test(e.id)).map((e) => e.id));
+
+      // Outlasted: the band takes it to a third, then only TUNEs. It melts under a quarter on its own, leans,
+      // Calves, the band is still standing, and it keeps melting.
+      p = await msetup('U outlasted', { through: 'pane', map: 'ch03_service', x: 24, y: 17 });
+      let phase = 'hit';
+      const melt = [];
+      d.onBattleMenu = async (q) => {
+        if (q.battle.id !== 'ch03_ice' || phase === 'hit') return;
+        const r = await lastRec('ch03_ice');
+        if (phase === 'wait' && r && recHas(r, 'The Ice Sculpture calves.')) phase = 'finish';
+      };
+      planFn = (b) => {
+        const ice = foes(b).find((c) => c.id === 'ice_sculpture');
+        if (b.id !== 'ch03_ice' || !ice) return mansionPlan(b);
+        const base = mansionPlan(b);
+        if (base.cmd === 'item' || (base.cmd === 'riff' && ['positive_vibration', 'shared_aura'].includes(base.entry))) return base;
+        if (phase === 'hit' && ice.hp * 3 > ice.maxHp) return base;
+        if (phase === 'hit') phase = 'wait';
+        if (phase !== 'finish') { melt.push({ round: b.round, hp: ice.hp }); return { cmd: 'tune' }; }
+        return base;
+      };
+      await clearRec();
+      n = seen.length;
+      p = await fight('ice', 'cleared_ch03_ice', 'U the ice, outlasted');
+      d.onBattleMenu = null;
+      rec = await lastRec('ch03_ice');
+      const byRound = [...new Map(melt.map((m) => [m.round, m.hp])).entries()];
+      const fell = byRound.length >= 2 && byRound.every(([, hp], i) => i === 0 || hp < byRound[i - 1][1]);
+      check('U outlasted: while the band only TUNEs, it melts a little every round', fell, byRound);
+      check('U it leans over the band under a quarter, and Calves', recHas(rec, 'The Ice Sculpture leans over the band. Something big is about to come off it.') && recHas(rec, 'The Ice Sculpture calves. Half of Laserstein comes down on the band.'), recTexts(rec).filter((t) => /lean|calve/i.test(t)));
+      check('U the band outlasts it: still standing after the Calve, and it is down', p.snap.flags.cleared_ch03_ice === true && p.snap.map === 'ch03_service', { cleared: p.snap.flags.cleared_ch03_ice });
+    });
+
+    // ==== V: the Thought Leader: TALK gray without Sincerity; beaten (BAJONKA serves him); talked down with it =====
+    await section('V the Thought Leader', async () => {
+      let p = await msetup('V beaten', { through: 'pane', map: 'ch03_service', x: 24, y: 17 });
+      let gd = qty(p.snap, 'green_drink');
+      let talk = null;
+      let called = false;
+      d.onBattleMenu = async (q) => {
+        const me = q.battle.party.find((c) => c.uid === q.battle.actor) || {};
+        if (q.battle.id !== 'ch03_thought_leader' || me.id !== 'diego' || talk) return;
+        talk = await ev(() => {
+          const m = window.__slime.battle.model;
+          const dg = m.party().find((c) => c.id === 'diego');
+          const t = m.targetsFor(dg.uid, 'talk');
+          return { targets: t.targets.length, gray: Object.values(t.gray || {}), cmd: (m.commands(dg.uid).find((c) => c.id === 'talk') || null) };
+        });
+      };
+      planFn = (b) => {
+        const tl = foes(b).find((c) => c.id === 'thought_leader');
+        if (b.id === 'ch03_thought_leader' && tl && !called && meOf(b).id === 'lucky' && cmdOk(b, 'bajonka')) { called = true; return callOn(tl.uid); }
+        return mansionPlan(b);
+      };
+      await clearRec();
+      p = await fight('thought_leader', 'cleared_ch03_thought_leader', 'V the Thought Leader, beaten');
+      d.onBattleMenu = null;
+      let rec = await lastRec('ch03_thought_leader');
+      check('V without Sincerity he is gray on Diego\'s TALK: "People are harder, man."', !!talk && talk.gray.length === 1 && talk.gray[0] === 'People are harder, man.', talk);
+      const baj = recEv(rec, 'bajonka')[0];
+      check('V BAJONKA serves him (he is alone): he reads page one out loud', called && !!baj && baj.fate === 'serve' && recHas(rec, 'He reads page one out loud. To the recycling.'), baj);
+      check('V beaten: two Green Drinks', p.snap.flags.cleared_ch03_thought_leader === true && !p.snap.flags.ch03_leaderTalked && qty(p.snap, 'green_drink') === gd + 2, { before: gd, after: qty(p.snap, 'green_drink') });
+
+      p = await msetup('V talked down', { through: 'pane', map: 'ch03_service', x: 24, y: 17, nodes: { diego: ['raw_potato', 'sincerity'] } });
+      gd = qty(p.snap, 'green_drink');
+      planFn = (b) => {
+        const tl = foes(b).find((c) => c.id === 'thought_leader');
+        if (b.id !== 'ch03_thought_leader' || !tl) return mansionPlan(b);
+        if (meOf(b).id === 'diego' && cmdOk(b, 'talk')) return { cmd: 'talk', target: tl.uid };
+        return { cmd: 'tune' };
+      };
+      await clearRec();
+      p = await fight('thought_leader', 'cleared_ch03_thought_leader', 'V the Thought Leader, talked down');
+      rec = await lastRec('ch03_thought_leader');
+      check('V with Sincerity Diego talks him down: slide two is a lake, and he goes home', p.snap.flags.ch03_leaderTalked === true && recHas(rec, 'He shows Diego slide two. It is a picture of a lake. He goes home.'), recTexts(rec).slice(-4));
+      check('V talked down: three Green Drinks', qty(p.snap, 'green_drink') === gd + 3, { before: gd, after: qty(p.snap, 'green_drink') });
+    });
+
+    // ==== W: SMALL PLATES (the tab refused and taken; bailed, retried, won; left with Diego down; closed at load-in)
+    //      and [Say "synergy"] taken and passed over ==============================================================
+    await section('W SMALL PLATES and synergy', async () => {
+      let p = await msetup('W the board', { through: 'backdoor', map: 'ch03_service', x: 24, y: 17 });
+      let n = seen.length;
+      choice.tab = 'Leave it';
+      p = await interact(7, 1, 'W the board, the tray left');
+      check('W the tray refused: no tab', since(n, 'narrator', 'SMALL PLATES. TRAY 6.') && !p.snap.flags.ch03_smallPlatesTaken && !has(p.snap, 'tab_small_plates'), p.snap.flags.ch03_smallPlatesTaken);
+      choice.tab = 'Take a tab';
+      p = await interact(7, 1, 'W the board, a tab taken');
+      check('W the tray taken: a tab', p.snap.flags.ch03_smallPlatesTaken === true && has(p.snap, 'tab_small_plates'), p.snap.inventory.map((e) => e.id));
+      n = seen.length;
+      p = await interact(7, 1, 'W the board again');
+      check('W once the tab is taken the board does not ask again', !since(n, 'narrator', 'SMALL PLATES. TRAY 6.') && since(n, 'narrator', 'DOME POLISH: DONE.'), seen.slice(n).map((l) => l.text));
+
+      // At the gala: bail, then the retry, won by TALK.
+      const atTable = { through: 'networked', map: 'ch03_gala', x: 28, y: 13, flags: { ch03_smallPlatesTaken: true }, give: [['tab_small_plates', 1]] };
+      p = await msetup('W bailed', atTable);
+      const chops0 = Object.fromEntries(p.snap.party.map((m) => [m.id, m.chops]));
+      const w0 = windows.length;
+      planFn = (b) => (b.id === 'ch03_small_plates' ? { cmd: 'bail' } : mansionPlan(b));
+      n = seen.length;
+      p = await interact(28, 10, 'W the tray, bailed');
+      p = await driveIdle('W after the bail');
+      const first = windows.slice(w0).filter((w) => w.id === 'ch03_small_plates');
+      const lucky = first.find((w) => w.who === 'lucky');
+      check('W SMALL PLATES: Sticky is with the amp, three on stage', first.length > 0 && first.every((w) => ['lucky', 'phoenix', 'diego'].includes(w.who)), first.map((w) => w.who));
+      check('W everything that makes a sound is gray: "Not here. Not in the turtleneck."', first.every((w) => cmdOf(w, 'strum') && cmdOf(w, 'strum').disabled && cmdOf(w, 'strum').reason === 'Not here. Not in the turtleneck.'), first.map((w) => cmdOf(w, 'strum')).slice(0, 2));
+      check('W BAJONKA is gray in it, with its reason', !!lucky && !!cmdOf(lucky, 'bajonka') && cmdOf(lucky, 'bajonka').disabled && cmdOf(lucky, 'bajonka').reason === 'She found the green room. She is keeping it found.', lucky && cmdOf(lucky, 'bajonka'));
+      check('W bailed: back at the table, the tray still on it, no jammy', p.snap.map === 'ch03_gala' && !p.snap.flags.ch03_smallPlatesDone && p.snap.party.every((m) => m.chops === chops0[m.id]), { done: p.snap.flags.ch03_smallPlatesDone });
+      planFn = (b) => {
+        if (b.id !== 'ch03_small_plates') return mansionPlan(b);
+        const plate = foes(b)[0];
+        if (meOf(b).id === 'diego' && plate && cmdOk(b, 'talk')) return { cmd: 'talk', target: plate.uid };
+        return { cmd: 'tune' };
+      };
+      let t0 = await toastsAt();
+      p = await interact(28, 10, 'W the tray, retried');
+      p = await driveIdle('W after the tray');
+      const toasts = await toastsSince(t0);
+      check('W retried and won by talking: the jammy for four, Sticky with the amp included', p.snap.flags.ch03_smallPlatesDone === true && ['lucky', 'phoenix', 'diego', 'sticky'].every((id) => (p.snap.party.find((m) => m.id === id) || {}).chops === chops0[id] + 1) && toasts.some((t) => t.startsWith('JAMMY +1.')), { chops: p.snap.party.map((m) => [m.id, m.chops]), toasts });
+      n = seen.length;
+      const b1 = d.battleLog.length;
+      p = await interact(28, 10, 'W the table, after');
+      check('W the tray is empty: the appetizers float, and no fight', since(n, 'narrator', 'The appetizers float.') && !d.battleLog.slice(b1).some((e) => e.id === 'ch03_small_plates'), seen.slice(n).map((l) => l.text));
+
+      // Diego down: nobody can talk a canapé off the tray, so the band leaves.
+      p = await msetup('W Diego down', { ...atTable, hpOf: { diego: 0 } });
+      const w1 = windows.length;
+      planFn = (b) => (b.id === 'ch03_small_plates' ? { cmd: 'bail' } : mansionPlan(b));
+      p = await interact(28, 10, 'W the tray, Diego down');
+      p = await driveIdle('W after, Diego down');
+      const down = windows.slice(w1).filter((w) => w.id === 'ch03_small_plates');
+      check('W with Diego down there is no TALK on stage, and the band leaves the tray where it is', down.length > 0 && down.every((w) => w.who !== 'diego' && (!cmdOf(w, 'talk') || cmdOf(w, 'talk').disabled)) && !p.snap.flags.ch03_smallPlatesDone && p.snap.map === 'ch03_gala', { who: down.map((w) => w.who), done: p.snap.flags.ch03_smallPlatesDone });
+
+      // Closed at load-in: the table and the board.
+      p = await msetup('W after load-in', { ...atTable, through: 'water' });
+      n = seen.length;
+      const b0 = d.battleLog.length;
+      p = await interact(28, 10, 'W the table after load-in');
+      check('W after load-in the tray is gone: the appetizers float, no fight', since(n, 'narrator', 'The appetizers float.') && !d.battleLog.slice(b0).some((e) => e.id === 'ch03_small_plates'), seen.slice(n).map((l) => l.text));
+      p = await msetup('W the board after load-in', { through: 'water', map: 'ch03_service', x: 24, y: 17 });
+      n = seen.length;
+      p = await interact(7, 1, 'W the board after load-in');
+      check('W and the board no longer offers a tab', !since(n, 'narrator', 'SMALL PLATES. TRAY 6.') && since(n, 'narrator', 'DOME POLISH: DONE.'), seen.slice(n).map((l) => l.text));
+
+      // [Say "synergy"]: asked once, by the first guest you talk to.
+      for (const [label, pick] of [['taken', 'Say "synergy"'], ['passed over', 'Say nothing']]) {
+        p = await msetup(`W synergy ${label}`, { through: 'networked', map: 'ch03_gala', x: 12, y: 18 });
+        choice.synergy = pick;
+        const m0 = d.menus.length;
+        n = seen.length;
+        p = await interact(5, 9, `W the first guest, ${label}`);
+        p = await interact(8, 4, `W the second guest, ${label}`);
+        const asked = d.menus.slice(m0).filter((m) => m.labels[0] === 'Say "synergy"');
+        const said = since(n, 'lucky', '...Synergy.') && since(n, 'guest', 'Deeply.');
+        check(`W [Say "synergy"] ${label}: asked once, and ${pick === 'Say nothing' ? 'nothing is said' : 'Lucky says it'}`, asked.length === 1 && (pick === 'Say nothing' ? !said && !p.snap.flags.ch03_saidSynergy : said && p.snap.flags.ch03_saidSynergy === true), { asked: asked.length, flag: p.snap.flags.ch03_saidSynergy });
+      }
+    });
+
+    // ==== X: networking: sincerity, jargon, silence to the mercy line, and played by hand ==========================
+    await section('X networking', async () => {
+      const netState = () => ev(() => {
+        const sm = window.__slime.game.scene;
+        if (!sm.isActive('Networking')) return null;
+        const nw = sm.getScene('Networking');
+        return { open: !!nw.listResolve, sel: nw.listSel, kinds: (nw.listItems || []).map((i) => i.kind), marks: (nw.listItems || []).map((i) => !!i.mark), roi: nw.roi, n: nw.exchanges };
+      });
+      /** Answer every reply list with `kind`, through the real keys. */
+      const byHand = async (label, kind) => {
+        const t0 = Date.now();
+        const lists = [];
+        while (Date.now() - t0 < 240_000) {
+          const p = await drive(`${label}: the pitch`, (q) => !q.uiBusy, { timeout: 60_000 });
+          const net = await netState();
+          if (!net) { if (idleOnMap(p) && p.snap.flags.networked) return lists; await sleep(80); continue; }
+          if (!net.open) { await sleep(60); continue; }
+          lists.push(net);
+          let steps = (net.kinds.indexOf(kind) - net.sel + net.kinds.length) % net.kinds.length;
+          while (steps-- > 0) await press('down');
+          await press('confirm');
+          await sleep(150);
+        }
+        throw new Error(`${label}: the pitch did not end`);
+      };
+      const pitch = async (label, mode, kind = null, nodes = {}) => {
+        let p = await msetup(label, { through: 'keynote', map: 'ch03_gala', x: 28, y: 14, nodes });
+        await ev((v) => { window.__slime.networking = v; }, mode);
+        const gd = qty(p.snap, 'green_drink');
+        const n = seen.length;
+        p = await interact(28, 11, `${label}: Diego at the hors d'oeuvres table`, { settle: false });
+        const lists = kind ? await byHand(label, kind) : [];
+        p = await driveIdle(`${label}: after`);
+        await ev(() => { window.__slime.networking = null; });
+        const jobs = seen.slice(n).filter((l, i, a) => /Steve Jobs/.test(l.text) && !(i > 0 && a[i - 1].text === l.text)).length;
+        return { p, n, gd, lists, jobs, mercy: since(n, 'narrator', MERCY_LINE), bag: qty(p.snap, 'green_drink') - gd };
+      };
+      const done = (r) => r.p.snap.flags.networked === true && has(r.p.snap, 'trunk_fund_card') && r.jobs === 1 && !r.p.snap.flags.bench_diego && r.p.followers.some((f) => f.id === 'diego');
+      let r = await pitch('X sincerity', 'sincere');
+      check('X on sincerity: the bar is filled by play, the gift bag, the card, and "Steve Jobs" once', done(r) && r.p.snap.flags.ch03_roiByPlay === true && r.bag === 2 && !r.mercy, { byPlay: r.p.snap.flags.ch03_roiByPlay, bag: r.bag, jobs: r.jobs });
+      r = await pitch('X jargon', 'jargon');
+      check('X on jargon: he talks himself into it, the card and no gift bag', done(r) && r.p.snap.flags.ch03_roiByPlay === false && r.bag === 0 && r.mercy, { byPlay: r.p.snap.flags.ch03_roiByPlay, bag: r.bag, mercy: r.mercy });
+      r = await pitch('X silence', 'play', 'silence');
+      check('X on silence, by hand: ten exchanges of Diego eating, then the mercy line', done(r) && r.lists.length === MAX_EXCHANGES && r.p.snap.vars.ch03_pitches === MAX_EXCHANGES && r.mercy && r.p.snap.flags.ch03_roiByPlay === false && r.bag === 0, { lists: r.lists.length, pitches: r.p.snap.vars.ch03_pitches, roi: r.p.snap.vars.ch03_roi, bag: r.bag });
+      r = await pitch('X by hand', 'play', 'sincere', { diego: ['raw_potato', 'sincerity'] });
+      check('X played by hand, every honest answer: the bar fills in four, by play, and the gift bag', done(r) && r.lists.length === 4 && r.p.snap.vars.ch03_roi === 100 && r.p.snap.flags.ch03_roiByPlay === true && r.bag === 2 && !r.mercy, { lists: r.lists.length, roi: r.p.snap.vars.ch03_roi, bag: r.bag });
+      check('X with Sincerity the honest answer carries the small potato, wherever it sits on the list', r.lists.length > 0 && r.lists.every((l) => l.marks[l.kinds.indexOf('sincere')] && l.marks.filter(Boolean).length === 1) && new Set(r.lists.map((l) => l.kinds.indexOf('sincere'))).size > 1, r.lists.map((l) => l.kinds.join('/')));
+    });
+
+    // ==== Y1: the Dome on the free accent alone, to the mercy line; the Truffle stacked; lost to DONENESS and retried
+    //      from the silent autosave, the Truffle beaten; rent with less than $4; the last clipboard declined =========
+    await section('Y1 the Dome, lost and retried', async () => {
+      let p = await msetup('Y1', { through: 'water', map: 'ch03_dining_hall', x: 14, y: 16, facing: 'up', money: 2, save: true });
+      await ev(gridEarFn, null);
+      let stacked = false;
+      planFn = (b) => {
+        if (b.id !== 'ch03_dinner_service') return mansionPlan(b);
+        const me = meOf(b);
+        const fs = foes(b);
+        const base = mansionPlan(b);
+        if (base.cmd === 'item' || (base.cmd === 'riff' && ['positive_vibration', 'shared_aura'].includes(base.entry))) return base;
+        if ((me.status || []).includes('TARGETED')) return { cmd: 'tune' };
+        const truffle = fs.find((c) => c.id === 'truffle');
+        if (me.id === 'lucky' && truffle && !stacked && cmdOk(b, 'bajonka')) { stacked = true; return callOn(truffle.uid); }
+        const dome = fs.find((c) => c.id === 'the_dome');
+        // Sticky plays the grid until Shannon counts it for him; nobody taps. Then he only TUNEs.
+        if (me.id === 'sticky') return dome && b.round <= 4 && b.riffs.some((x) => x.id === 'thirteen_eight' && !x.disabled) ? { cmd: 'riff', entry: 'thirteen_eight', target: dome.uid } : { cmd: 'tune' };
+        const crowd = fs.filter((c) => !['the_dome', 'laser_emitter', 'laserstein', 'truffle'].includes(c.id) && !c.offMenu);
+        if (crowd.length) return { cmd: 'strum', target: crowd.sort((x, y) => x.hp - y.hp)[0].uid };
+        return { cmd: 'tune' };
+      };
+      await clearRec();
+      const n0 = seen.length;
+      const m0 = d.menus.length;
+      p = await interact(15, 14, 'Y1 the crack in the curtains', { settle: false });
+      p = await drive('Y1 the main course -> the Dome -> lost', (x) => x.scene === 'GameOver', { allowGameOver: true, predFirst: true, timeout: 600_000 });
+      let rec = await lastRec('ch03_dinner_service');
+      const sticky = (rec ? rec.party : []).find((c) => c.id === 'sticky');
+      const bars = recEv(rec, 'grid').filter((e) => sticky && e.who === sticky.uid);
+      check('Y1 nobody taps: only the free accent lands, bar after bar', bars.length > 0 && bars.filter((e) => e.landed).length === bars.filter((e) => e.i === 0).length && bars.every((e) => e.landed === (e.i === 0)), bars.filter((e) => e.landed).length);
+      check('Y1 the mercy line at the end of round 4', recEv(rec, 'say').some((e) => e.text === "It's THREE, THREE, THREE, TWO, TWO! COUNT IT!"), recEv(rec, 'say').map((e) => e.text).slice(0, 8));
+      check('Y1 the Truffle stacked: it wanted a manager', stacked && recEv(rec, 'bajonka').some((e) => e.fate === 'stack') && recHas(rec, 'The Truffle wanted a manager. One came.'), recEv(rec, 'bajonka'));
+      check('Y1 DONENESS reaches 100: "Dinner is served."', recHas(rec, 'Dinner is served.') && p.scene === 'GameOver', recTexts(rec).slice(-4));
+      check('Y1 the curtain lifts THE COLLAR: Lucky is out of the turtleneck, and SLIME is open in the Dome', windows.filter((w) => w.id === 'ch03_dinner_service' && w.who === 'lucky').every((w) => !(w.riffs || []).some((x) => x.reason === 'It is under the collar.')) && (await ev(() => window.__slime.state.party.get('lucky').equip.wear)) !== 'black_turtleneck', null);
+
+      // CONTINUE: the silent autosave after the curtain, the retry, and the band plays it right this time.
+      await ev(gridEarFn, [1, 1, 1, 1, 1]);
+      planFn = (b) => mansionPlan(b);
+      choice.save = 'DECLINE';
+      const n1 = seen.length;
+      await clearRec();
+      p = await drive('Y1 game over -> CONTINUE -> the retry', (x) => x.scene === 'Battle', { allowGameOver: true, predFirst: true, timeout: 120_000 });
+      check('Y1 CONTINUE: the silent autosave, "From the top.", and the main course is not served twice', since(n1, 'shannon', 'From the top. And this time, mean it.') && count(n0, 'lucky', 'Quiet. Laserstein is bringing out the main course.') === 1, seen.slice(n1).map((l) => l.text).slice(0, 4));
+      p = await drive('Y1 the retry -> the vacuum -> rent -> the stinger -> the clipboard', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 600_000 });
+      rec = await lastRec('ch03_dinner_service');
+      const truffle = (rec ? rec.enemies : []).filter((c) => c.id === 'truffle').map((c) => c.uid);
+      check('Y1 the retry is won: the Dome comes down, and the Truffle never walks', p.snap.flags.domeDown === true && truffle.length > 0 && recEv(rec, 'ko').some((e) => e.who === (rec.enemies.find((c) => c.id === 'the_dome') || {}).uid) && !recHas(rec, 'It does not look back.'), { truffle, ko: recEv(rec, 'ko').map((e) => e.who) });
+      const autos = d.menus.slice(m0).filter((m) => m.labels.includes('DECLINE'));
+      check('Y1 the autosaves ask nothing: the only clipboard is the last one', autos.length === 1 && autos[0].labels.slice(0, 2).join(' ').includes('INITIAL HERE TO END CHAPTER 3') && autos[0].labels[autos[0].pick] === 'DECLINE', autos.map((m) => m.labels));
+      const status = await ev(() => window.__w3.status.slice());
+      check('Y1 two dollars at the rent: autopay takes nothing', p.snap.money === 2 && !status.some((t) => /AUTOPAY/.test(t || '')) && since(n1, 'phoenix', 'My brain thinks it always leaves four.'), { money: p.snap.money, status: status.filter(Boolean).slice(-4) });
+      const kept = await ev(() => [1, 2, 3].map((k) => JSON.parse(localStorage.getItem(`smfos.save.${k}`) || 'null')).filter(Boolean).map((s) => ({ map: s.map, end: !!s.flags.ch3Complete, dome: !!s.flags.ch03_domeStarted })));
+      check('Y1 the last clipboard declined: the title comes anyway, and no page holds the end of the chapter', p.snap.flags.ch3Complete === true && kept.length > 0 && kept.every((s) => !s.end), kept);
+    });
+
+    // ==== Y2: the Dome's moving parts: Laserstein served (the course struck, the schedule unmoved), the emitters gray on
+    //      her cursor, the Truffle talked down, a heckle tuned into NOTED, SEAR tuned through and eaten, both emitters
+    //      down and rebooted, and each Sync used and gray with its reason ===========================================
+    await section('Y2 the Dome, every part of it', async () => {
+      let p = await msetup('Y2', { through: 'water', map: 'ch03_dining_hall', x: 14, y: 16, facing: 'up', nodes: { lucky: ['long_leg', 'play_fast'], phoenix: ['tupperware', 'lock_in'], sticky: ['odd_accent'] } });
+      await ev(gridEarFn, [1, 1, 1, 1, 1]);
+      // The four Syncs that came with Sticky and the turtlenecks; the rest are Chapter 2's.
+      const NEW_SYNCS = ['no_guitar_solo', 'math_rock', 'rhythm_section', 'low_end_man'];
+      let cursor = null;
+      let served = false;
+      const used = new Set();
+      // emitters: take both out; hold: they have rebooted, keep the dome standing until SEAR has swept; dome: play it out.
+      let phase = 'emitters';
+      d.onBattleMenu = async (q) => {
+        if (q.battle.id !== 'ch03_dinner_service') return;
+        const me = q.battle.party.find((c) => c.uid === q.battle.actor) || {};
+        // Her cursor as the fight opens, before anyone has played: both emitters lit, Laserstein at the cart.
+        if (!cursor) {
+          cursor = await ev(() => {
+            const m = window.__slime.battle.model;
+            const l = m.party().find((c) => c.id === 'lucky');
+            const t = m.targetsFor(l.uid, 'bajonka');
+            const id = (uid) => (m.find(uid) || {}).id;
+            return { targets: t.targets.map(id), gray: Object.entries(t.gray || {}).map(([u, r]) => [id(u), r]), tags: Object.entries(t.tags || {}).map(([u, r]) => [id(u), r]) };
+          });
+        }
+        const r = await lastRec('ch03_dinner_service');
+        if (phase === 'emitters' && r && recHas(r, 'The emitters reboot. The rotisserie turns again.')) phase = 'hold';
+        if (phase === 'hold' && r && (recHas(r, 'It goes over whoever was tuning.') || q.battle.round >= 20)) phase = 'dome';
+      };
+      planFn = (b) => {
+        if (b.id !== 'ch03_dinner_service') return mansionPlan(b);
+        const me = meOf(b);
+        const fs = foes(b);
+        const base = mansionPlan(b);
+        if (base.cmd === 'item' || (base.cmd === 'riff' && ['positive_vibration', 'shared_aura'].includes(base.entry))) return base;
+        // SEAR: everyone TUNEs out of the way but Lucky, who keeps playing and is where the lasers land.
+        if ((me.status || []).includes('TARGETED')) return me.id === 'lucky' ? { cmd: 'strum', target: (fs.find((c) => !['the_dome', 'laserstein', 'truffle'].includes(c.id)) || fs[0]).uid } : { cmd: 'tune' };
+        if ((me.status || []).includes('HECKLED')) return { cmd: 'tune' };
+        const chef = b.enemies.find((c) => c.id === 'laserstein' && alive(c));
+        if (me.id === 'lucky' && chef && !served && cmdOk(b, 'bajonka')) { served = true; return callOn(chef.uid); }
+        const truffle = fs.find((c) => c.id === 'truffle');
+        // Diego talks the Truffle down once SEAR has swept: a walk before then would leave the hole where SEAR goes.
+        if (me.id === 'diego' && truffle && phase === 'dome' && cmdOk(b, 'talk')) return { cmd: 'talk', target: truffle.uid };
+        const emitters = fs.filter((c) => c.id === 'laser_emitter');
+        const dome = fs.find((c) => c.id === 'the_dome');
+        const crowd = fs.filter((c) => !['the_dome', 'laser_emitter', 'laserstein', 'truffle'].includes(c.id) && !c.offMenu);
+        const aim = emitters.length ? emitters[0] : crowd.length ? crowd[0] : null;
+        if (me.id === 'lucky' || me.id === 'phoenix' || me.id === 'diego') {
+          const s = (b.syncs || []).find((x) => NEW_SYNCS.includes(x.id) && !x.disabled && !used.has(x.id));
+          if (s) { used.add(s.id); return { cmd: 'riff', entry: s.id, target: (aim || dome).uid }; }
+          if (me.id === 'lucky') {
+            const dry = (b.syncs || []).find((x) => NEW_SYNCS.includes(x.id) && x.disabled && !used.has(x.id) && / is dry\.$/.test(x.reason || ''));
+            const who = dry ? b.party.find((c) => `${c.name} is dry.` === dry.reason && alive(c)) : null;
+            if (who && b.riffs.some((x) => x.id === 'splatter' && !x.disabled)) return { cmd: 'riff', entry: 'splatter', target: who.uid };
+          }
+        }
+        if (phase === 'dome') return base.target && truffle && base.target === truffle.uid && dome ? { cmd: 'strum', target: dome.uid } : base;
+        if (!aim) return { cmd: 'tune' };
+        if (me.id === 'sticky') return b.riffs.some((x) => x.id === 'thirteen_eight' && !x.disabled) ? { cmd: 'riff', entry: 'thirteen_eight', target: aim.uid } : { cmd: 'tune' };
+        return { cmd: 'strum', target: aim.uid };
+      };
+      const w0 = windows.length;
+      await clearRec();
+      choice.save = 'DECLINE';
+      p = await interact(15, 14, 'Y2 the crack in the curtains', { settle: false });
+      p = await drive('Y2 the Dome -> the title', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 900_000 });
+      d.onBattleMenu = null;
+      const rec = await lastRec('ch03_dinner_service');
+      const evs = rec ? rec.ev : [];
+      const roundAt = (i) => { let r = 0; for (let j = 0; j <= i; j++) if (evs[j].type === 'round') r = evs[j].n; return r; };
+      const bi = evs.findIndex((e) => e.type === 'bajonka');
+      const r0 = bi >= 0 ? roundAt(bi) : 0;
+      const struck = evs.slice(bi).find((e) => e.type === 'setlist' && e.noteStruck);
+      const nextServed = evs.slice(bi).find((e) => e.type === 'text' && /^Laserstein: /.test(e.text || '') && roundAt(evs.indexOf(e)) > r0);
+      check('Y2 Laserstein served: "Finally. A professional."', served && bi >= 0 && evs[bi].fate === 'serve' && recHas(rec, 'Laserstein has been served. The kitchen waits.') && recEv(rec, 'say').some((e) => e.text === 'Finally. A professional.'), evs[bi]);
+      check('Y2 the course he would have served is struck on the SETLIST', !!struck && struck.noteText === `NEXT: ${COURSES[domeCourse(r0)]}` && !evs.some((e, i) => i > bi && roundAt(i) === r0 && e.type === 'text' && e.text === `Laserstein: ${COURSES[domeCourse(r0)]}.`), { struck, r0 });
+      check('Y2 and the schedule does not slip: the next course is the next round\'s', !!nextServed && nextServed.text === `Laserstein: ${COURSES[domeCourse(roundAt(evs.indexOf(nextServed)))]}.`, { next: nextServed && nextServed.text, round: nextServed && roundAt(evs.indexOf(nextServed)) });
+      const grayIds = cursor ? cursor.gray.map(([id]) => id) : [];
+      check('Y2 on her cursor the emitters and the dome are gray, part of the building', !!cursor && cursor.gray.filter(([id]) => id === 'laser_emitter').length === 2 && grayIds.includes('the_dome') && cursor.gray.every(([, r]) => r === 'It is part of the building. The building did not sign.') && cursor.tags.some(([id, t]) => id === 'laserstein' && t === 'SERVE'), cursor);
+      check('Y2 the Truffle talked down: it walks, and leaves a hole in the menu', recHas(rec, 'It does not look back. It was never facing anyone.') && recHas(rec, 'Laserstein reads the menu. There is a hole in the menu.'), recTexts(rec).filter((t) => /Truffle|hole|cloche/.test(t)));
+      check('Y2 a heckle tuned into NOTED', recTexts(rec).some((t) => / takes the note\.$/.test(t)) && recEv(rec, 'say').some((e) => e.text === HECKLES[0].line), recTexts(rec).filter((t) => /note/.test(t)));
+      const sweepAt = evs.findIndex((e) => e.type === 'text' && e.text === 'SEAR. The lasers sweep the stage.');
+      const luckyUid = (rec.party.find((c) => c.id === 'lucky') || {}).uid;
+      // A sweep can roll a miss on Lucky like any hit: that is still where the lasers land.
+      const eaten = sweepAt >= 0 && evs.slice(sweepAt, sweepAt + 40).some((e) => e.type === 'damage' && e.target === luckyUid);
+      check('Y2 SEAR tuned through: it goes over whoever was tuning, and the lasers land on Lucky, who was not', sweepAt >= 0 && recHas(rec, 'It goes over whoever was tuning.') && eaten, { sweepAt, eaten, luckyUid, after: sweepAt >= 0 ? evs.slice(sweepAt, sweepAt + 25).map((e) => `${e.type}:${e.target || e.who || e.text || ''}:${e.amount ?? ''}`) : [] });
+      check('Y2 both emitters down: the rotisserie stops, DONENESS comes down, and they reboot', ['Both emitters are out. The rotisserie stops.', 'The rotisserie slows. DONENESS comes down.', 'The emitters reboot. The rotisserie turns again.'].every((t) => recHas(rec, t)), recTexts(rec).filter((t) => /emitter|rotisserie/i.test(t)));
+      const syncs = recEv(rec, 'sync').map((e) => e.sync);
+      check('Y2 each Sync is used', NEW_SYNCS.every((id) => syncs.includes(id)), syncs);
+      const grayed = {};
+      for (const w of windows.slice(w0).filter((x) => x.id === 'ch03_dinner_service')) for (const s of w.syncs || []) if (s.disabled && s.reason) (grayed[s.id] = grayed[s.id] || new Set()).add(s.reason);
+      check('Y2 and each one is gray with its reason', NEW_SYNCS.every((id) => grayed[id] && grayed[id].size > 0), Object.fromEntries(Object.entries(grayed).map(([k, v]) => [k, [...v]])));
+      check('Y2 and the Dome comes down', p.snap.flags.domeDown === true, p.snap.flags.domeDown);
+    });
+
+    // ==== Z: the mansion everywhere: everything that talks, every map edge, every way out both ways =================
+    await section('Z the mansion everywhere', async () => {
+      avoiding = true;
+      // The van, the second half.
+      let p = await msetup('Z the van', { through: 'spill', map: 'ch03_van', x: 6, y: 7 });
+      p = await sweep('Z the van', { skip: ['side_door'] });
+      await edges('Z the van');
+      p = await interact(6, 8, 'Z the side door');
+      p = await driveIdle('Z the service corridor from the van');
+      check('Z the van\'s side door opens on the service corridor', p.snap.map === 'ch03_service', pos(p));
+      p = await goTo(24, 18, 'Z back to the van', { until: (q) => q.snap.map !== 'ch03_service' });
+      p = await driveIdle('Z the van again');
+      check('Z and the corridor\'s way out leads back to the van', p.snap.map === 'ch03_van', pos(p));
+      // The service corridor, the back door found.
+      p = await msetup('Z the corridor', { through: 'networked', map: 'ch03_service', x: 24, y: 17, flags: { cleared_ch03_ice: true, cleared_ch03_thought_leader: true } });
+      choice.tab = 'Leave it';
+      p = await sweep('Z the corridor');
+      await edges('Z the corridor');
+      p = await thereAndBack('Z the corridor and the gala', [12, 1], 'ch03_gala', [12, 21]);
+      // The gala.
+      p = await msetup('Z the gala', { through: 'networked', map: 'ch03_gala', x: 12, y: 18 });
+      p = await sweep('Z the gala');
+      await edges('Z the gala');
+      p = await thereAndBack('Z the gala and the hall', [0, 11], 'ch03_hall', [23, 3]);
+      // The hall outside the green room, before the Synergy Triad.
+      p = await msetup('Z the hall', { through: 'networked', map: 'ch03_hall', x: 22, y: 3 });
+      // The green room is shut: the panel, the mirrors and its two doors are on the other side of it.
+      p = await sweep('Z the hall', { skip: ['green_room_shut', 'panel', 'mirror_1', 'mirror_2', 'back_door_shut', 'stage_door_shut'] });
+      await edges('Z the hall');
+      // The green room after load-in.
+      p = await msetup('Z the green room', { through: 'water', map: 'ch03_hall', x: 22, y: 10 });
+      p = await sweep('Z the green room');
+      await edges('Z the green room');
+      p = await thereAndBack('Z the green room and the stage', [4, 10], 'ch03_dining_hall', [0, 16]);
+      p = await thereAndBack('Z the green room and the corridor', [23, 10], 'ch03_service', [27, 1]);
+      // The dining hall, behind the curtain.
+      p = await msetup('Z the dining hall', { through: 'water', map: 'ch03_dining_hall', x: 3, y: 16 });
+      choice.stage = 'Not yet';
+      // Backstage: the diners, Laserstein and the cart are out front, past the curtain. Three curtains stand behind
+      // the amp and the kit.
+      p = await sweep('Z the dining hall', { skip: ['diner_1', 'diner_2', 'diner_3', 'diner_4', 'diner_5', 'diner_6', 'diner_7', 'diner_8', 'laserstein', 'cart', 'curtain_12', 'curtain_17', 'curtain_18'] });
+      await edges('Z the dining hall');
+      check('Z the crack in the curtains asks first, and [Not yet] waits', d.menus.some((m) => m.labels[0] === 'Take the stage' && m.pick === 1) && !p.snap.flags.splatter, pos(p));
+      avoiding = false;
+      await ev(() => { window.__pathAvoid = null; });
+      const words = seen.filter((l) => /\bjar\b/i.test(l.text));
+      check('Z nobody says the word', words.length === 0, words);
     });
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

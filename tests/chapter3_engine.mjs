@@ -3,7 +3,9 @@
 // (src/data/maps/dev_quiet.json) and its four dev fights prove, in a real browser, what the fast suites prove in
 // Node: the room's word on the field and in battle, the Shush and the chase it starts, the deadline clock, the
 // bench and a carried status, whispers and small type, the library slip, the words that fill the screen, the TABS
-// page, the pickup helpers, the save point's new page, TALK, and BAJONKA. Every section starts from a save made
+// page, the pickup helpers, the save point's new page, TALK, and BAJONKA; and from part two the thirteen-step grid
+// tapped by hand, a crack, SPLATTER and a Sync, the collar (THE COLLAR, the portrait strip, the return at the curtain),
+// Sticky's word face, the drill, and the networking scene. Every section starts from a save made
 // here and ends in a state the next one does not depend on, so one failure does not hide the rest.
 //
 //   node tests/chapter3_engine.mjs              (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
@@ -25,7 +27,7 @@ const isWhite = (c) => c === '#f8f8f8' || c === '#ffffff';
 function hooksFn() {
   const s = window.__slime;
   const sv = s.services;
-  const T = window.__t = window.__t || { toasts: [], strip: [], frames: [], logging: false, freezeOn: null, frozen: null };
+  const T = window.__t = window.__t || { toasts: [], strip: [], frames: [], events: [], logging: false, freezeOn: null, frozen: null };
   if (sv.ui && !sv.ui.__ch3hooked) {
     const orig = sv.ui.toast.bind(sv.ui);
     sv.ui.toast = (text, ...rest) => { T.toasts.push(String(text)); return orig(text, ...rest); };
@@ -36,6 +38,13 @@ function hooksFn() {
   const tick = () => {
     try {
       const b = sv.battle;
+      // The scene drains the model's events as it plays them; keep the ones the grid sections read.
+      if (b && b.model && !b.model.__ch3rec) {
+        const m = b.model;
+        const emit = m.emit.bind(m);
+        m.emit = (ev) => { if (ev && ['grid', 'damage', 'text', 'crack'].includes(ev.type)) T.events.push({ ...ev }); return emit(ev); };
+        m.__ch3rec = true;
+      }
       if (b && b.hud) {
         const proto = Object.getPrototypeOf(b.hud);
         if (!proto.__ch3hooked) {
@@ -119,6 +128,15 @@ function extraFn() {
   }
   const top = ui && ui._stack ? ui._stack[ui._stack.length - 1] : null;
   out.hints = top && Array.isArray(top.items) ? top.items.map((it) => it.hint ?? null) : null;
+  // The dialogue box on top: its portrait, the collar strip over it, and the word face.
+  out.box = top && top.portraitId !== undefined && typeof top.forceClose === 'function'
+    ? { who: top.who || null, state: top.state, portrait: top.portraitId || null, strip: top.portraitStrip ? { w: top.portraitStrip.width, h: top.portraitStrip.height, frame: top.portraitStrip.frame && top.portraitStrip.frame.name !== '__BASE' ? top.portraitStrip.frame.name : null } : null, wordFace: !!top.wordFace, color: top.textColor || null }
+    : null;
+  const sm = s.game.scene;
+  if (sm.isActive('Networking')) {
+    const nw = sm.getScene('Networking');
+    out.net = { list: nw.listResolve ? nw.listItems.map((it) => it.kind) : null, sel: nw.listSel, roi: nw.roi, shown: nw.shown, exchanges: nw.exchanges, marks: nw.listObjs.length, balloon: nw.balloonText ? nw.balloonText.text : null };
+  }
   const b = sv.battle;
   if (out.scene === 'Battle' && b && b.model && b.hud) {
     const hud = b.hud;
@@ -139,16 +157,54 @@ function extraFn() {
       tag: hud.deadlineTag ? { text: hud.deadlineTag.text.text, color: hud.deadlineTag.text.style.color } : null,
       bubbles: [...b.bubbles.entries()].map(([uid, v]) => ({ uid, text: v.text })),
       bars: [...hud.barPlates.entries()].map(([uid, v]) => ({ uid, num: v.num.text })),
+      lamp: hud.lamp ? { steps: hud.lamp.steps, pips: hud.lamp.pips.length, shown: hud.lamp.shown } : null,
+      gridOpen: !!b.grid,
+      grids: (T.events || []).filter((e) => e.type === 'grid').map((e) => ({ i: e.i, word: e.word, landed: e.landed })),
+      gridHits: (T.events || []).filter((e) => e.type === 'damage' && !e.miss && e.grid).length,
+      cracks: m.enemies().map((c) => ({ uid: c.uid, id: c.id, cracks: c.cracks || 0 })),
+      hums: (T.events || []).filter((e) => e.type === 'text' && /rated for four-four/.test(e.text || '')).length,
+      tint: (() => { const v = [...b.actors.values()].find((a) => a.c && a.c.id === 'sticky'); return v && v.sprite ? v.sprite.tintTopLeft : null; })(),
       dark: !!b.dark, darkCount: b.darkCount || 0, stackCount: b.stackCount || 0, shushWord: b.shushWord || null, smallCount: b.smallCount || null,
       msg: hud.msgText && hud.msgText.visible ? hud.msgText.text : null,
       menu,
       actor: cur ? cur.uid : null, actorId: cur ? cur.id : null,
       commands: cur && cur.side === 'party' ? m.commands(cur.uid).map((c) => ({ id: c.id, disabled: !!c.disabled, reason: c.reason || null, legend: !!c.legend })) : [],
       enemies: m.enemies().map((c) => ({ uid: c.uid, id: c.id, name: c.name, hp: c.hp, status: (c.status || []).map((st) => st.id), stacked: !!(b.actors.get(c.uid) || {}).stacked, fled: !!c.fled, ko: !!c.ko, bar: c.bar ? c.bar.value : null })),
-      party: m.party().map((c) => ({ uid: c.uid, id: c.id, status: (c.status || []).map((st) => st.id) })),
+      party: m.party().map((c) => ({ uid: c.uid, id: c.id, status: (c.status || []).map((st) => st.id), amp: c.amp })),
     };
   }
   return out;
+}
+
+/**
+ * Tap the grid by hand: wait for the battle's grid bar, then press confirm through the real input on each accent the
+ * pattern marks (the first is never pressed: it lands on its own). Resolves with the accents pressed.
+ */
+function tapGridFn(pattern) {
+  const s = window.__slime;
+  return new Promise((resolve) => {
+    const pressed = [];
+    let seen = false;
+    const t0 = performance.now();
+    const tick = () => {
+      const b = s.services.battle;
+      const g = b ? b.grid : null;
+      if (!g) {
+        if (seen || performance.now() - t0 > 15000) { resolve({ pressed, seen }); return; }
+        requestAnimationFrame(tick);
+        return;
+      }
+      seen = true;
+      const info = b.clock.read();
+      const acc = b.clock.gridAccents(info);
+      const rel = (info.bar - g.bar) * info.barMs + info.inBar;
+      acc.at.forEach((at, i) => {
+        if (i > 0 && pattern[i] && !pressed.includes(i) && !g.done.has(i) && Math.abs(rel - at) <= 12) { pressed.push(i); s.services.input.simulate('confirm'); }
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
 }
 
 // ---- the test ---------------------------------------------------------------------------------------------
@@ -352,12 +408,12 @@ async function main() {
         st.party.healAll();
         return st.toJSON();
       };
-      return { two: make(['lucky', 'diego']), three: make(['lucky', 'phoenix', 'diego']) };
+      return { two: make(['lucky', 'diego']), three: make(['lucky', 'phoenix', 'diego']), four: make(['lucky', 'phoenix', 'diego', 'sticky']) };
     });
     const fresh = async (base, label, edit = null) => {
       await ev(async ([b, e]) => {
         const s = window.__slime;
-        s.noise = null; s.talk = null; s.bajonka = null; s.beat = null;
+        s.noise = null; s.talk = null; s.bajonka = null; s.beat = null; s.grid = null; s.networking = null; s.drill = null;
         s.services.lastBattle = null;
         s.services.input.releaseAll();
         const obj = JSON.parse(JSON.stringify(b));
@@ -365,7 +421,7 @@ async function main() {
         if (e) { for (const [k, v] of Object.entries(e)) s.state.set(k, v); s.explore().refreshConditions(); }
         s.textInstant(true);
         s.autoAdvance(false);
-        window.__t.toasts = []; window.__t.strip = [];
+        window.__t.toasts = []; window.__t.strip = []; window.__t.events = [];
         return true;
       }, [base, edit]);
       await hooks();
@@ -1037,6 +1093,200 @@ async function main() {
       const r2 = menus.find((m) => m.round >= 2);
       check('K still SHUSHED the next round', r2 && r2.party.every((c) => c.status.includes('SHUSHED')), r2 && r2.party);
       check('K the map takes back the letters and the Shush', x.lastBattle && x.lastBattle.noise && x.lastBattle.noise.shushes === 1 && x.field && x.field.lit === x.lastBattle.noise.letters, { back: x.lastBattle, field: x.field });
+    });
+
+    // ---- L: the grid, tapped by hand, and a crack ---------------------------------------------------------------
+    await section('L', 'thirteen: the lamp, the taps and a crack', async () => {
+      await fresh(bases.four, 'L');
+      await startFight('dev_quiet_grid');
+      const L = { sticky: 0 };
+      await playBattle('L the grid', async (x) => {
+        if (!L.lamp) L.lamp = x.b.lamp;
+        const who = x.b.actorId;
+        if (who !== 'sticky') { await act('tune'); return undefined; }
+        L.sticky++;
+        const pane = x.b.enemies.find((e) => e.id === 'dev_pane');
+        if (L.sticky === 1) {
+          L.before = { hums: x.b.hums, grids: x.b.grids.length };
+          await gridTo('riff');
+          await waitMenu('L riffs', 'list');
+          await listTo('thirteen_eight');
+          await waitMenu('L target', 'target');
+          const tapping = ev(tapGridFn, [1, 1, 0, 1, 1]);
+          await targetTo(pane.uid);
+          await settle('L the grid bar opens', (y) => y.b && y.b.gridOpen, { timeout: 8000 });
+          await shot('l_grid');
+          L.tapped = await tapping;
+          return undefined;
+        }
+        if (L.sticky === 2) {
+          L.afterRiff = { grids: x.b.grids, gridHits: x.b.gridHits, hums: x.b.hums, cracks: x.b.cracks };
+          await gridTo('strum');
+          await waitMenu('L strum target', 'target');
+          await targetTo(pane.uid);
+          return undefined;
+        }
+        L.afterStrum = { cracks: x.b.cracks };
+        await act('bail');
+        return 'stop';
+      });
+      await backOnMap('L after');
+      check('L the lamp has thirteen pips with Sticky on stage', L.lamp && L.lamp.steps === 13 && L.lamp.pips === 13, L.lamp);
+      check('L the grid bar was tapped through the real input', L.tapped && L.tapped.seen && L.tapped.pressed.join() === '1,3,4', L.tapped);
+      const g = L.afterRiff ? L.afterRiff.grids.slice(-5) : [];
+      check('L the accents tapped land, and the one lands on its own', g.length === 5 && JSON.stringify(g.map((e) => e.landed)) === JSON.stringify([true, true, false, true, true]) && g.map((e) => e.word).join(' ') === 'clang splat bam whirr crash', g);
+      check('L each landed accent is a hit on the glass', L.afterRiff && L.afterRiff.gridHits === 4, L.afterRiff && L.afterRiff.gridHits);
+      const paneId = (x) => (x || []).find((c) => c.id === 'dev_pane') || {};
+      check('L the STRUM sets a crack in the glass', L.afterStrum && L.afterRiff && (paneId(L.afterStrum.cracks).cracks === paneId(L.afterRiff.cracks).cracks + 1), L.afterStrum);
+    });
+
+    // ---- M: SPLATTER, COATED and a Sync ---------------------------------------------------------------------------
+    await section('M', 'SPLATTER, COATED and Math Rock', async () => {
+      await fresh(bases.four, 'M', { 'flags.splatter': true });
+      await ev(() => { window.__slime.grid = 'all'; return true; });
+      await startFight('dev_quiet_grid');
+      const M = {};
+      await playBattle('M the coat', async (x) => {
+        const who = x.b.actorId;
+        if (who === 'lucky' && !M.kept) {
+          await gridTo('riff');
+          const ls = (await waitMenu('M riffs', 'list')).x;
+          M.list = ls.b.menu.items.map((it) => ({ id: it.id, disabled: it.disabled, reason: it.reason }));
+          await listTo('splatter');
+          const tg = (await waitMenu('M ally target', 'target')).x;
+          M.targets = tg.b.menu.targets.map((t) => ({ uid: t.uid, gray: t.gray }));
+          const st = tg.b.party.find((c) => c.id === 'sticky');
+          await targetTo(st.uid);
+          const again = (await waitMenu('M Lucky keeps the turn')).x;
+          M.kept = { actor: again.b.actorId, round: again.b.round, sticky: again.b.party.find((c) => c.id === 'sticky').status, tint: again.b.tint };
+          await shot('m_coated');
+          await gridTo('riff');
+          const ls2 = (await waitMenu('M riffs again', 'list')).x;
+          M.list2 = ls2.b.menu.items.map((it) => ({ id: it.id, disabled: it.disabled, reason: it.reason }));
+          await press('cancel');
+          await waitMenu('M back to the window');
+          await act('tune');
+          return undefined;
+        }
+        // The next round, whichever of the two comes up first starts Math Rock.
+        if ((who === 'lucky' || who === 'sticky') && M.kept && !M.synced && x.b.round > M.kept.round) {
+          M.synced = who;
+          M.before = { gridHits: x.b.gridHits, hums: x.b.hums };
+          await gridTo('riff');
+          const ls3 = (await waitMenu('M riffs for the Sync', 'list')).x;
+          M.list3 = ls3.b.menu.items.map((it) => ({ id: it.id, disabled: it.disabled, reason: it.reason }));
+          await listTo('math_rock');
+          return undefined;
+        }
+        if (M.synced) {
+          M.after = { gridHits: x.b.gridHits - M.before.gridHits, hums: x.b.hums - M.before.hums };
+          await act('bail');
+          return 'stop';
+        }
+        await act('tune');
+        return undefined;
+      });
+      await backOnMap('M after');
+      const sp = (M.list || []).find((it) => it.id === 'splatter');
+      check('M SPLATTER is on Lucky\'s list once the slime is out', sp && !sp.disabled, M.list);
+      check('M SPLATTER reaches the dry ones only: Diego and Sticky', M.targets && M.targets.filter((t) => !t.gray).map((t) => t.uid.replace(/\d+$/, '')).sort().join() === 'diego,sticky', M.targets);
+      check('M Sticky is COATED, and the turn stays with Lucky', M.kept && M.kept.actor === 'lucky' && M.kept.sticky.includes('COATED'), M.kept);
+      check('M the coat shows: Sticky is tinted pink', M.kept && M.kept.tint === 0xff9ae6, M.kept && M.kept.tint);
+      const sp2 = (M.list2 || []).find((it) => it.id === 'splatter');
+      check('M SPLATTER is once a round', sp2 && sp2.disabled, M.list2);
+      const mr = (M.list3 || []).find((it) => it.id === 'math_rock');
+      check('M Math Rock opens with Sticky coated', mr && !mr.disabled, M.list3);
+      check('M Math Rock is thirteen hits through the glass', M.after && M.after.gridHits >= 13 && M.after.hums === 0, M.after);
+    });
+
+    // ---- N: the collar, the strip, the word face and the drill ------------------------------------------------
+    await section('N', 'the collar, the strip, the word face and the drill', async () => {
+      await fresh(bases.four, 'N');
+      const lines = {};
+      await runNoWait('dev_quiet_collar');
+      // Each line is looked at once it is typing (the portrait and the strip are drawn before the first letter).
+      for (let k = 0; k < 200 && !lines.lucky; k++) {
+        const x = await extra();
+        if (x.box && (x.box.state === 'typing' || x.box.state === 'complete')) { lines[x.box.who] = x.box; await press('confirm'); }
+        await sleep(30);
+      }
+      const on = (await settle('N the collar on', (x, p) => x.scene === 'Explore' && idleOnMap(p))).x;
+      check('N the turtleneck is on Lucky, Phoenix and Diego', ['lucky', 'phoenix', 'diego'].every((id) => on.party.find((m) => m.id === id).equip.wear === 'black_turtleneck'), on.party.map((m) => [m.id, m.equip.wear]));
+      check('N Phoenix\'s and Diego\'s portraits wear the collar strip', ['phoenix', 'diego'].every((id) => lines[id] && lines[id].strip && lines[id].strip.w === 32), lines);
+      check('N Lucky has no strip (the collar portrait is a whole face)', lines.lucky && !lines.lucky.strip, lines.lucky);
+      await startFight('dev_quiet_fish');
+      const N = {};
+      await playBattle('N the collar in battle', async (x) => {
+        if (x.b.actorId !== 'lucky') { await act('tune'); return undefined; }
+        await gridTo('riff');
+        const ls = (await waitMenu('N riffs', 'list')).x;
+        N.list = ls.b.menu.items.map((it) => ({ id: it.id, disabled: it.disabled, reason: it.reason }));
+        await press('cancel');
+        await waitMenu('N back');
+        await act('bail');
+        return 'stop';
+      });
+      await backOnMap('N after the fight');
+      const slap = (N.list || []).find((it) => it.id === 'pseudopod_slap');
+      check('N THE COLLAR grays the SLIME branch, with its reason', slap && slap.disabled && slap.reason === 'It is under the collar.', N.list);
+      await run('dev_quiet_uncollar');
+      const off = await extra();
+      check('N the turtleneck comes off Lucky at the curtain, and theirs stays on the others', off.party.find((m) => m.id === 'lucky').equip.wear !== 'black_turtleneck' && off.party.filter((m) => m.id === 'phoenix' || m.id === 'diego').every((m) => m.equip.wear === 'black_turtleneck'), off.party.map((m) => [m.id, m.equip.wear]));
+      // Sticky speaks in the word face.
+      await runNoWait('dev_quiet_sticky');
+      const face = await settle('N Sticky speaks', (x) => x.box && x.box.who === 'sticky', { confirmSays: false });
+      await shot('n_word_face');
+      check('N Sticky\'s line is in the word face: yellow, no portrait', face.x.box.wordFace && face.x.box.color === '#f8d820' && !face.x.box.portrait, face.x.box);
+      await driveIdle('N after Sticky');
+      // The drill: skipped under ?fast=1, opened on request, and it closes itself on auto-advance.
+      await ev(() => { const ui = window.__slime.services.ui; window.__drills = 0; if (!ui.__drillHooked) { const o = ui.drill.bind(ui); ui.drill = (opts) => { window.__drills++; return o(opts); }; ui.__drillHooked = true; } return true; });
+      await run('dev_quiet_drill');
+      const skipped = await ev(() => window.__drills);
+      await ev(() => { window.__slime.drill = 'play'; window.__slime.autoAdvance(true); return true; });
+      await run('dev_quiet_drill');
+      const played = await ev(() => window.__drills);
+      await ev(() => { window.__slime.drill = null; window.__slime.autoAdvance(false); return true; });
+      check('N the drill is skipped under ?fast=1, and opens when asked', skipped === 0 && played === 1, { skipped, played });
+    });
+
+    // ---- O: the networking scene ------------------------------------------------------------------------------------
+    await section('O', 'the networking scene', async () => {
+      await fresh(bases.three, 'O');
+      await ev(() => { window.__slime.networking = 'play'; return true; });
+      await runNoWait('dev_quiet_pitch');
+      const O = { lists: [] };
+      for (let k = 0; k < 12; k++) {
+        const { x } = await settle(`O exchange ${k}`, (y) => (y.net && y.net.list) || (y.scene === 'Explore' && !y.net && y.vars.ch03_pitches !== undefined), { timeout: 20000 });
+        if (!x.net) break;
+        O.lists.push({ list: x.net.list, roi: x.net.roi, balloon: x.net.balloon });
+        if (k === 0) await shot('o_pitch');
+        const want = x.net.list.indexOf('sincere');
+        for (let j = 0; j < 3 && (await extra()).net.sel !== want; j++) await press('down');
+        await press('confirm');
+        await sleep(60);
+      }
+      const done = await settle('O back on the map', (x, p) => x.scene === 'Explore' && idleOnMap(p));
+      check('O the scene opens on its intro lines', saidLine('techbro', 'DEV: pitch me.') && saidLine('diego', 'DEV: okay.'), said.slice(0, 4));
+      check('O he asks in order: the burn rate first', O.lists[0] && /burn rate/.test(flat(O.lists[0].balloon)), O.lists[0]);
+      check('O the sincere reply moves between first and second', O.lists[0] && O.lists[1] && O.lists[0].list[0] === 'sincere' && O.lists[1].list[0] === 'jargon' && O.lists.every((l) => l.list[2] === 'silence'), O.lists.map((l) => l.list));
+      check('O four honest answers fill the bar', done.x.vars.ch03_roi === 100 && done.x.flags.ch03_roiByPlay === true && done.x.vars.ch03_pitches === 4, { roi: done.x.vars.ch03_roi, byPlay: done.x.flags.ch03_roiByPlay, n: done.x.vars.ch03_pitches });
+      check('O his answers climb', saidLine('techbro', 'Wow.') && saidLine('techbro', "That's a thesis.") && saidLine('techbro', 'call my guy'), said.filter((l) => l.who === 'techbro').map((l) => l.text));
+      // The rule: ten exchanges whatever the bar says, and he talks himself into it.
+      said.length = 0;
+      await ev(() => { window.__slime.networking = 'jargon'; return true; });
+      await runNoWait('dev_quiet_pitch');
+      const rule = await settle('O the rule', (x, p) => x.scene === 'Explore' && idleOnMap(p) && x.vars.ch03_pitches === 10);
+      check('O on jargon the rule fills it, not play', saidLine('narrator', 'He talks himself into it.') && rule.x.flags.ch03_roiByPlay === false, { said, byPlay: rule.x.flags.ch03_roiByPlay });
+      // With Sincerity the honest reply carries the small potato.
+      said.length = 0;
+      await ev(() => { const d = window.__slime.state.party.get('diego'); d.nodes = [...(d.nodes || []), 'sincerity']; window.__slime.networking = 'play'; return true; });
+      await runNoWait('dev_quiet_pitch');
+      const marked = await settle('O the potato', (y) => y.net && y.net.list);
+      check('O with Sincerity the sincere reply carries the small potato', marked.x.net.marks > 5, marked.x.net);
+      await ev(() => { window.__slime.networking = null; const nw = window.__slime.game.scene.getScene('Networking'); nw.choose(nw.listItems.findIndex((it) => it.kind === 'sincere')); return true; });
+      await ev(() => { window.__slime.autoAdvance(true); return true; });
+      await settle('O the potato run ends', (x, p) => x.scene === 'Explore' && idleOnMap(p), { timeout: 30000 });
+      await ev(() => { window.__slime.autoAdvance(false); return true; });
     });
 
     const last = await extra();

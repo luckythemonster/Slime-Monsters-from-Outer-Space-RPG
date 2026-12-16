@@ -270,5 +270,49 @@
     "type": "key",
     "price": 0,
     "desc": "A potato. Somebody wrote on him before the band did. He is buckled in."
+  },
+  "challah": {
+    "name": "Challah",
+    "type": "consumable",
+    "effect": {
+      "hpPctAll": 20
+    },
+    "price": 0,
+    "sell": 0,
+    "mapUsable": true,
+    "desc": "Sticky baked. Nobody saw an oven. Heals everyone 20%."
+  },
+  "green_drink": {
+    "name": "Green Drink",
+    "type": "consumable",
+    "effect": {
+      "amp": 10,
+      "status": {
+        "id": "TEMPO_UP",
+        "turns": 2
+      }
+    },
+    "battleOnly": true,
+    "price": 0,
+    "sell": 0,
+    "desc": "It tastes like a notification. AMP +10, TEMPO UP 2."
+  },
+  "trunk_fund_card": {
+    "name": "THE TRUNK FUND",
+    "type": "key",
+    "price": 0,
+    "desc": "A business card. Heavy stock. A gold edge. No name. No number. WE WILL BE IN TOUCH."
+  },
+  "rent_receipt": {
+    "name": "Rent Receipt",
+    "type": "key",
+    "price": 0,
+    "desc": "PAID. NEXT DUE: 30 DAYS. It is the nicest thing the landlord has ever sent."
+  },
+  "tab_small_plates": {
+    "name": "Tab (SMALL PLATES)",
+    "type": "key",
+    "price": 0,
+    "desc": "A strip off the staff board. TRAY 6. The plates have opinions."
   }
 }

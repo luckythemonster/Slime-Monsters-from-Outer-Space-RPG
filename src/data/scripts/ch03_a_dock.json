@@ -35,14 +35,8 @@
 
   "ch03_van_enter": [
     { "if": "flags.ch03_midpoint && !flags.ch03_secondHalf", "then": [
-      { "run": "ch03_part_one_end" }
+      { "run": "ch03_yachts" }
     ] }
-  ],
-
-  "ch03_part_one_end": [
-    { "camera": { "fade": "out", "ms": 600 } },
-    { "caption": "TO BE CONTINUED", "ms": 1800 },
-    { "title": true }
   ],
 
   "ch03_van_tarp": [
@@ -91,7 +85,11 @@
 
   "ch03_van_door": [
     { "sfx": "door" },
-    { "teleport": { "map": "ch03_dock", "x": 4, "y": 8, "facing": "right" } }
+    { "if": "flags.ch03_secondHalf", "then": [
+      { "teleport": { "map": "ch03_service", "x": 24, "y": 17, "facing": "up" } }
+    ], "else": [
+      { "teleport": { "map": "ch03_dock", "x": 4, "y": 8, "facing": "right" } }
+    ] }
   ],
 
   "ch03_title": [

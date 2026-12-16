@@ -152,7 +152,7 @@ export function probeFn() {
       else menu = { kind: 'prompt', state: mnu.state };
     }
     const cur = m.current;
-    const comb = (c) => ({ uid: c.uid, id: c.id, name: c.name, side: c.side, hp: c.hp, maxHp: c.maxHp, amp: c.amp, maxAmp: c.maxAmp, ko: !!c.ko, fled: !!c.fled, offPanel: !!c.offPanel, acted: !!c.acted, auto: !!c.auto, level: c.level, weak: c.weak || [], resist: c.resist || [], status: (c.status || []).map((st) => st.id), present: !!c.present, lock: c.lock ? c.lock.target : null, armored: !!c.armored });
+    const comb = (c) => ({ uid: c.uid, id: c.id, name: c.name, side: c.side, hp: c.hp, maxHp: c.maxHp, amp: c.amp, maxAmp: c.maxAmp, ko: !!c.ko, fled: !!c.fled, offPanel: !!c.offPanel, acted: !!c.acted, auto: !!c.auto, level: c.level, weak: c.weak || [], resist: c.resist || [], status: (c.status || []).map((st) => st.id), present: !!c.present, lock: c.lock ? c.lock.target : null, armored: !!c.armored, cracks: c.cracks || 0, dampened: !!(c.traits && c.traits.dampened), fixture: !!(c.traits && c.traits.fixture), offMenu: !!(c.traits && c.traits.offMenu) });
     const mine = cur && cur.side === 'party' && cur.controllable && !cur.auto;
     const clock = b.clock ? b.clock.read() : null;
     out.battle = {
@@ -164,7 +164,7 @@ export function probeFn() {
       party: m.party().map(comb), enemies: m.enemies().map(comb),
       commands: mine ? m.commands(cur.uid).map((c) => ({ id: c.id, disabled: !!c.disabled, reason: c.reason || null })) : [],
       riffs: mine ? m.riffMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled, timed: !!e.timed, reason: e.reason || null })) : [],
-      syncs: mine ? m.syncMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled })) : [],
+      syncs: mine ? m.syncMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled, reason: e.reason || null })) : [],
       noise: mine ? m.noiseMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled })) : [],
       // The room's word, and how many letters each of the actor's choices would light (a felt pick is not spent).
       word: m.noise ? { letters: m.noise.letters, max: m.noise.max, stage: !!m.noise.stage } : null,
@@ -176,7 +176,7 @@ export function probeFn() {
         return o;
       })() : null,
       items: m.usableItems().map((e) => ({ id: e.id, qty: e.qty, disabled: !!e.disabled })),
-      log: m.log.length,
+      log: m.log.length, gridOpen: !!b.grid,
     };
   }
   return out;
@@ -443,6 +443,8 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
         await sleep(POLL_MS);
         continue;
       }
+      // A plan belongs to one battle. The next one can open on the same round, actor and log length.
+      if (p.scene !== 'Battle') plan = null;
       if (p.ui && p.ui.busy && p.ui.top) { await handleUi(p); continue; }
       if (p.scene === 'Battle' && p.battle) { if (await handleBattle(p)) continue; await sleep(POLL_MS); continue; }
       if (pred(p)) return p;
@@ -501,11 +503,14 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   const fight = async (id, flag, label = `fight ${id}`) => {
     let p = await driveIdle(`${label}: before`);
     const map = p.snap.map;
+    let blocked = 0;
     for (let guard = 0; guard < 300; guard++) {
       if (p.snap.flags[flag] === true || p.snap.map !== map) return p;
       const e = ent(p, id);
       if (!e) { notes.push(`${label}: no entity ${id} on ${p.snap.map}`); return p; }
       const route = await ev(pathFn, { tx: e.x, ty: e.y });
+      // A roaming enemy can stand in the only way through for a moment: wait for it to move before giving up.
+      if (route === null && ++blocked < 25) { await sleep(200); p = await driveIdle(`${label}: blocked`); continue; }
       if (route === null) { notes.push(`${label}: no route to ${id} at (${e.x},${e.y})`); return p; }
       if (route === '') { await sleep(60); p = await driveIdle(`${label}: on it`); continue; }
       await press(DIRS[route[0]]);
@@ -577,6 +582,70 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
 }
 
 // ---- a Chapter 2 battle brain --------------------------------------------------------------------------
+
+/**
+ * Runs in the page: a player who taps the thirteen-step grid by ear (docs/chapters/CH03_DESIGN.md "The 13-step grid").
+ * Whenever a battle's grid bar is open, confirm goes through the real input on each accent `pattern` marks; the first
+ * accent lands on its own and is never pressed. It stays on for the life of the page. Calling it again swaps the
+ * pattern, and a null pattern takes the ear off. `window.__gridEar` counts the bars heard and the presses made.
+ */
+export function gridEarFn(pattern) {
+  const s = window.__slime;
+  if (window.__gridEar) { window.__gridEar.pattern = pattern; return; }
+  const ear = { pattern, bars: 0, pressed: 0 };
+  window.__gridEar = ear;
+  let last = null;
+  let done = new Set();
+  const tick = () => {
+    const b = s.services.battle;
+    const g = b && s.scene() === 'Battle' ? b.grid : null;
+    if (g && ear.pattern) {
+      if (g !== last) { last = g; done = new Set(); ear.bars++; }
+      const info = b.clock.read();
+      const acc = b.clock.gridAccents(info);
+      const rel = (info.bar - g.bar) * info.barMs + info.inBar;
+      acc.at.forEach((at, i) => {
+        if (i > 0 && ear.pattern[i] && !done.has(i) && !g.done.has(i) && rel >= at - 15 && rel <= at + 45) { done.add(i); ear.pressed++; s.services.input.simulate('confirm'); }
+      });
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/**
+ * The mansion (Chapter 3, part two), the way a player who has read its tips plays it. Heals and revives are
+ * `ch2Plan`'s. Sticky plays THIRTEEN-EIGHT (`gridEarFn` taps it): on whatever is rated for four-four until it holds
+ * cracks for the band, else on the lowest. The others play `ch2Plan` at what they can hurt, which is nothing dampened
+ * without a crack. At the Dome everyone TUNEs when the lasers are aimed at them, Sticky cracks the dome every turn
+ * (on the grid, or with a STRUM when his AMP is out), and the others take a lit emitter first, then the dome once it
+ * has a crack to spend, then the audience.
+ */
+export function mansionPlan(b) {
+  const me = b.party.find((c) => c.uid === b.actor);
+  if (!me) return { cmd: 'tune' };
+  const foes = b.enemies.filter((c) => c.present && !c.ko && !c.fled && !c.offPanel && !c.offMenu && c.hp > 0);
+  if (!foes.length) return ch2Plan(b);
+  const lowest = (xs) => xs.slice().sort((x, y) => x.hp - y.hp)[0];
+  const dome = foes.find((e) => e.id === 'the_dome');
+  const soft = foes.filter((e) => !e.dampened || e.cracks > 0);
+  let aim;
+  if (dome) {
+    if ((me.status || []).includes('TARGETED')) return { cmd: 'tune' };
+    const lit = foes.filter((e) => e.id === 'laser_emitter');
+    const crowd = foes.filter((e) => e.id !== 'the_dome' && e.id !== 'laser_emitter');
+    aim = lit.length ? lowest(lit) : dome.cracks > 0 ? dome : crowd.length ? lowest(crowd) : dome;
+  }
+  const base = ch2Plan({ ...b, enemies: aim ? [aim] : soft.length ? soft : foes });
+  const support = base.cmd === 'item' || (base.cmd === 'riff' && ['positive_vibration', 'shared_aura'].includes(base.entry));
+  if (me.id !== 'sticky' || support) return base;
+  const grid = b.commands.some((c) => c.id === 'riff' && !c.disabled) && b.riffs.some((e) => e.id === 'thirteen_eight' && !e.disabled);
+  // Out of AMP he STRUMs the dome: his STRUM still sets a crack for the band.
+  if (!grid) return dome && base.cmd === 'strum' ? { cmd: 'strum', target: dome.uid } : base;
+  const damp = foes.find((e) => e.dampened);
+  const t = dome || (damp && damp.cracks < (foes.length === 1 ? 3 : 2) ? damp : lowest(soft.length ? soft : foes));
+  return { cmd: 'riff', entry: 'thirteen_eight', target: t.uid };
+}
 
 /**
  * What a player who has read the tips picks: a Tupperware on a melting Phoenix, a heal for anyone under 40%, the

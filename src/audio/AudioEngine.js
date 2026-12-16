@@ -166,7 +166,8 @@ export class AudioEngine {
 
   /**
    * Play a registered song (or an alias of one), crossfading from whatever is playing.
-   * Same song already playing → no-op unless `restart`. `playMusic(null)` = stopMusic.
+   * Same song already playing → it carries on (at the new `volume`, if that changed) unless `restart`.
+   * `playMusic(null)` = stopMusic.
    * @returns {Sequencer|null}
    */
   playMusic(id, { fade = 0.5, restart = false, volume = 1 } = {}) {
@@ -174,12 +175,19 @@ export class AudioEngine {
     id = this.resolveSongId(id);
     const song = this.songs.get(id);
     if (!song) { this._warn(`unknown song "${id}"`); return null; }
-    if (this.current && this.current.id === id && this.current.seq.isPlaying && !restart) return this.current.seq;
     const f = this.offline ? 0 : Math.max(0, fade);
+    if (this.current && this.current.id === id && this.current.seq.isPlaying && !restart) {
+      // The same song carries on; a map that wants it lower (or back up) only moves its volume.
+      if (Math.abs((this.current.volume ?? 1) - volume) > 1e-3) {
+        this.current.seq.setVolume(volume, { ramp: f });
+        this.current.volume = volume;
+      }
+      return this.current.seq;
+    }
     this._stopCurrent(f);
     const seq = new Sequencer({ context: this.context, destination: this.musicBus, song, volume: f > 0 ? 0 : volume });
     seq.setMuted(this._thinned(song));
-    const entry = { id, seq };
+    const entry = { id, seq, volume };
     this.current = entry;
     seq.on('end', () => { if (this.current === entry) this.current = null; });
     seq.play();
@@ -218,6 +226,7 @@ export class AudioEngine {
     return {
       id: cur.id, bpm: c.bpm, time: ctx.currentTime - seq.startTime - latency,
       barDur: c.stepDur * c.stepsPerBar, beatsPerBar: Math.max(1, Math.round(c.stepsPerBar / c.stepsPerBeat)),
+      accents: c.accents || null,
     };
   }
 

@@ -5,6 +5,14 @@
 //   ch03_card_catalog  THE CARD CATALOG: optional. Every fourth round it is misfiled, and that is the opening
 //   ch03_tantrum       THE SET: every input gets worse, the way Alibi said it would. It cannot be lost
 //   ch03_great_tuber   THE GREAT TUBER: Diego alone. It gets bigger when it is hit. TALK
+//   ch03_spill         THE SPILL: three Floor Units, and the grid taught. Sticky plays first
+//   ch03_pane          The Smart Pane: rated for four-four. The first hum says what cracks are for
+//   ch03_ice           THE ICE SCULPTURE: optional. It melts every round, and below a quarter it calves
+//   ch03_thought_leader THE THOUGHT LEADER: optional. Pivot swaps what hurts him; Circle Back says it again, smaller
+//   ch03_small_plates  SMALL PLATES: optional. Nothing that makes a sound, and nothing that can be hurt. TALK
+//   ch03_dinner_service THE REINFORCED DOME: SHIELD against DONENESS. It only breaks on thirteen
+
+import { hasStatus } from '../statuses.js';
 
 /** Tutorial and help toasts are onboarding: beige (docs/STORY_BIBLE.md, "Lucky and the fourth wall"). */
 const TIP = { tip: true };
@@ -289,5 +297,404 @@ function ch03_great_tuber() {
   };
 }
 
-export const CH03_SCRIPTS = { ch03_quiet_please, ch03_card_catalog, ch03_tantrum, ch03_great_tuber };
+// ---- the mansion (docs/chapters/CH03_DESIGN.md, part two) --------------------------------------------------------
+
+/** TARGETED on every band member standing, for a hit that is coming for all of them (Calve, SEAR). */
+function markAll(m) {
+  for (const p of m.living('party')) if (!hasStatus(p, 'TARGETED')) m.inflict(p, 'TARGETED', 0);
+}
+function unmarkAll(m) {
+  for (const p of m.party()) if (hasStatus(p, 'TARGETED')) m.cure(p, 'TARGETED');
+}
+
+/** Sticky's first bar, by how many accents landed (ch03_spill). */
+export const FIRST_BAR = { 5: 'Thirteen. On its feet.', 3: 'It falls down the stairs. It lands.', 1: 'It falls down the stairs.' };
+
+/**
+ * `ch03_spill`: three Floor Units in a line, and the grid's tutorial. Sticky plays first in round 1 whatever the roll
+ * says, and what his first bar did is said by how many accents landed.
+ */
+function ch03_spill() {
+  let firstBar = false;
+  let swung = false;
+  return {
+    onStart(m) {
+      m.text('Three floor units. One stain. They form a line.');
+      m.toast("Sticky's THIRTEEN-EIGHT. Pick it, then tap the bright pips: THREE, THREE, THREE, TWO, TWO.", TIP);
+    },
+    onRound(m, n) {
+      if (n === 2) m.toast('Lucky is in a collar. SLIME is closed. The guitar is not.', TIP);
+      if (n !== 1) return;
+      const sticky = m.find('sticky');
+      if (!sticky || !m.isAlive(sticky) || m.order[0] === sticky.uid) return;
+      m.order = [sticky.uid, ...m.order.filter((u) => u !== sticky.uid)];
+      m.emit({ type: 'setlist', order: m.getTurnOrder() });
+    },
+    onGrid(m, actor, res) {
+      if (firstBar || actor.id !== 'sticky') return;
+      firstBar = true;
+      m.text(res.landed >= 5 ? FIRST_BAR[5] : res.landed >= 3 ? FIRST_BAR[3] : FIRST_BAR[1]);
+      m.toast('Every accent is a hit. The first one is free.', TIP);
+    },
+    onAction(m, actor, a) {
+      if (swung || actor.id !== 'lucky' || a.cmd !== 'riff' || a.riff !== 'guitar_swing') return;
+      swung = true;
+      m.toast("The crash is step one now. Swing on Sticky's CLANG.", TIP);
+    },
+  };
+}
+
+/** `ch03_pane`: the Smart Pane and a Floor Unit. The first hit it hums back says what Sticky's accents are for. */
+function ch03_pane() {
+  let taught = false;
+  return {
+    onDampened(m, target) {
+      if (taught || target.id !== 'smart_pane') return;
+      taught = true;
+      m.toast("The pane is rated for four-four. Sticky's accents crack it. Then everyone else can hit it.", TIP);
+    },
+  };
+}
+
+/**
+ * `ch03_ice`: a bust of Laserstein, melting (5% of its HP at the end of every round, never below 1, and it cannot do
+ * anything about that). Below a quarter it leans over the band, and its next turn is Calve, PHYS 150 on all. Then it
+ * takes one ordinary turn before it leans again.
+ */
+function ch03_ice() {
+  let leaning = false;
+  let rest = 0;
+  return {
+    onStart(m) {
+      const ice = m.enemies().find((c) => c.id === 'ice_sculpture');
+      if (ice) m.pin(ice, 'MELTING', 'It is melting. It cannot do anything about that.');
+      m.text('A bust of Laserstein, in ice. It is melting. It cannot do anything about that.');
+    },
+    onTurnStart(m, actor) {
+      if (actor.id !== 'ice_sculpture') return;
+      if (leaning) {
+        leaning = false;
+        rest = 1;
+        const all = m.living('party').map((p) => p.uid);
+        unmarkAll(m);
+        if (all.length) m.act(actor.uid, { cmd: 'skill', skill: 'calve', target: all });
+        else actor.acted = true;
+        return;
+      }
+      if (rest > 0) { rest -= 1; return; }
+      if (actor.hp * 4 >= actor.maxHp) return;
+      leaning = true;
+      actor.acted = true;
+      m.emit({ type: 'anim', who: actor.uid, key: 'lock' });
+      m.text('The Ice Sculpture leans over the band. Something big is about to come off it.');
+      markAll(m);
+    },
+    onDefeat(m, uid) {
+      if (String(uid).startsWith('ice_sculpture')) unmarkAll(m);
+    },
+  };
+}
+
+/**
+ * `ch03_thought_leader`: one man rehearsing. Pivot swaps what he is weak to and what he resists, and says which.
+ * Circle Back plays his last move again at half: the keynote at half its power, the question for two rounds instead
+ * of three, and a pivot pivots back. Beaten, he pays two Green Drinks; talked down, three.
+ */
+function ch03_thought_leader() {
+  let last = null;
+  const pivot = (m, actor) => {
+    const w = actor.weak;
+    actor.weak = actor.resist;
+    actor.resist = w;
+    const names = (l) => l.join(' and ') || 'nothing';
+    m.text(`${names(actor.weak)} gets through now. ${names(actor.resist)} does not.`);
+  };
+  return {
+    onAction(m, actor, a) {
+      if (actor.id !== 'thought_leader' || a.cmd !== 'skill') return;
+      if (a.skill === 'pivot') { pivot(m, actor); last = 'pivot'; return; }
+      if (a.skill !== 'circle_back') { last = a.skill; return; }
+      if (last === 'pivot') { pivot(m, actor); return; }
+      if (last === 'ask_me_anything') {
+        const t = m.rng.pick(m.targetable('party'));
+        if (t) m.inflict(t, 'HECKLED', 2, `He answers ${t.name} again.`);
+        return;
+      }
+      const keynote = m.moveFor(actor, 'keynote');
+      if (keynote) m.applyMove(actor, { ...keynote, pow: Math.floor(keynote.pow / 2) }, m.targetable('party'), 'skill');
+    },
+    onLeave(m, uid, how) {
+      if (how !== 'walk' || !String(uid).startsWith('thought_leader')) return;
+      m.bonusDrops.push('green_drink', 'green_drink', 'green_drink');
+    },
+  };
+}
+
+/**
+ * `ch03_small_plates`: three canapés on tray 6, against Lucky, Phoenix and Diego in turtlenecks. Everything that makes
+ * a sound is locked (the encounter's `locks`), and nothing here can lose HP: it is won by talking each one off the tray.
+ */
+function ch03_small_plates() {
+  return {
+    onStart(m) {
+      for (const c of m.enemies()) c.minHp = c.maxHp;
+      m.toast('Nothing that makes a sound. TALK, TUNE, ITEM, and the riffs with no frequency, are open.', TIP);
+    },
+  };
+}
+
+/**
+ * `ch03_dinner_service`: THE REINFORCED DOME. SHIELD (the dome's HP) falls; DONENESS rises 7 at the end of every round
+ * while an emitter is lit, and at 100 the fight is lost. Laserstein plays last and serves a course; the next one is
+ * on the SETLIST. Shannon heckles once a round, after Sticky's first action. The dome only breaks on thirteen.
+ */
+export const DOME = { rise: 7, turnUp: 6, fall: 15, hold: 2, truffle: 20, mercyRound: 4, mercyAccents: 6, replateFrom: 12, replateEvery: 4 };
+export const COURSES = { amuse: 'AMUSE-BOUCHE', sorbet: 'SORBET', pairing: 'THE PAIRING', truffle: 'THE TRUFFLE', turn_up: 'TURN IT UP', sear: 'SEAR', sweep: 'THE SWEEP' };
+const OPENING = ['amuse', 'sorbet', 'pairing', 'sorbet', 'truffle', 'sorbet', 'turn_up', 'sear', 'sweep'];
+const CYCLE = ['turn_up', 'sear', 'sweep'];
+/** The course Laserstein serves in round `n`. The schedule never slips: a course he loses is gone. */
+export function domeCourse(n) {
+  return n <= OPENING.length ? OPENING[Math.max(1, n) - 1] : CYCLE[(n - OPENING.length - 1) % CYCLE.length];
+}
+/** Rounds in which he re-plates two canapés, on top of the course. */
+export function domeReplates(n) {
+  return n >= DOME.replateFrom && n % DOME.replateEvery === 0;
+}
+/** Shannon's notes, in order. The first is the comic's and is said once; then she goes around the band. */
+export const HECKLES = [
+  { who: 'sticky', line: "Oh god, it's terrible! Where's the melody?! I'm begging you to just play Joni Mitchell!" },
+  { who: 'lucky', line: 'Lucky! You are indicating! Stop SHOWING me angry!' },
+  { who: 'phoenix', line: 'Phoenix! I can see you thinking! Think on your own time!' },
+  { who: 'diego', line: 'Diego! Lovely! Do less!' },
+  { who: 'sticky', line: 'The robot is upstaging the rotisserie!' },
+];
+const PLATES = [['canape_beet', 'canape_radish'], ['canape_pea', 'canape_beet'], ['canape_radish', 'canape_pea']];
+
+function ch03_dinner_service() {
+  let done = false;
+  let doneness = 0;
+  let downAt = 0; // the round the last emitter went out (0 while one is lit)
+  let fell = false; // the outage's 15 has come off
+  let hole = false; // the Truffle walked: his next course is missing
+  let seared = false; // SEAR was announced: the sweep is armed
+  let servedOnce = false;
+  let stickyTold = false;
+  let heckledRound = 0;
+  let heckle = 0;
+  let plate = 0;
+  let twoThirds = false;
+  let oneThird = false;
+  const dome = (m) => m.enemies().find((c) => c.id === 'the_dome');
+  const lit = (m) => m.living('enemy').filter((c) => c.id === 'laser_emitter');
+  const label = (n) => `NEXT: ${COURSES[domeCourse(n)]}`;
+  const note = (m, n, struck = false) => m.setSetlistNote({ text: label(n), struck });
+
+  const lose = (m) => {
+    if (done) return;
+    done = true;
+    m.text('Dinner is served.');
+    m.finish('lose');
+  };
+  const setDoneness = (m, v) => {
+    doneness = Math.max(0, Math.min(100, Math.round(v)));
+    m.setStageBar('right', { value: doneness });
+    if (doneness >= 100) lose(m);
+  };
+
+  // SHIELD at 0: Lucky's Power Chord, forced, at full size. The fight ends on the shockwave and no sting plays.
+  const finale = (m) => {
+    if (done) return;
+    done = true;
+    m.suspendEnd = true;
+    m.setStageBar('left', { value: 0 });
+    const lucky = m.find('lucky');
+    if (lucky && lucky.ko) m.revive(lucky, 1);
+    m.emit({ type: 'anim', who: 'lucky', key: 'riff' });
+    m.text('Lucky: Power Chord!');
+    m.emit({ type: 'word', word: 'krraaanng', who: 'lucky', level: 3, scripted: true });
+    m.emit({ type: 'music', id: null, cut: true });
+    const d = dome(m);
+    if (d && m.isAlive(d)) { d.minHp = 0; m.damage(d, d.hp, { scripted: true, source: 'script', by: 'lucky' }); }
+    m.emit({ type: 'stage', fx: 'shockwave' });
+    m.suspendEnd = false;
+    m.finish('win');
+  };
+
+  // Damage to the dome is damage to SHIELD. The background cracks at two thirds and at one third.
+  const shield = (m) => {
+    const d = dome(m);
+    if (!d || done) return;
+    m.setStageBar('left', { value: d.hp <= 1 ? 0 : d.hp });
+    if (!twoThirds && d.hp * 3 <= d.maxHp * 2) {
+      twoThirds = true;
+      m.emit({ type: 'background', id: 'dining_hall_crack1' });
+      m.say('laserstein', 'That glass is rated for artillery.');
+      m.say('lucky', "It's not rated for him.", { portrait: 'lucky_rage' });
+    }
+    if (!oneThird && d.hp * 3 <= d.maxHp) {
+      oneThird = true;
+      m.emit({ type: 'background', id: 'dining_hall_crack2' });
+      m.say('shannon', 'Better! Whatever that is, do it AGAIN!');
+    }
+    if (d.hp <= 1) finale(m);
+  };
+
+  // Once a round, after Sticky's first action, Shannon has a note for somebody who is standing.
+  const heckleNext = (m) => {
+    for (let tries = 0; tries < HECKLES.length; tries++) {
+      const h = HECKLES[heckle];
+      heckle = heckle >= HECKLES.length - 1 ? 1 : heckle + 1;
+      const who = m.find(h.who);
+      if (!who || !m.isAlive(who)) continue;
+      m.say('shannon', h.line);
+      m.inflict(who, 'HECKLED', 3);
+      return;
+    }
+  };
+
+  const spawnPlates = (m) => {
+    const standing = m.living('enemy').filter((c) => c.id.startsWith('canape_')).length;
+    const ids = PLATES[plate % PLATES.length].slice(0, Math.max(0, 2 - standing));
+    plate += 1;
+    for (const id of ids) m.spawn(id);
+    return ids.length;
+  };
+
+  // Laserstein's turn: the course on the schedule, unless it is missing from the menu.
+  const serve = (m, chef) => {
+    const n = m.round;
+    const c = domeCourse(n);
+    if (hole) {
+      hole = false;
+      seared = false;
+      unmarkAll(m);
+      m.text('Laserstein reads the menu. There is a hole in the menu.');
+    } else {
+      m.emit({ type: 'anim', who: chef.uid, key: 'attack' });
+      m.text(`Laserstein: ${COURSES[c]}.`);
+      if (c === 'amuse') {
+        if (spawnPlates(m)) m.text('Two canapés join the audience.');
+      } else if (c === 'sorbet') {
+        m.text('It cleanses the palate. Nothing else happens.');
+      } else if (c === 'pairing') {
+        m.spawn({ id: 'sommelier_drone', stats: { hp: 200 } });
+        m.text('A Sommelier Drone joins the audience. It has a recommendation.');
+      } else if (c === 'truffle') {
+        m.spawn('truffle');
+        m.text('The Truffle is wheeled out under a cloche. It has opinions about the room.');
+      } else if (c === 'turn_up') {
+        m.text('The rotisserie turns faster.');
+        setDoneness(m, doneness + DOME.turnUp);
+      } else if (c === 'sear') {
+        seared = true;
+        m.text('The lasers come up and aim at the stage.');
+        markAll(m);
+        m.toast('Next round the lasers sweep the stage. Whoever TUNEs is not where they land.', TIP);
+      } else if (c === 'sweep') {
+        const standing = m.living('party');
+        const hit = standing.filter((p) => !p.tuning);
+        unmarkAll(m);
+        if (!seared) m.text('Nothing was aimed. The lasers stay down.');
+        else {
+          const move = m.moveFor(chef, 'sweep');
+          m.text(move.text);
+          if (hit.length) m.applyMove(chef, move, hit, 'skill');
+          if (hit.length < standing.length) m.text('It goes over whoever was tuning.');
+        }
+        seared = false;
+      }
+    }
+    if (!done && domeReplates(n) && spawnPlates(m)) m.text('He re-plates. Two more canapés.');
+    if (!done) note(m, n + 1);
+  };
+
+  return {
+    onStart(m) {
+      const d = dome(m);
+      if (d) d.minHp = 1;
+      m.setStageBar('left', { label: 'SHIELD', value: d ? d.hp : 0, max: d ? d.maxHp : 1, color: 'white' });
+      m.setStageBar('right', { label: 'DONENESS', value: 0, max: 100, color: 'orange' });
+      // Lucky's burst at the curtain reached Diego and Sticky.
+      for (const id of ['diego', 'sticky']) { const c = m.find(id); if (c && m.isAlive(c)) m.inflict(c, 'COATED', 3); }
+      m.text('Laserstein stands behind the table. He is not on the menu.');
+    },
+    onRound(m, n) {
+      if (done) return;
+      if (n === 1) m.toast('SPLATTER coats a bandmate. A coated bandmate can Sync.', TIP);
+      // Both emitters out for two whole rounds: they reboot, at full HP.
+      if (downAt && n >= downAt + DOME.hold + 1 && !lit(m).length) {
+        downAt = 0;
+        fell = false;
+        m.spawn('laser_emitter');
+        m.spawn('laser_emitter');
+        m.text('The emitters reboot. The rotisserie turns again.');
+      }
+      note(m, n, hole);
+    },
+    onTurnStart(m, actor) {
+      if (done) return;
+      if (actor.id === 'the_dome') { actor.acted = true; return; }
+      if (actor.id === 'sticky' && !stickyTold) { stickyTold = true; m.toast('The dome is rated for four-four. Crack it.', TIP); }
+      if (actor.id !== 'laserstein') return;
+      actor.acted = true;
+      serve(m, actor);
+    },
+    onSkip(m, actor) {
+      // Served: he reads, and the course he would have served is gone. The schedule does not slip.
+      if (done || actor.id !== 'laserstein') return;
+      if (domeCourse(m.round) === 'sear' || domeCourse(m.round) === 'sweep') { seared = false; unmarkAll(m); }
+      note(m, m.round + 1, hole);
+    },
+    onAction(m, actor, a) {
+      if (done || actor.side !== 'party') return;
+      // A heckled member who TUNEs takes the note.
+      if (a.cmd === 'tune' && hasStatus(actor, 'HECKLED')) {
+        m.cure(actor, 'HECKLED');
+        m.inflict(actor, 'NOTED', 3, `${actor.name} takes the note.`);
+      }
+      shield(m);
+      if (done) return;
+      if (actor.id === 'sticky' && heckledRound !== m.round) { heckledRound = m.round; heckleNext(m); }
+    },
+    onDefeat(m, uid) {
+      if (done) return;
+      if (String(uid).startsWith('laser_emitter') && !lit(m).length && !downAt) {
+        downAt = m.round;
+        m.text('Both emitters are out. The rotisserie stops.');
+      }
+    },
+    onLeave(m, uid, how) {
+      if (done || !String(uid).startsWith('truffle') || how !== 'walk') return;
+      m.text('It does not look back. It was never facing anyone.');
+      hole = true;
+      note(m, m.round, true);
+      setDoneness(m, doneness - DOME.truffle);
+    },
+    onBajonka(m, t) {
+      if (done || t.id !== 'laserstein') return;
+      note(m, m.round, true);
+      if (!servedOnce) { servedOnce = true; m.say('shannon', 'Finally. A professional.'); }
+    },
+    onRoundEnd(m, n) {
+      if (done) return;
+      if (lit(m).length) setDoneness(m, doneness + DOME.rise);
+      else if (!fell) {
+        fell = true;
+        m.text('The rotisserie slows. DONENESS comes down.');
+        setDoneness(m, doneness - DOME.fall);
+      }
+      if (done) return;
+      // The mercy: a band that has not found the count by round 4 hears it, and the window widens.
+      if (n === DOME.mercyRound && !m.gridMercy && (m.gridAccents || 0) < DOME.mercyAccents) {
+        m.gridMercy = true;
+        m.say('shannon', "It's THREE, THREE, THREE, TWO, TWO! COUNT IT!");
+      }
+    },
+  };
+}
+
+export const CH03_SCRIPTS = {
+  ch03_quiet_please, ch03_card_catalog, ch03_tantrum, ch03_great_tuber,
+  ch03_spill, ch03_pane, ch03_ice, ch03_thought_leader, ch03_small_plates, ch03_dinner_service,
+};
 export default CH03_SCRIPTS;

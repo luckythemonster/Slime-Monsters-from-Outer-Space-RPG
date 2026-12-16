@@ -1,0 +1,1398 @@
+# Laserstein's mansion: the approach past the yachts, the service corridor, the gala, the green room hall
+# and the dining hall under the dome. 16x16. White, glass, one gray stripe, and one green. Floors and space
+# are opaque and edge-free so they repeat; furniture has transparent surroundings for the deco layer. The
+# curtains are for the over layer. The dome comes in three states: whole, cracked, and worse.
+name: mansion
+tile: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # white (everything)
+  I = #e8f0ff     # snow light (cool white, the floor)
+  L = #c8ccd4     # gray light (seams, trim)
+  m = #9aa0a8     # gray mid (the SERVICE stripe)
+  d = #5c6068     # gray dark (plating, hatches)
+  s = #30303c     # shadow (backstage, doorways)
+  e = #1c0c2c     # eternity (space)
+  n = #142050     # navy (glass at night)
+  j = #3c5c9c     # denim (glass sheen)
+  J = #24386c     # denim dark (glass depth)
+  C = #40e0f0     # cyan (glints)
+  N = #bcd0ec     # snow (frost, stars, glass)
+  S = #8ca4cc     # snow shadow (frost seams)
+  u = #6c7890     # slush (scuffs)
+  g = #39ff8a     # green (the one green)
+  G = #1c8c48     # green dark (glow, recycling)
+  r = #d83030     # red (wine, the sealed light)
+  B = #6c2828     # brick dark (wine)
+  y = #f8d820     # yellow (hazard, airlock light)
+  h = #7c4c2c     # brown (cork)
+  H = #48281c     # brown dark (cork shadow)
+
+tile mn_void:   # outside the mansion
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile mn_stars:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeSeeeeeeSeeee
+eeeeeeeeeeSwSeee
+eeeeeeeeeeeSeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeNe
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeN
+eeeeeeeeeeeeNeee
+eeeeeeeeeeeeeeee
+eeeNeeeeeeeeeeee
+
+tile mn_stars_b:
+solid: true
+eSeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eNeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeSeNee
+eeeeeeeeNeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeewe
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeweeeeeeeeee
+eeeeeeeeeeeSeeee
+eeeeeeeeeeeeeeee
+
+tile mn_floor:   # blinding white
+solid: false
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+IIIIIIIIIIIIIIII
+
+tile mn_floor_b:
+solid: false
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwIIwwwwwwI
+wwwwwwIIwwwwwwwI
+wwwwwIIwwwwwwwwI
+wwwwIIwwwwwwwwwI
+wwwIIwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+wwwwwwwwwwwwwwwI
+IIIIIIIIIIIIIIII
+
+tile mn_service_floor:   # back of house
+solid: false
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+LLLLLLLLLLLLLLLL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+LLLLLLLLLLLLLLLL
+
+tile mn_service_floor_b:
+solid: false
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIuuIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+LLLLLLLLLLLLLLLL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIuuuuILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+IIIIIIILIIIIIIIL
+LLLLLLLLLLLLLLLL
+
+tile mn_berth:   # the van's berth
+solid: false
+yykkyykkyykkyykk
+yykkyykkyykkyykk
+dddddddddddddddd
+dddddmdddddddddd
+dddddddddddddddd
+ssssssssssssssss
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+ssssssssssssssss
+dddddddmdddddddd
+ddddddddmddddddd
+dddddddddddddddd
+mddddddddddddddd
+
+tile mn_airlock_floor:
+solid: false
+yykdddddyykddddd
+ykdddddyykdddddy
+kdddddyykdddddyy
+dddddddddddddyyk
+ddddmmmmmmmmdykd
+ddddmddddddmdkdd
+ddydmddddddmdddd
+dyydmddddddmdddd
+yykdmddddddmdddd
+ykddmddddddmdddy
+kdddmddddddmddyy
+ddddmmmmmmmmdyyk
+dddddddddddddykd
+dddyykdddddyykdd
+ddyykdddddyykddd
+dyykdddddyykdddd
+
+tile mn_pantry_floor:   # the cold pantry
+solid: false
+wNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNwNNNNNNNNNNS
+NNNNNNNwNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+CNNNNNNNNNNNNNNw
+NNNNNNNNNNNNCNNS
+wNNNNNNNNNNNNNNS
+SSSwSSSSSSSSSSSS
+
+tile mn_pantry_floor_b:
+solid: false
+NNNNNNNNNNNNNNNS
+NNNNNNCNNNNNNNNS
+NwNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNCNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNCNNNNwS
+NNNNNNNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+wNNNNNNNNNNNCNNS
+NNNNNNNNNNwNNNNS
+NNNNNCNNNNNNNNNS
+NNNNNNNNNNNNNNNS
+SSSSSSSSSSSSSSSS
+
+tile mn_recycle_floor:
+solid: false
+LLLLLLLLLLLLLLLm
+LLLLLLLLLLLLLLLm
+LLLLLLLLLLLLLLLm
+LLLLLuLLLLLLLLLm
+LLLLLLLLLmLLLLLm
+LLLLLLuLLLLLLLLm
+LLLLLLLLLLLLLLLm
+LLLLLLLLLLLLLLLm
+LLLLLLLLLLLLLLLm
+LLLLLLLLLLLLLLLm
+LLLLLLLLLLLLLLLm
+LLLLLLLLLLLLLLLm
+LuLLLLLLLLLLLLLm
+LLLLLLLLLLLLLLLm
+LLLLLLLLLLLLLLum
+mmmmmmmmmmmmmmmm
+
+tile mn_greenroom_floor:
+solid: false
+mLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLILLLLLLLLILL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLILLLLLLLLLLI
+LLLLLLLLLLLLLLLL
+LLLLLLLILLLLLLLI
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LmLLLLLLLLLLLLLL
+LLLILLLLLLLLLLLL
+LLLLLLLLLLmLLLLL
+LLLLLmLLLLLLLmLL
+ILLLLLLLLLLLLLLL
+LLLLLLLLLILLLLLL
+
+tile mn_stage_floor:
+solid: false
+IIIIILIIIIIIIIII
+IIIIILIIIIIIIIII
+IIIIILIIIIIIIIII
+LLLLLLLLLLLLLLLL
+IIIIIIIIIIIILIII
+IIIIIIIIIIIILIII
+IIIIIIIIIIIILIII
+LLLLLLLLLLLLLLLL
+IILIIIIIIIIIIIII
+IILIIIIIIIIIIIII
+IILIIIIIIIIIIIII
+LLLLLLLLLLLLLLLL
+IIIIIIIIILIIIIII
+IIIIIIIIILIIIIII
+IIIIIIIIILIIIIII
+LLLLLLLLLLLLLLLL
+
+tile mn_backstage:
+solid: false
+ssssksssssssssss
+ssssksssssssssss
+ssssksssssssssss
+ssssdsssssssssss
+ssssdsssssssdsss
+ssssksssssssssss
+ssssksssssssssss
+kkkkkkkkkkkkkkkk
+ssssssssssskssss
+ssssssssssskssss
+ssssssssssskssss
+ssssssssssskssss
+ssssssssssskssss
+ssssssssssskssss
+ssssssssssskssss
+dkkkkkkkkkkkkkkk
+
+tile mn_wall_top:
+solid: true
+LLLLLLLLLLLLLLLL
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+IIIIIIIIIIIIIIII
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+
+tile mn_wall:
+solid: true
+IIIIIIIIIIIIIIII
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+IIIIIIIIIIIIIIII
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_wall_stripe:   # one gray stripe at shoulder height
+solid: true
+IIIIIIIIIIIIIIII
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+dddddddddddddddd
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+IIIIIIIIIIIIIIII
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_wall_service_l:   # SERVICE, every four tiles
+solid: true
+IIIIIIIIIIIIIIII
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+wwwmwwwmwwmmwmwm
+wmmmwmmmwmwmwmwm
+wwwmwwmmwwmmwmwm
+mmwmwmmmwmwmwmwm
+wwwmwwwmwmwmmwmm
+dddddddddddddddd
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+IIIIIIIIIIIIIIII
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_wall_service_r:
+solid: true
+IIIIIIIIIIIIIIII
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+wwwmwwwmwwwmmmmm
+mwmmwmmmwmmmmmmm
+mwmmwmmmwwmmmmmm
+mwmmwmmmwmmmmmmm
+wwwmwwwmwwwmmmmm
+dddddddddddddddd
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+IIIIIIIIIIIIIIII
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_glass:   # seamless glass
+solid: true
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+nnjjJnnnnnnnnnnn
+nnnjjJnnnnnnnnnn
+nnnnCjJnnnnnnnnn
+nnnnnjjJnnnnnnnn
+nnnnnnjjJnnnnnnn
+nnnnnnnjjJnnnnnn
+nnnnnnnnjjJnnnnn
+nnnnnnnnnjjNnnnn
+nnnnnnnnnnjjJnnn
+nnnnnnnnnnnjjJnn
+nnnnnnnnnnnnjjJn
+nnnnnnnnnnnnnjjJ
+LLLLLLLLLLLLLLLL
+wwwwwwwwwwwwwwww
+
+tile mn_glass_b:
+solid: true
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+nnnnnnnnnnnnnjjJ
+Jnnnnnnnnnnnnnjj
+jJnnCnnnnnnnnnnj
+jjJnnnnnnnnnnnnn
+njjJnnnnnnnnnnnn
+nnjjJnnnnnnnnnnn
+nnnjjJnnnnnnnnnn
+nnnnjjJnnnnNnnnn
+nnnnnjjJnnnnnnnn
+nnnnnnjjJnnnnnnn
+nnnnnnnjjJnnnnnn
+nnnnnnnnjjJnnnnn
+LLLLLLLLLLLLLLLL
+wwwwwwwwwwwwwwww
+
+tile mn_smart_glass:   # the partition
+solid: true
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+NNNSNNNSNNNSNNNS
+NNNSNNNSNNNSNGNS
+NNNSNNNSNNNSNNNS
+SSSSSSSSSSSSSSSS
+NNNSNNNSNNNSNNNS
+NNNSNNNSNNNSNNNS
+NNNSNNNSNNNSNNNS
+SSSSSSSSSSSSSSSS
+NNNSNNNSNNNSNNNS
+NNNSNNNSNNNSNNNS
+NNNSNNNSNNNSNNNS
+SSSSSSSSSSSSSSSS
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_wine_wall:   # a QR code and a mission statement each
+solid: true
+LLLLLLLLLLLLLLLL
+LwkkwLwkkwLwkkwL
+LwBBwLwrrwLwBBwL
+LwwBwLwwrwLwwBwL
+LwBBwLwrrwLwBBwL
+LLLLLLLLLLLLLLLL
+LwkkwLwkkwLwkkwL
+LwrrwLwkkwLwkkwL
+LwwrwLwwkwLwwkwL
+LwrrwLwkkwLwkkwL
+LLLLLLLLLLLLLLLL
+LwkkwLwkkwLwkkwL
+LwkkwLwkkwLwBBwL
+LwwkwLwwkwLwwBwL
+LwkkwLwkkwLwBBwL
+LLLLLLLLLLLLLLLL
+
+tile mn_wine_wall_b:
+solid: true
+LLLLLLLLLLLLLLLL
+LwkkwLwkkwLwkkwL
+LwrrwLwrrwLwrrwL
+LwwrwLwwrwLwwrwL
+LwrrwLwrrwLwrrwL
+LLLLLLLLLLLLLLLL
+LwkkwLwkkwLwkkwL
+LwBBwLwBBwLwBBwL
+LwwBwLwwBwLwwBwL
+LwBBwLwBBwLwBBwL
+LLLLLLLLLLLLLLLL
+LwkkwLwkkwLwkkwL
+LwBBwLwBBwLwrrwL
+LwwBwLwwBwLwwrwL
+LwBBwLwBBwLwrrwL
+LLLLLLLLLLLLLLLL
+
+tile mn_staff_board:
+solid: true
+IIIIIIIIIIIIIIII
+wmmmmmmmmmmmmmmw
+wmhhhhhhhhhhhhmw
+wmhwrwwhwrwwhhmw
+wmhwwwwhwwwwHhmw
+LmhwwwwhwwwwhhmL
+mmhLLLLhLLLLhhmH
+mmhhwrwwhwrwwhmm
+mmhhwwwwhwwwwhmm
+dmhhwwwwhwwwwhmd
+wmhhLLLLhLLLLhmw
+wmHhhhhHhIIIIhmw
+wmmmmmmmmmmmmmmw
+IIIIIIIIIIIIIIII
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_pantry_door:
+solid: false
+IIIIIIIIIIIIIIII
+wwwSSSSSSSSSSwww
+wwwSNNNNNNNNSwww
+wwwSNNNNNNNNSwww
+wwwSNNNNNNNNSwww
+wwwSNNwNNNNNSwww
+wwwSNNNSNNNNSwww
+wwwSNNNNwNNNSwww
+wwwSNNNSNNNNSwww
+wwwSNNwNNNCNSwww
+wwwSNNNNNNCNSwww
+wwwSNNNNNNNNSwww
+wwwSNNNNNNNNSwww
+IIISNNNNNNNNSIII
+LLLSNNNNNNNNSLLL
+mmmSNNNNNNNNSmmm
+
+tile mn_recycle_door:
+solid: false
+IIIIIIIIIIIIIIII
+wwwmmmmmmmmmmwww
+wwwmLLLLLLLLmwww
+wwwmLLLLLLLLmwww
+wwwmLLLGLLLLmwww
+wwwmLLGLGLLLmwww
+wwwmLGLLLGLLmwww
+wwwmLLGLGLLLmwww
+wwwmLLLLLLLLmwww
+wwwmLLLLLLdLmwww
+wwwmLLLLLLdLmwww
+wwwmLLLLLLLLmwww
+wwwmLLLLLLLLmwww
+IIImLLLLLLLLmIII
+LLLmLLLLLLLLmLLL
+mmmmLLLLLLLLmmmm
+
+tile mn_door_sealed:   # ACCESS FROM INSIDE ONLY
+solid: false
+IIIIIIIrrIIIIIII
+wwwddddddddddwww
+wwwdLLLLLLLLdwww
+wwwdLLLLLLLLdwww
+wwwdLLLLLLLLdwww
+wwwdLLLLLLLLdwww
+wwwdLLLLLrkLdwww
+wwwdLLLLLkkLdwww
+wwwdLLLLLkkLdwww
+wwwdLLLLLLkLdwww
+wwwdLLLLLLkLdwww
+wwwdLLLLLLLLdwww
+wwwdLLLLLLLLdwww
+IIIdLLLLLLLLdIII
+LLLdLLLLLLLLdLLL
+mmmdLLLLLLLLdmmm
+
+tile mn_staff_door:   # to the gala
+solid: false
+IIIIIIIggIIIIIII
+wwwmmmmmmmmmmwww
+wwwmIIIIIIIImwww
+wwwmIIIIIIIImwww
+wwwmIIIIIIIImwww
+wwwmIIIIIIIImwww
+wwwmIIIIIIIImwww
+wwwmIIIIIIIImwww
+wwwmIIIIIIIImwww
+wwwmIIIIIIdImwww
+wwwmIIIIIIdImwww
+wwwmIIIIIIIImwww
+wwwmIIIIIIIImwww
+IIImIIIIIIIImIII
+LLLmIIIIIIIImLLL
+mmmmIIIIIIIImmmm
+
+tile mn_door_open:
+solid: false
+IIIIIIIIIIIIIIII
+wwwmmmmmmmmmmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+wwwmssssssssmwww
+IIImssssssssmIII
+LLLmddddddddmLLL
+mmmmddddddddmmmm
+
+tile mn_slide_door:
+solid: false
+IIIIIIIIIIIIIIII
+wwLLLLLLLLLLLLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNwNNSSwNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+IILNNNNSSNNNNLII
+LLLNNNNSSNNNNLLL
+mmLNNNNSSNNNNLmm
+
+tile mn_greenroom_door:   # GREEN ROOM / THE SYNERGY TRIAD
+solid: false
+IIIIIIIIIIIIIIII
+wwLGGGGGGGGGGLww
+wwLGwwwwwwwwGLww
+wwLGGGGGGGGGGLww
+wwLNwNNSSwNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+wwLNNNNSSNNNNLww
+IILNNNNSSNNNNLII
+LLLNNNNSSNNNNLLL
+mmLNNNNSSNNNNLmm
+
+tile mn_airlock:
+solid: true
+IIIIIIIIIIIIIIII
+wwyddddddddddyww
+wwdmmmmddmmmmdww
+wwdmmmmddmmmmdww
+wwdmmmmddmmmmdww
+wwddddddddddddww
+wwdmmmmddmmmmdww
+wwdmmmmddmmmmdww
+wwdmmmmddmmmmdww
+wwdmmmmddmmmmdww
+wwddddddddddddww
+wwdmmmmddmmmmdww
+wwdmmmmddmmmmdww
+IIdmmmmddmmmmdII
+LLdmmmmddmmmmdLL
+mmdmmmmddmmmmdmm
+
+tile mn_airlock_open:
+solid: false
+IIIIIIIIIIIIIIII
+wwgddddddddddgww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+wwdkkkkkkkkkkdww
+IIdkkkkkkkkkkdII
+LLdkkkkkkkkkkdLL
+mmdkkkkkkkkkkdmm
+
+tile mn_dome_door_l:   # DINING HALL. SEATING AT THE CHEF'S PLEASURE.
+solid: true
+IILLLLLLLLLLLLLL
+wwLwwwwwwwwwwwwg
+wwLwwwwwwwwwwwwg
+wwLwwwwwwwwwwwwg
+wwLwwIIIIIIIIwwg
+wwLwwIIIIIIIIwwg
+wwLwwIIIIIIIIwwg
+wwLwwIIIIIIIIwwg
+wwLwwIIIIIIIIwwg
+wwLwwIIIIIIIIwwg
+wwLwwIIIIIIIIwwg
+wwLwwIIIIIIIIwwg
+wwLwwwwwwwwwwwwg
+IILwwwwwwwwwwwwg
+LLLwwwwwwwwwwwwg
+mmLwwwwwwwwwwwwg
+
+tile mn_dome_door_r:
+solid: true
+LLLLLLLLLLLLLLII
+gwwwwwwwwwwwwLww
+gwwwwwwwwwwwwLww
+gwwwwwwwwwwwwLww
+gwwIIIIIIIIwwLww
+gwwIIIIIIIIwwLww
+gwwIIIIIIIIwwLww
+gwwIIIIIIIIwwLww
+gwwIIIIIIIIwwLww
+gwwIIIIIIIIwwLww
+gwwIIIIIIIIwwLww
+gwwIIIIIIIIwwLww
+gwwwwwwwwwwwwLww
+gwwwwwwwwwwwwLII
+gwwwwwwwwwwwwLLL
+gwwwwwwwwwwwwLmm
+
+tile mn_panel:   # the back-door access panel
+solid: true
+IIIIIIIIIIIIIIII
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwddddddddwwww
+wwwwdssssssdwwww
+wwwwdsgsrssdwwww
+wwwwdssssssdwwww
+wwwwdsmmmmsdwwww
+wwwwdsmmmmsdwwww
+wwwwdsmmmmsdwwww
+wwwwdssssssdwwww
+wwwwddddddddwwww
+wwwwwwwwwwwwwwww
+IIIIIIIIIIIIIIII
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_mirror:
+solid: true
+IIIIIIIIIIIIIIII
+wwLyLLyLLyLLyLww
+wwLNNNNNNNNNNLww
+wwLNNNNNNNNNNLww
+wwLNNwNNNNNNNLww
+wwLNNNwNNNNNNLww
+wwLNNNNNNNNNNLww
+wwLNNNNNNNNNNLww
+wwLNNNNNNNNNNLww
+wwLNNNNNNNNNNLww
+wwLNNNNNNNNNNLww
+wwLLLLLLLLLLLLww
+wwwwwwwwwwwwwwww
+IIIIIIIIIIIIIIII
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_stage_nw:   # the round stage
+solid: false
+................
+...........kkkkk
+........kkkLLLLL
+.......kkLLLLLLL
+......kLLLLwwwww
+.....kLLLwwwwwww
+....kLLLwwwwwwww
+...kLLLwwwwwwwww
+..kkLLwwwwwwwwww
+..kLLwwwwwwwwwww
+..kLLwwwwwwwwwww
+.kLLwwwwwwwwwwww
+.kLLwwwwwwwwwwww
+.kLLwwwwwwwwwwww
+.kLLwwwwwwwwwwww
+.kLLwwwwwwwwwwww
+
+tile mn_stage_ne:
+solid: false
+................
+kkkkk...........
+LLLLLkkk........
+LLLLLLLkk.......
+wwwwwLLLLk......
+wwwwwwwLLLk.....
+wwwwwwwwLLLk....
+wwwwwwwwwLLLk...
+wwwwwwwwwwLLkk..
+wwwwwwwwwwwLLk..
+wwwwwwwwwwwLLk..
+wwwwwwwwwwwwLLk.
+wwwwwwwwwwwwLLk.
+wwwwwwwwwwwwLLk.
+wwwwwwwwwwwwLLk.
+wwwwwwwwwwwwLLk.
+
+tile mn_stage_sw:
+solid: false
+.kmmwwwwwwwwwwww
+.kmmwwwwwwwwwwww
+.kmmwwwwwwwwwwww
+.kmmwwwwwwwwwwww
+.kmmwwwwwwwwwwww
+..kmmwwwwwwwwwww
+..kmmwwwwwwwwwww
+..kkmmwwwwwwwwww
+...kmmmwwwwwwwww
+....kmmmwwwwwwww
+.....kmmmwwwwwww
+......kmmmmwwwww
+.......kkmmmmmmm
+........kkkmmmmm
+...........kkkkk
+................
+
+tile mn_stage_se:
+solid: false
+wwwwwwwwwwwwmmk.
+wwwwwwwwwwwwmmk.
+wwIwwwwwwwwwmmk.
+wwwIwwwwwwwwmmk.
+wwwwwwwwwwwwmmk.
+wwwwwwwwwwwmmk..
+wwwwwwwwwwwmmk..
+wwwwwwwwwwmmkk..
+wwwwwwwwwmmmk...
+wwwwwwwwmmmk....
+wwwwwwwmmmk.....
+wwwwwmmmmk......
+mmmmmmmkk.......
+mmmmmkkk........
+kkkkk...........
+................
+
+tile mn_hors_l:   # hors d'oeuvres that float
+solid: true
+..........GLG...
+..........GGG...
+..dgd...........
+kkdddkkkkkkkkkkk
+kwwwwwwwwwwwwwww
+kwwwwwwwwwwwwwww
+kwwwwwwwwwLLLwww
+kwwwwwwwwwwwwwww
+kwLLLwwwwwwwwwww
+kwwwwwwwwwwwwwww
+kwwwwwwwwwwwwwww
+kwwwwwwwwwwwwwww
+kLLLLLLLLLLLLLLL
+kLLLLLLLLLLLLLLL
+kkkkkkkkkkkkkkkk
+................
+
+tile mn_hors_m:
+solid: true
+..dgd.....mLm...
+..ddd.....mmm...
+................
+kkkkkkkkkkkkkkkk
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwLLLwwwwwLLLwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+kkkkkkkkkkkkkkkk
+................
+
+tile mn_hors_r:
+solid: true
+................
+.........mLm....
+..mgm....mmm....
+kkmmmkkkkkkkkkkk
+wwwwwwwwwwwwwwwk
+wwwwwwwwwwwwwwwk
+wwwwwwwwwwwwwwwk
+wwwwwwwwwLLLwwwk
+wwLLLwwwwwwwwwwk
+wwwwwwwwwwwwwwwk
+wwwwwwwwwwwwwwwk
+wwwwwwwwwwwwwwwk
+LLLLLLLLLLLLLLLk
+LLLLLLLLLLLLLLLk
+kkkkkkkkkkkkkkkk
+................
+
+tile mn_bar_l:   # it pours one thing
+solid: true
+................
+...GG....GG.....
+...gg....gg.....
+...gg....gg.....
+...wg....wg.....
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kddddddddddddddd
+kGGGGGGGGGGGGGGG
+kddddddddddddddd
+kddddddddddddddd
+kddddddddddddddd
+kddddddddddddddd
+kddddddddddddddd
+kkkkkkkkkkkkkkkk
+
+tile mn_bar_r:
+solid: true
+................
+.....GG.....GG..
+.....gg.....gg..
+.....gg.....gg..
+.....wg.....wg..
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+dddddddddddddddk
+GGGGGGGGGGGGGGGk
+dddddddddddddddk
+dddddddddddddddk
+dddddddddddddddk
+dddddddddddddddk
+dddddddddddddddk
+kkkkkkkkkkkkkkkk
+
+tile mn_long_l:   # the long glass table
+solid: true
+................
+................
+kkkkkkkkkkkkkkkk
+kwwwwwwwwwwwwwww
+kNNNNNNNNNNNNCNN
+kNNNwwwNNNNwwwNN
+kNNwwwwNNNwwwwNN
+kNNwwwLNNNwwwLNN
+kNNNNNNNNNNNNNNN
+kNNNNNNCNNNNNNNN
+kNNNNNNNNNNNNNNN
+kNNNNNNNNNNNNNNN
+kSSSSSSSSSSSSSSS
+kkkkkkkkkkkkkkkk
+................
+................
+
+tile mn_long_m:
+solid: true
+................
+................
+kkkkkkkkkkkkkkkk
+wwwwwwwwwwwwwwww
+NNNNNNNNNNNNNCNN
+NNNNwwwNNNNwwwNN
+NNNwwwwNNNwwwwNN
+NNNwwwLNNNwwwLNN
+NNNNNNNNNNNNNNNN
+NNNNNNNCNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+SSSSSSSSSSSSSSSS
+kkkkkkkkkkkkkkkk
+................
+................
+
+tile mn_long_r:
+solid: true
+................
+................
+kkkkkkkkkkkkkkkk
+wwwwwwwwwwwwwwwk
+NNNNNNNNNNNNNCNk
+NNNNwwwNNNNwwwNk
+NNNwwwwNNNwwwwNk
+NNNwwwLNNNwwwLNk
+NNNNNNNNNNNNNNNk
+NNNNNNNCNNNNNNNk
+NNNNNNNNNNNNNNNk
+NNNNNNNNNNNNNNNk
+SSSSSSSSSSSSSSSk
+kkkkkkkkkkkkkkkk
+................
+................
+
+tile mn_curtain:   # heavy white curtains (the over layer)
+solid: true
+LLLLLLLLLLLLLLLL
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+wwILLIwwwwILLIww
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_curtain_gap:
+solid: true
+LLLLLLLLLLLLLLLL
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+wwILLILssLILLIww
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+wwILLIwsswILLIww
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+
+tile mn_dome_glass:   # the reinforced dome
+solid: true
+eeeeeeeeeeJeeeee
+eeeeeeeeeeeeeeee
+eeeeSeeeeJeeeeee
+eeeCeeeeeeeeeeee
+eeeeeeeeJeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeJeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeJeeeeeeSee
+eeeeeeeeeeeeSwSe
+eeeeeJeeeeeeeSee
+eeeeeeeeeeeeeeee
+eeeeJeeeeeeeeeeN
+eeeeeeeeeeeeNeeJ
+eeeJeeeeeeeeeeee
+eeeNeeeeeeeeeeJe
+
+tile mn_dome_glass_b:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeJeeeeeeeeee
+eeNeeeeeeeeeeeee
+eeeeJeCeeeeeeeee
+eeeeeeeeeeeeeeeJ
+eeeJeeeeeeeeeeee
+eeeeeeeeeeeeeeJe
+eeJeeeeeeeeeeeee
+eeeeeeeeeeeeeJee
+eJeeeeeNeeeeNeee
+eeeeeeeeeeeeJeee
+JeeeeeeSeeeeeeee
+eeeeeeeeeeeJeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeJeeeee
+eeeeeeeeeeeeNeee
+
+tile mn_dome_rim:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeNeeee
+eNSeeeeeeeeeeeee
+eSwSeeeeeeeeeeee
+eeSeeeeeeeweeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+LLLLLLLLLLLLLLLL
+wwwwwwwwwwwwwwww
+wwwLwwwwwwwLwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+
+tile mn_dome_frame:
+solid: true
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwmwwwwwwwwwwmww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+
+tile mn_dome_crack:
+solid: true
+eeeeeeeJeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeJeeeeeeeeN
+weeeeCeeeeeeSeee
+ewweewwSeeeSwSee
+eeewweweeeeeSeee
+eeeeJeeweeeeeeee
+eeeeeeeeweeeeeeJ
+eeeJeeeewweeeeeN
+eeeeeeeeeewweeJe
+eeJeeeeeeeeewwee
+eeeeeeeeeeeeeJwe
+eJeeeeeeeeeeeeew
+eeeeeeeeeeeeJeee
+Jeeeeeeeeeeeeeee
+eeeeeeweeeeJeeee
+
+tile mn_dome_crack_b:
+solid: true
+eeeeeeeJeeeeeewe
+eeeeeeeeeeeeewCe
+eeeeeeJeeeeewCeN
+weeeeCeeeeewCeee
+CwweewwSeeeCwSee
+eCCwwCweeewCSeee
+eeeCCeCwewCeeeee
+eeeeeeeCwCeeeeeJ
+eeeJeeeewCeeeeeN
+eeeeeeeeCwwweeJe
+eeJeeeewCCCwwwee
+eeeeeeeCCeeCCwwe
+eJeeeeeCeeeeeCCw
+eeeeeeeCeeeeJeeC
+JeeeeewCeeeeeeee
+eeeeeeCeeeeJeeee
+
+tile mn_hull:   # a gigantic minimalist gadget
+solid: true
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+IIIIIIIIIIIIIIII
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+IIIIIIIIIIIIIIII
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+
+tile mn_hull_shade:
+solid: true
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+IIIIIIIIIIIIIIII
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+wwwwwwwwwIwwwwww
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+
+tile mn_hull_n:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eNeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeSeeee
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+
+tile mn_hull_s:
+solid: true
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeNeee
+
+tile mn_hull_w:
+solid: true
+eNeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeSeeewwwwwwwwww
+
+tile mn_hull_e:
+solid: true
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+
+tile mn_hull_nw:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+weeeeeeeeeeeewww
+eeeeeeeeeeewwwww
+eeeeeeeeeewwwwww
+eeeeeeeeewwwwwww
+eeeeeeeewwwwwwww
+eeeeeeewwwwwwwww
+eeeeeeewwwwwwwww
+eweeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+
+tile mn_hull_ne:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+wwweeeeeeeeeeeee
+wwwwweeeeeeeeeee
+wwwwwweeeeeeeeeS
+wwwwwwweeeeeeeee
+wwwwwwwweeeeeeee
+wwwwwwwwweeeeeee
+wwwwwwwwweeeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwwweSeeee
+
+tile mn_hull_sw:
+solid: true
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeewwwwwwwwww
+eeeeeeewwwwwwwww
+eeeeeeewwwwwwwww
+eeeeeeeewwwwwwww
+eeeeeeeeewwwwwww
+eeeSeeeeeeLLLLLL
+eeeeeeeeeeeLLLLL
+eeeeeeeeNeeeeLLL
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile mn_hull_se:
+solid: true
+wwwwwwwwwweeeewe
+wwwwwwwwwweeeeee
+wwwwwwwwwweeeeee
+wwwwwwwwweeeeeee
+wwwwwwwwweeeeeee
+wwwwwwwweeeeeeee
+wwwwwwweeeeeeeee
+LLLLLLeeeeeeeeee
+LLLLLeeeeeeeeeee
+LLLeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeNeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeweeee
+
+tile mn_yacht_l:   # yachts docked along it like teeth
+solid: true
+................
+................
+................
+................
+................
+................
+..........kkkkkk
+.........kwwwwww
+........kCnnnnww
+.......knnnnnnww
+......kwwwwwwwww
+.....kwwwwwwwwww
+LLLLkLLLLLLLLLLL
+kkkkkkkkkkkkkkkk
+................
+................
+
+tile mn_yacht_m:
+solid: true
+................
+................
+...kkkkkkkkkk...
+...wwwwwwwwww...
+...wnnnnnnnnw...
+...wwwwwwwwww...
+kkkkkkkkkkkkkkkk
+wwwwwwwwwwwwwwww
+wwnnCnnnnCnnnnww
+wwnnnnnnnnnnnnww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+kkkkkkkkkkkkkkkk
+................
+................
+
+tile mn_yacht_r:
+solid: true
+................
+................
+................
+................
+................
+................
+kkkkkkkkkkkk....
+wwwwwwwwwwwk....
+wwnnCnnnnCnk....
+wwnnnnnnnnnk....
+wwwwwwwwwwwk....
+wwwwwwwwwwwk....
+LLLLLLLLLLLk....
+kkkkkkkkkkkk....
+................
+................

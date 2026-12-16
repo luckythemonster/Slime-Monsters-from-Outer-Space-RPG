@@ -555,5 +555,129 @@
     "fixedXp": 85,
     "fixedMoney": 0,
     "script": "ch03_great_tuber"
+  },
+  "dev_quiet_grid": {
+    "name": "Dev Grid",
+    "enemies": [
+      "dev_pane",
+      "dev_fish"
+    ],
+    "canFlee": true,
+    "script": null
+  },
+  "ch03_spill": {
+    "name": "THE SPILL",
+    "enemies": [
+      "floor_unit",
+      "floor_unit",
+      "floor_unit"
+    ],
+    "background": "mansion_service",
+    "noFlee": true,
+    "bailReason": "The oil is yours.",
+    "toonStart": 25,
+    "fixedXp": 40,
+    "fixedMoney": 0,
+    "rewardLine": "Nobody here carries cash.",
+    "script": "ch03_spill"
+  },
+  "ch03_pairing": {
+    "name": "The Pairing",
+    "enemies": [
+      "sommelier_drone",
+      "floor_unit",
+      "floor_unit"
+    ],
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "script": null
+  },
+  "ch03_pane": {
+    "name": "The Smart Pane",
+    "enemies": [
+      "smart_pane",
+      "floor_unit"
+    ],
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "script": "ch03_pane"
+  },
+  "ch03_ice": {
+    "name": "THE ICE SCULPTURE",
+    "enemies": [
+      "ice_sculpture"
+    ],
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "rewardLine": "A puddle with a jawline.",
+    "script": "ch03_ice"
+  },
+  "ch03_thought_leader": {
+    "name": "THE THOUGHT LEADER",
+    "enemies": [
+      "thought_leader"
+    ],
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "script": "ch03_thought_leader"
+  },
+  "ch03_small_plates": {
+    "name": "SMALL PLATES",
+    "enemies": [
+      "canape_beet",
+      "canape_radish",
+      "canape_pea"
+    ],
+    "musicContinue": true,
+    "canFlee": true,
+    "only": [
+      "lucky",
+      "phoenix",
+      "diego"
+    ],
+    "toonStart": 25,
+    "locks": [
+      {
+        "freq": true,
+        "reason": "Not here. Not in the turtleneck."
+      },
+      {
+        "cmd": "strum",
+        "reason": "Not here. Not in the turtleneck."
+      },
+      {
+        "cmd": "noise",
+        "reason": "Not here. Not in the turtleneck."
+      },
+      {
+        "cmd": "bajonka",
+        "reason": "She found the green room. She is keeping it found."
+      }
+    ],
+    "fixedXp": 30,
+    "fixedMoney": 0,
+    "script": "ch03_small_plates"
+  },
+  "ch03_dinner_service": {
+    "name": "THE REINFORCED DOME",
+    "enemies": [
+      "the_dome",
+      "laser_emitter",
+      "laser_emitter",
+      "laserstein"
+    ],
+    "music": "band_eclipse_of_liberation_138",
+    "background": "dining_hall",
+    "noFlee": true,
+    "toonStart": 50,
+    "watchers": [{ "id": "shannon", "sprite": "shannon_rotisserie_b", "x": 230, "y": 134 }],
+    "noSting": true,
+    "fixedXp": 95,
+    "fixedMoney": 0,
+    "script": "ch03_dinner_service"
   }
 }

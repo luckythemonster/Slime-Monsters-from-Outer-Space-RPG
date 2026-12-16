@@ -14,6 +14,8 @@ export const TIMING_WINDOWS = { normal: 90, wide: 180, auto: Infinity };
 export const TIMING_MODES = ['normal', 'wide', 'auto'];
 /** No press within this many bars counts as off the crash. */
 export const TIMED_BARS = 2;
+/** Sticky's bar: thirteen eighths, grouped 3 3 3 2 2. The first of each group is an accent (1-based). */
+export const GRID_ACCENT_STEPS = [1, 4, 7, 10, 12];
 
 export class BeatClock {
   /**
@@ -23,11 +25,18 @@ export class BeatClock {
    * @param {() => number} o.now frame clock in ms
    * @param {() => ({time: number, barDur: number, beatsPerBar: number}|null)} [o.song] the playing song's clock
    */
-  constructor({ bpm = 120, beatsPerBar = 4, now, song = null } = {}) {
+  constructor({ bpm = 120, beatsPerBar = 4, accents = null, now, song = null, strict = false } = {}) {
     this.bpm = bpm > 0 ? bpm : 120;
     this.beatsPerBar = beatsPerBar > 0 ? beatsPerBar : 4;
+    /** The strong beats of an odd bar, 1-based (Sticky's thirteen: [1, 4, 7, 10, 12]); null in four. */
+    this.accents = Array.isArray(accents) && accents.length ? [...accents] : null;
     this.now = now;
     this.song = song;
+    /**
+     * Only follow a song in this clock's own metre. Sticky cannot play in four: with him on stage a song in four is
+     * left to play, and the lamp keeps its own thirteen on the frame clock.
+     */
+    this.strict = !!strict;
     this.origin = now();
     /** Last song time seen and when: a song clock that has not moved for 250 ms is treated as stalled. */
     this.lastSong = null;
@@ -47,7 +56,8 @@ export class BeatClock {
    */
   read() {
     const t = this.now();
-    const s = typeof this.song === 'function' ? this.song() : null;
+    const raw = typeof this.song === 'function' ? this.song() : null;
+    const s = raw && this.strict && (raw.beatsPerBar || this.beatsPerBar) !== this.beatsPerBar ? null : raw;
     if (s && s.barDur > 0 && Number.isFinite(s.time) && s.time >= 0) {
       if (this.lastSong === null || s.time !== this.lastSong) { this.lastSong = s.time; this.lastSongAt = t; }
       if (t - this.lastSongAt <= 250) {
@@ -56,7 +66,8 @@ export class BeatClock {
         const ms = s.time * 1000;
         const inBar = ((ms % barMs) + barMs) % barMs;
         const beats = s.beatsPerBar || this.beatsPerBar;
-        return { barMs, inBar, beat: Math.min(beats - 1, Math.floor((inBar / barMs) * beats)), beatsPerBar: beats, phase: inBar / barMs, bar: Math.floor(ms / barMs), source: 'song' };
+        const accents = s.accents || (beats === this.beatsPerBar ? this.accents : null);
+        return { barMs, inBar, beat: Math.min(beats - 1, Math.floor((inBar / barMs) * beats)), beatsPerBar: beats, accents, phase: inBar / barMs, bar: Math.floor(ms / barMs), source: 'song' };
       }
     } else {
       this.lastSong = null;
@@ -66,7 +77,26 @@ export class BeatClock {
     const barMs = (60000 / this.bpm) * this.beatsPerBar;
     const ms = Math.max(0, t - this.origin);
     const inBar = ms % barMs;
-    return { barMs, inBar, beat: Math.min(this.beatsPerBar - 1, Math.floor((inBar / barMs) * this.beatsPerBar)), beatsPerBar: this.beatsPerBar, phase: inBar / barMs, bar: Math.floor(ms / barMs), source: 'frame' };
+    return { barMs, inBar, beat: Math.min(this.beatsPerBar - 1, Math.floor((inBar / barMs) * this.beatsPerBar)), beatsPerBar: this.beatsPerBar, accents: this.accents, phase: inBar / barMs, bar: Math.floor(ms / barMs), source: 'frame' };
+  }
+
+  /**
+   * Where the five accents of a grid bar fall, in ms from its downbeat (docs/chapters/CH03_DESIGN.md "The 13-step
+   * grid"). A grid bar is always thirteen steps: in a song in thirteen it is the song's own bar; in anything else
+   * the bar is cut into thirteen. Returns `{ barMs, stepMs, at: [ms, ms, ms, ms, ms] }`.
+   */
+  gridAccents(info = this.read()) {
+    const steps = 13;
+    const accents = info.beatsPerBar === steps && info.accents && info.accents.length === GRID_ACCENT_STEPS.length ? info.accents : GRID_ACCENT_STEPS;
+    const stepMs = info.barMs / steps;
+    return { barMs: info.barMs, stepMs, at: accents.map((a) => (a - 1) * stepMs) };
+  }
+
+  /** Judge a press `ms` after a grid bar's downbeat against accent `i` of that bar. */
+  judgeAccent(ms, atMs, mode = 'normal') {
+    const windowMs = TIMING_WINDOWS[mode] ?? TIMING_WINDOWS.normal;
+    const offsetMs = Math.abs(ms - atMs);
+    return { result: offsetMs <= windowMs ? 'on' : 'off', offsetMs, windowMs };
   }
 
   /** Distance in ms from now to the nearest crash (the downbeat of this bar or the next). */

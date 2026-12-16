@@ -1,0 +1,360 @@
+{
+  "ch03_synergy_triad": [
+    { "face": { "who": "player", "dir": "down" } },
+    { "say": "GREEN ROOM. Under that: THE SYNERGY TRIAD.", "who": "narrator" },
+    { "say": "Mi-mi-mi, synergy and growth...", "who": "voice1" },
+    { "say": "Ope, a little flat there, Brent. Let's pivot our frequency.", "who": "voice2" },
+    { "say": "It's them. The Denim Boys from Wisconsin. The Vanguard's favorite corporate acoustic ambient trio. I hate these guys so much.", "who": "lucky", "portrait": "lucky_collar" },
+    { "say": "My brain thinks one of them was at Palmer's.", "who": "phoenix" },
+    { "say": "I know which one.", "who": "lucky" },
+    { "say": "Alright, let's rush them. Diego, grab the tall one with the beard. I'll take", "who": "lucky" },
+    { "blackout": { "ms": 150, "hold": 500, "refresh": true }, "then": [
+      { "sfx": "door_whoosh" },
+      { "word": { "word": "swoosh", "fill": false, "ms": 600, "text": "SWOOSH!", "over": true, "sfx": false } },
+      { "say": "Hey now!", "who": "voice1" },
+      { "word": { "word": "r_r_r_rip", "fill": false, "ms": 600, "text": "R-R-R-RIP!", "over": true, "sfx": "tear" } },
+      { "say": "Ope! Just gonna squeeze right past ya", "who": "voice2" },
+      { "say": "augh!", "who": "voice2", "shake": true },
+      { "word": { "word": "thud", "fill": false, "ms": 600, "text": "THUD.", "over": true } },
+      { "wait": 800 },
+      { "sfx": "bark_pro" },
+      { "wait": 500 },
+      { "despawn": "bajonka_door" },
+      { "set": { "flags.denimDown": true } },
+      { "spawn": { "id": "bajonka_doorway", "sprite": "bajonka_turtleneck", "x": 16, "y": 7, "facing": "right", "type": "object" } }
+    ] },
+    { "run": "ch03_crime_scene" }
+  ],
+
+  "ch03_crime_scene": [
+    { "camera": { "pan": { "x": 200, "y": 152, "ms": 800 } } },
+    { "if": "flags.bajonkaUsed", "then": [
+      { "say": "My brain thinks we did not see this one either.", "who": "phoenix", "portrait": "phoenix_my_brain_thinks" }
+    ] },
+    { "say": "Bajonka... how did you tie those knots without thumbs?", "who": "diego", "portrait": "diego_panic" },
+    { "say": "Bajonka offers no explanation.", "who": "narrator" },
+    { "camera": { "follow": "player" } },
+    { "move": { "who": "player", "path": "DDRRRRR", "band": true } },
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "Don't ask questions. Let's get the gear inside before the billionaires get hungry.", "who": "lucky" },
+    { "sfx": "door_unlock" },
+    { "set": { "flags.backDoorOpen": true } },
+    { "run": "ch03_loadin" }
+  ],
+
+  "ch03_loadin": [
+    { "set": { "flags.ch03_loadedIn": true } },
+    { "teleport": { "map": "ch03_dining_hall", "x": 14, "y": 16, "facing": "up" } },
+    { "spawn": { "id": "diego", "sprite": "diego", "x": 11, "y": 16, "facing": "up", "type": "npc" } },
+    { "spawn": { "id": "sticky", "sprite": "sticky", "x": 1, "y": 16, "facing": "right", "type": "npc" } },
+    { "wait": 300 },
+    { "say": "The amp puts a little oil on a floor that has never met oil.", "who": "narrator" },
+    { "move": { "who": "sticky", "to": { "x": 17, "y": 16 } } },
+    { "face": { "who": "sticky", "dir": "up" } },
+    { "say": "WHIRRR-CLANK.", "who": "sticky" },
+    { "party": { "field": "sticky" } },
+    { "despawn": "diego" },
+    { "despawn": "sticky" },
+    { "toast": "The curtains have a crack in the middle. Bajonka is back in the green room.", "tip": true }
+  ],
+
+  "ch03_hall_bajonka": [
+    { "say": "Bajonka is sitting by the door. She found it.", "who": "narrator" }
+  ],
+
+  "ch03_hall_back_door": [
+    { "say": "ACCESS FROM INSIDE ONLY. This is inside.", "who": "narrator" }
+  ],
+
+  "ch03_hall_panel": [
+    { "say": "The back-door panel. The light on it is green now.", "who": "narrator" }
+  ],
+
+  "ch03_hall_stage_door": [
+    { "say": "STAGE.", "who": "narrator" }
+  ],
+
+  "ch03_hall_water": [
+    { "say": "Sparkling. Unflavored. It was the wildest thing in the room.", "who": "narrator" },
+    { "camera": { "fade": "out", "ms": 250 } },
+    { "party": { "heal": true } },
+    { "wait": 400 },
+    { "camera": { "fade": "in", "ms": 250 } },
+    { "toast": "The band drinks what did not spill. HP and AMP restored." }
+  ],
+
+  "ch03_hall_guitar": [
+    { "say": "An acoustic guitar. It has never been in an argument.", "who": "narrator" }
+  ],
+
+  "ch03_hall_stack": [
+    { "say": "Three Denim Boys. The knots are professional. One of them is humming a harmony.", "who": "narrator" }
+  ],
+
+  "ch03_hall_mirror": [
+    { "say": "A mirror with lights around it. A turtleneck looks back.", "who": "narrator" }
+  ],
+
+  "ch03_dining_curtain": [
+    { "say": "Heavy white curtains. Through them: cutlery, and a man explaining protein.", "who": "narrator" }
+  ],
+
+  "ch03_dining_amp": [
+    { "say": "The amp. The floor is getting to know it.", "who": "narrator" }
+  ],
+
+  "ch03_dining_kit": [
+    { "say": "Sticky's kit. On the side of the snare case, in marker: 13/8.", "who": "narrator" }
+  ],
+
+  "ch03_dining_diner": [
+    { "say": "Shh. It's the protein course.", "who": "guest" }
+  ],
+
+  "ch03_dining_laserstein": [
+    { "say": "Please hold your disruption until the end.", "who": "laserstein" }
+  ],
+
+  "ch03_dining_cart": [
+    { "say": "A serving cart under a silver cover. It hums.", "who": "narrator" }
+  ],
+
+  "ch03_take_stage": [
+    { "say": "A crack in the curtains. Take the stage?", "who": "narrator" },
+    { "choice": [
+      { "text": "Take the stage", "then": [
+        { "save": { "auto": true } },
+        { "run": "ch03_main_course" }
+      ] },
+      { "text": "Not yet" }
+    ] }
+  ],
+
+  "ch03_main_course": [
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "Quiet. Laserstein is bringing out the main course.", "who": "lucky" },
+    { "camera": { "pan": { "x": 328, "y": 136, "ms": 900 } } },
+    { "sfx": "cloche" },
+    { "anim": { "who": "cart", "key": "obj_rotisserie_lit", "wait": false } },
+    { "spawn": { "id": "pete", "sprite": "pete", "x": 24, "y": 10, "facing": "down", "type": "object" } },
+    { "camera": { "flash": 150 } },
+    { "wait": 400 },
+    { "say": "I present to you... the ultimate disruptive protein. A high-ranking officer of the Eclipse of Liberation, marinated in her own defiance.", "who": "laserstein" },
+    { "say": "That's Professor Crackers.", "who": "lucky", "portrait": "lucky_collar" },
+    { "say": "My brain thinks the clipboard said 'him.'", "who": "phoenix" },
+    { "say": "The clipboard's never met her.", "who": "lucky" },
+    { "say": "You talk like a guy who pays a million credits a year to have someone else chew his food. Just turn the lasers on, Jeff.", "who": "shannon" },
+    { "spawn": { "id": "waiter", "sprite": "npc_waiter", "x": 19, "y": 9, "facing": "right", "type": "npc" } },
+    { "move": { "who": "waiter", "path": "RR" } },
+    { "spawn": { "id": "truffle", "sprite": "obj_truffle_tray", "x": 22, "y": 9, "facing": "down", "type": "object", "solid": false } },
+    { "say": "I demand to contact the ambassador! I am an organism of culture! You cannot shave me over this colonial ruffian!", "who": "truffle" },
+    { "say": "You're serving me with a talking mushroom? I wouldn't be caught dead next to this much pretension.", "who": "shannon" },
+    { "camera": { "pan": { "x": 248, "y": 232, "ms": 700 } } },
+    { "say": "That mushroom is in a lot of pain, man.", "who": "diego" },
+    { "run": "ch03_inner_truth" }
+  ],
+
+  "ch03_inner_truth": [
+    { "camera": { "follow": "player" } },
+    { "word": { "word": "whoosh", "fill": true, "ms": 800, "text": "WHOOSH", "shake": 300, "refresh": true, "sfx": "door_whoosh" }, "then": [
+      { "set": { "flags.splatter": true } },
+      { "despawn": "phoenix" },
+      { "despawn": "diego" },
+      { "despawn": "sticky" },
+      { "spawn": { "id": "phoenix_cs", "sprite": "phoenix", "x": 13, "y": 15, "facing": "up", "type": "npc" } },
+      { "spawn": { "id": "diego_cs", "sprite": "diego", "x": 11, "y": 15, "facing": "up", "type": "npc" } },
+      { "spawn": { "id": "sticky_cs", "sprite": "sticky", "x": 17, "y": 16, "facing": "up", "type": "npc" } },
+      { "setEntity": { "id": "player", "x": 15, "y": 15, "facing": "up" } }
+    ] },
+    { "take": { "item": "black_turtleneck", "from": "lucky" } },
+    { "set": { "meter": 50 } },
+    { "toast": "The collar is off. Lucky learned SPLATTER." },
+    { "sfx": "gasp" },
+    { "say": "Lucky? Is that you?", "who": "shannon" },
+    { "say": "Hey, Professor Crackers. We're here for the rescue. How did you like our tech-bro infiltration?", "who": "lucky", "portrait": "lucky_grin" },
+    { "say": "It was terrible! Your projection was incredibly weak, your posture screamed 'imposter,' and your underlying motivation was entirely unconvincing!", "who": "shannon", "portrait": "shannon_notes" },
+    { "sprite": { "who": "player", "sheet": "lucky_deflated" } },
+    { "say": "I was wearing the glasses! I said 'synergy'!", "who": "lucky", "portrait": "lucky_deflated" },
+    { "say": "Wardrobe doesn't replace the inner truth of the character, Lucky. I expected better. Now please shoot something, I'm getting warm.", "who": "shannon", "portrait": "shannon_notes" },
+    { "set": { "flags.ch03_domeStarted": true } },
+    { "save": { "auto": true } },
+    { "sprite": { "who": "player", "sheet": "lucky_rage" } },
+    { "say": "Fine. Let's do some inner truth. 1, 2, 3, 4!", "who": "lucky", "portrait": "lucky_rage" },
+    { "battle": "ch03_dinner_service", "onWin": [{ "run": "ch03_vacuum" }] }
+  ],
+
+  "ch03_dining_hall_enter": [
+    { "if": "flags.ch03_domeStarted && !flags.domeDown", "then": [
+      { "run": "ch03_dome_retry" }
+    ] }
+  ],
+
+  "ch03_dome_retry": [
+    { "anim": { "who": "cart", "key": "obj_rotisserie_lit", "wait": false } },
+    { "spawn": { "id": "pete", "sprite": "pete", "x": 24, "y": 10, "facing": "down", "type": "object" } },
+    { "despawn": "phoenix" },
+    { "despawn": "diego" },
+    { "despawn": "sticky" },
+    { "spawn": { "id": "phoenix_cs", "sprite": "phoenix", "x": 13, "y": 15, "facing": "up", "type": "npc" } },
+    { "spawn": { "id": "diego_cs", "sprite": "diego", "x": 11, "y": 15, "facing": "up", "type": "npc" } },
+    { "spawn": { "id": "sticky_cs", "sprite": "sticky", "x": 17, "y": 16, "facing": "up", "type": "npc" } },
+    { "face": { "who": "player", "dir": "up" } },
+    { "wait": 300 },
+    { "say": "From the top. And this time, mean it.", "who": "shannon", "portrait": "shannon_notes" },
+    { "sprite": { "who": "player", "sheet": "lucky_rage" } },
+    { "say": "1, 2, 3, 4!", "who": "lucky", "portrait": "lucky_rage" },
+    { "battle": "ch03_dinner_service", "onWin": [{ "run": "ch03_vacuum" }] }
+  ],
+
+  "ch03_vacuum": [
+    { "sprite": { "who": "player", "sheet": "lucky" } },
+    { "anim": { "who": "cart", "key": "obj_rotisserie_dark", "wait": false } },
+    { "spawn": { "id": "shockwave", "sprite": "obj_shockwave", "x": 15, "y": 12, "facing": "down", "type": "object", "solid": false } },
+    { "wait": 300 },
+    { "despawn": "shockwave" },
+    { "word": { "word": "krrr_crack", "fill": true, "ms": 900, "text": "KRRR-CRACK!", "shake": 500, "sfx": "crack_big" } },
+    { "camera": { "tear": 6 } },
+    { "music": null, "cut": true },
+    { "camera": { "pan": { "x": 264, "y": 112, "ms": 500 } } },
+    { "sprite": { "who": "diner_1", "sheet": "obj_escape_bubble_a" } },
+    { "sprite": { "who": "diner_2", "sheet": "obj_escape_bubble_b" } },
+    { "sprite": { "who": "diner_3", "sheet": "obj_escape_bubble_c" } },
+    { "sprite": { "who": "diner_4", "sheet": "obj_escape_bubble_a" } },
+    { "sprite": { "who": "diner_5", "sheet": "obj_escape_bubble_b" } },
+    { "sprite": { "who": "diner_6", "sheet": "obj_escape_bubble_c" } },
+    { "sprite": { "who": "diner_7", "sheet": "obj_escape_bubble_a" } },
+    { "sprite": { "who": "diner_8", "sheet": "obj_escape_bubble_b" } },
+    { "wait": 300 },
+    { "move": { "who": "diner_1", "path": "UU", "wait": false } },
+    { "move": { "who": "diner_2", "path": "UU", "wait": false } },
+    { "move": { "who": "diner_3", "path": "UU", "wait": false } },
+    { "move": { "who": "diner_4", "path": "UU", "wait": false } },
+    { "move": { "who": "diner_5", "path": "UU", "wait": false } },
+    { "move": { "who": "diner_6", "path": "UU", "wait": false } },
+    { "move": { "who": "diner_7", "path": "UU", "wait": false } },
+    { "move": { "who": "diner_8", "path": "UU", "wait": false } },
+    { "move": { "who": "laserstein", "path": "UU", "wait": false } },
+    { "wait": 900 },
+    { "despawn": "diner_1" },
+    { "despawn": "diner_2" },
+    { "despawn": "diner_3" },
+    { "despawn": "diner_4" },
+    { "despawn": "diner_5" },
+    { "despawn": "diner_6" },
+    { "despawn": "diner_7" },
+    { "despawn": "diner_8" },
+    { "say": "There is no air. Everybody is holding what they had.", "who": "narrator" },
+    { "camera": { "pan": { "x": 344, "y": 150, "ms": 600 } } },
+    { "move": { "who": "sticky_cs", "to": { "x": 25, "y": 10, "first": "x" } } },
+    { "face": { "who": "sticky_cs", "dir": "up" } },
+    { "word": { "word": "schluck", "fill": false, "ms": 700, "text": "SCHLUCK", "x": 25, "y": 9, "sfx": false } },
+    { "anim": { "who": "cart", "key": "obj_rotisserie_apart", "wait": false } },
+    { "spawn": { "id": "shannon", "sprite": "shannon", "x": 26, "y": 9, "facing": "left", "type": "npc" } },
+    { "say": "Sticky takes hold of the rotisserie. The rotisserie does not get a vote.", "who": "narrator" },
+    { "blackout": { "ms": 300, "hold": 700 }, "then": [
+      { "say": "Somebody has put a door where the hole was.", "who": "narrator" },
+      { "despawn": "laserstein" },
+      { "despawn": "cart" },
+      { "despawn": "waiter" },
+      { "despawn": "truffle" },
+      { "camera": { "pan": { "x": 248, "y": 150, "ms": 10 } } },
+      { "spawn": { "id": "van_door", "sprite": "obj_van_rear", "x": 14, "y": 4, "facing": "down", "type": "object", "w": 3, "solid": false } },
+      { "spawn": { "id": "bajonka_van", "sprite": "bajonka_turtleneck", "x": 15, "y": 5, "facing": "down", "type": "object" } }
+    ] },
+    { "move": { "who": "phoenix_cs", "to": { "x": 14, "y": 6, "first": "y" } } },
+    { "sfx": "gasp" },
+    { "despawn": "phoenix_cs" },
+    { "move": { "who": "diego_cs", "to": { "x": 14, "y": 6, "first": "y" } } },
+    { "sfx": "gasp" },
+    { "despawn": "diego_cs" },
+    { "despawn": "pete" },
+    { "move": { "who": "shannon", "to": { "x": 16, "y": 6, "first": "y" } } },
+    { "sfx": "gasp" },
+    { "despawn": "shannon" },
+    { "move": { "who": "sticky_cs", "to": { "x": 16, "y": 6, "first": "y" } } },
+    { "despawn": "sticky_cs" },
+    { "move": { "who": "player", "to": { "x": 15, "y": 6, "first": "y" } } },
+    { "sfx": "gasp" },
+    { "camera": { "follow": "player" } },
+    { "teleport": { "map": "ch03_van", "x": 6, "y": 6, "facing": "left" } },
+    { "spawn": { "id": "phoenix", "sprite": "phoenix", "x": 12, "y": 5, "facing": "up", "type": "npc" } },
+    { "spawn": { "id": "shannon", "sprite": "shannon", "x": 13, "y": 5, "facing": "up", "type": "npc" } },
+    { "spawn": { "id": "pete", "sprite": "pete", "x": 13, "y": 6, "facing": "down", "type": "object" } },
+    { "spawn": { "id": "diego", "sprite": "diego", "x": 8, "y": 6, "facing": "left", "type": "npc" } },
+    { "spawn": { "id": "sticky", "sprite": "sticky", "x": 3, "y": 6, "facing": "right", "type": "npc" } },
+    { "wait": 400 },
+    { "camera": { "flash": 300 } },
+    { "say": "A yacht leaves. It does not look back.", "who": "narrator" },
+    { "spawn": { "id": "mop_drift", "sprite": "mop_vest", "x": 0, "y": 6, "facing": "down", "type": "object", "solid": false } },
+    { "anim": { "who": "mop_drift", "key": "mop_vest_tumble", "wait": false } },
+    { "move": { "who": "mop_drift", "path": "UUU", "wait": false } },
+    { "wait": 2000 },
+    { "despawn": "mop_drift" },
+    { "set": { "flags.ch03_mopSeen": true, "flags.domeDown": true, "flags.shannonRescued": true } },
+    { "run": "ch03_rent" }
+  ],
+
+  "ch03_rent": [
+    { "music": "four_dollars" },
+    { "say": "Notes. Lucky: you found it at the end. Diego: lovely stillness. Phoenix: breathe. The robot: I have no notes. I do not know what that was.", "who": "shannon", "portrait": "shannon_notes" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "face": { "who": "phoenix", "dir": "down" } },
+    { "insert": { "sprite": "obj_phone", "screen": { "x": 12, "y": 23, "w": 72, "h": 92 }, "pages": [["THE", "TOWERS", "UNIT 4", "", "PAST DUE", "$2,112"], ["PAYMENT", "RECEIVED"], ["LATE FEE", "$211"], ["RE-", "LEASING", "FEE", "$300"], ["CONVEN-", "IENCE", "FEE", "$89"], ["FEE FEE", "$40"], ["TOTAL", "$2,752", "", "THANK YOU", "FOR YOUR", "YIELD"]] } },
+    { "take": { "item": "the_briefcase" } },
+    { "take": { "item": "eviction_warning" } },
+    { "give": { "item": "rent_receipt" } },
+    { "toast": "The Briefcase is empty. It was exactly enough, and then some. The landlord took the some." },
+    { "deadline": { "label": "RENT DUE", "value": "30 DAYS" } },
+    { "set": { "flags.rentPaid": true } },
+    { "say": "My brain thinks I am housed. My brain thinks it is for thirty days.", "who": "phoenix", "portrait": "phoenix_tired" },
+    { "sfx": "phone_buzz" },
+    { "toast": "AUTOPAY: ON." },
+    { "moneyTick": { "to": 4, "label": "AUTOPAY" } },
+    { "say": "My brain thinks it always leaves four.", "who": "phoenix", "portrait": "phoenix_deadpan" },
+    { "run": "ch03_stinger" }
+  ],
+
+  "ch03_stinger": [
+    { "teleport": { "map": "apartment", "x": 12, "y": 12, "facing": "up" } },
+    { "music": { "volume": 0.4 } },
+    { "set": { "meter": 0 } },
+    { "move": { "who": "player", "path": "UUUU", "band": true } },
+    { "spawn": { "id": "shannon_in", "sprite": "shannon", "x": 12, "y": 13, "facing": "up", "type": "npc" } },
+    { "move": { "who": "shannon_in", "path": "ULUUUUUUUULLLLLU" } },
+    { "despawn": "armchair" },
+    { "move": { "who": "shannon_in", "path": "U" } },
+    { "face": { "who": "shannon_in", "dir": "down" } },
+    { "say": "I'll take the chair. I have been horizontal all day.", "who": "shannon" },
+    { "say": "My brain thinks she lives here now.", "who": "phoenix" },
+    { "say": "For how long?", "who": "lucky" },
+    { "say": "Until the Eclipse files my extraction paperwork. So. A while.", "who": "shannon" },
+    { "spawn": { "id": "pete_in", "sprite": "pete", "x": 7, "y": 2, "facing": "up", "type": "object" } },
+    { "wait": 500 },
+    { "say": "This is Pete. He sat under that rotisserie all night. He never left my side.", "who": "shannon" },
+    { "say": "Good dog, man.", "who": "diego", "portrait": "diego_peace" },
+    { "say": "Pete has a lanyard. Nobody reads the lanyard.", "who": "narrator" },
+    { "blackout": { "ms": 300, "hold": 500 }, "then": [
+      { "say": "Bajonka's eyes narrow.", "who": "narrator" },
+      { "spawn": { "id": "bajonka_stare", "sprite": "bajonka", "x": 7, "y": 6, "facing": "up", "type": "object" } }
+    ] },
+    { "wait": 1500 },
+    { "set": { "flags.ch3Complete": true } },
+    { "camera": { "fade": "out", "ms": 800 } },
+    { "caption": "NEXT: BATTLE OF THE BANDS", "ms": 2200 },
+    { "music": { "volume": 1 } },
+    { "save": { "prompt": "INITIAL HERE TO END CHAPTER 3", "pages": true } },
+    { "title": true }
+  ],
+
+  "ch03_apt_armchair": [
+    { "say": "An armchair by the window. Nobody sits in it.", "who": "narrator" }
+  ],
+
+  "ch03_apt_shannon": [
+    { "say": "I'm resting my instrument.", "who": "shannon" }
+  ],
+
+  "ch03_apt_pete": [
+    { "say": "A mop. It is facing the wall.", "who": "narrator" }
+  ]
+}

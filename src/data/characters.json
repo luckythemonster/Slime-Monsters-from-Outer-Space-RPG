@@ -43,16 +43,20 @@
         "pseudopod_slap",
         "headache",
         "bristle",
-        "guitar_swing"
+        "guitar_swing",
+        "splatter"
       ],
       "syncs": [
         "shared_aura",
         "low_end_theory",
         "wall_of_sound",
-        "pocket"
+        "pocket",
+        "no_guitar_solo",
+        "math_rock"
       ],
       "traits": {
-        "critSlimes": true
+        "critSlimes": true,
+        "slime": true
       },
       "onJoin": null
     },
@@ -96,10 +100,13 @@
       "syncs": [
         "shared_aura",
         "low_end_theory",
-        "wall_of_sound"
+        "wall_of_sound",
+        "rhythm_section",
+        "low_end_man"
       ],
       "traits": {
-        "confusedLine": "Phoenix's hands hover over the strings."
+        "confusedLine": "Phoenix's hands hover over the strings.",
+        "slime": true
       },
       "onJoin": null
     },
@@ -313,10 +320,14 @@
         "hold_space",
         "pit_rule"
       ],
-      "syncs": [],
+      "syncs": [
+        "no_guitar_solo",
+        "low_end_man"
+      ],
       "traits": {
         "noVisa": true,
         "noSync": "The slime has not met him yet",
+        "noSyncUntil": "splatter",
         "confusedLine": "Diego has lost the one, man.",
         "talk": "talkUnlocked"
       },
@@ -370,6 +381,44 @@
         "drummer": true,
         "holdTheBeat": true,
         "noSync": "Warner is behind something"
+      },
+      "onJoin": null
+    },
+    "sticky": {
+      "name": "Sticky",
+      "blip": "C3",
+      "sprite": "sticky",
+      "portrait": null,
+      "face": "word",
+      "battleSprite": "sticky_battle",
+      "levelFrom": "lucky",
+      "stats": { "hp": 52, "amp": 6, "atk": 6, "def": 7, "spd": 8, "lck": 6 },
+      "growth": { "hp": 6, "amp": 1, "atk": 2, "def": 2, "spd": 0.43, "lck": 0.57 },
+      "growthLate": { "from": 9, "hp": 8, "amp": 0.75, "atk": 1.75, "def": 2, "spd": 0.3334, "lck": 0.3334 },
+      "equip": {
+        "instrument": "glued_sticks",
+        "rig": null,
+        "wear": null,
+        "sticker": null
+      },
+      "freq": "PHYS",
+      "earnsChops": true,
+      "riffs": [
+        "thirteen_eight",
+        "down_the_stairs",
+        "schluck"
+      ],
+      "syncs": [
+        "math_rock",
+        "rhythm_section"
+      ],
+      "traits": {
+        "drummer": true,
+        "grid13": true,
+        "keepsTheBeat": true,
+        "wearLine": "There was no turtleneck in his size. There was no size.",
+        "noSync": "The slime has not met him yet",
+        "noSyncUntil": "splatter"
       },
       "onJoin": null
     }

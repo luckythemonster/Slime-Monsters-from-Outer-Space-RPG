@@ -1,0 +1,352 @@
+{
+  "id": "ch03_gala",
+  "name": "The gala",
+  "tileset": "mansion",
+  "music": "ch03_keynote",
+  "ambient": null,
+  "battleBackground": "gala",
+  "onFirstEnter": "ch03_keynote",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "mn_floor",
+    ",": "mn_floor_b",
+    "T": "mn_wall_top",
+    "w": "mn_wall",
+    "G": "mn_glass",
+    "g": "mn_glass_b",
+    "<": "mn_dome_door_l",
+    ">": "mn_dome_door_r",
+    "1": "mn_stage_nw",
+    "2": "mn_stage_ne",
+    "3": "mn_stage_sw",
+    "4": "mn_stage_se",
+    "[": "mn_hors_l",
+    "-": "mn_hors_m",
+    "]": "mn_hors_r",
+    "(": "mn_bar_l",
+    ")": "mn_bar_r"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "TGgGgGgGgGgGgGww<>wwGgGgGgGgGgGT",
+      "T..............................T",
+      "T....,.........................T",
+      "T.....................,........T",
+      "T..............................T",
+      "T..........,...................T",
+      "T..............................T",
+      "T......................,.......T",
+      "T...,..........................T",
+      "T..............................T",
+      "...............................T",
+      "T........,.....................T",
+      "T..............................T",
+      "T.....................,........T",
+      "T..............................T",
+      "T...,..........................T",
+      "T..............................T",
+      "T................,.............T",
+      "T..............................T",
+      "T..............................T",
+      "TTTTTTTTTTTT.TTTTTTTTTTTTTTTTTTT"
+    ],
+    "deco": [
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "     ()                         ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "               12          [-]  ",
+      "               34               ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                ",
+      "                                "
+    ]
+  },
+  "followers": true,
+  "spawn": {
+    "x": 12,
+    "y": 20,
+    "facing": "up"
+  },
+  "entities": [
+    {
+      "id": "to_service",
+      "type": "exit",
+      "x": 12,
+      "y": 21,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch03_service",
+        "x": 12,
+        "y": 2,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "to_hall",
+      "type": "exit",
+      "x": 0,
+      "y": 11,
+      "w": 1,
+      "h": 1,
+      "condition": "flags.networked",
+      "to": {
+        "map": "ch03_hall",
+        "x": 22,
+        "y": 3,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "hall_shut",
+      "type": "object",
+      "x": 0,
+      "y": 11,
+      "script": "ch03_gala_hall_shut",
+      "solid": true,
+      "condition": "!flags.networked"
+    },
+    {
+      "id": "dome_door_l",
+      "type": "object",
+      "x": 16,
+      "y": 1,
+      "script": "ch03_gala_dome_door",
+      "solid": true
+    },
+    {
+      "id": "dome_door_r",
+      "type": "object",
+      "x": 17,
+      "y": 1,
+      "script": "ch03_gala_dome_door",
+      "solid": true
+    },
+    {
+      "id": "mop",
+      "type": "object",
+      "sprite": "mop_vest",
+      "x": 19,
+      "y": 2,
+      "script": "ch03_gala_mop",
+      "solid": true
+    },
+    {
+      "id": "bar_l",
+      "type": "object",
+      "x": 5,
+      "y": 6,
+      "script": "ch03_gala_bar",
+      "solid": true
+    },
+    {
+      "id": "bar_r",
+      "type": "object",
+      "x": 6,
+      "y": 6,
+      "script": "ch03_gala_bar",
+      "solid": true
+    },
+    {
+      "id": "stage_nw",
+      "type": "object",
+      "x": 15,
+      "y": 10,
+      "script": "ch03_gala_stage",
+      "solid": true,
+      "condition": "flags.networked"
+    },
+    {
+      "id": "stage_ne",
+      "type": "object",
+      "x": 16,
+      "y": 10,
+      "script": "ch03_gala_stage",
+      "solid": true,
+      "condition": "flags.networked"
+    },
+    {
+      "id": "stage_sw",
+      "type": "object",
+      "x": 15,
+      "y": 11,
+      "script": "ch03_gala_stage",
+      "solid": true,
+      "condition": "flags.networked"
+    },
+    {
+      "id": "stage_se",
+      "type": "object",
+      "x": 16,
+      "y": 11,
+      "script": "ch03_gala_stage",
+      "solid": true,
+      "condition": "flags.networked"
+    },
+    {
+      "id": "laserstein",
+      "type": "npc",
+      "sprite": "laserstein",
+      "x": 15,
+      "y": 10,
+      "facing": "down",
+      "behavior": "patrol",
+      "script": "ch03_gala_laserstein",
+      "condition": "!flags.networked",
+      "path": "RL"
+    },
+    {
+      "id": "hors_l",
+      "type": "object",
+      "x": 27,
+      "y": 10,
+      "script": "ch03_gala_table",
+      "solid": true
+    },
+    {
+      "id": "hors_m",
+      "type": "object",
+      "x": 28,
+      "y": 10,
+      "script": "ch03_gala_table",
+      "solid": true
+    },
+    {
+      "id": "hors_r",
+      "type": "object",
+      "x": 29,
+      "y": 10,
+      "script": "ch03_gala_table",
+      "solid": true
+    },
+    {
+      "id": "diego",
+      "type": "npc",
+      "sprite": "diego",
+      "x": 28,
+      "y": 11,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_investor",
+      "condition": "flags.keynoteSeen && !flags.networked"
+    },
+    {
+      "id": "guest_1",
+      "type": "npc",
+      "sprite": "npc_guest_a",
+      "x": 5,
+      "y": 9,
+      "facing": "right",
+      "behavior": "idle",
+      "script": "ch03_guest_1"
+    },
+    {
+      "id": "guest_2",
+      "type": "npc",
+      "sprite": "npc_guest_b2",
+      "x": 8,
+      "y": 4,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_guest_2"
+    },
+    {
+      "id": "guest_3",
+      "type": "npc",
+      "sprite": "npc_guest_c",
+      "x": 12,
+      "y": 6,
+      "facing": "right",
+      "behavior": "idle",
+      "script": "ch03_guest_3"
+    },
+    {
+      "id": "guest_4",
+      "type": "npc",
+      "sprite": "npc_guest_a3",
+      "x": 20,
+      "y": 5,
+      "facing": "left",
+      "behavior": "idle",
+      "script": "ch03_guest_4"
+    },
+    {
+      "id": "guest_5",
+      "type": "npc",
+      "sprite": "npc_guest_b",
+      "x": 23,
+      "y": 8,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch03_guest_5"
+    },
+    {
+      "id": "guest_6",
+      "type": "npc",
+      "sprite": "npc_guest_c2",
+      "x": 9,
+      "y": 13,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_guest_6"
+    },
+    {
+      "id": "guest_7",
+      "type": "npc",
+      "sprite": "npc_guest_a2",
+      "x": 13,
+      "y": 15,
+      "facing": "right",
+      "behavior": "idle",
+      "script": "ch03_guest_7"
+    },
+    {
+      "id": "guest_8",
+      "type": "npc",
+      "sprite": "npc_guest_b3",
+      "x": 20,
+      "y": 13,
+      "facing": "left",
+      "behavior": "idle",
+      "script": "ch03_guest_8"
+    },
+    {
+      "id": "guest_9",
+      "type": "npc",
+      "sprite": "npc_guest_c3",
+      "x": 25,
+      "y": 16,
+      "facing": "up",
+      "behavior": "idle",
+      "script": "ch03_guest_9"
+    },
+    {
+      "id": "guest_10",
+      "type": "npc",
+      "sprite": "npc_guest_a4",
+      "x": 6,
+      "y": 17,
+      "facing": "right",
+      "behavior": "idle",
+      "script": "ch03_guest_10"
+    }
+  ]
+}

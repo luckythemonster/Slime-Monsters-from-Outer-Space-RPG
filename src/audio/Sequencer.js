@@ -60,6 +60,9 @@ export function validateSong(song) {
   const stepsPerBeat = song.stepsPerBeat ?? 4;
   if (!(Number.isInteger(beatsPerBar) && beatsPerBar > 0)) errs.push(`${id}: beatsPerBar must be a positive integer`);
   if (!(Number.isInteger(stepsPerBeat) && stepsPerBeat > 0)) errs.push(`${id}: stepsPerBeat must be a positive integer`);
+  if (song.accents !== undefined && !(Array.isArray(song.accents) && song.accents.length && song.accents.every((a) => Number.isInteger(a) && a >= 1 && a <= beatsPerBar) && song.accents[0] === 1)) {
+    errs.push(`${id}: accents must be 1-based beats of the bar, starting on 1`);
+  }
   const stepsPerBar = beatsPerBar * stepsPerBeat;
   if (!song.channels || typeof song.channels !== 'object' || !Object.keys(song.channels).length) errs.push(`${id}: no channels`);
   if (!Array.isArray(song.order) || !song.order.length) errs.push(`${id}: order must be a non-empty array (one entry per bar)`);
@@ -162,8 +165,10 @@ export function compileSong(song) {
       env: ch.env || null, events, byStep,
     });
   }
+  // `accents` (1-based beats) marks the strong beats of an odd bar: Sticky's 13 is [1, 4, 7, 10, 12] (3 3 3 2 2).
+  const accents = Array.isArray(song.accents) ? song.accents.filter((a) => Number.isInteger(a) && a >= 1 && a <= beatsPerBar) : null;
   return {
-    id: song.id, bpm, beatsPerBar, stepsPerBeat, stepsPerBar, stepDur, bars, totalSteps,
+    id: song.id, bpm, beatsPerBar, stepsPerBeat, stepsPerBar, stepDur, bars, totalSteps, accents,
     loop, loopStart, loopStartStep, loopLen, duration: totalSteps * stepDur, channels,
   };
 }

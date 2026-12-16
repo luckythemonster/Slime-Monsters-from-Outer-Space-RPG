@@ -11,6 +11,7 @@ import MenuScene from './scenes/MenuScene.js';
 import FreefallScene from './scenes/FreefallScene.js';
 import ViewportScene from './scenes/ViewportScene.js';
 import ParkingScene from './scenes/ParkingScene.js';
+import NetworkingScene from './scenes/NetworkingScene.js';
 import GameOverScene from './scenes/GameOverScene.js';
 import UIScene from './scenes/UIScene.js';
 
@@ -38,7 +39,7 @@ export const config = {
   },
 
   // UI is last so it always renders on top (scene array order = render order).
-  scene: [BootScene, TitleScene, ExploreScene, BattleScene, MenuScene, FreefallScene, ViewportScene, ParkingScene, GameOverScene, UIScene],
+  scene: [BootScene, TitleScene, ExploreScene, BattleScene, MenuScene, FreefallScene, ViewportScene, ParkingScene, NetworkingScene, GameOverScene, UIScene],
 };
 
 async function waitForPixelFont() {
