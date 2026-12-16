@@ -2223,5 +2223,1005 @@
         }
       ]
     }
+  },
+  "floor_unit": {
+    "name": "Floor Unit",
+    "sprite": "squeaky_cart_map",
+    "battleSprite": "squeaky_cart_b",
+    "size": 32,
+    "stats": {
+      "hp": 300,
+      "atk": 25,
+      "def": 12,
+      "spd": 12
+    },
+    "xp": 10,
+    "money": 0,
+    "weak": [
+      "LOW"
+    ],
+    "resist": [
+      "HIGH"
+    ],
+    "scan": "My brain thinks it has mapped the room. My brain thinks we are on the map now.",
+    "skills": {
+      "bump": {
+        "name": "Bump",
+        "freq": "PHYS",
+        "pow": 70
+      },
+      "follow_the_line": {
+        "name": "Follow the Line",
+        "freq": "PHYS",
+        "pow": 50,
+        "target": "all",
+        "text": "The floor units follow the line. The line goes through the band."
+      },
+      "return_to_dock": {
+        "name": "Return to Dock",
+        "target": "self",
+        "leave": true,
+        "text": "The Floor Unit returns to its dock. It does not have a dock here."
+      }
+    },
+    "ai": [
+      {
+        "do": "bump",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "if": "kin >= 1",
+        "do": "follow_the_line",
+        "target": "all",
+        "weight": 3
+      },
+      {
+        "if": "allies == 0 && hpPct < 25",
+        "do": "return_to_dock",
+        "target": "self",
+        "weight": 50
+      }
+    ],
+    "drops": [],
+    "dog": false,
+    "stacked": "The Floor Unit is docked. It is not its dock."
+  },
+  "sommelier_drone": {
+    "name": "Sommelier Drone",
+    "sprite": "drone_map",
+    "battleSprite": "drone_b",
+    "size": 32,
+    "stats": {
+      "hp": 520,
+      "atk": 26,
+      "def": 11,
+      "spd": 13
+    },
+    "xp": 12,
+    "money": 0,
+    "weak": [
+      "NOISE"
+    ],
+    "resist": [
+      "PHYS"
+    ],
+    "scan": "My brain thinks it is about to recommend something.",
+    "skills": {
+      "pour": {
+        "name": "Pour",
+        "target": "ally",
+        "allyHealPct": 25,
+        "text": "The Sommelier Drone pours. Somebody feels better about themselves."
+      },
+      "pairing": {
+        "name": "Pairing",
+        "target": "ally",
+        "allyStatus": {
+          "id": "PAIRED",
+          "turns": 2
+        },
+        "text": "The Sommelier Drone pairs something with something. It is stronger now."
+      },
+      "notes_of_oak": {
+        "name": "Notes of Oak",
+        "freq": "NOISE",
+        "pow": 90,
+        "status": {
+          "id": "OUT_OF_TUNE",
+          "chance": 40,
+          "turns": 3
+        },
+        "text": "Notes of oak. Notes of leather. Notes of you, slightly flat."
+      }
+    },
+    "ai": [
+      {
+        "do": "notes_of_oak",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "if": "allies >= 1",
+        "do": "pairing",
+        "target": "ally",
+        "weight": 2
+      },
+      {
+        "if": "allies >= 1 && round >= 2",
+        "do": "pour",
+        "target": "ally",
+        "weight": 2
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? I would pair it with",
+    "stacked": "The Sommelier Drone is corked."
+  },
+  "smart_pane": {
+    "name": "Smart Pane",
+    "sprite": "obj_monitor",
+    "battleSprite": "riot_drone_b",
+    "size": 48,
+    "stats": {
+      "hp": 600,
+      "atk": 24,
+      "def": 18,
+      "spd": 5
+    },
+    "xp": 12,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "dampened": true,
+      "fixture": true
+    },
+    "scan": "My brain thinks it is rated for four-four. My brain does not know what that means yet.",
+    "skills": {
+      "glare": {
+        "name": "Glare",
+        "freq": "NOISE",
+        "pow": 80,
+        "target": "all",
+        "text": "The Smart Pane glares. It is a window. It is very good at it."
+      },
+      "opaque": {
+        "name": "Opaque",
+        "target": "self",
+        "selfStatus": {
+          "id": "OPAQUE",
+          "turns": 2
+        },
+        "text": "The Smart Pane goes opaque. It is a wall now. It is rated for that too."
+      }
+    },
+    "ai": [
+      {
+        "do": "glare",
+        "target": "all",
+        "weight": 3
+      },
+      {
+        "if": "!has('OPAQUE')",
+        "do": "opaque",
+        "target": "self",
+        "weight": 2
+      }
+    ],
+    "drops": [],
+    "dog": false
+  },
+  "ice_sculpture": {
+    "name": "Ice Sculpture",
+    "sprite": "slush_map",
+    "battleSprite": "toll_booth_b",
+    "size": 64,
+    "armored": true,
+    "stats": {
+      "hp": 860,
+      "atk": 38,
+      "def": 16,
+      "spd": 3
+    },
+    "xp": 30,
+    "money": 0,
+    "weak": [
+      "HIGH"
+    ],
+    "resist": [
+      "PHYS"
+    ],
+    "scan": "My brain thinks it is melting. My brain thinks I am in no position to judge.",
+    "skills": {
+      "cold_shoulder": {
+        "name": "Cold Shoulder",
+        "freq": "NOISE",
+        "pow": 90,
+        "status": {
+          "id": "TEMPO_DOWN",
+          "chance": 30,
+          "turns": 2
+        },
+        "text": "The Ice Sculpture gives {target} the cold shoulder. It has a jawline for it."
+      },
+      "calve": {
+        "name": "Calve",
+        "freq": "PHYS",
+        "pow": 150,
+        "target": "all",
+        "text": "The Ice Sculpture calves. Half of Laserstein comes down on the band."
+      }
+    },
+    "ai": [
+      {
+        "do": "cold_shoulder",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": false,
+    "served": "It reads. It drips on the signature line."
+  },
+  "thought_leader": {
+    "name": "Thought Leader",
+    "sprite": "npc_office",
+    "battleSprite": "npc_agent_b",
+    "size": 32,
+    "stats": {
+      "hp": 820,
+      "atk": 28,
+      "def": 10,
+      "spd": 12
+    },
+    "xp": 30,
+    "money": 0,
+    "weak": [
+      "LOW"
+    ],
+    "resist": [
+      "NOISE"
+    ],
+    "scan": "My brain thinks he has said 'imagine' nine times.",
+    "skills": {
+      "keynote": {
+        "name": "Keynote",
+        "freq": "NOISE",
+        "pow": 80,
+        "target": "all",
+        "text": "The Thought Leader gives the keynote. To the band. To the recycling."
+      },
+      "pivot": {
+        "name": "Pivot",
+        "target": "self",
+        "text": "The Thought Leader pivots."
+      },
+      "circle_back": {
+        "name": "Circle Back",
+        "target": "self",
+        "text": "The Thought Leader circles back. He has said this. He says it again, smaller."
+      },
+      "ask_me_anything": {
+        "name": "Ask Me Anything",
+        "status": {
+          "id": "HECKLED",
+          "turns": 3
+        },
+        "text": "Ask Me Anything. Nobody asks. He answers {target} anyway."
+      }
+    },
+    "ai": [
+      {
+        "do": "keynote",
+        "target": "all",
+        "weight": 4
+      },
+      {
+        "do": "ask_me_anything",
+        "target": "random",
+        "weight": 3
+      },
+      {
+        "if": "round >= 2",
+        "do": "pivot",
+        "target": "self",
+        "weight": 2
+      },
+      {
+        "if": "round >= 3",
+        "do": "circle_back",
+        "target": "self",
+        "weight": 2
+      }
+    ],
+    "drops": [{ "item": "green_drink" }, { "item": "green_drink" }],
+    "dog": "Imagine a dog. Wait. Is that a dog?",
+    "served": "He reads page one out loud. To the recycling.",
+    "talk": {
+      "bar": "PITCH",
+      "start": 90,
+      "max": 100,
+      "tag": "person",
+      "flag": "ch03_leaderTalked",
+      "leave": "He shows Diego slide two. It is a picture of a lake. He goes home.",
+      "states": [
+        {
+          "id": "imagine",
+          "says": "Imagine a world.",
+          "read": "My brain thinks he wants somebody to ask him a question.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "agree",
+              "label": "AGREE",
+              "line": "I can imagine it.",
+              "answer": "You're not the demographic."
+            },
+            {
+              "id": "ask",
+              "label": "ASK",
+              "line": "Which one, man?",
+              "fit": true
+            },
+            {
+              "id": "doubt",
+              "label": "DOUBT",
+              "line": "Sounds expensive.",
+              "answer": "It IS."
+            }
+          ]
+        },
+        {
+          "id": "the_room",
+          "says": "I have given this talk four hundred times. To a recycling room.",
+          "read": "My brain thinks nobody has ever listened to the whole thing.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "cheer_up",
+              "label": "CHEER UP",
+              "line": "Practice makes perfect.",
+              "answer": "Does it."
+            },
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "Get a better room.",
+              "answer": "This IS the better room."
+            },
+            {
+              "id": "listen",
+              "label": "LISTEN",
+              "line": "Who was it for, man?",
+              "fit": true
+            }
+          ]
+        },
+        {
+          "id": "slide_two",
+          "says": "Nobody has ever let me get to slide two.",
+          "read": "My brain thinks he wants somebody to stay.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "stay",
+              "label": "STAY",
+              "line": "Show me slide two, man.",
+              "fit": true
+            },
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "Shorten slide one.",
+              "answer": "Slide one is the VISION."
+            },
+            {
+              "id": "joke",
+              "label": "JOKE",
+              "line": "Is it a pie chart?",
+              "answer": "...It is a lake."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "canape_beet": {
+    "name": "Cube of Beet",
+    "sprite": "tomato_map",
+    "battleSprite": "tomato_b",
+    "size": 32,
+    "stats": {
+      "hp": 60,
+      "atk": 14,
+      "def": 0,
+      "spd": 10
+    },
+    "xp": 6,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it is judging my shoes.",
+    "skills": {
+      "critique": {
+        "name": "Critique",
+        "freq": "NOISE",
+        "pow": 50,
+        "text": "It has notes."
+      },
+      "pairing_note": {
+        "name": "Pairing Note",
+        "ampLoss": 3,
+        "text": "A Pairing Note for {target}. It costs 3 AMP to hear it."
+      },
+      "plating": {
+        "name": "Plating",
+        "target": "self",
+        "bar": 10,
+        "text": "It rearranges itself. It is worse now."
+      }
+    },
+    "ai": [
+      {
+        "do": "critique",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "do": "pairing_note",
+        "target": "random",
+        "weight": 2
+      },
+      {
+        "do": "plating",
+        "target": "self",
+        "weight": 2,
+        "once": true
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? At a tasting?",
+    "stacked": "It is stacked. It was a stack already.",
+    "talk": {
+      "bar": "PRETENSION",
+      "start": 60,
+      "max": 80,
+      "tag": "grew",
+      "leave": "It rolls off the tray. It lands on an edge. It walks.",
+      "states": [
+        {
+          "id": "cube",
+          "says": "I am a cube. I was not always a cube.",
+          "read": "My brain thinks it wants somebody to ask what it was.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "ask",
+              "label": "ASK",
+              "line": "What were you before, man?",
+              "fit": true
+            },
+            {
+              "id": "admire",
+              "label": "ADMIRE",
+              "line": "Great edges, man.",
+              "answer": "They are not MY edges."
+            },
+            {
+              "id": "joke",
+              "label": "JOKE",
+              "line": "Be there or be square.",
+              "answer": "I am THERE. I am square."
+            }
+          ]
+        },
+        {
+          "id": "dirt",
+          "says": "I was a whole beet. There was dirt. I miss the dirt.",
+          "read": "My brain thinks it misses being dirty.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "We can find you some dirt.",
+              "answer": "It is not the SAME dirt."
+            },
+            {
+              "id": "relate",
+              "label": "RELATE",
+              "line": "Dirt is honest, man. I miss it too.",
+              "fit": true
+            },
+            {
+              "id": "cheer_up",
+              "label": "CHEER UP",
+              "line": "You're fancy now, man.",
+              "answer": "I was fancy THEN."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "canape_radish": {
+    "name": "Radish Sphere",
+    "sprite": "tomato_map",
+    "battleSprite": "slush_b",
+    "size": 32,
+    "stats": {
+      "hp": 60,
+      "atk": 14,
+      "def": 0,
+      "spd": 10
+    },
+    "xp": 6,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it is judging my shoes.",
+    "skills": {
+      "critique": {
+        "name": "Critique",
+        "freq": "NOISE",
+        "pow": 50,
+        "text": "It has notes."
+      },
+      "pairing_note": {
+        "name": "Pairing Note",
+        "ampLoss": 3,
+        "text": "A Pairing Note for {target}. It costs 3 AMP to hear it."
+      },
+      "plating": {
+        "name": "Plating",
+        "target": "self",
+        "bar": 10,
+        "text": "It rearranges itself. It is worse now."
+      }
+    },
+    "ai": [
+      {
+        "do": "critique",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "do": "pairing_note",
+        "target": "random",
+        "weight": 2
+      },
+      {
+        "do": "plating",
+        "target": "self",
+        "weight": 2,
+        "once": true
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? At a tasting?",
+    "stacked": "It is stacked. It was a stack already.",
+    "talk": {
+      "bar": "PRETENSION",
+      "start": 60,
+      "max": 80,
+      "tag": "grew",
+      "leave": "It rolls. It was built to.",
+      "states": [
+        {
+          "id": "outfit",
+          "says": "I have notes on your outfit.",
+          "read": "My brain thinks it is right about the outfit.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "defend",
+              "label": "DEFEND",
+              "line": "It's a great turtleneck, man.",
+              "answer": "I am a SPHERE. I know shapes."
+            },
+            {
+              "id": "agree",
+              "label": "AGREE",
+              "line": "Yeah. It's not mine.",
+              "fit": true
+            },
+            {
+              "id": "ask",
+              "label": "ASK",
+              "line": "What are the notes?",
+              "answer": "You would not understand them."
+            }
+          ]
+        },
+        {
+          "id": "leaves",
+          "says": "They took my leaves. Nobody asked about my leaves.",
+          "read": "My brain thinks nobody asked about its leaves.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "cheer_up",
+              "label": "CHEER UP",
+              "line": "You look clean without them.",
+              "answer": "I look PEELED."
+            },
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "Leaves grow back, man.",
+              "answer": "Not on a SPHERE."
+            },
+            {
+              "id": "ask",
+              "label": "ASK",
+              "line": "What were they like?",
+              "fit": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "canape_pea": {
+    "name": "Foam of Pea",
+    "sprite": "tomato_map",
+    "battleSprite": "gnat_b",
+    "size": 32,
+    "stats": {
+      "hp": 60,
+      "atk": 14,
+      "def": 0,
+      "spd": 10
+    },
+    "xp": 6,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it is judging my shoes.",
+    "skills": {
+      "critique": {
+        "name": "Critique",
+        "freq": "NOISE",
+        "pow": 50,
+        "text": "It has notes."
+      },
+      "pairing_note": {
+        "name": "Pairing Note",
+        "ampLoss": 3,
+        "text": "A Pairing Note for {target}. It costs 3 AMP to hear it."
+      },
+      "plating": {
+        "name": "Plating",
+        "target": "self",
+        "bar": 10,
+        "text": "It rearranges itself. It is worse now."
+      }
+    },
+    "ai": [
+      {
+        "do": "critique",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "do": "pairing_note",
+        "target": "random",
+        "weight": 2
+      },
+      {
+        "do": "plating",
+        "target": "self",
+        "weight": 2,
+        "once": true
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? At a tasting?",
+    "stacked": "It is stacked. It was a stack already.",
+    "talk": {
+      "bar": "PRETENSION",
+      "start": 60,
+      "max": 80,
+      "tag": "grew",
+      "leave": "It is gone. It may have evaporated on purpose.",
+      "states": [
+        {
+          "id": "idea",
+          "says": "I am an idea of a pea.",
+          "read": "My brain thinks it is tired of being an idea.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "agree",
+              "label": "AGREE",
+              "line": "A really good idea, man.",
+              "answer": "I am NOT soup."
+            },
+            {
+              "id": "hold_space",
+              "label": "HOLD SPACE",
+              "line": "That sounds exhausting, man.",
+              "fit": true
+            },
+            {
+              "id": "doubt",
+              "label": "DOUBT",
+              "line": "You look like a pea to me.",
+              "answer": "I am a GESTURE toward a pea."
+            }
+          ]
+        },
+        {
+          "id": "pea",
+          "says": "I do not remember being a pea.",
+          "read": "My brain thinks it would like to remember.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "remind",
+              "label": "REMIND",
+              "line": "You were round. You were green. You had a pod and a whole family in it.",
+              "fit": true
+            },
+            {
+              "id": "joke",
+              "label": "JOKE",
+              "line": "Give peas a chance.",
+              "answer": "I have HEARD that."
+            },
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "You can be a pea again.",
+              "answer": "I have been FOAMED."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "laser_emitter": {
+    "name": "Laser Emitter",
+    "sprite": "obj_monitor",
+    "battleSprite": "sprinkler_b",
+    "size": 32,
+    "stats": {
+      "hp": 300,
+      "atk": 18,
+      "def": 10,
+      "spd": 10
+    },
+    "xp": 6,
+    "money": 0,
+    "weak": [
+      "LOW"
+    ],
+    "resist": [
+      "HIGH"
+    ],
+    "traits": {
+      "fixture": true
+    },
+    "scan": "My brain thinks it is set to medium rare.",
+    "skills": {
+      "baste": {
+        "name": "Baste",
+        "freq": "NOISE",
+        "pow": 70,
+        "text": "The Laser Emitter bastes {target}."
+      }
+    },
+    "ai": [
+      {
+        "do": "baste",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": false
+  },
+  "truffle": {
+    "name": "The Truffle",
+    "sprite": "slush_map",
+    "battleSprite": "bag_b",
+    "size": 32,
+    "stats": {
+      "hp": 220,
+      "atk": 15,
+      "def": 6,
+      "spd": 6
+    },
+    "xp": 12,
+    "money": 0,
+    "weak": [
+      "PHYS"
+    ],
+    "resist": [
+      "NOISE"
+    ],
+    "scan": "My brain thinks it would like to speak to a manager.",
+    "skills": {
+      "umami": {
+        "name": "Umami",
+        "freq": "NOISE",
+        "pow": 80,
+        "status": {
+          "id": "OUT_OF_TUNE",
+          "chance": 30,
+          "turns": 3
+        },
+        "text": "Umami. It is in the air. It is in {target}."
+      },
+      "demand_the_ambassador": {
+        "name": "Demand the Ambassador",
+        "target": "self",
+        "text": "The Truffle demands the ambassador. Nobody comes."
+      }
+    },
+    "ai": [
+      {
+        "do": "umami",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "do": "demand_the_ambassador",
+        "target": "self",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a DOG? I was foraged by a PIG.",
+    "stacked": "The Truffle wanted a manager. One came.",
+    "talk": {
+      "bar": "PRETENSION",
+      "start": 100,
+      "max": 100,
+      "tag": "grew",
+      "leave": "The Truffle lifts its own cloche and goes.",
+      "states": [
+        {
+          "id": "culture",
+          "says": "I was foraged by a pig with a pedigree!",
+          "read": "My brain thinks it wants to be admired. Out loud.",
+          "drop": 35,
+          "handles": [
+            {
+              "id": "doubt",
+              "label": "DOUBT",
+              "line": "Pigs find all kinds of stuff.",
+              "answer": "PHILISTINE."
+            },
+            {
+              "id": "admire",
+              "label": "ADMIRE",
+              "line": "That's a real journey, man.",
+              "fit": true
+            },
+            {
+              "id": "change_subject",
+              "label": "NEW SUBJECT",
+              "line": "Have you met rice?",
+              "answer": "I do not ACKNOWLEDGE grains."
+            }
+          ]
+        },
+        {
+          "id": "the_shaver",
+          "says": "They are going to SHAVE me. Over HER.",
+          "read": "My brain thinks it is scared of the shaver.",
+          "drop": 35,
+          "handles": [
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "Just roll off the tray.",
+              "answer": "I do not ROLL."
+            },
+            {
+              "id": "agree",
+              "label": "AGREE",
+              "line": "She is pretty rough.",
+              "answer": "Do NOT agree with me."
+            },
+            {
+              "id": "listen",
+              "label": "LISTEN",
+              "line": "That's a lot to carry under a cloche, man.",
+              "fit": true
+            }
+          ]
+        },
+        {
+          "id": "nobody",
+          "says": "Nobody is coming for me, are they.",
+          "read": "My brain thinks nobody ever came for it.",
+          "drop": 35,
+          "handles": [
+            {
+              "id": "stay",
+              "label": "STAY",
+              "line": "We came for her, man. We can come for you too.",
+              "fit": true
+            },
+            {
+              "id": "cheer_up",
+              "label": "CHEER UP",
+              "line": "The ambassador might call.",
+              "answer": "The ambassador is a MOREL."
+            },
+            {
+              "id": "joke",
+              "label": "JOKE",
+              "line": "More for us.",
+              "answer": "Monster."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "the_dome": {
+    "name": "THE DOME",
+    "sprite": "obj_van_rear",
+    "battleSprite": "billboard_b",
+    "size": 64,
+    "stats": {
+      "hp": 1600,
+      "atk": 1,
+      "def": 20,
+      "spd": 1
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "dampened": true,
+      "fixture": true,
+      "backWall": true
+    },
+    "scan": "My brain thinks it is the only thing between us and nothing.",
+    "skills": {},
+    "ai": [],
+    "drops": [],
+    "dog": false
+  },
+  "laserstein": {
+    "name": "Laserstein",
+    "sprite": "npc_manager",
+    "battleSprite": "npc_agent_b",
+    "size": 32,
+    "boss": true,
+    "stats": {
+      "hp": 999,
+      "atk": 22,
+      "def": 30,
+      "spd": 1
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "offMenu": true,
+      "actsLast": true
+    },
+    "scan": "My brain thinks he is not on the menu. My brain thinks that is the problem.",
+    "skills": {
+      "sweep": {
+        "name": "Sear",
+        "freq": "NOISE",
+        "pow": 90,
+        "target": "all",
+        "text": "SEAR. The lasers sweep the stage."
+      }
+    },
+    "ai": [],
+    "drops": [],
+    "dog": "Is that a dog? Who onboarded a dog?",
+    "served": "Laserstein has been served. The kitchen waits."
   }
 }

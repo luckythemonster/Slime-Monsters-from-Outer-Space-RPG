@@ -4,8 +4,9 @@
 // midpoint save in the van, through the mansion to the stinger and the end-of-chapter save, the way a player goes: every step is a key press, every map is walked, the chokepoint
 // fights are fought when the band walks into them, and the scripted fights are played. The player watches the word
 // (nothing they pick lights its last letter), calls BAJONKA once at the first chokepoint and initials the page at
-// the next save point. Nothing is warped and no flag is set by hand. The only debug hooks used are the ones the
-// spec names for a test: `__slime.beat = 'on'` (the timed riffs land) and `?fast=1`.
+// the next save point. In the mansion Sticky's grid is tapped by ear, through the real input, on the fallback clock.
+// Nothing is warped and no flag is set by hand. The only debug hooks used are the ones the spec names for a test:
+// `__slime.beat = 'on'` (the timed riffs land) and `?fast=1`.
 //
 //   node tests/chapter3.mjs                     (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   CH3_SAVE_FIXTURE_OUT=path node tests/chapter3.mjs   also writes the midpoint save (tests/fixtures/ch03_mid.json)
@@ -15,7 +16,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { ROOT, openGame, makeDriver, ch2Plan, idleOnMap, menu, has, party, member, ent, battleMenu, say, cap, sleep, GameOverSignal } from './lib/harness.mjs';
+import { ROOT, openGame, makeDriver, ch2Plan, mansionPlan, gridEarFn, idleOnMap, menu, has, party, member, ent, battleMenu, say, cap, sleep, GameOverSignal } from './lib/harness.mjs';
 
 async function main() {
   const startedAt = Date.now();
@@ -117,6 +118,8 @@ async function main() {
     }
     const tuber = b.enemies.find((c) => c.id === 'great_tuber');
     if (me && me.id === 'diego' && tuber && b.commands.some((c) => c.id === 'talk' && !c.disabled)) return { cmd: 'talk', target: tuber.uid };
+    // In the mansion: the plan for a player who has read its tips (Sticky on the grid, the Dome's lasers tuned through).
+    if (b.party.some((c) => c.id === 'sticky')) return mansionPlan(b);
     return hush(b, ch2Plan(b));
   };
   const d = makeDriver(game, { defaultPick, makePlan: ch3Plan, wants: WANTS, notes });
@@ -141,6 +144,7 @@ async function main() {
     await ev((save) => { localStorage.setItem('smfos.save.1', JSON.stringify(save)); }, fixture);
     let p = await d.boot();
     await ev(() => { window.__slime.beat = 'on'; window.__slime.talk = 'fit'; });
+    await ev(gridEarFn, [1, 1, 1, 1, 1]);
     check('S0 title up with the Chapter 2 save on page 1', p.scene === 'Title' && (await ev(() => window.__slime.state.hasSave(1))) === true, p.scene);
 
     // ==== 1: the next night ===================================================================================
@@ -295,8 +299,13 @@ async function main() {
 
     // ==== 17: the service corridor ============================================================================
     p = await interact(6, 8, 'the side door', { settle: false });
-    p = await drive('the oil -> THE SPILL', (q) => idleOnMap(q) && q.snap.map === 'ch03_service' && q.snap.flags.gridTaught === true, { timeout: 180_000 });
+    p = await drive('the oil -> THE SPILL', (q) => idleOnMap(q) && q.snap.map === 'ch03_service' && q.snap.flags.gridTaught === true, { timeout: 300_000 });
     check('17 THE SPILL teaches the grid; the sting in thirteen once, and "Better."', p.snap.flags.gridTaught === true && p.snap.flags.sting138Once === true && seenLine('lucky', 'Better.'), p.snap.flags);
+    {
+      const spill = d.battleLog.filter((e) => e.id === 'ch03_spill');
+      const ear = await ev(() => window.__gridEar);
+      check('17 THE SPILL: Sticky goes first, on the grid, and the ear taps the accents through the real input', spill.length > 0 && /^sticky/.test(String(spill[0].actor)) && spill[0].entry === 'thirteen_eight' && ear.bars >= 1 && ear.pressed >= 4, { first: spill[0], ear });
+    }
     p = await fight('unit_1', 'cleared_ch03_pairing');
     check('17 the next win: "It went back."', p.snap.flags.stingWentBack === true && seenLine('lucky', 'It went back.'), null);
     p = await fight('pane', 'cleared_ch03_pane');
@@ -319,10 +328,23 @@ async function main() {
     check('20 THE SYNERGY TRIAD, then the lights go out', seenLine('voice2', "Ope, a little flat there, Brent. Let's pivot our frequency.") && seenLine('voice2', 'augh!'), null);
     check('20 the crime scene: no thumbs, no explanation', seenLine('diego', 'Bajonka... how did you tie those knots without thumbs?') && seenLine('narrator', 'Bajonka offers no explanation.'), null);
     check('21 load-in: the back door open, four on stage again, control backstage', p.snap.flags.denimDown === true && p.snap.flags.backDoorOpen === true && p.snap.flags.ch03_loadedIn === true && !p.snap.flags.bench_sticky && p.snap.map === 'ch03_dining_hall', { map: p.snap.map, bench: p.snap.flags.bench_sticky });
+    // A careful player who drank at the fountain in the stacks walks back to the green room before the main course
+    // and drinks the sparkling water: the only heal in the mansion.
+    p = await goTo(0, 16, 'back to the green room', { until: (q) => q.snap.map !== 'ch03_dining_hall' });
+    p = await driveIdle('the green room, after load-in');
+    p = await interact(12, 9, 'the sparkling water');
+    check('21 the sparkling water in the green room makes the band whole before the main course', p.snap.map === 'ch03_hall' && (await whole()) && seenLine('narrator', 'It was the wildest thing in the room.'), p.snap.party.map((m) => [m.id, m.hp, m.amp]));
+    p = await goTo(4, 10, 'the stage door', { until: (q) => q.snap.map !== 'ch03_hall' });
+    p = await driveIdle('the dining hall again');
 
     // ==== 22 / 23: the main course, the Dome, the vacuum, rent, the armchair ==================================
     p = await interact(15, 14, 'the crack in the curtains', { settle: false });
-    p = await drive('the main course -> the inner truth -> the Dome -> the vacuum -> rent -> the stinger -> the save', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 300_000 });
+    p = await drive('the main course -> the inner truth -> the Dome -> the vacuum -> rent -> the stinger -> the save', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 600_000 });
+    {
+      const dome = d.battleLog.filter((e) => e.id === 'ch03_dinner_service');
+      check('23 the Dome is played: Sticky cracks it, the glass goes in two phases, and the band takes the room', dome.some((e) => e.entry === 'thirteen_eight') && seenLine('laserstein', 'That glass is rated for artillery.') && seenLine('shannon', 'Better! Whatever that is, do it AGAIN!') && p.snap.flags.domeDown === true, { rounds: dome.length ? dome[dome.length - 1].round : 0 });
+      notes.push(`the Dome fell in round ${dome.length ? dome[dome.length - 1].round : '?'}`);
+    }
     check('22 "I was wearing the glasses! I said \'synergy\'!"', seenLine('lucky', "I was wearing the glasses! I said 'synergy'!") && seenLine('shannon', 'Lucky? Is that you?'), null);
     check('23 the vacuum: a door where the hole was', seenLine('narrator', 'Somebody has put a door where the hole was.') && seenLine('narrator', 'A yacht leaves. It does not look back.'), null);
     check('24 rent: the fees print one at a time', cards.some((c) => c.type === 'insert' && c.sprite === 'obj_phone' && c.lines.join(' ').includes('FEE FEE')), cards.filter((c) => c.type === 'insert' && c.sprite === 'obj_phone').slice(-1));

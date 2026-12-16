@@ -133,6 +133,8 @@ export class BattleModel {
     this.moneySpent = 0;
     /** Money a script adds to the win (the Toll Booth's till gives back what Exact Change took). */
     this.bonusMoney = 0;
+    /** Items a script adds to the win, by id (the Thought Leader pays in Green Drinks). */
+    this.bonusDrops = [];
     /** Timed actions that landed on the crash this battle, and the biggest GUITAR SWING (the number Lucky pockets). */
     this.onBeatCount = 0;
     this.bestSwing = 0;
@@ -167,6 +169,10 @@ export class BattleModel {
     this.locks = (encounter.locks || []).map((l) => ({ ...l }));
     /** Two bars on the lip of the stage that a script owns (the Dome's SHIELD and DONENESS), by side. */
     this.stageBars = {};
+    // A line under the SETLIST a script owns: `{ text, struck }` (the Dome's next course), or null.
+    this.setlistNote = null;
+    // The Dome's mercy: the grid's window one step wider and the count over the lamp (BattleScene.gridPress).
+    this.gridMercy = false;
     /** The room's word (the noise meter), or null. */
     this.noise = makeNoise(noise, encounter);
     /** Extra AMP every riff costs a member this round, by id (the Library set: Lucky's +0, +1, +2, +3). */
@@ -347,7 +353,8 @@ export class BattleModel {
     const hit = (l) => {
       if (l.who && l.who !== c.id) return false;
       // A riff is closed by its own lock, by its branch's, by a lock on RIFF itself, and a Sync by a lock on Syncs.
-      if (r) return (!!l.riff && l.riff === riff) || (!!l.branch && l.branch === r.branch) || l.cmd === 'riff' || (l.cmd === 'sync' && r.kind === 'sync');
+      // `freq: true` closes everything that makes a sound: each riff and Sync with a frequency (SMALL PLATES).
+      if (r) return (!!l.riff && l.riff === riff) || (!!l.branch && l.branch === r.branch) || l.cmd === 'riff' || (l.cmd === 'sync' && r.kind === 'sync') || (l.freq === true && !!r.freq);
       return !!cmd && l.cmd === cmd;
     };
     for (const l of this.locks) if (hit(l)) return l.reason || 'Not now.';
@@ -1218,6 +1225,12 @@ export class BattleModel {
     return true;
   }
 
+  /** The line under the SETLIST (`{ text, struck }` or null). The HUD redraws on the `setlist` event. */
+  setSetlistNote(note) {
+    this.setlistNote = note ? { text: String(note.text || ''), struck: !!note.struck } : null;
+    this.emit({ type: 'setlist', order: this.getTurnOrder(), note: this.setlistNote });
+  }
+
   /** Put up, move or take down one of the two bars on the lip of the stage (`side`: 'left' | 'right'). */
   setStageBar(side, bar) {
     if (!bar) { delete this.stageBars[side]; this.emit({ type: 'stageBar', side, bar: null }); return; }
@@ -1501,7 +1514,7 @@ export class BattleModel {
     // A telegraphed skill spends this turn taking aim: the shot (`telegraph` names it) comes on the next one.
     if (move.telegraph && !a.locked) return this.setLock(actor, targets[0], move);
     this.emit({ type: 'anim', who: actor.uid, key: move.anim || (actor.side === 'party' ? 'riff' : 'attack') });
-    if (move.text) this.text(move.text);
+    if (move.text) this.text(move.text.replace('{target}', targets.length === 1 ? targets[0].name : 'the band'));
     else this.text(`${actor.name}: ${move.name || a.skill}!`);
     if (move.word) this.emit({ type: 'word', word: move.word, who: actor.uid, level: 2, scripted: true });
     if (move.moneyLoss && actor.side === 'enemy') {
@@ -1509,6 +1522,8 @@ export class BattleModel {
       // What it takes, it holds: an enemy with `traits.holds` gives it back when it falls (the Late Fee).
       if (lost > 0) { this.moneySpent += lost; this.moneyTaken = (this.moneyTaken || 0) + lost; actor.held = (actor.held || 0) + lost; this.text(`It takes $${lost}.`); }
     }
+    // A move that takes it off the stage (a Floor Unit's Return to Dock). It pays what it would have paid falling.
+    if (move.leave && actor.side === 'enemy') { this.leave(actor, 'leave'); return true; }
     if (move.calls) {
       // See Also: it calls one of its own, while fewer than `max` it called are standing.
       const called = this.living('enemy').filter((c) => c.calledBy === actor.uid).length;
@@ -1653,6 +1668,8 @@ export class BattleModel {
 
       if (!move.pow) {
         if (move.status && this.statusFits(move.status, target) && (move.status.chance !== undefined ? this.rng.chance(move.status.chance) : true)) this.inflict(target, move.status.id, move.status.turns);
+        // A move that only drains AMP (a canape's Pairing Note).
+        if (move.ampLoss && target.side === 'party' && this.isAlive(target) && this.changeAmp(target, -move.ampLoss) < 0 && move.ampLine) this.text(move.ampLine);
         continue;
       }
       // Ground hum: Tube Screamer hits a random ally for half instead.
@@ -1968,7 +1985,8 @@ export class BattleModel {
     if (how === 'offPanel') c.offPanel = true; else c.fled = true;
     this.emit({ type: 'leave', who: c.uid, how });
     this.emit({ type: 'sfx', name: how === 'offPanel' ? 'kraaang' : 'flee' });
-    this.text(how === 'offPanel' ? `${c.name} is knocked off-panel!` : `${c.name} flees!`);
+    // `leave`: a move took it off the stage, and the move said so.
+    if (how !== 'leave') this.text(how === 'offPanel' ? `${c.name} is knocked off-panel!` : `${c.name} flees!`);
     this.hook('onLeave', c.uid, how);
     this.checkEnd();
   }
@@ -2106,6 +2124,8 @@ export class BattleModel {
     const drops = [];
     for (const c of killed) for (const d of c.drops || []) if (this.rng.chance((d.chance ?? 1) * 100)) drops.push(d.item);
     for (const d of enc.drops || []) if (this.rng.chance((d.chance ?? 1) * 100)) drops.push(d.item);
+    // What a script hands over on its own terms (the Thought Leader, talked down, pays a third Green Drink).
+    drops.push(...(this.bonusDrops || []));
     const levelups = [];
     const table = this.data.xpTable || [0];
     const riffs = this.data.riffs || {};

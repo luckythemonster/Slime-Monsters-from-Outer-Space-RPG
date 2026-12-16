@@ -443,10 +443,37 @@ const PATTERNS = {
     }
     px(ctx, ox, 0, '#8ea0c8', TILE, 1);
   },
+  /** The dome at a third of its SHIELD gone: one crack runs across the lattice, and it catches the light. */
+  dining_hall_crack1(ctx, phase, ox) {
+    PATTERNS.dining_hall(ctx, phase, ox);
+    domeCrack(ctx, ox, phase, 1);
+  },
+  /** Two thirds gone: the first long crack, and a second one off it. */
+  dining_hall_crack2(ctx, phase, ox) {
+    PATTERNS.dining_hall(ctx, phase, ox);
+    domeCrack(ctx, ox, phase, 2);
+  },
 };
 
+/** A crack in the dome's glass: a jagged white line across the tile (and a second from it at `n` 2). It glints. */
+function domeCrack(ctx, ox, phase, n) {
+  const glint = phase % 4 === 0 ? '#f4f4f4' : '#c8d8f0';
+  let y = 18;
+  for (let x = 0; x < TILE; x++) {
+    if (x % 5 === 0) y += (x % 10 === 0 ? 2 : -1);
+    px(ctx, ox + x, y, x % 3 === 0 ? glint : '#8ea0c8');
+  }
+  if (n < 2) return;
+  let x2 = 30;
+  for (let yy = 19; yy < 52; yy++) {
+    if (yy % 4 === 0) x2 += (yy % 8 === 0 ? 2 : -1);
+    px(ctx, ox + x2, yy, yy % 3 === 0 ? glint : '#8ea0c8');
+    if (yy % 9 === 0) px(ctx, ox + x2 + 1, yy, '#f4f4f4');
+  }
+}
+
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, gala: 4, dining_hall: 4 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 export const BACKGROUND_ALIASES = ALIASES;

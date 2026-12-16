@@ -50,6 +50,9 @@ const WORD_SHEETS = {
 };
 /** How a word reads when its sheet is not drawn yet, where the id does not spell it (the comic's own spellings). */
 const WORD_TEXT = { pop: 'POP!', krraaanng: 'KRRAAANNNG!', crash: 'CRASH!' };
+/** The Dome's mercy (docs/chapters/CH03_DESIGN.md): the TIMING window one step wider, and the count over the lamp. */
+const GRID_WIDER = { normal: 'wide', wide: 'auto' };
+const GRID_COUNT = [1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 1, 2];
 /** COATED: a pink overlay on the battle sprite (a multiply tint, put back after every hit flash). */
 const COATED_TINT = 0xff9ae6;
 /** `__slime.seed` (tests): a number fixes every fight's dice. Unset, they roll on the clock. */
@@ -72,6 +75,10 @@ const BUBBLE_TOP = 88;
 const STACK = { x: 232, y: FEET_Y - 16, step: 14 };
 // Someone who is not in the fight and watches it from the back of the audience, against the left wall (Alibi).
 const WATCHER = { x: 16, y: FEET_Y + 2 };
+// Someone in the fight but off the menu: behind the line, against the left wall (Laserstein, behind the table).
+const OFF_MENU = { x: 20, y: FEET_Y - 18 };
+// The back wall of the room, behind the audience and centred (the Dome): it is hit, and it never steps forward.
+const BACK_WALL = { x: 128, y: FEET_Y - 14 };
 /** A status that puts the sprite in a held pose instead of its idle loop: the animation suffix on the sheet. */
 const STATUS_POSE = { HIDING: 'hide', BURROWED: 'burrow' };
 const HIT_WORDS = ['pow', 'thwap', 'bonk'];
@@ -255,8 +262,9 @@ export default class BattleScene extends Phaser.Scene {
         const win = v.c.side === 'party' && !v.c.ko && v.sheet ? `${v.sheet.key}_win` : null;
         if (win && this.anims.exists(win)) v.sprite.play(win);
       }
-      // A fight inside a song (the set, the Riot Solo) has no sting: the band is still playing.
-      if (!this.encounter.musicContinue) this.playVictory();
+      // A fight inside a song (the set, the Riot Solo) has no sting: the band is still playing. `noSting`: the fight's
+      // last event is the cutscene's (the Dome's shockwave).
+      if (!this.encounter.musicContinue && !this.encounter.noSting) this.playVictory();
       this.hud.refresh();
       await this.wait(T.text);
       if (this.stingLine) { await this.ui.say({ who: 'lucky', text: this.stingLine }); this.stingLine = null; }
@@ -504,7 +512,21 @@ export default class BattleScene extends Phaser.Scene {
    * 92/188. Other mixes spread evenly around x 128, at most 64 px apart.
    */
   layoutEnemies(instant = false) {
-    const list = this.model.enemies().filter((c) => c.present && !c.ko && !c.fled && !c.offPanel);
+    const standing = this.model.enemies().filter((c) => c.present && !c.ko && !c.fled && !c.offPanel);
+    // Someone off the menu stands behind the line, against the left wall (Laserstein, behind the table).
+    for (const c of standing.filter((x) => x.traits && x.traits.offMenu)) {
+      const view = this.actors.get(c.uid);
+      if (!view) continue;
+      view.baseX = OFF_MENU.x; view.baseY = OFF_MENU.y;
+      view.root.setPosition(OFF_MENU.x, OFF_MENU.y);
+    }
+    for (const c of standing.filter((x) => x.traits && x.traits.backWall)) {
+      const view = this.actors.get(c.uid);
+      if (!view) continue;
+      view.baseX = BACK_WALL.x; view.baseY = BACK_WALL.y;
+      view.root.setPosition(BACK_WALL.x, BACK_WALL.y).setDepth(DEPTH.enemy - 1);
+    }
+    const list = standing.filter((c) => !(c.traits && (c.traits.offMenu || c.traits.backWall)));
     const sizes = list.map((c) => c.size || 32);
     const known = { '32': [128], '32,32': [80, 176], '32,32,32': [62, 128, 194], '48': [128], '48,32': [104, 194], '64': [128], '64,48': [92, 188], '48,32,32': [68, 146, 206], '48,48,48': [56, 128, 200], '32,48,32': [50, 128, 206], '48,48': [80, 176] };
     let centers = known[sizes.join(',')];
@@ -727,16 +749,19 @@ export default class BattleScene extends Phaser.Scene {
     if (forced === 'all') return null;
     if (forced === 'none') return [true, false, false, false, false];
     if (Array.isArray(forced)) return forced.slice(0, 5).map((x) => !!x);
-    const mode = (services.settings && services.settings.timing) || 'normal';
+    let mode = (services.settings && services.settings.timing) || 'normal';
+    // The Dome's mercy: the window widens one step, and the count is printed over the lamp as it runs.
+    const mercy = !!(this.model && this.model.gridMercy);
+    if (mercy) mode = GRID_WIDER[mode] || mode;
     if (mode === 'auto' || (this.ui && this.ui.autoAdvance)) return null;
     const info = this.clock.read();
     this.hud.markAccent(null);
     this.hud.setLampBig(true);
-    this.hud.setLampLabel('CLANG SPLAT BAM WHIRR CRASH!');
+    this.hud.setLampLabel(mercy ? 'THREE THREE THREE TWO TWO' : 'CLANG SPLAT BAM WHIRR CRASH!');
     this.hud.showMessage('Confirm on the accents.', { tip: true });
     services.input?.consume?.();
     const taps = await new Promise((resolve) => {
-      this.grid = { resolve, mode, actor, bar: info.bar + 1, taps: [false, false, false, false, false], done: new Set(), counted: new Set(), started: this.time.now };
+      this.grid = { resolve, mode, actor, mercy, bar: info.bar + 1, taps: [false, false, false, false, false], done: new Set(), counted: new Set(), started: this.time.now, step: -1 };
     });
     this.grid = null;
     this.hud.setLampBig(false);
@@ -758,6 +783,11 @@ export default class BattleScene extends Phaser.Scene {
     const windowMs = TIMING_WINDOWS[g.mode] ?? TIMING_WINDOWS.normal;
     // The count-in: the last two steps of the running bar tick.
     for (const k of [2, 1]) if (rel >= -k * acc.stepMs && rel < 0 && !g.counted.has(k)) { g.counted.add(k); this.sfx('tick_138', 'count_click', { volume: 0.5 }); }
+    // The mercy count: each step's number in its group, printed as the bar runs (1 2 3, 1 2 3, 1 2 3, 1 2, 1 2).
+    if (g.mercy && rel >= 0 && acc.stepMs > 0) {
+      const step = Math.min(GRID_COUNT.length - 1, Math.floor(rel / acc.stepMs));
+      if (step !== g.step) { g.step = step; this.hud.setLampLabel(GRID_COUNT.slice(0, step + 1).join(' ')); }
+    }
     const input = services.input;
     if (input && input.justPressed('confirm') && rel > -windowMs) {
       let best = -1; let off = Infinity;
@@ -1429,6 +1459,12 @@ export default class BattleScene extends Phaser.Scene {
       const pencil = this.add.rectangle(spr.x + 6, spr.y - 13, 1, 3, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.enemy + 1);
       for (let i = 0; i < 3; i++) { pencil.x = spr.x + 5 + (i % 2) * 2; await this.frames(4); }
       pad.destroy(); pencil.destroy();
+    } else if (ev.fx === 'shockwave') {
+      // The chord goes through the glass: a white flash from the middle of the room, and the room shakes.
+      const flash = this.add.rectangle(0, 0, 256, 224, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.fx);
+      this.sfx('kraaang');
+      this.shakeFor(3, scaleMs(500));
+      await new Promise((resolve) => this.tweens.add({ targets: flash, alpha: 0, duration: scaleMs(600), onComplete: () => { flash.destroy(); resolve(); } }));
     } else if (ev.fx === 'dust') {
       for (let i = 0; i < 14; i++) {
         const d = this.add.rectangle(16 + ((i * 53) % 224), -4, 1, 2, 0xc8ccd4, 1).setDepth(DEPTH.fx);

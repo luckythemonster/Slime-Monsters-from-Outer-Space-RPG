@@ -743,7 +743,7 @@ export default class BattleHUD {
     if (!bar) { if (o) { for (const x of o.objs) x.destroy(); delete this.stageBarObjs[side]; } return; }
     const x = (L[side] || L.left).x;
     if (!o) {
-      const back = s.add.rectangle(x, L.y, L.w, L.h, 0x10101c, 0.85).setOrigin(0, 0).setDepth(DEPTH.strip);
+      const back = s.add.rectangle(x, L.y, L.w, L.h, 0x10101c, 1).setOrigin(0, 0).setDepth(DEPTH.strip); // opaque: the dome stands behind the lip
       const label = smallText(s, x + 2, L.y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
       const frame = s.add.rectangle(x + L.w - L.barW - 22, L.y + 1, L.barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
       const fill = s.add.rectangle(x + L.w - L.barW - 21, L.y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
@@ -778,6 +778,7 @@ export default class BattleHUD {
     for (const t of this.meterTiles) t.setVisible(v);
     for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); if (r.hpSmall) r.hpSmall.setVisible(v && r.hpSmall.text !== ''); if (r.icon) r.icon.setVisible(v); }
     for (const c of this.setlistCells) { c.rect.setVisible(v); c.letter.setVisible(v); c.cross.setVisible(v && c.consumed); }
+    if (this.setlistNote) { this.setlistNote.text.setVisible(v); this.setlistNote.strike.setVisible(v && !!(this.model.setlistNote && this.model.setlistNote.struck)); }
     if (this.word) { this.word.back.setVisible(v); for (const t of this.word.letters) t.setVisible(v); for (const o of this.word.slip || []) o.setVisible(v); }
     for (const p of this.barPlates.values()) for (const o of p.objs) o.setVisible(v);
     for (const sb of Object.values(this.stageBarObjs || {})) for (const o of sb.objs) o.setVisible(v);
@@ -851,6 +852,31 @@ export default class BattleHUD {
       this.setlistCells.push({ rect, letter, cross, consumed: !!entry.consumed, uid: entry.uid });
       x += 10;
     }
+    this.setSetlistNote(this.model.setlistNote);
+  }
+
+  /**
+   * A line under the SETLIST, in small type: what is coming that is not a turn (the Dome's next course). `struck`
+   * draws a red line through it (BAJONKA served Laserstein: that course is not coming).
+   */
+  setSetlistNote(note) {
+    const s = this.scene;
+    if (!note || !note.text) {
+      if (this.setlistNote) { this.setlistNote.text.destroy(); this.setlistNote.strike.destroy(); this.setlistNote = null; }
+      return;
+    }
+    if (!this.setlistNote) {
+      const text = hasSmallType(s) ? smallText(s, 8, LAYOUT.setlistY + 9, '', '#f8f8f8') : s.add.text(8, LAYOUT.setlistY + 9, '', textStyle(COLORS.text));
+      text.setDepth(DEPTH.strip + 1);
+      const strike = s.add.rectangle(8, LAYOUT.setlistY + 12, 1, 1, 0xe03040, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+      this.setlistNote = { text, strike };
+    }
+    const n = this.setlistNote;
+    n.text.setText(String(note.text).slice(0, 18));
+    if (note.struck) n.text.setTint?.(0x9aa0a8); else n.text.clearTint?.();
+    n.strike.width = Math.max(1, String(note.text).slice(0, 18).length * SMALL_W);
+    n.text.setVisible(this.visible !== false);
+    n.strike.setVisible(this.visible !== false && !!note.struck);
   }
 
   setMeter(value, level, { beige = this.beige } = {}) {
@@ -1062,9 +1088,12 @@ export default class BattleHUD {
     const equip = model.data.equipment || {};
     const cols = colsIn(L.w); // 20
     const push = (t, c) => { for (const row of wrapWords(t, cols)) lines.push({ t: row, c }); };
+    // An encounter's own line under the money ("Nobody here carries cash.").
+    if (model.encounter && model.encounter.rewardLine) push(model.encounter.rewardLine, COLORS.text);
     for (const d of summary.drops) push(`Got ${(items[d] || equip[d] || { name: d }).name}`, COLORS.green);
     for (const up of summary.levelups) {
-      push(`${(model.find(up.who) || { name: up.who }).name} LV ${up.to}!`, COLORS.pink);
+      // A member on the bench levels too (Sticky with the amp): the name comes from the record.
+      push(`${(model.find(up.who) || (model.data.characters || {})[up.who] || { name: up.who }).name} LV ${up.to}!`, COLORS.pink);
       if (up.chops > 0) lines.push({ t: ` +${jammies(up.chops)}`, c: COLORS.tip });
       for (const r of up.riffs) for (const row of wrapWords(`+${r}`, cols - 1)) lines.push({ t: ` ${row}`, c: COLORS.text });
     }
@@ -1094,6 +1123,7 @@ export default class BattleHUD {
     this.closeMenus();
     for (const c of this.setlistCells) { c.rect.destroy(); c.letter.destroy(); c.cross.destroy(); }
     this.setlistCells = [];
+    if (this.setlistNote) { this.setlistNote.text.destroy(); this.setlistNote.strike.destroy(); this.setlistNote = null; }
     this.barPlates.clear();
     this.word = null; this.legend = null; this.deadlineTag = null;
   }

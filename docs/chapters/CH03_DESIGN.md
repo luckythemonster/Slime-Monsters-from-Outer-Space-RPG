@@ -290,7 +290,10 @@ THE SYNERGY TRIAD.
 Inside, after CS3-28: spilled sparkling water, three knocked-over acoustic guitars, and in the corner three
 mustached men stacked like cordwood in their own denim (one 32x24 object). A back-door access panel. A stage
 door.
-**Interactables.** All *(new)*. The water: "Sparkling. Unflavored. It was the wildest thing in the room." A
+**Interactables.** All *(new)*. The water: "Sparkling. Unflavored. It was the wildest thing in the room." The
+screen fades and the band is whole again: "The band drinks what did not spill. HP and AMP restored." It works every
+time, like the fountain in the stacks. It is the only heal in the mansion. Without it the spill and the two
+chokepoints send a careful band into the Dome at about half its HP. A
 guitar: "An acoustic guitar. It has never been in an argument." The stack: "Three Denim Boys. The knots are
 professional. One of them is humming a harmony."
 

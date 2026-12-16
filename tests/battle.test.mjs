@@ -15,6 +15,7 @@ import { STATUS, applyStatus, removeStatus, hasStatus, tickRound, statusMods, st
 import { BattleModel, PASSIVES, LOCK_IN_MULT } from '../src/engine/battle/BattleModel.js';
 import { decide, aiContext } from '../src/engine/battle/BattleAI.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
+import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engine/battle/scripts/ch03.js';
 import { partySeed, levelStats, buildBattle, applyResults, benchFlag, isBenched, fieldStatuses, fieldStatusVar, fieldSheetVar } from '../src/engine/battle/setup.js';
 import { GameState } from '../src/engine/GameState.js';
 import { Settings } from '../src/engine/Settings.js';
@@ -2708,6 +2709,358 @@ group('script: ch03_great_tuber', (check) => {
 });
 
 // ---------------------------------------------------------------------------------------------
+// Chapter 3, part two: the mansion. A band of four at level 12: Lucky, Phoenix and Diego in turtlenecks (Lucky's
+// comes off at the curtain, before the Dome), Sticky at Lucky's level with his jammies unspent.
+function manState({ level = 12, dome = false, ch2gear = false, inv = [{ id: 'coffee', qty: 2 }], flags = {} } = {}) {
+  const gs = new GameState({ characters, items, equipment, start }, null).newGame();
+  for (const id of ['phoenix', 'diego', 'sticky']) gs.party.add(id);
+  for (const id of ['lucky', 'phoenix', 'diego']) { const mm = gs.party.get(id); mm.level = level; mm.xp = characters.xpTable[level - 1]; }
+  gs.party.equip('lucky', 'beatup_guitar'); gs.party.equip('phoenix', 'beatup_bass');
+  gs.party.equip('diego', ch2gear ? 'red_strat' : 'red_strat_tinkered');
+  if (ch2gear) gs.party.equip('phoenix', 'hoodie');
+  for (const id of dome ? ['phoenix', 'diego'] : ['lucky', 'phoenix', 'diego']) gs.party.equip(id, 'black_turtleneck');
+  gs.party.get('lucky').nodes = ['long_leg']; gs.party.get('phoenix').nodes = ['tupperware']; gs.party.get('diego').nodes = ['raw_potato'];
+  gs.party.healAll();
+  gs.inventory.fromJSON(inv);
+  gs.money = 0; gs.meter = 0; gs.words = ['squelch'];
+  Object.assign(gs.flags, { guitarSwing: true, bajonkaSummon: true, talkUnlocked: true }, dome ? { splatter: true } : {}, flags);
+  return gs;
+}
+const manBattle = (encounterId, { state = manState(), rng = makeRng(7), difficulty } = {}) => buildBattle({ state, data, encounterId, rng, difficulty });
+const toastsOf = (m, from = 0) => m.events.slice(from).filter((e) => e.type === 'toast').map((e) => e.text);
+const ofType = (m, type, from = 0) => m.events.slice(from).filter((e) => e.type === type);
+/**
+ * Advance the fight, playing the band with `policy` (TUNE by default), until `stop(m, turn)` or the end. The turn it
+ * stops on is held: the next call starts there, unless the test has played it by hand in between.
+ */
+function playUntil(m, stop, policy = () => ({ cmd: 'tune' }), guard = 600) {
+  if (m.round === 0) m.start();
+  while (!m.ended && guard-- > 0) {
+    const held = m.heldTurn && m.heldTurn.actor && !m.heldTurn.actor.acted && m.isAlive(m.heldTurn.actor) ? m.heldTurn : null;
+    m.heldTurn = null;
+    const t = held || m.advance();
+    if (!t) return null;
+    if (t.prompt) { t.prompt.resolve(0); continue; }
+    if (stop(m, t)) { m.heldTurn = t; return t; }
+    const a = t.needsInput ? policy(m, t.actor) : m.decide(t.actor);
+    if (!m.act(t.actor.uid, a)) m.act(t.actor.uid, { cmd: 'tune' });
+  }
+  return null;
+}
+const toRound = (m, n, policy) => playUntil(m, (mm) => mm.round >= n, policy);
+const TURTLE = 'Not here. Not in the turtleneck.';
+
+group('ch3: the mansion fights', (check) => {
+  // THE SPILL: Sticky plays first in round 1 whatever the roll says, and his first bar is read back by its accents.
+  for (const [taps, line] of [[null, FIRST_BAR[5]], [[1, 1, 0, 1, 0], FIRST_BAR[3]], [[1, 0, 0, 0, 0], FIRST_BAR[1]]]) {
+    for (const sd of [3, 11, 29]) {
+      const s = manBattle('ch03_spill', { rng: makeRng(sd) });
+      s.start();
+      const t = s.advance();
+      check(t && t.actor.id === 'sticky' && s.order[0] === 'sticky', `the spill, seed ${sd}: Sticky is first on the SETLIST in round 1`);
+      const from = s.events.length;
+      s.act('sticky', { cmd: 'riff', riff: 'thirteen_eight', target: s.enemies()[0].uid, taps });
+      check(textsOf(s, from).includes(line) && toastsOf(s, from).includes('Every accent is a hit. The first one is free.'), `his first bar, ${taps ? taps.filter(Boolean).length : 5} accents: "${line}"`);
+    }
+  }
+  const sp = manBattle('ch03_spill');
+  sp.start();
+  check(textsOf(sp).includes('Three floor units. One stain. They form a line.') && toastsOf(sp)[0].startsWith("Sticky's THIRTEEN-EIGHT."), 'the spill opens on its line and the grid toast');
+  const bail = sp.commands('lucky').find((c) => c.id === 'bail');
+  check(bail.disabled && bail.reason === 'The oil is yours.', 'BAIL is gray: "The oil is yours."');
+  check(sp.commands('lucky').some((c) => c.id === 'bajonka' && !c.disabled), 'BAJONKA is open in the spill');
+  check(encounters.ch03_spill.rewardLine === 'Nobody here carries cash.' && encounters.ch03_spill.fixedMoney === 0 && encounters.ch03_spill.fixedXp === 40, 'the spill pays 40 XP, $0: "Nobody here carries cash."');
+  toRound(sp, 2);
+  check(toastsOf(sp).includes('Lucky is in a collar. SLIME is closed. The guitar is not.'), 'round 2: the collar toast');
+  const sw = manBattle('ch03_spill');
+  playUntil(sw, (mm, t) => t.actor.id === 'lucky');
+  let from = sw.events.length;
+  sw.act('lucky', { cmd: 'riff', riff: 'guitar_swing', target: sw.targetable('enemy')[0].uid, timing: 'on' });
+  check(toastsOf(sw, from).includes("The crash is step one now. Swing on Sticky's CLANG."), 'the first GUITAR SWING: the crash is step one now');
+
+  // Floor Units: Follow the Line only while two stand; alone and below a quarter, Return to Dock takes it off.
+  const fu = manBattle('ch03_spill', { rng: makeRng(5) });
+  fu.start();
+  const [u1, u2, u3] = fu.enemies();
+  let lines = 0;
+  for (let i = 0; i < 60; i++) if (decide(fu, u1).skill === 'follow_the_line') lines++;
+  check(lines > 0, `two or more standing: Follow the Line is on the table (${lines} of 60)`);
+  fu.damage(u2, 9999, { by: 'lucky' });
+  lines = 0;
+  for (let i = 0; i < 60; i++) if (decide(fu, u1).skill === 'follow_the_line') lines++;
+  check(lines > 0, `two standing still lines up (${lines} of 60)`);
+  fu.damage(u3, 9999, { by: 'lucky' });
+  lines = 0;
+  let docks = 0;
+  for (let i = 0; i < 60; i++) { const d = decide(fu, u1); if (d.skill === 'follow_the_line') lines++; if (d.skill === 'return_to_dock') docks++; }
+  check(lines === 0 && docks === 0, `alone and healthy: no line, no dock (${lines}, ${docks})`);
+  u1.hp = Math.floor(u1.maxHp / 5);
+  for (let i = 0; i < 60; i++) if (decide(fu, u1).skill === 'return_to_dock') docks++;
+  check(docks > 40, `alone and below a quarter: Return to Dock (${docks} of 60)`);
+  from = fu.events.length;
+  fu.act(u1.uid, { cmd: 'skill', skill: 'return_to_dock', target: [u1.uid] });
+  check(u1.fled && fu.result === 'win' && textsOf(fu, from).join('|') === 'The Floor Unit returns to its dock. It does not have a dock here.', `it leaves, the move says so once, and the fight is won (${textsOf(fu, from).join('|')})`);
+
+  // The Sommelier Drone: Pairing (PAIRED, ATK +25%) and Pour go to somebody in the line, never to furniture.
+  const pr = manBattle('ch03_pairing', { rng: makeRng(4) });
+  pr.start();
+  const drone = pr.enemies().find((e) => e.id === 'sommelier_drone');
+  const unit = pr.enemies().find((e) => e.id === 'floor_unit');
+  const atk0 = pr.eff(unit).atk;
+  pr.act(drone.uid, { cmd: 'skill', skill: 'pairing', target: [unit.uid] });
+  check(hasStatus(unit, 'PAIRED') && pr.eff(unit).atk > atk0, `Pairing: PAIRED, ATK ${atk0} -> ${pr.eff(unit).atk}`);
+  unit.hp = 50;
+  pr.act(drone.uid, { cmd: 'skill', skill: 'pour', target: [unit.uid] });
+  check(unit.hp === 50 + Math.floor(unit.maxHp / 4), `Pour heals an ally a quarter (${unit.hp})`);
+
+  // The Smart Pane: the first hit it hums back says what Sticky's accents are for, once.
+  const pn = manBattle('ch03_pane', { rng: calmRng });
+  pn.start();
+  const pane = pn.enemies().find((e) => e.id === 'smart_pane');
+  from = pn.events.length;
+  pn.act('lucky', { cmd: 'strum', target: pane.uid });
+  pn.act('phoenix', { cmd: 'strum', target: pane.uid });
+  const paneToast = "The pane is rated for four-four. Sticky's accents crack it. Then everyone else can hit it.";
+  check(toastsOf(pn, from).filter((x) => x === paneToast).length === 1, 'the pane hums, and the toast says what cracks are for, once');
+  check(pn.bajonkaFate(pane).gray && pn.bajonkaFate(pn.enemies().find((e) => e.id === 'floor_unit')).fate === 'stack', 'the pane is a fixture; the Floor Unit beside it can be stacked');
+
+  // The Ice Sculpture: melting every round, never below 1; below a quarter it leans, then Calve hits everyone.
+  const ic = manBattle('ch03_ice', { rng: calmRng });
+  ic.start();
+  const ice = ic.enemies()[0];
+  check(hasStatus(ice, 'MELTING') && ice.armored, 'the ice is ARMORED and MELTING from the start');
+  const hp0 = ice.hp;
+  ic.endRound();
+  check(ice.hp === hp0 - Math.floor(ice.maxHp * 0.05), `it melts 5% a round (${hp0} -> ${ice.hp})`);
+  from = ic.events.length;
+  ic.hook('onTurnStart', ice);
+  check(!ice.acted && !ic.party().some((p) => hasStatus(p, 'TARGETED')), 'above a quarter: an ordinary turn');
+  ice.hp = Math.floor(ice.maxHp / 5);
+  ic.hook('onTurnStart', ice);
+  check(ice.acted && ic.party().every((p) => hasStatus(p, 'TARGETED')) && textsOf(ic, from).includes('The Ice Sculpture leans over the band. Something big is about to come off it.'), 'below a quarter: it leans, and everyone is TARGETED');
+  ice.acted = false;
+  const hps = ic.party().map((p) => p.hp);
+  from = ic.events.length;
+  ic.hook('onTurnStart', ice);
+  check(textsOf(ic, from).includes('The Ice Sculpture calves. Half of Laserstein comes down on the band.') && ic.party().every((p, i) => p.hp < hps[i]) && !ic.party().some((p) => hasStatus(p, 'TARGETED')), 'its next turn: Calve on all, and the marks come off');
+  ice.acted = false;
+  ic.hook('onTurnStart', ice);
+  check(!ice.acted, 'then one ordinary turn before it leans again');
+  check(encounters.ch03_ice.rewardLine === 'A puddle with a jawline.' && ic.bajonkaFate(ice).fate === 'serve', 'it leaves a puddle with a jawline, and BAJONKA serves it');
+
+  // The Thought Leader: Pivot swaps weak and resist; Circle Back plays the last move again at half.
+  const tl = manBattle('ch03_thought_leader', { rng: calmRng });
+  tl.start();
+  const man = tl.enemies()[0];
+  from = tl.events.length;
+  tl.act(man.uid, { cmd: 'skill', skill: 'pivot', target: [man.uid] });
+  check(man.weak.join() === 'NOISE' && man.resist.join() === 'LOW' && textsOf(tl, from).includes('NOISE gets through now. LOW does not.'), `Pivot swaps what hurts him (${textsOf(tl, from).join('|')})`);
+  tl.act(man.uid, { cmd: 'skill', skill: 'circle_back', target: [man.uid] });
+  check(man.weak.join() === 'LOW', 'Circle Back after a pivot pivots back');
+  tl.act(man.uid, { cmd: 'skill', skill: 'keynote' });
+  const full = ofType(tl, 'damage').filter((e) => e.by === man.uid).map((e) => e.amount);
+  from = tl.events.length;
+  tl.act(man.uid, { cmd: 'skill', skill: 'circle_back', target: [man.uid] });
+  const half = ofType(tl, 'damage', from).filter((e) => e.by === man.uid).map((e) => e.amount);
+  check(half.length === 4 && half.every((d, i) => d < full[full.length - 4 + i]), `Circle Back after the keynote: the keynote again, smaller (${full.slice(-4).join(',')} -> ${half.join(',')})`);
+  const sincere = manState(); sincere.party.get('diego').nodes = ['raw_potato', 'sincerity'];
+  const tk = manBattle('ch03_thought_leader', { rng: calmRng, state: sincere });
+  tk.start();
+  const plain = manBattle('ch03_thought_leader');
+  plain.start();
+  check(tk.talkReason(tk.find('diego'), tk.enemies()[0]) === null && plain.talkReason(plain.find('diego'), plain.enemies()[0]) === 'People are harder, man.', 'he is a person: TALK needs Sincerity');
+  const leader = tk.enemies()[0];
+  for (let i = 0; i < 6 && !tk.ended; i++) tk.act('diego', { cmd: 'talk', target: leader.uid, handle: tk.talkState(leader).handles.find((h) => h.fit).id });
+  check(tk.result === 'win' && tk.flags.ch03_leaderTalked && tk.rewards.drops.filter((d) => d === 'green_drink').length === 3 && textsOf(tk).includes('He shows Diego slide two. It is a picture of a lake. He goes home.'), `talked down: slide two, the flag, three Green Drinks (${tk.rewards && tk.rewards.drops.join(',')})`);
+  const tb = manBattle('ch03_thought_leader', { rng: calmRng });
+  tb.start();
+  tb.damage(tb.enemies()[0], 9999, { by: 'lucky' });
+  check(tb.result === 'win' && tb.rewards.drops.filter((d) => d === 'green_drink').length === 2, 'beaten: two Green Drinks');
+
+  // SMALL PLATES: everything that makes a sound is gray, nothing can be hurt, and each canapé is talked off the tray.
+  const sm = manBattle('ch03_small_plates', { rng: calmRng });
+  sm.start();
+  check(!sm.find('sticky') && sm.party().length === 3, 'Sticky is with the amp: three on stage');
+  const cmds = Object.fromEntries(sm.commands('lucky').map((c) => [c.id, c]));
+  check(cmds.strum.disabled && cmds.strum.reason === TURTLE && cmds.noise.disabled && cmds.noise.reason === TURTLE, 'STRUM and NOISE are gray: "Not here. Not in the turtleneck."');
+  check(cmds.bajonka && cmds.bajonka.disabled && cmds.bajonka.reason === 'She found the green room. She is keeping it found.', 'BAJONKA is gray: she found the green room');
+  check(!cmds.tune.disabled && !cmds.item.disabled, 'TUNE and ITEM are open');
+  const lr = Object.fromEntries(sm.riffMenu('lucky').map((r) => [r.id, r]));
+  check(lr.power_chord.disabled && lr.power_chord.reason === TURTLE && lr.guitar_swing.disabled, 'a riff with a frequency is gray');
+  const dr = Object.fromEntries(sm.riffMenu('diego').map((r) => [r.id, r]));
+  check(!dr.positive_vibration.disabled && !dr.hold_space.disabled && dr.heavy.disabled, 'Diego can hold space and heal; Heavy is gray');
+  check(sm.commands('diego').some((c) => c.id === 'talk' && !c.disabled), 'TALK is open');
+  const beet = sm.enemies()[0];
+  sm.damage(beet, 999, { by: 'lucky' });
+  check(beet.hp === beet.maxHp, 'a canapé has HP it will never lose');
+  from = sm.events.length;
+  for (const c of sm.enemies()) {
+    for (let i = 0; i < 2; i++) sm.act('diego', { cmd: 'talk', target: c.uid, handle: sm.talkState(c).handles.find((h) => h.fit).id });
+  }
+  check(sm.result === 'win' && ['It rolls off the tray. It lands on an edge. It walks.', 'It rolls. It was built to.', 'It is gone. It may have evaporated on purpose.'].every((x) => textsOf(sm, from).includes(x)), 'six fits: each one leaves on its own line, and the tray is empty');
+  check(sm.rewards.xp === 30 && sm.rewards.money === 0, 'SMALL PLATES pays 30 XP, $0 (the jammy is the script\'s)');
+
+  // Sticky plays at Lucky's level: when Lucky levels, he does too, and earns the jammy for it.
+  const lv = manState();
+  const lucky = lv.party.get('lucky');
+  const need = characters.xpTable[12] - lucky.xp;
+  const chops0 = lv.party.get('sticky').chops || 0;
+  const won = manBattle('ch03_spill', { state: lv });
+  won.start();
+  for (const e of won.enemies()) won.damage(e, 9999, { by: 'lucky' });
+  won.rewards.xp = need;
+  const sum = applyResults(lv, won);
+  const st = sum.levelups.find((u) => u.who === 'sticky');
+  check(lv.party.levelOf('sticky') === 13 && st && st.chops === 1 && lv.party.get('sticky').chops === chops0 + 1, `Lucky 12 -> 13: Sticky levels with them and earns one jammy (${JSON.stringify(st)})`);
+});
+
+group('ch3: the Dome', (check) => {
+  check([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(domeCourse).join() === 'amuse,sorbet,pairing,sorbet,truffle,sorbet,turn_up,sear,sweep,turn_up,sear,sweep,turn_up,sear,sweep', 'the menu, by round');
+  check([12, 16, 20].every(domeReplates) && ![4, 8, 10, 13].some(domeReplates), 'he re-plates every fourth round from 12');
+  const dome = (m) => m.enemies().find((e) => e.id === 'the_dome');
+  const chef = (m) => m.enemies().find((e) => e.id === 'laserstein');
+  const open = ({ rng = makeRng(11), state = manState({ dome: true }), difficulty } = {}) => {
+    const m = manBattle('ch03_dinner_service', { state, rng, difficulty });
+    m.start();
+    m.invincible = true; // the band floors at 1 HP: these checks are about the room, not the band
+    return m;
+  };
+  const m = open();
+  const d = dome(m);
+  check(m.stageBars.left.label === 'SHIELD' && m.stageBars.left.value === d.maxHp && m.stageBars.right.label === 'DONENESS' && m.stageBars.right.value === 0, `SHIELD ${m.stageBars.left.value} and DONENESS 0 on the lip of the stage`);
+  check(hasStatus(m.find('diego'), 'COATED') && hasStatus(m.find('sticky'), 'COATED') && !hasStatus(m.find('lucky'), 'COATED'), 'Diego and Sticky start COATED');
+  check(textsOf(m).includes('Laserstein stands behind the table. He is not on the menu.') && toastsOf(m).includes('SPLATTER coats a bandmate. A coated bandmate can Sync.'), 'he is not on the menu; the SPLATTER toast');
+  const strum = m.targetsFor('lucky', 'strum').targets;
+  check(strum[0] === d.uid && !strum.includes(chef(m).uid), 'the dome is first on the cursor; Laserstein is not on it');
+  const dog = m.targetsFor('lucky', 'bajonka');
+  check(dog.targets.includes(chef(m).uid) && dog.tags[chef(m).uid] === 'SERVE' && dog.gray[d.uid] && m.enemies().filter((e) => e.id === 'laser_emitter').every((e) => dog.gray[e.uid]), 'her cursor reaches Laserstein (SERVE); the dome and the emitters are fixtures');
+  check(m.setlistNote && m.setlistNote.text === 'NEXT: AMUSE-BOUCHE' && !m.setlistNote.struck, `the SETLIST shows the first course (${m.setlistNote && m.setlistNote.text})`);
+
+  // Rounds 1 to 9 with a band that only TUNEs: the courses come in order, DONENESS climbs 7 a round and 6 more for TURN IT UP.
+  const sticky1 = playUntil(m, (mm, t) => t.actor.id === 'sticky');
+  let from = m.events.length;
+  m.act('sticky', { cmd: 'riff', riff: 'thirteen_eight', target: d.uid, taps: [1, 0, 0, 0, 0] });
+  check(sticky1 && toastsOf(m).includes('The dome is rated for four-four. Crack it.') && saysOf(m, from).includes(`shannon: ${HECKLES[0].line}`) && hasStatus(m.find('sticky'), 'HECKLED'), 'Sticky\'s first bar: the crack toast, and Shannon\'s note from the comic');
+  toRound(m, 2);
+  check(m.enemies().filter((e) => e.id.startsWith('canape_')).length === 2 && textsOf(m).includes('Laserstein: AMUSE-BOUCHE.') && m.stageBars.right.value === DOME.rise, `round 1: two canapés, DONENESS ${m.stageBars.right.value}`);
+  check(m.setlistNote.text === 'NEXT: SORBET', 'and the SETLIST moves on');
+  const dmgBy = (uid, f) => ofType(m, 'damage', f).filter((e) => e.by === uid && !e.miss);
+  toRound(m, 4);
+  const sd = m.enemies().find((e) => e.id === 'sommelier_drone');
+  check(sd && sd.maxHp === 200, `round 3: THE PAIRING, a Sommelier Drone at 200 HP (${sd && sd.maxHp})`);
+  toRound(m, 6);
+  check(m.enemies().some((e) => e.id === 'truffle'), 'round 5: THE TRUFFLE');
+  const before7 = m.stageBars.right.value;
+  toRound(m, 8);
+  check(m.stageBars.right.value === before7 + 2 * DOME.rise + DOME.turnUp, `round 7: TURN IT UP (+${DOME.turnUp}): ${before7} -> ${m.stageBars.right.value}`);
+  toRound(m, 9);
+  check(m.living('party').every((p) => hasStatus(p, 'TARGETED')) && toastsOf(m).includes('Next round the lasers sweep the stage. Whoever TUNEs is not where they land.'), 'round 8: SEAR. Everyone is TARGETED, and the toast says what TUNE does');
+  from = m.events.length;
+  toRound(m, 10);
+  check(dmgBy(chef(m).uid, from).length === 0 && textsOf(m, from).includes('It goes over whoever was tuning.') && !m.party().some((p) => hasStatus(p, 'TARGETED')), 'round 9: the sweep goes over everyone who TUNEd');
+  // A band that does not TUNE in the sweep round is hit.
+  const s2 = open({ rng: makeRng(12) });
+  toRound(s2, 9, (mm, me) => ({ cmd: 'tune' }));
+  from = s2.events.length;
+  toRound(s2, 10, (mm, me) => (me.id === 'lucky' ? { cmd: 'strum', target: dome(mm).uid } : { cmd: 'tune' }));
+  const swept = ofType(s2, 'damage', from).filter((e) => e.by === chef(s2).uid && !e.miss).map((e) => e.target);
+  check(swept.length === 1 && swept[0] === 'lucky', `only the one who did not TUNE is swept (${swept.join(',')})`);
+
+  // Both emitters down: DONENESS falls 15 once, holds for two rounds, and they reboot at full HP.
+  const e1 = open({ rng: makeRng(13) });
+  toRound(e1, 4);
+  const at = e1.round;
+  playUntil(e1, (mm, t) => t.actor.side === 'party');
+  for (const e of e1.enemies().filter((x) => x.id === 'laser_emitter')) e1.damage(e, 9999, { by: 'lucky' });
+  check(textsOf(e1).includes('Both emitters are out. The rotisserie stops.'), 'both emitters out: the rotisserie stops');
+  const v0 = e1.stageBars.right.value;
+  toRound(e1, at + 1);
+  check(e1.stageBars.right.value === v0 - DOME.fall && textsOf(e1).includes('The rotisserie slows. DONENESS comes down.'), `the round they fall: -${DOME.fall} (${v0} -> ${e1.stageBars.right.value})`);
+  const v1 = e1.stageBars.right.value;
+  toRound(e1, at + 2);
+  check(!e1.living('enemy').some((x) => x.id === 'laser_emitter'), 'still dark the round after');
+  toRound(e1, at + 3);
+  check(e1.stageBars.right.value === v1, `two rounds held at ${v1}`);
+  const lit = e1.living('enemy').filter((x) => x.id === 'laser_emitter');
+  check(lit.length === 2 && lit.every((x) => x.hp === x.maxHp) && textsOf(e1).includes('The emitters reboot. The rotisserie turns again.'), 'then they reboot, at full HP');
+
+  // The Truffle, talked down: DONENESS -20 and a hole in the menu where his next course was.
+  const tr = open({ rng: makeRng(14) });
+  toRound(tr, 6);
+  const truffle = tr.enemies().find((e) => e.id === 'truffle');
+  playUntil(tr, (mm, t) => t.actor.id === 'diego');
+  const v2 = tr.stageBars.right.value;
+  from = tr.events.length;
+  for (let i = 0; i < 3 && !truffle.fled; i++) tr.act('diego', { cmd: 'talk', target: truffle.uid, handle: tr.talkState(truffle).handles.find((h) => h.fit).id });
+  check(truffle.fled && textsOf(tr, from).includes('The Truffle lifts its own cloche and goes.') && textsOf(tr, from).includes('It does not look back. It was never facing anyone.'), 'the Truffle goes, and never was facing anyone');
+  check(tr.stageBars.right.value === Math.max(0, v2 - DOME.truffle) && tr.setlistNote.struck, `DONENESS -${DOME.truffle} (${v2} -> ${tr.stageBars.right.value}), and the course is struck on the SETLIST`);
+  from = tr.events.length;
+  toRound(tr, 7);
+  check(textsOf(tr, from).includes('Laserstein reads the menu. There is a hole in the menu.') && !textsOf(tr, from).includes('Laserstein: SORBET.'), 'he reads the menu: there is a hole in it');
+
+  // BAJONKA on Laserstein: served, the course is struck and lost, and the schedule does not slip. Shannon, once.
+  const bj = open({ rng: makeRng(15) });
+  toRound(bj, 3);
+  playUntil(bj, (mm, t) => t.actor.id === 'lucky');
+  from = bj.events.length;
+  bj.act('lucky', { cmd: 'bajonka', target: chef(bj).uid });
+  check(hasStatus(chef(bj), 'READING') && textsOf(bj, from).includes('Laserstein has been served. The kitchen waits.') && bj.setlistNote.struck && saysOf(bj, from).includes('shannon: Finally. A professional.'), 'served: READING, his line, THE PAIRING struck, and "Finally. A professional."');
+  toRound(bj, 4);
+  check(!bj.enemies().some((e) => e.id === 'sommelier_drone') && domeCourse(bj.round) === 'sorbet' && bj.setlistNote.text === 'NEXT: SORBET' && !bj.setlistNote.struck, 'the course is lost and round 4 is still the sorbet');
+
+  // Shannon goes around the band; a heckled member who TUNEs takes the note.
+  const hk = open({ rng: makeRng(16) });
+  const heard = [];
+  for (let n = 1; n <= 6; n++) {
+    playUntil(hk, (mm, t) => t.actor.id === 'sticky');
+    hk.find('sticky').amp = hk.find('sticky').maxAmp; // the Pairing Notes eat his AMP; this check is about Shannon
+    from = hk.events.length;
+    hk.act('sticky', { cmd: 'riff', riff: 'thirteen_eight', target: dome(hk).uid, taps: [1, 0, 0, 0, 0] });
+    heard.push(saysOf(hk, from).filter((x) => x.startsWith('shannon: ')).length);
+    toRound(hk, n + 1, (mm, me) => (me.id === 'lucky' && hasStatus(me, 'HECKLED') ? { cmd: 'tune' } : { cmd: 'strum', target: dome(mm).uid }));
+  }
+  const notes = saysOf(hk).filter((x) => x.startsWith('shannon: ') && HECKLES.some((h) => x === `shannon: ${h.line}`)).map((x) => HECKLES.findIndex((h) => x === `shannon: ${h.line}`));
+  check(heard.every((n) => n === 1) && notes.join() === '0,1,2,3,4,1', `one note a round, after Sticky's first action, around the band (${notes.join()})`);
+  check(textsOf(hk).includes('Lucky takes the note.') && hk.events.some((e) => e.type === 'status' && e.status === 'NOTED' && e.on && e.target === 'lucky'), 'Lucky TUNEs: HECKLED becomes NOTED, "Lucky takes the note."');
+
+  // Phase lines and the cracks in the background; the mercy after round 4; the win; the loss.
+  const ph = open({ rng: makeRng(17) });
+  playUntil(ph, (mm, t) => t.actor.side === 'party');
+  const pd = dome(ph);
+  pd.hp = Math.floor((pd.maxHp * 2) / 3);
+  from = ph.events.length;
+  ph.act(ph.current.uid, { cmd: 'tune' });
+  check(ofType(ph, 'background', from).map((e) => e.id).join() === 'dining_hall_crack1' && saysOf(ph, from).includes('laserstein: That glass is rated for artillery.') && saysOf(ph, from).includes("lucky: It's not rated for him."), 'SHIELD at two thirds: the glass is rated for artillery, and the first cracks');
+  playUntil(ph, (mm, t) => t.actor.side === 'party');
+  pd.hp = Math.floor(pd.maxHp / 3);
+  from = ph.events.length;
+  ph.act(ph.current.uid, { cmd: 'tune' });
+  check(ofType(ph, 'background', from).map((e) => e.id).join() === 'dining_hall_crack2' && saysOf(ph, from).includes('shannon: Better! Whatever that is, do it AGAIN!'), 'SHIELD at one third: the long crack, and "do it AGAIN!"');
+  check(ph.stageBars.left.value === pd.hp, `SHIELD is the dome's HP (${ph.stageBars.left.value})`);
+  const mc = open({ rng: makeRng(18) });
+  toRound(mc, 5);
+  check(mc.gridMercy && saysOf(mc).includes("shannon: It's THREE, THREE, THREE, TWO, TWO! COUNT IT!"), 'fewer than six accents by the end of round 4: Shannon counts it, and the window widens');
+  const nm = open({ rng: makeRng(18) });
+  toRound(nm, 5, (mm, me) => (me.id === 'sticky' ? { cmd: 'riff', riff: 'thirteen_eight', target: dome(mm).uid, taps: null } : { cmd: 'tune' }));
+  check(!nm.gridMercy && !saysOf(nm).some((x) => x.includes('COUNT IT')), `a band that found the count hears nothing (${nm.gridAccents} accents)`);
+
+  const wn = open({ rng: makeRng(19) });
+  playUntil(wn, (mm, t) => t.actor.id === 'sticky');
+  wn.find('lucky').hp = 0; wn.find('lucky').ko = true;
+  dome(wn).hp = 3;
+  from = wn.events.length;
+  wn.act('sticky', { cmd: 'riff', riff: 'thirteen_eight', target: dome(wn).uid, taps: null });
+  const words = ofType(wn, 'word', from);
+  check(wn.result === 'win' && !wn.find('lucky').ko && words.some((w) => w.word === 'krraaanng' && w.who === 'lucky' && w.level === 3) && ofType(wn, 'stage', from).some((e) => e.fx === 'shockwave') && wn.stageBars.left.value === 0, 'SHIELD at 0: Lucky stands, the Power Chord at full size, the shockwave, and the win');
+  check(encounters.ch03_dinner_service.noSting === true && encounters.ch03_dinner_service.noFlee && encounters.ch03_dinner_service.fixedXp === 95, 'no sting, no BAIL, 95 XP');
+  const ls = open({ rng: makeRng(20) });
+  toRound(ls, 16);
+  check(ls.result === 'lose' && textsOf(ls).includes('Dinner is served.') && ls.round <= 13, `a band that never touches the room: "Dinner is served." in round ${ls.round}`);
+  const ez = open({ rng: makeRng(20), difficulty: 'easy' });
+  check(dome(ez).maxHp < dome(m).maxHp, `EASY scales the dome like any HP (${dome(ez).maxHp})`);
+});
+
+// ---------------------------------------------------------------------------------------------
 group('monte carlo: chapter 3', (check) => {
   const RUNS = Number(process.env.MC_RUNS || 200);
   const cell = (name, encounterId, { level = 10, letters = 0, policy = libPolicy() } = {}) => {
@@ -2808,6 +3161,146 @@ group('monte carlo: chapter 3', (check) => {
   check(hitter.winPct === 0, 'a player who only hits it never wins');
   const low = tuber3('reader', { level: 9 });
   check(low.winPct === 100 && Math.abs(low.avgRound - reader.avgRound) <= 0.5, `level does not matter: at 9 a reader takes ${low.avgRound} rounds`);
+});
+
+// ---------------------------------------------------------------------------------------------
+// The mansion at level 12, 200 fights a cell (docs/chapters/CH03_DESIGN.md, part two's battles and their tuning).
+const gridTaps = (rng, p) => [true, ...[1, 2, 3, 4].map(() => rng.float() < p)];
+/** An ordinary mansion fight: Sticky on the grid and Lucky's swing each land at `p`; the rest play their best riff. */
+function manPolicy({ p = 0.6, dog = false, rng = makeRng(1) } = {}) {
+  return (m, me) => {
+    const foes = m.targetable('enemy');
+    if (!foes.length) return { cmd: 'tune' };
+    const soft = foes.filter((e) => !(e.traits && e.traits.dampened) || e.cracks > 0);
+    const lowest = (soft.length ? soft : foes).slice().sort((a, c) => a.hp - c.hp)[0];
+    const riff = (id) => m.riffMenu(me.uid).find((e) => e.id === id && !e.disabled);
+    if (dog && me.id === 'lucky') {
+      const st = m.bajonkaState(me);
+      const pick = foes.filter((e) => m.bajonkaFate(e).fate).sort((a, c) => c.hp - a.hp)[0];
+      if (st && st.ready && pick) return { cmd: 'bajonka', target: pick.uid };
+    }
+    const weakest = m.living('party').slice().sort((a, c) => a.hp / a.maxHp - c.hp / c.maxHp)[0];
+    if (weakest && weakest.hp / weakest.maxHp < 0.4 && me.id === 'diego' && riff('positive_vibration')) return { cmd: 'riff', riff: 'positive_vibration', target: weakest.uid };
+    if (me.id === 'sticky') {
+      // He cracks whatever is rated for four-four first, so the others can hit it.
+      const damp = foes.find((e) => e.traits && e.traits.dampened);
+      const t = damp && damp.cracks < (foes.length === 1 ? 3 : 2) ? damp : lowest;
+      return riff('thirteen_eight') ? { cmd: 'riff', riff: 'thirteen_eight', target: t.uid, taps: gridTaps(rng, p) } : { cmd: 'strum', target: lowest.uid };
+    }
+    const timing = rng.float() < p ? 'on' : 'off';
+    if (me.id === 'lucky' && riff('guitar_swing')) return { cmd: 'riff', riff: 'guitar_swing', target: lowest.uid, timing };
+    if (me.id === 'phoenix' && riff('root_note') && me.amp >= 7) return { cmd: 'riff', riff: 'root_note', target: lowest.uid };
+    if (me.id === 'diego' && riff('heavy') && me.amp >= 9) return { cmd: 'riff', riff: 'heavy', target: lowest.uid };
+    return { cmd: 'strum', target: lowest.uid };
+  };
+}
+/**
+ * The Dome. Sticky plays THIRTEEN-EIGHT on the dome, each of the four counted accents landing at `p` (`pAfter` once
+ * the mercy is on: the count over the lamp and a wider window). Everyone else sends `emitters` of their actions at a
+ * lit emitter, spends Sticky's cracks on the dome, and otherwise clears the audience. `tune`: TUNE when SEAR is aimed.
+ */
+function domePolicy({ p = 0.5, pAfter = null, emitters = 0.5, tune = true, auto = false, rng = makeRng(1) } = {}) {
+  return (m, me) => {
+    const foes = m.targetable('enemy');
+    const dome = foes.find((e) => e.id === 'the_dome');
+    const lit = foes.filter((e) => e.id === 'laser_emitter');
+    const crowd = foes.filter((e) => e.id !== 'the_dome' && e.id !== 'laser_emitter');
+    const riff = (id) => m.riffMenu(me.uid).find((e) => e.id === id && !e.disabled);
+    const pp = m.gridMercy && pAfter !== null ? pAfter : p;
+    if (tune && hasStatus(me, 'TARGETED')) return { cmd: 'tune' };
+    const weakest = m.living('party').slice().sort((a, c) => a.hp / a.maxHp - c.hp / c.maxHp)[0];
+    if (weakest && weakest.hp / weakest.maxHp < 0.4 && me.id === 'diego' && riff('positive_vibration')) return { cmd: 'riff', riff: 'positive_vibration', target: weakest.uid };
+    if (me.id === 'sticky') return riff('thirteen_eight') ? { cmd: 'riff', riff: 'thirteen_eight', target: dome.uid, taps: auto ? null : gridTaps(rng, pp) } : { cmd: 'strum', target: dome.uid };
+    let t = dome;
+    if (lit.length && rng.float() < emitters) t = lit.sort((a, c) => a.hp - c.hp)[0];
+    else if (dome.cracks === 0 && crowd.length) t = crowd.sort((a, c) => a.hp - c.hp)[0];
+    const timing = auto || rng.float() < pp ? 'on' : 'off';
+    if (me.id === 'lucky' && riff('guitar_swing')) return { cmd: 'riff', riff: 'guitar_swing', target: t.uid, timing };
+    if (me.id === 'lucky' && riff('power_chord') && me.amp >= 7) return { cmd: 'riff', riff: 'power_chord', target: t.uid };
+    if (me.id === 'phoenix' && riff('root_note') && me.amp >= 7) return { cmd: 'riff', riff: 'root_note', target: t.uid };
+    if (me.id === 'diego' && riff('heavy') && me.amp >= 9) return { cmd: 'riff', riff: 'heavy', target: t.uid };
+    return { cmd: 'strum', target: t.uid };
+  };
+}
+/** SMALL PLATES: Diego talks to the canapé nearest the door; `guess` tries handles at random until one fits. */
+function platesPolicy({ guess = false, rng = makeRng(1) } = {}) {
+  const tried = new Map();
+  return (m, me) => {
+    const foes = m.targetable('enemy');
+    if (!foes.length || me.id !== 'diego') return { cmd: 'tune' };
+    const weakest = m.living('party').slice().sort((a, c) => a.hp / a.maxHp - c.hp / c.maxHp)[0];
+    const pv = m.riffMenu(me.uid).find((e) => e.id === 'positive_vibration' && !e.disabled);
+    if (pv && weakest.hp / weakest.maxHp < 0.35) return { cmd: 'riff', riff: 'positive_vibration', target: weakest.uid };
+    const t = foes.slice().sort((a, c) => a.bar.value - c.bar.value)[0];
+    const st = m.talkState(t);
+    if (!guess) return { cmd: 'talk', target: t.uid, handle: st.handles.find((h) => h.fit).id };
+    const rec = tried.get(t.uid);
+    const done = rec && rec.state === t.talk.state ? rec.set : new Set();
+    tried.set(t.uid, { state: t.talk.state, set: done });
+    const left = st.handles.filter((h) => !done.has(h.id));
+    const h = left[Math.floor(rng.float() * left.length)] || st.handles[0];
+    done.add(h.id);
+    return { cmd: 'talk', target: t.uid, handle: h.id };
+  };
+}
+
+group('monte carlo: the mansion', (check) => {
+  const RUNS = Number(process.env.MC_RUNS || 200);
+  const cell = (name, encounterId, policy, { level = 12, dome = false, ch2gear = false, difficulty } = {}) => {
+    let wins = 0; let rounds = 0; let cost = 0; let done = 0; let lost = 0; let lostAt = 0;
+    const only = encounters[encounterId].only;
+    for (let i = 0; i < RUNS; i++) {
+      const st = manState({ level, dome, ch2gear });
+      const pool0 = st.party.members.filter((mm) => !only || only.includes(mm.id)).reduce((s, mm) => s + mm.hp, 0);
+      const m = manBattle(encounterId, { state: st, rng: makeRng(5000 + i), difficulty });
+      try { run(m, policy(i), { maxRounds: 40 }); } catch (err) { throw new Error(`${name} run ${i}: ${err.message}`); }
+      if (m.result !== 'win') { lost++; lostAt += m.round; continue; }
+      wins++; rounds += m.round;
+      cost += ((pool0 - m.party().reduce((s, c) => s + (c.ko ? 0 : c.hp), 0)) * 100) / pool0;
+      if (m.stageBars.right) done += m.stageBars.right.value;
+    }
+    const out = { cell: name, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, hpCostPct: wins ? Math.round(cost / wins) : null, doneness: dome && wins ? Math.round(done / wins) : undefined, lostAt: lost ? +(lostAt / lost).toFixed(1) : undefined };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch3', ...out })}\n`);
+    return out;
+  };
+  // The ordinary fights, without BAJONKA and with one call. A band of four at level 12 that lands the grid three times
+  // in five: two to four rounds and 14 to 30% of the HP pool (the Ice Sculpture is slow and hits one at a time).
+  const plain = {};
+  for (const [id, lo] of [['ch03_spill', 14], ['ch03_pairing', 14], ['ch03_pane', 14], ['ch03_ice', 8], ['ch03_thought_leader', 14]]) {
+    const o = plain[id] = cell(`${id} L12`, id, (i) => manPolicy({ rng: makeRng(900 + i) }));
+    check(o.winPct >= 98 && o.avgRound >= 2 && o.avgRound <= 4.5 && o.hpCostPct >= lo && o.hpCostPct <= 30, `${o.cell}: ${o.winPct}% in ${o.avgRound} rounds, ${o.hpCostPct}% of the pool`);
+    const d = cell(`${id} L12, one BAJONKA`, id, (i) => manPolicy({ dog: true, rng: makeRng(900 + i) }));
+    check(d.winPct >= 98 && d.hpCostPct < o.hpCostPct, `${d.cell}: ${d.hpCostPct}% < ${o.hpCostPct}%`);
+    plain[`${id}:dog`] = d;
+  }
+  const chokes = ['ch03_pairing', 'ch03_pane'];
+  const sum = (k) => chokes.reduce((s, id) => s + plain[k(id)].hpCostPct, 0);
+  const saved = Math.round(((sum((id) => id) - sum((id) => `${id}:dog`)) * 100) / sum((id) => id));
+  check(saved >= 20 && saved <= 45, `the two chokepoints cost about a third less with one call each (${saved}% less)`);
+
+  // SMALL PLATES: a reader talks the tray empty in six to nine rounds; a guesser gets there.
+  const reader = cell('small plates, reader', 'ch03_small_plates', (i) => platesPolicy({ rng: makeRng(900 + i) }));
+  check(reader.winPct === 100 && reader.avgRound >= 6 && reader.avgRound <= 9, `${reader.cell}: ${reader.avgRound} rounds`);
+  const guesser = cell('small plates, guesser', 'ch03_small_plates', (i) => platesPolicy({ guess: true, rng: makeRng(900 + i) }));
+  check(guesser.winPct >= 95 && guesser.avgRound > reader.avgRound, `${guesser.cell}: ${guesser.winPct}% in ${guesser.avgRound} rounds`);
+
+  // The Dome. None of these calls BAJONKA.
+  const D = 'ch03_dinner_service';
+  const A = cell('the dome: 3 accents in 5, emitters half the time', D, (i) => domePolicy({ rng: makeRng(900 + i) }), { dome: true });
+  check(A.winPct >= 95 && A.avgRound >= 8.5 && A.avgRound <= 11.5, `${A.cell}: ${A.winPct}% in ${A.avgRound} rounds, DONENESS ${A.doneness}%`);
+  const B = cell('the dome: every accent', D, (i) => domePolicy({ p: 1, rng: makeRng(900 + i) }), { dome: true });
+  check(B.winPct === 100 && B.avgRound <= A.avgRound - 2 && B.doneness < A.doneness, `${B.cell}: ${B.avgRound} rounds, DONENESS ${B.doneness}%`);
+  const auto = cell('the dome: TIMING AUTO', D, (i) => domePolicy({ auto: true, rng: makeRng(900 + i) }), { dome: true });
+  check(auto.winPct === 100 && Math.abs(auto.avgRound - B.avgRound) <= 0.5, `${auto.cell} plays like every accent (${auto.avgRound} rounds)`);
+  const lazy = { p: 0, emitters: 0, tune: false };
+  const C = cell('the dome: the free accent only, no TUNE, no emitters, no mercy', D, (i) => domePolicy({ ...lazy, rng: makeRng(900 + i) }), { dome: true });
+  check(C.winPct <= 10 && C.lostAt >= 12 && C.lostAt <= 14, `${C.cell}: ${C.winPct}%, lost near round ${C.lostAt}`);
+  const mercy = cell('the dome: the same player, with the mercy', D, (i) => domePolicy({ ...lazy, pAfter: 0.4, rng: makeRng(900 + i) }), { dome: true });
+  check(mercy.winPct >= 60 && mercy.winPct <= 95, `${mercy.cell}: wins about three times in four (${mercy.winPct}%)`);
+  const easy = cell('the dome: the same player, EASY', D, (i) => domePolicy({ ...lazy, pAfter: 0.4, rng: makeRng(900 + i) }), { dome: true, difficulty: 'easy' });
+  check(easy.winPct >= 98, `${easy.cell}: ${easy.winPct}%`);
+  const low = cell('the dome: level 11 in Chapter 2 gear, 3 in 5', D, (i) => domePolicy({ rng: makeRng(900 + i) }), { dome: true, level: 11, ch2gear: true });
+  check(low.winPct >= 80 && low.avgRound > A.avgRound, `${low.cell}: ${low.winPct}% in ${low.avgRound} rounds`);
 });
 
 // ---------------------------------------------------------------------------------------------

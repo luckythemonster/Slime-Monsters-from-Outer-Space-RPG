@@ -75,7 +75,12 @@
   ],
 
   "ch03_hall_water": [
-    { "say": "Sparkling. Unflavored. It was the wildest thing in the room.", "who": "narrator" }
+    { "say": "Sparkling. Unflavored. It was the wildest thing in the room.", "who": "narrator" },
+    { "camera": { "fade": "out", "ms": 250 } },
+    { "party": { "heal": true } },
+    { "wait": 400 },
+    { "camera": { "fade": "in", "ms": 250 } },
+    { "toast": "The band drinks what did not spill. HP and AMP restored." }
   ],
 
   "ch03_hall_guitar": [

@@ -211,7 +211,24 @@ export class Party {
     for (const k of STAT_KEYS) gains[k] = after[k] - before[k];
     m.hp = Math.min(after.maxHp, m.hp + gains.hp);
     m.amp = Math.min(after.maxAmp, m.amp + gains.amp);
-    return { id, from, to: newLevel, gains, chops };
+    return { id, from, to: newLevel, gains, chops, pinned: this.pinnedLevelUps(id, from, newLevel) };
+  }
+
+  /**
+   * Members pinned to `id`'s level (`levelFrom`) level with them. One who has a tree (`earnsChops`: Sticky) earns the
+   * jammies for those levels too. Returns `[{ id, from, to, chops }]` for each pinned member in the band.
+   */
+  pinnedLevelUps(id, from, to) {
+    const out = [];
+    for (const p of this.members) {
+      const def = this.defs[p.id] || {};
+      if (p.id === id || def.levelFrom !== id) continue;
+      let chops = 0;
+      if (def.earnsChops) for (let l = from + 1; l <= to; l++) if (l >= CHOPS_FROM_LEVEL) chops += 1;
+      p.chops = (p.chops || 0) + chops;
+      out.push({ id: p.id, from, to, chops });
+    }
+    return out;
   }
 
   /** Grant XP to every living member. Returns the list of level-ups. */

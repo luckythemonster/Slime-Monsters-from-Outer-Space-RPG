@@ -84,6 +84,8 @@ export const STATUS = {
   STUCK: { name: 'STUCK', turns: 1, tick: 'turn', icon: 'icon_stuck', bad: true, skipsTurn: true, skipLine: '{name} is stuck.' },
   // Shannon gave a note and the holder took it (a HECKLED member who TUNEs, in the Dome). ATK up 20%.
   NOTED: { name: 'NOTED', turns: 3, tick: 'round', icon: 'icon_noted', bad: false, mods: { atkMult: 1.2 } },
+  // The Sommelier Drone's Pairing: an ally's ATK is up while the wine is still open.
+  PAIRED: { name: 'PAIRED', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
   // The Smart Pane's Opaque: its DEF is up, which is a shield (Odd Accent's half again).
   OPAQUE: { name: 'OPAQUE', turns: 2, tick: 'round', icon: 'icon_deadpan', bad: false, mods: { defMult: 1.5 } },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },

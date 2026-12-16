@@ -927,7 +927,7 @@ SFX.cloche = function cloche(s, { when, volume, pitch, dest }) {
   [[2093, 0.2], [3136, 0.12], [4186, 0.08]].forEach(([f, v]) => {
     s.tone({ wave: 'sine', freq: f * pitch, when, duration: 1.0, volume: v * volume, env: E(0.002, 0.3, 0.3, 0.6), dest });
   });
-  return 1.1;
+  return 1.65; // the ring's release runs 0.6 s past its 1.0
 };
 
 /** The rotisserie's lasers: a held, slightly sour hum with a slow beat between its two voices. */
@@ -942,7 +942,7 @@ SFX.laser_hum = function laser_hum(s, { when, volume, pitch, dest }) {
 SFX.glass_hum = function glass_hum(s, { when, volume, pitch, dest }) {
   s.tone({ wave: 'sine', freq: 880 * pitch, when, duration: 0.6, volume: 0.16 * volume, env: E(0.01, 0.2, 0.5, 0.3), vibrato: { rate: 5, depth: 4 }, dest });
   s.tone({ wave: 'sine', freq: 1108.7 * pitch, when, duration: 0.6, volume: 0.1 * volume, env: E(0.01, 0.2, 0.5, 0.3), dest });
-  return 0.7;
+  return 0.95; // the release runs 0.3 s past the 0.6
 };
 
 /** A crack runs in the glass: a sharp tick and a short glassy split. */
@@ -963,7 +963,7 @@ SFX.crack_big = function crack_big(s, { when, volume, pitch, dest }) {
   s.noise({ when: t, duration: 0.5, volume: 0.6 * volume, filter: { type: 'lowpass', freq: 1400 }, env: E(0.002, 0.2, 0.3, 0.2), dest });
   s.tone({ wave: 'triangle', freq: 45 * pitch, slideFrom: 120 * pitch, slideTime: 0.2, when: t, duration: 0.45, volume: 0.7 * volume, env: E(0.002, 0.3, 0.2, 0.15), dest });
   s.noise({ when: t + 0.05, duration: 1.2, volume: 0.3 * volume, filter: { type: 'highpass', freq: 6000 }, env: E(0.01, 0.4, 0.3, 0.6), dest });
-  return t - when + 1.3;
+  return t - when + 1.9; // the last shimmer: 0.05 in, 1.2 long, 0.6 of release
 };
 
 /** A gasp: air back in the lungs. A quick in-breath, rising through a narrow band. */

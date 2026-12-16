@@ -568,23 +568,26 @@
   "ch03_spill": {
     "name": "THE SPILL",
     "enemies": [
-      "dev_cart",
-      "dev_cart",
-      "dev_cart"
+      "floor_unit",
+      "floor_unit",
+      "floor_unit"
     ],
     "music": "battle",
+    "background": "mansion_service",
     "noFlee": true,
     "bailReason": "The oil is yours.",
+    "toonStart": 25,
     "fixedXp": 40,
     "fixedMoney": 0,
-    "script": null
+    "rewardLine": "Nobody here carries cash.",
+    "script": "ch03_spill"
   },
   "ch03_pairing": {
     "name": "The Pairing",
     "enemies": [
-      "dev_cart",
-      "dev_fish",
-      "dev_cart"
+      "sommelier_drone",
+      "floor_unit",
+      "floor_unit"
     ],
     "music": "battle",
     "canFlee": true,
@@ -595,63 +598,90 @@
   "ch03_pane": {
     "name": "The Smart Pane",
     "enemies": [
-      "dev_fish",
-      "dev_cart"
+      "smart_pane",
+      "floor_unit"
     ],
     "music": "battle",
     "canFlee": true,
     "fixedXp": 30,
     "fixedMoney": 0,
-    "script": null
+    "script": "ch03_pane"
   },
   "ch03_ice": {
     "name": "THE ICE SCULPTURE",
     "enemies": [
-      "dev_catalog"
+      "ice_sculpture"
     ],
     "music": "battle",
     "canFlee": true,
     "fixedXp": 30,
     "fixedMoney": 0,
-    "script": null
+    "rewardLine": "A puddle with a jawline.",
+    "script": "ch03_ice"
   },
   "ch03_thought_leader": {
     "name": "THE THOUGHT LEADER",
     "enemies": [
-      "dev_tomato"
+      "thought_leader"
     ],
     "music": "battle",
     "canFlee": true,
     "fixedXp": 30,
     "fixedMoney": 0,
-    "script": null
+    "script": "ch03_thought_leader"
   },
   "ch03_small_plates": {
     "name": "SMALL PLATES",
     "enemies": [
-      "dev_tomato",
-      "dev_fish",
-      "dev_fish"
+      "canape_beet",
+      "canape_radish",
+      "canape_pea"
     ],
     "musicContinue": true,
     "canFlee": true,
-    "bajonka": false,
+    "only": [
+      "lucky",
+      "phoenix",
+      "diego"
+    ],
+    "toonStart": 25,
+    "locks": [
+      {
+        "freq": true,
+        "reason": "Not here. Not in the turtleneck."
+      },
+      {
+        "cmd": "strum",
+        "reason": "Not here. Not in the turtleneck."
+      },
+      {
+        "cmd": "noise",
+        "reason": "Not here. Not in the turtleneck."
+      },
+      {
+        "cmd": "bajonka",
+        "reason": "She found the green room. She is keeping it found."
+      }
+    ],
     "fixedXp": 30,
     "fixedMoney": 0,
-    "script": null
+    "script": "ch03_small_plates"
   },
   "ch03_dinner_service": {
     "name": "THE REINFORCED DOME",
     "enemies": [
-      "dev_catalog",
-      "dev_fish",
-      "dev_fish"
+      "the_dome",
+      "laser_emitter",
+      "laser_emitter",
+      "laserstein"
     ],
     "music": "battle",
+    "background": "dining_hall",
     "noFlee": true,
     "toonStart": 50,
+    "noSting": true,
     "fixedXp": 95,
     "fixedMoney": 0,
-    "script": null
+    "script": "ch03_dinner_service"
   }
 }

@@ -600,6 +600,18 @@ and `decide()` holds the enemy to it).
   `"noCritSlime": "<id>"` (no SLIMED crits from that member while it is on). `"portraitAs": { who: frame }` swaps that member's
   default portrait while it is worn (`lucky_collar`); `"portraitStrip": { who: frame }` lays a frame over it (`collar_strip`; a black
   band six rows tall stands in until the frame is drawn).
+- **The mansion's knobs.** A lock may be `{ "freq": true, reason }`: every riff with a frequency is closed and the ones without stay
+  open (SMALL PLATES). A move with `"leave": true` walks its mover out after it lands (the Floor Unit's Return to Dock). PAIRED is
+  ATK x1.25 for two rounds. The enemy AI's `kin` counts the mover's own kind still standing, and its `ally` target never picks a
+  `fixture` or an `offMenu` enemy. A move's text may say `{target}`.
+- **The Dome's knobs**, for scripts: `model.setSetlistNote({ text, struck })` draws a slip beside the setlist (NEXT: and the course,
+  in red strike when served), `model.gridMercy = true` widens the grid's window one step and prints the count over the lamp,
+  `model.bonusDrops` adds items to the win by id (the Thought Leader's third Green Drink). The encounter fields `"noSting": true`
+  (no win sting, for a fight that ends on a cutscene) and `"rewardLine"` (a line under the XP on the rewards window). The enemy trait
+  `backWall` stands it centred behind the audience. The stage effect `{ type: 'stage', fx: 'shockwave' }` is the white flash, the
+  kraaang and the shake. The backgrounds `dining_hall_crack1` and `dining_hall_crack2` are the dining hall with the glass going.
+- **A pinned member's level-up.** A member whose level is pinned to another's (Sticky to Lucky) levels with them after a win, is healed,
+  and earns their jammy; `applyResults` lists it in `summary.levelups` beside the others.
 
 ## 9. Debug API (required; tests depend on it)
 
