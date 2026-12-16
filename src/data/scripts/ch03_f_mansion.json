@@ -171,14 +171,5 @@
 
   "ch03_service_puddle": [
     { "say": "A puddle with a jawline.", "who": "narrator" }
-  ],
-
-  "ch03_thought_leader_down": [
-    { "if": "flags.ch03_leaderTalked", "then": [
-      { "give": { "item": "green_drink", "qty": 3 } }
-    ], "else": [
-      { "give": { "item": "green_drink", "qty": 2 } }
-    ] },
-    { "run": "ch03_after_fight" }
   ]
 }

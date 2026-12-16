@@ -164,7 +164,7 @@ export function probeFn() {
       party: m.party().map(comb), enemies: m.enemies().map(comb),
       commands: mine ? m.commands(cur.uid).map((c) => ({ id: c.id, disabled: !!c.disabled, reason: c.reason || null })) : [],
       riffs: mine ? m.riffMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled, timed: !!e.timed, reason: e.reason || null })) : [],
-      syncs: mine ? m.syncMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled })) : [],
+      syncs: mine ? m.syncMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled, reason: e.reason || null })) : [],
       noise: mine ? m.noiseMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled })) : [],
       // The room's word, and how many letters each of the actor's choices would light (a felt pick is not spent).
       word: m.noise ? { letters: m.noise.letters, max: m.noise.max, stage: !!m.noise.stage } : null,
@@ -443,6 +443,8 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
         await sleep(POLL_MS);
         continue;
       }
+      // A plan belongs to one battle. The next one can open on the same round, actor and log length.
+      if (p.scene !== 'Battle') plan = null;
       if (p.ui && p.ui.busy && p.ui.top) { await handleUi(p); continue; }
       if (p.scene === 'Battle' && p.battle) { if (await handleBattle(p)) continue; await sleep(POLL_MS); continue; }
       if (pred(p)) return p;
@@ -501,11 +503,14 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   const fight = async (id, flag, label = `fight ${id}`) => {
     let p = await driveIdle(`${label}: before`);
     const map = p.snap.map;
+    let blocked = 0;
     for (let guard = 0; guard < 300; guard++) {
       if (p.snap.flags[flag] === true || p.snap.map !== map) return p;
       const e = ent(p, id);
       if (!e) { notes.push(`${label}: no entity ${id} on ${p.snap.map}`); return p; }
       const route = await ev(pathFn, { tx: e.x, ty: e.y });
+      // A roaming enemy can stand in the only way through for a moment: wait for it to move before giving up.
+      if (route === null && ++blocked < 25) { await sleep(200); p = await driveIdle(`${label}: blocked`); continue; }
       if (route === null) { notes.push(`${label}: no route to ${id} at (${e.x},${e.y})`); return p; }
       if (route === '') { await sleep(60); p = await driveIdle(`${label}: on it`); continue; }
       await press(DIRS[route[0]]);

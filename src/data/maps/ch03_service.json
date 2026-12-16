@@ -271,7 +271,7 @@
       "behavior": "static",
       "condition": "!flags.cleared_ch03_thought_leader",
       "setOnWin": "flags.cleared_ch03_thought_leader",
-      "onDefeat": "ch03_thought_leader_down"
+      "onDefeat": "ch03_after_fight"
     },
     {
       "id": "puddle",

@@ -87,6 +87,16 @@ export default class GridDrill {
     acc.at.forEach((at, i) => { if (Math.abs(info.inBar - at) <= w) { this.lit.add(`${info.bar}:${i}`); sfx('drum_hit', { volume: 0.4 }); } });
   }
 
+  /** What a test reads: the lamp is up, how many accents are lit, and whether a full bar has played. */
+  debugState() {
+    const info = this.info;
+    const full = !!(info && this.start !== null && info.bar * info.barMs + info.inBar - this.start >= info.barMs);
+    return { type: 'drill', state: this.state, lit: this.lit.size, full };
+  }
+
+  /** A scene change or a game over closes it at once, like every other modal (UIScene.closeAll). */
+  forceClose() { this._close(); }
+
   _close() {
     if (this.state === 'closed') return;
     this.state = 'closed';

@@ -17,6 +17,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, openGame, makeDriver, ch2Plan, mansionPlan, gridEarFn, idleOnMap, menu, has, party, member, ent, battleMenu, say, cap, sleep, GameOverSignal } from './lib/harness.mjs';
+import { evaluateWith } from '../src/engine/Conditions.js';
 
 async function main() {
   const startedAt = Date.now();
@@ -363,6 +364,18 @@ async function main() {
     check('END Lucky out of the turtleneck; Phoenix and Diego still in theirs', endWorn('lucky') !== 'black_turtleneck' && endWorn('phoenix') === 'black_turtleneck' && endWorn('diego') === 'black_turtleneck', ['lucky', 'phoenix', 'diego'].map(endWorn));
     check('END Shannon is rescued, and lives here now', end.flags.shannonRescued === true && end.flags.domeDown === true && end.flags.rentPaid === true, end.flags);
     check('END one page called, none due', end.vars.bajonkaPages === 1 && !end.flags.bajonkaPageDue, { pages: end.vars.bajonkaPages, due: end.flags.bajonkaPageDue });
+    check('END level 13', levels.end === 13 && end.party.every((m) => m.id === 'sticky' || m.level === 13), end.party.map((m) => [m.id, m.level]));
+    check('END the crowd bank holds 140 to 180', end.vars.crowdBank >= 140 && end.vars.crowdBank <= 180, end.vars.crowdBank);
+    check('END the Band Agreement: three pages, one for every save, one for the call', end.vars.contractPages === 3 + end.vars.saveCount + end.vars.bajonkaPages, { pages: end.vars.contractPages, saves: end.vars.saveCount, called: end.vars.bajonkaPages });
+    {
+      // Shannon and Pete are in the apartment on this save: the map's own conditions, read against it.
+      const apt = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'maps', 'apartment.json'), 'utf8'));
+      const inv = new Map(end.inventory.map((e) => [e.id, e.qty]));
+      const ids = new Set(end.party.map((m) => m.id));
+      const ctx = { flags: end.flags, vars: end.vars, money: end.money, chapter: end.chapter, map: end.map, party: { has: (id) => ids.has(id), size: ids.size }, inventory: { has: (id) => inv.has(id), count: (id) => inv.get(id) || 0 }, level: () => 0 };
+      const here = (id) => { const e = apt.entities.find((x) => x.id === id); return !!e && (!e.condition || evaluateWith(e.condition, ctx)); };
+      check('END Shannon and Pete are in the apartment', here('shannon') && here('pete'), { shannon: here('shannon'), pete: here('pete') });
+    }
     check('END nobody says the word', seen.filter((l) => /\bjar\b/i.test(l.text)).length === 0, seen.filter((l) => /\bjar\b/i.test(l.text)));
     if (process.env.CH3_END_FIXTURE_OUT) { writeFileSync(process.env.CH3_END_FIXTURE_OUT, `${JSON.stringify(end, null, 2)}\n`); notes.push(`wrote ${process.env.CH3_END_FIXTURE_OUT}`); }
     void seenIndex;

@@ -929,7 +929,7 @@ The fight ends on Lucky's chord, and its last event is this.
 4. `blackout`. In the dark: `say narrator` "Bajonka's eyes narrow." *(new, brief)* The lights come up. Bajonka
    is sitting in the middle of the room, facing Pete. Pete is facing the wall.
 5. `set flags.ch3Complete`. `camera fade out`. `caption "NEXT: BATTLE OF THE BANDS"`.
-6. `save { prompt: "INITIAL HERE TO END CHAPTER 3" }`. `title`.
+6. `save { prompt: "INITIAL HERE TO END CHAPTER 3", pages: true }`: the last initial keeps the agreement's page count true. `title`.
 
 Pete was posted under the cart to guard the main course. Shannon thinks he stayed out of loyalty. Both mops
 were on the staff board in the service corridor: SECURITY, TWO UNITS, MOP CLASS. One of them is still out
