@@ -32,6 +32,8 @@ export class Input {
     this.heldCodes = new Map(ACTIONS.map((a) => [a, new Set()]));
     /** actions pressed since the last POST_STEP */
     this.just = new Set();
+    /** key events a UI widget already acted on (UIScene marks them through `consume(ev)`) */
+    this.taken = new WeakSet();
     /** gamepad: buttons held last poll */
     this.padHeld = new Set();
     this.padJust = new Set();
@@ -81,7 +83,10 @@ export class Input {
       // event synchronously); never let a press it consumes leak into Explore/Battle as a
       // justPressed. `menu`/`run` are not UI actions, so C/Esc still close the pause menu.
       const uiBusy = UI_ACTIONS.has(action) && !!(services.ui && typeof services.ui.isBusy === 'function' && services.ui.isBusy());
-      if (held.size === 0 && !uiBusy) this.just.add(action);
+      // UIScene may have taken this same event first (Phaser's window listener can run before this one). A press
+      // that closed the last line with TEXT FAST on leaves no window open by now, so `uiBusy` alone would let it
+      // through, and Explore would read it as a new confirm and start the same script again.
+      if (held.size === 0 && !uiBusy && !this.taken.has(ev)) this.just.add(action);
       held.add(ev.code);
     } else {
       held.delete(ev.code);
@@ -186,8 +191,12 @@ export class Input {
     return null;
   }
 
-  /** Clear just-pressed state so a key used by one consumer is not re-read by another. */
-  consume() {
+  /**
+   * Clear just-pressed state so a key used by one consumer is not re-read by another. Given the key event that was
+   * used, also keep this class's own listener from reading that event as a press when it runs after the consumer.
+   */
+  consume(ev) {
+    if (ev && typeof ev === 'object') this.taken.add(ev);
     this.just.clear();
     this.padJust.clear();
   }
