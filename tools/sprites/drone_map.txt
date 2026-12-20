@@ -19,6 +19,7 @@ anim: idle_left  frames: 3 4  fps: 3
 anim: idle_right  frames: 3 4  fps: 3  flipX: true
 anim: idle  frames: 0 1  fps: 3
 variant: drone  swap: k=#141018
+variant: hype_drone_map  swap: a=#ff5fd2,A=#b0308c,b=#f8d820,r=#39ff8a
 
 frame 0: hover a
 ................

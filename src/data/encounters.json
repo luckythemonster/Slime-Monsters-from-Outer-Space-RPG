@@ -100,6 +100,7 @@
     "background": "side_stage",
     "canFlee": false,
     "noFlee": true,
+    "music": "ch04_bring_it_back",
     "swing": true,
     "toonStart": 50,
     "fixedXp": 110,

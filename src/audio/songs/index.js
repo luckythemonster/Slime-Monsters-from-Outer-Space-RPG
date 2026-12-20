@@ -57,6 +57,10 @@ import ch03_sticky_case from './ch03_sticky_case.js';
 import battle_138 from './battle_138.js';
 import win_sting_138 from './win_sting_138.js';
 import band_eclipse_of_liberation_138 from './band_eclipse_of_liberation_138.js';
+import ch04_strip from './ch04_strip.js';
+import ch04_bajonka from './ch04_bajonka.js';
+import ch04_backstage from './ch04_backstage.js';
+import ch04_bring_it_back from './ch04_bring_it_back.js';
 
 export const SONGS = Object.freeze({
   title, snow, battle,
@@ -68,6 +72,7 @@ export const SONGS = Object.freeze({
   ch02_belt, ch02_barn, ch02_parking, ch02_broke_orbit,
   ch03_dock, ch03_library, ch03_stacks, ch03_rat_fight, ch03_alibi_set, ch03_great_tuber,
   ch03_yachts, ch03_service, ch03_keynote, ch03_sticky_case, battle_138, win_sting_138, band_eclipse_of_liberation_138,
+  ch04_strip, ch04_bajonka, ch04_backstage, ch04_bring_it_back,
 });
 
 export const ALIASES = Object.freeze({

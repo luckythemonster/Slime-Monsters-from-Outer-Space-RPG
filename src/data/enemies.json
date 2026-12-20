@@ -3306,8 +3306,7 @@
   },
   "feral_scooter": {
     "name": "Feral Scooter",
-    "sprite": "scooter",
-    "battleSprite": "scooter_b",
+    "sprite": "feral_scooter_b",
     "size": 32,
     "stats": {
       "hp": 300,
@@ -3367,8 +3366,7 @@
   "brand_ambassador": {
     "name": "Ambassador",
     "fullName": "Brand Ambassador",
-    "sprite": "thought_leader_map",
-    "battleSprite": "thought_leader_b",
+    "sprite": "brand_ambassador_b",
     "size": 32,
     "stats": {
       "hp": 360,
@@ -3430,8 +3428,7 @@
   "wristband_checker": {
     "name": "Checker",
     "fullName": "Wristband Checker",
-    "sprite": "cop",
-    "battleSprite": "backup_cop_b",
+    "sprite": "wristband_checker_b",
     "size": 32,
     "armored": true,
     "stats": {
@@ -3488,8 +3485,7 @@
   },
   "hype_drone": {
     "name": "Hype Drone",
-    "sprite": "drone",
-    "battleSprite": "drone_b",
+    "sprite": "hype_drone_b",
     "size": 32,
     "stats": {
       "hp": 280,
@@ -3541,8 +3537,7 @@
   },
   "ad_blimp": {
     "name": "The Ad Blimp",
-    "sprite": "billboard",
-    "battleSprite": "billboard_b",
+    "sprite": "ad_blimp_b",
     "size": 64,
     "stats": {
       "hp": 860,
@@ -3605,8 +3600,7 @@
   },
   "the_line": {
     "name": "The Line",
-    "sprite": "card_catalog_map",
-    "battleSprite": "card_catalog_b",
+    "sprite": "the_line_b",
     "size": 64,
     "stats": {
       "hp": 700,
@@ -3730,8 +3724,7 @@
   "ppp_man": {
     "name": "POOPOOPEEPEE",
     "fullName": "THE POOPOOPEEPEE MAN",
-    "sprite": "great_tuber_b",
-    "battleSprite": "great_tuber_b",
+    "sprite": "ppp_man_b",
     "size": 48,
     "boss": true,
     "stats": {
@@ -3829,8 +3822,7 @@
   },
   "earl_man": {
     "name": "EARL MAN",
-    "sprite": "cop",
-    "battleSprite": "backup_cop_b",
+    "sprite": "earl_man_b",
     "size": 32,
     "stats": {
       "hp": 1,
@@ -3854,8 +3846,7 @@
   },
   "session_guitar": {
     "name": "SESSION PLAYER",
-    "sprite": "cop",
-    "battleSprite": "backup_cop_b",
+    "sprite": "session_guitar_b",
     "size": 32,
     "stats": {
       "hp": 1,
@@ -3879,8 +3870,7 @@
   },
   "session_drums": {
     "name": "SESSION PLAYER",
-    "sprite": "cop",
-    "battleSprite": "backup_cop_b",
+    "sprite": "session_drums_b",
     "size": 32,
     "stats": {
       "hp": 1,

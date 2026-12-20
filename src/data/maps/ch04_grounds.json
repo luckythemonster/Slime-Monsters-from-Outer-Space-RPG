@@ -2,7 +2,7 @@
   "id": "ch04_grounds",
   "name": "The festival grounds",
   "tileset": "wasteland",
-  "music": null,
+  "music": "ch04_strip",
   "ambient": null,
   "battleBackground": "grounds",
   "onFirstEnter": "ch04_gate",
@@ -79,7 +79,7 @@
     {
       "id": "checker",
       "type": "npc",
-      "sprite": "npc_guard",
+      "sprite": "checker",
       "x": 3,
       "y": 18,
       "facing": "right",
@@ -89,7 +89,7 @@
     {
       "id": "crew",
       "type": "npc",
-      "sprite": "npc_office",
+      "sprite": "crew",
       "x": 19,
       "y": 15,
       "facing": "left",
@@ -98,7 +98,7 @@
     {
       "id": "checkers",
       "type": "enemy",
-      "sprite": "npc_guard",
+      "sprite": "checker",
       "x": 17,
       "y": 14,
       "facing": "down",
@@ -111,7 +111,7 @@
     {
       "id": "hype",
       "type": "enemy",
-      "sprite": "npc_promoter",
+      "sprite": "hype_drone_map",
       "x": 18,
       "y": 6,
       "facing": "down",
@@ -209,7 +209,7 @@
     {
       "id": "attendant",
       "type": "npc",
-      "sprite": "npc_nurse",
+      "sprite": "hospitality",
       "x": 28,
       "y": 10,
       "facing": "down",

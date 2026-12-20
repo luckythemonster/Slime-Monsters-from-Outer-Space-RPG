@@ -95,13 +95,13 @@ export const STATUS = {
   // Chapter 4 (docs/chapters/CH04_DESIGN.md "Statuses").
   // The Wristband Checker's Wrong Color: ITEM is closed until the end of the next round.
   WRONG_COLOR: {
-    name: 'WRONG COLOR', turns: 2, tick: 'round', icon: 'icon_targeted', bad: true,
+    name: 'WRONG COLOR', turns: 2, tick: 'round', icon: 'icon_wrong_color', bad: true,
     locks: [{ cmd: 'item', reason: 'That wristband does not get items.' }],
   },
   // The Ad Blimp, brought down where PHYS can reach it (BattleModel.attack, `traits.aloft`).
-  SAGGING: { name: 'SAGGING', turns: 2, tick: 'round', icon: 'icon_tempo_down', bad: true, sticky: true },
+  SAGGING: { name: 'SAGGING', turns: 2, tick: 'round', icon: 'icon_sagging', bad: true, sticky: true },
   // The Ad Blimp's NOW LEASING: its DEF is up while the banner is out.
-  LEASING: { name: 'NOW LEASING', turns: 2, tick: 'round', icon: 'icon_deadpan', bad: false, mods: { defMult: 1.5 } },
+  LEASING: { name: 'NOW LEASING', turns: 2, tick: 'round', icon: 'icon_leasing', bad: false, mods: { defMult: 1.5 } },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 

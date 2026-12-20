@@ -1093,10 +1093,10 @@ Checkers, and they are in armor.
 
 All names and lines are *(new)* except PONCHO and the two stickers the brief and PROGRESSION name.
 
-- **Gear layers.** The Demo Model, the Endorsement Bass, the Smoker Cab, the lanyard and the PONCHO each get
-  `<sheet>__<item id>` layers for Lucky and Phoenix, map and battle. Lucky's PONCHO has a clear hood: all three
-  eyes show. Diego's lanyard and PONCHO are listed in `tests/data.test.mjs` with the reason the plain sprite
-  stands (as Chapter 3's turtleneck is for him), unless the art slice has room.
+- **Gear layers.** The Demo Model, the Endorsement Bass and the Smoker Cab get `<sheet>__<item id>` layers on
+  Lucky's and Phoenix's battle sheets, where instruments and rigs show. The lanyard and the PONCHO get them on
+  the map and battle sheets both. The PONCHO is yellow and has no hood: all three of Lucky's eyes show. Diego
+  wears either with his plain sprite, as he does Chapter 3's turtleneck.
 - **Shops.** `ch04_merch_row`: Demo Model, Endorsement Bass, Brisket Smoker Cab, Festival Lanyard, Jumper
   Cables, Hotdish, Lighter, Coffee, Tupperware. `ch04_brisket`: Quantum Brisket, Artisanal Hydration, Gas Can,
   Rebar Corn Dog.
@@ -1153,7 +1153,11 @@ How the player is Bajonka. This is the one place the game shows her act, by Luck
   `roll`, `vault`, `climb`, `drop` (the three-point landing), `nose_nudge`, `gear_up`, `paws_extract`, `carry`
   (the mine, the toy, the emitter), `splice` (three frames, the wire strippers in her mouth), `set_down`,
   `form` (three frames and the pulled kick), `sit_plain`, `tense`, `ears_up`, `slump` and `facepaw`. The
-  headband is in every frame after `gear_up` except `sit_plain`. Her cream patch stays on her left.
+  moves are drawn from the side, and the ones she does at a counter have a toward and an away drawing
+  (`nose_nudge_down`, `nose_nudge_up`). The headband is its own sheet, `bajonka_ops_band`, with it in every
+  frame except `sit_plain`; the map's `solo.sheets` swaps to it once the stash is open. What she carries is
+  drawn at her mouth from `ops_carry` (`solo.carrySheet`), and what she sets down stays in the room
+  (`obj_ops_mine`, `obj_squeaky_toy`, `obj_ops_emitter`, `obj_laser_line`). Her cream patch stays on her left.
 - The pause menu is closed in solo: start opens a one-line window, "Management does not pause." *(new)*
 - Chapter 11's infiltration can use the same mode with a watcher whose `onSeen` matters. Whether she is on
   screen there is that chapter's question for Lucky. This spec does not answer it.
@@ -1171,8 +1175,7 @@ New songs, all synthesized from `src/audio/songs/`:
 | id | Use | Notes |
 |---|---|---|
 | `ch04_strip` | the Strip and the grounds | a bazaar in a hurry; `thin` gives up a voice indoors |
-| `ch04_bajonka` | the sequence | pizzicato and a snare with the snares off; stops dead at the boot |
-| `ch04_speaker` | Shannon's speaker | soft, acoustic, original, never named; plays under `ch04_bajonka` at 0.3 |
+| `ch04_bajonka` | the sequence | pizzicato and a snare with the snares off; stops dead at the boot. Shannon's speaker is a quiet voice inside it: soft, acoustic, original, never named |
 | `ch04_backstage` | the staging area | air conditioning with a chord in it |
 | `ch04_bring_it_back` | the opening round | in four, `swing: true`, 132 BPM; the bass is Earl: the root on every swung eighth |
 | `ch04_main_stage` | the Main Stage before the final | a house PA playing nothing in particular |

@@ -2,7 +2,7 @@
   "id": "ch04_strip",
   "name": "The Strip, South by South-Wasteland",
   "tileset": "wasteland",
-  "music": null,
+  "music": "ch04_strip",
   "ambient": null,
   "battleBackground": "strip",
   "onEnter": "ch04_strip_enter",
@@ -91,7 +91,7 @@
     {
       "id": "scooter_a1",
       "type": "enemy",
-      "sprite": "scooter_map",
+      "sprite": "feral_scooter_map",
       "x": 18,
       "y": 11,
       "facing": "down",
@@ -105,7 +105,7 @@
     {
       "id": "scooter_a2",
       "type": "enemy",
-      "sprite": "scooter_map",
+      "sprite": "feral_scooter_map",
       "x": 19,
       "y": 11,
       "facing": "down",
@@ -119,7 +119,7 @@
     {
       "id": "scooter_a3",
       "type": "enemy",
-      "sprite": "scooter_map",
+      "sprite": "feral_scooter_map",
       "x": 20,
       "y": 11,
       "facing": "down",
@@ -133,7 +133,7 @@
     {
       "id": "scooter_b1",
       "type": "enemy",
-      "sprite": "scooter_map",
+      "sprite": "feral_scooter_map",
       "x": 39,
       "y": 6,
       "facing": "down",
@@ -147,7 +147,7 @@
     {
       "id": "scooter_b2",
       "type": "enemy",
-      "sprite": "scooter_map",
+      "sprite": "feral_scooter_map",
       "x": 40,
       "y": 6,
       "facing": "down",
@@ -161,7 +161,7 @@
     {
       "id": "scooter_b3",
       "type": "enemy",
-      "sprite": "scooter_map",
+      "sprite": "feral_scooter_map",
       "x": 41,
       "y": 6,
       "facing": "down",

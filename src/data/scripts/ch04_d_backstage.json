@@ -28,6 +28,7 @@
     { "say": "Greg. Focus. We are executing a precision audio schematic in ten minutes. Stop socializing with the variables.", "who": "alibi" },
     { "move": { "who": "greg", "to": { "x": 20, "y": 5, "first": "y" } } },
     { "face": { "who": "greg", "dir": "down" } },
+    { "anim": { "who": "alibi", "key": "alibi_stand" } },
     { "sfx": "thud_low" },
     { "face": { "who": "alibi", "toward": "sticky" } },
     { "say": "You brought a defective custodial unit as a rhythm section. You aren't playing music. You're just generating friction.", "who": "alibi" },

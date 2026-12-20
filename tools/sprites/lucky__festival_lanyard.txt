@@ -1,0 +1,46 @@
+# Gear layer: the Festival Lanyard on Lucky's map sprite. A cyan cord and a laminate. ACCESS: SOME.
+# Made from the vest's layer by ch4-build-tools/s4/gear4.py: it sits where the vest sits.
+name: lucky__festival_lanyard
+layer: lucky
+frame: 16x24
+palette:
+  . = transparent
+  c = #40e0f0     # the cord
+  B = #f8f8f8     # the badge, its top edge
+  b = #c8ccd4     # the badge: ACCESS: SOME.
+
+piece front: 8x4
+..c..c..
+...cc...
+...BB...
+...bb...
+
+piece back: 8x4
+..cccc..
+........
+........
+........
+
+piece side: 8x4
+.c......
+c.......
+b.......
+........
+
+piece melt: 8x3
+..c..c..
+...cc...
+...BB...
+
+piece pop: 6x4
+..cc..
+..cc..
+..BB..
+..bb..
+
+place: frames: 0 1 2 12 13 14 15 16  piece: front  at: 4,14
+place: frames: 17                    piece: front  at: 4,15
+place: frames: 3 4 5                 piece: back   at: 4,14
+place: frames: 6 7 8                 piece: side   at: 5,14
+place: frames: 9                     piece: melt   at: 4,14
+place: frames: 11                    piece: pop    at: 5,14

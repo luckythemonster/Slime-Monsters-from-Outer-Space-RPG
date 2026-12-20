@@ -2,7 +2,7 @@
   "id": "ch04_side_stage",
   "name": "The Side Stage",
   "tileset": "backstage",
-  "music": null,
+  "music": "ch04_backstage",
   "ambient": null,
   "battleBackground": "side_stage",
   "onFirstEnter": "ch04_side_stage",
@@ -55,7 +55,7 @@
     {
       "id": "ppp",
       "type": "npc",
-      "sprite": "npc_poet",
+      "sprite": "ppp_man",
       "x": 12,
       "y": 3,
       "facing": "down",
@@ -65,7 +65,7 @@
     {
       "id": "earl",
       "type": "npc",
-      "sprite": "npc_regular",
+      "sprite": "earl_man",
       "x": 10,
       "y": 3,
       "facing": "down",
@@ -75,7 +75,7 @@
     {
       "id": "session_guitar",
       "type": "npc",
-      "sprite": "npc_agent_a",
+      "sprite": "session_guitar",
       "x": 14,
       "y": 4,
       "facing": "down",
@@ -85,7 +85,7 @@
     {
       "id": "session_drums",
       "type": "npc",
-      "sprite": "npc_agent_b",
+      "sprite": "session_drums",
       "x": 16,
       "y": 4,
       "facing": "down",

@@ -27,6 +27,7 @@ anim: walk_up     frames: 2 8 2 9  fps: 8
 anim: walk_left   frames: 4 10 4 11  fps: 8
 anim: walk_right  frames: 4 10 4 11  fps: 8  flipX: true
 anim: note        frames: 12 13 12 13  fps: 6  repeat: 0
+anim: stand  frames: 0 14 14 14  fps: 4  repeat: 0
 
 frame 0: down a
 ................
@@ -384,6 +385,32 @@ frame 13: note b (he writes something down)
 .kuuuuuuuuuuukk.
 .kuuuuuuuuuuuuk.
 .kuuuuuuuuuuuuk.
+.kfkbbbbbbbbkfk.
+..kuuuuUUuuuuk..
+..kuuuukkuuuuk..
+..kuuuk..kuuuk..
+..kUUUk..kUUUk..
+..kBBBk..kBBBk..
+..kkkkk..kkkkk..
+
+frame 14: stand (the osmium guitar, one hand)
+................
+.....kkkkkk.....
+....khhhhhhk.kkk
+...khhHHhhhhkkkk
+...khhhhhhhhkkkk
+...kfhhhhhhfk.bk
+...kkkkkkkkkk.bk
+...kLwLkkLwLk.bk
+...kLLLkkLLLk.bk
+...kkkkffkkkk.bk
+...kffffffffk.bk
+...kfffkkfffk.bk
+....kffffffk..bk
+..kuuuUffUuuukbk
+.kuuuuUUUUuuuubk
+.kuuwwuUUuuuuuk.
+.kuuuuuUUuuuuuk.
 .kfkbbbbbbbbkfk.
 ..kuuuuUUuuuuk..
 ..kuuuukkuuuuk..

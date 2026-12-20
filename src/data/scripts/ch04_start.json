@@ -34,7 +34,7 @@
   "ch04_scout": [
     { "move": { "who": "player", "to": { "x": 43, "y": 3, "first": "y" }, "band": true } },
     { "face": { "who": "player", "dir": "right" } },
-    { "spawn": { "id": "scout", "sprite": "npc_agent_a", "x": 46, "y": 3, "facing": "left" } },
+    { "spawn": { "id": "scout", "sprite": "scout", "x": 46, "y": 3, "facing": "left" } },
     { "sfx": "pa_ding" },
     { "move": { "who": "scout", "path": "L" } },
     { "say": "Whoa! Stop the metrics! Look at this organic grit! You guys are fully un-optimized! I love it!", "who": "scout" },
@@ -56,14 +56,14 @@
     { "say": "A month?! Without playing? I'll literally melt! That's a death sentence for my soul!", "who": "lucky", "portrait": "lucky_rage" },
     { "say": "Lucky... my landlord is going to change the locks tomorrow morning.", "who": "phoenix", "portrait": "phoenix_melting" },
     { "wait": 900 },
-    { "fieldStatus": { "who": "lucky", "sheet": "lucky_deflated" } },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_dull" } },
     { "choice": [
       { "text": "Sign it" },
       { "text": "Read it", "disabled": true, "hint": "Diego already did." },
       { "text": "Slap it", "disabled": true, "hint": "Tomorrow morning." }
     ] },
     { "sfx": "scribble" },
-    { "say": "Fine. We'll do it. Let's go sell out.", "who": "lucky", "portrait": "lucky_deflated" },
+    { "say": "Fine. We'll do it. Let's go sell out.", "who": "lucky", "portrait": "lucky_dull" },
     { "give": { "item": "bracket_wristband", "toast": "Got the Bracket Wristband. TALENT, UNSIGNED. It is gray." } },
     { "give": { "item": "embargo_terms" } },
     { "set": { "flags.ch04_signed": true } },

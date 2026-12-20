@@ -41,7 +41,7 @@
 import { TILE, DEPTH, scaleMs } from '../config.js';
 import { audioCall } from './Audio.js';
 import { evaluate } from './Conditions.js';
-import { DELTA } from './Entities.js';
+import { DELTA, ensureSheet } from './Entities.js';
 import { services } from './services.js';
 
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -76,6 +76,7 @@ export class Solo {
     this.idled = false;
     this.pulled = false;
     this.arrow = null;
+    this.carried = null;
     this.tints = [];
     this.treat = null;
     this.rnd = Math.random;
@@ -105,9 +106,14 @@ export class Solo {
   animKey(name) {
     const p = this.player;
     if (!p) return null;
+    // A move drawn toward or away from the screen (`set_down_up`) wins when she faces that way. The plain name
+    // is the side view, which flips with her.
+    const facing = p.facing === 'down' || p.facing === 'up' ? [`${name}_${p.facing}`, name] : [name];
     for (const base of [p.texSheet || p.sheet, this.def.sheet]) {
-      const key = `${base}_${name}`;
-      if (this.scene.anims.exists(key)) return key;
+      for (const n of facing) {
+        const key = `${base}_${n}`;
+        if (this.scene.anims.exists(key)) return key;
+      }
     }
     return null;
   }
@@ -334,6 +340,7 @@ export class Solo {
     const input = services.input;
     if (!p) return;
     this.placeArrow();
+    this.placeCarry();
     if (locked) { this.lastInput = time; this.clearTints(); return; }
     this.tickWatchers(time);
     this.tickThrows(time);
@@ -382,6 +389,20 @@ export class Solo {
     }
     const bob = Math.floor(scene.time.now / 260) % 2;
     this.arrow.setVisible(true).setPosition(t[0] * TILE + TILE / 2, t[1] * TILE - 2 - bob);
+  }
+
+  // ---- what is in her teeth ---------------------------------------------------------------------------------
+
+  /** The thing she carries, drawn at her mouth: a frame of `def.carrySheet` named for it. Behind her head facing up. */
+  placeCarry() {
+    const p = this.player;
+    const sheet = this.def.carrySheet;
+    const key = sheet && this.carry ? `${sheet}_${this.carry}` : null;
+    if (!p || !key || !this.scene.anims.exists(key) || this.sitting) { if (this.carried) this.carried.setVisible(false); return; }
+    if (!this.carried) this.carried = this.scene.add.sprite(0, 0, ensureSheet(this.scene, sheet), 0).setOrigin(0.5, 0.5);
+    const at = { down: [0, -5, 1], up: [0, -9, -1], left: [-7, -8, 1], right: [7, -8, 1] }[p.facing] || [0, -5, 1];
+    if (!this.carried.anims.isPlaying || this.carried.anims.getName() !== key) this.carried.play(key, true);
+    this.carried.setVisible(true).setFlipX(p.facing === 'right').setPosition(Math.round(p.x + at[0]), Math.round(p.y + at[1])).setDepth(p.depth + at[2] * 0.01);
   }
 
   // ---- watchers ----------------------------------------------------------------------------------------------
@@ -489,6 +510,7 @@ export class Solo {
   destroy() {
     this.clearTints();
     if (this.arrow) { this.arrow.destroy(); this.arrow = null; }
+    if (this.carried) { this.carried.destroy(); this.carried = null; }
     if (this.treat && this.treat.obj && this.treat.obj.active) this.treat.obj.destroy();
     this.treat = null;
   }

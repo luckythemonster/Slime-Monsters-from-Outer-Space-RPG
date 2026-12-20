@@ -16,6 +16,7 @@ anim: idle  frames: 0 1  fps: 3
 anim: attack  frames: 2 3  fps: 8  repeat: 0
 anim: hurt  frames: 4  fps: 1  repeat: 0
 anim: ko  frames: 5  fps: 1  repeat: 0
+variant: feral_scooter_b  swap: g=#e88830,G=#a84838,b=#f0dcb0
 
 frame 0: idle a
 ................................

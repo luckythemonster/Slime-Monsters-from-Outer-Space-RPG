@@ -2,7 +2,7 @@
   "id": "ch04_apartment",
   "name": "Phoenix's apartment",
   "tileset": "interiors",
-  "music": null,
+  "music": "ch04_bajonka",
   "ambient": null,
   "battleBackground": "apartment",
   "onEnter": "ch04_apartment_enter",
@@ -59,7 +59,9 @@
     "facing": "up"
   },
   "solo": {
-    "sheet": "bajonka",
+    "sheet": "bajonka_ops",
+    "sheets": [{ "if": "flags.ch04_stash", "sheet": "bajonka_ops_band" }],
+    "carrySheet": "ops_carry",
     "start": {
       "x": 12,
       "y": 1,

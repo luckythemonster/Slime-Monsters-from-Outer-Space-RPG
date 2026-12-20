@@ -2,7 +2,7 @@
   "id": "ch04_backstage",
   "name": "The staging area",
   "tileset": "backstage",
-  "music": null,
+  "music": "ch04_backstage",
   "ambient": null,
   "battleBackground": "backstage",
   "onFirstEnter": "ch04_waiting_room",
@@ -71,7 +71,7 @@
     {
       "id": "salamander",
       "type": "npc",
-      "sprite": "npc_noiseguy",
+      "sprite": "salamander",
       "x": 1,
       "y": 11,
       "facing": "right",
@@ -81,7 +81,7 @@
     {
       "id": "greg",
       "type": "npc",
-      "sprite": "npc_denim",
+      "sprite": "greg",
       "x": 20,
       "y": 5,
       "facing": "down",

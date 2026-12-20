@@ -114,6 +114,10 @@
     "keeper": "merch",
     "greeting": "Everything is limited. Nothing is scarce.",
     "items": [
+      "demo_model",
+      "endorsement_bass",
+      "smoker_cab",
+      "festival_lanyard",
       "jumper_cables",
       "hotdish",
       "lighter",

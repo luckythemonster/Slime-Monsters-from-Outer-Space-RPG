@@ -54,6 +54,7 @@
     { "camera": { "fade": "in", "ms": 500 } },
     { "say": "My brain thinks there were four of them.", "who": "phoenix" },
     { "say": "They had a vibe of leaving, man. The whole time.", "who": "diego" },
+    { "give": { "item": "poncho", "toast": "Got the PONCHO. Taken from the front row. It is dry." } },
     { "if": "vars.ch04_listDepth == 7", "then": [
       { "give": { "item": "sticker_greats", "toast": "Got the sticker ONE OF THE GREATS." } }
     ] },

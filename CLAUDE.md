@@ -86,7 +86,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - **Brian is a brain in a jar and nobody mentions it.** No character says so. The word never appears. He never
   learns. It is never explained. His portrait is a normal guy; his sprite is the jar.
 - **Bajonka never speaks as a dog and is never explained.** She speaks only as a human, for one night, in
-  Chapter 10.
+  Chapter 10. She is seen at work once, in the kitchen in Chapter 4, where the player is her. That is Lucky's
+  exception. She does not speak there either.
 - **Ryan never comes back.** After Chapter 1 he has no lines and one caption, from behind a fence.
 - **The old band has no names.** A returning bandmate was cut from the game. Do not write one, name one, or
   add a second band on Planet California. `docs/design-proposals/` still names him in old text. That text is

@@ -30,6 +30,8 @@ anim: walk_up     frames: 2 8 2 9  fps: 8
 anim: walk_left   frames: 4 10 4 11  fps: 8
 anim: walk_right  frames: 4 10 4 11  fps: 8  flipX: true
 anim: sit         frames: 12  fps: 1
+anim: kick  frames: 8 13 13 13  fps: 6  repeat: 0
+variant: shannon_soot  swap: f=#5c6068,F=#30303c,h=#30303c,H=#1c0c2c,u=#30303c,U=#1c0c2c,c=#30303c,p=#30303c,P=#1c0c2c,B=#1c0c2c
 
 frame 0: down a
 ................
@@ -368,3 +370,29 @@ aaakpppkkpppkaaa
 AAAkBBBkkBBBkAAA
 A..kkkkkkkkkk..A
 A..............A
+
+frame 13: kick (a boot leaves her foot)
+..........kkkk..
+.....kkkkkk.....
+....khhhhhhk....
+...khhhhhhhhk...
+...khhhhhhhhk...
+..khhhhhhhhhhk..
+..khhhhhhhhhhk..
+..khhhhhhhhhhk..
+..khhhhhhhhhhk..
+..kHhhhhhhhhHk..
+..kHHHHHHHHHHk..
+...kkffffffkk...
+....kkffffkk....
+..kuuuuuuuuuuk..
+.kuuuuuuuuuuuUk.
+.kuuuuuuuuuuuUk.
+.kuuuuuuuuuuuUk.
+.kfkuuuuuuuuUkk.
+..kuuuuuuuuuUk..
+..kppppkkppppk..
+..kpppk..kpppk..
+..kPPPk..kwwwk..
+..kBBBk..kkkkk..
+..kkkkk.........

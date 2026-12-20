@@ -264,7 +264,7 @@ async function main() {
     p = await goTo(0, 7, 'the wings', { until: (q) => q.snap.map !== 'ch04_backstage' });
     p = await driveIdle('the Side Stage');
     check('9 the Side Stage: ponchos, two clean shirts, "Yep."', p.snap.map === 'ch04_side_stage' && seenLine('narrator', 'The front row has brought ponchos.') && seenLine('session_guitar', "The flyer said 'vocal jazz'.") && seenLine('session_drums', "The flyer said 'paid'.") && seenLine('earl', 'Yep.'), pos(p));
-    await goTo(12, 6, 'the stage steps', { until: (q) => q.runner || q.uiBusy });
+    await goTo(12, 6, 'the stage steps', { until: (q) => q.runner || q.uiBusy, eager: true });
     p = await drive('take the stage -> the opening round -> sanitation -> the save -> TO BE CONTINUED', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 600_000 });
     check('10 the announcer, and why he is here', seenLine('announcer', 'Opening round. Side Stage. Judges, at your leisure.') && seenLine('ppp', 'Rock and roll got clean. Somebody has to bring poopoo and peepee back to rock and roll.') && seenLine('phoenix', 'My brain thinks nobody should ask a follow-up question.'), null);
     check('10 the opening round is played', d.battleLog.some((e) => e.id === 'ch04_bring_it_back'), null);
