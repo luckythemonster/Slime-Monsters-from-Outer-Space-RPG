@@ -17,6 +17,7 @@ import { decide, aiContext } from '../src/engine/battle/BattleAI.js';
 import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
 import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engine/battle/scripts/ch03.js';
+import { ANNOUNCEMENTS, THE_LIST, bannerFor } from '../src/engine/battle/scripts/ch04.js';
 import { partySeed, levelStats, buildBattle, applyResults, benchFlag, isBenched, fieldStatuses, fieldStatusVar, fieldSheetVar } from '../src/engine/battle/setup.js';
 import { GameState } from '../src/engine/GameState.js';
 import { Settings } from '../src/engine/Settings.js';
@@ -3878,6 +3879,390 @@ group('monte carlo', (check) => {
   check(p5.winPct >= 85, `palmers L5 win rate ${p5.winPct}% (design: L5 comfortable)`);
   check(p4.winPct >= 40, `palmers L4 win rate ${p4.winPct}% (design: L4 is meant to sweat)`);
   check(p6.winPct >= p4.winPct, 'higher level never worse');
+});
+
+// ---------------------------------------------------------------------------------------------
+// Chapter 4, part one: the fights from the Strip to the opening round (docs/chapters/CH04_DESIGN.md "Battles").
+// The band is the save Chapter 3 ends on (tests/fixtures/ch04_start.json), healed, at the level asked for; Sticky is
+// one behind, as he is in that save.
+const CH4_START = readJson(path.join(ROOT, 'tests', 'fixtures', 'ch04_start.json'));
+function ch4State({ level = 13, flags = {}, inv = [{ id: 'coffee', qty: 2 }, { id: 'green_drink', qty: 2 }], sticker = null } = {}) {
+  const gs = new GameState({ characters, items, equipment, start }, null).newGame();
+  gs.fromJSON(JSON.parse(JSON.stringify(CH4_START)));
+  // At the level the save is on, the save's own XP stands (926 at 13: the four chokepoints make 14).
+  for (const mm of gs.party.members) { const l = mm.id === 'sticky' ? level - 1 : level; if (mm.level !== l) { mm.level = l; mm.xp = characters.xpTable[l - 1]; } }
+  if (sticker) gs.party.equip('lucky', sticker);
+  gs.party.healAll();
+  gs.inventory.fromJSON(inv);
+  Object.assign(gs.flags, flags);
+  return gs;
+}
+const MELT4 = [{ who: 'phoenix', id: 'MELTING' }];
+const ch4Battle = (encounterId, { state = ch4State(), rng = makeRng(7), difficulty, field = null } = {}) => buildBattle({ state, data, encounterId, rng, difficulty, fieldStatus: field });
+/**
+ * A band of four in Chapter 4: Sticky on the grid and Lucky's swing each land at `p`, Phoenix and Diego play their
+ * best riff, Diego heals whoever is under 45% (`heal`), talks to what can be talked to (`talk`) and asks the question
+ * when it is on the menu (`ask`).
+ */
+function ch4Policy({ p = 0.6, heal = true, talk = false, ask = false, rng = makeRng(1) } = {}) {
+  return (m, me) => {
+    const foes = m.targetable('enemy');
+    if (!foes.length) return { cmd: 'tune' };
+    const lowest = foes.slice().sort((a, c) => a.hp - c.hp)[0];
+    const riff = (id) => m.riffMenu(me.uid).find((e) => e.id === id && !e.disabled);
+    const weakest = m.living('party').slice().sort((a, c) => a.hp / a.maxHp - c.hp / c.maxHp)[0];
+    if (me.id === 'diego') {
+      if (ask && m.talkMenu(me.uid, lowest.uid).some((e) => e.id === 'greats')) return { cmd: 'talk', target: lowest.uid, handle: 'greats' };
+      if (talk && lowest.talk) { const h = (m.talkState(lowest).handles || []).find((x) => x.fit); if (h) return { cmd: 'talk', target: lowest.uid, handle: h.id }; }
+      if (heal && weakest && weakest.hp / weakest.maxHp < 0.45 && riff('positive_vibration')) return { cmd: 'riff', riff: 'positive_vibration', target: weakest.uid };
+    }
+    const aloft = lowest.traits && lowest.traits.aloft && !hasStatus(lowest, 'SAGGING');
+    if (me.id === 'sticky') return riff('thirteen_eight') ? { cmd: 'riff', riff: 'thirteen_eight', target: lowest.uid, taps: gridTaps(rng, p) } : { cmd: 'strum', target: lowest.uid };
+    if (me.id === 'lucky') {
+      if (aloft && riff('power_chord')) return { cmd: 'riff', riff: 'power_chord', target: lowest.uid };
+      if (riff('guitar_swing')) return { cmd: 'riff', riff: 'guitar_swing', target: lowest.uid, timing: rng.float() < p ? 'on' : 'off' };
+    }
+    if (me.id === 'phoenix' && riff('root_note') && me.amp >= 7) return { cmd: 'riff', riff: 'root_note', target: lowest.uid };
+    if (me.id === 'diego' && riff('heavy') && me.amp >= 9) return { cmd: 'riff', riff: 'heavy', target: lowest.uid };
+    return { cmd: 'strum', target: lowest.uid };
+  };
+}
+/**
+ * `run`, with the dodges a scene would collect: each hit of a move with a dodge is dodged at `dodge`. `choose` answers
+ * a prompt (an index or `(m) => index`). `until(m, turn)` stops before a turn and returns it.
+ */
+function run4(m, policy = () => ({ cmd: 'tune' }), { dodge = 0, choose = 1, rng = makeRng(2), maxRounds = 40, until = null } = {}) {
+  if (m.round === 0) m.start();
+  let guard = 0;
+  while (!m.ended) {
+    const t = m.advance();
+    if (!t) break;
+    if (t.prompt) { t.prompt.resolve(typeof choose === 'function' ? choose(m) : choose); continue; }
+    if (until && until(m, t)) return t;
+    const a = t.needsInput ? policy(m, t.actor) : m.decide(t.actor);
+    if (!t.needsInput) { const plan = m.dodgePlan(t.actor.uid, a); if (plan) a.dodges = plan.hits.map(() => rng.float() < dodge); }
+    if (!m.act(t.actor.uid, a)) m.act(t.actor.uid, { cmd: 'tune' });
+    if (++guard > maxRounds * 20 || m.round > maxRounds) throw new Error(`run4: guard tripped at round ${m.round}`);
+  }
+  return null;
+}
+const tune = () => ({ cmd: 'tune' });
+const barOf = (m, id) => m.enemies().find((e) => e.id === id).bar.value;
+
+group('ch4: the Strip and the grounds', (check) => {
+  // The pack rule: Pack Hunt hits harder for every other scooter standing.
+  const packHit = (n) => {
+    const m = ch4({ party: [seed('sticky', 12)], enemyIds: Array(n).fill('feral_scooter'), rng: calmRng }); m.start();
+    const from = m.events.length;
+    m.act(m.enemies()[0].uid, { cmd: 'skill', skill: 'pack_hunt', target: [m.find('sticky').uid] });
+    return hitsOf(m, from)[0].amount;
+  };
+  const [one, two, three] = [1, 2, 3].map(packHit);
+  check(one < two && two < three, `Pack Hunt: ${one} alone, ${two} with one other, ${three} with two`);
+  check(enemies.feral_scooter.skills.pack_hunt.powPerKin > 0 && enemies.feral_scooter.dog === false, 'the scooter has the pack rule and no voice');
+  {
+    const m = ch4Battle('ch04_scooters', { state: ch4State(), field: MELT4 }); m.start();
+    check(toastsOf(m).some((t) => /every other scooter standing/.test(t)) && m.flags.ch04_packTaught === true, 'the first scooter fight says the pack rule');
+    check(hasStatus(m.find('phoenix'), 'MELTING'), 'Phoenix starts it MELTING');
+    const st = ch4State({ flags: { ch04_packTaught: true } });
+    const m2 = ch4Battle('ch04_scooters_ambassador', { state: st }); m2.start();
+    check(!toastsOf(m2).some((t) => /every other scooter/.test(t)), 'the second one does not say it again');
+    check(m2.enemies().map((e) => e.id).sort().join() === 'brand_ambassador,feral_scooter,feral_scooter', 'two scooters and a Brand Ambassador');
+  }
+  // What the four chokepoints pay.
+  for (const [id, xp, money] of [['ch04_scooters', 30, 9], ['ch04_scooters_ambassador', 30, 9], ['ch04_checkers', 35, 11], ['ch04_hype', 35, 11]]) {
+    const m = ch4Battle(id, { state: ch4State({ level: 14 }) });
+    run4(m, ch4Policy({ p: 1 }));
+    check(m.result === 'win' && m.rewards.xp === xp && m.rewards.money === money, `${id}: ${m.rewards && m.rewards.xp} XP, $${m.rewards && m.rewards.money}`);
+  }
+  check(CH4_START.party[0].level === 13 && CH4_START.party[0].xp + 30 + 30 + 35 + 35 >= characters.xpTable[13], 'the four chokepoints put a level 13 band at 14 for the opening round');
+
+  // WRONG COLOR closes ITEM, with the reason, until the end of the next round.
+  {
+    const m = ch4Battle('ch04_checkers', { state: ch4State({ level: 14 }), rng: calmRng }); m.start();
+    const lucky = m.find('lucky');
+    const checker = m.enemies()[0];
+    check(checker.armored === true, 'the Checker is ARMORED');
+    m.act(checker.uid, { cmd: 'skill', skill: 'wrong_color', target: [lucky.uid] });
+    const item = m.commands(lucky.uid).find((c) => c.id === 'item');
+    check(hasStatus(lucky, 'WRONG_COLOR') && m.lockFor(lucky, { cmd: 'item' }) === 'That wristband does not get items.', 'Wrong Color: ITEM is closed, with the reason');
+    check(!!item && item.disabled === true, 'ITEM is gray on the command list');
+    check(m.lockFor(m.find('diego'), { cmd: 'item' }) === null, 'and only for whoever is wearing it');
+    check(toastsOf(m).includes('WRONG COLOR closes ITEM until the end of the next round.'), 'the first one says what it closed');
+    check(STATUS.WRONG_COLOR.turns === 2 && STATUS.WRONG_COLOR.tick === 'round', 'it lasts to the end of the next round');
+    // Scan takes aim; Deny is the shot.
+    const from = m.events.length;
+    m.act(m.enemies()[1].uid, { cmd: 'skill', skill: 'scan_band', target: [lucky.uid] });
+    check(!!m.enemies()[1].lock && m.enemies()[1].lock.fire === 'deny' && hasStatus(lucky, 'TARGETED') && hitsOf(m, from).length === 0, 'Scan takes aim: Deny comes next turn');
+  }
+
+  // The Ad Blimp: aloft. PHYS goes under it until a NOISE hit or a crit makes it sag.
+  {
+    const m = ch4Battle('ch04_ad_blimp', { state: ch4State(), rng: calmRng }); m.start();
+    const b = m.enemies()[0];
+    const lucky = m.find('lucky'); const sticky = m.find('sticky');
+    check(toastsOf(m).some((t) => /PHYS does not reach it/.test(t)) && m.setlistNote && m.setlistNote.text === 'BANNER: NOW LEASING', 'the toast, and the banner on the SETLIST');
+    let from = m.events.length;
+    m.act(sticky.uid, { cmd: 'strum', target: b.uid });
+    check(hitsOf(m, from).length === 0 && textsOf(m, from).includes('It goes under the blimp.') && b.hp === b.maxHp, 'a PHYS strum goes under the blimp');
+    check(saysOf(m, from).some((s) => /higher than that/.test(s)), 'Phoenix says so, once');
+    from = m.events.length;
+    m.act(lucky.uid, { cmd: 'riff', riff: 'power_chord', target: b.uid });
+    check(hitsOf(m, from).length === 1 && !hasStatus(b, 'SAGGING'), 'a HIGH riff reaches it and does not bring it down');
+    from = m.events.length;
+    m.act(lucky.uid, { cmd: 'riff', riff: 'guitar_swing', target: b.uid, timing: 'off' });
+    check(hitsOf(m, from).length === 0, 'an off-beat swing is PHYS: under it');
+    m.act(sticky.uid, { cmd: 'riff', riff: 'thirteen_eight', target: b.uid, taps: [true, false, false, false, false] });
+    check(hasStatus(b, 'SAGGING') && textsOf(m).includes('The Ad Blimp sags. It is in reach.'), 'a NOISE hit makes it SAG');
+    from = m.events.length;
+    m.act(sticky.uid, { cmd: 'strum', target: b.uid });
+    check(hitsOf(m, from).length === 1, 'and PHYS reaches it');
+    check(STATUS.SAGGING.turns === 2, 'for the rest of this round and the next');
+    // The banner is its next move.
+    check(['now_leasing', 'drift', 'act_now', 'limited_time', 'drift', 'act_now', 'now_leasing'].join() === [1, 2, 3, 4, 5, 6, 7].map(bannerFor).join(), 'the banners, by round');
+    const a = m.decide(b);
+    check(a.skill === 'now_leasing', `round 1 it flies NOW LEASING (${a.skill})`);
+    m.act(b.uid, a);
+    check(hasStatus(b, 'LEASING'), 'NOW LEASING: its DEF is up');
+    const m2 = ch4Battle('ch04_ad_blimp', { state: ch4State() });
+    const seen = [];
+    run4(m2, tune, { until: (mm, t) => { if (t.actor.id === 'ad_blimp') seen.push(`${mm.round}:${mm.decide(t.actor).skill}:${mm.setlistNote.text}`); return mm.round > 3; } });
+    check(seen.slice(0, 3).join('|') === '1:now_leasing:BANNER: NOW LEASING|2:drift:BANNER: YOUR AD HERE|3:act_now:BANNER: ACT NOW', `what it does is what the banner said: ${seen.slice(0, 3).join('|')}`);
+    // A crit on the crash brings it down too.
+    const m3 = ch4Battle('ch04_ad_blimp', { state: ch4State(), rng: calmRng }); m3.start();
+    m3.find('lucky').status = m3.find('lucky').status.filter((s) => s.id !== 'x');
+    const b3 = m3.enemies()[0];
+    m3.act(m3.find('diego').uid, { cmd: 'riff', riff: 'heavy', target: b3.uid });
+    check(!hasStatus(b3, 'SAGGING'), 'a hit that is not a crit and not NOISE leaves it up');
+    const fx = m3.attack(m3.find('diego'), b3, { ...riffs.heavy, id: 'heavy' }, { source: 'riff', timing: 'on' });
+    check(fx.crit && hasStatus(b3, 'SAGGING'), 'a crit brings it down');
+    check(enemies.ad_blimp.served === 'The blimp has been served. It is reading at altitude.' && m3.bajonkaFate(b3).fate === 'serve', 'BAJONKA serves it');
+  }
+
+  // EXCESSIVE TONNAGE: damage +15%.
+  {
+    const dmg = (sticker) => {
+      const m = ch4Battle('ch04_the_line', { state: ch4State({ sticker }), rng: calmRng }); m.start();
+      const from = m.events.length;
+      m.act(m.find('lucky').uid, { cmd: 'riff', riff: 'power_chord', target: m.enemies()[0].uid });
+      return hitsOf(m, from)[0].amount;
+    };
+    const plain = dmg(null); const heavy = dmg('sticker_tonnage');
+    check(heavy > plain && Math.abs(heavy - plain * 1.15) <= 2, `EXCESSIVE TONNAGE: ${plain} becomes ${heavy}`);
+    check(equipment.sticker_greats.lateMs === 60, 'ONE OF THE GREATS carries 60 ms of late');
+  }
+
+  // THE LINE: fought or talked to.
+  {
+    const m = ch4Battle('ch04_the_line', { state: ch4State({ level: 14 }), rng: calmRng }); m.start();
+    const line = m.enemies()[0]; const diego = m.find('diego');
+    check(line.bar.id === 'PATIENCE' && line.bar.value === 80 && m.talkReason(diego, line) === null, 'PATIENCE 80, and Diego needs no node to talk to a mood');
+    check(m.talkMenu(diego.uid, line.uid).map((e) => e.label).join() === 'FIX,LISTEN,JOKE', 'THE WAIT: FIX, LISTEN, JOKE');
+    m.act(diego.uid, { cmd: 'talk', target: line.uid, handle: 'joke' });
+    check(line.bar.value === 90 && m.events.some((e) => e.type === 'bubble' && e.text === 'We do not KNOW. That is the POINT.'), 'a miss costs 10 and gets its answer');
+    m.act(diego.uid, { cmd: 'talk', target: line.uid, handle: 'listen' });
+    check(line.bar.value === 50 && m.talkMenu(diego.uid, line.uid).map((e) => e.label).join() === 'CUT,CHEER UP,STAY', 'LISTEN fits: 40 off, and THE FRONT');
+    m.act(diego.uid, { cmd: 'talk', target: line.uid, handle: 'stay' });
+    check(line.bar.value === 10, 'STAY fits');
+    m.act(diego.uid, { cmd: 'talk', target: line.uid, handle: 'listen' });
+    check(m.result === 'win' && textsOf(m).includes('The Line goes to look at the front. It was a second line.'), 'it goes to look at the front');
+    check(m.rewards.xp === 35 && m.rewards.money === 0 && m.rewards.drops.join() === 'quantum_brisket' && m.flags.ch04_lineTalked === true, `talked down: 35 XP, no money, a Quantum Brisket (${JSON.stringify(m.rewards.drops)})`);
+    const m2 = ch4Battle('ch04_the_line', { state: ch4State({ level: 14 }) });
+    run4(m2, ch4Policy({ p: 1 }));
+    check(m2.result === 'win' && m2.rewards.xp === 35 && m2.rewards.money === 14 && m2.rewards.drops.length === 0, `beaten: 35 XP and $14 (${m2.rewards.money})`);
+  }
+});
+
+group('script: ch04_bring_it_back', (check) => {
+  const B = 'ch04_bring_it_back';
+  const open = (o = {}) => { const m = ch4Battle(B, { state: ch4State({ level: 14 }), rng: calmRng, ...o }); m.start(); return m; };
+  const man = (m) => m.enemies().find((e) => e.id === 'ppp_man');
+  const isMan = (m, t) => t.actor.id === 'ppp_man';
+  /** What the crowd had banked when Chapter 3 ended. */
+  const BANK0 = (CH4_START.vars && CH4_START.vars.crowdBank) || 0;
+  check(JSON.stringify(THE_LIST) === JSON.stringify(['Ella Fitzgerald.', 'Louis Armstrong.', 'Cab Calloway.', 'John Lennon.', 'Scatman Crothers.', 'Scatman John.', 'GG Allin.']), 'the list is the bible\'s, seven names, in order');
+  check(ANNOUNCEMENTS.length === 4 && ANNOUNCEMENTS[3] === 'It is IMMINENT.', 'four announcements');
+  {
+    const m = open();
+    const p = man(m);
+    check(p.noHp && p.bar.id === 'IMMINENT' && p.bar.value === 30 && p.boss, 'no HP: IMMINENT, at 30');
+    check(m.stageBars.right.label === 'CROWD' && m.stageBars.right.value === 60 && m.meter === 50, 'CROWD at 60 on the lip of the stage; Toon starts at 50');
+    check(m.targetsFor('lucky', 'strum').targets.join() === p.uid, 'he is the only target: Earl and the session players are furniture');
+    check(m.enemies().filter((e) => e.traits.fixture).map((e) => e.id).sort().join() === 'earl_man,session_drums,session_guitar', 'Earl and two session players');
+    check(m.bajonkaFate(p).fate === 'serve' && !!m.bajonkaFate(m.enemies().find((e) => e.id === 'earl_man')).gray, 'BAJONKA serves him; Earl is gray');
+    // Hits interrupt him: 3, 6 on a crit, 6 a round at most.
+    const lucky = m.find('lucky');
+    m.advance();
+    m.act(lucky.uid, { cmd: 'strum', target: p.uid });
+    check(p.bar.value === 27 && textsOf(m).includes('It does not hurt him. It interrupts him.'), 'a hit: 3 off');
+    m.act(lucky.uid, { cmd: 'strum', target: p.uid });
+    check(p.bar.value === 24, 'another: 3 more');
+    m.act(lucky.uid, { cmd: 'strum', target: p.uid });
+    check(p.bar.value === 24 && textsOf(m).includes('He cannot be stopped. He can be slowed.'), 'six a round at most');
+    const m2 = open();
+    m2.advance();
+    m2.act('lucky', { cmd: 'riff', riff: 'guitar_swing', target: man(m2).uid, timing: 'on' });
+    check(man(m2).bar.value === 24, 'a late crit: 6 off');
+    m2.act('lucky', { cmd: 'riff', riff: 'guitar_swing', target: man(m2).uid, timing: 'off', clean: true });
+    check(toastsOf(m2).includes('Too clean. Later.'), 'a press on the beat is told so');
+  }
+  {
+    // Nobody hits him: 55, 80, 100, and round 4 is the breath.
+    const m = open();
+    // TUNE for three rounds, then anything that is not TUNE: a member who is tuning cannot dodge.
+    const idle = (mm, me) => (mm.round >= 4 ? { cmd: 'strum', target: man(mm).uid } : { cmd: 'tune' });
+    let t = run4(m, idle, { until: (mm, tt) => mm.round === 4 && isMan(mm, tt) });
+    const seen = ofType(m, 'bar').filter((e) => e.source === 'announce').map((e) => e.value);
+    check(seen.join() === '55,80,100' && saysOf(m).filter((s) => s.startsWith('ppp:')).join('|') === ANNOUNCEMENTS.slice(0, 3).map((l) => `ppp: ${l}`).join('|'), `three announcements, in order, 25 each (${seen.join()})`);
+    check(toastsOf(m)[0] === 'He swings. The crash is late in here. Hit on the back of the beat.', 'the round 1 tip');
+    check(m.stageBars.right.value === 60 - 3 * 8 && textsOf(m).includes('A poncho opens in the front row.') && textsOf(m).includes('Then an umbrella.'), 'the room reacts once a round: CROWD falls 8');
+    check(ofType(m, 'stage').filter((e) => e.fx === 'inch').length === 6 && ofType(m, 'stage').some((e) => e.fx === 'chairBack'), 'the session players inch toward the wings; a chair goes back');
+    // At 100 nothing interrupts him.
+    const m1 = open();
+    run4(m1, tune, { until: (mm) => mm.round === 4 });
+    m1.act('lucky', { cmd: 'strum', target: man(m1).uid });
+    check(man(m1).bar.value === 100 && textsOf(m1).includes('It is IMMINENT. Nothing interrupts that.'), 'at 100 a hit does not move it');
+    // The breath, then the chorus: six syllables, less what Sticky knocks down.
+    check(textsOf(m).includes('He takes the biggest breath in the game.') && ofType(m, 'stage').some((e) => e.fx === 'breath') && toastsOf(m).includes("Dodge on the back of the beat. Earl's bass is where it is."), 'the breath: the line, the hold, the tip');
+    const a = m.decide(t.actor);
+    const plan = m.dodgePlan(t.actor.uid, a);
+    check(a.skill === 'chorus_1' && plan.volley && plan.grid === 'swing' && plan.hits.length === 6 - plan.knocked && plan.knocked >= 1, `chorus one: a volley of six on the swing grid, ${plan.knocked} knocked down`);
+    a.dodges = plan.hits.map(() => true);
+    const from = m.events.length;
+    m.act(t.actor.uid, a);
+    check(hitsOf(m, from).length === 0 && textsOf(m, from).includes('That was it. That was the whole thing.') && man(m).bar.value === 40, 'all dodged: nothing lands, and IMMINENT falls to 40');
+    // TALK: one question from the start, the other after the first chorus.
+    const diego = m.find('diego');
+    check(m.talkMenu(diego.uid, man(m).uid).map((e) => e.id).join() === 'connected,greats' && toastsOf(m, from).includes('Diego has a new question. TALK.'), 'after the first chorus TALK gains "Which greats?"');
+    const fresh = open();
+    check(fresh.talkMenu('diego', man(fresh).uid).map((e) => e.id).join() === 'connected', 'before it there is one question');
+    fresh.advance();
+    fresh.act('diego', { cmd: 'talk', target: man(fresh).uid, handle: 'connected' });
+    check(saysOf(fresh).join('|') === "diego: How are those connected?|ppp: I don't know what one has to do with the other. I do both." && fresh.flags.ch04_askedConnection === true && man(fresh).bar.value === 30, 'the first question: his answer, a flag, and the bar does not move');
+    check(enemies.ppp_man.talk.states[0].handles.length === 1, 'the data keeps one handle: the fight adds the other to its own copy');
+    // The joke, and the list for as long as the player keeps asking.
+    t = run4(m, idle, { until: (mm, tt) => tt.actor.id === 'diego' });
+    const at = m.events.length;
+    m.act(diego.uid, { cmd: 'talk', target: man(m).uid, handle: 'greats' });
+    check(saysOf(m, at).join('|') === ['diego: Which greats, man? Like, of days gone by. Who was into scat?', 'ppp: Ella Fitzgerald.', "diego: That's a jazz singer, man.", 'ppp: One of the greats.', "phoenix: My brain thinks he's technically correct and I hate it."].join('|'), 'the joke, as the brief has it');
+    check(ofType(m, 'wait', at).some((e) => e.ms === 1400) && man(m).bar.value === 0, 'a beat where nobody moves; IMMINENT empties');
+    const q = m.advance();
+    check(!!q.prompt && q.prompt.options.join('/') === "Keep asking/That's enough" && q.prompt.auto === 1 && m.setlistNote.struck === true, 'the prompt; under auto-advance it picks [That\'s enough]; his next turn is struck');
+    q.prompt.resolve(1);
+    check(m.result === 'win' && m.vars.ch04_listDepth === 1 && m.vars.crowdBank === BANK0 + 32, `[That's enough]: the buzzer. Depth 1, 32 banked (${m.vars.crowdBank})`);
+    check(m.rewards.xp === 110 && m.rewards.money === 25 && m.events.some((e) => e.type === 'sfx' && e.name === 'zap') && textsOf(m).slice(-2).join('|') === "The judges' buzzer.|He bows.", '110 XP, $25, the buzzer, the bow');
+    check(encounters[B].rewardLine === 'A per diem, in an envelope marked OPENING ROUND.' && encounters[B].swing === true && encounters[B].noFlee === true, 'the envelope; swung; no fleeing');
+  }
+  {
+    // All seven names.
+    const m = open();
+    const pol = ch4Policy({ p: 0, ask: true });
+    run4(m, pol, { dodge: 1, choose: 0 });
+    const names = saysOf(m).filter((s) => s.startsWith('ppp:') && THE_LIST.includes(s.slice(5)));
+    check(m.result === 'win' && names.map((s) => s.slice(5)).join('|') === THE_LIST.join('|'), 'kept asking: all seven, in order, each once');
+    check(m.vars.ch04_listDepth === 7 && m.vars.crowdBank === BANK0 + 44 && m.events.filter((e) => e.type === 'prompt').length === 6, 'depth 7, 44 banked, six prompts');
+    const says = saysOf(m);
+    const i = (line) => says.indexOf(line);
+    check(i("diego: Okay. That one's rock and roll, man.") === i('ppp: John Lennon.') + 1 && i("ppp: They all are. 'Come Together.'") === i('ppp: John Lennon.') + 2, 'John Lennon, and he answers the question');
+    check(i("phoenix: My brain thinks he's just reading names with the word in them now.") === i('ppp: Scatman John.') + 1, 'Scatman John, and Phoenix');
+    check(says.slice(-3).join('|') === "diego: That one's not a jazz singer, man.|ppp: Same thing.|earl: Yep, that's the list.", 'GG Allin, and Earl has the last word');
+    check(m.events.some((e) => e.type === 'anim' && e.who === 'earl_man' && e.key === 'floor'), 'Earl looks at the floor at Scatman Crothers');
+    const depth3 = open();
+    let asked = 0;
+    run4(depth3, pol, { dodge: 1, choose: () => (asked++ < 2 ? 0 : 1) });
+    check(depth3.vars.ch04_listDepth === 3 && depth3.vars.crowdBank === BANK0 + 36, 'two more names, then enough: depth 3, 36 banked');
+  }
+  {
+    // Nobody asks: the choruses get longer, and after the third Diego asks on his own.
+    const m = open();
+    run4(m, ch4Policy({ p: 0 }), { dodge: 1 });
+    const vol = m.events.filter((e) => e.type === 'volley');
+    check(m.result === 'win' && vol.length === 3 && vol.map((e) => e.throws.length + e.knocked).join() === '6,8,10', `three choruses: six, eight, ten (${vol.map((e) => e.throws.length + e.knocked).join()})`);
+    check(textsOf(m).includes('Diego cannot not ask.') && m.vars.ch04_listDepth === 1, 'Diego cannot not ask. The fight ends on the list');
+    check([enemies.ppp_man.skills.chorus_1, enemies.ppp_man.skills.chorus_2, enemies.ppp_man.skills.chorus_3].every((s, k, l) => s.dodge === 'swing' && (k === 0 || s.volley.pow > l[k - 1].volley.pow)), 'each chorus is on the swing grid and hits harder than the last');
+    // Served: he loses that announcement and the bar does not move.
+    const d = open();
+    d.flags.bajonkaSummon = true;
+    d.advance();
+    d.act('lucky', { cmd: 'bajonka', target: man(d).uid });
+    check(hasStatus(man(d), 'READING') && textsOf(d).includes('He reads it. Earl looks at the paper, then at the floor.'), 'BAJONKA: he is served, and reads it');
+    run4(d, tune, { until: (mm) => mm.round === 2 });
+    check(man(d).bar.value === 30 && textsOf(d).includes('He has lost his place. IMMINENT does not move.'), 'READING, he loses the announcement: IMMINENT stays at 30');
+    // The band can lose.
+    const l = ch4Battle(B, { state: ch4State({ level: 13 }), rng: makeRng(3) });
+    for (const c of l.party()) c.hp = 1;
+    run4(l, tune, { dodge: 0 });
+    check(l.result === 'lose' && l.vars.ch04_listDepth === undefined, 'a band at 1 HP that dodges nothing loses in the first chorus');
+  }
+});
+
+group('monte carlo: chapter 4, part one', (check) => {
+  const RUNS = Number(process.env.MC_RUNS || 200);
+  const cell = (name, id, mk, { level = 13, difficulty, field = null, dodge = 0, choose = 1 } = {}) => {
+    let wins = 0; let rounds = 0; let cost = 0; let lost = 0; let lostAt = 0; let chor = 0;
+    for (let i = 0; i < RUNS; i++) {
+      const st = ch4State({ level });
+      const pool0 = st.party.members.reduce((s, mm) => s + mm.hp, 0);
+      const m = ch4Battle(id, { state: st, rng: makeRng(7000 + i), difficulty, field });
+      try { run4(m, mk(i), { dodge, choose, rng: makeRng(300 + i) }); } catch (err) { throw new Error(`${name} run ${i}: ${err.message}`); }
+      if (m.result !== 'win') { lost++; lostAt += m.events.filter((e) => e.type === 'volley').length; continue; }
+      wins++; rounds += m.round;
+      cost += ((pool0 - m.party().reduce((s, c) => s + (c.ko ? 0 : c.hp), 0)) * 100) / pool0;
+      chor += m.events.filter((e) => e.type === 'volley').length;
+    }
+    const out = { cell: name, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, hpCostPct: wins ? Math.round(cost / wins) : null, choruses: wins ? +(chor / wins).toFixed(1) : undefined, lostInChorus: lost ? +(lostAt / lost).toFixed(1) : undefined };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch4', ...out })}\n`);
+    return out;
+  };
+  const pol = (o = {}) => (i) => ch4Policy({ ...o, rng: makeRng(900 + i) });
+  // The ordinary fights, without BAJONKA, landing three in five: two to four rounds and 10 to 30% of the HP pool. The
+  // Strip is fought at 13 with Phoenix MELTING; the grounds at 13 and at 14.
+  for (const [id, lo, o] of [['ch04_scooters', 15, { field: MELT4 }], ['ch04_scooters_ambassador', 15, { field: MELT4 }], ['ch04_checkers', 10, { level: 14 }], ['ch04_hype', 12, { level: 14 }], ['ch04_ad_blimp', 10, {}], ['ch04_the_line', 10, { level: 14 }]]) {
+    const c = cell(`${id} L${o.level || 13}`, id, pol(), o);
+    check(c.winPct >= 98 && c.avgRound >= 2 && c.avgRound <= 4.5 && c.hpCostPct >= lo && c.hpCostPct <= 32, `${c.cell}: ${c.winPct}% in ${c.avgRound} rounds, ${c.hpCostPct}% of the pool`);
+  }
+  const talked = cell('the line, talked down', 'ch04_the_line', pol({ talk: true }), { level: 14 });
+  check(talked.winPct === 100 && talked.avgRound <= 3, `${talked.cell}: ${talked.avgRound} rounds`);
+
+  // The poopoopeepee man, at 14 unless it says otherwise.
+  const B = 'ch04_bring_it_back';
+  const half = cell('ppp: dodges half of chorus one, asks', B, pol({ ask: true }), { level: 14, dodge: 0.5 });
+  check(half.winPct === 100 && half.avgRound >= 5 && half.avgRound <= 7 && half.hpCostPct >= 4 && half.hpCostPct <= 16 && half.choruses === 1, `${half.cell}: ${half.avgRound} rounds, ${half.hpCostPct}% of the pool`);
+  const never = cell('ppp: dodges nothing, never asks, Diego heals', B, pol(), { level: 14 });
+  check(never.winPct >= 95 && never.choruses === 3 && never.hpCostPct >= 55 && never.hpCostPct <= 88, `${never.cell}: ${never.winPct}%, ${never.hpCostPct}% of the pool, three choruses`);
+  const low = cell('ppp: level 13, dodges nothing, no healing', B, pol({ heal: false }), { level: 13 });
+  check(low.winPct >= 60 && low.winPct <= 97 && (low.lostInChorus === undefined || low.lostInChorus >= 2.5), `${low.cell}: ${low.winPct}%, lost in the third chorus`);
+  const easy = cell('ppp: the same band, EASY', B, pol({ heal: false }), { level: 13, difficulty: 'easy' });
+  check(easy.winPct >= 99, `${easy.cell}: ${easy.winPct}%`);
+  // The whole road, HP carried from fight to fight: the two scooter fights, the rest at the gate, the two fights in
+  // the grounds (the fourth is the level, which restores the band), the save (AMP), and the opening round, asked.
+  {
+    let wins = 0; let cost = 0; let lv = 0; const lostIn = {};
+    const amp = (st) => { for (const mm of st.party.members) st.party.heal(mm.id, { amp: 999 }); };
+    for (let i = 0; i < RUNS; i++) {
+      const st = ch4State({ level: 13 });
+      const pool0 = st.party.members.reduce((n, mm) => n + mm.hp, 0);
+      let ok = true;
+      const road = [['ch04_scooters', MELT4], ['ch04_scooters_ambassador', MELT4], 'rest', ['ch04_checkers', null], ['ch04_hype', null], 'save', [B, null]];
+      for (const step of road) {
+        if (step === 'rest') { st.party.healAll(); continue; }
+        if (step === 'save') { amp(st); continue; }
+        const m = ch4Battle(step[0], { state: st, rng: makeRng(8000 + i * 7 + road.indexOf(step)), field: step[1] });
+        run4(m, ch4Policy({ ask: true, rng: makeRng(900 + i) }), { dodge: 0.5, rng: makeRng(300 + i) });
+        if (m.result !== 'win') { ok = false; lostIn[step[0]] = (lostIn[step[0]] || 0) + 1; break; }
+        applyResults(st, m);
+      }
+      if (!ok) continue;
+      wins++;
+      lv += st.party.get('lucky').level;
+      cost += ((pool0 - st.party.members.reduce((n, mm) => n + mm.hp, 0)) * 100) / pool0;
+    }
+    const out = { cell: 'the road to the midpoint, HP carried', runs: RUNS, winPct: Math.round((wins * 100) / RUNS), level: wins ? +(lv / wins).toFixed(1) : null, endCostPct: wins ? Math.round(cost / wins) : null, lostIn };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch4', ...out })}\n`);
+    check(out.winPct >= 97 && out.level === 14, `${out.cell}: ${out.winPct}% get there, at level ${out.level} (${JSON.stringify(lostIn)})`);
+  }
+  const auto = cell('ppp: TIMING AUTO', B, pol({ p: 1 }), { level: 14, dodge: 1 });
+  check(auto.winPct === 100 && auto.hpCostPct === 0, `${auto.cell}: nothing lands (${auto.hpCostPct}%)`);
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);

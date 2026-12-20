@@ -151,6 +151,8 @@
     { "wait": 600 },
     { "say": "Management does not lose. This is filed as PENDING.", "who": "narrator" },
     { "set": { "flags.solo_ch04_apartment": false } },
-    { "teleport": { "map": "ch04_strip", "x": 44, "y": 3, "facing": "right" } }
+    { "teleport": { "map": "ch04_strip", "x": 44, "y": 3, "facing": "right" } },
+    { "party": { "heal": true } },
+    { "say": "The band has been standing at the gate the whole time. It counts as rest.", "who": "narrator" }
   ]
 }

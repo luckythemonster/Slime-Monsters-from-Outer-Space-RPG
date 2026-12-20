@@ -20,73 +20,92 @@
   "ch04_scooters": {
     "name": "Feral Scooters",
     "enemies": [
-      "scooter",
-      "scooter",
-      "scooter"
+      "feral_scooter",
+      "feral_scooter",
+      "feral_scooter"
     ],
-    "music": "battle",
+    "background": "strip",
     "canFlee": true,
-    "script": null
+    "fixedXp": 30,
+    "fixedMoney": 9,
+    "script": "ch04_scooters"
   },
   "ch04_scooters_ambassador": {
     "name": "Feral Scooters",
     "enemies": [
-      "scooter",
-      "scooter",
-      "scooter"
+      "feral_scooter",
+      "brand_ambassador",
+      "feral_scooter"
     ],
-    "music": "battle",
+    "background": "strip",
     "canFlee": true,
-    "script": null
+    "fixedXp": 30,
+    "fixedMoney": 9,
+    "script": "ch04_scooters"
   },
   "ch04_ad_blimp": {
-    "name": "Ad Blimp",
+    "name": "THE AD BLIMP",
     "enemies": [
-      "drone"
+      "ad_blimp"
     ],
-    "music": "battle",
+    "background": "strip",
     "canFlee": true,
-    "script": null
+    "fixedXp": 35,
+    "fixedMoney": 14,
+    "script": "ch04_ad_blimp"
   },
   "ch04_checkers": {
     "name": "Wristband Checkers",
     "enemies": [
-      "dev_cop",
-      "dev_cop"
+      "wristband_checker",
+      "wristband_checker"
     ],
-    "music": "battle",
+    "background": "grounds",
     "canFlee": true,
-    "script": null
+    "fixedXp": 35,
+    "fixedMoney": 11,
+    "script": "ch04_checkers"
   },
   "ch04_hype": {
-    "name": "Hype Men",
+    "name": "Hype Drone",
     "enemies": [
-      "dev_cop",
-      "dev_cop"
+      "brand_ambassador",
+      "hype_drone",
+      "brand_ambassador"
     ],
-    "music": "battle",
+    "background": "grounds",
     "canFlee": true,
-    "script": null
+    "fixedXp": 35,
+    "fixedMoney": 11,
+    "script": "ch04_hype"
   },
   "ch04_the_line": {
-    "name": "The Line",
+    "name": "THE LINE",
     "enemies": [
-      "dev_cop",
-      "dev_cop",
-      "dev_cop"
+      "the_line"
     ],
-    "music": "battle",
+    "background": "grounds",
     "canFlee": true,
-    "script": null
+    "fixedXp": 35,
+    "script": "ch04_the_line"
   },
   "ch04_bring_it_back": {
-    "name": "The poopoopeepee man",
+    "name": "THE POOPOOPEEPEE MAN",
     "enemies": [
-      "dev_cop"
+      "session_guitar",
+      "ppp_man",
+      "earl_man",
+      "session_drums"
     ],
+    "background": "side_stage",
     "canFlee": false,
-    "script": null,
-    "swing": true
+    "noFlee": true,
+    "swing": true,
+    "toonStart": 50,
+    "fixedXp": 110,
+    "fixedMoney": 25,
+    "rewardLine": "A per diem, in an envelope marked OPENING ROUND.",
+    "script": "ch04_bring_it_back"
   },
   "street_cop_duo": {
     "name": "Two Cops",

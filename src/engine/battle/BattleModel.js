@@ -65,7 +65,8 @@ export const TALK_MISS = 10;
 /** After this many misses in a row on one state, the handle that fits is marked. */
 export const TALK_MERCY = 2;
 /** The tags TALK reaches: the star node reaches what grew, Sincerity adds people. */
-const TALK_TAGS = { grew: null, person: 'sincerity' };
+// `mood`: a crowd with one feeling (the Line). It is not a person, so it needs no node, and it pays nothing.
+const TALK_TAGS = { grew: null, person: 'sincerity', mood: null };
 /** The 13-step grid: the five accents of a bar (3 3 3 2 2) and the sound each one prints when it lands. */
 export const GRID_ACCENTS = 5;
 export const GRID_WORDS = ['clang', 'splat', 'bam', 'whirr', 'crash'];
@@ -1430,6 +1431,12 @@ export class BattleModel {
     if (!h) { this.warn(`talk: no handle ${a.handle}`); return false; }
     this.emit({ type: 'anim', who: actor.uid, key: 'talk' });
     if (h.line) this.say(actor.id, h.line, h.portrait ? { portrait: h.portrait } : {});
+    // A handle the fight's script owns (`"scripted": true`): the bar does not move and what it means is the script's.
+    if (h.scripted) {
+      this.emit({ type: 'talk', who: actor.uid, target: t.uid, handle: h.id, fit: true, state: st.id || null, scripted: true });
+      this.hook('onTalk', actor, t, { fit: true, handle: h.id, finishing: false, scripted: true });
+      return true;
+    }
     if (h.fit) {
       t.talk.misses = 0;
       const drop = finishing ? t.bar.value : (h.drop ?? st.drop ?? 30);
@@ -1609,7 +1616,9 @@ export class BattleModel {
     if (move.volley) { this.throwVolley(actor, move, a); return true; }
     // A move with a dodge: the scene judged one press a hit and passes them in. Nothing is rolled.
     this.dodgeQueue = move.dodge ? { list: [].concat(a.dodges || []), i: 0 } : null;
-    this.applyMove(actor, move, targets, 'skill');
+    // Pack Hunt: it hits harder for every other one of its kind still standing.
+    const kin = move.powPerKin ? this.living(actor.side).filter((c) => c !== actor && c.id === actor.id).length : 0;
+    this.applyMove(actor, kin ? { ...move, pow: (move.pow || 0) + move.powPerKin * kin } : move, targets, 'skill');
     this.dodgeQueue = null;
     // A move that works on its own bar (the Great Tuber's Spiral: it talks itself back up). A held bar does not rise.
     if (move.bar && actor.bar) this.changeBar(actor, move.bar, { source: move.id || 'skill' });
@@ -1922,6 +1931,14 @@ export class BattleModel {
       this.actionStats.misses += 1;
       return { hit: false, crit: false, dmg: 0, ko: false };
     }
+    // Aloft (the Ad Blimp): a PHYS hit from the band does not reach it until something has made it SAG.
+    if (target.traits && target.traits.aloft && isParty && !hasStatus(target, 'SAGGING') && [].concat(move.freq || actor.freq || 'PHYS').includes('PHYS')) {
+      this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source });
+      this.emit({ type: 'sfx', name: 'miss' });
+      this.text(typeof target.traits.aloft === 'string' ? target.traits.aloft : `${target.name} is out of reach.`);
+      this.actionStats.misses += 1;
+      return { hit: false, crit: false, dmg: 0, ko: false };
+    }
     if (actor.lockedIn) extraMult *= LOCK_IN_MULT;
     // A hit with a dodge is not rolled either: the press decided it. A member who cannot dodge is hit.
     let dodgeAsked = false;
@@ -1964,6 +1981,9 @@ export class BattleModel {
     extraMult *= damageTakenMult(target);
     // DIFFICULTY: an enemy's attack on the band is scaled (EASY 70%, HARD 120%).
     if (actor.side === 'enemy' && target.side === 'party') extraMult *= difficultyOf(this.difficulty).enemyDmg / 100;
+    // A sticker that makes the wearer hit harder (DISQUALIFIED: EXCESSIVE TONNAGE).
+    const dmgPct = isParty ? gear.reduce((n, g) => n + (g.damagePct || 0), 0) : 0;
+    if (dmgPct) extraMult *= 1 + dmgPct / 100;
     let fm = F.freqMult(freq, target.side === 'enemy' ? target : {});
     if (target.side === 'enemy' && hasStatus(target, 'SLIMED') && [].concat(freq).some((f) => f === 'LOW' || f === 'HIGH')) fm *= 1.25;
     const dmg = F.damage({
@@ -1971,6 +1991,10 @@ export class BattleModel {
       toon: this.toonLevel, isParty, crit, tuning: target.tuning, ignoreDef: !!move.ignoreDef, extraMult,
     });
     const ko = this.damage(target, dmg, { crit, freq, source, by: actor.uid, armored, timing, grid });
+    // Aloft: a NOISE hit or a crit brings it down where PHYS can reach it, for the rest of this round and the next.
+    if (!ko && isParty && target.traits && target.traits.aloft && !hasStatus(target, 'SAGGING') && (crit || [].concat(freq).includes('NOISE'))) {
+      this.inflict(target, 'SAGGING', 2, target.traits.sagLine || `${target.name} sags.`);
+    }
     if (move.crack) this.addCrack(target);
     if (crit) this.emit({ type: 'sfx', name: 'crit' });
     else this.emit({ type: 'sfx', name: 'hit' });
@@ -2269,8 +2293,9 @@ export class BattleModel {
    * answer emits queues right behind the prompt). Until it is answered, `advance()` returns `{ prompt }` instead
    * of an actor and `checkEnd()` holds, so nothing moves past the question. Answering twice is a no-op.
    */
-  prompt(options, onAnswer) {
-    const ev = { type: 'prompt', options: [...options], resolve: null, answered: null };
+  prompt(options, onAnswer, { auto = null } = {}) {
+    // `auto`: the option the scene picks under auto-advance when no test has asked for another (the list: [That's enough]).
+    const ev = { type: 'prompt', options: [...options], resolve: null, answered: null, auto };
     ev.resolve = (index) => {
       if (ev.answered !== null) return ev.answered;
       const i = Math.max(0, Math.min(ev.options.length - 1, index | 0));

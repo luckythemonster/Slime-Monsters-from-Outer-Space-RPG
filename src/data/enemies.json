@@ -3303,5 +3303,603 @@
     "drops": [],
     "dog": "Is that a dog? Who onboarded a dog?",
     "served": "Laserstein has been served. The kitchen waits."
+  },
+  "feral_scooter": {
+    "name": "Feral Scooter",
+    "sprite": "scooter",
+    "battleSprite": "scooter_b",
+    "size": 32,
+    "stats": {
+      "hp": 300,
+      "atk": 28,
+      "def": 12,
+      "spd": 19
+    },
+    "xp": 10,
+    "money": 3,
+    "weak": [
+      "LOW"
+    ],
+    "resist": [],
+    "scan": "My brain thinks it is rentable. My brain thinks it resents that.",
+    "skills": {
+      "ram": {
+        "name": "Ram",
+        "freq": "PHYS",
+        "pow": 70,
+        "text": "The Feral Scooter rams {target}."
+      },
+      "pack_hunt": {
+        "name": "Pack Hunt",
+        "freq": "PHYS",
+        "pow": 44,
+        "powPerKin": 14,
+        "text": "Pack Hunt. They come at {target} together."
+      },
+      "idle_beep": {
+        "name": "Idle Beep",
+        "target": "self",
+        "text": "The Feral Scooter beeps. It would like to be returned to a dock. It will not be."
+      }
+    },
+    "ai": [
+      {
+        "if": "kin >= 1",
+        "do": "pack_hunt",
+        "target": "random",
+        "weight": 5
+      },
+      {
+        "do": "ram",
+        "target": "random",
+        "weight": 3
+      },
+      {
+        "do": "idle_beep",
+        "target": "self",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": false,
+    "stacked": "The Feral Scooter is stacked. Somebody will be charged for that."
+  },
+  "brand_ambassador": {
+    "name": "Ambassador",
+    "fullName": "Brand Ambassador",
+    "sprite": "thought_leader_map",
+    "battleSprite": "thought_leader_b",
+    "size": 32,
+    "stats": {
+      "hp": 360,
+      "atk": 27,
+      "def": 14,
+      "spd": 12
+    },
+    "xp": 10,
+    "money": 3,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks the smile is load-bearing.",
+    "skills": {
+      "free_sample": {
+        "name": "Free Sample",
+        "target": "ally",
+        "heal": 60,
+        "text": "Free Sample. Somebody on the other side feels refreshed."
+      },
+      "synergize": {
+        "name": "Synergize",
+        "target": "ally",
+        "allyStatus": {
+          "id": "PAIRED",
+          "turns": 2
+        },
+        "text": "The Brand Ambassador synergizes. Something over there is aligned now."
+      },
+      "lanyard_whip": {
+        "name": "Lanyard Whip",
+        "freq": "PHYS",
+        "pow": 85,
+        "text": "Lanyard Whip. {target} is hit with access."
+      }
+    },
+    "ai": [
+      {
+        "do": "lanyard_whip",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "if": "allies >= 1 && round >= 2",
+        "do": "free_sample",
+        "target": "ally",
+        "weight": 2
+      },
+      {
+        "if": "allies >= 1",
+        "do": "synergize",
+        "target": "ally",
+        "weight": 2
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? Is the dog an influencer?",
+    "stacked": "The Brand Ambassador is stacked. Still smiling."
+  },
+  "wristband_checker": {
+    "name": "Checker",
+    "fullName": "Wristband Checker",
+    "sprite": "cop",
+    "battleSprite": "backup_cop_b",
+    "size": 32,
+    "armored": true,
+    "stats": {
+      "hp": 400,
+      "atk": 34,
+      "def": 20,
+      "spd": 9
+    },
+    "xp": 12,
+    "money": 4,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks we have access to the areas we have access to.",
+    "skills": {
+      "scan_band": {
+        "name": "Scan",
+        "telegraph": "deny",
+        "text": "The Wristband Checker scans {target}. It beeps the bad beep."
+      },
+      "deny": {
+        "name": "Deny",
+        "freq": "PHYS",
+        "pow": 130,
+        "text": "DENIED."
+      },
+      "wrong_color": {
+        "name": "Wrong Color",
+        "freq": "PHYS",
+        "pow": 80,
+        "status": {
+          "id": "WRONG_COLOR",
+          "turns": 2
+        },
+        "text": "Wrong color. {target} is wearing the wrong color."
+      }
+    },
+    "ai": [
+      {
+        "if": "!locked",
+        "do": "scan_band",
+        "target": "random",
+        "weight": 4
+      },
+      {
+        "if": "!partyHas('WRONG_COLOR')",
+        "do": "wrong_color",
+        "target": "random",
+        "weight": 2
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? Does the dog have a wristband?",
+    "stacked": "The Wristband Checker is stacked. In the wrong area."
+  },
+  "hype_drone": {
+    "name": "Hype Drone",
+    "sprite": "drone",
+    "battleSprite": "drone_b",
+    "size": 32,
+    "stats": {
+      "hp": 280,
+      "atk": 30,
+      "def": 10,
+      "spd": 16
+    },
+    "xp": 11,
+    "money": 3,
+    "weak": [
+      "HIGH"
+    ],
+    "resist": [],
+    "traits": {
+      "loud": true
+    },
+    "scan": "My brain thinks it is asking if we are ready. My brain thinks it does not care.",
+    "skills": {
+      "sponsored_message": {
+        "name": "Sponsored Message",
+        "freq": "NOISE",
+        "pow": 65,
+        "target": "all",
+        "text": "A Sponsored Message. Everybody hears it."
+      },
+      "drop_the_beat": {
+        "name": "Drop the Beat",
+        "freq": "NOISE",
+        "pow": 95,
+        "ampLoss": 3,
+        "text": "The Hype Drone drops the beat on {target}."
+      }
+    },
+    "ai": [
+      {
+        "do": "sponsored_message",
+        "target": "all",
+        "weight": 3
+      },
+      {
+        "do": "drop_the_beat",
+        "target": "random",
+        "weight": 3
+      }
+    ],
+    "drops": [],
+    "dog": false,
+    "stacked": "The Hype Drone is stacked. It is still asking."
+  },
+  "ad_blimp": {
+    "name": "The Ad Blimp",
+    "sprite": "billboard",
+    "battleSprite": "billboard_b",
+    "size": 64,
+    "stats": {
+      "hp": 860,
+      "atk": 36,
+      "def": 16,
+      "spd": 6
+    },
+    "xp": 35,
+    "money": 14,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "aloft": "It goes under the blimp.",
+      "sagLine": "The Ad Blimp sags. It is in reach."
+    },
+    "scan": "My brain thinks the banner is the plan. My brain thinks it is up there on purpose.",
+    "skills": {
+      "now_leasing": {
+        "name": "Banner: NOW LEASING",
+        "target": "self",
+        "selfStatus": {
+          "id": "LEASING",
+          "turns": 2
+        },
+        "text": "NOW LEASING. The Ad Blimp is harder to argue with."
+      },
+      "limited_time": {
+        "name": "Banner: LIMITED TIME",
+        "target": "self",
+        "selfStatus": {
+          "id": "TEMPO_UP",
+          "turns": 3
+        },
+        "text": "LIMITED TIME. The Ad Blimp hurries."
+      },
+      "act_now": {
+        "name": "Banner: ACT NOW",
+        "freq": "NOISE",
+        "pow": 110,
+        "target": "all",
+        "text": "ACT NOW. It says it to the whole band."
+      },
+      "drift": {
+        "name": "Drift",
+        "freq": "PHYS",
+        "pow": 130,
+        "text": "The Ad Blimp drifts into {target}. It is not sorry."
+      }
+    },
+    "ai": [
+      {
+        "do": "drift",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? Is the dog in the market for a unit?",
+    "served": "The blimp has been served. It is reading at altitude."
+  },
+  "the_line": {
+    "name": "The Line",
+    "sprite": "card_catalog_map",
+    "battleSprite": "card_catalog_b",
+    "size": 64,
+    "stats": {
+      "hp": 700,
+      "atk": 32,
+      "def": 18,
+      "spd": 4
+    },
+    "xp": 35,
+    "money": 14,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it is forty people. My brain thinks it is one mood.",
+    "skills": {
+      "shuffle_forward": {
+        "name": "Shuffle Forward",
+        "freq": "PHYS",
+        "pow": 110,
+        "target": "all",
+        "text": "The Line shuffles forward. Through the band."
+      },
+      "hold_my_spot": {
+        "name": "Hold My Spot",
+        "target": "self",
+        "heal": 40,
+        "text": "Hold My Spot. Somebody comes back with a chair."
+      },
+      "sigh": {
+        "name": "Sigh",
+        "status": {
+          "id": "BASS_DOWN",
+          "turns": 3
+        },
+        "text": "The Line sighs at {target}. All forty of it."
+      }
+    },
+    "ai": [
+      {
+        "do": "shuffle_forward",
+        "target": "all",
+        "weight": 4
+      },
+      {
+        "if": "hpPct < 70",
+        "do": "hold_my_spot",
+        "target": "self",
+        "weight": 2
+      },
+      {
+        "if": "!partyHas('BASS_DOWN')",
+        "do": "sigh",
+        "target": "random",
+        "weight": 2
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? Is the dog in line?",
+    "served": "The Line has been served. It passes the page back. It takes a while.",
+    "talk": {
+      "bar": "PATIENCE",
+      "start": 80,
+      "max": 100,
+      "tag": "mood",
+      "flag": "ch04_lineTalked",
+      "leave": "The Line goes to look at the front. It was a second line.",
+      "states": [
+        {
+          "id": "the_wait",
+          "says": "We have been here since the first blimp.",
+          "read": "My brain thinks nobody has asked it how long.",
+          "drop": 40,
+          "handles": [
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "There's a truck with no line.",
+              "answer": "That truck has no LINE for a REASON."
+            },
+            {
+              "id": "listen",
+              "label": "LISTEN",
+              "line": "That's a long time to stand, man.",
+              "fit": true
+            },
+            {
+              "id": "joke",
+              "label": "JOKE",
+              "line": "Is it quantum?",
+              "answer": "We do not KNOW. That is the POINT."
+            }
+          ]
+        },
+        {
+          "id": "the_front",
+          "says": "Nobody has ever seen the front.",
+          "read": "My brain thinks it wants somebody to stand here for it.",
+          "drop": 40,
+          "handles": [
+            {
+              "id": "cut",
+              "label": "CUT",
+              "line": "We're with the band.",
+              "answer": "Everyone is with a band."
+            },
+            {
+              "id": "cheer_up",
+              "label": "CHEER UP",
+              "line": "It's probably worth it.",
+              "answer": "It is NOT."
+            },
+            {
+              "id": "stay",
+              "label": "STAY",
+              "line": "We'll hold your spot, man. Go look.",
+              "fit": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ppp_man": {
+    "name": "POOPOOPEEPEE",
+    "fullName": "THE POOPOOPEEPEE MAN",
+    "sprite": "great_tuber_b",
+    "battleSprite": "great_tuber_b",
+    "size": 48,
+    "boss": true,
+    "stats": {
+      "hp": 1,
+      "atk": 34,
+      "def": 0,
+      "spd": 8
+    },
+    "xp": 110,
+    "money": 25,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks that bar is not a health bar. My brain does not want to know what it is.",
+    "bar": {
+      "id": "IMMINENT",
+      "start": 30,
+      "max": 100,
+      "win": -1,
+      "lose": null
+    },
+    "skills": {
+      "chorus_1": {
+        "name": "Chorus",
+        "dodge": "swing",
+        "dodgeText": "Every syllable goes past. He does not notice.",
+        "volley": {
+          "count": 6,
+          "words": [
+            "shoo_be_doo",
+            "bip",
+            "zaz",
+            "skee_bop"
+          ],
+          "pow": 85,
+          "freq": "NOISE"
+        },
+        "text": "He scats. Flawless. Fast."
+      },
+      "chorus_2": {
+        "name": "Chorus",
+        "dodge": "swing",
+        "dodgeText": "Every syllable goes past. He does not notice.",
+        "volley": {
+          "count": 8,
+          "words": [
+            "shoo_be_doo",
+            "bip",
+            "zaz",
+            "skee_bop"
+          ],
+          "pow": 90,
+          "freq": "NOISE"
+        },
+        "text": "He scats. There is more of it this time."
+      },
+      "chorus_3": {
+        "name": "Chorus",
+        "dodge": "swing",
+        "dodgeText": "Every syllable goes past. He does not notice.",
+        "volley": {
+          "count": 10,
+          "words": [
+            "shoo_be_doo",
+            "bip",
+            "zaz",
+            "skee_bop"
+          ],
+          "pow": 120,
+          "freq": "NOISE"
+        },
+        "text": "He scats. He has been saving this one."
+      }
+    },
+    "ai": [],
+    "drops": [],
+    "dog": "Is that a dog? Does the dog want to be in the front row?",
+    "served": "He reads it. Earl looks at the paper, then at the floor.",
+    "talk": {
+      "tag": "mood",
+      "states": [
+        {
+          "id": "imminent",
+          "says": "You know what's coming.",
+          "handles": [
+            {
+              "id": "connected",
+              "label": "ASK",
+              "line": "How are those connected?",
+              "scripted": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "earl_man": {
+    "name": "EARL MAN",
+    "sprite": "cop",
+    "battleSprite": "backup_cop_b",
+    "size": 32,
+    "stats": {
+      "hp": 1,
+      "atk": 1,
+      "def": 0,
+      "spd": 1
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "fixture": true,
+      "offMenu": true
+    },
+    "scan": "My brain thinks he has heard the list.",
+    "skills": {},
+    "ai": [],
+    "drops": [],
+    "dog": false
+  },
+  "session_guitar": {
+    "name": "SESSION PLAYER",
+    "sprite": "cop",
+    "battleSprite": "backup_cop_b",
+    "size": 32,
+    "stats": {
+      "hp": 1,
+      "atk": 1,
+      "def": 0,
+      "spd": 1
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "fixture": true,
+      "offMenu": true
+    },
+    "scan": "My brain thinks that shirt has never been to a show.",
+    "skills": {},
+    "ai": [],
+    "drops": [],
+    "dog": false
+  },
+  "session_drums": {
+    "name": "SESSION PLAYER",
+    "sprite": "cop",
+    "battleSprite": "backup_cop_b",
+    "size": 32,
+    "stats": {
+      "hp": 1,
+      "atk": 1,
+      "def": 0,
+      "spd": 1
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "fixture": true,
+      "offMenu": true
+    },
+    "scan": "My brain thinks that shirt has never been to a show.",
+    "skills": {},
+    "ai": [],
+    "drops": [],
+    "dog": false
   }
 }

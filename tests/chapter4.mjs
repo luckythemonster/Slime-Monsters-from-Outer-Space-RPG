@@ -58,6 +58,7 @@ async function main() {
     if (l0 === 'Put $5 in the box') return 1; // and the honor box
     if (l0 === 'BUY') return labels.indexOf('LEAVE');
     if (l0.startsWith('Learn ')) return 1;
+    if (l0 === 'Keep asking') return 0; // all seven names
     notes.push(`menu with no policy: ${JSON.stringify(labels)}; picked 0`);
     return 0;
   };
@@ -86,7 +87,14 @@ async function main() {
     { name: 'ch4_b3_bring_it_back', when: (p) => battleMenu(p, 'ch04_bring_it_back') },
     { name: 'ch4_23_four_of_them', when: (p) => p.snap.map === 'ch04_side_stage' && say(p).who === 'phoenix' && say(p).state === 'complete' && p.snap.flags.ch04_roundOne === true },
   ];
-  const d = makeDriver(game, { defaultPick, makePlan: mansionPlan, wants: WANTS, notes });
+  // The opening round: Diego asks as soon as the question is on his TALK list. Until then the list has no such row,
+  // the driver backs out, and he STRUMs. Everything else is the mansion's plan.
+  const ch4Plan = (b) => {
+    const me = b.party.find((c) => c.uid === b.actor);
+    if (b.id === 'ch04_bring_it_back' && me && me.id === 'diego' && b.commands.some((c) => c.id === 'talk' && !c.disabled)) return { cmd: 'talk', entry: 'greats', target: 'ppp_man' };
+    return mansionPlan(b);
+  };
+  const d = makeDriver(game, { defaultPick, makePlan: ch4Plan, wants: WANTS, notes });
   const { ev, drive, driveIdle, goTo, interact, fight, at, pos, seen, seenLine, cards, press } = d;
 
   // ---- Bajonka, by hand ---------------------------------------------------------------------------------------
@@ -213,6 +221,7 @@ async function main() {
     check('5 SQUEAK. KABOOM.', p.snap.flags.ch04_kaboom === true, p.snap.flags);
     check('5 "Management does not lose. This is filed as PENDING."', seenLine('narrator', 'Management has never lost before.') && seenLine('narrator', 'Management does not lose. This is filed as PENDING.'), null);
     check('5 back on the Strip at the gate, the band whole, the room no longer hers', p.snap.map === 'ch04_strip' && at(p, 44, 3) && !p.snap.flags.solo_ch04_apartment && p.followers.map((f) => f.id).join(',') === 'phoenix,diego,sticky' && p.player.sheet !== 'bajonka', { pos: pos(p), sheet: p.player.sheet });
+    check('5 the gate counts as rest', seenLine('narrator', 'The band has been standing at the gate the whole time. It counts as rest.') && p.snap.party.every((m) => m.hp > 0 && m.status.length === 0 || m.id === 'phoenix'), p.snap.party.map((m) => [m.id, m.hp]));
     check('5 she never said a word', seen.filter((l) => l.who === 'bajonka').length === 0, null);
 
     // ==== 5: the grounds ======================================================================================
@@ -259,6 +268,14 @@ async function main() {
     p = await drive('take the stage -> the opening round -> sanitation -> the save -> TO BE CONTINUED', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 600_000 });
     check('10 the announcer, and why he is here', seenLine('announcer', 'Opening round. Side Stage. Judges, at your leisure.') && seenLine('ppp', 'Rock and roll got clean. Somebody has to bring poopoo and peepee back to rock and roll.') && seenLine('phoenix', 'My brain thinks nobody should ask a follow-up question.'), null);
     check('10 the opening round is played', d.battleLog.some((e) => e.id === 'ch04_bring_it_back'), null);
+    const bring = d.battleLog.filter((e) => e.id === 'ch04_bring_it_back');
+    check('10 he announces, in order, and the fight goes past the first chorus', seenLine('ppp', "Front row. You know what's coming.") && seenLine('ppp', 'Rows two and three. You are not safe either.') && bring.some((e) => e.round >= 4), null);
+    check('10 Diego asks which greats', bring.some((e) => e.actor === 'diego' && e.cmd === 'talk' && e.entry === 'greats') && seenLine('diego', 'Which greats, man? Like, of days gone by. Who was into scat?') && seenLine('ppp', 'One of the greats.') && seenLine('phoenix', "My brain thinks he's technically correct and I hate it."), bring.filter((e) => e.actor === 'diego').slice(-3));
+    const LIST = ['Ella Fitzgerald.', 'Louis Armstrong.', 'Cab Calloway.', 'John Lennon.', 'Scatman Crothers.', 'Scatman John.', 'GG Allin.'];
+    const said = seen.filter((l) => l.who === 'ppp' && LIST.includes(l.text)).map((l) => l.text);
+    check('10 the list: seven names, in order, each once', said.join('|') === LIST.join('|'), said);
+    check('10 Earl has the last word', seenLine('earl', "Yep, that's the list.") && seenLine('ppp', "They all are. 'Come Together.'"), null);
+    check('10 it ended in one chorus', Math.max(...bring.map((e) => e.round)) <= 9, Math.max(...bring.map((e) => e.round)));
     check('11 sanitation: he leaves happy', seenLine('announcer', 'The judges thank the poopoopeepee man. The judges ask that the front row be checked.') && seenLine('ppp', "Thank you. You've been a beautiful audience. You were all in great danger."), null);
     check('11 "there were four of them"', seenLine('phoenix', 'My brain thinks there were four of them.') && seenLine('diego', 'They had a vibe of leaving, man. The whole time.'), null);
     check('11 TO BE CONTINUED', cards.some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.filter((c) => c.type === 'caption'));
@@ -268,6 +285,8 @@ async function main() {
     levels.mid = (mid.party.find((m) => m.id === 'lucky') || {}).level;
     check('MID the save on page 1: chapter 4, backstage, ch04_midpoint, not ch4Complete', mid.chapter === 4 && mid.map === 'ch04_backstage' && mid.flags.ch04_midpoint === true && mid.flags.ch04_roundOne === true && !mid.flags.ch4Complete, { chapter: mid.chapter, map: mid.map });
     check('MID the tag reads EVICTION: 14 HOURS', mid.vars.deadlineLabel === 'EVICTION' && mid.vars.deadlineValue === '14 HOURS', { label: mid.vars.deadlineLabel, value: mid.vars.deadlineValue });
+    check('MID the list went all the way: depth 7, the sticker, and the crowd came back', mid.vars.ch04_listDepth === 7 && mid.inventory.some((e) => e.id === 'sticker_greats') && mid.vars.crowdBank - (fixture.vars.crowdBank || 0) === 44, { depth: mid.vars.ch04_listDepth, bank: mid.vars.crowdBank, was: fixture.vars.crowdBank });
+    check('MID the fights paid: four chokepoints and the per diem', mid.money === fixture.money + 9 + 9 + 11 + 11 + 25, { money: mid.money, was: fixture.money });
     check('MID the band is four', mid.party.map((m) => m.id).join(',') === 'lucky,phoenix,diego,sticky', mid.party.map((m) => m.id));
     check('MID the bag: the wristband, the terms, the credit', ['bracket_wristband', 'embargo_terms', 'credit_ch04'].every((id) => mid.inventory.some((e) => e.id === id)), mid.inventory.map((e) => e.id));
     check('MID the room is not hers', !mid.flags.solo_ch04_apartment && mid.flags.ch04_kaboom === true, null);

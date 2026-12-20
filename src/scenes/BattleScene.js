@@ -700,7 +700,12 @@ export default class BattleScene extends Phaser.Scene {
           return { cmd: 'riff', riff: e.id, target: t, swap: [first.id, second.id] };
         }
         // A timed riff waits for one more confirm, and the press is judged against the crash.
-        if (e.timed) return { cmd: 'riff', riff: e.id, target: t, timing: await this.timedPress(actor) };
+        if (e.timed) {
+          this.lastJudge = null;
+          const timing = await this.timedPress(actor);
+          // `clean`: the press was on the beat in a swung fight. The fight's script has a line for it.
+          return { cmd: 'riff', riff: e.id, target: t, timing, ...(this.lastJudge && this.lastJudge.result === 'clean' ? { clean: true } : {}) };
+        }
         // A grid action plays one bar of thirteen, and the player taps the accents.
         if (e.grid) return { cmd: 'riff', riff: e.id, target: t, taps: await this.gridPress(actor) };
         return { cmd: 'riff', riff: e.id, target: t };
@@ -747,7 +752,14 @@ export default class BattleScene extends Phaser.Scene {
     this.hud.closeMenus();
     this.hud.clearMessage();
     this.setActiveActor(null);
+    // Under auto-advance the window picks `ui.chooseIndex`. A prompt can name its own default (`auto`), and a test can
+    // overrule both with `__slime.promptIndex`.
+    const forced = typeof window !== 'undefined' && window.__slime ? window.__slime.promptIndex : null;
+    const pick = Number.isInteger(forced) ? forced : (Number.isInteger(ev.auto) && !(this.ui.chooseIndex | 0) ? ev.auto : null);
+    const was = this.ui.chooseIndex;
+    if (pick !== null && this.ui.autoAdvance) this.ui.chooseIndex = pick;
     const i = await this.ui.choice(ev.options, { x: CAPTION_BOX.x, y: CAPTION_BOX.y });
+    this.ui.chooseIndex = was;
     if (this.finished) return;
     ev.resolve(Math.max(0, i));
     await this.playEvents(this.model.drain());
@@ -772,7 +784,9 @@ export default class BattleScene extends Phaser.Scene {
     this.hud.showMessage(this.swung ? 'Confirm late. Behind the beat.' : 'Confirm on the crash.', { tip: true });
     services.input?.consume?.();
     const result = await new Promise((resolve) => {
-      this.timed = { resolve, mode, deadline: this.time.now + TIMED_BARS * this.clock.read().barMs };
+      // A sticker that lets its wearer land late (ONE OF THE GREATS): that many ms more, behind the target only.
+      const late = this.model.equipped(actor).reduce((n, g) => n + (g.lateMs || 0), 0);
+      this.timed = { resolve, mode, late, deadline: this.time.now + TIMED_BARS * this.clock.read().barMs };
     });
     this.timed = null;
     this.hud.setLampBig(false);
@@ -862,7 +876,11 @@ export default class BattleScene extends Phaser.Scene {
     if (!t) return;
     const input = services.input;
     if (input && input.justPressed('confirm')) {
-      const j = this.judgeTimed(t.mode);
+      let j = this.judgeTimed(t.mode);
+      if (j.result !== 'on' && t.late) {
+        const behind = this.lateBy();
+        if (behind >= 0 && behind <= (j.windowMs || 0) + t.late) j = { ...j, result: 'on', late: true };
+      }
       this.lastJudge = j;
       if (j.result === 'clean') this.floatLabel('TOO CLEAN', '#c8ccd4');
       t.resolve(j.result === 'on' ? 'on' : 'off');
@@ -884,6 +902,12 @@ export default class BattleScene extends Phaser.Scene {
       for (const old of this.drifts.keys()) if (old < k - 4) this.drifts.delete(old);
     }
     return this.drifts.get(k);
+  }
+
+  /** How far behind its target a press made now is, in ms: the crash, or the swung eighth in a swung fight. */
+  lateBy() {
+    if (this.swung && this.songClock) { const w = this.songClock.swing(); return w.pos - (w.beatMs * 2) / 3; }
+    return this.clock.read().inBar;
   }
 
   /** Judge a press against the crash the drummer actually plays: the lamp's, unless he is off it. */
@@ -1686,6 +1710,11 @@ export default class BattleScene extends Phaser.Scene {
       const key = `${v.sheet.key}_chair`;
       if (this.anims.exists(key)) { v.sprite.play(key); const rest = this.restKey(v); if (rest) v.sprite.chain(rest); await this.wait(300); return; }
       v.root.y -= 2; await this.frames(10);
+    } else if (ev.fx === 'breath') {
+      // The song drops out from under the room and the screen holds (the poopoopeepee man). The clock keeps counting.
+      audioCall('setMusicLevel', 0, { ramp: 0.02 });
+      await this.wait(ev.ms || 2000);
+      audioCall('setMusicLevel', 1, { ramp: 0.05 });
     } else if (ev.fx === 'slide') {
       // A watcher crosses to somewhere else at the back of the room.
       const spr = this.watchers.get(ev.id);

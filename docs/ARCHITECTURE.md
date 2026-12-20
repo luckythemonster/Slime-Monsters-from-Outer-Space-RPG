@@ -339,7 +339,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"battle": "encounterId", "onWin": [ … ], "onLose": "gameover" | [ … ]}` | Run a battle; continue after. |
 | `{"scene": "freefall", "data": {}}` | Run a special scene (`freefall`, `viewport`, `parking`, `networking`); resume after it calls back. The key is the scene's own key in lower case. `data` is handed to the scene. `"variant"` on the command is shorthand for `data.variant`: `{"scene": "parking", "variant": "combine"}`. What the scene hands back under `set` is written into GameState. `ParkingScene` has two variants, `van` (the default) and `combine`, with the same rules on a fixed 60 Hz step, and each writes its own record: `flags.parked`, `flags.bajonkaParked`, `vars.parkTries` for the van; `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` for the combine. `ViewportScene` takes `data.captions`, a list of `{ "at": ms, "text": "…" }` on its 11 s clock (scaled under `?fast=1`), and types each one out under the frame until the next. `NetworkingScene` (Chapter 3) takes `data.intro`, the lines it opens on, and hands back `vars.ch03_roi`, `flags.ch03_roiByPlay` and `vars.ch03_pitches`. |
 | `{"save": true}` | Open the save prompt (Bajonka). `{"save": {"prompt": "…"}}` changes the line on the clipboard. `{"save": {"auto": true}}` saves silently to the active page (`?slot=N`, else the last page initialed, else page 1) and writes the map to `vars.lastAutosave`. |
-| `{"shop": "pawnshop"}` | Open a shop (`src/data/shops.json`). A list row is built by `shopRow(name, price, cols)` in `src/engine/Shop.js`: the name on the left, the price flush right. A name that does not fit is cut at a word, or inside its last word when a word cut would leave less than two thirds of the room, and the row's hint opens with the whole name. A `{var:name}` in an item's name is filled in. |
+| `{"shop": "pawnshop"}` | Open a shop (`src/data/shops.json`). A list row is built by `shopRow(name, price, cols)` in `src/engine/Shop.js`: the name on the left, the price flush right. A name that does not fit is cut at a word, or inside its last word when a word cut would leave less than two thirds of the room, and the row's hint opens with the whole name. A `{var:name}` in an item's name is filled in. A shop's `"labels": { itemId: "NAME" }` is what that shop calls an item on its shelf (the truck's water is ARTISANAL HYDRATION); the bag keeps the item's own name. |
 | `{"run": "otherScriptId"}` | Call another script (returns when done). |
 | `{"label": "x"}` / `{"goto": "x"}` | Local jumps within the same script. |
 | `{"end": true}` | Stop the script early. |
@@ -486,7 +486,7 @@ so nothing moves past the question. `BattleScene.playPrompt(ev)` turns the event
 window and cursor, opened where Ryan's caption was; nothing else takes input) and calls `ev.resolve(index)`, which runs `onAnswer(index, model)`
 on the spot; the script's reaction is queued behind the prompt, so the scene drains and plays it before the rest of the batch. The driving
 loop treats a `{ prompt }` turn as "answer, then continue" (a safety net: the event normally resolves while its batch plays). Under
-`autoAdvance` the window picks `ui.chooseIndex` (default 0, the first option; tests set `__slime.chooseIndex`). The answer is logged in
+`autoAdvance` the window picks `ui.chooseIndex` (default 0, the first option; tests set `__slime.chooseIndex`; section 8.4 has a prompt's own default). The answer is logged in
 `model.log` as `{ round, prompt, index }`; answering twice is a no-op.
 **Down and back up.** A party member at 0 HP is `ko`: no turn, no target, statuses cleared (sticky ones aside). `model.fallen()`
 lists the band members on stage who are down. Three things stand one back up, all through `model.revive(target, hp)`, which emits
@@ -641,6 +641,24 @@ and `decide()` holds the enemy to it).
   `rhythm_guitar`, `lands_on_its_feet` and `bakers_dozen`. The statuses are `HEAVY_AURA` and `TAPED`.
 - **Test knob.** `window.__slime.dodge = 'all' | 'none' | [1, 0, ...]` answers every dodge without a press. TIMING: AUTO and
   auto-advance dodge everything.
+- **The Strip and the grounds.** A move with `"powPerKin": n` adds `n` to its `pow` for every other one of the mover's kind
+  still standing (Pack Hunt). `traits.aloft` (a line, or `true`): a PHYS hit from the band misses until the holder is SAGGING,
+  and a NOISE hit or a crit puts SAGGING on it for the rest of that round and the next (`traits.sagLine`). WRONG COLOR closes
+  ITEM for its holder, with the reason. LEASING is DEF x1.5 for two rounds. Equipment may carry `"damagePct": 15` (the wearer's
+  hits do that much more) and `"lateMs": 60` (the wearer's timed riffs also land that many ms behind the target; the scene
+  reads it, the model does not).
+- **TALK without a node, and scripted handles.** `talk.tag: "mood"` is a crowd with one feeling: Diego needs no node, and it
+  pays nothing when it leaves. A handle with `"scripted": true` neither fits nor misses: the bar does not move, the turn is
+  spent, and the fight's script answers in `onTalk(m, actor, target, { handle, scripted: true })`. A script that adds a handle
+  replaces `target.talk.states` on its own combatant. The record's states belong to the data.
+- **A prompt's default.** `model.prompt(options, onAnswer, { auto: 1 })` names the option the scene picks under auto-advance
+  when `ui.chooseIndex` is 0. `window.__slime.promptIndex = n` overrules both, for tests.
+- **A press on the beat.** In a swung fight a timed riff whose press was `clean` carries `clean: true` in its action, so a
+  script can say so. `{ type: 'stage', fx: 'breath', ms }` drops the song's level to nothing for that long and brings it
+  back. The clock keeps counting.
+- **Chapter 4's scripts** are in `src/engine/battle/scripts/ch04.js`: the scooters, the Checkers, the Hype Drone, THE AD BLIMP
+  (its banner is its next move: the script sets its one AI row each round and writes it under the SETLIST), THE LINE, and
+  `ch04_bring_it_back` (IMMINENT, the breath, the choruses, the list).
 
 ## 9. Debug API (required; tests depend on it)
 
@@ -671,6 +689,7 @@ window.__slime = {
   textInstant(bool),            // typewriter off
   autoAdvance(bool),            // dialogue advances itself; choices pick the first option unless chooseIndex is set
   chooseIndex: 0,
+  promptIndex: null,            // the option a scripted battle prompt picks under autoAdvance (over its own default)
   beat: null,                   // 'on' | 'off' forces every timed riff; null judges it on the clock (and lands it under autoAdvance)
   parking: null,                // 'clean' | 'bumps' | 'bajonka' resolves the parking scene at once, in either variant; null plays it
                                 // (?fast=1 parks it); 'play' always plays it

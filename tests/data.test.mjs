@@ -418,6 +418,8 @@ group('riffs', (check) => {
 const STRIP_COLS = 29;
 const BUBBLE_COLS = 26;
 group('encounters', (check) => {
+  /** Whether an enemy is fought in an encounter that has a script (a scripted TALK handle needs one to answer it). */
+  const enc_scripted = (enemyId) => Object.values(encounters).some((enc) => (enc.enemies || []).includes(enemyId) && typeof enc.script === 'string');
   for (const [id, enc] of Object.entries(encounters)) {
     check(Array.isArray(enc.enemies) && enc.enemies.length > 0, `encounter ${id}: enemies`);
     for (const e of enc.enemies || []) check(!!enemies[e], `encounter ${id}: enemy "${e}" exists`);
@@ -438,7 +440,7 @@ group('encounters', (check) => {
     // TALK: every state has a line over its head and a short list of handles, and exactly one handle fits.
     if (e.talk !== undefined) {
       const t = e.talk || {};
-      check(['grew', 'person'].includes(t.tag || 'grew'), `enemy ${id}: talk.tag "${t.tag}" is grew or person`);
+      check(['grew', 'person', 'mood'].includes(t.tag || 'grew'), `enemy ${id}: talk.tag "${t.tag}" is grew, person or mood`);
       check(Array.isArray(t.states) && t.states.length > 0, `enemy ${id}: talk.states`);
       if (t.bar !== undefined) check(typeof t.bar === 'string' && t.bar.length <= 11 && t.start > 0 && t.max >= t.start, `enemy ${id}: talk bar { bar, start, max }`);
       else check(!!e.bar, `enemy ${id}: TALK needs a bar to move (talk.bar or the enemy's own bar)`);
@@ -447,11 +449,14 @@ group('encounters', (check) => {
       if (t.finish !== undefined) check(!!t.finish && typeof t.finish.id === 'string' && Number.isFinite(t.finish.at) && lines(t.finish), `enemy ${id}: talk.finish { at, id, label, line }`);
       for (const st of t.states || []) {
         check(typeof st.id === 'string' && typeof st.says === 'string' && wrapWords(st.says, BUBBLE_COLS).length <= 3, `enemy ${id}/${st.id}: what it says fits its bubble`);
-        check(Array.isArray(st.handles) && st.handles.length >= 2 && st.handles.length <= 4 && st.handles.filter((h) => h.fit).length === 1, `enemy ${id}/${st.id}: two to four handles, and exactly one fits`);
+        // A state whose handles are all the fight's script's (`scripted`) has no fit and no miss: the script answers.
+        const scripted = Array.isArray(st.handles) && st.handles.length > 0 && st.handles.every((h) => h.scripted);
+        if (scripted) check(st.handles.length <= 4 && !st.handles.some((h) => h.fit) && !!enc_scripted(id), `enemy ${id}/${st.id}: scripted handles, in an encounter with a script`);
+        else check(Array.isArray(st.handles) && st.handles.length >= 2 && st.handles.length <= 4 && st.handles.filter((h) => h.fit).length === 1, `enemy ${id}/${st.id}: two to four handles, and exactly one fits`);
         check(new Set((st.handles || []).map((h) => h.id)).size === (st.handles || []).length, `enemy ${id}/${st.id}: handle ids are its own`);
         for (const h of st.handles || []) {
           check(lines(h), `enemy ${id}/${st.id}/${h.id}: a label of 14 or fewer and a line that fits the strip`);
-          if (!h.fit) check(typeof h.answer === 'string' && wrapWords(h.answer, BUBBLE_COLS).length <= 3, `enemy ${id}/${st.id}/${h.id}: a miss gets an answer that fits the bubble`);
+          if (!h.fit && !h.scripted) check(typeof h.answer === 'string' && wrapWords(h.answer, BUBBLE_COLS).length <= 3, `enemy ${id}/${st.id}/${h.id}: a miss gets an answer that fits the bubble`);
         }
       }
     }
@@ -721,6 +726,7 @@ group('shops', (check) => {
       if (entry.condition) { try { tokenize(entry.condition); } catch (err) { check(false, `shop ${id}: stock condition parse: ${err.message}`); } }
     }
     for (const rid of shop.refuse) check(!!items[rid] || !!equipment[rid], `shop ${id}: refuse "${rid}" exists`);
+    for (const [lid, label] of Object.entries(shop.labels)) check(shop.stock.some((e) => e.id === lid) && typeof label === 'string' && label.length > 0 && label.length <= 21, `shop ${id}: label for "${lid}" names something on the shelf and fits the row`);
     for (const pid of Object.keys(shop.sellPrice)) check(!!items[pid] || !!equipment[pid], `shop ${id}: sellPrice "${pid}" exists`);
     check(shop.sellRate >= 0 && shop.sellRate <= 1, `shop ${id}: sellRate ${shop.sellRate} in 0..1`);
     const now = stockFor(shop, state);
