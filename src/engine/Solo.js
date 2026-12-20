@@ -305,14 +305,16 @@ export class Solo {
       const pull = this.def.pull;
       const near = pull ? this.scene.entities.get(pull.id) : null;
       const beside = near && Math.abs(near.tileX - p.tileX) + Math.abs(near.tileY - p.tileY) === 1;
-      if (beside) p.faceToward(near);
+      // Only the last kick turns to him. Facing him, a confirm would look at him instead of striking.
+      if (beside && this.form === 3) p.faceToward(near);
       const name = beside && this.form === 3 ? 'form_pull' : `form_${this.form}`;
       const key = this.animKey(name) || this.animKey(`form_${this.form}`);
       audioCall('sfx', 'whoosh', { volume: 0.35 });
+      // The press is the kick: a treat in the air goes back now, not when the drawing of the kick ends.
+      this.kickTreat();
       if (key) await Promise.race([p.playAnim(key, { wait: true }), this.wait(900)]); else await this.wait(slow ? 400 : 140);
       if (slow) await this.wait(300);
       this.log.push(beside && this.form === 3 ? 'pull' : 'form');
-      this.kickTreat();
       if (beside && this.form === 3 && !this.pulled && pull.script && this.scene.scripts(pull.script)) {
         this.pulled = true;
         await this.scene.runner.run(pull.script);

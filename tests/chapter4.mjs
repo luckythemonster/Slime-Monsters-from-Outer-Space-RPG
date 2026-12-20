@@ -136,7 +136,9 @@ async function main() {
     await d.boot();
     await ev((save) => { localStorage.setItem('smfos.save.1', JSON.stringify(save)); }, fixture);
     let p = await d.boot();
-    await ev(() => { window.__slime.beat = 'on'; });
+    // A player who has read the tips: timed actions on the crash, and every dodge on the back of the beat. Unforced,
+    // nothing presses for a dodge and the opening round's first chorus lands whole, sometimes on a band it can wipe.
+    await ev(() => { window.__slime.beat = 'on'; window.__slime.dodge = 'all'; });
     await ev(() => {
       const ui = window.__slime.services.ui;
       window.__toasts = [];
