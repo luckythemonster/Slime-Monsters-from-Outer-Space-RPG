@@ -163,7 +163,9 @@ export default class MenuScene extends Phaser.Scene {
         await this.ui.toast(`${name} is back up. HP ${who.hp}`);
         continue;
       }
-      const d = this.state.party.heal(who.id, { hp: eff.hp || 0, amp: eff.amp || 0 });
+      // `hpPct` is a share of their own max HP (the Quantum Brisket).
+      const pct = eff.hpPct ? Math.floor((this.state.party.stats(who.id).maxHp * eff.hpPct) / 100) : 0;
+      const d = this.state.party.heal(who.id, { hp: (eff.hp || 0) + pct, amp: eff.amp || 0 });
       inv.remove(item.id, 1);
       audioCall('sfx', 'item');
       await this.ui.toast(`${name}: +${d.hp} HP${d.amp ? ` +${d.amp} AMP` : ''}`);

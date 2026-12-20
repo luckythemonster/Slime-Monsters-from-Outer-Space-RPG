@@ -1,0 +1,281 @@
+{
+  "id": "ch04_grounds",
+  "name": "The festival grounds",
+  "tileset": "wasteland",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "grounds",
+  "onFirstEnter": "ch04_gate",
+  "followers": true,
+  "fieldStatus": {
+    "id": "MELTING",
+    "who": "phoenix",
+    "sheet": "phoenix_melt",
+    "condition": "!flags.ch04_watered"
+  },
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "F": "fence",
+    "G": "gate_post",
+    "g": "gate_arch",
+    "d": "dust",
+    ";": "dust_b",
+    "V": "venue_top",
+    "W": "venue_wall",
+    "L": "venue_logo",
+    "D": "venue_door",
+    "o": "venue_doorway",
+    "R": "rope",
+    "r": "cable_ramp_syrup",
+    "c": "cable",
+    "M": "merch_table",
+    "m": "merch_table_b",
+    "B": "board_chalk",
+    "H": "honor_box",
+    "X": "crate_records",
+    "t": "tent_top",
+    "E": "tent",
+    "h": "shade",
+    "i": "shade_b",
+    "O": "cooler"
+  },
+  "layers": {
+    "ground": [
+      "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "WWWWWWLWWWWWWWWWWWLWWWWWWWWWWWLWWWWW",
+      "WWWWWWoWWWWWWWWWWWoWWWWWWWWWWWDWWWWW",
+      "Fddd;dddddddFddddd;ddd;dFdddd;dddddF",
+      "Fd;ddddd;dddFdd;ddddddddFdddddd;dddF",
+      "FddddddddddFFdddddddd;ddFd;ddddddddF",
+      "Fdd;ddd;ddddFFFFFFdFFFFFFddddd;ddddF",
+      "Fddddddddddddddd;ddddddd;ddddddddddF",
+      "FMdddddddBHXdd;dddddddddddttttttdddF",
+      "Fmddd;dddddddddddd;dddddddEOEEEEd;dF",
+      "FMddddddd;ddddddddddd;ddddhihhihdddF",
+      "Fmdd;dddddddd;ddddddddddddihhihhdddF",
+      "FMddddddddddddddd;dddddddddd;ddddddF",
+      "Fddddd;dddddddddddddddd;dddddddd;ddF",
+      "FRRRRRRRRRRRRRRRRrRRRRRRRRRRRRRRRRRF",
+      "Fddd;ddddddddddddcddddd;dddddddddddF",
+      "Fdddddddd;dddddddcdddddddddd;ddddddF",
+      "Gddddddddddddd;dddddddddddddddRRdRRF",
+      "gdd;ddddddddddddddddd;dddddddddddddF",
+      "gdddddddd;dddddddddddddddddd;ddddddF",
+      "gddddd;ddddddddddd;ddddddddddddddddF",
+      "Gdddddddddddd;ddddddddddd;dddddd;ddF",
+      "FFFFFFFFFFFFFFFFFGGFFFFFFFFFFFFFFFFF",
+      "dd;ddddd;ddddddd;dddddd;ddddd;dddddd"
+    ]
+  },
+  "spawn": {
+    "x": 1,
+    "y": 19,
+    "facing": "right"
+  },
+  "entities": [
+    {
+      "id": "checker",
+      "type": "npc",
+      "sprite": "npc_guard",
+      "x": 3,
+      "y": 18,
+      "facing": "right",
+      "behavior": "idle",
+      "script": "ch04_checker"
+    },
+    {
+      "id": "crew",
+      "type": "npc",
+      "sprite": "npc_office",
+      "x": 19,
+      "y": 15,
+      "facing": "left",
+      "behavior": "idle"
+    },
+    {
+      "id": "checkers",
+      "type": "enemy",
+      "sprite": "npc_guard",
+      "x": 17,
+      "y": 14,
+      "facing": "down",
+      "encounter": "ch04_checkers",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch04_checkers",
+      "setOnWin": "flags.cleared_ch04_checkers",
+      "onDefeat": "ch04_after_fight"
+    },
+    {
+      "id": "hype",
+      "type": "enemy",
+      "sprite": "npc_promoter",
+      "x": 18,
+      "y": 6,
+      "facing": "down",
+      "encounter": "ch04_hype",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch04_hype",
+      "setOnWin": "flags.cleared_ch04_hype",
+      "onDefeat": "ch04_after_fight"
+    },
+    {
+      "id": "the_line",
+      "type": "enemy",
+      "sprite": "npc_guest_b",
+      "x": 32,
+      "y": 18,
+      "facing": "down",
+      "encounter": "ch04_the_line",
+      "behavior": "idle",
+      "condition": "!flags.cleared_ch04_the_line",
+      "setOnWin": "flags.cleared_ch04_the_line",
+      "onDefeat": "ch04_after_fight"
+    },
+    {
+      "id": "merch_a",
+      "type": "object",
+      "x": 1,
+      "y": 8,
+      "script": "ch04_merch",
+      "solid": true
+    },
+    {
+      "id": "merch_b",
+      "type": "object",
+      "x": 1,
+      "y": 9,
+      "script": "ch04_merch",
+      "solid": true
+    },
+    {
+      "id": "merch_c",
+      "type": "object",
+      "x": 1,
+      "y": 10,
+      "script": "ch04_merch",
+      "solid": true
+    },
+    {
+      "id": "merch_d",
+      "type": "object",
+      "x": 1,
+      "y": 11,
+      "script": "ch04_merch",
+      "solid": true
+    },
+    {
+      "id": "merch_e",
+      "type": "object",
+      "x": 1,
+      "y": 12,
+      "script": "ch04_merch",
+      "solid": true
+    },
+    {
+      "id": "public_board",
+      "type": "object",
+      "x": 9,
+      "y": 8,
+      "script": "ch04_public_board",
+      "solid": true
+    },
+    {
+      "id": "kurt_table",
+      "type": "object",
+      "x": 10,
+      "y": 8,
+      "script": "ch04_kurt_table",
+      "solid": true
+    },
+    {
+      "id": "kurt_crate",
+      "type": "object",
+      "x": 11,
+      "y": 8,
+      "script": "ch04_kurt_crate",
+      "solid": true
+    },
+    {
+      "id": "cooler",
+      "type": "object",
+      "x": 27,
+      "y": 9,
+      "script": "ch04_hospitality",
+      "solid": true
+    },
+    {
+      "id": "attendant",
+      "type": "npc",
+      "sprite": "npc_nurse",
+      "x": 28,
+      "y": 10,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch04_hospitality"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 31,
+      "y": 10,
+      "facing": "down",
+      "script": "ch04_save"
+    },
+    {
+      "id": "side_door_shut",
+      "type": "object",
+      "x": 6,
+      "y": 2,
+      "solid": true,
+      "condition": "!flags.ch04_sawRig"
+    },
+    {
+      "id": "to_strip",
+      "type": "exit",
+      "x": 0,
+      "y": 18,
+      "w": 1,
+      "h": 3,
+      "to": {
+        "map": "ch04_strip",
+        "x": 46,
+        "y": 3,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "to_backstage",
+      "type": "exit",
+      "x": 18,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "condition": "inventory.has('bracket_wristband')",
+      "to": {
+        "map": "ch04_backstage",
+        "x": 12,
+        "y": 12,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "to_side_stage",
+      "type": "exit",
+      "x": 6,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "condition": "flags.ch04_sawRig",
+      "to": {
+        "map": "ch04_side_stage",
+        "x": 12,
+        "y": 14,
+        "facing": "up"
+      }
+    }
+  ]
+}

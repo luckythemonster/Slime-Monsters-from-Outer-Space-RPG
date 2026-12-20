@@ -1,0 +1,225 @@
+{
+  "id": "ch04_side_stage",
+  "name": "The Side Stage",
+  "tileset": "backstage",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "side_stage",
+  "onFirstEnter": "ch04_side_stage",
+  "onEnter": "ch04_side_stage_enter",
+  "followers": true,
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "bs_wall_top",
+    "W": "bs_wall",
+    "o": "bs_doorway",
+    "K": "st_curtain",
+    "S": "st_floor",
+    "s": "st_floor_b",
+    "P": "st_lip",
+    "/": "st_steps",
+    ":": "st_pit",
+    ";": "st_pit_b",
+    "{": "st_table_l",
+    "}": "st_table_r"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTT",
+      "WKKKKKKKKKKKKKKKKKKKKKKW",
+      "W:SSSsSSSSSSSsSSSSSSsS:W",
+      "W:SsSSSSSSsSSSSSSSsSSS:W",
+      "W:SSSSSsSSSSSSSSsSSSSS:W",
+      "W:SSsSSSSSSSSsSSSSSSSS:W",
+      "W:PPPPPPPPP//PPPPPPPPP:W",
+      "W::::;:::::::::;:::::::W",
+      "W:::::::;::::::::::;:::W",
+      "W::;::::::::;:::::::::;o",
+      "W::::::::::::::::;:::::W",
+      "W:::::;:::::::::::::;::W",
+      "W::::::::::{}::::::::::W",
+      "W::;:::::::::::;:::::::W",
+      "W::::::::;:::::::::::;:W",
+      "TTTTTTTTTTTToTTTTTTTTTTT"
+    ]
+  },
+  "spawn": {
+    "x": 12,
+    "y": 14,
+    "facing": "up"
+  },
+  "entities": [
+    {
+      "id": "ppp",
+      "type": "npc",
+      "sprite": "npc_poet",
+      "x": 12,
+      "y": 3,
+      "facing": "down",
+      "behavior": "static",
+      "condition": "!flags.ch04_roundOne"
+    },
+    {
+      "id": "earl",
+      "type": "npc",
+      "sprite": "npc_regular",
+      "x": 10,
+      "y": 3,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch04_earl"
+    },
+    {
+      "id": "session_guitar",
+      "type": "npc",
+      "sprite": "npc_agent_a",
+      "x": 14,
+      "y": 4,
+      "facing": "down",
+      "behavior": "static",
+      "condition": "!flags.ch04_roundOne"
+    },
+    {
+      "id": "session_drums",
+      "type": "npc",
+      "sprite": "npc_agent_b",
+      "x": 16,
+      "y": 4,
+      "facing": "down",
+      "behavior": "static",
+      "condition": "!flags.ch04_roundOne"
+    },
+    {
+      "id": "front_a",
+      "type": "npc",
+      "sprite": "npc_guest_a",
+      "x": 6,
+      "y": 7,
+      "facing": "up",
+      "behavior": "static"
+    },
+    {
+      "id": "front_b",
+      "type": "npc",
+      "sprite": "npc_reader_b",
+      "x": 8,
+      "y": 7,
+      "facing": "up",
+      "behavior": "static"
+    },
+    {
+      "id": "front_c",
+      "type": "npc",
+      "sprite": "npc_guest_c",
+      "x": 10,
+      "y": 7,
+      "facing": "up",
+      "behavior": "static"
+    },
+    {
+      "id": "front_d",
+      "type": "npc",
+      "sprite": "npc_reader_d",
+      "x": 13,
+      "y": 7,
+      "facing": "up",
+      "behavior": "static"
+    },
+    {
+      "id": "front_e",
+      "type": "npc",
+      "sprite": "npc_guest_b",
+      "x": 15,
+      "y": 7,
+      "facing": "up",
+      "behavior": "static"
+    },
+    {
+      "id": "tall_man",
+      "type": "npc",
+      "sprite": "stranger_tall",
+      "x": 12,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static"
+    },
+    {
+      "id": "amp_a",
+      "type": "object",
+      "sprite": "obj_amp_guitar",
+      "x": 14,
+      "y": 2,
+      "solid": true,
+      "condition": "flags.ch04_roundOne"
+    },
+    {
+      "id": "amp_b",
+      "type": "object",
+      "sprite": "obj_amp_guitar",
+      "x": 17,
+      "y": 2,
+      "script": "ch04_session_band",
+      "solid": true,
+      "condition": "flags.ch04_roundOne"
+    },
+    {
+      "id": "kit",
+      "type": "object",
+      "sprite": "obj_drumkit",
+      "x": 16,
+      "y": 3,
+      "solid": true,
+      "condition": "flags.ch04_roundOne"
+    },
+    {
+      "id": "guitar_stand",
+      "type": "object",
+      "sprite": "obj_bass_stand",
+      "x": 14,
+      "y": 4,
+      "solid": true,
+      "condition": "flags.ch04_roundOne"
+    },
+    {
+      "id": "steps",
+      "type": "trigger",
+      "x": 11,
+      "y": 6,
+      "w": 2,
+      "h": 1,
+      "script": "ch04_steps",
+      "condition": "!flags.ch04_roundOne"
+    },
+    {
+      "id": "to_backstage",
+      "type": "exit",
+      "x": 23,
+      "y": 9,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch04_backstage",
+        "x": 1,
+        "y": 7,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "to_grounds",
+      "type": "exit",
+      "x": 12,
+      "y": 15,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch04_grounds",
+        "x": 6,
+        "y": 3,
+        "facing": "down"
+      }
+    }
+  ]
+}

@@ -1352,6 +1352,8 @@ export class BattleModel {
     for (const t of targets) {
       if (eff.revive && t.ko) this.revive(t, Math.floor((t.maxHp * eff.revive) / 100));
       if (eff.hp) this.healHp(t, eff.hp);
+      // The Quantum Brisket: a share of their own max HP.
+      if (eff.hpPct) this.healHp(t, Math.floor((t.maxHp * eff.hpPct) / 100));
       // Challah: everyone heals a share of their max HP.
       if (eff.hpPctAll) this.healHp(t, Math.floor((t.maxHp * eff.hpPctAll) / 100));
       if (eff.amp) this.changeAmp(t, eff.amp);

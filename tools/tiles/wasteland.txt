@@ -1,0 +1,931 @@
+# South by South-Wasteland: the Strip and the festival grounds. 16x16. Dust, road, shade and rock are opaque
+# and edge-free so they repeat. Stalls, the brisket tank, the tent and the venue walls are whole tiles. The
+# blimps are for the over layer.
+name: wasteland
+tile: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # white
+  L = #c8ccd4     # gray light
+  m = #9aa0a8     # gray mid
+  d = #5c6068     # gray dark
+  s = #30303c     # shadow
+  e = #1c0c2c     # eternity (deep shade)
+  n = #142050     # navy
+  j = #3c5c9c     # denim
+  J = #24386c     # denim dark
+  h = #7c4c2c     # brown
+  H = #48281c     # brown dark
+  t = #c89060     # tan (dust)
+  c = #f0dcb0     # cream (canvas, sun)
+  i = #f0c8a0     # skin (pale dust)
+  y = #f8d820     # yellow
+  o = #e88830     # orange (rust, sun)
+  r = #d83030     # red
+  b = #a84838     # brick
+  B = #6c2828     # brick dark
+  l = #cc6c50     # brick light
+  p = #ff5fd2     # pink (neon)
+  P = #ff9ae6     # pink light
+  D = #b0308c     # pink dark
+  g = #39ff8a     # green (neon)
+  G = #1c8c48     # green dark
+  v = #3c8c40     # dumpster green
+  C = #40e0f0     # cyan
+  u = #6c7890     # slush
+  N = #bcd0ec     # snow
+  S = #8ca4cc     # snow shadow
+
+tile dust:   # the ground
+solid: false
+ittttttttitttttt
+tttttttttttttttt
+ttttittttttttttt
+httttttttttttttt
+tttttttttttttttt
+tttittthtttttttt
+ttttttttttttittt
+ittttttittttttti
+ttttttthtttthtit
+tttttttttttttttt
+tttittttttttttht
+tttttttttttttttt
+ttttttttttttttti
+ttttttttttttittt
+tttttttttttttttt
+tttitttttttttttt
+
+tile dust_b:
+solid: false
+titttttttttttttt
+httttttthttttttt
+titttttttttttttt
+tttttttttttttttt
+tttttttttttttttt
+tttthttttttititt
+ttttttttittttttt
+tttttttitttttttt
+tttttttttttttttt
+tttttttttttttttt
+tttttittttttttit
+ttttihtttttitttt
+tttttitttttttttt
+tttttittttthttit
+tttttttttttitttt
+tttttttttttttttt
+
+tile road:   # the road up the hill
+solid: false
+Hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhHhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+thhhhhhhhhhhHhhh
+Hhthhhhhhhhhhhhh
+hhhhhhhhhhhhhhHt
+hhhhhhhhhhhhhhhh
+hhhHhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhH
+hthhhhhhhhhhHhhh
+hhhhhhhhhhhhhhhh
+hthHhhhhhhhhhhhh
+
+tile road_b:
+solid: false
+hHhhhthhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hHhhhhhhhhhhhhhh
+hhhhhthhhhhhhhhh
+hhhhhhhhhthhhhhh
+hhhhhhthhhhHhHhh
+hhhhhhhhHhhhhhhh
+hhhhhhhHhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhHhhhhhhhhHh
+hhhhhhhhhhhhhhhh
+hthhhhhhhhhhhhhh
+hhhhhHhhhhhhhhhh
+hhhhhhhhhhhHhhth
+hhhhhhhhhhhhhhhh
+
+tile road_rut:   # where the amp was dragged
+solid: false
+hhhhHHhhhHhHHhhh
+hhhhHhhhhhhHhhhh
+hhhhHhhhhhhHhhhH
+hhhhHHhhhhhHHhhh
+hhhhHhhHhhhHHhhh
+hhHhHhhhhhhHhhhh
+hhhhHHhhhhhHHhhh
+hhhhHhhhhhhHhhth
+hhhhHhhhhhhHhhht
+hhhhHHhhhhhHHhhh
+hhhhHthhhhhHhhhh
+hhhhHhhhhhhHhhhh
+hhhhHHhhhhhHHhhH
+hhhhHhhhhhhHhhhh
+hhhhHhhhhhhHHhhh
+hhhhHHHhhhhHHhhh
+
+tile rock:   # the cut the road climbs through
+solid: true
+BbbbbblBbBbbbbbb
+bbbbbbbbbbbbbbbB
+bblbBbbbbbbBbbbb
+bbbbblbbbbbbbbbb
+bBBBBbBBBBbBBBBb
+bbbBbbbbbbbbBBbb
+bbbbbbbblbbbBbbb
+BbbbbbbBbbbbbbbB
+bbbbbbbbbbbbbbBb
+bbbbbbBlblbblbbb
+BBBBbBBBBbBBBBbB
+bbbbbbblbbbbbbbb
+bbbbbbbBbbbbbbbB
+bbbbbbbbbbbbBbbb
+bbbbbbbbbbbbbbbb
+bbbBbbbbbbbBlbbb
+
+tile rock_top:
+solid: true
+lllllllollllllll
+llllllllolllooll
+ololllllllllllll
+llllllllllllllll
+llllolllllllllol
+llllllllllllllll
+BBBBBBBBBBBBBBBB
+bbblbbbBBbbbbbll
+bbbbbBbbbbbbbbbb
+bbbbbbbbbBbbbbbb
+BBBbBBBBbBBBBbBB
+bbbbBbbblbbBbbBB
+bbbbblbbbbbbbbbb
+bbbbbBlbbbbbbbBb
+bbbbbbbbbbbBbbbb
+bbbbbbbBbbbbbbbb
+
+tile awning_red:   # a stall, from the street
+solid: true
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrccrrccrrccrrcc
+rrHHrrHHrrHHrrHH
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+
+tile awning_green:
+solid: true
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvccvvccvvccvvcc
+vvHHvvHHvvHHvvHH
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+
+tile awning_pink:
+solid: true
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDccDDccDDccDDcc
+DDHHDDHHDDHHDDHH
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+
+tile stall:
+solid: true
+eeeeeeeeeeeeeeee
+ewyewpewrewCewre
+eyyepperreCCerre
+eyyepperreCCerre
+tttttttttttttttt
+tttttttttttttttt
+HHHHHHHHHHHHHHHH
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+
+tile stall_b:
+solid: true
+eeeeeeeeeeeeeeee
+ewrewrewrewCewye
+errerrerreCCeyye
+errerrerreCCeyye
+tttttttttttttttt
+tttttttttttttttt
+HHHHHHHHHHHHHHHH
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+hhhHhhhHhhhHhhhh
+
+tile neon_pink:   # signs nobody reads twice
+solid: true
+kkkkkkkkkkkkkkkk
+kssssssssssssssk
+kssssssssssssssk
+kssssssssssssssk
+kspppsppspppsssk
+ksDDDsDDsDDDsssk
+kssssssssssssssk
+kssssssssssssssk
+ksppsppppsppppsk
+ksDDsDDDDsDDDDsk
+kssssssssssssssk
+ksppppsppppsppsk
+ksDDDDsDDDDsDDsk
+kssssssssssssssk
+kssssssssssssssk
+kkkkkkkkkkkkkkkk
+
+tile neon_green:
+solid: true
+kkkkkkkkkkkkkkkk
+kssssssssssssssk
+kssssssssssssssk
+kssssssssssssssk
+ksggsggsggsgggsk
+ksGGsGGsGGsGGGsk
+kssssssssssssssk
+kssssssssssssssk
+ksgggsgggsgggssk
+ksGGGsGGGsGGGssk
+kssssssssssssssk
+ksgggsggsgggsssk
+ksGGGsGGsGGGsssk
+kssssssssssssssk
+kssssssssssssssk
+kkkkkkkkkkkkkkkk
+
+tile fence:
+solid: true
+d..............d
+dLLLLLLLLLLLLLLd
+dddddddddddddddd
+dm.m.m.m.m.m.m.d
+d...m...m...m..d
+dm.m.m.m.m.m.m.d
+d.m...m...m...md
+dm.m.m.m.m.m.m.d
+d...m...m...m..d
+dm.m.m.m.m.m.m.d
+d.m...m...m...md
+dm.m.m.m.m.m.m.d
+d...m...m...m..d
+dm.m.m.m.m.m.m.d
+d.m...m...m...md
+dm.m.m.m.m.m.m.d
+
+tile gate_post:   # the gate to the grounds
+solid: true
+....yyyyyyyy....
+....yyyyyyyy....
+.....dLLddd.....
+.....dLLddd.....
+.....dLLddd.....
+.....dLLddd.....
+.....dLLddd.....
+.....dLLddd.....
+.....dLLddd.....
+.....dLLddd.....
+.....dLLddd.....
+.....dLLddd.....
+.....dLLddd.....
+....ssssssss....
+....ssssssss....
+....ssssssss....
+
+tile gate_arch:
+solid: false
+yykkyykkyykkyykk
+ykkyykkyykkyykky
+kkyykkyykkyykkyy
+ittttttttttttttt
+ttttittttttttttt
+ithtittttttttttt
+ttttttthtittttth
+tttttttttttttttt
+tttttitttttttttt
+titttttttttttttt
+ttttttttitttittt
+tttttttttttttttt
+tttttittittttttt
+tttttttttttttttt
+tttttttttttththt
+tttttttttttitttt
+
+tile cable_ramp:
+solid: false
+ttthtttttttttttt
+ittttttttttttttt
+ttttthtttttttttt
+tttttttttttttttt
+kkkkkkkkkkkkkkkk
+yyyyyyyyyyyyyyyy
+kkyykkyykkyykkyy
+ssssssssssssssss
+ssssssssssssssss
+kkyykkyykkyykkyy
+yyyyyyyyyyyyyyyy
+kkkkkkkkkkkkkkkk
+ttttitttttittttt
+ttiitttttttttttt
+ttttittttttttttt
+tttttttttttititt
+
+tile cable_ramp_syrup:   # after Sticky
+solid: false
+ttthtttttttttttt
+ittttttttttttttt
+ttttthtttttttttt
+tttttttttttttttt
+kkkkkkkkkkkkkkkk
+yyyyyyyyyyyyyyyy
+kkyykkyykkyykkyy
+ssososososososss
+sshohohohohohoss
+kkyhkhyhkhyhkhyy
+yyyyyyyyyyyyyyyy
+kkkkkkkkkkkkkkkk
+ttttitttttittttt
+ttiitttttttttttt
+ttttittttttttttt
+tttttttttttititt
+
+tile cable:
+solid: false
+tttttttttttttttt
+ttttttttthtttttt
+tttttttttttthttt
+tttttttttttttttt
+tttttitiittttiit
+ttttttitttttttit
+tttttttttttttttt
+tttttttttttttttt
+kkktitkkktttkkkt
+ssskkkssskkksssk
+tttssstttsssttts
+tttitttttttttttt
+tttttttttttttttt
+tttttttttttitttt
+ttttttttitttttht
+tttttttihttttttt
+
+tile rope:   # a velvet rope that goes nowhere
+solid: true
+ttttttittttttttt
+tttttttttttttttt
+ttttttywyytttttt
+ttttttyyyytttttt
+tittttiyyttttttt
+tttttttyyttttttt
+rrrttttyyttttrrr
+BBBrrrtyytrrrBBB
+tttBBBtyytBBBttt
+tttttttyytttthtt
+tttttttyytttttht
+tttttttyytttttit
+tttttttyyttttttt
+tttttttyyttttttt
+tttttoooooottttt
+ttittoooooottitt
+
+tile tent:   # hospitality
+solid: true
+tttttttttttttttt
+tttttttttttttttt
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+tile tent_top:
+solid: true
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+tttttttttttttttt
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+cccciiiicccciiii
+ctccitiictccitii
+cctciiticctciiti
+ccctiiitccctiiit
+
+tile shade:   # under canvas
+solid: false
+Hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhHhhhhhhhhhhh
+hhhhhthhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhHhhh
+HhhhhhhHhhhhhhtH
+hhhhhhhhhhhhhhHh
+hhhhhhhhhhhhhhhh
+hhhHhhhhhhhhhhhh
+hhhhhhhhthhhhhhh
+hhhhhhhhhhhhhhhH
+hhhhhhhhhhhhHhhh
+hhhhhhhhhhhhhhhh
+hhhHhhhhhhhhhhhh
+
+tile shade_b:
+solid: false
+hthhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hHhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhHhHhh
+hhhhhhhhHhhhhhhh
+hhhhhhhHhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhHhhhhhhhhHh
+hhhhHhhhhhhhhhht
+hhhhhhhhhhhhhhhh
+hhhhhHhhhhhhhhHh
+hhhhhhhhhhhHhhhh
+hhthhhhhhhhhhhhh
+
+tile cooler:
+solid: true
+hhhhhhhhhHhhhhhh
+hhhhhhhhhhhthhhh
+hthhhhhhhhhhhhhH
+hhhhhhLLLLhHhhhh
+hhhhhhLLLLthHhhh
+hhkkkkkkkkkkkkhh
+hhkwwwwwwwwwwkhh
+hhkwwwwwwwwwwkhh
+hhkwwwwwwwwwwkhH
+hhkJJJJJJJJJJkhh
+hhkjjjjjjjjjjkhh
+hhkjjjjjjjjjjkhh
+hhkjjjjjjjjjjkhH
+hhkjjjjjjjjjjkhh
+hhkkkkkkkkkkkkhh
+hhhhHhHhhhhhhhhh
+
+tile road_case:
+solid: true
+tttttttitttttttt
+tttitttttttttttt
+tttttttittttittt
+ttttttttthtttttt
+twLLLLLLLLLLLLwt
+tLssssssssssssLt
+tLssssssssssssLt
+tLssssssssssssLt
+tLssssLLLLssssLt
+tLssssLLLLssssLt
+tLssssssssssssLt
+tLssssssssssssLt
+tLssssssssssssLt
+tLssssssssssssLt
+twLLLLLLLLLLLLwt
+tthhhhhhhhhhhhit
+
+tile tank_l:   # QUANTUM BRISKET: a transport tank with a service window
+solid: true
+tttttttttttttttt
+ittttttttttttttt
+ttBBllllllllllll
+ttBBbbbbbbbbbbbb
+ttBBbkbbbkbbokbb
+ttBBbbobbbbbbbbb
+ttBBbbbbbbbbbbbb
+ttBBbbobbbbBbbbb
+ttBBBBbbbobbbbbb
+ttBBbbbbbbbbbobb
+itBBbkbbbkbbbkbb
+tiBBobBbbbbbbbbb
+ttBBBBBBBBBBBBBB
+sddsddsddsddsdds
+sddsddsddsddsdds
+sddsddsddsddsdds
+
+tile tank_sign:
+solid: true
+tttttttttttttttt
+tttttttttttttttt
+llllllllllllllll
+bsssssssssssssso
+ossggsggsggsggsb
+bssssssssssssssb
+bssssssssssssssb
+bssppsppsppsppsb
+bssssssssssssssb
+bssssssssssssssb
+bkbbbkbbbkbBbkbB
+bbbbBbbbbbbobbbb
+BBBBBBBBBBBBBBBB
+sddsddsddsddsdds
+sddsddsddsddsdds
+sddsddsddsddsdds
+
+tile tank_window:
+solid: true
+tttttttttttttttt
+tttttttttttttttt
+llllllllllllllll
+BbbbbbBbbbboobbo
+bkkkkkkkkkkkkkbb
+obkeeeeeepppekbb
+bbkeoyoeeeeeekbb
+bbkeoooeeeeeekbb
+bbkeoooeeeeeekbb
+bBkkkkkkkkkkkkbb
+bLLLLLLLLLLLLLLb
+bLLLLLLLLLLLLLLb
+BBBBBBBBBBBBBBBB
+sddsddsddsddsdds
+sddsddsddsddsdds
+sddsddsddsddsdds
+
+tile tank_r:
+solid: true
+tttttttttttttitt
+tttttttttttttttt
+llllllllllllBttt
+bbbbBbbbbbbbBttt
+bkbbbkbbbkbbBttt
+bobbbbbobbbbBttt
+bBbbbbbbbbbbBttt
+bobbbbbbBbbbBttt
+bbbbbbbbobBbBttt
+obbbboobbbbbBtti
+bkbbbkbbbkbbBttt
+bbobbbbbbbBbBttt
+BBBBBBBBBBBBBtit
+sddsddsddsddsdds
+sddsddsddsddsdds
+sddsddsddsddsdds
+
+tile sign_post:
+solid: true
+ttttttttttttitth
+tttttttttttttttt
+tkkkkkkkkkkkkkkt
+tkcccccccccccckt
+tkckckkkckkkcckt
+tkcccccccccccckt
+tkckkkckkkckkckt
+tkcccccccccccckt
+tkcccccccccccckt
+tkkkkkkkkkkkkkkt
+ttttttihhtttitht
+ttttttthhttttttt
+ttttttthhttttttt
+ttttttihhtttttit
+tttthtthhttttttt
+itttttthhttttttt
+
+tile sign_post_b:
+solid: true
+ttttttttttttitth
+tttttttttttttttt
+tkkkkkkkkkkkkkkt
+tkyyyyyyyyyyyykt
+tkykykkkykkkyykt
+tkyyyyyyyyyyyykt
+tkykkkykkkykkykt
+tkyyyyyyyyyyyykt
+tkyyyyyyyyyyyykt
+tkkkkkkkkkkkkkkt
+ttttttihhtttitht
+ttttttthhttttttt
+ttttttthhttttttt
+ttttttihhtttttit
+tttthtthhttttttt
+itttttthhttttttt
+
+tile venue_wall:   # the stages, from outside
+solid: true
+ssssdsssssssssss
+ssssssssssssssss
+ssdsssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+kkkkkkkkkkkkkkkk
+sssssssdssssssss
+ssssssdsssssssss
+ssdsssssssssssss
+ssssssssssssssss
+ssssssssdsdsssss
+kkkkkkkkkkkkkkkk
+ssssssdsssssssss
+ssssssssssssssss
+ssssssssssssssss
+dssssssssdssssss
+
+tile venue_top:
+solid: true
+LLLLLLLLLLLLLLLL
+dddddddddddddddd
+dddddddddddddddd
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+sssssssdssssssss
+ssssssdsssssssss
+ssdsssssssssssss
+ssssssssssssssss
+ssssssssdsdsssss
+kkkkkkkkkkkkkkkk
+ssssssdsssssssss
+ssssssssssssssss
+ssssssssssssssss
+dssssssssdssssss
+
+tile venue_logo:
+solid: true
+ssssdsssssssssss
+ssssssssssssssss
+ssdsssssssssssss
+ssCCCCCCCCCCCCss
+ssCnnnnnnnnnnCss
+kkCnnnnnnnnnnCkk
+ssCnnCCCCCCnnCss
+ssCnnCnnnnCnnCss
+ssCnnCnnnnCnnCss
+ssCnnCCCCCCnnCss
+ssCnnnnnnnnnnCss
+kkCnnnnnnnnnnCkk
+ssCCCCCCCCCCCCss
+ssssssssssssssss
+ssssssssssssssss
+dssssssssdssssss
+
+tile venue_door:   # a door that is not open yet
+solid: true
+ssssdsssssssssss
+ssLLLLLLLLLLLLss
+ssLeeeeeeeeeeLss
+ssLeeeeeeeeeeLss
+ssLeeeeeeeeeeLss
+kkLeeeeeeeeeeLkk
+ssLeeeeeeeeeeLss
+ssLeeeeeeeeeeLss
+ssLeeeeeeeeeeLss
+ssLeeeeeeeeyeLss
+ssLeeeeeeeeeeLss
+kkLeeeeeeeeeeLkk
+ssLeeeeeeeeeeLss
+ssLeeeeeeeeeeLss
+ssLeeeeeeeeeeLss
+dsLeeeeeeeeeeLss
+
+tile venue_doorway:
+solid: false
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+LeeeeeeeeeeeeeeL
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+tile blimp_shadow:
+solid: false
+hththththihththt
+thththththththth
+hthththththththt
+hhththththththth
+hthththththththt
+thththththththth
+hthththththththt
+ihththththththth
+hthththhhthththt
+thththththththth
+hthihthththththt
+thththththththth
+hthththththththi
+ththththththihth
+hthththththththt
+thththththththth
+
+tile blimp_l:   # advertising blimps, on the over layer
+solid: false
+................
+................
+................
+........LLLLLLLL
+......LLLLLLLLLL
+....LLLLLLLLLLLL
+..LLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+..LLLLLLLLLLLLLL
+....LLLLLLLLLLLL
+......LLLLLLLLLL
+........dddddddd
+................
+................
+
+tile blimp_m:
+solid: false
+................
+................
+................
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+LssssssssssssssL
+LssssssssssssssL
+LspsppsppsppspsL
+LsDsDDsDDsDDsDsL
+LssssssssssssssL
+LssssssssssssssL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+dddddddddddddddd
+.....dddddd.....
+.....dddddd.....
+
+tile blimp_r:
+solid: false
+................
+............rrrr
+............rrrr
+LLLLLLLL....rrrr
+LLLLLLLLLL..rrrr
+LLLLLLLLLLLLrrrr
+LLLLLLLLLLLLLL..
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLrrrr
+LLLLLLLLLLLLrrrr
+LLLLLLLLLL..rrrr
+dddddddd....rrrr
+............rrrr
+................
+
+tile board_chalk:   # the public copy of the bracket
+solid: true
+ttttttttttittttt
+thhhhhhhhhhhhhht
+thGGGGGGGGGGGGht
+thGwGwwwwGwwwGht
+thGGGGGGGGGGGGht
+thGwwGwwwwGwwGhi
+thGGGGGGGGGGGGht
+thGwwwGwwwwGwGht
+thGGGGGGGGGGGGht
+thGwwwwGwwwwGGht
+thGGGGGGGGGGGGht
+thhhhhhhhhhhhhht
+ttthhttttithhttt
+ththhtttttthhttt
+ttthhtttttthhtth
+ttthhttttithhttt
+
+tile merch_table:
+solid: true
+ittttttttitttttt
+tttttttttttttttt
+ttttittttttttttt
+httttttttttttttt
+tttttttttttttttt
+cccccccccccccccc
+cjjjjcDDDDcrrrrc
+cjwjjcDwDDcrwrrc
+cjjwjcDDwDcrrwrc
+cjjjjcDDDDcrrrrc
+cjjjjcDDDDcrrrrc
+cccccccccccccccc
+tttttttttttttttt
+tddtttttttttiddt
+tddttttttttttddt
+tdditttttttttddt
+
+tile merch_table_b:
+solid: true
+titttttttttttttt
+httttttthttttttt
+titttttttttttttt
+tttttttttttttttt
+tttttttttttttttt
+cccccccccccccccc
+crrrrcrrrrcrrrrc
+crwrrcrwrrcrwrrc
+crrwrcrrwrcrrwrc
+crrrrcrrrrcrrrrc
+crrrrcrrrrcrrrrc
+cccccccccccccccc
+tttttttttttttttt
+tddttittttthtddt
+tddttttttttitddt
+tddttttttttttddt
+
+tile honor_box:   # Kurt's table
+solid: true
+tttttttttitttttt
+tttttttttttttttt
+tttttkkkkkkttttt
+tttttkLLLLkttttt
+ttitikkkkkkttttt
+ccccckLLLLkccccc
+cDDDDkLLLLkvvvvc
+cDwDDkLLLLkvwvvc
+cDDwDkkkkkkvvwvc
+cDDDDcvvvvcvvvvc
+cDDDDcvvvvcvvvvc
+cccccccccccccccc
+tttttttttttttttt
+tddtttittttttddt
+tddttttttttttddt
+tddttttttttttddt
+
+tile crate_records:
+solid: true
+ttttttttttttthtt
+titttttttitttttt
+tttitttttttttttt
+itttthttttttiitt
+tttkwkwkwkwkwttt
+ttHkckckckckcHtt
+ttHhhhhhhhhhhHti
+itHhhhhhhhhhhHtt
+ttHhhhhhhhhhhHtt
+ttHhhhhhhhhhhHtt
+ttHhhhhhhhhhhHtt
+ttHhhhhhhhhhhHth
+ttHhhhhhhhhhhHtt
+ttHhhhhhhhhhhHtt
+ttHHHHHHHHHHHHtt
+tttttttttttttttt

@@ -1,0 +1,81 @@
+{
+  "ch04_side_stage": [
+    { "camera": { "pan": { "x": 200, "y": 72, "ms": 900 } } },
+    { "wait": 400 },
+    { "say": "The front row has brought ponchos.", "who": "narrator" },
+    { "say": "The flyer said 'vocal jazz'.", "who": "session_guitar", "small": true },
+    { "say": "The flyer said 'paid'.", "who": "session_drums", "small": true },
+    { "say": "Yep.", "who": "earl" },
+    { "camera": { "follow": "player" } }
+  ],
+
+  "ch04_side_stage_enter": [
+    { "if": "flags.ch04_roundOneStarted && !flags.ch04_roundOne", "then": [
+      { "run": "ch04_count_in" }
+    ] }
+  ],
+
+  "ch04_steps": [
+    { "choice": [
+      { "text": "Take the stage", "then": [
+        { "run": "ch04_round_one" }
+      ] },
+      { "text": "Not yet", "then": [
+        { "move": { "who": "player", "path": "D", "band": true } }
+      ] }
+    ] }
+  ],
+
+  "ch04_round_one": [
+    { "move": { "who": "player", "to": { "x": 6, "y": 4, "first": "y" }, "band": true } },
+    { "face": { "who": "player", "dir": "right" } },
+    { "set": { "flags.ch04_roundOneStarted": true } },
+    { "save": { "auto": true } },
+    { "say": "Opening round. Side Stage. Judges, at your leisure.", "who": "announcer" },
+    { "say": "Rock and roll got clean. Somebody has to bring poopoo and peepee back to rock and roll.", "who": "ppp" },
+    { "say": "My brain thinks nobody should ask a follow-up question.", "who": "phoenix" },
+    { "run": "ch04_count_in" }
+  ],
+
+  "ch04_count_in": [
+    { "say": "One, two, three, four!", "who": "lucky" },
+    { "battle": "ch04_bring_it_back", "onWin": [{ "run": "ch04_sanitation" }], "onLose": "gameover" }
+  ],
+
+  "ch04_sanitation": [
+    { "word": { "word": "bzzzzt", "text": "BZZZZT", "x": 12, "y": 12, "fill": false, "ms": 700, "sfx": "intercom_buzz" } },
+    { "say": "The judges thank the poopoopeepee man. The judges ask that the front row be checked.", "who": "announcer" },
+    { "say": "Thank you. You've been a beautiful audience. You were all in great danger.", "who": "ppp" },
+    { "move": { "who": "ppp", "to": { "x": 12, "y": 14, "first": "x" } } },
+    { "camera": { "fade": "out", "ms": 500 } },
+    { "set": { "flags.ch04_roundOne": true } },
+    { "refresh": true },
+    { "wait": 400 },
+    { "camera": { "fade": "in", "ms": 500 } },
+    { "say": "My brain thinks there were four of them.", "who": "phoenix" },
+    { "say": "They had a vibe of leaving, man. The whole time.", "who": "diego" },
+    { "if": "vars.ch04_listDepth == 7", "then": [
+      { "give": { "item": "sticker_greats", "toast": "Got the sticker ONE OF THE GREATS." } }
+    ] },
+    { "deadline": { "label": "EVICTION", "value": "14 HOURS" } },
+    { "teleport": { "map": "ch04_backstage", "x": 7, "y": 4, "facing": "up" } },
+    { "set": { "flags.ch04_midpoint": true } },
+    { "sfx": "sneeze" },
+    { "save": { "prompt": "INITIAL HERE. THERE IS A MAIN STAGE.", "pages": true } },
+    { "run": "ch04_to_be_continued" }
+  ],
+
+  "ch04_earl": [
+    { "say": "Yep.", "who": "earl" }
+  ],
+
+  "ch04_session_band": [
+    { "if": "!flags.ch04_sessionBand", "then": [
+      { "say": "An amp, still on. A silver wristband hangs on the handle. SESSION.", "who": "narrator" },
+      { "give": { "item": "session_wristband" } },
+      { "set": { "flags.ch04_sessionBand": true } }
+    ], "else": [
+      { "say": "An amp, still on.", "who": "narrator" }
+    ] }
+  ]
+}

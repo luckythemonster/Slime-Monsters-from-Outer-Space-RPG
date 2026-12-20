@@ -1,0 +1,156 @@
+{
+  "ch04_usurper": [
+    { "card": { "lines": ["PRINCESS BAJONKA", "VS. PETE"], "pattern": "linoleum", "ms": 3000, "skipAfter": 1000 } },
+    { "set": { "flags.solo_ch04_apartment": true } },
+    { "teleport": { "map": "ch04_apartment", "x": 12, "y": 1, "facing": "down", "fade": false } },
+    { "camera": { "pan": { "x": 104, "y": 152, "ms": 1 } } },
+    { "sfx": "bark_pro" },
+    { "wait": 350 },
+    { "sfx": "bark_pro" },
+    { "wait": 350 },
+    { "sfx": "bark_pro" },
+    { "wait": 500 },
+    { "say": "Good boy, Pete. You keep an eye on that wall.", "who": "shannon" },
+    { "wait": 600 },
+    { "camera": { "pan": { "x": 200, "y": 24, "ms": 1100 } } },
+    { "wait": 500 },
+    { "say": "The disrespect is palpable.", "who": "narrator" },
+    { "camera": { "follow": "player" } },
+    { "toast": "You are management. Arrows move. Confirm acts. Cancel rolls.", "tip": true }
+  ],
+
+  "ch04_apartment_enter": [
+    { "if": "!flags.solo_ch04_apartment && !flags.ch04_kaboom", "then": [
+      { "run": "ch04_usurper" }
+    ] }
+  ],
+
+  "ch04_obj_stash": [
+    { "sfx": "crack_small" },
+    { "wait": 250 },
+    { "sfx": "book_slide" },
+    { "say": "A loose board. Under it, foam. In the foam, Vanguard ordnance, itemized.", "who": "narrator" }
+  ],
+
+  "ch04_obj_mine": [
+    { "insert": { "sprite": "obj_claymore", "text": "FRONT TOWARD ENEMY." } }
+  ],
+
+  "ch04_obj_mine_set": [
+    { "sfx": "dock_clunk" }
+  ],
+
+  "ch04_obj_splice": [
+    { "say": "One detonator wire. One squeaky toy, neon pink, deeply chewed. Spliced.", "who": "narrator" }
+  ],
+
+  "ch04_obj_toy": [
+    { "sfx": "door_soft" }
+  ],
+
+  "ch04_obj_emitter": [
+    { "sfx": "drone_whine" }
+  ],
+
+  "ch04_obj_armed": [
+    { "sfx": "drone_whine" },
+    { "wait": 300 },
+    { "sfx": "laser_hum" }
+  ],
+
+  "ch04_seen_first": [
+    { "say": "A dog is sitting on the linoleum. That is all there is to see.", "who": "narrator" }
+  ],
+
+  "ch04_not_like_this": [
+    { "say": "Not like this.", "who": "narrator" }
+  ],
+
+  "ch04_look_pete": [
+    { "if": "!flags.ch04_lookedPete", "then": [
+      { "set": { "flags.ch04_lookedPete": true } },
+      { "say": "Pete is watching the wall. The wall has not moved.", "who": "narrator" }
+    ], "else": [
+      { "set": { "flags.ch04_lookedPete": false } },
+      { "say": "Pete barks at the wall. The wall is winning.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch04_look_shannon": [
+    { "if": "!flags.ch04_lookedShannon", "then": [
+      { "set": { "flags.ch04_lookedShannon": true } },
+      { "say": "Shannon cleans the same part twice.", "who": "narrator" }
+    ], "else": [
+      { "set": { "flags.ch04_lookedShannon": false } },
+      { "say": "The armchair was not hers a month ago.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch04_look_treat": [
+    { "say": "The treat is still on the floor. Pete has not found it.", "who": "narrator" }
+  ],
+
+  "ch04_look_wall": [
+    { "say": "It is a wall.", "who": "narrator" }
+  ],
+
+  "ch04_friendly_fire": [
+    { "face": { "who": "player", "dir": "down" } },
+    { "move": { "who": "pete", "to": { "x": 12, "y": 10 }, "speed": 260 } },
+    { "move": { "who": "pete", "to": { "x": 12, "y": 6 }, "speed": 260 } },
+    { "wait": 500 },
+    { "move": { "who": "pete", "path": "U", "speed": 260 } },
+    { "emote": { "who": "pete", "type": "♪" } },
+    { "if": "vars.ch04_toyTile == 0", "then": [
+      { "move": { "who": "pete", "to": { "x": 10, "y": 4, "first": "y" }, "speed": 260 } },
+      { "face": { "who": "pete", "dir": "up" } }
+    ], "else": [
+      { "if": "vars.ch04_toyTile == 1", "then": [
+        { "move": { "who": "pete", "to": { "x": 11, "y": 4, "first": "y" }, "speed": 260 } },
+        { "face": { "who": "pete", "dir": "up" } }
+      ], "else": [
+        { "move": { "who": "pete", "to": { "x": 12, "y": 4, "first": "y" }, "speed": 260 } },
+        { "face": { "who": "pete", "dir": "up" } }
+      ] }
+    ] },
+    { "sfx": "tick" },
+    { "wait": 1000 },
+    { "sfx": "tick" },
+    { "wait": 1000 },
+    { "sfx": "tick" },
+    { "wait": 1000 },
+    { "emote": { "who": "pete", "type": "?" } },
+    { "face": { "who": "pete", "dir": "left" } },
+    { "move": { "who": "pete", "to": { "x": 9, "y": 2, "first": "x" }, "speed": 260 } },
+    { "face": { "who": "pete", "dir": "right" } },
+    { "wait": 600 },
+    { "sprite": { "who": "shannon", "sheet": "shannon" } },
+    { "move": { "who": "shannon", "to": { "x": 12, "y": 8, "first": "x" } } },
+    { "move": { "who": "shannon", "to": { "x": 12, "y": 6 } } },
+    { "face": { "who": "shannon", "dir": "up" } },
+    { "say": "Hey Pete, you hungry? Let me grab", "who": "shannon" },
+    { "sfx": "thud" },
+    { "if": "vars.ch04_toyTile == 0", "then": [
+      { "word": { "word": "squeak", "text": "SQUEAK", "x": 10, "y": 3, "fill": false, "ms": 500, "sfx": "squeak" } }
+    ], "else": [
+      { "if": "vars.ch04_toyTile == 1", "then": [
+        { "word": { "word": "squeak", "text": "SQUEAK", "x": 11, "y": 3, "fill": false, "ms": 500, "sfx": "squeak" } }
+      ], "else": [
+        { "word": { "word": "squeak", "text": "SQUEAK", "x": 12, "y": 3, "fill": false, "ms": 500, "sfx": "squeak" } }
+      ] }
+    ] },
+    { "wait": 400 },
+    { "word": { "word": "kaboom", "fill": true, "ms": 1200, "text": "KABOOM", "shake": 1200, "refresh": true, "sfx": "roof_boom" }, "then": [
+      { "set": { "flags.ch04_kaboom": true } },
+      { "setEntity": { "id": "pete", "x": 10, "y": 4, "facing": "right" } }
+    ] },
+    { "emote": { "who": "shannon", "type": "…" } },
+    { "wait": 500 },
+    { "wait": 1200 },
+    { "say": "Management has never lost before.", "who": "narrator" },
+    { "wait": 600 },
+    { "say": "Management does not lose. This is filed as PENDING.", "who": "narrator" },
+    { "set": { "flags.solo_ch04_apartment": false } },
+    { "teleport": { "map": "ch04_strip", "x": 44, "y": 3, "facing": "right" } }
+  ]
+}

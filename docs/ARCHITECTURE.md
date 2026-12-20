@@ -351,6 +351,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"moneyTick": {"to": 4, "label": "AUTOPAY"}}` | Count the band fund down (never up) to `to` in the status window. Does nothing when there is already less. |
 | `{"word": {"word": "boom", "x": 14, "y": 11, "ms": 700, "shake": 900, "sfx": "roof_boom"}}` | An SFX word as an object on the map (`word_<id>`), at a tile. |
 | `{"word": {"word": "whack", "text": "WHACK", "fill": true, "ms": 900, "refresh": true}, "then": [ … ]}` | A word that takes the whole screen. `fill` lays a flat panel edge to edge with the word across it (SHHHHHHHHH!, WHACK); `"over": true` draws it white on top of a `blackout` (THUD.). `text` is what it says when there is no `word_<id>` art. The `then` block runs while the word is up, so the room behind it can change (`spawn`, `despawn`, `set`); `refresh` re-reads the map's entity conditions after it, so what a flag set there shows or hides is in place when the word lifts. Nothing waits for a key. |
+| `{"refresh": true}` | Re-reads the map's entity conditions now, in the middle of a script. Behind a plain `camera` fade it does what `refresh` does on a `blackout`: what a flag set a moment ago shows or hides is in place when the picture comes back (the Side Stage after the opening round). |
 | `{"deadline": {"label": "EVICTION", "seconds": 1200}}` / `{"deadline": {"runOut": true}}` / `{"deadline": {"label": "EVICTION", "value": "FINALIZED"}}` / `{"deadline": null}` | The deadline tag (`src/engine/Deadline.js`). `seconds` starts a clock on it that counts down in play time: the field, cutscenes and battles. The pause menu and the save prompt hold it. `runOut` spins what is left down to 0:00 in two seconds, ticking; nothing moves when nothing is left. `value` stops the clock on a word. `null` takes the tag away. |
 | `{"noise": {"letters": 4}}` / `{"noise": {"add": 1}}` / `{"noise": {"fade": true}}` | Set the map's lit letters, light some (a negative `add` puts some out; a script never lights the last one), or put them all out. |
 | `{"fieldStatus": {"who": "lucky", "id": "BRUISED", "sheet": "lucky_bruised"}}` / `{"fieldStatus": {"who": "lucky", "sheet": "lucky_rage"}}` / `{"fieldStatus": {"who": "lucky", "clear": true}}` | A status a member carries from map to map: every fight opens with it, and with `sheet` their map sprite wears it. With a `sheet` and no `id` it is a look, not a status: the sprite changes and no fight opens with anything (Lucky magenta after Alibi). `clear` takes off both. A map's own `fieldStatus` (section 4) is the other kind. |
@@ -597,7 +598,8 @@ and `decide()` holds the enemy to it).
   "dry". `"bandStatus": { id, turns }` lands on every member after it.
 - **Other move fields.** `"toBottom": true` sends the target to the bottom of the setlist (WHACK). `"allyCureAll": true` clears every
   bad status on an ally (Custodial Unit). `"vsShield": 1.5` is half again against `dampened` and a DEF buff. An item with
-  `"hpPctAll": 20` heals every standing member by that percent, in battle and from the menu (Challah).
+  `"hpPctAll": 20` heals every standing member by that percent, in battle and from the menu (Challah). `"hpPct": 50` heals
+  one member by that percent of their own max HP (the Quantum Brisket).
 - **Enemy traits** added: `offMenu` (not a target for anyone; BAJONKA's cursor still reaches it), `actsLast` (always the bottom of the
   setlist). **Passives** added: `lean_into_it`, `dont_hug_him` (a PHYS hit on him leaves the hitter STUCK: "{name} is stuck to Sticky."),
   `glued_on` (no DAZED).

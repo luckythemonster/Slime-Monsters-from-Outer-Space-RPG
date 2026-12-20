@@ -1,0 +1,13 @@
+{
+  "scout": { "name": "Scout", "blip": "A4" },
+  "checker": { "name": "Wristband Checker", "blip": "D4" },
+  "attendant": { "name": "Hospitality", "blip": "F4" },
+  "merch": { "name": "Merch", "blip": "E4" },
+  "brisket": { "name": "The window", "blip": "C3" },
+  "greg": { "name": "Greg", "blip": "G3" },
+  "earl": { "name": "Earl", "blip": "C3" },
+  "ppp": { "name": "The poopoopeepee man", "blip": "E3" },
+  "announcer": { "name": "Announcer", "blip": "B3" },
+  "session_guitar": { "name": "Session guitar", "blip": "A4", "small": true },
+  "session_drums": { "name": "Session drums", "blip": "G4", "small": true }
+}

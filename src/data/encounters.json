@@ -17,6 +17,77 @@
     "script": null,
     "swing": true
   },
+  "ch04_scooters": {
+    "name": "Feral Scooters",
+    "enemies": [
+      "scooter",
+      "scooter",
+      "scooter"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch04_scooters_ambassador": {
+    "name": "Feral Scooters",
+    "enemies": [
+      "scooter",
+      "scooter",
+      "scooter"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch04_ad_blimp": {
+    "name": "Ad Blimp",
+    "enemies": [
+      "drone"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch04_checkers": {
+    "name": "Wristband Checkers",
+    "enemies": [
+      "dev_cop",
+      "dev_cop"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch04_hype": {
+    "name": "Hype Men",
+    "enemies": [
+      "dev_cop",
+      "dev_cop"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch04_the_line": {
+    "name": "The Line",
+    "enemies": [
+      "dev_cop",
+      "dev_cop",
+      "dev_cop"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
+  "ch04_bring_it_back": {
+    "name": "The poopoopeepee man",
+    "enemies": [
+      "dev_cop"
+    ],
+    "canFlee": false,
+    "script": null,
+    "swing": true
+  },
   "street_cop_duo": {
     "name": "Two Cops",
     "enemies": [

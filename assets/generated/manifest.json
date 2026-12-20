@@ -556,6 +556,149 @@
       }
     ]
   },
+  "backstage": {
+    "type": "tileset",
+    "tileWidth": 16,
+    "tileHeight": 16,
+    "tiles": {
+      "bs_void": {
+        "index": 0,
+        "solid": true
+      },
+      "bs_wall_top": {
+        "index": 1,
+        "solid": true
+      },
+      "bs_wall": {
+        "index": 2,
+        "solid": true
+      },
+      "bs_wall_logo": {
+        "index": 3,
+        "solid": true
+      },
+      "bs_wall_vent": {
+        "index": 4,
+        "solid": true
+      },
+      "bs_wall_board": {
+        "index": 5,
+        "solid": true
+      },
+      "bs_door": {
+        "index": 6,
+        "solid": true
+      },
+      "bs_doorway": {
+        "index": 7,
+        "solid": false
+      },
+      "bs_carpet": {
+        "index": 8,
+        "solid": false
+      },
+      "bs_carpet_b": {
+        "index": 9,
+        "solid": false
+      },
+      "bs_tape": {
+        "index": 10,
+        "solid": false
+      },
+      "bs_tape_v": {
+        "index": 11,
+        "solid": false
+      },
+      "bs_bench_l": {
+        "index": 12,
+        "solid": true
+      },
+      "bs_bench_m": {
+        "index": 13,
+        "solid": true
+      },
+      "bs_bench_r": {
+        "index": 14,
+        "solid": true
+      },
+      "bs_chair": {
+        "index": 15,
+        "solid": true
+      },
+      "bs_riser": {
+        "index": 16,
+        "solid": false
+      },
+      "bs_riser_edge": {
+        "index": 17,
+        "solid": true
+      },
+      "bs_array": {
+        "index": 18,
+        "solid": true
+      },
+      "bs_cover": {
+        "index": 19,
+        "solid": true
+      },
+      "bs_case": {
+        "index": 20,
+        "solid": true
+      },
+      "bs_monitor": {
+        "index": 21,
+        "solid": true
+      },
+      "st_floor": {
+        "index": 22,
+        "solid": false
+      },
+      "st_floor_b": {
+        "index": 23,
+        "solid": false
+      },
+      "st_lip": {
+        "index": 24,
+        "solid": true
+      },
+      "st_steps": {
+        "index": 25,
+        "solid": false
+      },
+      "st_pit": {
+        "index": 26,
+        "solid": false
+      },
+      "st_pit_b": {
+        "index": 27,
+        "solid": false
+      },
+      "st_curtain": {
+        "index": 28,
+        "solid": true
+      },
+      "st_table_l": {
+        "index": 29,
+        "solid": true
+      },
+      "st_table_r": {
+        "index": 30,
+        "solid": true
+      },
+      "st_amp": {
+        "index": 31,
+        "solid": true
+      },
+      "st_stand_g": {
+        "index": 32,
+        "solid": true
+      },
+      "st_stand_d": {
+        "index": 33,
+        "solid": true
+      }
+    }
+  },
   "backup_cop_b": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -27873,6 +28016,201 @@
         "flipX": true
       }
     ]
+  },
+  "wasteland": {
+    "type": "tileset",
+    "tileWidth": 16,
+    "tileHeight": 16,
+    "tiles": {
+      "dust": {
+        "index": 0,
+        "solid": false
+      },
+      "dust_b": {
+        "index": 1,
+        "solid": false
+      },
+      "road": {
+        "index": 2,
+        "solid": false
+      },
+      "road_b": {
+        "index": 3,
+        "solid": false
+      },
+      "road_rut": {
+        "index": 4,
+        "solid": false
+      },
+      "rock": {
+        "index": 5,
+        "solid": true
+      },
+      "rock_top": {
+        "index": 6,
+        "solid": true
+      },
+      "awning_red": {
+        "index": 7,
+        "solid": true
+      },
+      "awning_green": {
+        "index": 8,
+        "solid": true
+      },
+      "awning_pink": {
+        "index": 9,
+        "solid": true
+      },
+      "stall": {
+        "index": 10,
+        "solid": true
+      },
+      "stall_b": {
+        "index": 11,
+        "solid": true
+      },
+      "neon_pink": {
+        "index": 12,
+        "solid": true
+      },
+      "neon_green": {
+        "index": 13,
+        "solid": true
+      },
+      "fence": {
+        "index": 14,
+        "solid": true
+      },
+      "gate_post": {
+        "index": 15,
+        "solid": true
+      },
+      "gate_arch": {
+        "index": 16,
+        "solid": false
+      },
+      "cable_ramp": {
+        "index": 17,
+        "solid": false
+      },
+      "cable_ramp_syrup": {
+        "index": 18,
+        "solid": false
+      },
+      "cable": {
+        "index": 19,
+        "solid": false
+      },
+      "rope": {
+        "index": 20,
+        "solid": true
+      },
+      "tent": {
+        "index": 21,
+        "solid": true
+      },
+      "tent_top": {
+        "index": 22,
+        "solid": true
+      },
+      "shade": {
+        "index": 23,
+        "solid": false
+      },
+      "shade_b": {
+        "index": 24,
+        "solid": false
+      },
+      "cooler": {
+        "index": 25,
+        "solid": true
+      },
+      "road_case": {
+        "index": 26,
+        "solid": true
+      },
+      "tank_l": {
+        "index": 27,
+        "solid": true
+      },
+      "tank_sign": {
+        "index": 28,
+        "solid": true
+      },
+      "tank_window": {
+        "index": 29,
+        "solid": true
+      },
+      "tank_r": {
+        "index": 30,
+        "solid": true
+      },
+      "sign_post": {
+        "index": 31,
+        "solid": true
+      },
+      "sign_post_b": {
+        "index": 32,
+        "solid": true
+      },
+      "venue_wall": {
+        "index": 33,
+        "solid": true
+      },
+      "venue_top": {
+        "index": 34,
+        "solid": true
+      },
+      "venue_logo": {
+        "index": 35,
+        "solid": true
+      },
+      "venue_door": {
+        "index": 36,
+        "solid": true
+      },
+      "venue_doorway": {
+        "index": 37,
+        "solid": false
+      },
+      "blimp_shadow": {
+        "index": 38,
+        "solid": false
+      },
+      "blimp_l": {
+        "index": 39,
+        "solid": false
+      },
+      "blimp_m": {
+        "index": 40,
+        "solid": false
+      },
+      "blimp_r": {
+        "index": 41,
+        "solid": false
+      },
+      "board_chalk": {
+        "index": 42,
+        "solid": true
+      },
+      "merch_table": {
+        "index": 43,
+        "solid": true
+      },
+      "merch_table_b": {
+        "index": 44,
+        "solid": true
+      },
+      "honor_box": {
+        "index": 45,
+        "solid": true
+      },
+      "crate_records": {
+        "index": 46,
+        "solid": true
+      }
+    }
   },
   "whrnnng_b": {
     "type": "spritesheet",
