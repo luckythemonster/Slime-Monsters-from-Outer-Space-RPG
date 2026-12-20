@@ -56,6 +56,10 @@ export const STATUS = {
   YIELD_UP: { name: 'YIELD UP', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
   // PRACTICE, tier 1 (docs/PROGRESSION.md). Banter: the enemy's ATK is down 20%.
   HECKLED: { name: 'HECKLED', turns: 3, tick: 'round', icon: 'icon_heckled', bad: true, mods: { atkMult: 0.8 } },
+  // PRACTICE, tier 2 (docs/PROGRESSION.md). Heavy Aura: the enemy's ATK is down 25%.
+  HEAVY_AURA: { name: 'HEAVY AURA', turns: 3, tick: 'round', icon: 'icon_heckled', bad: true, mods: { atkMult: 0.75 } },
+  // Duct Tape: the next hit on the holder is absorbed, and that spends it.
+  TAPED: { name: 'TAPED', turns: 0, tick: 'never', icon: 'icon_hold_space', bad: false },
   // Flying Squirrel: flattened. The next PHYS hit on the holder misses, and that spends it.
   FLAT: { name: 'FLAT', turns: 0, tick: 'never', icon: 'icon_hiding', bad: false },
   // The Lighter: the first time the holder drops this fight, the room calls them back up (BattleModel.handleZero).

@@ -301,6 +301,7 @@ Rules:
 - `"noise": { "word": "SHHHHHHHHH", "decay": 2, "counter": "ch03_shushes", "creak": ["lib_creak"], "onShush": "ch03_shush", "thin": 3 }` makes the map listen (the SHHH meter, `src/engine/Noise.js`, which documents every field, `condition` and `hold` included). Running lights a letter every four tiles, a `creak` tile lights one, standing or walking puts one out every two seconds, and the last letter is a Shush: the word, a freeze, every enemy in eight tiles chasing, `vars.<counter>` up by one and `onShush` run. A fight opens with the letters the map had lit and hands back what it has left. The letters are `vars.noise` and go out on a map that is not listening.
 - An entity can be loud: `"noise": { "radius": 3, "every": 1000 }` lights a letter every `every` ms while the player is within `radius` tiles (the Squeaky Cart). `"creak": true` makes its own tile a creaky board.
 - `"winSting": "quiet"` plays the four-chord win sting at a third of the volume on every fight started on the map (the Library).
+- `"solo": { ... }` hands the map to one character (`src/engine/Solo.js`, which documents every field). It is on while `flags.solo_<map id>` is set: the player is drawn from `solo.sheet`, starts at `solo.start`, the band does not follow, and the menu key says `solo.paused`. She trots (`stepMs`), walks a second strip (`high`, joined to the floor by `links`: CLIMB and DROP), goes over `vaults`, and enters a `low` tile only in a ROLL (cancel: two tiles, and a glance does not see it). Confirm is whatever she faces: the current objective, a VAULT, a CLIMB or DROP, a thing with a script, and FORM if there is nothing. `objectives` are met in order (`reach`, or `face` or `on` with `presses` confirms); meeting one sets `flags[done]` and runs `script`, `carry` puts something in her teeth and closes ROLL, VAULT and CLIMB, and a later objective answers with a click. A `watchers` entry is an entity that looks up (`every`, `tell`, `hold`, `cone`): on a tinted tile and not in a ROLL she sits until it passes, the objective under way starts over and `vars[seenVar]` goes up. `throws` is something thrown over the room now and then that a FORM kick sends back. `tests/data.test.mjs` lets one shipped map carry `solo`.
 
 The `MapLoader` resolves legend names to tile indices through the manifest and builds the tilemap with
 `this.make.tilemap({ tileWidth: 16, tileHeight: 16, width, height })` + `createBlankLayer` + `putTilesAt`.
@@ -458,6 +459,10 @@ whatever plays until it is set back to 0. The field sets it from the room's word
 A battle script thins its own song with `m.emit({ type: 'music', thin: n })` (the Great Tuber, a voice thicker at each size),
 and the battle sets it back to 0 when it ends.
 
+A swung song says `swing: true`. It is still written on a straight grid, three steps to the beat (`stepsPerBeat: 3`), so the
+second eighth is the third step. `swingVoice` names the channel a fight leans on, and `validateSong` fails the song if that
+channel misses the first or the third step of any beat in any bar of `order`.
+
 ## 8. Battle model contract
 
 `BattleModel` is pure JS: `new BattleModel({ encounter, encounterId, party, enemies, data, inventory, rng, meter, flags, vars, words, script, money })`
@@ -612,6 +617,28 @@ and `decide()` holds the enemy to it).
   kraaang and the shake. The backgrounds `dining_hall_crack1` and `dining_hall_crack2` are the dining hall with the glass going.
 - **A pinned member's level-up.** A member whose level is pinned to another's (Sticky to Lucky) levels with them after a win, is healed,
   and earns their jammy; `applyResults` lists it in `summary.levelups` beside the others.
+
+### 8.4 Chapter 4 in the model
+
+- **Dodges.** A move with `"dodge": "swing"` asks for one press a hit. The scene asks first: `model.dodgePlan(uid, action)` fixes the
+  action's targets and returns `{ grid, hits: [{ target, can, word }] }`, the scene collects the presses and passes them back as
+  `action.dodges` (1 or 0 a hit, in the plan's order). A dodged hit is a miss event with `dodged: true` and the move's `dodgeText`
+  (`{target}` allowed). A hit with no press lands, whatever the dice say. A member who is TUNING, STUCK or DAZED cannot dodge
+  (`can: false`, no ring). With no `dodges` passed (a headless run) everything lands.
+- **Swing.** A fight is swung when its song says `swing: true` or its encounter does. `BeatClock.swing()` reports where the beat
+  is and `judgeSwing(mode)` answers `on`, `clean` or `off`: the target is two thirds through the beat, and a press on the beat
+  itself is `clean`. In a swung fight every timed riff is judged that way (`clean` counts as off and reads TOO CLEAN), the dodge
+  rings land on the swung eighth, and a pip beside the lamp lights on both eighths. With Sticky on stage the lamp is still in
+  thirteen, so swing is read from the song's own clock (`scene.songClock`), not the lamp's.
+- **Volleys.** A move with `"volley": { count, words, pow, freq }` throws `count` word objects as one `volley` event, each with a
+  dodge. A member with `traits.grid13` knocks one out of the air before it is thrown, and one more for every accent past the
+  first they landed since the last volley, three more at most (`model.volleyAccents`). The script hook is `onVolley`.
+- **Tier 2 riff fields.** `perDollar: { pow, max }` reads `action.dollars`, `swapOrder` reads `action.swap` (two of `model.upNext()`),
+  `moodPow`, `actedBonus`, `ampGain`, `bandStatus`, `clearAll`, `repeatEnd` (it rings again at the end of the round), `strips` and
+  `stripBuffs`, `statuses`, `hitPct` with `sureAtToon`, and `branch: "guitar"` (what Rhythm Guitar multiplies). The passives are
+  `rhythm_guitar`, `lands_on_its_feet` and `bakers_dozen`. The statuses are `HEAVY_AURA` and `TAPED`.
+- **Test knob.** `window.__slime.dodge = 'all' | 'none' | [1, 0, ...]` answers every dodge without a press. TIMING: AUTO and
+  auto-advance dodge everything.
 
 ## 9. Debug API (required; tests depend on it)
 

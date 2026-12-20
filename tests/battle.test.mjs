@@ -12,8 +12,9 @@ import { fileURLToPath } from 'node:url';
 import * as F from '../src/engine/battle/formulas.js';
 import { makeRng } from '../src/engine/battle/rng.js';
 import { STATUS, applyStatus, removeStatus, hasStatus, tickRound, statusMods, statusId } from '../src/engine/battle/statuses.js';
-import { BattleModel, PASSIVES, LOCK_IN_MULT } from '../src/engine/battle/BattleModel.js';
+import { BattleModel, PASSIVES, LOCK_IN_MULT, RHYTHM_GUITAR_MULT } from '../src/engine/battle/BattleModel.js';
 import { decide, aiContext } from '../src/engine/battle/BattleAI.js';
+import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
 import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engine/battle/scripts/ch03.js';
 import { partySeed, levelStats, buildBattle, applyResults, benchFlag, isBenched, fieldStatuses, fieldStatusVar, fieldSheetVar } from '../src/engine/battle/setup.js';
@@ -228,7 +229,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 63, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 82, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1205,7 +1206,7 @@ group('ch2: PRACTICE (the fourteen tier 1 nodes)', (check) => {
   let nodes = 0;
   for (const [who, branches] of Object.entries(practice.members)) {
     for (const b of branches) for (const n of b.nodes) {
-      nodes += 1;
+      if (n.tier === 1) nodes += 1;
       if (n.riff) check(!!riffs[n.riff] && riffs[n.riff].node === n.id && riffs[n.riff].who === who, `${n.id}: riff ${n.riff} names the node and ${who}`);
       else check(PASSIVES.includes(n.passive), `${n.id}: passive ${n.passive} is one the model knows`);
     }
@@ -3445,6 +3446,400 @@ group('monte carlo: the Eternity is unskippable', (check) => {
       check(letGo + held === wins && letGo > 0 && held > 0, `${pname} L${l}: every win took one branch (letGo ${letGo}, held ${held}, wins ${wins})`);
       check(winPct >= BASELINE_WIN[l], `${pname} L${l}: win rate ${winPct}% below the pre-hold ${BASELINE_WIN[l]}%`);
     }
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Chapter 4 (docs/chapters/CH04_DESIGN.md "Battle additions"): dodges, swing, volleys.
+const CH4_ENEMIES = {
+  t_thrower: tEnemy({ name: 'Test Thrower', skills: { lob: { name: 'Lob', freq: 'NOISE', pow: 90, dodge: 'swing', dodgeText: 'It goes past {target}.' }, twice: { name: 'Twice', freq: 'NOISE', pow: 60, hits: 2, dodge: 'swing' }, wide: { name: 'Wide', freq: 'NOISE', pow: 60, target: 'all', dodge: 'swing' } }, ai: [{ do: 'lob', target: 'random', weight: 1 }] }),
+  t_scat: tEnemy({ name: 'Test Scat', stats: { hp: 5000, atk: 10, def: 6, spd: 5 }, skills: { chorus: { name: 'Chorus', dodge: 'swing', volley: { count: 6, words: ['shoo_be_doo', 'bip', 'zaz', 'skee_bop'], pow: 50, freq: 'NOISE' } } }, ai: [{ do: 'chorus', target: 'random', weight: 1 }] }),
+};
+const ch4data = { ...data, enemies: { ...enemies, ...CH3_ENEMIES, ...CH4_ENEMIES } };
+ch4data.makeSeed = (id, member = {}, opts = {}) => partySeed(ch4data, id, member, opts);
+function ch4({ party = [seed('lucky', 13)], enemyIds = ['t_thrower'], rng = calmRng, encounter = {}, script = null, flags = {}, vars = {} } = {}) {
+  return new BattleModel({ encounter: { enemies: enemyIds, ...encounter }, party, data: ch4data, rng, flags, vars, script, inventory: [], money: 4 });
+}
+const enemyOf = (m) => m.living('enemy')[0];
+const missesOf = (m, from = 0) => m.events.slice(from).filter((e) => e.type === 'damage' && e.miss);
+const hitsOf = (m, from = 0) => m.events.slice(from).filter((e) => e.type === 'damage' && !e.miss);
+
+group('ch4: dodges', (check) => {
+  // A dodged hit misses and an undodged one lands. Nothing is rolled: failRng would miss anything that asked.
+  for (const rng of [calmRng, failRng]) {
+    const m = ch4({ rng }); m.start();
+    const e = enemyOf(m);
+    const a = { cmd: 'skill', skill: 'lob', target: ['lucky'] };
+    const plan = m.dodgePlan(e.uid, a);
+    check(plan && plan.grid === 'swing' && plan.hits.length === 1 && plan.hits[0].target === 'lucky' && plan.hits[0].can === true, `the plan is one press at Lucky (${JSON.stringify(plan)})`);
+    const hp = m.find('lucky').hp;
+    let from = m.events.length;
+    m.act(e.uid, { ...a, dodges: [1] });
+    check(m.find('lucky').hp === hp && missesOf(m, from).length === 1 && missesOf(m, from)[0].dodged === true, 'a dodged hit misses');
+    check(textsOf(m, from).includes('It goes past Lucky.'), 'and the move says so in its own words');
+    from = m.events.length;
+    m.act(e.uid, { ...a, dodges: [0] });
+    check(m.find('lucky').hp < hp && hitsOf(m, from).length === 1, 'an undodged hit lands, whatever the dice say');
+  }
+  // No presses passed (a headless run): every hit lands.
+  {
+    const m = ch4(); m.start();
+    const hp = m.find('lucky').hp;
+    m.act(enemyOf(m).uid, { cmd: 'skill', skill: 'lob', target: ['lucky'] });
+    check(m.find('lucky').hp < hp, 'no presses: it lands');
+  }
+  // One press a hit, in order, across hits and across the band.
+  {
+    const m = ch4(); m.start();
+    const e = enemyOf(m);
+    const a = { cmd: 'skill', skill: 'twice', target: ['lucky'] };
+    check(m.dodgePlan(e.uid, a).hits.length === 2, 'two hits, two presses');
+    const from = m.events.length;
+    m.act(e.uid, { ...a, dodges: [1, 0] });
+    check(missesOf(m, from).length === 1 && hitsOf(m, from).length === 1, 'the first is dodged and the second lands');
+  }
+  {
+    const m = ch4({ party: FOUR().map((x) => ({ ...x, level: 13 })) }); m.start();
+    const e = enemyOf(m);
+    const a = { cmd: 'skill', skill: 'wide' };
+    const plan = m.dodgePlan(e.uid, a);
+    check(plan.hits.length === 4 && a.target.length === 4, 'a move at the band asks once a member, and the targets are fixed');
+    const hp = m.party().map((c) => c.hp);
+    m.act(e.uid, { ...a, dodges: [1, 0, 1, 0] });
+    const lost = m.party().map((c, i) => c.hp < hp[i]);
+    check(JSON.stringify(lost) === JSON.stringify([false, true, false, true]), `every other member is hit (${JSON.stringify(lost)})`);
+  }
+  // TUNING, STUCK and DAZED cannot dodge.
+  for (const how of ['tuning', 'STUCK', 'DAZED']) {
+    const m = ch4(); m.start();
+    const l = m.find('lucky');
+    if (how === 'tuning') l.tuning = true; else applyStatus(l, how, 2);
+    const e = enemyOf(m);
+    const a = { cmd: 'skill', skill: 'lob', target: ['lucky'] };
+    check(m.dodgePlan(e.uid, a).hits[0].can === false, `${how}: the plan says no press`);
+    const hp = l.hp;
+    m.act(e.uid, { ...a, dodges: [1] });
+    check(l.hp < hp, `${how}: a press does not save them`);
+  }
+  // A telegraphed move does not ask on the turn it takes aim.
+  {
+    const m = ch4({ enemyIds: ['t_aimer'] }); m.start();
+    check(m.dodgePlan(enemyOf(m).uid, { cmd: 'skill', skill: 'aim', target: ['lucky'] }) === null, 'no dodge on a move without one');
+  }
+});
+
+group('ch4: swing', (check) => {
+  // A clock at 120 BPM in four on a frame clock: a beat is 500 ms, the swung eighth is at 333.
+  let t = 0;
+  const clock = new BeatClock({ bpm: 120, beatsPerBar: 4, now: () => t });
+  const at = (ms, mode = 'normal') => { t = ms; return clock.judgeSwing(mode); };
+  check(at(333).result === 'on' && at(333).offsetMs < 1, 'two thirds through the beat lands');
+  check(at(333 + 80).result === 'on' && at(333 - 85).result === 'on', 'inside the window lands on NORMAL, early or late');
+  check(at(333 + 88).result === 'clean', 'where the windows meet, the nearer target decides');
+  check(at(333 - 100).result === 'off', '100 ms early is off on NORMAL');
+  check(at(0).result === 'clean' && at(500).result === 'clean' && at(40).result === 'clean' && at(1460).result === 'clean', 'a press on the beat is too clean, on either side of it');
+  check(at(833).result === 'on' && at(1833).result === 'on', 'every beat has one, in every bar');
+  check(at(333 - 150, 'wide').result === 'on' && at(333 - 100).result === 'off', 'WIDE doubles the window');
+  check(at(20, 'wide').result === 'clean', 'WIDE still calls the beat clean where the beat is nearer');
+  check(at(180).result === 'off', 'the front half of the beat is nothing');
+  const sw = (t = 333, clock.swing());
+  check(Math.abs(sw.beatMs - 500) < 1e-6 && sw.lateMs < 1, 'swing() reports the beat and the distance to the swung eighth');
+});
+
+group('ch4: volleys', (check) => {
+  const STICKY = () => [seed('lucky', 13), seed('phoenix', 13), seed('diego', 13), seed('sticky', 12)];
+  // Nobody on the grid: all six are thrown.
+  {
+    const m = ch4({ enemyIds: ['t_scat'] }); m.start();
+    const e = enemyOf(m);
+    const a = { cmd: 'skill', skill: 'chorus' };
+    const plan = m.dodgePlan(e.uid, a);
+    check(plan.volley && plan.hits.length === 6 && plan.knocked === 0, `six syllables with no drummer (${plan.hits.length}, ${plan.knocked})`);
+    const hp = m.find('lucky').hp;
+    const from = m.events.length;
+    m.act(e.uid, { ...a, dodges: [1, 1, 1, 0, 1, 1] });
+    const ev = lastOf(m, 'volley', from);
+    check(ev && ev.throws.length === 6 && ev.throws.filter((x) => x.dodged).length === 5, 'one volley event with the six throws and what was dodged');
+    check(hitsOf(m, from).length === 1 && m.find('lucky').hp < hp, 'the one that was not dodged lands');
+    check(m.events.slice(from).filter((x) => x.type === 'volley').length === 1, 'a volley is one event');
+  }
+  // Sticky takes one for free.
+  {
+    const m = ch4({ enemyIds: ['t_scat'], party: STICKY() }); m.start();
+    const e = enemyOf(m);
+    const a = { cmd: 'skill', skill: 'chorus' };
+    const plan = m.dodgePlan(e.uid, a);
+    check(plan.hits.length === 5 && plan.knocked === 1, `Sticky knocks one down (${plan.hits.length})`);
+    const from = m.events.length;
+    m.act(e.uid, { ...a, dodges: [1, 1, 1, 1, 1] });
+    check(textsOf(m, from).some((x) => /^CLANG\. One [A-Z_]+ leaves the air\.$/.test(x)), `and the log says CLANG (${textsOf(m, from).join(' / ')})`);
+    check(textsOf(m, from).includes('Every syllable goes past.'), 'all dodged: nothing lands');
+  }
+  // And more for his accents since the last volley, three more at most.
+  {
+    const m = ch4({ enemyIds: ['t_scat'], party: STICKY() }); m.start();
+    const sticky = m.find('sticky');
+    const e = enemyOf(m);
+    const grid = { id: (m.knownRiffs(sticky) || []).find((id) => riffs[id].grid) };
+    check(!!grid.id, 'Sticky has a grid riff');
+    sticky.amp = sticky.maxAmp;
+    m.act('sticky', { cmd: 'riff', riff: grid.id, target: e.uid, taps: [1, 1, 1, 0, 0] });
+    check(m.dodgePlan(e.uid, { cmd: 'skill', skill: 'chorus' }).hits.length === 3, 'two accents landed after the first: three syllables gone, three thrown');
+    sticky.acted = false; sticky.amp = sticky.maxAmp;
+    m.act('sticky', { cmd: 'riff', riff: grid.id, target: e.uid, taps: [1, 1, 1, 1, 1] });
+    const a = { cmd: 'skill', skill: 'chorus' };
+    check(m.dodgePlan(e.uid, a).hits.length === 2, 'never more than four gone');
+    m.act(e.uid, a);
+    check(m.dodgePlan(e.uid, { cmd: 'skill', skill: 'chorus' }).hits.length === 5, 'a volley spends the count');
+  }
+  // Sticky down: he knocks nothing.
+  {
+    const m = ch4({ enemyIds: ['t_scat'], party: STICKY() }); m.start();
+    m.damage(m.find('sticky'), 9999, { scripted: true });
+    check(m.dodgePlan(enemyOf(m).uid, { cmd: 'skill', skill: 'chorus' }).hits.length === 6, 'Sticky down: all six');
+  }
+});
+
+group('ch4: PRACTICE (the twenty-two tier 2 nodes)', (check) => {
+  const practice = readJson(path.join(DATA, 'practice.json'));
+  const tier2 = [];
+  for (const [who, branches] of Object.entries(practice.members)) for (const b of branches) for (const n of b.nodes) if (n.tier === 2) tier2.push({ who, ...n });
+  check(tier2.length === 22, `twenty-two tier 2 nodes: ${tier2.length}`);
+  const big = ['t_wall'];
+  const wall = { t_wall: tEnemy({ name: 'Test Wall', stats: { hp: 9000, atk: 10, def: 6, spd: 1 }, weak: ['LOW'], resist: ['HIGH'] }), t_wall2: tEnemy({ name: 'Test Wall Two', stats: { hp: 9000, atk: 10, def: 6, spd: 1 } }) };
+  const d = { ...ch4data, enemies: { ...ch4data.enemies, ...wall } };
+  d.makeSeed = (id, member = {}, opts = {}) => partySeed(d, id, member, opts);
+  const mk = ({ party, enemyIds = big, rng = calmRng, meter = null, money = 10, inventory = [], vars = {} }) => {
+    const m = new BattleModel({ encounter: { enemies: enemyIds }, party, data: d, rng, meter, flags: {}, vars, inventory, money });
+    m.start();
+    for (const c of m.party()) c.amp = c.maxAmp = 99;
+    return m;
+  };
+  const dmgOf = (m, from, uid = null) => m.events.slice(from).filter((e) => e.type === 'damage' && !e.miss && (!uid || e.target === uid)).map((e) => e.amount);
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const own = (id, level, nodes) => seed(id, level, { nodes });
+
+  // Loud, Not Right: 70%, and it cannot miss at Toon 2.
+  {
+    const miss = mk({ party: [own('lucky', 13, ['loud_not_right'])], rng: { ...calmRng, chance: (p) => p >= 80 } });
+    let from = miss.events.length;
+    miss.act('lucky', { cmd: 'riff', riff: 'loud_not_right', target: miss.living('enemy')[0].uid });
+    check(dmgOf(miss, from).length === 0 && miss.find('lucky').amp === 91, 'Loud, Not Right: a 70% roll that fails is a miss, and 8 AMP');
+    const sure = mk({ party: [own('lucky', 13, ['loud_not_right'])], rng: { ...calmRng, chance: (p) => p >= 80 }, meter: 60 });
+    check(sure.toonLevel >= 2, `the room is at Toon ${sure.toonLevel}`);
+    from = sure.events.length;
+    sure.act('lucky', { cmd: 'riff', riff: 'loud_not_right', target: sure.living('enemy')[0].uid });
+    check(dmgOf(sure, from).length === 1, 'at Toon 2 it cannot miss');
+  }
+  // Drop Tune: HIGH and LOW, whichever is better against the target.
+  {
+    const m = mk({ party: [own('lucky', 13, ['drop_tune', 'palm_mute'])] });
+    const e = m.living('enemy')[0];
+    let from = m.events.length;
+    m.act('lucky', { cmd: 'riff', riff: 'drop_tune', target: e.uid });
+    const drop = dmgOf(m, from)[0];
+    m.find('lucky').acted = false; from = m.events.length;
+    m.act('lucky', { cmd: 'riff', riff: 'power_chord', target: e.uid });
+    const chord = dmgOf(m, from)[0];
+    check(drop > chord * 3, `Drop Tune reads the wall's LOW weakness, not its HIGH resistance (${drop} against a Power Chord's ${chord})`);
+  }
+  // Inner Truth: by Lucky's look.
+  {
+    const hit = (mood) => {
+      const m = mk({ party: [own('lucky', 13, ['inner_truth'])], enemyIds: ['t_wall2'] });
+      const l = m.find('lucky');
+      if (mood === 'rage') l.moodLock = 'rage';
+      if (mood === 'deflated') l.moodLock = 'deflated';
+      m.updateMood(l);
+      const from = m.events.length;
+      m.act('lucky', { cmd: 'riff', riff: 'inner_truth', target: m.living('enemy')[0].uid });
+      return dmgOf(m, from)[0];
+    };
+    const [calm, dull, rage] = [hit('calm'), hit('deflated'), hit('rage')];
+    check(calm < dull && dull < rage, `Inner Truth: pastel ${calm}, dull ${dull}, magenta ${rage}`);
+  }
+  // Hum: free, everyone, 3 AMP back, and no letters.
+  {
+    const m = new BattleModel({ encounter: { enemies: ['t_wall', 't_wall2'] }, party: [own('lucky', 13, ['hum'])], data: d, rng: calmRng, flags: {}, vars: {}, inventory: [], money: 4, noise: { ...SHH, letters: 0 } });
+    m.start();
+    const l = m.find('lucky'); l.amp = 5;
+    const from = m.events.length;
+    m.act('lucky', { cmd: 'riff', riff: 'hum' });
+    check(dmgOf(m, from).length === 2 && l.amp === 8 && m.noise.letters === 0, `Hum: both walls, AMP 5 to ${l.amp}, ${m.noise.letters} letters`);
+  }
+  // Mach 2 and Biomass.
+  {
+    const m = mk({ party: [own('lucky', 13, ['mach_2', 'biomass'])] });
+    const l = m.find('lucky');
+    const meter = m.meter;
+    m.act('lucky', { cmd: 'riff', riff: 'mach_2' });
+    check(hasStatus(l, 'TEMPO_UP') && m.meter >= meter + 6, 'Mach 2: TEMPO UP and Toon');
+    l.acted = false; l.hp = 10; applyStatus(l, 'OUT_OF_TUNE', 3);
+    m.act('lucky', { cmd: 'riff', riff: 'biomass' });
+    check(l.hp === 10 + Math.floor(l.maxHp * 0.3) && !hasStatus(l, 'OUT_OF_TUNE') && !hasStatus(l, 'TEMPO_UP'), `Biomass: heals 30% (${l.hp}) and sheds every status`);
+  }
+  // Sub Drop: everyone, and TEMPO UP comes off.
+  {
+    const m = mk({ party: [own('phoenix', 13, ['sub_drop'])], enemyIds: ['t_wall', 't_wall2'] });
+    for (const e of m.living('enemy')) applyStatus(e, 'TEMPO_UP', 3);
+    const from = m.events.length;
+    m.act('phoenix', { cmd: 'riff', riff: 'sub_drop' });
+    check(dmgOf(m, from).length === 2 && m.living('enemy').every((e) => !hasStatus(e, 'TEMPO_UP')), 'Sub Drop hits both and strips TEMPO UP');
+  }
+  // Security Deposit: a dollar is POW 60, five at most, and never more than the band has.
+  {
+    const pay = (dollars, money = 10) => {
+      const m = mk({ party: [own('phoenix', 13, ['security_deposit'])], enemyIds: ['t_wall2'], money });
+      const from = m.events.length;
+      const a = { cmd: 'riff', riff: 'security_deposit', target: m.living('enemy')[0].uid };
+      if (dollars !== undefined) a.dollars = dollars;
+      m.act('phoenix', a);
+      return { dmg: sum(dmgOf(m, from)), spent: m.moneySpent };
+    };
+    const one = pay(1); const five = pay(5); const nine = pay(9); const none = pay(0); const broke = pay(5, 2); const unasked = pay(undefined);
+    check(one.spent === 1 && five.spent === 5 && five.dmg > one.dmg * 4, `Security Deposit: $1 does ${one.dmg}, $5 does ${five.dmg}`);
+    check(nine.spent === 5 && none.spent === 0 && none.dmg === 0 && broke.spent === 2 && unasked.spent === 5, 'five at most, nothing for nothing, and never more than the band fund');
+  }
+  // Time Signature Change: two names on this round's SETLIST trade places.
+  {
+    const m = mk({ party: [own('phoenix', 13, ['time_signature_change']), seed('lucky', 13)], enemyIds: ['t_wall', 't_wall2'] });
+    let turn = m.advance();
+    while (turn && turn.actor.id !== 'phoenix') { m.act(turn.actor.uid, { cmd: 'tune' }); turn = m.advance(); }
+    const next = m.upNext().map((c) => c.uid);
+    check(next.length >= 2, `somebody is still to come after Phoenix (${next.join()})`);
+    const pair = [next[0], next[next.length - 1]];
+    m.act('phoenix', { cmd: 'riff', riff: 'time_signature_change', swap: pair });
+    const after = m.upNext().map((c) => c.uid);
+    check(after[0] === pair[1] && after[after.length - 1] === pair[0], `the two trade places (${next.join()} -> ${after.join()})`);
+    const amp = m.find('phoenix').amp;
+    m.find('phoenix').acted = false;
+    check(m.act('phoenix', { cmd: 'riff', riff: 'time_signature_change', swap: ['phoenix', 'nobody'] }) === false && m.find('phoenix').amp === amp, 'a pair that is not still to come is refused, and costs nothing');
+  }
+  // Officially: every status on everyone ends.
+  {
+    const m = mk({ party: [own('phoenix', 13, ['officially']), seed('lucky', 13)] });
+    const e = m.living('enemy')[0];
+    applyStatus(e, 'TEMPO_UP', 3); applyStatus(e, 'SLIMED', 3); applyStatus(m.find('lucky'), 'OUT_OF_TUNE', 3); applyStatus(m.find('phoenix'), 'DEADPAN', 3);
+    m.act('phoenix', { cmd: 'riff', riff: 'officially' });
+    check(!(e.status || []).length && !(m.find('lucky').status || []).length && !(m.find('phoenix').status || []).length, 'Officially: nothing is wrong with anyone');
+  }
+  // No Solo: +40 for each bandmate who has already acted this round.
+  {
+    const play = (acted) => {
+      const m = mk({ party: [own('diego', 13, ['no_solo']), seed('lucky', 13), seed('phoenix', 13)], enemyIds: ['t_wall2'] });
+      if (acted > 0) m.find('lucky').acted = true;
+      if (acted > 1) m.find('phoenix').acted = true;
+      const from = m.events.length;
+      m.act('diego', { cmd: 'riff', riff: 'no_solo' });
+      return dmgOf(m, from)[0];
+    };
+    const [a0, a1, a2] = [play(0), play(1), play(2)];
+    check(a0 < a1 && a1 < a2, `No Solo: ${a0}, ${a1}, ${a2} as the band plays first`);
+  }
+  // Rhythm Guitar: Lucky's GUITAR riffs gain 15% while Diego stands.
+  {
+    const chord = (nodes, down = false, riff = 'power_chord') => {
+      const m = mk({ party: [seed('lucky', 13), own('diego', 13, nodes)], enemyIds: ['t_wall2'] });
+      if (down) m.damage(m.find('diego'), 9999, { scripted: true });
+      const from = m.events.length;
+      m.act('lucky', { cmd: 'riff', riff, target: m.living('enemy')[0].uid });
+      return dmgOf(m, from)[0];
+    };
+    const base = chord([]); const with15 = chord(['rhythm_guitar']);
+    check(with15 === Math.floor(base * RHYTHM_GUITAR_MULT) || Math.abs(with15 - base * RHYTHM_GUITAR_MULT) <= 1, `Rhythm Guitar: ${base} becomes ${with15}`);
+    check(chord(['rhythm_guitar'], true) === base, 'not while Diego is down');
+    check(chord(['rhythm_guitar'], false, 'headache') === chord([], false, 'headache'), 'and not a VOICE riff');
+  }
+  // Heavy Aura and Brothers.
+  {
+    const m = mk({ party: [own('diego', 13, ['heavy_aura', 'brothers']), seed('lucky', 13)] });
+    const e = m.living('enemy')[0];
+    const atk = m.eff(e).atk;
+    m.act('diego', { cmd: 'riff', riff: 'heavy_aura', target: e.uid });
+    check(hasStatus(e, 'HEAVY_AURA') && m.eff(e).atk === Math.floor(atk * 0.75), `Heavy Aura: ATK ${atk} to ${m.eff(e).atk}`);
+    m.find('diego').acted = false;
+    m.act('diego', { cmd: 'riff', riff: 'brothers' });
+    check(m.party().every((c) => hasStatus(c, 'TEMPO_UP')), 'Brothers: TEMPO UP on the band');
+  }
+  // Sorry About Your Divorce and Math Test.
+  {
+    const m = mk({ party: [own('diego', 13, ['sorry_about_your_divorce', 'math_test'])] });
+    const e = m.living('enemy')[0];
+    applyStatus(e, 'TEMPO_UP', 3); applyStatus(e, 'BASS_UP', 3);
+    m.act('diego', { cmd: 'riff', riff: 'sorry_about_your_divorce', target: e.uid });
+    check(!hasStatus(e, 'TEMPO_UP') && !hasStatus(e, 'BASS_UP') && hasStatus(e, 'DAZED'), 'Sorry About Your Divorce: the buffs come off, and on a 50% roll that lands, the next turn');
+    const unlucky = mk({ party: [own('diego', 13, ['sorry_about_your_divorce'])], rng: failRng });
+    unlucky.act('diego', { cmd: 'riff', riff: 'sorry_about_your_divorce', target: unlucky.living('enemy')[0].uid });
+    check(!hasStatus(unlucky.living('enemy')[0], 'DAZED'), 'and on one that does not, only the buffs');
+    m.find('diego').acted = false;
+    m.act('diego', { cmd: 'riff', riff: 'math_test', target: e.uid });
+    check(hasStatus(e, 'OUT_OF_TUNE') && hasStatus(e, 'TEMPO_DOWN'), 'Math Test: OUT OF TUNE and TEMPO DOWN');
+  }
+  // Lands On Its Feet: once a fight.
+  {
+    const m = mk({ party: [own('sticky', 12, ['lands_on_its_feet']), seed('lucky', 13)] });
+    const st = m.find('sticky');
+    m.damage(st, 9999, { by: m.living('enemy')[0].uid });
+    check(st.hp === 1 && !st.ko, 'Lands On Its Feet: a killing hit leaves Sticky at 1 HP');
+    m.damage(st, 9999, { by: m.living('enemy')[0].uid });
+    check(st.ko === true, 'once a fight');
+  }
+  // Polyrhythm: again at the end of the round, at half.
+  {
+    const m = mk({ party: [own('sticky', 12, ['polyrhythm'])], enemyIds: ['t_wall2'] });
+    let from = m.events.length;
+    m.act('sticky', { cmd: 'riff', riff: 'polyrhythm', target: m.living('enemy')[0].uid });
+    const first = dmgOf(m, from)[0];
+    from = m.events.length;
+    m.endRound();
+    const again = dmgOf(m, from)[0];
+    check(again > 0 && again < first && again >= Math.floor(first / 2) - 2, `Polyrhythm: ${first}, then ${again} as the round ends`);
+    from = m.events.length;
+    m.endRound();
+    check(dmgOf(m, from).length === 0, 'once');
+  }
+  // Smother and Stomp: silent, and Smother deafens.
+  {
+    const m = new BattleModel({ encounter: { enemies: ['t_wall2'] }, party: [own('sticky', 12, ['smother', 'stomp'])], data: d, rng: calmRng, flags: {}, vars: {}, inventory: [], money: 4, noise: { ...SHH, letters: 0 } });
+    m.start();
+    const st = m.find('sticky'); st.amp = st.maxAmp = 99;
+    const e = m.living('enemy')[0];
+    m.act('sticky', { cmd: 'riff', riff: 'smother', target: e.uid });
+    check(hasStatus(e, 'DEAF') && m.noise.letters === 0, 'Smother: DEAF, and no letters');
+    st.acted = false;
+    const from = m.events.length;
+    m.act('sticky', { cmd: 'riff', riff: 'stomp', target: e.uid });
+    check(dmgOf(m, from).length === 1 && m.noise.letters === 0, 'Stomp: a hit, and no letters');
+  }
+  // Baker's Dozen: every thirteenth item is not used up.
+  {
+    const m = mk({ party: [own('sticky', 12, ['bakers_dozen']), seed('lucky', 13)], inventory: [{ id: 'pizza_slice', qty: 3 }], vars: { itemsUsed: 11 } });
+    m.act('lucky', { cmd: 'item', item: 'pizza_slice', target: 'lucky' });
+    check(m.inventory[0].qty === 2 && m.vars.itemsUsed === 12, 'the twelfth item is used up');
+    m.find('lucky').acted = false;
+    m.act('lucky', { cmd: 'item', item: 'pizza_slice', target: 'lucky' });
+    check(m.inventory[0].qty === 2 && m.vars.itemsUsed === 13 && m.itemsUsed.length === 1, "Baker's Dozen: the thirteenth is still there");
+    const plain = mk({ party: [seed('sticky', 12), seed('lucky', 13)], inventory: [{ id: 'pizza_slice', qty: 3 }], vars: { itemsUsed: 12 } });
+    plain.act('lucky', { cmd: 'item', item: 'pizza_slice', target: 'lucky' });
+    check(plain.inventory[0].qty === 2, 'without the node the thirteenth is an item like any other');
+  }
+  // Duct Tape: the next hit on one ally is absorbed.
+  {
+    const m = mk({ party: [own('sticky', 12, ['duct_tape']), seed('lucky', 13)] });
+    const l = m.find('lucky'); const e = m.living('enemy')[0];
+    m.act('sticky', { cmd: 'riff', riff: 'duct_tape', target: 'lucky' });
+    check(hasStatus(l, 'TAPED'), 'Duct Tape goes on');
+    const hp = l.hp;
+    m.act(e.uid, { cmd: 'skill', skill: 'poke', target: ['lucky'] });
+    check(l.hp === hp && !hasStatus(l, 'TAPED'), 'the next hit is absorbed, and the tape is spent');
+    m.act(e.uid, { cmd: 'skill', skill: 'poke', target: ['lucky'] });
+    check(l.hp < hp, 'the one after lands');
+  }
+  // Every tier 2 riff is in its owner's list at its price once the node is owned.
+  for (const n of tier2.filter((x) => x.riff)) {
+    const m = mk({ party: [own(n.who, 13, [n.id])] });
+    const row = m.riffMenu(n.who).find((r) => r.id === n.riff);
+    check(!!row, `${n.id}: in ${n.who}'s RIFF list`);
   }
 });
 

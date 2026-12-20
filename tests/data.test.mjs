@@ -924,12 +924,13 @@ group('practice', (check) => {
       }
     }
   }
-  check(count === 22, `twenty-two nodes are written (Chapter 2's fourteen, TALK's two, Sticky's six): ${count}`);
+  check(count === 44, `forty-four nodes are written (tier 1's twenty-two, and Chapter 4's twenty-two on tier 2): ${count}`);
+  for (const [who, branches] of Object.entries(practice.members)) for (const b of branches) if (!b.closed) check(b.nodes.filter((n) => n.tier === 2).length === practice.nodesPerTier[2] && b.nodes.every((n) => n.tier <= 2), `${who}/${b.id}: two tier 2 nodes, and nothing above tier 2 yet`);
   for (const [id, r] of Object.entries(riffs)) if (r.node) check(seen.has(r.node), `riff "${id}" belongs to a node that exists (${r.node})`);
   check(practice.members.phoenix.find((b) => b.id === 'synth').closed === true, "Phoenix's SYNTH is a closed column");
   // Diego's TALK column is written, and the story opens it (CS3-11 sets flags.talkUnlocked).
   const talk = practice.members.diego.find((b) => b.id === 'talk');
-  check(!talk.closed && talk.opens === 'talkUnlocked' && talk.nodes.map((n) => n.id).join() === 'complex_starch,sincerity', `Diego's TALK column opens on flags.talkUnlocked: ${JSON.stringify(talk.nodes.map((n) => n.id))}`);
+  check(!talk.closed && talk.opens === 'talkUnlocked' && talk.nodes.filter((n) => n.tier === 1).map((n) => n.id).join() === 'complex_starch,sincerity', `Diego's TALK column opens on flags.talkUnlocked: ${JSON.stringify(talk.nodes.map((n) => n.id))}`);
   const diego = { id: 'diego', chops: 1, nodes: [] };
   check(nodeState(practice, diego, 'sincerity', 3).state === 'locked' && nodeState(practice, diego, 'sincerity', 3).reason === 'Not yet.' && buyNode(practice, diego, 'sincerity', 3).ok === false, 'before the potatoes speak, TALK is a padlock: Not yet.');
   check(grid(practice, diego, 3).rows.every((r) => r.cells[2].length === 1 && r.cells[2][0].kind === 'closed') && grid(practice, diego, 3).branches[2].closed === true, 'and its column is drawn closed');
@@ -952,7 +953,14 @@ group('practice', (check) => {
   check(g.branches.map((b) => b.name).join() === 'BASS,BRAIN,SYNTH' && g.rows.length === 5, 'the grid: three columns, five rows');
   check(g.rows[0].cells[0][0].kind === 'kit' && g.rows[0].cells[0][0].state === 'owned', 'tier 0 is the kit, owned');
   check(g.rows[1].cells[0].map((c) => `${c.id}:${c.state}`).join() === 'walking_line:open,lock_in:owned', `tier 1 BASS: ${g.rows[1].cells[0].map((c) => `${c.id}:${c.state}`).join()}`);
-  check(g.rows[2].cells[0].length === 2 && g.rows[4].cells[0].length === 1 && g.rows[2].cells[0].every((c) => c.kind === 'future' && c.state === 'locked' && c.help === 'Opens in Chapter 4.'), 'tiers 2 to 4 are drawn locked, with the chapter that opens them');
+  check(g.rows[2].cells[0].map((c) => `${c.id}:${c.state}:${c.reason}`).join() === 'sub_drop:locked:Opens in Chapter 4.,security_deposit:locked:Opens in Chapter 4.', `tier 2 is written and locked until Chapter 4: ${g.rows[2].cells[0].map((c) => `${c.id}:${c.state}:${c.reason}`).join()}`);
+  check(g.rows[3].cells[0].length === 2 && g.rows[4].cells[0].length === 1 && g.rows[3].cells[0].every((c) => c.kind === 'future' && c.state === 'locked' && c.help === 'Opens in Chapter 7.'), 'tiers 3 and 4 are drawn locked, with the chapter that opens them');
+  // Tier 2 (docs/chapters/CH04_DESIGN.md "Jammies and PRACTICE"): two jammies, and a tier 1 node on the branch.
+  const p4 = { id: 'phoenix', chops: 4, nodes: [] };
+  check(nodeState(practice, p4, 'sub_drop', 4).state === 'locked' && nodeState(practice, p4, 'sub_drop', 4).reason === 'Needs a tier 1 BASS node.', 'in Chapter 4 a tier 2 node needs a tier 1 node on its branch');
+  p4.nodes.push('lock_in');
+  check(nodeState(practice, p4, 'sub_drop', 4).state === 'open' && nodeState(practice, p4, 'sub_drop', 4).cost === 2 && nodeState(practice, p4, 'officially', 4).state === 'locked', 'with one, it is open at two jammies, and the other branch is still shut');
+  check(buyNode(practice, p4, 'sub_drop', 4).ok === true && p4.chops === 2 && buyNode(practice, p4, 'security_deposit', 4).ok === true && p4.chops === 0, 'four jammies buy both');
   check(g.rows.every((r) => r.cells[2].length === 1 && r.cells[2][0].kind === 'closed'), 'a closed branch is one padlock a row');
   check(practicing(practice, [{ id: 'lucky' }, { id: 'warner' }]).map((m) => m.id).join() === 'lucky', 'Warner has no tree');
 });
@@ -981,7 +989,61 @@ group('nobody sees Bajonka do anything', (check) => {
       if (Array.isArray(cmd.choice)) for (const opt of cmd.choice) scan(opt.then, sid, dark);
     }
   };
-  for (const [sid, cmds] of Object.entries(scripts)) if (!/^dev(_|\.)/.test(scriptOwner[sid])) scan(cmds, sid, false);
+  // The one exception, and it is Lucky's (docs/STORY_BIBLE.md, voice rules; docs/chapters/CH04_DESIGN.md "Decided by
+  // Lucky", 1): PRINCESS BAJONKA VS. PETE. These three scripts, and no others, may move her with the lights on.
+  const SEEN = new Set(['ch04_usurper', 'ch04_counter_offensive', 'ch04_friendly_fire']);
+  for (const [sid, cmds] of Object.entries(scripts)) if (!/^dev(_|\.)/.test(scriptOwner[sid]) && !SEEN.has(sid)) scan(cmds, sid, false);
+});
+
+group('solo', (check) => {
+  // Solo mode (src/engine/Solo.js) is general. The exception that lets the player be Bajonka is not: one map in the
+  // shipped game carries `solo`, and it is the copy of the apartment.
+  const SOLO_MAPS = new Set(['ch04_apartment']);
+  const inMap = (m, t) => Array.isArray(t) && t.length === 2 && Number.isInteger(t[0]) && Number.isInteger(t[1]) && t[1] >= 0 && t[1] < m.layers.ground.length && t[0] >= 0 && t[0] < m.layers.ground[0].length;
+  for (const [id, m] of Object.entries(maps)) {
+    if (!m.solo) continue;
+    const so = m.solo;
+    check(/^dev_/.test(id) || SOLO_MAPS.has(id), `map ${id}: carries solo, and only ${[...SOLO_MAPS].join(', ')} may`);
+    check(typeof so.sheet === 'string' && !!(manifest && manifest[so.sheet]), `map ${id}: solo sheet "${so.sheet}" is in the manifest`);
+    for (const alt of so.sheets || []) check(!!(manifest && manifest[alt.sheet]), `map ${id}: solo sheet "${alt.sheet}" is in the manifest`);
+    check(so.start && inMap(m, [so.start.x, so.start.y]), `map ${id}: solo start is on the map`);
+    const ents = new Set((m.entities || []).map((e) => e.id));
+    for (const key of ['high', 'low', 'vaults']) for (const t of so[key] || []) check(inMap(m, t), `map ${id}: solo ${key} tile ${JSON.stringify(t)} is on the map`);
+    const high = (t) => (so.high || []).some((h) => h[0] === t[0] && h[1] === t[1]);
+    if (so.start && so.start.level === 'high') check(high([so.start.x, so.start.y]), `map ${id}: a high start stands on the high strip`);
+    for (const l of so.links || []) {
+      check(inMap(m, l.low) && inMap(m, l.high) && high(l.high) && !high(l.low), `map ${id}: link ${JSON.stringify(l)} joins the floor to the high strip`);
+      check(['up', 'down', 'left', 'right'].includes(l.dir), `map ${id}: link dir "${l.dir}"`);
+    }
+    const done = new Set();
+    const carried = new Set();
+    for (const o of so.objectives || []) {
+      check(typeof o.id === 'string' && typeof o.done === 'string' && !done.has(o.done), `map ${id}: objective ${o.id} has an id and a flag of its own`);
+      done.add(o.done);
+      const places = ['reach', 'face', 'on'].filter((k) => o[k] !== undefined);
+      check(places.length === 1, `map ${id}: objective ${o.id} names one place (${places.join(', ') || 'none'})`);
+      for (const t of o.on || []) check(inMap(m, t), `map ${id}: objective ${o.id} tile ${JSON.stringify(t)} is on the map`);
+      for (const k of ['reach', 'face']) if (o[k]) check(inMap(m, o[k]), `map ${id}: objective ${o.id} ${k} is on the map`);
+      if (o.script) check(!!scripts[o.script], `map ${id}: objective ${o.id} script "${o.script}" exists`);
+      if (o.presses !== undefined) check(Number.isInteger(o.presses) && o.presses >= 1 && !o.reach, `map ${id}: objective ${o.id} presses`);
+      if (o.needs) check(carried.has(o.needs), `map ${id}: objective ${o.id} needs "${o.needs}", which an earlier one hands her`);
+      if (o.carry) carried.add(o.carry);
+    }
+    check((so.objectives || []).length > 0, `map ${id}: solo has objectives`);
+    for (const w of so.watchers || []) {
+      check(ents.has(w.id), `map ${id}: watcher "${w.id}" is an entity of the map`);
+      check(Array.isArray(w.every) && w.every.length === 2 && w.every[0] <= w.every[1] && w.every[0] > 0, `map ${id}: watcher ${w.id} every`);
+      for (const t of w.cone || []) check(inMap(m, t), `map ${id}: watcher ${w.id} cone tile ${JSON.stringify(t)} is on the map`);
+      if (w.first) check(!!scripts[w.first], `map ${id}: watcher ${w.id} script "${w.first}" exists`);
+    }
+    if (so.pull) check(ents.has(so.pull.id) && (!so.pull.script || !!scripts[so.pull.script]), `map ${id}: solo pull resolves`);
+    if (so.throws) {
+      const th = so.throws;
+      check(ents.has(th.from) && ents.has(th.off), `map ${id}: throws from and off are entities of the map`);
+      for (const t of [...(th.land || []), th.bag]) check(inMap(m, t), `map ${id}: throws tile ${JSON.stringify(t)} is on the map`);
+      if (th.look) check(!!scripts[th.look], `map ${id}: throws look script "${th.look}" exists`);
+    }
+  }
 });
 
 // ---------------------------------------------------------------------------------------------

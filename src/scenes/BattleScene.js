@@ -189,6 +189,20 @@ export default class BattleScene extends Phaser.Scene {
     // Sticky cannot play in four: with him on stage and no song to say so, the frame clock is in thirteen anyway.
     const grid = this.gridOnStage();
     if (beatsPerBar === 4 && grid) { beatsPerBar = 13; accents = [1, 4, 7, 10, 12]; bpm = 300; }
+    // The song's own clock, whatever the lamp is doing: a swung fight is judged on the song, not on Sticky's bar.
+    let songBpm = enc.bpm || 0; let songBeats = 4; let swung = !!enc.swing; let swingSteps = null;
+    try {
+      const id = a && typeof a.resolveSongId === 'function' ? a.resolveSongId(this.songId()) : null;
+      const song = id && a.songs && typeof a.songs.get === 'function' ? a.songs.get(id) : null;
+      if (song) { songBpm = songBpm || song.bpm; songBeats = song.beatsPerBar || 4; if (song.swing === true) swung = true; }
+    } catch { /* the shim has no songs */ }
+    this.swung = swung;
+    this.songClock = new BeatClock({
+      bpm: songBpm || 120,
+      beatsPerBar: songBeats,
+      now: () => this.time.now,
+      song: () => { try { return a && typeof a.beatInfo === 'function' ? a.beatInfo() : null; } catch { return null; } },
+    });
     return new BeatClock({
       bpm: bpm || 120,
       beatsPerBar,
@@ -219,6 +233,7 @@ export default class BattleScene extends Phaser.Scene {
     for (const g of this.lockLines.values()) g.destroy();
     this.lockLines.clear();
     this.timed = null;
+    this.dodge = null;
     if (this.hud) this.hud.destroy();
     if (this.bg) this.bg.destroy();
     this.actors.clear();
@@ -246,7 +261,13 @@ export default class BattleScene extends Phaser.Scene {
       this.setActiveActor(turn.actor.uid);
       let action;
       if (turn.needsInput) action = await this.chooseAction(turn.actor);
-      else { await this.wait(T.turn); action = this.model.decide(turn.actor); }
+      else {
+        await this.wait(T.turn);
+        action = this.model.decide(turn.actor);
+        // A move with a dodge: one press a hit, collected before the model acts (CH04_DESIGN.md "Dodges").
+        const plan = action ? this.model.dodgePlan(turn.actor.uid, action) : null;
+        if (plan && plan.hits.length) action.dodges = await this.dodgePresses(turn.actor, action, plan);
+      }
       if (this.finished) break;
       if (!this.model.act(turn.actor.uid, action)) this.model.act(turn.actor.uid, { cmd: 'tune' });
       await this.playEvents(this.model.drain());
@@ -659,6 +680,25 @@ export default class BattleScene extends Phaser.Scene {
         }
         const t = await this.pickTarget(m.targetsFor(actor.uid, 'riff', e.id));
         if (t === null) continue;
+        // Security Deposit: how much. Time Signature Change: which two names.
+        if (e.perDollar) {
+          const have = Math.max(0, m.money - m.moneySpent);
+          const rows = [];
+          for (let d = Math.min(e.perDollar.max, have); d >= 0; d--) rows.push({ id: `d${d}`, kind: 'riff', label: `$${d}`, right: `POW ${e.perDollar.pow * d}`, desc: d ? `Put down $${d}.` : 'Keep it.' });
+          const pick = await this.hud.listMenu(rows);
+          if (!pick) continue;
+          return { cmd: 'riff', riff: e.id, target: t, dollars: Number(pick.id.slice(1)) };
+        }
+        if (e.swapOrder) {
+          const next = m.upNext();
+          if (next.length < 2) { this.hud.showMessage('Nobody is left to move.'); await this.wait(500); this.hud.clearMessage(); continue; }
+          const row = (c) => ({ id: c.uid, kind: 'riff', label: c.name, right: '', desc: 'Trades places on the SETLIST.' });
+          const first = await this.hud.listMenu(next.map(row));
+          if (!first) continue;
+          const second = await this.hud.listMenu(next.filter((c) => c.uid !== first.id).map(row));
+          if (!second) continue;
+          return { cmd: 'riff', riff: e.id, target: t, swap: [first.id, second.id] };
+        }
         // A timed riff waits for one more confirm, and the press is judged against the crash.
         if (e.timed) return { cmd: 'riff', riff: e.id, target: t, timing: await this.timedPress(actor) };
         // A grid action plays one bar of thirteen, and the player taps the accents.
@@ -729,7 +769,7 @@ export default class BattleScene extends Phaser.Scene {
     const windup = v ? [`${v.sheet.key}_swing`, `${v.sheet.key}_attack`].find((k) => this.anims.exists(k)) : null;
     if (v && windup) { v.sprite.play(windup); v.sprite.anims.pause(v.sprite.anims.currentAnim.frames[0]); }
     this.hud.setLampBig(true);
-    this.hud.showMessage('Confirm on the crash.', { tip: true });
+    this.hud.showMessage(this.swung ? 'Confirm late. Behind the beat.' : 'Confirm on the crash.', { tip: true });
     services.input?.consume?.();
     const result = await new Promise((resolve) => {
       this.timed = { resolve, mode, deadline: this.time.now + TIMED_BARS * this.clock.read().barMs };
@@ -824,7 +864,8 @@ export default class BattleScene extends Phaser.Scene {
     if (input && input.justPressed('confirm')) {
       const j = this.judgeTimed(t.mode);
       this.lastJudge = j;
-      t.resolve(j.result);
+      if (j.result === 'clean') this.floatLabel('TOO CLEAN', '#c8ccd4');
+      t.resolve(j.result === 'on' ? 'on' : 'off');
     } else if (this.time.now >= t.deadline) {
       this.lastJudge = { result: 'off', offsetMs: null, timeout: true };
       t.resolve('off');
@@ -847,12 +888,172 @@ export default class BattleScene extends Phaser.Scene {
 
   /** Judge a press against the crash the drummer actually plays: the lamp's, unless he is off it. */
   judgeTimed(mode) {
+    // A swung fight: every timed riff is judged on the late window (CH04_DESIGN.md "Swing").
+    if (this.swung && this.songClock) return this.songClock.judgeSwing(mode);
     if (!(this.model && this.model.drummerDrift)) return this.clock.judge(mode);
     const info = this.clock.read();
     const now = info.bar * info.barMs + info.inBar;
     const offsetMs = Math.min(...[info.bar, info.bar + 1].map((k) => Math.abs(now - (k * info.barMs + this.driftFor(k)))));
     const windowMs = TIMING_WINDOWS[mode] ?? TIMING_WINDOWS.normal;
     return { result: offsetMs <= windowMs ? 'on' : 'off', offsetMs, windowMs, drift: true };
+  }
+
+  // ---- dodges (docs/chapters/CH04_DESIGN.md "Dodges", "Swing", "Volleys and syllables") --------------------------
+
+  /** Where the song is, in ms since it started, on the song's own clock. */
+  songNow() {
+    const info = this.songClock.read();
+    return { ms: info.bar * info.barMs + info.inBar, beatMs: info.barMs / info.beatsPerBar };
+  }
+
+  /** A small word that lifts off the middle of the stage and fades: TOO CLEAN, DODGE. */
+  floatLabel(text, color = '#f8d820', x = Math.round(WIDTH / 2), y = 112) {
+    const label = this.add.text(x, y, text, { fontFamily: PIXEL_FONT, fontSize: '8px', color, resolution: 1 }).setOrigin(0.5, 0.5).setDepth(DEPTH.fx + 5);
+    label.setShadow(1, 1, '#141018', 0, false, true);
+    this.tweens.add({ targets: label, y: y - 8, alpha: 0, duration: scaleMs(600), delay: scaleMs(200), onComplete: () => label.destroy() });
+  }
+
+  /**
+   * One press a hit. Each hit is an object that crosses from the enemy to its target and arrives on the grid the
+   * move names: `swing` lands on the second eighth of a beat, two thirds through it. A ring closes on the target
+   * as it comes. A confirm inside the TIMING window of an arrival dodges that hit; a confirm anywhere else spends
+   * the next one. Members who cannot dodge get no ring. TIMING: AUTO dodges everything, as does autoAdvance with
+   * nothing forced. `__slime.dodge = 'all' | 'none' | [1, 0, ...]` forces the answer.
+   * @returns {Promise<number[]>} 1 for each hit dodged, in the plan's order
+   */
+  async dodgePresses(actor, action, plan) {
+    const n = plan.hits.length;
+    const forced = typeof window !== 'undefined' && window.__slime ? window.__slime.dodge : null;
+    const mode = (services.settings && services.settings.timing) || 'normal';
+    let answer = null;
+    if (forced === 'all') answer = plan.hits.map((h) => (h.can ? 1 : 0));
+    else if (forced === 'none') answer = plan.hits.map(() => 0);
+    else if (Array.isArray(forced)) answer = plan.hits.map((h, i) => (h.can && forced[i % forced.length] ? 1 : 0));
+    else if (mode === 'auto' || (this.ui && this.ui.autoAdvance)) answer = plan.hits.map((h) => (h.can ? 1 : 0));
+    this.lastDodge = { grid: plan.grid, hits: n, forced: answer !== null, result: answer };
+    const move = this.model.moveFor(actor, action.skill) || {};
+    const from = this.actors.get(actor.uid);
+    this.hud.showMessage(`${actor.name}: ${move.name || action.skill}!`);
+    if (from) this.playAnim(actor.uid, move.anim || 'attack');
+    // Sticky takes syllables out of a volley before it is thrown.
+    if (plan.volley && plan.knocked) {
+      const knocker = this.model.volleyKnocker();
+      if (knocker) this.drummerHit(knocker, 'accent');
+      this.sfx('tin_clank', 'cymbal');
+      this.floatLabel('CLANG', '#f8d820', from ? from.root.x : WIDTH / 2, from ? from.root.y - 30 : 112);
+      await this.wait(260);
+    }
+    // When each one lands: the first swung eighth at least two beats off, then one a beat.
+    const { ms, beatMs } = this.songNow();
+    const lateOf = (k) => k * beatMs + (plan.grid === 'swing' ? (beatMs * 2) / 3 : 0);
+    let k = Math.ceil((ms + beatMs * 2) / beatMs);
+    const quick = answer !== null;
+    const objs = plan.hits.map((h, i) => {
+      const tv = this.actors.get(h.target);
+      const x0 = from ? from.root.x : WIDTH / 2, y0 = from ? from.root.y - 20 : FEET_Y - 20;
+      const x1 = tv ? tv.root.x : WIDTH / 2, y1 = tv ? tv.root.y - 12 : STAGE_Y - 12;
+      const label = h.word ? String(h.word).replace(/_/g, '-').toUpperCase() : null;
+      const key = h.word ? `word_${h.word}` : null;
+      const obj = key && this.textures.exists(key) ? this.add.image(x0, y0, key, 0).setOrigin(0.5, 0.5)
+        : (label ? this.add.text(x0, y0, label, { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#f8f8f8', resolution: 1 }).setOrigin(0.5, 0.5).setShadow(1, 1, '#141018', 0, false, true)
+          : this.add.rectangle(x0, y0, 6, 6, 0xf8d820, 1).setOrigin(0.5, 0.5));
+      obj.setDepth(DEPTH.fx + 2).setVisible(false);
+      const ring = h.can && !quick ? this.add.graphics().setDepth(DEPTH.fx + 1) : null;
+      return { i, h, obj, ring, x0, y0, x1, y1, at: quick ? ms + 180 + i * 120 : lateOf(k + i), leave: quick ? ms + i * 120 : lateOf(k + i) - beatMs * 2, state: 'pending' };
+    });
+    services.input?.consume?.();
+    const result = await new Promise((resolve) => {
+      this.dodge = { resolve, objs, mode, answer, plan, started: this.time.now, beatMs, lastMs: ms, lateOf: plan.grid === 'swing' ? 2 / 3 : 0 };
+    });
+    this.dodge = null;
+    for (const o of objs) { if (o.ring) o.ring.destroy(); if (o.obj && o.obj.active) o.obj.destroy(); }
+    this.hud.clearMessage();
+    if (this.lastDodge) this.lastDodge.result = result;
+    return result;
+  }
+
+  /** The dodge, once a frame: the objects fly, the rings close, a press is judged, and each arrival is resolved. */
+  updateDodge() {
+    const d = this.dodge;
+    if (!d) return;
+    const { ms, beatMs } = this.songNow();
+    // The clock can change under a dodge: the song comes in a moment after the fight opens, and then it is the
+    // song's bar that counts. Everything still in the air is put back on the new clock, in the same order.
+    if (!d.answer && (ms < d.lastMs - 50 || Math.abs(beatMs - d.beatMs) > 1)) {
+      d.beatMs = beatMs;
+      let k = Math.ceil((ms + beatMs * 2) / beatMs);
+      for (const o of d.objs) {
+        if (o.state === 'done') continue;
+        o.at = (k + d.lateOf) * beatMs;
+        o.leave = o.at - beatMs * 2;
+        o.obj.setVisible(false);
+        if (o.ring) o.ring.clear();
+        k += 1;
+      }
+    }
+    d.lastMs = ms;
+    const windowMs = TIMING_WINDOWS[d.mode] ?? TIMING_WINDOWS.normal;
+    const input = services.input;
+    if (!d.answer && input && input.justPressed('confirm')) {
+      // The nearest hit still in the air that somebody can dodge.
+      const open = d.objs.filter((o) => o.state === 'pending' && o.h.can);
+      let best = null;
+      for (const o of open) if (!best || Math.abs(o.at - ms) < Math.abs(best.at - ms)) best = o;
+      if (best && Math.abs(best.at - ms) <= windowMs) {
+        const j = d.plan.grid === 'swing' ? this.songClock.judgeSwing(d.mode) : { result: 'on' };
+        if (j.result === 'clean') { best.state = 'hit'; this.floatLabel('TOO CLEAN', '#c8ccd4', best.x1, best.y1 - 10); }
+        else { best.state = 'dodged'; this.sfx('whoosh', 'miss'); }
+      } else {
+        // A press on nothing spends the next one: it is going to land.
+        const next = open.sort((a, b) => a.at - b.at)[0];
+        if (next) {
+          next.state = 'hit';
+          const clean = d.plan.grid === 'swing' && this.songClock.judgeSwing(d.mode).result === 'clean';
+          this.floatLabel(clean ? 'TOO CLEAN' : 'EARLY', '#c8ccd4', next.x1, next.y1 - 10);
+        }
+      }
+    }
+    let live = 0;
+    for (const o of d.objs) {
+      if (o.state === 'done') continue;
+      live += 1;
+      if (ms < o.leave) continue;
+      const t = Math.max(0, Math.min(1, (ms - o.leave) / Math.max(1, o.at - o.leave)));
+      o.obj.setVisible(true);
+      // An arc, on whole pixels.
+      o.obj.x = Math.round(o.x0 + (o.x1 - o.x0) * t);
+      o.obj.y = Math.round(o.y0 + (o.y1 - o.y0) * t - Math.sin(t * Math.PI) * 28);
+      if (o.ring) {
+        o.ring.clear();
+        if (o.state === 'pending') { o.ring.lineStyle(1, 0xf8d820, 1); o.ring.strokeCircle(o.x1, o.y1, Math.round(4 + (1 - t) * 18)); o.ring.lineStyle(1, 0xf8f8f8, 0.7); o.ring.strokeCircle(o.x1, o.y1, 4); }
+      }
+      if (ms >= o.at + (d.answer ? 0 : windowMs)) {
+        const dodged = d.answer ? !!d.answer[o.i] : o.state === 'dodged';
+        o.result = dodged ? 1 : 0;
+        o.state = 'done';
+        if (o.ring) o.ring.clear();
+        if (dodged) {
+          // It goes past and lands in the wings.
+          this.tweens.add({ targets: o.obj, x: o.x1 + (o.x1 >= o.x0 ? 60 : -60), y: o.y1 - 30, alpha: 0, duration: scaleMs(260), onComplete: () => o.obj.destroy() });
+        } else o.obj.destroy();
+      }
+    }
+    // Everything has landed or gone past, or the clock has stopped answering: four bars is the longest it can take.
+    const stuck = this.time.now - d.started > d.beatMs * (16 + d.objs.length);
+    if (!live || stuck) d.resolve(d.objs.map((o) => (stuck && o.state !== 'done' ? (d.answer ? (d.answer[o.i] ? 1 : 0) : (o.state === 'dodged' ? 1 : 0)) : (o.result || 0))));
+  }
+
+  /**
+   * Earl is the tell: in a swung fight a low pip beside the lamp lights on every swung eighth, the first and the
+   * third step of each beat, which is where the song's swing voice plays.
+   */
+  updateSwingPip() {
+    if (!this.swung || !this.songClock || !this.hud) { if (this.swingPip) this.swingPip.setVisible(false); return; }
+    if (!this.swingPip) this.swingPip = this.add.rectangle(92, 19, 4, 4, 0x3a3a4a, 1).setOrigin(0, 0).setDepth(DEPTH.icons);
+    const sw = this.songClock.swing();
+    const lit = sw.pos < 60 || (sw.pos >= (sw.beatMs * 2) / 3 && sw.pos < (sw.beatMs * 2) / 3 + 60);
+    this.swingPip.setVisible(this.hud.visible !== false).setFillStyle(lit ? 0xf8d820 : 0x3a3a4a, 1);
+    if (this.dodge) this.swingPip.setPosition(Math.round(WIDTH / 2) - 2, 96).setScale(2); else this.swingPip.setPosition(92, 19).setScale(1);
   }
 
   /** The sprite's resting animation: a held pose while HIDING or BURROWED or holding a lock, else its idle loop. */
@@ -901,6 +1102,8 @@ export default class BattleScene extends Phaser.Scene {
     this.updateBeat();
     this.updateTimed();
     this.updateGrid();
+    this.updateDodge();
+    this.updateSwingPip();
     this.updateDeadline(delta);
     const input = services.input;
     if (this.hud && this.hud.hasMenu() && input && !(this.ui && this.ui.isBusy())) {
@@ -1468,6 +1671,30 @@ export default class BattleScene extends Phaser.Scene {
       const pencil = this.add.rectangle(spr.x + 6, spr.y - 13, 1, 3, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.enemy + 1);
       for (let i = 0; i < 3; i++) { pencil.x = spr.x + 5 + (i % 2) * 2; await this.frames(4); }
       pad.destroy(); pencil.destroy();
+    } else if (ev.fx === 'inch') {
+      // A fixture moves a little toward the wings and stays there (the session players, a round at a time).
+      const v = this.actors.get(ev.uid) || [...this.actors.values()].find((x) => x.c.id === ev.uid);
+      if (!v || !v.root) return;
+      const to = v.root.x + (Number(ev.dx) || 4);
+      v.inched = (v.inched || 0) + (Number(ev.dx) || 4);
+      await new Promise((resolve) => this.tweens.add({ targets: v.root, x: to, duration: scaleMs(ev.ms || 500), onUpdate: () => { v.root.x = Math.round(v.root.x); }, onComplete: resolve }));
+    } else if (ev.fx === 'chairBack') {
+      // Somebody pushes a chair back an inch: the sheet's own `chair` animation when it has one, else two pixels.
+      const v = this.actors.get(ev.uid) || [...this.actors.values()].find((x) => x.c.id === ev.uid);
+      if (!v || !v.root) return;
+      this.sfx('chair_scrape', 'cursor', { volume: 0.5 });
+      const key = `${v.sheet.key}_chair`;
+      if (this.anims.exists(key)) { v.sprite.play(key); const rest = this.restKey(v); if (rest) v.sprite.chain(rest); await this.wait(300); return; }
+      v.root.y -= 2; await this.frames(10);
+    } else if (ev.fx === 'slide') {
+      // A watcher crosses to somewhere else at the back of the room.
+      const spr = this.watchers.get(ev.id);
+      if (!spr) return;
+      const x = Number.isFinite(ev.x) ? ev.x : spr.x, y = Number.isFinite(ev.y) ? ev.y : spr.y;
+      await new Promise((resolve) => this.tweens.add({ targets: spr, x, y, duration: scaleMs(ev.ms || 800), onUpdate: () => { spr.x = Math.round(spr.x); spr.y = Math.round(spr.y); }, onComplete: resolve }));
+    } else if (ev.fx === 'unwatch') {
+      const spr = this.watchers.get(ev.id);
+      if (spr) { spr.destroy(); this.watchers.delete(ev.id); }
     } else if (ev.fx === 'shockwave') {
       // The chord goes through the glass: a white flash from the middle of the room, and the room shakes.
       const flash = this.add.rectangle(0, 0, 256, 224, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.fx);

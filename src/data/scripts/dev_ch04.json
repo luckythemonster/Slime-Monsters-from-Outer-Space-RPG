@@ -1,0 +1,88 @@
+{
+  "dev_ops_begin": [
+    {
+      "set": {
+        "flags.solo_dev_ops": true
+      }
+    },
+    {
+      "teleport": {
+        "map": "dev_ops",
+        "x": 12,
+        "y": 1,
+        "facing": "down",
+        "fade": false
+      }
+    }
+  ],
+  "dev_ops_board": [
+    {
+      "say": "DEV: the board comes up. One mine.",
+      "who": "narrator"
+    }
+  ],
+  "dev_ops_look": [
+    {
+      "say": "DEV: a sack. She looks at it.",
+      "who": "narrator"
+    }
+  ],
+  "dev_ops_talk": [
+    {
+      "say": "DEV: nobody turns to face her.",
+      "who": "narrator"
+    }
+  ],
+  "dev_ops_look_treat": [
+    {
+      "say": "DEV: a treat on the floor.",
+      "who": "narrator"
+    }
+  ],
+  "dev_ops_pull": [
+    {
+      "say": "DEV: not like this.",
+      "who": "narrator"
+    }
+  ],
+  "dev_ops_seen_first": [
+    {
+      "say": "DEV: she is a dog on the floor.",
+      "who": "narrator"
+    }
+  ],
+  "dev_ops_done": [
+    {
+      "say": "DEV: she waits under the table.",
+      "who": "narrator"
+    },
+    {
+      "set": {
+        "flags.solo_dev_ops": false
+      }
+    },
+    {
+      "teleport": {
+        "map": "dev_ops",
+        "x": 3,
+        "y": 4,
+        "facing": "right",
+        "fade": false
+      }
+    }
+  ],
+  "dev_ops_card": [
+    {
+      "card": {
+        "lines": [
+          "PRINCESS BAJONKA",
+          "VS. PETE"
+        ],
+        "sub": "DEV",
+        "pattern": "linoleum",
+        "ms": 1200,
+        "skipAfter": 0
+      }
+    }
+  ]
+}

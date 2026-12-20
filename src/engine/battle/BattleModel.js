@@ -30,6 +30,8 @@ export const EVENT_TYPES = [
   'noise', 'shush', 'bubble', 'talk', 'bar', 'legend', 'bajonka', 'stack', 'serve',
   // Chapter 3, the mansion: the 13-step grid, cracks in what is rated for four-four, the stage bars.
   'grid', 'crack', 'stageBar',
+  // Chapter 4: a volley of word objects with a dodge each.
+  'volley',
 ];
 
 export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
@@ -43,7 +45,11 @@ const ENCORE_PCT = 25;
 /** Toon a timed action adds when it lands on the crash (docs/chapters/CH02_DESIGN.md "The beat"). */
 export const TOON_ON_CRASH = 6;
 /** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
-export const PASSIVES = ['lock_in', 'second_opinion', 'sincerity', 'lean_into_it', 'dont_hug_him', 'glued_on'];
+export const PASSIVES = ['lock_in', 'second_opinion', 'sincerity', 'lean_into_it', 'dont_hug_him', 'glued_on', 'rhythm_guitar', 'lands_on_its_feet', 'bakers_dozen'];
+/** Rhythm Guitar (Diego, STRAT, tier 2): Lucky's GUITAR riffs while Diego stands. */
+export const RHYTHM_GUITAR_MULT = 1.15;
+/** Baker's Dozen (Sticky, WORKSHOP, tier 2): every thirteenth item the band uses is not used up. */
+export const BAKERS_DOZEN = 13;
 /** Lock In: Phoenix's bonus when their action follows the drummer's. */
 export const LOCK_IN_MULT = 1.3;
 
@@ -498,7 +504,7 @@ export class BattleModel {
       else if (r.money && this.money - this.moneySpent < r.money) reason = `needs $${r.money}`;
       else if (r.timed && !this.drummer()) reason = 'needs a drummer';
       else if ((r.target || 'enemy') === 'enemy' && r.pow && this.targetable('enemy').length === 0) reason = 'Nothing to hit.';
-      return { id, kind: 'riff', label: r.name, cost, disabled: !!reason, reason, desc: r.desc || '', target: r.target || 'enemy', timed: !!r.timed, grid: !!r.grid };
+      return { id, kind: 'riff', label: r.name, cost, disabled: !!reason, reason, desc: r.desc || '', target: r.target || 'enemy', timed: !!r.timed, grid: !!r.grid, perDollar: r.perDollar || null, swapOrder: !!r.swapOrder };
     });
   }
 
@@ -738,6 +744,24 @@ export class BattleModel {
     }
   }
 
+  /** Polyrhythm: a hit that comes round again as the round ends, at a share of its POW. */
+  ringRepeats() {
+    for (const c of this.party()) {
+      const rep = c.repeat;
+      if (!rep) continue;
+      c.repeat = null;
+      if (!this.isAlive(c) || this.ended) continue;
+      const r = this.moveFor(c, rep.riff);
+      let t = this.find(rep.target);
+      if (!t || !this.isAlive(t) || hasFlag(t, 'untargetable')) t = this.targetable('enemy')[0] || null;
+      if (!r || !t) continue;
+      this.text(`${c.name} comes round again.`);
+      this.emit({ type: 'anim', who: c.uid, key: r.anim || 'riff' });
+      this.applyMove(c, { ...r, pow: Math.floor(r.pow * rep.mult), repeatEnd: 0 }, [t], 'riff');
+      this.checkEnd();
+    }
+  }
+
   endRound() {
     for (const c of this.combatants) {
       if (!c.present) continue;
@@ -759,6 +783,8 @@ export class BattleModel {
         if (!this.compounded && c.traits.compoundLine) { this.compounded = true; this.text(c.traits.compoundLine); }
       }
     }
+    this.ringRepeats();
+    if (this.ended) return;
     // The end of every round puts letters out (the map's `decay`).
     if (this.noise) this.addNoise(-this.noise.decay, 'decay');
     this.emit({ type: 'roundEnd', n: this.round });
@@ -1082,6 +1108,19 @@ export class BattleModel {
     if (r.notSelf && !this.living('party').some((c) => c !== actor)) return false;
     if (r.target === 'fallen' && !this.fallen().length) { this.text('Nobody is down.'); return false; }
     if (r.money) { if (this.money - this.moneySpent < r.money) return false; this.moneySpent += r.money; }
+    // Time Signature Change: two names on this round's SETLIST trade places. With nobody left to swap it is refused.
+    if (r.swapOrder) {
+      const pair = this.swapPair(a.swap);
+      if (!pair) { this.text('Nobody is left to move.'); return false; }
+      a.swap = pair;
+    }
+    // Security Deposit: up to `max` dollars, POW `pow` a dollar. Unasked (a test, AUTO), it pays all it can.
+    let dollars = 0;
+    if (r.perDollar) {
+      const have = Math.max(0, this.money - this.moneySpent);
+      dollars = Math.max(0, Math.min(r.perDollar.max, have, a.dollars === undefined ? r.perDollar.max : Math.floor(Number(a.dollars) || 0)));
+      a.dollars = dollars;
+    }
     if (this.freeRiff && actor.side === 'party') { this.freeRiff = false; if (r.amp) this.text('That one is on the house.'); }
     this.changeAmp(actor, -cost);
     if (r.once === 'fight') actor.usedOnce.add(r.id);
@@ -1100,6 +1139,16 @@ export class BattleModel {
     if (r.notSelf) targets = targets.filter((t) => t !== actor);
     if (r.notSelf && !targets.length) targets = this.living('party').filter((c) => c !== actor).slice(0, 1);
     let move = r;
+    if (r.perDollar) {
+      this.moneySpent += dollars;
+      move = { ...move, pow: r.perDollar.pow * dollars };
+      this.text(dollars ? `${actor.name} puts down $${dollars}.` : `${actor.name} keeps the deposit.`);
+    }
+    // Inner Truth: stronger the further Lucky's color is from pastel.
+    if (r.moodPow) move = { ...move, pow: r.moodPow[actor.mood || 'calm'] ?? r.pow };
+    // No Solo: more for each bandmate who has already acted this round.
+    if (r.actedBonus) move = { ...move, pow: move.pow + r.actedBonus * this.living('party').filter((c) => c !== actor && c.acted).length };
+    if (r.swapOrder) this.swapOrder(a.swap[0], a.swap[1]);
     if (r.bandBonus && !this.noBandBonus && [...this.riffedThisRound].some((uid) => uid !== actor.uid)) move = { ...r, pow: Math.floor((r.pow * (100 + r.bandBonus)) / 100) };
     // Walking Line: each use in a row adds to the POW, up to `ramp.max` times.
     if (r.ramp) {
@@ -1129,6 +1178,19 @@ export class BattleModel {
       this.updateMood(actor);
     }
     if (r.selfTuning) actor.tuning = true;
+    if (r.ampGain) this.changeAmp(actor, r.ampGain);
+    if (r.bandStatus) for (const m of this.living('party')) this.inflict(m, r.bandStatus.id, r.bandStatus.turns);
+    // Officially: every status on everyone ends, friend and enemy. What the story pinned stays.
+    if (r.clearAll) {
+      for (const c of this.combatants) {
+        if (!c.present || !this.isAlive(c)) continue;
+        for (const id of clearStatuses(c)) this.emit({ type: 'status', target: c.uid, status: id, on: false });
+        this.updateMood(c);
+      }
+      this.text('Officially, nothing is wrong with anyone.');
+    }
+    // Polyrhythm: the hit comes round again when the round ends, at a share of its POW.
+    if (r.repeatEnd && targets[0]) actor.repeat = { riff: r.id, target: targets[0].uid, mult: r.repeatEnd, round: this.round };
     if (r.freeNextRiff) this.freeRiff = true;
     if (r.echo && targets[0]) actor.echo = { riff: r.id, target: targets[0].uid, round: this.round + 1 };
     if (r.keepTurn) this.extraTurn = actor.uid;
@@ -1204,6 +1266,8 @@ export class BattleModel {
         if (landed && actor.traits && actor.traits.grid13 && !move.groupHits) this.addCrack(t);
       }
     }
+    // Every accent Sticky lands is one more syllable out of the next volley, three more at most.
+    if (actor.traits && actor.traits.grid13) this.volleyAccents = Math.min(3, (this.volleyAccents || 0) + Math.max(0, (res.landed || 0) - 1));
     this.hook('onGrid', actor, { landed: res.landed, taps: land, move: move.id || null });
     return res;
   }
@@ -1277,10 +1341,14 @@ export class BattleModel {
     else if (eff.revive) targets = this.resolveItemTarget(a.target, this.fallen());
     else targets = this.resolveItemTarget(a.target, this.living('party'));
     if (!targets.length) return false;
-    entry.qty -= 1;
-    this.itemsUsed.push(a.item);
+    // Baker's Dozen: the band's thirteenth item, and every thirteenth after it, is not used up.
+    const count = (Number(this.vars.itemsUsed) || 0) + 1;
+    this.vars.itemsUsed = count;
+    const kept = count % BAKERS_DOZEN === 0 && this.party().some((c) => this.hasNode(c, 'bakers_dozen'));
+    if (!kept) { entry.qty -= 1; this.itemsUsed.push(a.item); }
     this.emit({ type: 'sfx', name: 'item' });
     this.text(`${actor.name} uses ${it.name}.`);
+    if (kept) this.text(`A baker's dozen. The ${it.name} is still there.`);
     for (const t of targets) {
       if (eff.revive && t.ko) this.revive(t, Math.floor((t.maxHp * eff.revive) / 100));
       if (eff.hp) this.healHp(t, eff.hp);
@@ -1536,11 +1604,128 @@ export class BattleModel {
     }
     const fired = a.locked ? actor.lock : null;
     if (fired) this.clearLock(actor); // the shot is away: the reticle comes off before the damage lands
+    if (move.volley) { this.throwVolley(actor, move, a); return true; }
+    // A move with a dodge: the scene judged one press a hit and passes them in. Nothing is rolled.
+    this.dodgeQueue = move.dodge ? { list: [].concat(a.dodges || []), i: 0 } : null;
     this.applyMove(actor, move, targets, 'skill');
+    this.dodgeQueue = null;
     // A move that works on its own bar (the Great Tuber's Spiral: it talks itself back up). A held bar does not rise.
     if (move.bar && actor.bar) this.changeBar(actor, move.bar, { source: move.id || 'skill' });
     for (const id of move.clearSelf || []) if (removeStatus(actor, id)) this.emit({ type: 'status', target: actor.uid, status: id, on: false });
     return true;
+  }
+
+  // ---- Time Signature Change (docs/PROGRESSION.md, Phoenix, BRAIN, tier 2) -----------------------------------
+
+  /** Who has not had their turn yet this round, in SETLIST order. */
+  upNext() {
+    return this.order.slice(this.turnIndex + 1).map((u) => this.find(u)).filter((c) => c && this.isAlive(c) && !c.acted);
+  }
+
+  /** The two names to swap: the pair asked for if both are still to come, else the next enemy and the last ally. */
+  swapPair(pair) {
+    const next = this.upNext();
+    if (Array.isArray(pair) && pair.length === 2) {
+      const [a, b] = pair.map((u) => next.find((c) => c.uid === u));
+      return a && b && a !== b ? [a.uid, b.uid] : null;
+    }
+    const foe = next.find((c) => c.side === 'enemy');
+    const friend = [...next].reverse().find((c) => c.side === 'party');
+    if (foe && friend && next.indexOf(friend) > next.indexOf(foe)) return [foe.uid, friend.uid];
+    return next.length >= 2 ? [next[0].uid, next[next.length - 1].uid] : null;
+  }
+
+  /** Two names on this round's SETLIST trade places. */
+  swapOrder(a, b) {
+    const i = this.order.indexOf(a);
+    const j = this.order.indexOf(b);
+    if (i <= this.turnIndex || j <= this.turnIndex || i === j) return false;
+    [this.order[i], this.order[j]] = [this.order[j], this.order[i]];
+    this.emit({ type: 'setlist', order: this.getTurnOrder() });
+    const A = this.find(a); const B = this.find(b);
+    this.text(`${A.name} and ${B.name} trade places.`);
+    return true;
+  }
+
+  // ---- dodges and volleys (docs/chapters/CH04_DESIGN.md "Dodges", "Volleys and syllables") --------------------
+
+  /** A member who is TUNING, STUCK or DAZED cannot dodge. */
+  canDodge(c) {
+    return !!c && c.side === 'party' && this.isAlive(c) && !c.tuning && !hasStatus(c, 'STUCK') && !hasStatus(c, 'DAZED');
+  }
+
+  /** Who on the band's side knocks syllables out of the air: a standing member on the 13-step grid (Sticky). */
+  volleyKnocker() {
+    return this.living('party').find((c) => c.traits && c.traits.grid13 && !hasStatus(c, 'HIDING')) || null;
+  }
+
+  /**
+   * What an enemy's move is about to throw, so the scene can ask for a press a hit before the model acts. It fixes
+   * the action's targets (and a volley's throws) so that `act` does exactly what was shown. Returns null for a move
+   * with no dodge, else `{ grid, hits: [{ target, can, word }] }`, one entry a hit in the order they land.
+   */
+  dodgePlan(uid, a) {
+    const actor = this.find(uid);
+    const move = actor && a && a.cmd === 'skill' ? this.moveFor(actor, a.skill) : null;
+    if (!move || !move.dodge || (move.telegraph && !a.locked)) return null;
+    if (move.volley) {
+      if (!a.volley) a.volley = this.planVolley(actor, move);
+      return { grid: move.dodge, volley: true, knocked: a.volley.knocked, hits: a.volley.throws.map((t) => ({ target: t.target, can: this.canDodge(this.find(t.target)), word: t.word })) };
+    }
+    let targets = (a.target || []).map((u) => this.find(u)).filter((t) => t && this.isAlive(t));
+    if (!targets.length) targets = AI.resolveTargets(this, actor, a.mode || move.target || 'random', move);
+    a.target = targets.map((t) => t.uid);
+    const hits = [];
+    for (const t of targets) if (t.side === 'party' && move.pow) for (let h = 0; h < (move.hits || 1); h++) hits.push({ target: t.uid, can: this.canDodge(t), word: move.word || null });
+    return { grid: move.dodge, hits };
+  }
+
+  /** Decide a volley: how many syllables Sticky takes out of it, and who each of the rest is thrown at. */
+  planVolley(actor, move) {
+    const v = move.volley;
+    const knocker = this.volleyKnocker();
+    const knocked = knocker ? Math.min(v.count, 1 + Math.min(3, this.volleyAccents || 0)) : 0;
+    const words = [].concat(v.words || ['bip']);
+    const throws = [];
+    for (let i = 0; i < v.count - knocked; i++) {
+      const pool = this.living('party').filter((c) => !hasStatus(c, 'HIDING') && !hasFlag(c, 'untargetable'));
+      if (!pool.length) break;
+      throws.push({ target: this.rng.pick(pool).uid, word: words[i % words.length] });
+    }
+    return { knocked, by: knocker ? knocker.uid : null, throws };
+  }
+
+  /** Throw a volley: one event the scene plays as a single sequence, then each syllable lands or goes past. */
+  throwVolley(actor, move, a) {
+    const plan = a.volley || this.planVolley(actor, move);
+    const dodges = [].concat(a.dodges || []);
+    this.volleyAccents = 0;
+    const throws = plan.throws.map((t, i) => {
+      const target = this.find(t.target);
+      return { ...t, dodged: !!dodges[i] && this.canDodge(target) };
+    });
+    this.emit({ type: 'volley', who: actor.uid, knocked: plan.knocked, by: plan.by, grid: move.dodge || null, throws });
+    if (plan.knocked) {
+      const words = [].concat(move.volley.words || ['bip']);
+      const gone = String(words[(plan.throws.length) % words.length] || 'bip').toUpperCase();
+      this.text(plan.knocked === 1 ? `CLANG. One ${gone} leaves the air.` : `CLANG. ${plan.knocked} syllables leave the air.`);
+    }
+    const hit = { ...move.volley, id: move.id, name: move.name, alwaysHit: true, status: move.status, noCrit: true };
+    let landed = 0;
+    for (const t of throws) {
+      const target = this.find(t.target);
+      if (!target || !this.isAlive(target)) continue;
+      if (t.dodged) {
+        this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source: 'skill', dodged: true });
+        this.actionStats.misses += 1;
+        continue;
+      }
+      const r = this.attack(actor, target, hit, { source: 'skill' });
+      if (r.hit) landed += 1;
+    }
+    if (throws.length && !landed) this.text(move.dodgeText || 'Every syllable goes past.');
+    this.hook('onVolley', actor, { thrown: throws.length, landed, knocked: plan.knocked });
+    return { thrown: throws.length, landed };
   }
 
   // ---- telegraphed skills (TARGETED) -------------------------------------------------------------
@@ -1666,6 +1851,12 @@ export class BattleModel {
         this.updateMood(target);
       }
 
+      // Sub Drop: what it strips comes off whether or not the hit lands.
+      for (const id of move.strips || []) if (removeStatus(target, id)) this.emit({ type: 'status', target: target.uid, status: id, on: false });
+      // Sorry About Your Divorce: every buff comes off.
+      if (move.stripBuffs) for (const id of buffs(target)) { removeStatus(target, id); this.emit({ type: 'status', target: target.uid, status: id, on: false }); }
+      // Math Test: more than one status at once.
+      for (const st of move.statuses || []) if (this.statusFits(st, target) && this.rng.chance(st.chance ?? 100)) this.inflict(target, st.id, st.turns);
       if (!move.pow) {
         if (move.status && this.statusFits(move.status, target) && (move.status.chance !== undefined ? this.rng.chance(move.status.chance) : true)) this.inflict(target, move.status.id, move.status.turns);
         // A move that only drains AMP (a canape's Pairing Note).
@@ -1703,7 +1894,22 @@ export class BattleModel {
     // A timed action is not rolled: the press was the roll. It always connects.
     const alwaysHit = !!timing || !!move.alwaysHit || gear.some((g) => g.hit100) || !!actor.hit100;
     const noCrit = !!move.noCrit || gear.some((g) => g.noCrit) || !!actor.noCrit || hasFlag(actor, 'noCrit');
-    const hitPct = F.hitChance({ attSpd: ea.spd, tgtSpd: et.spd, accMod: move.acc || 0, outOfTune: hasStatus(actor, 'OUT_OF_TUNE'), alwaysHit });
+    let hitPct = F.hitChance({ attSpd: ea.spd, tgtSpd: et.spd, accMod: move.acc || 0, outOfTune: hasStatus(actor, 'OUT_OF_TUNE'), alwaysHit });
+    // Loud, Not Right: a flat chance, and it cannot miss once the room is at `sureAtToon`.
+    if (move.hitPct !== undefined && !alwaysHit) hitPct = move.sureAtToon !== undefined && this.toonLevel >= move.sureAtToon ? 100 : move.hitPct;
+    // Duct Tape: the next hit on the holder is absorbed, and that spends it.
+    if (hasStatus(target, 'TAPED') && actor.side !== target.side && move.pow) {
+      removeStatus(target, 'TAPED');
+      this.emit({ type: 'status', target: target.uid, status: 'TAPED', on: false });
+      this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source });
+      this.emit({ type: 'sfx', name: 'miss' });
+      this.text('The tape takes it.');
+      this.actionStats.misses += 1;
+      if (move.dodge && this.dodgeQueue && target.side === 'party') this.dodgeQueue.i += 1;
+      return { hit: false, crit: false, dmg: 0, ko: false };
+    }
+    // Rhythm Guitar: Lucky's GUITAR riffs, while Diego stands.
+    if (isParty && move.branch === 'guitar' && source === 'riff' && this.living('party').some((c) => c !== actor && this.hasNode(c, 'rhythm_guitar'))) extraMult *= RHYTHM_GUITAR_MULT;
     // Flying Squirrel: flat on the floor, the next PHYS hit goes over. That spends it.
     if (hasStatus(target, 'FLAT') && [].concat(move.freq || actor.freq || 'PHYS').includes('PHYS')) {
       removeStatus(target, 'FLAT');
@@ -1715,7 +1921,20 @@ export class BattleModel {
       return { hit: false, crit: false, dmg: 0, ko: false };
     }
     if (actor.lockedIn) extraMult *= LOCK_IN_MULT;
-    if (!timing && !this.rng.chance(hitPct)) {
+    // A hit with a dodge is not rolled either: the press decided it. A member who cannot dodge is hit.
+    let dodgeAsked = false;
+    if (move.dodge && this.dodgeQueue && target.side === 'party') {
+      dodgeAsked = true;
+      const pressed = !!this.dodgeQueue.list[this.dodgeQueue.i++];
+      if (pressed && this.canDodge(target)) {
+        this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source, dodged: true });
+        this.emit({ type: 'sfx', name: 'miss' });
+        if (move.dodgeText) this.text(String(move.dodgeText).replace('{target}', target.name));
+        this.actionStats.misses += 1;
+        return { hit: false, crit: false, dmg: 0, ko: false, dodged: true };
+      }
+    }
+    if (!timing && !dodgeAsked && !this.rng.chance(hitPct)) {
       this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source });
       this.emit({ type: 'sfx', name: 'miss' });
       this.actionStats.misses += 1;
@@ -1816,11 +2035,19 @@ export class BattleModel {
     let dmg = Math.max(0, Math.floor(amount));
     const floor = target.minHp || (target.side === 'party' && this.invincible ? 1 : 0);
     if (floor > 0) dmg = Math.min(dmg, Math.max(0, target.hp - floor));
+    // Lands On Its Feet: once a fight, a killing hit leaves its owner at 1 HP.
+    let landed = false;
+    if (dmg >= target.hp && target.hp > 0 && target.side === 'party' && this.hasNode(target, 'lands_on_its_feet') && !target.landedOnFeet) {
+      target.landedOnFeet = true;
+      landed = true;
+      dmg = target.hp - 1;
+    }
     const before = target.hp;
     target.hp = Math.max(0, target.hp - dmg);
     this.emit({ type: 'damage', target: target.uid, amount: dmg, crit, miss: false, freq, source, by, scripted, armored, timing, grid });
     if (target.side === 'party' && dmg > 0 && !scripted) this.addToon(F.TOON_FILL.damaged, 'damaged');
     if (target.side === 'party') this.updateMood(target);
+    if (landed) this.text(`${target.name} lands on its feet.`);
     // onHpBelow thresholds (fire once per threshold).
     for (const t of this.script.hpBelow || []) {
       if ((t.who === target.uid || t.who === target.id) && before * 100 > t.pct * target.maxHp && target.hp * 100 <= t.pct * target.maxHp) {

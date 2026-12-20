@@ -8,7 +8,8 @@
     "freq": "HIGH",
     "pow": 140,
     "target": "enemy",
-    "desc": "Single. Loud."
+    "desc": "Single. Loud.",
+    "branch": "guitar"
   },
   "feedback_squeal": {
     "name": "Feedback Squeal",
@@ -25,7 +26,8 @@
       "chance": 50,
       "turns": 3
     },
-    "desc": "All enemies. 50% DEAF."
+    "desc": "All enemies. 50% DEAF.",
+    "branch": "guitar"
   },
   "pseudopod_slap": {
     "name": "Pseudopod Slap",
@@ -285,7 +287,8 @@
     "pow": 60,
     "scatter": 3,
     "target": "allEnemies",
-    "desc": "Three hits. Random targets."
+    "desc": "Three hits. Random targets.",
+    "branch": "guitar"
   },
   "palm_mute": {
     "name": "Palm Mute",
@@ -297,7 +300,8 @@
     "pow": 100,
     "target": "enemy",
     "selfTuning": true,
-    "desc": "Single. Lucky is TUNING after."
+    "desc": "Single. Lucky is TUNING after.",
+    "branch": "guitar"
   },
   "this_ones_called": {
     "name": "This One's Called",
@@ -894,5 +898,269 @@
     "word": "whack",
     "desc": "One enemy to the end of the SETLIST, DAZED. From the merch table.",
     "toonCost": 25
+  },
+  "loud_not_right": {
+    "name": "Loud, Not Right",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "loud_not_right",
+    "branch": "guitar",
+    "amp": 8,
+    "freq": "HIGH",
+    "pow": 200,
+    "target": "enemy",
+    "hitPct": 70,
+    "sureAtToon": 2,
+    "desc": "Single. Hits 70%. Cannot miss at Toon 2."
+  },
+  "drop_tune": {
+    "name": "Drop Tune",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "drop_tune",
+    "branch": "guitar",
+    "amp": 7,
+    "freq": [
+      "HIGH",
+      "LOW"
+    ],
+    "pow": 150,
+    "target": "enemy",
+    "desc": "Single. Counts as HIGH and LOW."
+  },
+  "inner_truth": {
+    "name": "Inner Truth",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "inner_truth",
+    "amp": 8,
+    "freq": "NOISE",
+    "pow": 170,
+    "target": "enemy",
+    "moodPow": {
+      "calm": 170,
+      "deflated": 190,
+      "rage": 220,
+      "bruised": 220
+    },
+    "desc": "Single. Stronger the less pastel Lucky is."
+  },
+  "hum": {
+    "name": "Hum",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "hum",
+    "amp": 0,
+    "freq": "NOISE",
+    "pow": 60,
+    "target": "allEnemies",
+    "ampGain": 3,
+    "silent": true,
+    "desc": "Free. All enemies. Lucky gets 3 AMP. Silent."
+  },
+  "mach_2": {
+    "name": "Mach 2",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "mach_2",
+    "branch": "slime",
+    "amp": 6,
+    "target": "self",
+    "selfStatus": {
+      "id": "TEMPO_UP",
+      "turns": 3
+    },
+    "toon": 6,
+    "desc": "TEMPO UP on Lucky for 3. +6 Toon."
+  },
+  "biomass": {
+    "name": "Biomass",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "biomass",
+    "branch": "slime",
+    "amp": 7,
+    "target": "self",
+    "healPct": 30,
+    "shed": true,
+    "desc": "Lucky heals 30%. Sheds every status."
+  },
+  "sub_drop": {
+    "name": "Sub Drop",
+    "kind": "riff",
+    "who": "phoenix",
+    "node": "sub_drop",
+    "amp": 8,
+    "freq": "LOW",
+    "pow": 150,
+    "target": "allEnemies",
+    "strips": [
+      "TEMPO_UP"
+    ],
+    "desc": "All enemies. Strips TEMPO UP."
+  },
+  "security_deposit": {
+    "name": "Security Deposit",
+    "kind": "riff",
+    "who": "phoenix",
+    "node": "security_deposit",
+    "amp": 6,
+    "freq": "LOW",
+    "pow": 60,
+    "target": "enemy",
+    "perDollar": {
+      "pow": 60,
+      "max": 5
+    },
+    "desc": "Pay up to $5. POW 60 a dollar."
+  },
+  "time_signature_change": {
+    "name": "Time Sig. Change",
+    "kind": "riff",
+    "who": "phoenix",
+    "node": "time_signature_change",
+    "amp": 6,
+    "target": "self",
+    "swapOrder": true,
+    "desc": "Two names on the SETLIST trade places."
+  },
+  "officially": {
+    "name": "Officially",
+    "kind": "riff",
+    "who": "phoenix",
+    "node": "officially",
+    "amp": 8,
+    "target": "self",
+    "clearAll": true,
+    "desc": "Every status on everyone ends."
+  },
+  "no_solo": {
+    "name": "No Solo",
+    "kind": "riff",
+    "who": "diego",
+    "node": "no_solo",
+    "amp": 8,
+    "freq": "HIGH",
+    "pow": 140,
+    "target": "allEnemies",
+    "actedBonus": 40,
+    "desc": "All enemies. +40 a bandmate who has acted."
+  },
+  "heavy_aura": {
+    "name": "Heavy Aura",
+    "kind": "riff",
+    "who": "diego",
+    "node": "heavy_aura",
+    "amp": 6,
+    "target": "enemy",
+    "status": {
+      "id": "HEAVY_AURA",
+      "turns": 3
+    },
+    "desc": "Enemy ATK -25% for 3."
+  },
+  "brothers": {
+    "name": "Brothers",
+    "kind": "riff",
+    "who": "diego",
+    "node": "brothers",
+    "amp": 7,
+    "target": "self",
+    "bandStatus": {
+      "id": "TEMPO_UP",
+      "turns": 2
+    },
+    "desc": "TEMPO UP on the band for 2."
+  },
+  "sorry_about_your_divorce": {
+    "name": "Sorry About Divorce",
+    "kind": "riff",
+    "who": "diego",
+    "node": "sorry_about_your_divorce",
+    "amp": 8,
+    "target": "enemy",
+    "stripBuffs": true,
+    "status": {
+      "id": "DAZED",
+      "chance": 50,
+      "turns": 1
+    },
+    "desc": "Enemy loses its buffs. 50% its next turn."
+  },
+  "math_test": {
+    "name": "Math Test",
+    "kind": "riff",
+    "who": "diego",
+    "node": "math_test",
+    "amp": 7,
+    "target": "enemy",
+    "statuses": [
+      {
+        "id": "OUT_OF_TUNE",
+        "turns": 3
+      },
+      {
+        "id": "TEMPO_DOWN",
+        "turns": 3
+      }
+    ],
+    "desc": "OUT OF TUNE and TEMPO DOWN."
+  },
+  "polyrhythm": {
+    "name": "Polyrhythm",
+    "kind": "riff",
+    "who": "sticky",
+    "node": "polyrhythm",
+    "amp": 7,
+    "freq": "NOISE",
+    "pow": 110,
+    "target": "enemy",
+    "repeatEnd": 0.5,
+    "anim": "riff",
+    "desc": "Single. Again at round end, half POW."
+  },
+  "smother": {
+    "name": "Smother",
+    "kind": "riff",
+    "who": "sticky",
+    "node": "smother",
+    "amp": 6,
+    "freq": "PHYS",
+    "pow": 120,
+    "target": "enemy",
+    "status": {
+      "id": "DEAF",
+      "turns": 3
+    },
+    "silent": true,
+    "anim": "riff",
+    "desc": "Single. DEAF. Silent."
+  },
+  "stomp": {
+    "name": "Stomp",
+    "kind": "riff",
+    "who": "sticky",
+    "node": "stomp",
+    "amp": 6,
+    "freq": "PHYS",
+    "pow": 160,
+    "target": "enemy",
+    "silent": true,
+    "anim": "riff",
+    "desc": "Single. Silent."
+  },
+  "duct_tape": {
+    "name": "Duct Tape",
+    "kind": "riff",
+    "who": "sticky",
+    "node": "duct_tape",
+    "amp": 5,
+    "target": "ally",
+    "allyStatus": {
+      "id": "TAPED",
+      "turns": 0
+    },
+    "anim": "riff",
+    "desc": "The next hit on one ally is absorbed."
   }
 }

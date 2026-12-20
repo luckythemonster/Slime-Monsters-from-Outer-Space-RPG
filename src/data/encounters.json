@@ -1,4 +1,22 @@
 {
+  "dev_ops_swing": {
+    "name": "Dev Swing",
+    "enemies": [
+      "dev_thrower"
+    ],
+    "canFlee": true,
+    "script": null,
+    "swing": true
+  },
+  "dev_ops_volley": {
+    "name": "Dev Volley",
+    "enemies": [
+      "dev_scat"
+    ],
+    "canFlee": true,
+    "script": null,
+    "swing": true
+  },
   "street_cop_duo": {
     "name": "Two Cops",
     "enemies": [

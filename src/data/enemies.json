@@ -1,4 +1,84 @@
 {
+  "dev_thrower": {
+    "name": "Dev Thrower",
+    "sprite": "pigeon_map",
+    "battleSprite": "pigeon_b",
+    "size": 32,
+    "xp": 3,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "drops": [],
+    "dog": false,
+    "stats": {
+      "hp": 5000,
+      "atk": 12,
+      "def": 6,
+      "spd": 30
+    },
+    "scan": "My brain thinks it's a dev-room thrower.",
+    "skills": {
+      "lob": {
+        "name": "Lob",
+        "freq": "NOISE",
+        "pow": 60,
+        "target": "all",
+        "dodge": "swing",
+        "word": "bip",
+        "dodgeText": "DEV: it goes past {target}."
+      }
+    },
+    "ai": [
+      {
+        "do": "lob",
+        "weight": 1
+      }
+    ]
+  },
+  "dev_scat": {
+    "name": "Dev Scat",
+    "sprite": "pigeon_map",
+    "battleSprite": "pigeon_b",
+    "size": 32,
+    "xp": 3,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "drops": [],
+    "dog": false,
+    "stats": {
+      "hp": 5000,
+      "atk": 12,
+      "def": 6,
+      "spd": 1
+    },
+    "scan": "My brain thinks it's a dev-room scat singer.",
+    "skills": {
+      "chorus": {
+        "name": "Chorus",
+        "dodge": "swing",
+        "dodgeText": "DEV: every syllable goes past.",
+        "volley": {
+          "count": 6,
+          "words": [
+            "shoo_be_doo",
+            "bip",
+            "zaz",
+            "skee_bop"
+          ],
+          "pow": 40,
+          "freq": "NOISE"
+        }
+      }
+    },
+    "ai": [
+      {
+        "do": "chorus",
+        "target": "random",
+        "weight": 1
+      }
+    ]
+  },
   "dev_cop": {
     "name": "Cop",
     "sprite": "cop",

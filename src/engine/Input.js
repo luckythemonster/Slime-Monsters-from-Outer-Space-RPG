@@ -86,7 +86,10 @@ export class Input {
       // UIScene may have taken this same event first (Phaser's window listener can run before this one). A press
       // that closed the last line with TEXT FAST on leaves no window open by now, so `uiBusy` alone would let it
       // through, and Explore would read it as a new confirm and start the same script again.
-      if (held.size === 0 && !uiBusy && !this.taken.has(ev)) this.just.add(action);
+      // Only for the actions UIScene reads: Escape is its `cancel` and this class's `menu`, and the pause menu still
+      // closes on it from a page that ignores cancel (Status).
+      const taken = UI_ACTIONS.has(action) && this.taken.has(ev);
+      if (held.size === 0 && !uiBusy && !taken) this.just.add(action);
       held.add(ev.code);
     } else {
       held.delete(ev.code);

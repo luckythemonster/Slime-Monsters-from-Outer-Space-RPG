@@ -99,6 +99,32 @@ export class BeatClock {
     return { result: offsetMs <= windowMs ? 'on' : 'off', offsetMs, windowMs };
   }
 
+  /**
+   * Swing (docs/chapters/CH04_DESIGN.md "Swing"): the second eighth of a beat sits two thirds of the way through
+   * it. Where a press made now falls in its beat: `{ beatMs, pos (ms into the beat), lateMs (distance to the nearest
+   * swung eighth), cleanMs (distance to the nearest beat) }`.
+   */
+  swing(info = this.read()) {
+    const beatMs = info.barMs / info.beatsPerBar;
+    const pos = ((info.inBar % beatMs) + beatMs) % beatMs;
+    const d = Math.abs(pos - (beatMs * 2) / 3);
+    return { beatMs, pos, lateMs: Math.min(d, beatMs - d), cleanMs: Math.min(pos, beatMs - pos) };
+  }
+
+  /**
+   * Judge a press made now against the back third of the nearest beat. `on` is late enough; `clean` is a press on
+   * the beat itself, which is the wrong answer in a swung fight and is told so; anything else is `off`. Where the
+   * two windows overlap (WIDE at a fast tempo) the nearer target decides.
+   * @returns {{result: 'on'|'clean'|'off', offsetMs: number, windowMs: number}}
+   */
+  judgeSwing(mode = 'normal') {
+    const windowMs = TIMING_WINDOWS[mode] ?? TIMING_WINDOWS.normal;
+    const { lateMs, cleanMs } = this.swing();
+    if (lateMs <= windowMs && lateMs <= cleanMs) return { result: 'on', offsetMs: lateMs, windowMs };
+    if (cleanMs <= windowMs) return { result: 'clean', offsetMs: lateMs, windowMs };
+    return { result: lateMs <= windowMs ? 'on' : 'off', offsetMs: lateMs, windowMs };
+  }
+
   /** Distance in ms from now to the nearest crash (the downbeat of this bar or the next). */
   offset() {
     const { barMs, inBar } = this.read();

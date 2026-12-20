@@ -1,0 +1,264 @@
+{
+  "id": "dev_ops",
+  "name": "Dev Ops Room",
+  "tileset": "minneapolis",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "street",
+  "legend": {
+    "T": "brick_wall_top",
+    "#": "brick_wall",
+    ".": "snow",
+    "F": "fence"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTT",
+      "################",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "FFFFFFFFFFFFFFFF"
+    ]
+  },
+  "spawn": {
+    "x": 3,
+    "y": 4,
+    "facing": "right"
+  },
+  "solo": {
+    "sheet": "bajonka",
+    "start": {
+      "x": 12,
+      "y": 1,
+      "facing": "down",
+      "level": "high"
+    },
+    "stepMs": 120,
+    "high": [
+      [
+        11,
+        1
+      ],
+      [
+        12,
+        1
+      ],
+      [
+        13,
+        1
+      ]
+    ],
+    "low": [
+      [
+        3,
+        10
+      ]
+    ],
+    "links": [
+      {
+        "low": [
+          12,
+          2
+        ],
+        "high": [
+          12,
+          1
+        ],
+        "dir": "up"
+      }
+    ],
+    "vaults": [
+      [
+        8,
+        6
+      ]
+    ],
+    "paused": "DEV: management does not pause.",
+    "idle": {
+      "ms": 40000
+    },
+    "pull": {
+      "id": "ops_pete",
+      "script": "dev_ops_pull"
+    },
+    "objectives": [
+      {
+        "id": "descend",
+        "done": "dev_ops_down",
+        "reach": [
+          12,
+          2
+        ]
+      },
+      {
+        "id": "board",
+        "done": "dev_ops_board",
+        "face": [
+          13,
+          3
+        ],
+        "anim": "nose_nudge",
+        "carry": "mine",
+        "script": "dev_ops_board"
+      },
+      {
+        "id": "mine_set",
+        "done": "dev_ops_mineSet",
+        "face": [
+          8,
+          1
+        ],
+        "needs": "mine",
+        "anim": "set_down"
+      },
+      {
+        "id": "splice",
+        "done": "dev_ops_spliced",
+        "on": [
+          [
+            5,
+            6
+          ]
+        ],
+        "presses": 3,
+        "anim": "splice",
+        "carry": "toy"
+      },
+      {
+        "id": "toy",
+        "done": "dev_ops_toySet",
+        "on": [
+          [
+            4,
+            8
+          ],
+          [
+            5,
+            8
+          ],
+          [
+            6,
+            8
+          ]
+        ],
+        "needs": "toy",
+        "var": "dev_ops_toyTile"
+      },
+      {
+        "id": "wait",
+        "done": "dev_ops_waited",
+        "reach": [
+          3,
+          10
+        ],
+        "script": "dev_ops_done"
+      }
+    ],
+    "watchers": [
+      {
+        "id": "ops_watcher",
+        "every": [
+          600000,
+          600000
+        ],
+        "tell": 400,
+        "hold": 600000,
+        "emote": "?",
+        "cone": [
+          [
+            5,
+            5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            6
+          ]
+        ],
+        "seenVar": "dev_ops_seen",
+        "first": "dev_ops_seen_first"
+      }
+    ],
+    "throws": {
+      "from": "ops_watcher",
+      "off": "ops_pete",
+      "every": [
+        600000,
+        600000
+      ],
+      "land": [
+        [
+          11,
+          8
+        ]
+      ],
+      "bag": [
+        2,
+        6
+      ],
+      "var": "dev_ops_treats",
+      "sprite": "obj_treat",
+      "look": "dev_ops_look_treat"
+    }
+  },
+  "entities": [
+    {
+      "id": "ops_crate",
+      "type": "object",
+      "sprite": "obj_crate",
+      "x": 13,
+      "y": 3,
+      "solid": true
+    },
+    {
+      "id": "ops_counter",
+      "type": "object",
+      "sprite": "obj_hardware_stack",
+      "x": 8,
+      "y": 6,
+      "solid": true
+    },
+    {
+      "id": "ops_sack",
+      "type": "object",
+      "sprite": "obj_sack",
+      "x": 10,
+      "y": 9,
+      "solid": true,
+      "script": "dev_ops_look"
+    },
+    {
+      "id": "ops_watcher",
+      "type": "npc",
+      "sprite": "phoenix",
+      "x": 2,
+      "y": 5,
+      "facing": "right",
+      "behavior": "idle",
+      "script": "dev_ops_talk"
+    },
+    {
+      "id": "ops_pete",
+      "type": "npc",
+      "sprite": "diego",
+      "x": 12,
+      "y": 8,
+      "facing": "left",
+      "behavior": "idle"
+    }
+  ]
+}
