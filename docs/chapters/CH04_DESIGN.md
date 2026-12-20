@@ -25,7 +25,8 @@ names, and nothing is added to it.
    and never boring. Alibi is tacky and boring. The band is a mess, and it is loud.
 3. **The last boss has no health. He has taste.** THE FINGER fills when the band plays wrong on purpose and
    drains when it plays clean. Everything the game has rewarded so far costs the player here.
-4. **Bajonka loses once.** The player is at the controls when it happens. Nobody sees her do any of it.
+4. **Bajonka loses once.** The player is at the controls when it happens. It is the one time the game shows
+   her work, and all of it is on screen: the roll, the vault, the headband, the wire strippers.
 5. **Lucky signs with their eyes open.** Diego reads the clause out loud. Lucky signs anyway, for Phoenix. The
    bill arrives in the last scene, and it is the RIFF command.
 6. **The prize is not money.** A coupon pays the rent and nothing else. The chapter ends with four dollars, a
@@ -78,7 +79,8 @@ TITLE -CONTINUE (flags.ch3Complete)-> ch04_start: state.chapter = 4, ch4Started,
   EVICTION: 24 HOURS, Phoenix MELTING outdoors
 ch04_strip  two chokepoints -> the hilltop trigger: ch04_scout -> ch04_signed (+bracket_wristband,
   +embargo_terms; Lucky dull pink) -save-> ch04_usurper (the card)
-ch04_apartment  solo: the eyes. ch04_counter_offensive: ch04_stash -> ch04_spliced -> ch04_toySet (vars.ch04_toyTile)
+ch04_apartment  solo: Bajonka, on screen. ch04_counter_offensive: ch04_stash -> ch04_mineSet -> ch04_spliced
+  -> ch04_toySet (vars.ch04_toyTile)
   -> ch04_armed -> ch04_friendly_fire -> ch04_kaboom -> back to ch04_strip, the gate
 ch04_grounds  ch04_gate -> two chokepoints -> the backstage door (wristband)
 ch04_backstage  ch04_waiting_room -> ch04_nice_bassist -> metGreg, ch04_sawRig -> the Side Stage door opens
@@ -95,7 +97,7 @@ ch04_apartment  ch04_warzone -> ch04_transaction -> evictionCancelled (-rent_cou
 Side flags (never gate the spine): cleared_<enemyId>, trig_<map>_<id>, ch04_lotTaken, ch04_lotDone,
 ch04_lotFuelOut, ch04_watersTaken, ch04_watersDone, ch04_sessionBand (the silver wristband), ch04_linerNotes,
 ch04_tonnage (the honor box), ch04_askedConnection, ch04_sponsorTalked, ch04_fingerClean (vars), ch04_tinkered,
-vars.ch04_toyTile, vars.ch04_xCount.
+vars.ch04_toyTile, vars.ch04_seen, vars.ch04_treats, vars.ch04_xCount.
 Retry and resume flags (read only by the onEnter hooks): ch04_roundOneStarted, ch04_secondHalf, ch04_fingerStarted.
 ```
 
@@ -210,6 +212,7 @@ case is by the sofa.
 
 Format: numbered steps, EventRunner commands in short form. `say X` is `{"say": ..., "who": X}`. Portraits are
 named where they are not the default. `tip` is the beige onboarding window. Every `blackout` is Bajonka's.
+CS4-03 to CS4-05 have none: in that sequence she is on screen, by Lucky's word.
 
 ### CS4-01 `ch04_start` (chapter entry) Toon 2
 
@@ -273,43 +276,68 @@ named where they are not the default. `tip` is the beige onboarding window. Ever
    times, at nothing.
 4. `say shannon` "Good boy, Pete. You keep an eye on that wall." She throws a treat. It bounces off his head.
    He does not look.
-5. `camera pan` up to the top of the kitchen cabinets. In the shadow there, two eyes open. They narrow.
+5. `camera pan` up to the top of the kitchen cabinets. Hidden in the deep shadow there, Bajonka is watching
+   them (`bajonka_ops`, `crouch`). Her eyes are two glowing slits. They narrow.
 6. `say narrator` "The disrespect is palpable." *(new; the comic's panel note)* `music ch04_bajonka`.
-7. `tip` "You are management. Arrows move between shadows. Confirm acts. Nobody sees you do it." *(new)*
-   Control passes to the eyes (Solo, under UI and presentation).
+7. `tip` "You are management. Arrows move. Confirm acts. Cancel rolls." *(new)*
+   Control passes to Bajonka (Solo, under UI and presentation).
 
 ### CS4-04 `ch04_counter_offensive` (the sequence) Toon 2
 
-Five verbs in order. Each one is offered at the perch that reaches it, each one is a `blackout`, and the
-lights come up on the result with the eyes back in their shadow. The eyes can go to any perch at any time.
-WATCH is always there and is where the jokes are.
+Bajonka is on screen and the player moves her, from the top of the cabinets to under the kitchen table. This
+is Lucky's exception to "Nobody sees Bajonka do anything", and no part of it is a `blackout`. It is for the
+player. Nobody in the room sees any of it (call 6). She makes no sound and has no line.
 
-| Step | Perch | Verb | In the dark | Lights up on |
-|---|---|---|---|---|
-| 1 | Behind the counter | [The floorboard] | `sfx` wood, then foam. `say narrator` "A loose board. Under it, foam. In the foam, Vanguard ordnance, itemized." *(new)* | The board is askew. The eyes now have a thin line over them: a headband. `set ch04_stash` |
-| 2 | Behind the counter | [The mine] | `sfx` a heavy click. `insert` `obj_claymore`: FRONT TOWARD ENEMY. | A dull green curve on the linoleum, facing the room |
-| 3 | Under the table | [The toy] | `sfx` wire strippers, twice; `sfx squeak`, very small. `say narrator` "One detonator wire. One squeaky toy, neon pink, deeply chewed. Spliced." *(new)* | `set ch04_spliced`. The toy is in the eyes' shadow |
-| 4 | Under the table | [Set the toy] | The player picks one of three linoleum tiles first (a cursor on the floor; `vars.ch04_toyTile`). `sfx` a soft rubber tap. | The toy on that tile. `set ch04_toySet` |
-| 5 | Beside the fridge | [The threshold] | `sfx` a rising whine. | A thin red line across the kitchen doorway. `set ch04_armed` |
+**Her moves.** All of them are there from the first second.
 
-- WATCH at any perch, before step 5: one of six lines, in order. "Pete is watching the wall. The wall has not
-  moved." / "Shannon cleans the same part twice." / "The treat is still on the floor. Pete has not found it."
-  / "The armchair was not hers a month ago." / "Pete barks at the wall. The wall is winning." / "The eyes do
-  not blink." All *(new)*.
-- Shannon looks up now and then (`emote shannon ?`, then back to the blaster). It changes nothing. She never
-  sees anything, because there is never anything to see.
-- After step 5 the only verb left, at every perch, is **[Wait]**. It runs CS4-05.
-- A player who puts the pad down: after 40 seconds idle on any step, the eyes narrow one pixel. That is all.
+| Input | Move | What the player sees |
+|---|---|---|
+| Arrows | Trot | Low and fast, one and a half times the band's walk. No footsteps |
+| Cancel | ROLL | A shoulder roll, two tiles the way she faces. It goes under the table, under the counter's overhang and under a glance |
+| Confirm at the counter, the sofa's back or the armchair | VAULT | One paw down, over, and a landing with no sound |
+| Confirm at the cabinet wall | CLIMB | Two wall kicks to the top of the cabinets. Confirm at the edge up there is DROP: a three-point landing, head down, then up |
+| Confirm at nothing | FORM | A strike, a second strike and a spinning back kick, on three presses. It does nothing. It is very good |
+
+**Seven objectives, in order.** An arrow bobs over the next one. A later one answers with a dull click.
+
+| # | Where | What she does | Result |
+|---|---|---|---|
+| 1 | The back edge of the cabinet tops | DROP. She slips silently down the back of the cabinets into the kitchen | She is behind the counter |
+| 2 | The loose floorboard | She nudges it aside with her nose (`nose_nudge`). `sfx` wood, then foam. `say narrator` "A loose board. Under it, foam. In the foam, Vanguard ordnance, itemized." *(new)* Then `gear_up`: she ties on a tiny tactical headband with both paws | `set ch04_stash`. The headband stays on |
+| 3 | The stash, then the marked tile at the counter's end | Her paws lift out a dull green curve, delicately (`paws_extract`). `insert` `obj_claymore`: FRONT TOWARD ENEMY. She carries it in her teeth and sets it down facing the room. `sfx` a heavy click | `set ch04_mineSet` |
+| 4 | The centre of the kitchen floor | She sits with the wire strippers in her mouth and the toy between her paws. Three presses: strip, strip, twist (`splice`). `sfx squeak`, very small, on the third. `say narrator` "One detonator wire. One squeaky toy, neon pink, deeply chewed. Spliced." *(new)* | `set ch04_spliced`. She is carrying the toy |
+| 5 | Any of the three middle linoleum tiles | She sets the toy down where she stands (`vars.ch04_toyTile`). `sfx` a soft rubber tap | `set ch04_toySet` |
+| 6 | The kitchen threshold, one jamb and then the other | An emitter on each (`carry`, `set_down`, twice). `sfx` a rising whine | A thin red line across the doorway. `set ch04_armed` |
+| 7 | Under the kitchen table | ROLL in. She turns to face the room and goes still | CS4-05 |
+
+- **Shannon's glance.** Every nine to fourteen seconds Shannon looks up from the blaster: `emote shannon ?`
+  for one second, then a cone across the lounge and through the threshold for two. Behind the counter and
+  under the table are out of it. If the cone lands on Bajonka and she is not in a ROLL, she is sitting
+  (`sit_plain`): tongue out, no headband, whatever she carried under her. Shannon sees the dog who lives here,
+  on the linoleum. The first time, `say narrator` "A dog is sitting on the linoleum. That is all there is to
+  see." *(new)* The glance ends and she is back at work. The objective under way starts over, and
+  `vars.ch04_seen` counts. Nothing else happens. There is no way to fail before the boot.
+- **Pete** has no cone. He is facing the wall. FORM within one tile of him stops the last kick a pixel from
+  the mop. He does not notice. `say narrator` "Not like this." *(new)*, once.
+- **Treats.** Now and then Shannon throws another treat. It bounces off Pete's head and arcs into the lounge.
+  A FORM kick while it is in the air within two tiles sends it back into the bag on the arm of the chair
+  (`vars.ch04_treats`). Shannon does not count her treats. A treat that lands stays where it landed.
+- **Looking.** Confirm facing a thing gives its line. Pete: "Pete is watching the wall. The wall has not
+  moved." and then "Pete barks at the wall. The wall is winning." Shannon, from behind the armchair: "Shannon
+  cleans the same part twice." The armchair: "The armchair was not hers a month ago." A treat on the floor:
+  "The treat is still on the floor. Pete has not found it." The wall: "It is a wall." All *(new)*.
+- A player who puts the pad down: after 40 seconds idle she runs FORM once, slowly, by herself.
 
 ### CS4-05 `ch04_friendly_fire` Toon 2
 
-1. The eyes are under the table. `move pete` toward the kitchen, slow, the mop bouncing.
+1. Control is off. Bajonka is under the table, facing the room, her body tense (`tense`). `move pete` toward
+   the kitchen, slow, the mop bouncing.
 2. He reaches the threshold. `wait 500`. `move pete` one tile: his paws go over the red line. `sfx` nothing.
    The line does not break. `emote pete ♪`.
-3. He stops beside the toy, on whichever tile it is. `wait 3000`. The eyes widen. The game counts the three
-   seconds with three `tick` sounds.
+3. He stops beside the toy, on whichever tile it is. `wait 3000`. Her ears go up and her eyes widen
+   (`ears_up`). The game counts the three seconds with three `tick` sounds.
 4. A dust mote crosses (`spawn obj_mote`, drifting). `face pete` away. `move pete` to the fridge. He sniffs the
-   fridge door. The eyes go to half height.
+   fridge door. Under the table she slumps (`slump`).
 5. `move shannon` to the threshold, arms up. `say shannon` "Hey Pete, you hungry? Let me grab" (cut off by her
    own boot).
 6. `anim shannon shannon_kick`: one boot leaves her foot. It lands on the toy, on whichever tile it is.
@@ -318,8 +346,8 @@ WATCH is always there and is where the jokes are.
 8. The word lifts on the scorched kitchen. The fridge door is on the floor. Shannon is black with soot:
    `sprite shannon shannon_soot`. `emote shannon …`. `sfx` a cough.
 9. Pete sits beside the crater. `anim pete pete_wag`.
-10. Under the table, the eyes close, slowly, top lid first. The comic has her drag a paw down her face. Here
-    nobody sees her do it.
+10. Under the table, Bajonka slowly drags a paw down her face (`facepaw`, four frames, 1200 ms). The headband
+    slides off with it.
 11. `say narrator` "Management has never lost before." *(new)* `wait 600`. "Management does not lose. This is
     filed as PENDING." *(new)*
 12. `camera fade out`. `teleport` `ch04_strip`, the gate. `music ch04_strip`. Control. The gate is open.
@@ -584,7 +612,7 @@ Chapter 5's to place.
   Each one opens the Chapter 3 save prompt, initials a due BAJONKA page first, and offers TINKER once in the
   chapter (`flags.ch04_tinkered`: the Strat's next step, by Chapter 3's mechanism).
 - **Resuming.** `ch04_strip_enter`, `ch04_backstage_enter` and `ch04_apartment_enter` read the retry flags:
-  a save made in the sequence resumes at the perch it was made from with the steps done kept; a retry of the
+  a game closed in the sequence resumes on top of the cabinets with the objectives done kept; a retry of the
   opening round skips CS4-10 to the count-in; a retry of THE FINGER skips CS4-15 to the count-in.
 - **Solo saves.** The sequence has no save point. The autosave before it is the gate's.
 
@@ -1002,7 +1030,7 @@ The shipped curve from Chapter 3 is a little under the table, so a full clear en
 
 - **BZZZZT**, the word, in CS4-14.
 - **Playing late.** Not a node. The player has it, and Chapter 10 asks for it again.
-- **Bajonka, playable.** Fixed verbs and no level, as PROGRESSION says. Nothing she does is on the PRACTICE
+- **Bajonka, playable.** Fixed moves and no level, as PROGRESSION says. Nothing she does is on the PRACTICE
   page.
 - Nothing is taken until the last scene, and what is taken there is RIFF.
 
@@ -1095,25 +1123,38 @@ All names and lines are *(new)* except PONCHO and the two stickers the brief and
   `traits.riser` stand on a drawn riser B (`BattleBackground` `main_stage` has both). Lucky's rule holds: the
   band is across the top, the other side is below, the windows are under them.
 
-### Solo: the eyes
+### Solo: Bajonka
 
-How the player is Bajonka without anyone seeing Bajonka (call 6).
+How the player is Bajonka. This is the one place the game shows her act, by Lucky's word (Decided by Lucky,
+1). The mode is general. The exception is not: `tests/data.test.mjs` lets exactly one map carry it.
 
-- A map can carry `"solo": { "sheet": "bajonka_eyes", "perches": [{ "id", "x", "y", "verbs": [...] }],
-  "start": "<perch id>" }`. While a script has set `flags.solo_<map>`, the player is not drawn and the band
-  does not follow. What is drawn is `bajonka_eyes` at the current perch: two slits, sixteen pixels wide, in a
-  tile that is already dark.
-- **Moving.** A direction picks the nearest perch that way. The move is a `blackout` of 200 ms with one soft
-  sound. The lights come up and the eyes are in the new shadow. Nothing crosses the floor.
-- **Acting.** Confirm opens the perch's verbs as an ordinary choice window. A verb has a condition, a script
-  and a hint when it is gray ("Not from here." / "Not yet."). Every verb's script begins with a `blackout`,
-  and `tests/data.test.mjs` fails a solo verb that does not.
-- **The eyes have four frames**: open, narrow, wide and half. They are not a Bajonka sprite and they never
-  move between tiles on screen.
-- **Perches in the apartment**, six: the top of the cabinets (the start), behind the counter, under the
-  kitchen table, beside the fridge, behind the sofa, behind the armchair. The last two have only WATCH.
+- A map can carry `"solo": { "sheet": "bajonka_ops", "start": {x, y, "level": "high"}, "speed": 1.5,
+  "moves": ["roll", "vault", "climb", "drop", "form"], "objectives": [...], "watchers": [...] }`. While a
+  script has set `flags.solo_<map>`, the player entity is drawn from `sheet`, the band does not follow, and
+  the menu key is closed.
+- **Moving.** Arrows, at one and a half times the band's walk, with no footstep sound. She is 16x16 and takes
+  the map's ordinary collision. The cabinet tops are a second walkable strip (`level: high`), reached by CLIMB
+  and left by DROP.
+- **Cancel is ROLL**: two tiles the way she faces, 240 ms. A tile flagged `low` (under the table, under the
+  counter's overhang) can only be entered by a ROLL. A ROLL is not seen by a watcher.
+- **Confirm is whatever she faces**, in this order: the current objective, a VAULT edge, the CLIMB wall, a
+  thing to look at, and FORM if there is nothing. No window opens. The move plays.
+- **Objectives** are a list in order: `{ "id", "at", "anim", "presses", "carry", "script", "set" }`. An arrow
+  bobs over the current one. `presses` is how many confirms it takes (the splice takes three). `carry` puts
+  something in her teeth until it is set down, and closes ROLL, VAULT and CLIMB while she has it. A later
+  objective answers with a dull click and nothing else.
+- **Watchers.** An NPC with `"glance": { "every": [9000, 14000], "tell": 1000, "hold": 2000, "cone": [...] }`
+  shows its tell, then the cone's tiles are tinted for the hold. If the player is on a tinted tile and not in
+  a ROLL, `onSeen` runs. In this chapter `onSeen` is the sit: `sit_plain`, the objective under way starts
+  over, `vars.ch04_seen` goes up by one. There is no fail state in this chapter's use.
+- **`bajonka_ops`** is a new sheet beside `bajonka`, which is not touched: the trot four ways, `crouch`,
+  `roll`, `vault`, `climb`, `drop` (the three-point landing), `nose_nudge`, `gear_up`, `paws_extract`, `carry`
+  (the mine, the toy, the emitter), `splice` (three frames, the wire strippers in her mouth), `set_down`,
+  `form` (three frames and the pulled kick), `sit_plain`, `tense`, `ears_up`, `slump` and `facepaw`. The
+  headband is in every frame after `gear_up` except `sit_plain`. Her cream patch stays on her left.
 - The pause menu is closed in solo: start opens a one-line window, "Management does not pause." *(new)*
-- Chapter 11's stealth is the same mode with more perches and something that can see her.
+- Chapter 11's infiltration can use the same mode with a watcher whose `onSeen` matters. Whether she is on
+  screen there is that chapter's question for Lucky. This spec does not answer it.
 
 ### The command window in the field
 
@@ -1155,8 +1196,8 @@ anims `alibi_wipe`, `alibi_stand`), `ppp_man`, `earl_man` (with `earl_coil`), `s
 `session_drums`, `tall_guitarist` (seated, 16x32; with `tg_button`, `tg_thumb`, `tg_tap`), `sponsor`,
 `announcer`, `crew`, `lot_boss`, `hospitality`, `crowd_scout`, `crowd_linen`, `feral_scooter`, `hype_drone`,
 `shannon_soot`, `shannon_clean`, `shannon_kick`, `pete_wag`, `pete_sleep`, `lucky_dull`, `lucky_guitar_lap`,
-`lucky_case_close`, `phoenix_puddle` (with the eye frame), `diego_amp` (the gait), `bajonka_eyes` (16x8, four
-frames, and a headband variant), `bajonka_fridge` (the night save point, sitting).
+`lucky_case_close`, `phoenix_puddle` (with the eye frame), `diego_amp` (the gait), `bajonka_ops` (16x16, about
+forty frames: the sequence, under Solo), `bajonka_fridge` (the night save point, sitting).
 
 The poopoopeepee man is an original design and not a likeness of anyone: a big man in a cape made of a
 shower curtain, boxing boots, and a bow tie on no shirt. Earl is the same face in a work shirt. The session
@@ -1191,8 +1232,8 @@ them carries anyone's real name.
 - Tilesets: `wasteland` (dust, neon, stalls, cable ramps, chain link, asphalt) and `backstage` (carpet tile,
   flight cases, taped cable runs, stage deck, velvet rope). `interiors` gains the scorched kitchen tiles.
 - Battle backgrounds: `strip`, `grounds`, `lot`, `backstage`, `side_stage`, `main_stage`.
-- UI: the lamp's pip, notch and four marks; the dodge ring; THE FINGER and the X lamps; the eyes' verb window
-  uses the stock choice window.
+- UI: the lamp's pip, notch and four marks; the dodge ring; THE FINGER and the X lamps; the objective arrow
+  and the glance's floor tint in solo.
 
 ### Data files
 
@@ -1207,7 +1248,7 @@ Each is listed with the fallback if it will not hold.
 
 | # | Extension | Where | Fallback |
 |---|---|---|---|
-| E4-1 | Solo mode: the eyes, perches, verbs that must black out | `ExploreScene`, `MapLoader`, `Entities`; a data test | the sequence as a cutscene with five `choice` prompts |
+| E4-1 | Solo mode: Bajonka as the player, her moves, objectives in order, a watcher's glance | `ExploreScene`, `MapLoader`, `Entities`, `Input`; a data test | the sequence as a cutscene with her on screen and seven `choice` prompts; no roll, no glance |
 | E4-2 | Dodges: `dodge` on a move, `dodges` in an enemy action, the ring | `BattleModel`, `BattleScene`, `BattleHUD` | every hit rolls 50% on NORMAL and the grid lesson is told, not played |
 | E4-3 | Swing: `swing: true` on a song, `BeatClock.judgeSwing`, the tell pip, timed riffs judged late | `BeatClock`, `Audio`, `BattleHUD` | a straight window shifted 150 ms late |
 | E4-4 | Volleys: word objects in an arc, one dodge each, Sticky's knock-downs | `BattleModel`, `BattleScene` | one dodge for the whole chorus |
@@ -1230,10 +1271,12 @@ Nothing here changes the save format. The save stays `version: 2`.
 
 ## Tests
 
-- **`tests/data.test.mjs`**: every new id resolves; the seven maps have backgrounds; every solo verb opens on
-  a `blackout`; no script moves or animates a Bajonka sprite outside one (the shipped rule, which the eyes
-  pass because they are not one); the list has seven names in the brief's order, starts with Ella Fitzgerald
-  and ends with GG Allin; no enemy id or name contains "potato"; `ch05_start.json` is the new seeded start.
+- **`tests/data.test.mjs`**: every new id resolves; the seven maps have backgrounds; no script moves or
+  animates a Bajonka sprite outside a `blackout`, except `ch04_usurper`, `ch04_counter_offensive` and
+  `ch04_friendly_fire` (the shipped rule, with Lucky's one exception written in by name); only `ch04_apartment`
+  carries `solo`; `bajonka_ops` has every anim the objectives name, and no script gives her a line; the list
+  has seven names in the brief's order, starts with Ella Fitzgerald and ends with GG Allin; no enemy id or
+  name contains "potato"; `ch05_start.json` is the new seeded start.
 - **`tests/battle.test.mjs`**: a dodged hit misses and an undodged one lands; `judgeSwing` (late lands, clean
   misses, WIDE, AUTO); a volley loses a syllable to Sticky and more to his accents; IMMINENT cannot be held
   under its floor; the list ends the fight at every depth, and at depth 7 Earl speaks; the third chorus makes
@@ -1242,16 +1285,18 @@ Nothing here changes the save format. The save stays `version: 2`.
   at round 9; every `onCycle` case moves THE FINGER by its number; the reach is withdrawn by 12 points and by
   BZZZZT; three X's lose; round 14 loses; mercy turns on; each tier 2 node; `flags.embargo` closes RIFF.
 - **`tests/field.test.mjs`**: the deadline label's steps; the hospitality ration by wristband.
-- **`tests/chapter4_engine.mjs`** (browser, a dev room): the eyes move by blackout and never cross a tile; the
-  ring; the lamp's pip, notch and marks; the command window in the field.
+- **`tests/chapter4_engine.mjs`** (browser, a dev room): solo's trot, ROLL into a `low` tile, VAULT, CLIMB
+  and DROP; an objective out of order clicks; a glance sits her and a ROLL passes under it; the ring; the
+  lamp's pip, notch and marks; the command window in the field.
 - **`tests/chapter4.mjs`**, the honest playthrough, from `tests/fixtures/ch04_start.json` to the title: every
   cutscene's canon lines in order (the comic's and the brief's, checked as strings); the sequence done in
   order; the opening round won at depth 7; both sidequests; tier 2 bought; phase 1 to the lyric; THE FINGER
   filled; the coupon; four dollars; RIFF gray; `ch4Complete`. It writes `ch04_mid.json` and, with
   `CH4_END_FIXTURE_OUT`, `ch05_start.json`.
 - **`tests/chapter4_wrong.mjs`**, the twin. Sections: (A) the gate is shut before the Scout, and the
-  clipboard's two gray options stay gray; (B) the sequence out of order: every verb gray until its step, each
-  toy tile, forty seconds idle, and KABOOM whatever was chosen; (C) backstage without the wristband; (D) the
+  clipboard's two gray options stay gray; (B) the sequence out of order: every later objective clicks, each
+  toy tile, seen five times and never seen, a treat kicked back, the kick at Pete pulled, forty seconds idle,
+  and KABOOM whatever was done; (C) backstage without the wristband; (D) the
   opening round with nothing dodged and nobody asking, to Diego's own question; (E) [That's enough] at each
   depth, and the sticker only at 7; (F) the plants: Greg's line, Phoenix's line, the plate, both board lines
   and the Fourth State line, Earl after the round, the empty stands; (G) the lot dry, then gassed; (H) TWO
@@ -1295,8 +1340,9 @@ Two pull requests. Each slice is a commit that ends green.
    Greg calls the count.
 2. **THE FINGER punishes what the game taught.** That is the fight. The tips say so in the first round, the
    bar moves visibly on the first action, and a clean press says "Clean." in the same place a crit says CRIT.
-3. **The sequence is a comic page the player performs.** If it reads as busywork it is cut to its fallback and
-   loses nothing the story needs.
+3. **The sequence is a comic page the player performs, and it needs about forty frames of one dog.** If it
+   reads as busywork it loses FORM and the treats first, then goes to its fallback. The fallback keeps her on
+   screen and loses nothing the story needs.
 4. **The list says real names.** It is Lucky's exception, in `CLAUDE.md`. The data test holds the seven names
    and their order, so nothing can be added by accident.
 5. **88 is a lot at level 14.** It is the Chapter 10 number and the reason to learn the dodge. The simulation
@@ -1327,7 +1373,7 @@ and the window; RIFF going gray; DAY 1 / 30.
 ## Calls made in this spec
 
 Each is a decision the brief or the progression doc left open. Lucky can overturn any of them. The five marked
-(Q) are also under Questions for Lucky.
+(L) are Lucky's own, under Decided by Lucky.
 
 **Story and staging.**
 1. **TWENTY-NINE DAYS LATER.** Chapter 3 ended on RENT DUE: 30 DAYS. This chapter opens with a day left of
@@ -1340,23 +1386,25 @@ Each is a decision the brief or the progression doc left open. Lucky can overtur
    because of tomorrow morning. The clipboard thread: slapped, signed blind, signed with eyes open.
 5. **Shannon's speaker plays an original tune that is never named.** The comic names a real artist's track.
    The game cannot ship one, and her Chapter 3 heckle already says the name once.
-6. **Bajonka is played as a pair of eyes.** (Q) Every verb is a blackout. Nothing she does is seen.
-7. **Bajonka is at the festival's save points and at home.** (Q) The game does not explain it.
+6. **Bajonka is on screen for the sequence, and only the player sees her work.** (L) The first half is Lucky's
+   answer. The second half is this spec's reading of it: nobody in the room sees her do anything. When
+   Shannon looks, a dog is sitting on the linoleum. She is silent, as the brief says.
+7. **Bajonka is at the festival's save points and at home.** (L) The game does not explain it.
 8. **The toy's tile is the player's choice and changes nothing.** Pete stops beside it wherever it is. The
    boot finds it wherever it is.
 9. **"Management does not lose. This is filed as PENDING."** The bible says she loses once. The paperwork
    does not agree yet. Chapter 11 files it.
-10. **Salamander is in.** (Q) He is in the comic and not in the brief or the bible. He is Alibi's other
+10. **Salamander is in.** (L) He is in the comic and not in the brief or the bible. He is Alibi's other
     bassist, he has no lines, and he fights lying down.
 11. **Greg's bass breathes by one pixel** and no text in the game refers to it, the scan line included.
 12. **Alibi's stage rig is the Rhythm Array.** The comic calls it a massive analog drum machine rig. The
     XXX-666 stays under its cover all chapter, as the brief plants it.
 13. **The Tall Guitarist judges the Side Stage too**, from a folding table, so his chair can slide back as
     the brief wants. His introduction is still the Main Stage.
-14. **The final is head to head on two risers.** (Q) The comic has Alibi play alone and get buzzed. The brief
+14. **The final is head to head on two risers.** (L) The comic has Alibi play alone and get buzzed. The brief
     makes it a fight. Here both bands are on stage, the buzzer ends his set, and the band plays the second
     half to the table alone.
-15. **The lyric is black bars.** (Q) Three words can be read. What it says is the narrator's one line.
+15. **The lyric is black bars.** (L) Three words can be read. What it says is the narrator's one line.
 16. **The session players get one line each and Earl gets "Yep."** before the fight. Earl's line in the fight
     is the brief's.
 17. **A coupon processing fee** takes the band fund to $4. Every chapter ends broke.
@@ -1406,27 +1454,18 @@ Each is a decision the brief or the progression doc left open. Lucky can overtur
     Blimp, the Line, Parking Enforcement, the Tow Drone, THE SPONSOR, the statuses UNPLUGGED, ON HIS BACK,
     CALIBRATED, WRONG COLOR and DEAF. No name added here is a real person's.
 
-## Questions for Lucky
+## Decided by Lucky
 
-Five. Each has the default this spec is written to. Answer any of them in the pull request, or merge it and
-the defaults stand.
+Five things in this chapter were Lucky's to decide. These are the decisions, and the spec is written to them.
 
-1. **Playable Bajonka against "nobody sees Bajonka do anything."** *Default:* the player is a pair of eyes in
-   a shadow, and every move and every verb is a blackout. *Alternative:* for this one sequence she is on
-   screen and the player walks her around, as the comic draws it. *What changes:* the rule gets its first
-   exception, and Chapter 11's stealth follows whichever this is.
-2. **Bajonka at the festival's save points while she is at home.** *Default:* she is at both and nobody
-   explains it. *Alternative:* at the festival the save point is the clipboard on a hook with no dog, and she
-   is back on the fridge that night. *What changes:* four save entities, and whether the BAJONKA command
-   works at the festival (the default says yes).
-3. **Salamander.** *Default:* in, silent, as the comic has him. *Alternative:* cut, and phase 1 is Alibi,
-   Greg and the Array. *What changes:* one sprite sheet, one enemy, and Greg's "Sal can't do bubbles."
-4. **The final as a head to head.** *Default:* two risers, both bands on stage, the buzzer ends his half.
-   *Alternative:* the comic's order: the band watches Alibi's set on the monitor and gets buzzed without a
-   fight, and the only boss is the table. *What changes:* phase 1 goes, about eleven minutes and the off the
-   grid dodge with it, and 150 XP has to move.
-5. **The lyric.** *Default:* black bars and three readable words. *Alternative:* nothing readable at all.
-   *What changes:* three words.
+1. **Playable Bajonka.** "This is the exception to the rule. Bajonka is visible, fully playable, and her
+   commando/martial arts background is on full display." The sequence is on screen from the cabinets to the
+   paw down her face (CS4-03 to CS4-05, and Solo under UI and presentation). The rule "Nobody sees Bajonka do
+   anything" holds everywhere else, in this chapter too.
+2. **Bajonka at the festival's save points while she is at home.** "She's at both, unexplained."
+3. **Salamander.** In. Silent, as the comic has him.
+4. **The final as a head to head.** The default: two risers, both bands on stage, the buzzer ends his half.
+5. **The lyric.** Black bars with three readable words.
 
 ## Defaults used
 
@@ -1445,14 +1484,16 @@ The build's two pull requests carry these, so the bible does not lag the game. T
 story.
 
 - **Roadmap.** Chapter 4's status, one half at a time. Chapter 3's status row, which still says part two is
-  next. New systems rows: a defensive press (dodges), off the grid, and solo mode's eyes. The ledger rows
+  next. New systems rows: a defensive press (dodges), off the grid, and solo mode. The ledger rows
   under What Chapter 5 reads.
-- **Bible.** Characters: a row for Salamander if he stays, and the Scout and the Tall Guitarist if Lucky
-  wants them in the table. Voice rules: one line beside "Nobody sees Bajonka do anything", saying how she is
-  played. Running gags, "Bajonka handled it": PENDING.
-- **`docs/chapters/CH04_BRIEF.md`.** The final's staging, the eyes, the fee, and whatever Lucky answers above.
+- **Bible.** Characters: a row for Salamander, and the Scout and the Tall Guitarist if Lucky
+  wants them in the table. Voice rules: the exception beside "Nobody sees Bajonka do anything", in
+  Lucky's words, with what it covers (this sequence) and what it does not (everything else). Running gags,
+  "Bajonka handled it": PENDING.
+- **`docs/chapters/CH04_BRIEF.md`.** The final's staging, Bajonka on screen, the fee, and Lucky's five answers.
 - **`docs/PROGRESSION.md`.** Chapter 4's XP row and full-clear level, and the sticker ONE OF THE GREATS.
-- **`CLAUDE.md`.** Nothing, unless Lucky answers question 1 with the alternative.
+- **`CLAUDE.md`.** One sentence under "Bajonka never speaks as a dog and is never explained": she is seen at
+  work once, in Chapter 4, and she still does not speak.
 
 ## What Chapter 5 reads
 
