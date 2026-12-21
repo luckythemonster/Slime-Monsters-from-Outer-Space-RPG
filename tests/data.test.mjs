@@ -1038,6 +1038,15 @@ group('solo', (check) => {
       if (o.carry) carried.add(o.carry);
     }
     check((so.objectives || []).length > 0, `map ${id}: solo has objectives`);
+    // The player is told what to do: every objective in the shipped map has a hint for the line at the foot of the
+    // screen, short enough to fit, and the first glance says what the yellow is.
+    if (!/^dev_/.test(id)) {
+      for (const o of so.objectives || []) check(typeof o.hint === 'string' && o.hint.length > 0 && o.hint.length <= 22, `map ${id}: solo objective ${o.id} has a hint of 22 characters or fewer (it fits after NEXT:)`);
+      for (const w of so.watchers || []) check(typeof w.warn === 'string' && w.warn.length > 0, `map ${id}: watcher ${w.id} has a warn line`);
+    }
+    // Nothing in the sequence is drawn as a placeholder: what she carries and what is thrown are in the manifest.
+    if (so.carrySheet) check(!!(manifest && manifest[so.carrySheet]), `map ${id}: solo carrySheet "${so.carrySheet}" is in the manifest`);
+    if (so.throws && so.throws.sprite) check(!!(manifest && manifest[so.throws.sprite]), `map ${id}: thrown sprite "${so.throws.sprite}" is in the manifest`);
     for (const w of so.watchers || []) {
       check(ents.has(w.id), `map ${id}: watcher "${w.id}" is an entity of the map`);
       check(Array.isArray(w.every) && w.every.length === 2 && w.every[0] <= w.every[1] && w.every[0] > 0, `map ${id}: watcher ${w.id} every`);

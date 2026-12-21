@@ -1144,10 +1144,13 @@ How the player is Bajonka. This is the one place the game shows her act, by Luck
 - **Objectives** are a list in order: `{ "id", "at", "anim", "presses", "carry", "script", "set" }`. An arrow
   bobs over the current one. `presses` is how many confirms it takes (the splice takes three). `carry` puts
   something in her teeth until it is set down, and closes ROLL, VAULT and CLIMB while she has it. A later
-  objective answers with a dull click and nothing else.
+  objective answers with a dull click and nothing else. Each objective has a `hint`, a few plain words shown
+  at the foot of the screen with the keys under them ("NEXT: Nose open the board" / "Z act  X roll"). It is
+  the game talking to the player, not anyone in the room, so she stays silent.
 - **Watchers.** An NPC with `"glance": { "every": [9000, 14000], "tell": 1000, "hold": 2000, "cone": [...] }`
   shows its tell, then the cone's tiles are tinted for the hold. If the player is on a tinted tile and not in
-  a ROLL, `onSeen` runs. In this chapter `onSeen` is the sit: `sit_plain`, the objective under way starts
+  a ROLL, `onSeen` runs. The first tell comes with a tip (`warn`): "She looks up. Stay out of the yellow,
+  or roll." *(new)* In this chapter `onSeen` is the sit: `sit_plain`, the objective under way starts
   over, `vars.ch04_seen` goes up by one. There is no fail state in this chapter's use.
 - **`bajonka_ops`** is a new sheet beside `bajonka`, which is not touched: the trot four ways, `crouch`,
   `roll`, `vault`, `climb`, `drop` (the three-point landing), `nose_nudge`, `gear_up`, `paws_extract`, `carry`

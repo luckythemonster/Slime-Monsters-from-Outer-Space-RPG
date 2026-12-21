@@ -182,7 +182,8 @@
         "reach": [
           14,
           2
-        ]
+        ],
+        "hint": "Hop down at the arrow"
       },
       {
         "id": "stash",
@@ -192,7 +193,8 @@
           5
         ],
         "anim": "nose_nudge",
-        "script": "ch04_obj_stash"
+        "script": "ch04_obj_stash",
+        "hint": "Nose open the board"
       },
       {
         "id": "mine",
@@ -203,7 +205,8 @@
         ],
         "anim": "paws_extract",
         "carry": "mine",
-        "script": "ch04_obj_mine"
+        "script": "ch04_obj_mine",
+        "hint": "Take out the mine"
       },
       {
         "id": "mine_set",
@@ -216,7 +219,8 @@
         ],
         "needs": "mine",
         "anim": "set_down",
-        "script": "ch04_obj_mine_set"
+        "script": "ch04_obj_mine_set",
+        "hint": "Set the mine down"
       },
       {
         "id": "splice",
@@ -235,7 +239,8 @@
           "squeak"
         ],
         "carry": "toy",
-        "script": "ch04_obj_splice"
+        "script": "ch04_obj_splice",
+        "hint": "Wire the toy: press 3x"
       },
       {
         "id": "toy",
@@ -257,7 +262,8 @@
         "needs": "toy",
         "var": "ch04_toyTile",
         "anim": "set_down",
-        "script": "ch04_obj_toy"
+        "script": "ch04_obj_toy",
+        "hint": "Put the toy down"
       },
       {
         "id": "emitter_a",
@@ -267,7 +273,8 @@
           5
         ],
         "anim": "set_down",
-        "script": "ch04_obj_emitter"
+        "script": "ch04_obj_emitter",
+        "hint": "Set the first laser"
       },
       {
         "id": "emitter_b",
@@ -277,7 +284,8 @@
           5
         ],
         "anim": "set_down",
-        "script": "ch04_obj_armed"
+        "script": "ch04_obj_armed",
+        "hint": "Set the second laser"
       },
       {
         "id": "wait",
@@ -286,7 +294,8 @@
           11,
           7
         ],
-        "script": "ch04_friendly_fire"
+        "script": "ch04_friendly_fire",
+        "hint": "Roll under the table"
       }
     ],
     "watchers": [
@@ -482,7 +491,8 @@
           ]
         ],
         "seenVar": "ch04_seen",
-        "first": "ch04_seen_first"
+        "first": "ch04_seen_first",
+        "warn": "She looks up. Stay out of the yellow, or roll."
       }
     ],
     "throws": {

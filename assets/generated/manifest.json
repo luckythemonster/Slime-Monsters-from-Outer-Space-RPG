@@ -20305,6 +20305,26 @@
       }
     ]
   },
+  "obj_treat": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "on the floor"
+    ],
+    "anims": [
+      {
+        "key": "obj_treat_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_truffle_tray": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -21032,8 +21052,8 @@
     "frameHeight": 24,
     "frames": 3,
     "names": [
-      "leaning",
-      "wag a (the strands sway)",
+      "standing",
+      "wag a",
       "wag b"
     ],
     "anims": [

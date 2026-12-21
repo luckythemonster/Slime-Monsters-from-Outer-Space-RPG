@@ -1936,7 +1936,7 @@ with two drum machines; his head shake is three quick turns), `librarian` (seate
 (asleep), `warner_stage` (a guitar, a mic, on his knees), `warner_sleep`, `phoenix_case` (`phoenix` with the briefcase held in both arms), `phoenix_drag` (a palette of
 `phoenix`, gray-blue, for DRAGGING), `lucky_bruised` (a palette of `lucky`), `collar` and `rip` frames on `lucky`, `stuck` and a hand-truck gait on `diego`,
 `collared` frames on `npc_promoter`, `laserstein` (pace, steeple, flourish), `shannon` (stand, sit), `pete`
-(one frame; it reads as a mop first and a dog second), `mop_vest` (the same, in a security vest and lanyard,
+(a dog first: a corded coat like a mop, a face, a red collar, a tail that wags), `mop_vest` (the same, in a security vest and lanyard,
 with a tumbling set), `npc_techbro`, `npc_guest_a` to `npc_guest_c` (turtlenecks, palettes to make ten),
 `npc_waiter`, `bajonka_stool`, `bajonka_turtleneck`, and map sprites for the enemies: `silverfish_map`,
 `squeaky_cart_map` (the Shelver walks the stacks on it), `late_fee_map`, `card_catalog_map` (32x32), `tomato_map`,
