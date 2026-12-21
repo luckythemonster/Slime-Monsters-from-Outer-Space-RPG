@@ -346,6 +346,8 @@ shows. Brian's and Ryan's gear is locked and their sprites do not change.
 - Proposed: POTATO BELT (+10% money from fights), WE ARE ALL SLIME (the wearer always counts as coated, until Chapter 10 makes it true of everyone),
   SHHHH (the wearer's first action each fight is silent), DISQUALIFIED: EXCESSIVE TONNAGE (+15% damage, SPD
   down 2), ON THIS SITE NOTHING HAPPENED (immune to OUT OF TUNE).
+- In Chapter 4: LOT C (the lot's sticker: the wearer starts every fight with +10 Toon) and ONE OF THE GREATS
+  (all seven names on the poopoopeepee man's list: the wearer's timed riffs also land up to 60 ms late).
 
 ### Disc 1: bought and found
 

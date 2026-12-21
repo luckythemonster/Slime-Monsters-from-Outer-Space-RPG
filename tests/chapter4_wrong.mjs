@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Chapter 4, the wrong-path twin of tests/chapter4.mjs (docs/chapters/CH04_DESIGN.md "Tests"), part one.
+// Chapter 4, the wrong-path twin of tests/chapter4.mjs (docs/chapters/CH04_DESIGN.md "Tests").
 //
 // (A) The gate before the Scout, and the clipboard's two gray rows. (B) PRINCESS BAJONKA VS. PETE played wrong:
 // every later objective clicks, a glance sits her five times, forty seconds idle, a treat kicked back, the kick at
@@ -7,6 +7,13 @@
 // wristband. (D) The opening round with nothing dodged and nobody asking, to Diego's own question. (E) [That's
 // enough] at every depth, and the sticker only at seven. (F) The plants: the board before and after the round, the
 // plate twice, Greg, Alibi once, Salamander, Earl, the steps declined, and the stands after the round.
+// Part two, from the real midpoint save: (G) THE LOT dry, then gassed. (H) TWO WATERS one short, then a water from
+// the truck. (I) Phase 1 with Sticky down: nothing dodges; a loss is a game over and CONTINUE is the monitor. (J)
+// Phase 1 pressed on his four: crits, the tip, the game over. (K) THE FINGER played clean: under the mercy line at
+// round 5, Greg's line, the mercy, and the thumb anyway. (L) Three X's. (N, M) BZZZZT on a reach, then round 14. (Q)
+// The stinger: one option, no cancel, and RIFF gray in a fight after. A BAJONKA call is made in each scripted fight
+// (G, J, K). The spec's (O), the Sponsor talked off, stacked and left alone, is in tests/battle.test.mjs: the harness
+// does not pick TALK handles.
 //
 // Unlike the honest run this suite is allowed to arrange things. A section starts from the Chapter 4 start save
 // (tests/fixtures/ch04_start.json) with the flags of the real midpoint save (tests/fixtures/ch04_mid.json) up to the
@@ -91,7 +98,7 @@ function installFn() {
   const s = window.__slime;
   const sv = s.services;
   if (window.__w4) return true;
-  const W = window.__w4 = { toasts: [], volleys: [], kick: false, kicked: 0 };
+  const W = window.__w4 = { toasts: [], volleys: [], hits: [], kick: false, kicked: 0, stickyDown: false, gameOver: false };
   const ui = sv.ui;
   const orig = ui.toast.bind(ui);
   ui.toast = (text, ...rest) => { W.toasts.push(String(text)); return orig(text, ...rest); };
@@ -101,9 +108,18 @@ function installFn() {
       if (b && b.model && !b.model.__w4) {
         const m = b.model;
         const emit = m.emit.bind(m);
-        m.emit = (ev) => { if (ev && ev.type === 'volley') W.volleys.push({ battle: b.encounterId || b.id || null, who: ev.who || ev.actor || null }); return emit(ev); };
+        m.emit = (ev) => {
+          if (ev && ev.type === 'volley') W.volleys.push({ battle: b.encounterId || b.id || null, who: ev.who || ev.actor || null });
+          if (ev && ev.type === 'damage') { const t = m.find(ev.target); if (t && t.side === 'party') W.hits.push({ battle: m.encounterId, round: m.round, target: t.id, can: !t.tuning && !!m.volleyKnocker() && !(t.status || []).some((x) => ['STUCK', 'DAZED'].includes(x.id || x)), dodged: !!ev.dodged, crit: !!ev.crit, miss: !!ev.miss, amount: ev.amount || 0 }); }
+          return emit(ev);
+        };
         m.__w4 = true;
       }
+      if (b && b.model && W.stickyDown && !b.model.__down) {
+        const st = b.model.party().find((c) => c.id === 'sticky');
+        if (st) { st.hp = 0; st.ko = true; b.model.__down = true; }
+      }
+      if (s.scene && s.scene() === 'GameOver') W.gameOver = true;
       const ex = s.explore ? s.explore() : null;
       const tr = ex && ex.solo ? ex.solo.treat : null;
       if (W.kick && tr && tr.air && !tr.done && !tr.__kicked && !ex.solo.busy) { tr.__kicked = true; W.kicked++; sv.input.simulate('confirm'); }
@@ -139,18 +155,23 @@ async function main() {
     if (l0 === 'Sign it') return 0;
     if (l0 === 'Take the stage') return 0;
     if (l0 === 'Take a tab') return 1;
-    if (l0 === 'Sure') return 1;
+    if (l0 === 'Sure') return waters ? 0 : 1;
     if (l0 === 'Put $5 in the box') return 1;
     if (l0 === 'BUY') return labels.indexOf('LEAVE');
     if (l0.startsWith('Learn ')) return 1;
     if (l0 === 'Keep asking') return 0;
+    if (l0 === 'Watch' || l0 === 'Pick it up' || l0 === 'Top it off' || l0 === 'Play') return 0;
     notes.push(`menu with no policy: ${JSON.stringify(labels)}; picked 0`);
     return 0;
   };
   // Diego asks as soon as the question is on his TALK list, unless a section says nobody asks.
   let asking = true;
+  /** Part two: Greg's [Sure], and a section's own plan in a fight (null: the mansion's). */
+  let waters = false;
+  let planOverride = null;
   const makePlan = (b) => {
     const me = b.party.find((c) => c.uid === b.actor);
+    if (planOverride) { const r = planOverride(b, me); if (r) return r; }
     if (asking && b.id === 'ch04_bring_it_back' && me && me.id === 'diego' && b.commands.some((c) => c.id === 'talk' && !c.disabled)) return { cmd: 'talk', entry: 'greats', target: 'ppp_man' };
     return mansionPlan(b);
   };
@@ -158,7 +179,7 @@ async function main() {
   const { ev, press, probe, drive, driveIdle, goTo, interact, seen, battleLog, uiPlan, menus } = d;
   const since = (n, who, text) => seen.slice(n).some((l) => (!who || l.who === who) && l.text.includes(text));
   const count = (n, who, text) => seen.slice(n).filter((l) => (!who || l.who === who) && l.text === text).length;
-  const W = () => ev(() => { const w = window.__w4; return { toasts: w.toasts.slice(), volleys: w.volleys.slice(), kicked: w.kicked, error: w.error || null }; });
+  const W = () => ev(() => { const w = window.__w4; return { toasts: w.toasts.slice(), volleys: w.volleys.slice(), hits: w.hits.slice(), gameOver: w.gameOver, kicked: w.kicked, error: w.error || null }; });
 
   /** Load a made save and make the band whole. */
   const loadSave = (saveObj) => ev(async (o) => {
@@ -197,6 +218,26 @@ async function main() {
     await ev(() => { window.__w4.kick = false; window.__w4.volleys.length = 0; });
     return idle ? driveIdle(`${label}: setup`) : probe();
   };
+  /** Part two: the real midpoint save, with flags, vars and items on top, at a place. */
+  const setup2 = async (label, { map, x, y, facing = 'down', flags = {}, vars = {}, give = [], take = [], money, idle = true }) => {
+    uiPlan.length = 0;
+    d.resetPlan();
+    const inv = new Map(MID.inventory.map((e) => [e.id, e.qty]));
+    for (const id of take) inv.delete(id);
+    for (const [id, n] of give) inv.set(id, (inv.get(id) || 0) + n);
+    const saveObj = {
+      ...MID, map, x, y, facing, money: money ?? MID.money,
+      flags: { ...MID.flags, ...flags }, vars: { ...MID.vars, ...vars },
+      party: MID.party.map((m) => ({ ...m, status: [] })), inventory: [...inv].map(([id, n]) => ({ id, qty: n })),
+    };
+    await loadSave(saveObj);
+    await ev(installFn);
+    await ev(() => { window.__w4.kick = false; window.__w4.volleys.length = 0; window.__w4.hits.length = 0; window.__w4.gameOver = false; });
+    return idle ? driveIdle(`${label}: setup`) : probe();
+  };
+  /** The flags of a band that has seen the judges and won phase 1, up to the load-in: THE FINGER is next. */
+  const FINGER_FLAGS = { visited_ch04_main_stage: true, ch04_sawJudges: true, ch04_finalStarted: true, alibiBuzzed: true, ch04_fingerStarted: true };
+  const fingerBar = () => ev(() => { const b = window.__slime.services.battle; const m = b && b.model; return m ? { round: m.round, finger: m.stageBars.right ? m.stageBars.right.value : null, strikes: m.strikes || 0, mercy: !!m.gridMercy, ended: m.ended } : null; });
   const section = async (name, fn) => {
     if (ONLY && !ONLY.has(name.split(' ')[0])) return;
     const t0 = Date.now();
@@ -207,6 +248,9 @@ async function main() {
       try { await d.shot(`ch4w_fail_${name.replace(/\W+/g, '_')}`, { freeze: false }); } catch { /* the page may be gone */ }
     }
     asking = true;
+    waters = false;
+    planOverride = null;
+    await ev(() => { const s = window.__slime; s.dodge = null; s.seed = null; s.cycle = null; s.beat = 'on'; if (window.__w4) { window.__w4.stickyDown = false; window.__w4.gameOver = false; window.__w4.hits.length = 0; } if (s.services.settings && s.services.settings.takeBreakup) s.services.settings.takeBreakup(); return true; }).catch(() => {});
     sections.push({ name, ok: failures.length === before, checks: checks.length - made, ms: Date.now() - t0 });
     log(`${failures.length === before ? 'ok  ' : 'FAIL'} ${name} (${Date.now() - t0} ms)`);
   };
@@ -316,7 +360,8 @@ async function main() {
       for (let t = 0; t < 100 && !look; t++) {
         look = await ev(() => {
           const ex = window.__slime.explore(); const w = ex.solo.watchers[0];
-          if (w.state !== 'hold' || !w.cone) return null;
+          // The tint is drawn on the frame after the cone is computed: wait for it.
+          if (w.state !== 'hold' || !w.cone || !ex.solo.tints.length) return null;
           const sh = ex.entities.get('shannon');
           const on = (x, y) => w.cone.some((c) => c[0] === x && c[1] === y);
           return { anim: sh.anims.getName(), tints: ex.solo.tints.length, cone: w.cone.length, me: on(13, 4), table: on(11, 7), behind: on(12, 7), kitchen: on(11, 3), back: w.cone.some((c) => c[0] <= 5) };
@@ -526,6 +571,188 @@ async function main() {
       p = await interact(17, 2, 'F the amp');
       p = await interact(17, 2, 'F the amp, again');
       check('F the amp still on, and the SESSION wristband, once', qty(p.snap, 'session_wristband') === 1 && since(n0, 'narrator', 'A silver wristband hangs on the handle. SESSION.') && since(n0, 'narrator', 'An amp, still on.'), qty(p.snap, 'session_wristband'));
+    });
+
+    // ==== part two ===========================================================================================
+    const inBattle = (id, round = 1) => (q) => q.scene === 'Battle' && q.battle && q.battle.id === id && q.battle.round >= round;
+    const bajonkaOnce = (ids) => {
+      const called = new Set();
+      return (b, me) => {
+        if (ids.includes(b.id) && !called.has(b.id) && me && me.id === 'lucky' && b.commands.some((c) => c.id === 'bajonka' && !c.disabled)) { called.add(b.id); return { cmd: 'bajonka' }; }
+        return null;
+      };
+    };
+
+    // ==== G: the lot dry, then gassed ========================================================================
+    await section('G the lot dry, then gassed', async () => {
+      let n0 = seen.length;
+      const b0 = battleLog.length;
+      let p = await setup2('G', { map: 'ch04_lot', x: 14, y: 9, facing: 'up', flags: { ch04_lotTaken: true, visited_ch04_lot: true }, give: [['tab_the_lot', 1], ['gas_can', 1]] });
+      const bank0 = p.snap.vars.crowdBank || 0;
+      p = await interact(15, 10, 'G the lot boss');
+      check('G the boss: no prize, no judges, no coupon', since(n0, 'lot_boss', 'No prize. No judges. No coupon. You get the slot the generator gives you.'), null);
+      const pB = bajonkaOnce(['ch04_the_lot']);
+      planOverride = (b, me) => pB(b, me) || { cmd: 'tune' };   // a band that only tunes: the fuel runs out first
+      await interact(14, 6, 'G the tailgate, not gassed', { settle: false });
+      p = await drive('G the set runs dry', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_lot' && q.snap.flags.ch04_lotFuelOut === true && !q.runner && !q.uiBusy, { timeout: 300_000 });
+      const dry = battleLog.slice(b0).filter((e) => e.id === 'ch04_the_lot');
+      check('G dry: eight rounds of fuel, then the generator stops', dry.length > 0 && Math.max(...dry.map((e) => e.round)) <= 8 && since(n0, 'narrator', 'The generator stops. The set ends where it ends. Twelve people clap.'), dry.length ? Math.max(...dry.map((e) => e.round)) : 0);
+      check('G dry pays five to the crowd, no sticker, and the slot stays open', (p.snap.vars.crowdBank || 0) - bank0 === 5 && !has(p.snap, 'sticker_lot_c') && !p.snap.flags.ch04_lotDone, { bank: p.snap.vars.crowdBank, bank0 });
+      check('G a BAJONKA call in THE LOT', dry.some((e) => e.cmd === 'bajonka'), dry.map((e) => e.cmd));
+      planOverride = null;
+      n0 = seen.length;
+      p = await interact(18, 6, 'G the generator: top it off');
+      check('G the generator reads eight, and the can tops it off', since(n0, 'narrator', "FUEL: about eight songs' worth of turns.") && p.snap.flags.ch04_lotGassed === true && qty(p.snap, 'gas_can') === 0, p.snap.flags.ch04_lotGassed);
+      n0 = seen.length;
+      await interact(14, 6, 'G the tailgate, gassed', { settle: false });
+      p = await drive('G the set, gassed', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_lot' && q.snap.flags.ch04_lotDone === true && !q.runner && !q.uiBusy, { timeout: 300_000 });
+      check('G gassed: won, the sticker, and the crowd paid once more', has(p.snap, 'sticker_lot_c') && (p.snap.vars.crowdBank || 0) - bank0 === 20 && since(n0, 'narrator', 'The generator coughs on the last chord and holds.'), { bank: p.snap.vars.crowdBank, bank0 });
+      n0 = seen.length;
+      p = await interact(14, 6, 'G the tailgate, after');
+      p = await interact(15, 10, 'G the boss, after');
+      check('G after: the flatbed is somebody else\'s', since(n0, 'narrator', "The flatbed is somebody else's now.") && since(n0, 'lot_boss', "Somebody else's slot now. Come back next year."), null);
+    });
+
+    // ==== H: TWO WATERS, short one ============================================================================
+    await section('H two waters, short one', async () => {
+      let n0 = seen.length;
+      waters = true;
+      let p = await setup2('H', { map: 'ch04_backstage', x: 18, y: 5, facing: 'right', take: ['water'], give: [['water', 1]] });
+      p = await interact(20, 5, 'H Greg asks');
+      check('H [Sure]: the tab', p.snap.flags.ch04_watersTaken === true && has(p.snap, 'tab_two_waters'), p.snap.flags.ch04_watersTaken);
+      n0 = seen.length;
+      p = await interact(20, 5, 'H one water is not two');
+      check('H one water is not two: nothing taken', !p.snap.flags.ch04_watersDone && qty(p.snap, 'water') === 1 && since(n0, 'greg', 'Two flat waters. No rush.'), qty(p.snap, 'water'));
+      p = await goTo(12, 13, 'H out', { until: (q) => q.snap.map !== 'ch04_backstage' });
+      p = await driveIdle('H the grounds');
+      p = await goTo(0, 18, 'H the Strip', { until: (q) => q.snap.map !== 'ch04_grounds' });
+      p = await driveIdle('H the Strip');
+      uiPlan.push(
+        { match: (l) => l[0] === 'BUY', pick: 0 },
+        { match: (l) => l.some((x) => /^ARTISANAL/i.test(x)), pick: (l) => l.findIndex((x) => /^ARTISANAL/i.test(x)) },
+        { match: (l) => /^x1/.test(l[0]), pick: 0 },
+        { match: (l) => l.some((x) => /^ARTISANAL/i.test(x)), pick: 'cancel' },
+        { match: (l) => l[0] === 'BUY', pick: (l) => l.indexOf('LEAVE') },
+      );
+      p = await interact(26, 6, 'H a water from the truck');
+      p = await driveIdle('H after the truck');
+      check('H the truck sells it as ARTISANAL HYDRATION', qty(p.snap, 'water') === 2, { inv: p.snap.inventory, plan: uiPlan.length });
+      uiPlan.length = 0;
+      p = await goTo(47, 2, 'H back', { until: (q) => q.snap.map !== 'ch04_strip' });
+      p = await driveIdle('H the grounds again');
+      p = await goTo(18, 2, 'H backstage', { until: (q) => q.snap.map !== 'ch04_grounds' });
+      p = await driveIdle('H backstage again');
+      n0 = seen.length;
+      p = await interact(20, 5, 'H two waters');
+      check('H two now: done, and one sparkling back', p.snap.flags.ch04_watersDone === true && qty(p.snap, 'water') === 0 && has(p.snap, 'sparkling_water') && since(n0, 'greg', "Two. You're the best. Sal says thanks."), p.snap.inventory);
+      n0 = seen.length;
+      p = await interact(20, 5, 'H Greg, after');
+      check('H after: good luck, and he means it', since(n0, 'greg', 'Good luck out there. I mean it.'), null);
+    });
+
+    // ==== I: phase 1 with Sticky down ========================================================================
+    await section('I phase 1, Sticky down', async () => {
+      let p = await setup2('I', { map: 'ch04_backstage', x: 19, y: 11, facing: 'up', flags: { visited_ch04_main_stage: true, ch04_sawJudges: true } });
+      await ev(() => { const s = window.__slime; s.dodge = 'all'; s.seed = 11; window.__w4.stickyDown = true; return true; });
+      await interact(20, 10, 'I the monitor', { settle: false });
+      p = await drive('I phase 1, three rounds', inBattle('ch04_great_big_thing', 4), { timeout: 300_000, predFirst: true });
+      const w = await W();
+      const hits = w.hits.filter((h) => h.battle === 'ch04_great_big_thing');
+      check('I with the drummer down nothing is dodged, though every dodge is pressed', hits.length > 0 && !hits.some((h) => h.dodged), hits.slice(0, 6));
+      await ev(() => window.__slime.services.battle.model.finish('lose'));
+      p = await drive('I game over, CONTINUE', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage' && !q.runner && !q.uiBusy, { allowGameOver: true, timeout: 120_000 });
+      check('I a loss in the final is a game over, and CONTINUE is the monitor again', (await W()).gameOver && p.snap.map === 'ch04_backstage' && !p.snap.flags.ch04_finalStarted, { map: p.snap.map, f: p.snap.flags.ch04_finalStarted });
+    });
+
+    // ==== J: phase 1 on his beat =============================================================================
+    await section('J phase 1 on his beat', async () => {
+      let p = await setup2('J', { map: 'ch04_backstage', x: 19, y: 11, facing: 'up', flags: { visited_ch04_main_stage: true, ch04_sawJudges: true } });
+      await ev(() => { const s = window.__slime; s.dodge = 'mark'; s.seed = 5; return true; });
+      const pB = bajonkaOnce(['ch04_great_big_thing']);
+      planOverride = (b, me) => pB(b, me);
+      await interact(20, 10, 'J the monitor', { settle: false });
+      p = await drive('J phase 1 pressed on four, to the game over', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage' && !q.runner && !q.uiBusy && battleLog.some((e) => e.id === 'ch04_great_big_thing'), { allowGameOver: true, timeout: 600_000 });
+      const w = await W();
+      const strikes = w.hits.filter((h) => h.battle === 'ch04_great_big_thing' && h.amount >= 88 && h.can);
+      check('J every strike pressed on his four lands as a crit', strikes.length > 0 && strikes.every((h) => h.crit && !h.dodged), w.hits.filter((h) => h.battle === 'ch04_great_big_thing').slice(0, 8));
+      check('J the tip says whose beat that was', w.toasts.includes("That was his beat. Press on Sticky's."), w.toasts.slice(-4));
+      check('J game over, and CONTINUE stands the band at the monitor', w.gameOver && p.snap.map === 'ch04_backstage' && !p.snap.flags.ch04_finalStarted && !p.snap.flags.alibiBuzzed, null);
+      check('J a BAJONKA call in phase 1', battleLog.some((e) => e.id === 'ch04_great_big_thing' && e.cmd === 'bajonka'), null);
+    });
+
+    // ==== K: THE FINGER played clean =========================================================================
+    await section('K the finger, clean', async () => {
+      const n0 = seen.length;
+      let p = await setup2('K', { map: 'ch04_main_stage', x: 13, y: 3, facing: 'down', flags: FINGER_FLAGS, idle: false });
+      const bank0 = p.snap.vars.crowdBank || 0;
+      await ev(() => { window.__slime.cycle = 'clean'; return true; });
+      const pB = bajonkaOnce(['ch04_the_finger']);
+      planOverride = (b, me) => pB(b, me);
+      p = await drive('K five rounds of clean', (q) => inBattle('ch04_the_finger', 7)(q) || (inBattle('ch04_the_finger', 6)(q) && since(n0, 'greg', 'Lean on the lurch.')), { timeout: 400_000, predFirst: true });
+      const f = await fingerBar();
+      check('K clean all the way: THE FINGER under the mercy line after round 5', f && f.finger < 25, f);
+      check('K the mercy: Greg leans on the lurch', f && f.mercy && since(n0, 'greg', "It's the lurch, man. Lean on the lurch."), f);
+      await ev(() => { window.__slime.cycle = 'on'; return true; });
+      p = await drive('K then on the lurch, to the thumb', (q) => q.scene === 'Explore' && q.snap.flags.ch04_thumb === true && !q.runner && !q.uiBusy, { timeout: 600_000 });
+      check('K a clean set still gets the thumb, without the clean bonus', p.snap.flags.ch04_thumb === true && ((p.snap.vars.crowdBank || 0) - bank0) % 5 === 0 && (p.snap.vars.crowdBank || 0) - bank0 <= 55, { bank: (p.snap.vars.crowdBank || 0) - bank0 });
+      check('K a BAJONKA call in THE FINGER', battleLog.some((e) => e.id === 'ch04_the_finger' && e.cmd === 'bajonka'), null);
+    });
+
+    // ==== L: three X's =======================================================================================
+    await section("L three X's", async () => {
+      const n0 = seen.length;
+      await setup2('L', { map: 'ch04_main_stage', x: 13, y: 3, facing: 'down', flags: FINGER_FLAGS, idle: false });
+      await ev(() => { window.__slime.cycle = 'off'; return true; });
+      planOverride = () => ({ cmd: 'tune' });
+      const p = await drive("L to the third X", (q) => q.scene === 'GameOver', { predFirst: true, allowGameOver: true, timeout: 600_000 });
+      const rounds = battleLog.filter((e) => e.id === 'ch04_the_finger');
+      check("L three reaches, three X's, and he says next", p.scene === 'GameOver' && since(n0, 'tall_guitarist', 'Thank you. Next.') && Math.max(...rounds.map((e) => e.round)) <= 12, rounds.length ? Math.max(...rounds.map((e) => e.round)) : 0);
+      await driveIdle('L CONTINUE', { allowGameOver: true });
+    });
+
+    // ==== N and M: BZZZZT on every reach, then round 14 ======================================================
+    await section('N BZZZZT on a reach, M round 14', async () => {
+      const n0 = seen.length;
+      await setup2('N', { map: 'ch04_main_stage', x: 13, y: 3, facing: 'down', flags: FINGER_FLAGS, vars: { words: undefined }, idle: false });
+      await ev(() => { const s = window.__slime; s.cycle = 'off'; if (!s.state.words.includes('bzzzzt')) s.state.words.push('bzzzzt'); return true; });
+      let buzzed = 0;
+      planOverride = (b, me) => {
+        const tg = b.enemies.find((e) => e.id === 'tall_guitarist');
+        if (me && tg && b.commands.some((c) => c.id === 'noise' && !c.disabled) && (b.noise || []).some((x) => x.id === 'bzzzzt' && !x.disabled)) { buzzed++; return { cmd: 'noise', entry: 'bzzzzt', target: tg.uid }; }
+        // Loud but off the cycle: Toon for the word, and nothing in THE FINGER.
+        return { cmd: 'strum' };
+      };
+      let p = await drive('N the first reach, and his next turn', inBattle('ch04_the_finger', 5), { timeout: 300_000, predFirst: true });
+      const f = await fingerBar();
+      check('N BZZZZT takes the hand back: no X after the first reach', buzzed > 0 && f && f.strikes === 0 && since(n0, 'tall_guitarist', '...Huh.'), { buzzed, f });
+      p = await drive('M to the end of round 14', (q) => q.scene === 'GameOver', { predFirst: true, allowGameOver: true, timeout: 900_000 });
+      const rounds = battleLog.filter((e) => e.id === 'ch04_the_finger');
+      const last = rounds.length ? Math.max(...rounds.map((e) => e.round)) : 0;
+      check('M with the hand held back and nothing filled, round 14 is the end', p.scene === 'GameOver' && since(n0, 'tall_guitarist', 'Thank you. Next.') && (last >= 14 || buzzed >= 3), { last, buzzed });
+      await driveIdle('M CONTINUE', { allowGameOver: true });
+    });
+
+    // ==== Q: the stinger =====================================================================================
+    await section('Q the stinger', async () => {
+      const n0 = seen.length;
+      const m0 = menus.length;
+      await setup2('Q', { map: 'ch04_apartment', x: 3, y: 9, facing: 'up', money: 4, flags: { ...FINGER_FLAGS, ch04_thumb: true, ch04_home: true, evictionCancelled: true, ch04_watered: true }, vars: { deadlineLabel: null, deadlineValue: null } });
+      uiPlan.push({ match: (l) => l[0] === 'Pick it up', pick: 'cancel' });
+      await interact(3, 7, 'Q the guitar case', { settle: false });
+      const p = await drive('Q the case -> the title', (q) => q.scene === 'Title', { timeout: 300_000 });
+      const asked = menus.slice(m0).filter((m) => m.labels[0] === 'Pick it up');
+      check('Q one option, and cancel does not close it', asked.length >= 2 && asked.every((m) => m.labels.length === 1) && asked[asked.length - 1].pick === 0, asked);
+      check('Q Lucky says nothing to the machinery', !seen.slice(n0).some((l) => l.who === 'lucky'), seen.slice(n0).filter((l) => l.who === 'lucky'));
+      const end = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
+      check('Q the end save: embargo, ch4Complete', end.flags.embargo === true && end.flags.ch4Complete === true, null);
+      await loadSave({ ...end, map: 'ch04_apartment', x: 5, y: 9 });
+      await driveIdle('Q after');
+      await ev(() => { window.__slime.runScript([{ battle: 'ch04_checkers' }]); return true; });
+      const q = await drive('Q a fight from the debug side', (r) => r.scene === 'Battle' && r.battle && r.battle.menu && r.battle.menu.kind === 'command' && r.battle.commands.length > 0, { predFirst: true, timeout: 60_000 });
+      const riff = q.battle.commands.find((c) => c.id === 'riff');
+      check('Q RIFF is gray in any fight after, and says why', riff && riff.disabled && riff.reason === 'The contract.', q.battle.commands);
+      await ev(() => window.__slime.services.battle.model.finish('win'));
+      await drive('Q out of the fight', (r) => r.scene === 'Explore' && !r.runner && !r.uiBusy, { timeout: 120_000 });
     });
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

@@ -15,6 +15,11 @@
 //   ch04_start.json        written by `CH3_END_FIXTURE_OUT=tests/fixtures/ch04_start.json node tests/chapter3.mjs`:
 //                          the save the honest Chapter 3 playthrough ends on, in the apartment. It is where
 //                          Chapter 4 starts. Regenerate it when Chapter 3's flags change.
+//   ch04_mid.json          written by `node tests/chapter4.mjs` (always): the save after the opening round, backstage.
+//                          Part two starts from it, and tests/chapter4_wrong.mjs reads its flags.
+//   ch05_start.json        written by `CH4_END_FIXTURE_OUT=tests/fixtures/ch05_start.json node tests/chapter4.mjs`:
+//                          the save the honest Chapter 4 playthrough ends on, at the guitar case. It is where
+//                          Chapter 5 starts. Regenerate it when Chapter 4's flags change.
 //
 //   node tests/fixtures/make.mjs
 import { readFileSync, writeFileSync } from 'node:fs';

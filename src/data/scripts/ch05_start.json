@@ -1,0 +1,8 @@
+{
+  "ch05_start": [
+    { "camera": { "fade": "out", "ms": 300 } },
+    { "caption": "CHAPTER 5\nTHE ACOUSTIC\nEMBARGO", "ms": 2400, "style": "flyer" },
+    { "caption": "TO BE CONTINUED", "ms": 1800 },
+    { "title": true }
+  ]
+}

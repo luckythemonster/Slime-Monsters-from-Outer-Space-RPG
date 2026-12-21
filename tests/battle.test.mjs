@@ -4530,6 +4530,28 @@ group('ch4: the final and the lot, by hand', (check) => {
     for (let i = 0; i < 3; i++) m.act(tg.uid, { cmd: 'skill', skill: 'button', reached: true });
     check(m.strikes === 3 && m.result === 'lose' && saysOf(m).includes('tall_guitarist: Thank you. Next.'), 'three X lamps: "Thank you. Next."');
   }
+  // The Sponsor: talked off the table, stacked, or left alone to whisper.
+  {
+    const m = ch4Battle('ch04_the_finger', { state: st() }); m.start();
+    const sp = m.find('sponsor');
+    m.act('diego', { cmd: 'talk', target: sp.uid, handle: 'ask' });
+    m.act('diego', { cmd: 'talk', target: sp.uid, handle: 'stay' });
+    check(!m.isAlive(sp) && m.flags.ch04_sponsorTalked === true && textsOf(m).some((t) => /goes to find a bass player/.test(t)) && !m.ended, 'two fits talk the Sponsor off the table, and the fight goes on');
+  }
+  {
+    const m = ch4Battle('ch04_the_finger', { state: st() }); m.start();
+    const sp = m.find('sponsor');
+    const ok = m.act('lucky', { cmd: 'bajonka', target: sp.uid });
+    check(ok !== false && sp.stacked === true && !m.ended && m.isAlive(m.find('tall_guitarist')), 'BAJONKA stacks the Sponsor; the Tall Guitarist is still at the table');
+  }
+  {
+    const m = ch4Battle('ch04_the_finger', { state: st() }); m.start();
+    const tg = m.find('tall_guitarist');
+    for (const id of ['lucky', 'phoenix', 'diego', 'sticky']) m.act(id, { cmd: 'strum', target: tg.uid, cycle: 'on' });
+    const before = m.stageBars.right.value;
+    m.act(m.find('sponsor').uid, { cmd: 'skill', skill: 'whisper' });
+    check(before > 5 && m.stageBars.right.value === before - 5 && textsOf(m).includes('The sponsor says something about demographics.'), `left alone, a whisper takes 5 off THE FINGER (${before} -> ${m.stageBars.right.value})`);
+  }
   // LOT C, the sticker: the fight starts 10 Toon louder.
   {
     const a = ch4Battle('ch04_hype', { state: st() }); a.start();
