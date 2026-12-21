@@ -46,7 +46,7 @@
     "ground": [
       "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
       "WWWWWWLWWWWWWWWWWWLWWWWWWWWWWWLWWWWW",
-      "WWWWWWoWWWWWWWWWWWoWWWWWWWWWWWDWWWWW",
+      "WWWWWWoWWWWWWWWWWWoWWWWWWWWWWWoWWWWW",
       "Fddd;dddddddFddddd;ddd;dFdddd;dddddF",
       "Fd;ddddd;dddFdd;ddddddddFdddddd;dddF",
       "FddddddddddFFdddddddd;ddFd;ddddddddF",
@@ -66,7 +66,7 @@
       "gdddddddd;dddddddddddddddddd;ddddddF",
       "gddddd;ddddddddddd;ddddddddddddddddF",
       "Gdddddddddddd;ddddddddddd;dddddd;ddF",
-      "FFFFFFFFFFFFFFFFFGGFFFFFFFFFFFFFFFFF",
+      "FFFFFFFFFFFFFFFFGddGFFFFFFFFFFFFFFFF",
       "dd;ddddd;ddddddd;dddddd;ddddd;dddddd"
     ]
   },
@@ -276,6 +276,46 @@
         "y": 14,
         "facing": "up"
       }
+    },
+    {
+      "id": "to_lot",
+      "type": "exit",
+      "x": 17,
+      "y": 23,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch04_lot",
+        "x": 14,
+        "y": 1,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "to_main_stage",
+      "type": "exit",
+      "x": 30,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "condition": "flags.ch04_midpoint",
+      "to": {
+        "map": "ch04_main_stage",
+        "x": 16,
+        "y": 18,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "main_door_crew",
+      "type": "npc",
+      "sprite": "crew",
+      "x": 30,
+      "y": 3,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch04_main_door_shut",
+      "condition": "!flags.ch04_midpoint"
     }
   ]
 }

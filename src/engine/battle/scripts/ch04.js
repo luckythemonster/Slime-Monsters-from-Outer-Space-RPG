@@ -7,6 +7,9 @@
 //   ch04_ad_blimp      THE AD BLIMP: optional. Aloft until something makes it sag. The banner is its next move
 //   ch04_the_line      THE LINE: optional. Forty people and one mood. Beaten it pays; talked down it leaves a brisket
 //   ch04_bring_it_back THE POOPOOPEEPEE MAN: no HP. IMMINENT fills, he scats, and the fight ends when somebody asks
+//   ch04_great_big_thing GREAT BIG THING CRAWLING ALL OVER ME: he hits where four is. Do not be there
+//   ch04_the_finger    THE JUDGES' TABLE: loud, not right
+//   ch04_the_lot       THE LOT: optional. Every riff is free while the generator has fuel
 
 /** Tutorial and help toasts are onboarding: beige (docs/STORY_BIBLE.md, "Lucky and the fourth wall"). */
 const TIP = { tip: true };
@@ -304,6 +307,51 @@ function ch04_bring_it_back() {
   };
 }
 
+/** `ch04_great_big_thing`: phase 1 of the final. Alibi's schedule is on the SETLIST, four ahead. */
+function ch04_great_big_thing() {
+  return {
+    onStart(m) {
+      m.text('Great Big Thing Crawling All Over Me. Stage A. Perfectly in time.');
+      m.toast("His hits land on four. Sticky's accents are not on four. Dodge on an accent.", TIP);
+    },
+  };
+}
+
+/** `ch04_the_finger`: phase 2. The Tall Guitarist has no HP. THE FINGER is the bar on the table. */
+function ch04_the_finger() {
+  return {
+    onStart(m) {
+      m.setStageBar('right', { label: 'THE FINGER', value: 0, max: 100, color: 'white' });
+      m.text('The judges\' table. One chair matters.');
+    },
+  };
+}
+
+/** THE LOT's fuel: rounds of music the generator has left, and with a gas can, three more. */
+export const LOT_FUEL = { base: 8, gas: 3 };
+
+/** `ch04_the_lot`: the flatbed. FUEL falls one a round; at zero the generator stops and the set ends where it ends. */
+function ch04_the_lot() {
+  let fuel = LOT_FUEL.base;
+  return {
+    onStart(m) {
+      fuel = LOT_FUEL.base + (m.flags.ch04_lotGassed ? LOT_FUEL.gas : 0);
+      m.flags.ch04_lotDry = false;
+      m.setStageBar('right', { label: 'FUEL', value: fuel, max: LOT_FUEL.base + LOT_FUEL.gas, color: 'orange' });
+      m.text('Lot C. A flatbed and a sky, again.');
+    },
+    onRoundEnd(m) {
+      if (m.ended) return;
+      fuel -= 1;
+      m.setStageBar('right', { value: fuel });
+      if (fuel > 0) return;
+      m.flags.ch04_lotDry = true;
+      m.text('The generator stops.');
+      m.finish('win');
+    },
+  };
+}
+
 export const CH04_SCRIPTS = {
   ch04_scooters,
   ch04_checkers,
@@ -311,6 +359,9 @@ export const CH04_SCRIPTS = {
   ch04_ad_blimp,
   ch04_the_line,
   ch04_bring_it_back,
+  ch04_great_big_thing,
+  ch04_the_finger,
+  ch04_the_lot,
 };
 
 export default CH04_SCRIPTS;

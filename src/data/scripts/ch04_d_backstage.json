@@ -39,16 +39,7 @@
     { "deadline": { "label": "EVICTION", "value": "18 HOURS" } }
   ],
 
-  "ch04_backstage_enter": [
-    { "if": "flags.ch04_midpoint && !flags.ch04_secondHalf", "then": [
-      { "run": "ch04_to_be_continued" }
-    ] }
-  ],
-
-  "ch04_to_be_continued": [
-    { "caption": "TO BE CONTINUED", "ms": 1800, "style": "plain" },
-    { "title": true }
-  ],
+  "ch04_backstage_enter": [],
 
   "ch04_alibi": [
     { "if": "flags.metGreg && !flags.ch04_alibiAnswered", "then": [

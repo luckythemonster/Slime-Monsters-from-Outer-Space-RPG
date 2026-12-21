@@ -62,8 +62,7 @@
     { "teleport": { "map": "ch04_backstage", "x": 7, "y": 4, "facing": "up" } },
     { "set": { "flags.ch04_midpoint": true } },
     { "sfx": "sneeze" },
-    { "save": { "prompt": "INITIAL HERE. THERE IS A MAIN STAGE.", "pages": true } },
-    { "run": "ch04_to_be_continued" }
+    { "save": { "prompt": "INITIAL HERE. THERE IS A MAIN STAGE.", "pages": true } }
   ],
 
   "ch04_earl": [

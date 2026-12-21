@@ -42,5 +42,6 @@
   "festival_lanyard": { "name": "Festival Lanyard", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": { "def": 6 }, "price": 26, "desc": "ACCESS: SOME. DEF +6." },
   "poncho": { "name": "PONCHO", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": { "def": 3 }, "price": 0, "desc": "Taken from the front row. It was never needed. DEF +3." },
   "sticker_tonnage": { "name": "EXCESSIVE TONNAGE", "slot": "sticker", "bonus": { "spd": -2 }, "damagePct": 15, "price": 0, "desc": "DISQUALIFIED: EXCESSIVE TONNAGE. Damage +15%, SPD -2." },
+  "sticker_lot_c": { "name": "LOT C", "slot": "sticker", "bonus": {}, "toonStart": 10, "price": 0, "desc": "Nobody scored it. The wearer starts every fight with +10 Toon." },
   "sticker_greats": { "name": "ONE OF THE GREATS", "slot": "sticker", "bonus": {}, "lateMs": 60, "price": 0, "desc": "All seven names. The wearer's timed riffs also land up to 60 ms late." }
 }

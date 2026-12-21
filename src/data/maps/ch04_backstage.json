@@ -166,6 +166,24 @@
         "y": 9,
         "facing": "left"
       }
+    },
+    {
+      "id": "monitor",
+      "type": "object",
+      "x": 20,
+      "y": 10,
+      "script": "ch04_monitor",
+      "solid": true,
+      "condition": "flags.ch04_sawJudges && !flags.alibiBuzzed"
+    },
+    {
+      "id": "monitor_dark",
+      "type": "object",
+      "x": 20,
+      "y": 10,
+      "script": "ch04_monitor_dark",
+      "solid": true,
+      "condition": "!flags.ch04_sawJudges"
     }
   ]
 }

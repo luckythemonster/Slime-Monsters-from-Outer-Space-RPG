@@ -797,5 +797,60 @@
     "fixedXp": 95,
     "fixedMoney": 0,
     "script": "ch03_dinner_service"
+  },
+  "ch04_great_big_thing": {
+    "name": "GREAT BIG THING CRAWLING ALL OVER ME",
+    "enemies": [
+      "salamander",
+      "alibi_boss",
+      "greg_stage"
+    ],
+    "background": "side_stage",
+    "noFlee": true,
+    "canFlee": false,
+    "music": "band_monsters",
+    "toonStart": 40,
+    "watchers": [
+      {
+        "id": "tall_guitarist",
+        "sprite": "tall_guitarist",
+        "x": 224,
+        "y": 118
+      }
+    ],
+    "noSting": true,
+    "fixedXp": 150,
+    "fixedMoney": 0,
+    "script": "ch04_great_big_thing"
+  },
+  "ch04_the_finger": {
+    "name": "THE JUDGES' TABLE",
+    "enemies": [
+      "tall_guitarist",
+      "sponsor"
+    ],
+    "background": "side_stage",
+    "noFlee": true,
+    "canFlee": false,
+    "music": "band_monsters",
+    "judge": "cycle",
+    "fixedXp": 130,
+    "fixedMoney": 0,
+    "script": "ch04_the_finger"
+  },
+  "ch04_the_lot": {
+    "name": "THE LOT",
+    "enemies": [
+      "parking_enforcement",
+      "tow_drone",
+      "parking_enforcement"
+    ],
+    "background": "grounds",
+    "canFlee": false,
+    "noFlee": true,
+    "music": "band_hunger",
+    "fixedXp": 40,
+    "fixedMoney": 0,
+    "script": "ch04_the_lot"
   }
 }

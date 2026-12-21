@@ -440,7 +440,7 @@ async function main() {
       // Seeded: three undodged choruses can wipe a band, and this section is about what Diego does, not the dice.
       await ev(() => { window.__slime.dodge = 'none'; window.__slime.seed = 7; return true; });
       await goTo(12, 6, 'D the stage steps', { until: (q) => q.runner || q.uiBusy, eager: true });
-      const p = await drive('D the opening round -> TO BE CONTINUED', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 900_000 });
+      const p = await drive('D the opening round -> control backstage', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage' && q.snap.flags.ch04_midpoint === true && !q.runner && !q.uiBusy, { predFirst: true, timeout: 900_000 });
       const w = await W();
       const bring = battleLog.slice(b0).filter((e) => e.id === 'ch04_bring_it_back');
       check('D nobody chose TALK', bring.length > 0 && !bring.some((e) => e.cmd === 'talk'), bring.filter((e) => e.cmd === 'talk'));
@@ -448,7 +448,7 @@ async function main() {
       check('D after the third, Diego asks on his own', since(n0, 'diego', 'Which greats, man? Like, of days gone by. Who was into scat?') && since(n0, 'ppp', 'Ella Fitzgerald.') && since(n0, 'ppp', 'One of the greats.'), null);
       const mid = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
       check('D the list still runs to seven, and the round is won', mid.flags.ch04_roundOne === true && mid.vars.ch04_listDepth === 7 && mid.inventory.some((e) => e.id === 'sticker_greats'), { depth: mid.vars.ch04_listDepth });
-      check('D it ends on the title', p.scene === 'Title', p.scene);
+      check('D control comes back backstage after the save', p.scene === 'Explore' && p.snap.map === 'ch04_backstage', p.scene);
       await ev(() => { window.__slime.dodge = null; window.__slime.seed = null; return true; });
     });
 
@@ -463,7 +463,7 @@ async function main() {
         uiPlan.push({ match: (l) => l[0] === 'Keep asking', pick: 1 });
         const bank0 = START.vars.crowdBank || 0;
         await goTo(12, 6, `E${depth} the stage steps`, { until: (q) => q.runner || q.uiBusy, eager: true });
-        await drive(`E${depth} the round`, (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 600_000 });
+        await drive(`E${depth} the round`, (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage' && q.snap.flags.ch04_midpoint === true && !q.runner && !q.uiBusy, { predFirst: true, timeout: 600_000 });
         const said = seen.slice(n0).filter((l) => l.who === 'ppp' && THE_LIST.includes(l.text)).map((l) => l.text);
         check(`E${depth} he says ${depth} name${depth > 1 ? 's' : ''}, in order, and stops`, said.join('|') === THE_LIST.slice(0, depth).join('|'), said);
         const asked = menus.slice(m0).filter((m) => m.labels[0] === 'Keep asking');

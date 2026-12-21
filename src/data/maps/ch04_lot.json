@@ -1,0 +1,170 @@
+{
+  "id": "ch04_lot",
+  "name": "Lot C",
+  "tileset": "wasteland",
+  "music": "ch04_strip",
+  "ambient": null,
+  "battleBackground": "grounds",
+  "onFirstEnter": "ch04_lot_enter",
+  "followers": true,
+  "fieldStatus": {
+    "id": "MELTING",
+    "who": "phoenix",
+    "sheet": "phoenix_melt",
+    "condition": "!flags.ch04_watered"
+  },
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "F": "fence",
+    "G": "gate_post",
+    "g": "gate_arch",
+    "d": "dust",
+    ".": "road",
+    ",": "road_b",
+    ":": "road_rut",
+    "C": "road_case",
+    "B": "board_chalk",
+    "O": "cooler",
+    "c": "cable"
+  },
+  "layers": {
+    "ground": [
+      "FFFFFFFFFFFFFGgGFFFFFFFFFFFFFF",
+      "F,.....:.......d.......:....,F",
+      "F..,...:...,...d.,.....:.....F",
+      "F......:.......d.......:..,..F",
+      "F..,...:..CCCCCCCCCC...:.....F",
+      "F......:..CCCCCCCCCC...:.,...F",
+      "F...,..:..ccccccccOc...:.....F",
+      "F......:.....,.........:.....F",
+      "F.,....:...............:...,.F",
+      "F......:....,..........:.....F",
+      "F......:......B........:.,...F",
+      "F...,..:...............:.....F",
+      "F......:.....,.........:.....F",
+      "F..,...:...............:...,.F",
+      "F......:........,......:.....F",
+      "F...,..:...............:.....F",
+      "F......:..,............:..,..F",
+      "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
+    ]
+  },
+  "spawn": {
+    "x": 14,
+    "y": 1,
+    "facing": "down"
+  },
+  "entities": [
+    {
+      "id": "lot_boss",
+      "type": "npc",
+      "sprite": "lot_boss",
+      "x": 15,
+      "y": 10,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch04_lot_boss"
+    },
+    {
+      "id": "sandwich_board",
+      "type": "object",
+      "x": 14,
+      "y": 10,
+      "script": "ch04_lot_board",
+      "solid": true
+    },
+    {
+      "id": "generator",
+      "type": "object",
+      "x": 18,
+      "y": 6,
+      "script": "ch04_lot_generator",
+      "solid": true
+    },
+    {
+      "id": "tailgate",
+      "type": "object",
+      "x": 14,
+      "y": 6,
+      "script": "ch04_lot_tailgate",
+      "solid": true
+    },
+    {
+      "id": "lot_a",
+      "type": "npc",
+      "sprite": "lot_band",
+      "x": 4,
+      "y": 8,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch04_lot_crowd"
+    },
+    {
+      "id": "lot_b",
+      "type": "npc",
+      "sprite": "lot_band_b",
+      "x": 5,
+      "y": 11,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch04_lot_crowd"
+    },
+    {
+      "id": "lot_c",
+      "type": "npc",
+      "sprite": "lot_band_c",
+      "x": 9,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch04_lot_crowd"
+    },
+    {
+      "id": "lot_d",
+      "type": "npc",
+      "sprite": "lot_band",
+      "x": 20,
+      "y": 9,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_lot_crowd"
+    },
+    {
+      "id": "lot_e",
+      "type": "npc",
+      "sprite": "lot_band_b",
+      "x": 25,
+      "y": 11,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_lot_crowd"
+    },
+    {
+      "id": "lot_f",
+      "type": "npc",
+      "sprite": "lot_band_c",
+      "x": 21,
+      "y": 14,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch04_lot_crowd"
+    },
+    {
+      "id": "to_grounds",
+      "type": "exit",
+      "x": 14,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch04_grounds",
+        "x": 17,
+        "y": 21,
+        "facing": "up"
+      }
+    }
+  ]
+}

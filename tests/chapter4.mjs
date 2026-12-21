@@ -267,7 +267,7 @@ async function main() {
     p = await driveIdle('the Side Stage');
     check('9 the Side Stage: ponchos, two clean shirts, "Yep."', p.snap.map === 'ch04_side_stage' && seenLine('narrator', 'The front row has brought ponchos.') && seenLine('session_guitar', "The flyer said 'vocal jazz'.") && seenLine('session_drums', "The flyer said 'paid'.") && seenLine('earl', 'Yep.'), pos(p));
     await goTo(12, 6, 'the stage steps', { until: (q) => q.runner || q.uiBusy, eager: true });
-    p = await drive('take the stage -> the opening round -> sanitation -> the save -> TO BE CONTINUED', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 600_000 });
+    p = await drive('take the stage -> the opening round -> sanitation -> the save -> control backstage', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage' && q.snap.flags.ch04_midpoint === true && !q.runner && !q.uiBusy, { predFirst: true, timeout: 600_000 });
     check('10 the announcer, and why he is here', seenLine('announcer', 'Opening round. Side Stage. Judges, at your leisure.') && seenLine('ppp', 'Rock and roll got clean. Somebody has to bring poopoo and peepee back to rock and roll.') && seenLine('phoenix', 'My brain thinks nobody should ask a follow-up question.'), null);
     check('10 the opening round is played', d.battleLog.some((e) => e.id === 'ch04_bring_it_back'), null);
     const bring = d.battleLog.filter((e) => e.id === 'ch04_bring_it_back');
@@ -280,7 +280,7 @@ async function main() {
     check('10 it ended in one chorus', Math.max(...bring.map((e) => e.round)) <= 9, Math.max(...bring.map((e) => e.round)));
     check('11 sanitation: he leaves happy', seenLine('announcer', 'The judges thank the poopoopeepee man. The judges ask that the front row be checked.') && seenLine('ppp', "Thank you. You've been a beautiful audience. You were all in great danger."), null);
     check('11 "there were four of them"', seenLine('phoenix', 'My brain thinks there were four of them.') && seenLine('diego', 'They had a vibe of leaving, man. The whole time.'), null);
-    check('11 TO BE CONTINUED', cards.some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.filter((c) => c.type === 'caption'));
+    check('11 the save hands back control backstage: part one no longer stops here', !cards.some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.filter((c) => c.type === 'caption'));
 
     // ==== the midpoint save ===================================================================================
     const mid = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
@@ -296,10 +296,6 @@ async function main() {
     check('MID nobody named a real singer outside the list', seen.filter((l) => l.who !== 'ppp' && /\b(Iggy|Jagger|Elvis|Sinatra)\b/.test(l.text)).length === 0, null);
     if (process.env.CH4_MID_FIXTURE_OUT) { writeFileSync(process.env.CH4_MID_FIXTURE_OUT, `${JSON.stringify(mid, null, 2)}\n`); notes.push(`wrote ${process.env.CH4_MID_FIXTURE_OUT}`); }
 
-    // CONTINUE from the midpoint: until part two is merged the chapter stops where the save was made.
-    p = await drive('CONTINUE at the midpoint', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage', { timeout: 60_000 });
-    p = await drive('TO BE CONTINUED, again', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 60_000 });
-    check('MID CONTINUE from the midpoint ends on the title again', p.scene === 'Title' && (await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')).flags.ch04_midpoint)) === true, p.scene);
     await sleep(100);
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

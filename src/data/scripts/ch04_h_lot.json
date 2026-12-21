@@ -1,0 +1,100 @@
+{
+  "ch04_lot_enter": [
+    { "camera": { "pan": { "x": 232, "y": 80, "ms": 900 } } },
+    { "wait": 300 },
+    { "camera": { "pan": { "x": 296, "y": 104, "ms": 600 } } },
+    { "say": "The bands that missed the bracket. A flatbed and a sky, again.", "who": "narrator" },
+    { "camera": { "follow": "player" } }
+  ],
+
+  "ch04_lot_boss": [
+    { "if": "flags.ch04_lotDone", "then": [
+      { "say": "Somebody else's slot now. Come back next year.", "who": "lot_boss" },
+      { "end": true }
+    ] },
+    { "if": "!flags.ch04_lotTaken", "then": [
+      { "say": "It's by flyer.", "who": "lot_boss" }
+    ], "else": [
+      { "say": "No prize. No judges. No coupon. You get the slot the generator gives you.", "who": "lot_boss" }
+    ] }
+  ],
+
+  "ch04_lot_board": [
+    { "say": "A sandwich board in chalk. A running order, crossed out and written over.", "who": "narrator" },
+    { "say": "The last line: LAST SLOT: HELD. EVERY YEAR.", "who": "narrator" }
+  ],
+
+  "ch04_lot_generator": [
+    { "if": "flags.ch04_lotGassed", "then": [
+      { "say": "FUEL: about eleven songs' worth of turns.", "who": "narrator" },
+      { "end": true }
+    ] },
+    { "say": "FUEL: about eight songs' worth of turns.", "who": "narrator" },
+    { "if": "inventory.count('gas_can') >= 1", "then": [
+      { "choice": [
+        { "text": "Top it off", "then": [
+          { "take": { "item": "gas_can" } },
+          { "sfx": "splash" },
+          { "set": { "flags.ch04_lotGassed": true } }
+        ] },
+        { "text": "Not yet" }
+      ] }
+    ] }
+  ],
+
+  "ch04_lot_tailgate": [
+    { "if": "flags.ch04_lotDone", "then": [
+      { "say": "The flatbed is somebody else's now.", "who": "narrator" },
+      { "end": true }
+    ] },
+    { "if": "!flags.ch04_midpoint", "then": [
+      { "say": "The flatbed is empty. The flyer said after dark.", "who": "narrator" },
+      { "end": true }
+    ] },
+    { "if": "!flags.ch04_lotTaken", "then": [
+      { "say": "It's by flyer.", "who": "lot_boss" },
+      { "end": true }
+    ] },
+    { "say": "The tailgate is down. The generator is running.", "who": "narrator" },
+    { "choice": [
+      { "text": "Play", "then": [
+        { "say": "One, two, three, four!", "who": "lucky" },
+        { "battle": "ch04_the_lot", "onWin": [
+          { "if": "flags.ch04_lotDry", "then": [{ "run": "ch04_lot_dry" }], "else": [{ "run": "ch04_lot_won" }] }
+        ], "onLose": [{ "run": "ch04_lot_dry" }] }
+      ] },
+      { "text": "Not yet" }
+    ] }
+  ],
+
+  "ch04_lot_won": [
+    { "set": { "flags.ch04_lotGassed": false, "flags.ch04_lotDry": false } },
+    { "say": "The generator coughs on the last chord and holds.", "who": "narrator" },
+    { "give": { "chops": 1, "who": ["lucky", "phoenix", "diego", "sticky"] } },
+    { "give": { "item": "sticker_lot_c", "toast": "Got the sticker LOT C." } },
+    { "inc": { "vars.crowdBank": 15 } },
+    { "set": { "flags.ch04_lotDone": true } },
+    { "say": "Nobody scored that, man.", "who": "diego" },
+    { "say": "Yeah.", "who": "lucky" },
+    { "fieldStatus": { "who": "lucky", "clear": true } }
+  ],
+
+  "ch04_lot_dry": [
+    { "set": { "flags.ch04_lotGassed": false, "flags.ch04_lotDry": false } },
+    { "say": "The generator stops. The set ends where it ends. Twelve people clap.", "who": "narrator" },
+    { "if": "!flags.ch04_lotFuelOut", "then": [
+      { "inc": { "vars.crowdBank": 5 } },
+      { "set": { "flags.ch04_lotFuelOut": true } }
+    ] }
+  ],
+
+  "ch04_lot_crowd": [
+    { "if": "!flags.ch04_lookedLot", "then": [
+      { "set": { "flags.ch04_lookedLot": true } },
+      { "say": "Somebody in another band. They are watching the generator, not the flatbed.", "who": "narrator" }
+    ], "else": [
+      { "set": { "flags.ch04_lookedLot": false } },
+      { "say": "Everybody here is in a band. Nobody here is on the bracket.", "who": "narrator" }
+    ] }
+  ]
+}

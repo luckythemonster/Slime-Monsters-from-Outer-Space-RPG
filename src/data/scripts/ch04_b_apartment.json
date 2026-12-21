@@ -92,6 +92,10 @@
   ],
 
   "ch04_look_shannon": [
+    { "if": "flags.ch04_thumb", "then": [
+      { "say": "She is asleep in notes.", "who": "narrator" },
+      { "end": true }
+    ] },
     { "if": "!flags.ch04_lookedShannon", "then": [
       { "set": { "flags.ch04_lookedShannon": true } },
       { "say": "Shannon cleans the same part twice.", "who": "narrator" }

@@ -364,7 +364,8 @@
       "y": 10,
       "facing": "down",
       "behavior": "static",
-      "script": "ch04_look_pete"
+      "script": "ch04_look_pete",
+      "condition": "!flags.ch04_thumb"
     },
     {
       "id": "speaker",
@@ -390,6 +391,116 @@
       "y": 3,
       "solid": false,
       "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "pete_asleep",
+      "type": "npc",
+      "sprite": "pete",
+      "x": 11,
+      "y": 3,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch04_look_pete_night",
+      "condition": "flags.ch04_thumb"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 10,
+      "y": 2,
+      "facing": "right",
+      "script": "ch04_save",
+      "condition": "flags.ch04_thumb"
+    },
+    {
+      "id": "phoenix_w",
+      "type": "npc",
+      "sprite": "phoenix",
+      "x": 11,
+      "y": 12,
+      "facing": "up",
+      "behavior": "static",
+      "condition": "flags.ch04_thumb && !flags.ch04_home"
+    },
+    {
+      "id": "diego_w",
+      "type": "npc",
+      "sprite": "diego",
+      "x": 13,
+      "y": 12,
+      "facing": "up",
+      "behavior": "static",
+      "condition": "flags.ch04_thumb && !flags.ch04_home"
+    },
+    {
+      "id": "sticky_w",
+      "type": "npc",
+      "sprite": "sticky",
+      "x": 13,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch04_look_sticky_night",
+      "condition": "flags.ch04_thumb && !flags.ch04_home"
+    },
+    {
+      "id": "phoenix_s",
+      "type": "npc",
+      "sprite": "phoenix",
+      "x": 2,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "pose": "puddle",
+      "script": "ch04_look_phoenix_night",
+      "condition": "flags.ch04_home"
+    },
+    {
+      "id": "diego_s",
+      "type": "npc",
+      "sprite": "diego",
+      "x": 13,
+      "y": 10,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_look_diego_night",
+      "condition": "flags.ch04_home"
+    },
+    {
+      "id": "sticky_s",
+      "type": "npc",
+      "sprite": "sticky",
+      "x": 13,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch04_look_sticky_night",
+      "condition": "flags.ch04_home"
+    },
+    {
+      "id": "guitar_case",
+      "type": "object",
+      "sprite": "obj_guitar_case",
+      "x": 3,
+      "y": 7,
+      "solid": true,
+      "script": "ch04_panopticon",
+      "condition": "flags.ch04_home && !flags.embargo"
+    },
+    {
+      "id": "door_night",
+      "type": "object",
+      "x": 12,
+      "y": 13,
+      "solid": true,
+      "script": "ch04_not_tonight",
+      "condition": "flags.ch04_thumb"
     }
-  ]
+  ],
+  "overlay": {
+    "color": "#101030",
+    "alpha": 0.45,
+    "condition": "flags.ch04_thumb"
+  }
 }
