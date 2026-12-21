@@ -627,6 +627,15 @@ async function main() {
       }
       check('E the Riot Solo can be lost: THE BAND BROKE UP', p.scene === 'GameOver', p.scene);
       planFn = ch2Plan;
+      // The breach autosave keeps the HP the set left, which after the 1 HP setup is next to nothing, and an unseeded
+      // retry at 1 HP could lose until the drive timed out (CLAUDE.md, known rough edges). The band rests before it:
+      // the retry is about where CONTINUE picks the fight up, not about winning it on 1 HP.
+      await ev(() => {
+        const s = window.__slime;
+        const save = JSON.parse(localStorage.getItem('smfos.save.1'));
+        for (const m of save.party) { const st = s.state.party.get(m.id) ? s.state.party.stats(m.id) : null; if (st) m.hp = st.maxHp; }
+        localStorage.setItem('smfos.save.1', JSON.stringify(save));
+      });
       n = seen.length;
       const breakups = await ev(() => window.__slime.settings.meta.breakups);
       p = await drive('E game over → CONTINUE → the breach autosave → the boss again → load out', (x) => idleOnMap(x) && x.snap.map === 'ch02_barn_breach' && x.snap.flags.riotWon === true, { allowGameOver: true, timeout: 420_000 });

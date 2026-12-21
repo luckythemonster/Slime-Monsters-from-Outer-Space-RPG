@@ -2,7 +2,7 @@
  * ch04_bring_it_back — "Bring It Back, Baby" (Chapter 4: the opening round, THE POOPOOPEEPEE MAN).
  * A twelve-bar jump blues in Bb, swung. 132 BPM, 4/4, three steps a beat (`swing: true`): the second eighth of
  * each beat is the third step. Loops.
- * - `bass` is Earl: the root on every swung eighth, and it never drops one. The fight leans on it (`swingVoice`).
+ * - `bass` is Earl: the root on every swung eighth, held through the beat (the live audio check fails on a silent step). The fight leans on it (`swingVoice`).
  * - `horn` is the tune, played like it has been played four thousand times.
  * - `comp` is the session guitar: two notes, on two and four, every time.
  * - `ride` is the session drummer: the ride, the snare on two and four, the chart.
@@ -22,11 +22,11 @@ export default {
       wave: 'triangle', volume: 0.5,
       env: { attack: 0.003, decay: 0.09, sustain: 0.35, release: 0.05 },
       patterns: {
-        Bb: 'Bb2 . Bb2 | Bb2 . Bb2 | Bb2 . Bb2 | Bb2 . Bb2',
-        Eb: 'Eb2 . Eb2 | Eb2 . Eb2 | Eb2 . Eb2 | Eb2 . Eb2',
-        F: 'F2 . F2 | F2 . F2 | F2 . F2 | F2 . F2',
-        BbT: 'Bb2 . Bb2 | Bb2 . Bb2 | Bb2 . D3 | Eb3 . E3',
-        FT: 'F2 . F2 | F2 . F2 | F2 . F2 | F2 . A2',
+        Bb: 'Bb2 = Bb2 | Bb2 = Bb2 | Bb2 = Bb2 | Bb2 = Bb2',
+        Eb: 'Eb2 = Eb2 | Eb2 = Eb2 | Eb2 = Eb2 | Eb2 = Eb2',
+        F: 'F2 = F2 | F2 = F2 | F2 = F2 | F2 = F2',
+        BbT: 'Bb2 = Bb2 | Bb2 = Bb2 | Bb2 = D3 | Eb3 = E3',
+        FT: 'F2 = F2 | F2 = F2 | F2 = F2 | F2 = A2',
       },
     },
     horn: {
