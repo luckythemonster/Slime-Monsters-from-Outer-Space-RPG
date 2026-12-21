@@ -98,6 +98,19 @@ export const STATUS = {
     name: 'WRONG COLOR', turns: 2, tick: 'round', icon: 'icon_wrong_color', bad: true,
     locks: [{ cmd: 'item', reason: 'That wristband does not get items.' }],
   },
+  // The button (the Tall Guitarist's BZZZZT): RIFF and NOISE are closed for a round. STRUM still plays, quietly.
+  UNPLUGGED: {
+    name: 'UNPLUGGED', turns: 1, tick: 'round', icon: 'icon_unplugged', bad: true,
+    locks: [
+      { cmd: 'riff', reason: 'UNPLUGGED' },
+      { cmd: 'noise', reason: 'UNPLUGGED' },
+      { cmd: 'sync', reason: 'UNPLUGGED' },
+    ],
+  },
+  // Salamander: the first PHYS hit on him each round goes over (FLAT, renewed every round, `traits.onHisBack`).
+  ON_HIS_BACK: { name: 'ON HIS BACK', turns: 0, tick: 'never', icon: 'icon_on_his_back', bad: false, sticky: true },
+  // Alibi's Calibrate: his next move marked `calibrated` goes to whoever has done the most damage this fight.
+  CALIBRATED: { name: 'CALIBRATED', turns: 0, tick: 'never', icon: 'icon_calibrated', bad: false },
   // The Ad Blimp, brought down where PHYS can reach it (BattleModel.attack, `traits.aloft`).
   SAGGING: { name: 'SAGGING', turns: 2, tick: 'round', icon: 'icon_sagging', bad: true, sticky: true },
   // The Ad Blimp's NOW LEASING: its DEF is up while the banner is out.

@@ -13,12 +13,14 @@ const FRAME = 1000 / 60;
  * @param {{amount?: number, crit?: boolean, miss?: boolean, heal?: boolean, text?: string, depth?: number}} o
  * @returns {Promise<void>} resolves when the digits vanish
  */
-export function spawnDamage(scene, x, y, { amount = 0, crit = false, miss = false, heal = false, text = null, depth = UI_DEPTH.WINDOW - 10 } = {}) {
+export function spawnDamage(scene, x, y, { amount = 0, crit = false, miss = false, heal = false, gray = false, text = null, depth = UI_DEPTH.WINDOW - 10 } = {}) {
   let str = text;
   let color = COLORS.white;
   if (str === null) {
     if (miss) { str = 'MISS'; color = COLORS.gray; }
     else if (heal) { str = String(amount); color = COLORS.green; }
+    // Gray: what a hit would have done to something with no health (the Tall Guitarist). It goes nowhere.
+    else if (gray) { str = String(amount); color = COLORS.gray; }
     else { str = String(amount); color = crit ? COLORS.yellow : COLORS.white; }
   }
   const t = scene.add.text(Math.round(x), Math.round(y), str, textStyle(color)).setOrigin(0.5, 1).setDepth(depth);

@@ -17,6 +17,15 @@
     "script": null,
     "swing": true
   },
+  "dev_ops_quant": {
+    "name": "Dev Quant",
+    "enemies": [
+      "dev_quant"
+    ],
+    "canFlee": true,
+    "script": null,
+    "judge": "cycle"
+  },
   "ch04_scooters": {
     "name": "Feral Scooters",
     "enemies": [

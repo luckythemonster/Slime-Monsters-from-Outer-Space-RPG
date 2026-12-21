@@ -35,6 +35,61 @@
       }
     ]
   },
+  "dev_quant": {
+    "name": "Dev Quant",
+    "sprite": "pigeon_map",
+    "battleSprite": "pigeon_b",
+    "size": 32,
+    "xp": 3,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "drops": [],
+    "dog": false,
+    "stats": {
+      "hp": 5000,
+      "atk": 12,
+      "def": 6,
+      "spd": 30
+    },
+    "scan": "My brain thinks it's a dev-room metronome.",
+    "traits": {
+      "quantized": true
+    },
+    "schedule": [
+      "tick",
+      "drop",
+      "tick",
+      "reach_out"
+    ],
+    "skills": {
+      "tick": {
+        "name": "Tick",
+        "freq": "PHYS",
+        "pow": 30
+      },
+      "drop": {
+        "name": "Drop",
+        "freq": "PHYS",
+        "pow": 40,
+        "dodge": "offgrid",
+        "dodgeText": "DEV: {target} is not where four is."
+      },
+      "reach_out": {
+        "name": "Reach",
+        "reach": true,
+        "fire": "button",
+        "text": "{name} reaches for the button."
+      },
+      "button": {
+        "name": "The Button",
+        "freq": "NOISE",
+        "pow": 10,
+        "status": "UNPLUGGED"
+      }
+    },
+    "ai": []
+  },
   "dev_scat": {
     "name": "Dev Scat",
     "sprite": "pigeon_map",

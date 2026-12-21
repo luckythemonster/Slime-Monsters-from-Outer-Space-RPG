@@ -21,7 +21,7 @@ import { battleData } from '../engine/battle/data.js';
 import { makeRng } from '../engine/battle/rng.js';
 import { STATUS, hasStatus } from '../engine/battle/statuses.js';
 import { BeatClock, TIMED_BARS, TIMING_WINDOWS } from '../engine/battle/BeatClock.js';
-import { BAJONKA_LINES, GRID_WORDS } from '../engine/battle/BattleModel.js';
+import { BAJONKA_LINES, GRID_WORDS, LOUD_CMDS } from '../engine/battle/BattleModel.js';
 import * as Deadline from '../engine/Deadline.js';
 import { dressedSheet } from '../engine/Gear.js';
 import BattleHUD, { PALE_GREEN, wordPlate } from '../ui/BattleHUD.js';
@@ -159,6 +159,9 @@ export default class BattleScene extends Phaser.Scene {
       for (const w of enc.watchers || []) this.playStage({ fx: 'watcher', id: w.id, sprite: w.sprite, x: w.x, y: w.y });
       this.hud = new BattleHUD(this, this.model);
       this.hud.setTear(0);
+      // Alibi's four under the thirteen, in a fight that is judged against them (phase 1's dodges, THE FINGER).
+      const offgrid = (enc.enemies || []).some((e) => { const d = (this.model.data.enemies || {})[typeof e === 'string' ? e : e.id]; return d && Object.values(d.skills || {}).some((k) => k && k.dodge === 'offgrid'); });
+      this.hud.setQuarterMarks(enc.judge === 'cycle' || offgrid || !!enc.marks);
     } catch (err) {
       console.error('[battle] setup failed:', err);
       this.finish('win');
@@ -260,8 +263,11 @@ export default class BattleScene extends Phaser.Scene {
       this.hud.refresh();
       this.setActiveActor(turn.actor.uid);
       let action;
-      if (turn.needsInput) action = await this.chooseAction(turn.actor);
-      else {
+      if (turn.needsInput) {
+        action = await this.chooseAction(turn.actor);
+        // The cycle judge: a loud action waits for one more press, judged on Sticky's accents and Alibi's four.
+        if (action && this.model.judge === 'cycle' && LOUD_CMDS.includes(action.cmd) && !action.taps) action.cycle = await this.cyclePress(turn.actor, action);
+      } else {
         await this.wait(T.turn);
         action = this.model.decide(turn.actor);
         // A move with a dodge: one press a hit, collected before the model acts (CH04_DESIGN.md "Dodges").
@@ -772,16 +778,17 @@ export default class BattleScene extends Phaser.Scene {
    * the press lands.
    * @returns {Promise<'on'|'off'>}
    */
-  async timedPress(actor) {
+  async timedPress(actor, prompt = null, wider = false) {
     const forced = typeof window !== 'undefined' && window.__slime ? window.__slime.beat : null;
     if (forced === 'on' || forced === 'off') return forced;
-    const mode = (services.settings && services.settings.timing) || 'normal';
+    let mode = (services.settings && services.settings.timing) || 'normal';
+    if (wider) mode = GRID_WIDER[mode] || mode;
     if (mode === 'auto' || (this.ui && this.ui.autoAdvance)) return 'on';
     const v = this.actors.get(actor.uid);
     const windup = v ? [`${v.sheet.key}_swing`, `${v.sheet.key}_attack`].find((k) => this.anims.exists(k)) : null;
     if (v && windup) { v.sprite.play(windup); v.sprite.anims.pause(v.sprite.anims.currentAnim.frames[0]); }
     this.hud.setLampBig(true);
-    this.hud.showMessage(this.swung ? 'Confirm late. Behind the beat.' : 'Confirm on the crash.', { tip: true });
+    this.hud.showMessage(prompt || (this.swung ? 'Confirm late. Behind the beat.' : 'Confirm on the crash.'), { tip: true });
     services.input?.consume?.();
     const result = await new Promise((resolve) => {
       // A sticker that lets its wearer land late (ONE OF THE GREATS): that many ms more, behind the target only.
@@ -793,6 +800,31 @@ export default class BattleScene extends Phaser.Scene {
     this.hud.clearMessage();
     if (v) this.restPose(v);
     return result;
+  }
+
+  /**
+   * The cycle judge's press (CH04_DESIGN.md "The cycle judge"): after the target, one more confirm within two bars,
+   * judged `on` (an accent of Sticky's), `clean` (a quarter in four that is not one) or `off`. A timed riff's own
+   * press is the judgment. AUTO is always `on`, and so is autoAdvance with nothing forced. `__slime.cycle = 'on' |
+   * 'clean' | 'off'` forces it; `__slime.beat` forces `on` or `off`.
+   * @returns {Promise<'on'|'clean'|'off'>}
+   */
+  async cyclePress(actor, action) {
+    const sl = typeof window !== 'undefined' && window.__slime ? window.__slime : {};
+    if (['on', 'clean', 'off'].includes(sl.cycle)) return sl.cycle;
+    if (sl.beat === 'on' || sl.beat === 'off') return sl.beat;
+    if (action.timing) return (this.lastJudge && this.lastJudge.result) || action.timing;
+    const base = (services.settings && services.settings.timing) || 'normal';
+    const mode = this.model.gridMercy ? (GRID_WIDER[base] || base) : base;
+    if (mode === 'auto' || (this.ui && this.ui.autoAdvance)) return 'on';
+    this.lastJudge = null;
+    // The mercy (Greg's line): the window one step wider, and the count over the lamp.
+    const mercy = !!this.model.gridMercy;
+    if (mercy) this.hud.setLampLabel('THREE THREE THREE TWO TWO');
+    await this.timedPress(actor, 'Confirm on an accent.', mercy);
+    if (mercy) this.hud.setLampLabel('CRASH');
+    const r = this.lastJudge && this.lastJudge.result;
+    return r === 'on' || r === 'clean' ? r : 'off';
   }
 
   /**
@@ -882,7 +914,7 @@ export default class BattleScene extends Phaser.Scene {
         if (behind >= 0 && behind <= (j.windowMs || 0) + t.late) j = { ...j, result: 'on', late: true };
       }
       this.lastJudge = j;
-      if (j.result === 'clean') this.floatLabel('TOO CLEAN', '#c8ccd4');
+      if (j.result === 'clean') this.floatLabel(this.model && this.model.judge === 'cycle' ? 'CLEAN' : 'TOO CLEAN', '#c8ccd4');
       t.resolve(j.result === 'on' ? 'on' : 'off');
     } else if (this.time.now >= t.deadline) {
       this.lastJudge = { result: 'off', offsetMs: null, timeout: true };
@@ -912,6 +944,8 @@ export default class BattleScene extends Phaser.Scene {
 
   /** Judge a press against the crash the drummer actually plays: the lamp's, unless he is off it. */
   judgeTimed(mode) {
+    // A cycle fight: on an accent, clean on a quarter, or off (CH04_DESIGN.md "The cycle judge").
+    if (this.model && this.model.judge === 'cycle') return this.clock.judgeCycle(mode);
     // A swung fight: every timed riff is judged on the late window (CH04_DESIGN.md "Swing").
     if (this.swung && this.songClock) return this.songClock.judgeSwing(mode);
     if (!(this.model && this.model.drummerDrift)) return this.clock.judge(mode);
@@ -923,6 +957,12 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   // ---- dodges (docs/chapters/CH04_DESIGN.md "Dodges", "Swing", "Volleys and syllables") --------------------------
+
+  /** Where the lamp is, in ms on its own clock: the thirteen a strict lamp keeps when the song is in four. */
+  lampNow() {
+    const info = this.clock.read();
+    return { ms: info.bar * info.barMs + info.inBar, beatMs: info.barMs / 4, barMs: info.barMs };
+  }
 
   /** Where the song is, in ms since it started, on the song's own clock. */
   songNow() {
@@ -952,7 +992,8 @@ export default class BattleScene extends Phaser.Scene {
     let answer = null;
     if (forced === 'all') answer = plan.hits.map((h) => (h.can ? 1 : 0));
     else if (forced === 'none') answer = plan.hits.map(() => 0);
-    else if (Array.isArray(forced)) answer = plan.hits.map((h, i) => (h.can && forced[i % forced.length] ? 1 : 0));
+    else if (forced === 'mark') answer = plan.hits.map((h) => (h.can && plan.grid === 'offgrid' ? -1 : 0));
+    else if (Array.isArray(forced)) answer = plan.hits.map((h, i) => { const f = forced[i % forced.length]; return h.can && f ? (f === -1 && plan.grid === 'offgrid' ? -1 : 1) : 0; });
     else if (mode === 'auto' || (this.ui && this.ui.autoAdvance)) answer = plan.hits.map((h) => (h.can ? 1 : 0));
     this.lastDodge = { grid: plan.grid, hits: n, forced: answer !== null, result: answer };
     const move = this.model.moveFor(actor, action.skill) || {};
@@ -967,10 +1008,12 @@ export default class BattleScene extends Phaser.Scene {
       this.floatLabel('CLANG', '#f8d820', from ? from.root.x : WIDTH / 2, from ? from.root.y - 30 : 112);
       await this.wait(260);
     }
-    // When each one lands: the first swung eighth at least two beats off, then one a beat.
-    const { ms, beatMs } = this.songNow();
-    const lateOf = (k) => k * beatMs + (plan.grid === 'swing' ? (beatMs * 2) / 3 : 0);
-    let k = Math.ceil((ms + beatMs * 2) / beatMs);
+    // When each one lands: the first swung eighth at least two beats off, then one a beat. Off the grid, each hit
+    // lands on the downbeat after a whole bar of the lamp's thirteen, and that bar is when to press.
+    const off = plan.grid === 'offgrid';
+    const { ms, beatMs, barMs } = off ? this.lampNow() : this.songNow();
+    const lateOf = off ? ((k) => k * barMs) : ((k) => k * beatMs + (plan.grid === 'swing' ? (beatMs * 2) / 3 : 0));
+    let k = off ? Math.floor(ms / barMs) + 2 : Math.ceil((ms + beatMs * 2) / beatMs);
     const quick = answer !== null;
     const objs = plan.hits.map((h, i) => {
       const tv = this.actors.get(h.target);
@@ -983,11 +1026,11 @@ export default class BattleScene extends Phaser.Scene {
           : this.add.rectangle(x0, y0, 6, 6, 0xf8d820, 1).setOrigin(0.5, 0.5));
       obj.setDepth(DEPTH.fx + 2).setVisible(false);
       const ring = h.can && !quick ? this.add.graphics().setDepth(DEPTH.fx + 1) : null;
-      return { i, h, obj, ring, x0, y0, x1, y1, at: quick ? ms + 180 + i * 120 : lateOf(k + i), leave: quick ? ms + i * 120 : lateOf(k + i) - beatMs * 2, state: 'pending' };
+      return { i, h, obj, ring, x0, y0, x1, y1, at: quick ? ms + 180 + i * 120 : lateOf(k + i), leave: quick ? ms + i * 120 : lateOf(k + i) - (off ? barMs : beatMs * 2), state: 'pending' };
     });
     services.input?.consume?.();
     const result = await new Promise((resolve) => {
-      this.dodge = { resolve, objs, mode, answer, plan, started: this.time.now, beatMs, lastMs: ms, lateOf: plan.grid === 'swing' ? 2 / 3 : 0 };
+      this.dodge = { resolve, objs, mode, answer, plan, offgrid: off, started: this.time.now, beatMs, lastMs: ms, lateOf: plan.grid === 'swing' ? 2 / 3 : 0 };
     });
     this.dodge = null;
     for (const o of objs) { if (o.ring) o.ring.destroy(); if (o.obj && o.obj.active) o.obj.destroy(); }
@@ -1000,10 +1043,11 @@ export default class BattleScene extends Phaser.Scene {
   updateDodge() {
     const d = this.dodge;
     if (!d) return;
-    const { ms, beatMs } = this.songNow();
+    const { ms, beatMs } = d.offgrid ? this.lampNow() : this.songNow();
     // The clock can change under a dodge: the song comes in a moment after the fight opens, and then it is the
-    // song's bar that counts. Everything still in the air is put back on the new clock, in the same order.
-    if (!d.answer && (ms < d.lastMs - 50 || Math.abs(beatMs - d.beatMs) > 1)) {
+    // song's bar that counts. Everything still in the air is put back on the new clock, in the same order. The lamp's
+    // own thirteen (off the grid) does not follow the song.
+    if (!d.answer && !d.offgrid && (ms < d.lastMs - 50 || Math.abs(beatMs - d.beatMs) > 1)) {
       d.beatMs = beatMs;
       let k = Math.ceil((ms + beatMs * 2) / beatMs);
       for (const o of d.objs) {
@@ -1018,7 +1062,17 @@ export default class BattleScene extends Phaser.Scene {
     d.lastMs = ms;
     const windowMs = TIMING_WINDOWS[d.mode] ?? TIMING_WINDOWS.normal;
     const input = services.input;
-    if (!d.answer && input && input.justPressed('confirm')) {
+    if (!d.answer && d.offgrid && input && input.justPressed('confirm')) {
+      // Off the grid: the hit whose bar is running. A press on an accent that is not on four dodges it; a press on
+      // one of the four marks is his grid, and the hit lands as a crit; anything else lets it land.
+      const best = d.objs.filter((o) => o.state === 'pending' && o.h.can && ms >= o.leave && ms <= o.at + windowMs).sort((a, b) => a.at - b.at)[0];
+      if (best) {
+        const j = this.clock.judgeOffGrid(d.mode);
+        if (j.result === 'on') { best.state = 'dodged'; this.sfx('whoosh', 'miss'); }
+        else if (j.result === 'mark') { best.state = 'mark'; this.floatLabel('ON FOUR', '#e03040', best.x1, best.y1 - 10); }
+        else { best.state = 'hit'; this.floatLabel('OFF', '#c8ccd4', best.x1, best.y1 - 10); }
+      }
+    } else if (!d.answer && input && input.justPressed('confirm')) {
       // The nearest hit still in the air that somebody can dodge.
       const open = d.objs.filter((o) => o.state === 'pending' && o.h.can);
       let best = null;
@@ -1052,8 +1106,8 @@ export default class BattleScene extends Phaser.Scene {
         if (o.state === 'pending') { o.ring.lineStyle(1, 0xf8d820, 1); o.ring.strokeCircle(o.x1, o.y1, Math.round(4 + (1 - t) * 18)); o.ring.lineStyle(1, 0xf8f8f8, 0.7); o.ring.strokeCircle(o.x1, o.y1, 4); }
       }
       if (ms >= o.at + (d.answer ? 0 : windowMs)) {
-        const dodged = d.answer ? !!d.answer[o.i] : o.state === 'dodged';
-        o.result = dodged ? 1 : 0;
+        const dodged = d.answer ? d.answer[o.i] > 0 : o.state === 'dodged';
+        o.result = dodged ? 1 : ((d.answer ? d.answer[o.i] === -1 : o.state === 'mark') ? -1 : 0);
         o.state = 'done';
         if (o.ring) o.ring.clear();
         if (dodged) {
@@ -1064,7 +1118,7 @@ export default class BattleScene extends Phaser.Scene {
     }
     // Everything has landed or gone past, or the clock has stopped answering: four bars is the longest it can take.
     const stuck = this.time.now - d.started > d.beatMs * (16 + d.objs.length);
-    if (!live || stuck) d.resolve(d.objs.map((o) => (stuck && o.state !== 'done' ? (d.answer ? (d.answer[o.i] ? 1 : 0) : (o.state === 'dodged' ? 1 : 0)) : (o.result || 0))));
+    if (!live || stuck) d.resolve(d.objs.map((o) => (stuck && o.state !== 'done' ? (d.answer ? (d.answer[o.i] || 0) : (o.state === 'dodged' ? 1 : (o.state === 'mark' ? -1 : 0))) : (o.result || 0))));
   }
 
   /**
@@ -1386,6 +1440,13 @@ export default class BattleScene extends Phaser.Scene {
       case 'crack':
         this.drawCracks(ev.who, ev.spent);
         break;
+      case 'schedule':
+        this.hud.setSchedule(ev.who, ev.moves);
+        break;
+      case 'strike':
+        this.hud.setStrikes(ev.n);
+        if (ev.n > 0) { this.sfx('buzzer', 'error'); this.shakeFor(2, scaleMs(160)); }
+        break;
       case 'stageBar':
         this.hud.setStageBar(ev.side, ev.bar);
         break;
@@ -1452,6 +1513,7 @@ export default class BattleScene extends Phaser.Scene {
     if (!v) return;
     const x = v.root.x, top = v.root.y - v.h;
     if (ev.miss) { await spawnDamage(this, x, top, { miss: true }); return; }
+    if (ev.gray) { await Promise.race([spawnDamage(this, x, top, { amount: ev.amount, gray: true }), this.wait(T.hit)]); return; }
     if (ev.amount > 0) {
       // hit flash (tint FILL) 4 frames, then 2 frames of 2 px horizontal jitter
       const spr = v.sprite;

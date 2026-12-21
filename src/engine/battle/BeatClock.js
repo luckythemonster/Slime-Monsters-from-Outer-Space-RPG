@@ -125,6 +125,52 @@ export class BeatClock {
     return { result: lateMs <= windowMs ? 'on' : 'off', offsetMs: lateMs, windowMs };
   }
 
+  /**
+   * Where four quarter notes fall in the same grid bar (Alibi's beat, CH04_DESIGN.md "Off the grid"), in ms from
+   * its downbeat. The first is on the downbeat, with Sticky's first accent.
+   */
+  quarterMarks(info = this.read()) {
+    return [0, 1, 2, 3].map((i) => (info.barMs * i) / 4);
+  }
+
+  /** How far a press made now is from the nearest accent (from `from` on) and the nearest of the four marks. */
+  gridDistances(info = this.read(), from = 0) {
+    const ms = info.inBar;
+    const dist = (a) => { const d = Math.abs(ms - a); return Math.min(d, info.barMs - d); };
+    const acc = this.gridAccents(info).at.slice(from);
+    const accMs = Math.min(...acc.map(dist));
+    const markMs = Math.min(...this.quarterMarks(info).map(dist));
+    return { accMs, markMs };
+  }
+
+  /**
+   * The offgrid dodge: a press on one of Sticky's accents that is not his first and not on one of the four marks.
+   * `on` dodges; `mark` is a press on his grid (the hit lands and is a crit); `off` is neither. Where windows
+   * overlap the nearer target decides.
+   * @returns {{result: 'on'|'mark'|'off', offsetMs: number, windowMs: number}}
+   */
+  judgeOffGrid(mode = 'normal', info = this.read()) {
+    const windowMs = TIMING_WINDOWS[mode] ?? TIMING_WINDOWS.normal;
+    const { accMs, markMs } = this.gridDistances(info, 1);
+    if (accMs <= windowMs && accMs < markMs) return { result: 'on', offsetMs: accMs, windowMs };
+    if (markMs <= windowMs) return { result: 'mark', offsetMs: markMs, windowMs };
+    return { result: 'off', offsetMs: Math.min(accMs, markMs), windowMs };
+  }
+
+  /**
+   * The cycle judge (CH04_DESIGN.md "The cycle judge"): `on` is one of Sticky's five accents, the first included;
+   * `clean` is a quarter note in four that is not an accent; `off` is neither.
+   * @returns {{result: 'on'|'clean'|'off', offsetMs: number, windowMs: number}}
+   */
+  judgeCycle(mode = 'normal', info = this.read()) {
+    const windowMs = TIMING_WINDOWS[mode] ?? TIMING_WINDOWS.normal;
+    if (windowMs === Infinity) return { result: 'on', offsetMs: 0, windowMs };
+    const { accMs, markMs } = this.gridDistances(info, 0);
+    if (accMs <= windowMs && accMs <= markMs) return { result: 'on', offsetMs: accMs, windowMs };
+    if (markMs <= windowMs) return { result: 'clean', offsetMs: markMs, windowMs };
+    return { result: 'off', offsetMs: Math.min(accMs, markMs), windowMs };
+  }
+
   /** Distance in ms from now to the nearest crash (the downbeat of this bar or the next). */
   offset() {
     const { barMs, inBar } = this.read();

@@ -31100,14 +31100,32 @@
         "w": 8,
         "h": 8
       },
-      "icon_sagging": {
+      "icon_unplugged": {
         "x": 40,
         "y": 50,
         "w": 8,
         "h": 8
       },
-      "icon_leasing": {
+      "icon_on_his_back": {
         "x": 48,
+        "y": 50,
+        "w": 8,
+        "h": 8
+      },
+      "icon_calibrated": {
+        "x": 56,
+        "y": 50,
+        "w": 8,
+        "h": 8
+      },
+      "icon_sagging": {
+        "x": 64,
+        "y": 50,
+        "w": 8,
+        "h": 8
+      },
+      "icon_leasing": {
+        "x": 72,
         "y": 50,
         "w": 8,
         "h": 8

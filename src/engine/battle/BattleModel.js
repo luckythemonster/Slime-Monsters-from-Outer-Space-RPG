@@ -30,8 +30,8 @@ export const EVENT_TYPES = [
   'noise', 'shush', 'bubble', 'talk', 'bar', 'legend', 'bajonka', 'stack', 'serve',
   // Chapter 3, the mansion: the 13-step grid, cracks in what is rated for four-four, the stage bars.
   'grid', 'crack', 'stageBar',
-  // Chapter 4: a volley of word objects with a dodge each.
-  'volley',
+  // Chapter 4: a volley of word objects with a dodge each; a schedule four ahead, the X lamps on the judges' table.
+  'volley', 'schedule', 'strike',
 ];
 
 export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
@@ -45,6 +45,8 @@ const ENCORE_PCT = 25;
 /** Toon a timed action adds when it lands on the crash (docs/chapters/CH02_DESIGN.md "The beat"). */
 export const TOON_ON_CRASH = 6;
 /** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
+/** What the cycle judge hears: the band actions that make a sound. TUNE, ITEM, TALK and BAJONKA are silent. */
+export const LOUD_CMDS = ['strum', 'riff', 'sync', 'noise'];
 export const PASSIVES = ['lock_in', 'second_opinion', 'sincerity', 'lean_into_it', 'dont_hug_him', 'glued_on', 'rhythm_guitar', 'lands_on_its_feet', 'bakers_dozen'];
 /** Rhythm Guitar (Diego, STRAT, tier 2): Lucky's GUITAR riffs while Diego stands. */
 export const RHYTHM_GUITAR_MULT = 1.15;
@@ -180,6 +182,12 @@ export class BattleModel {
     this.setlistNote = null;
     // The Dome's mercy: the grid's window one step wider and the count over the lamp (BattleScene.gridPress).
     this.gridMercy = false;
+    /** X lamps on the judges' table (`setStrikes`), 0 to 3. What lights one is the script's. */
+    this.strikes = 0;
+    /** `"judge": "cycle"` (CH04_DESIGN.md "The cycle judge"): every loud band action is judged on, clean or off. */
+    this.judge = encounter.judge || null;
+    /** Damage done this fight, by the uid of whoever did it (CALIBRATED aims at the most). */
+    this.dmgBy = {};
     /** The room's word (the noise meter), or null. */
     this.noise = makeNoise(noise, encounter);
     /** Extra AMP every riff costs a member this round, by id (the Library set: Lucky's +0, +1, +2, +3). */
@@ -243,7 +251,8 @@ export class BattleModel {
     if (!def) throw new Error(`BattleModel: unknown enemy "${id}"`);
     const stats = { ...(def.stats || {}), ...(over.stats || {}) };
     // A bar in place of HP (the Great Tuber's INSECURITY): nothing does damage, and a hit is an event for the script.
-    const noHp = !!def.bar;
+    // `traits.noHealth` (the Tall Guitarist): no HP and no bar. Hits show what they would have done, in gray.
+    const noHp = !!def.bar || !!(def.traits && def.traits.noHealth);
     stats.hp = noHp ? 1 : scaleEnemyHp(stats.hp, this.difficulty);
     const dup = this.combatants.filter((c) => c.side === 'enemy' && c.id === id).length;
     const uid = over.uid || (dup === 0 ? id : `${id}_${dup + 1}`);
@@ -268,6 +277,15 @@ export class BattleModel {
       armored: !!(over.armored ?? def.armored),
       /** A telegraphed skill's lock: { target: uid, fire: skill id } between the lock turn and the shot. */
       lock: null, lostLock: false,
+      /**
+       * Quantized (CH04_DESIGN.md "Quantized, four ahead"): a schedule of skill ids that loops and never slips. `step`
+       * counts every turn it has had or lost; `struck` holds the steps BZZZZT crossed out.
+       */
+      schedule: Array.isArray(over.schedule || def.schedule) ? [...(over.schedule || def.schedule)] : null, step: 0, struck: [],
+      /** A move with `reach` that has been announced and not fired: `{ fire, round }` (the button). */
+      reach: null,
+      /** A turn a script has put ahead of the schedule, shown in red (`{ name }`: THE LYRIC). */
+      cut: null,
       /** Cracks Sticky has set in something rated for four-four (`traits.dampened`), five at most. */
       cracks: 0,
     };
@@ -585,6 +603,7 @@ export class BattleModel {
       else if (c.traits.noNoise) reason = c.traits.noNoise;
       else if (hasStatus(c, 'DEAF')) reason = 'DEAF';
       else if (lvl < n.level) reason = `needs Toon ${n.level}`;
+      else if (n.cancel && !this.living('enemy').some((e) => this.announced(e))) reason = 'Nothing to cancel.';
       return { id: w, kind: 'noise', label: n.name, cost: n.toonCost ?? n.cost ?? n.level * 25, level: n.level, disabled: !!reason, reason, desc: n.desc || '', target: n.target || 'enemy' };
     });
   }
@@ -723,6 +742,9 @@ export class BattleModel {
     this.emit({ type: 'round', n: this.round });
     this.emit({ type: 'setlist', order: this.getTurnOrder() });
     this.ringEchoes();
+    // On His Back (Salamander): the first PHYS hit each round goes over him. FLAT comes back at the top of every round.
+    for (const c of this.living('enemy')) if (c.traits.onHisBack && !hasStatus(c, 'FLAT')) applyStatus(c, 'FLAT', 0);
+    for (const c of this.living('enemy')) if (c.schedule || c.reach) this.emitSchedule(c);
     this.hook('onRound', this.round);
     this.checkEnd();
   }
@@ -831,6 +853,7 @@ export class BattleModel {
         const line = STATUS[skip.id].skipLine;
         this.text(line ? line.replace('{name}', actor.name) : (skip.id === 'STUNNED' ? `${actor.name} is stunned!` : `${actor.name} is dazed!`));
         actor.acted = true;
+        if (actor.schedule) this.skipStep(actor);
         this.hook('onSkip', actor, skip.id);
         if (this.ended) return null;
         continue;
@@ -873,6 +896,14 @@ export class BattleModel {
       if (t && this.isAlive(t) && !hasFlag(t, 'untargetable')) return { cmd: 'skill', skill: actor.lock.fire, target: [t.uid], locked: true };
       this.breakLock(actor, { silent: true });
     }
+    // An announced reach fires on the enemy's next turn, unless something withdrew it first.
+    if (actor.reach) {
+      const r = actor.reach;
+      actor.reach = null;
+      this.emitSchedule(actor);
+      return { cmd: 'skill', skill: r.fire, reached: true };
+    }
+    if (actor.schedule && actor.schedule.length) return this.takeStep(actor);
     if (actor.plan) {
       // Second Opinion read this turn ahead of time. It happens as read, unless whoever it was aimed at is gone.
       const plan = actor.plan;
@@ -889,8 +920,15 @@ export class BattleModel {
    * Second Opinion (Phoenix, BRAIN): decide an enemy's next move now, say it, and hold it to that. A locked enemy's
    * next move is already known: the shot.
    */
-  planFor(enemy) {
+  planFor(enemy, n = 1) {
     if (!enemy || enemy.side !== 'enemy' || !this.isAlive(enemy)) return null;
+    // A quantized enemy has nothing to decide: its next moves are its schedule, and the SETLIST already shows four.
+    if ((enemy.schedule && enemy.schedule.length) || enemy.reach) {
+      const ahead = this.planAhead(enemy, Math.max(1, n));
+      this.emitSchedule(enemy);
+      if (n <= 1 && ahead[0]) this.text(`Next: ${ahead[0].name}.`);
+      return n <= 1 ? (ahead[0] || null) : ahead;
+    }
     let plan = enemy.plan;
     if (!plan) {
       if (enemy.lock) plan = { cmd: 'skill', skill: enemy.lock.fire, target: [enemy.lock.target], locked: true };
@@ -927,6 +965,7 @@ export class BattleModel {
     const a = { ...action };
     this.log.push({ round: this.round, who: uid, action: a });
     this.actionStats = { hits: 0, misses: 0 };
+    this.actionGrid = null;
     // A locked command is refused with its reason. A script's own forced action is not a choice and is not asked.
     if (actor.side === 'party' && !a.scripted && a.cmd !== 'skill') {
       const why = this.lockFor(actor, { cmd: a.cmd === 'sync' ? 'riff' : a.cmd }) || ((a.cmd === 'riff' || a.cmd === 'sync') ? this.lockFor(actor, { riff: a.riff || a.sync }) : null);
@@ -948,7 +987,7 @@ export class BattleModel {
       case 'bajonka': ok = this.doBajonka(actor, a); break;
       case 'skill': ok = this.doSkill(actor, a); break;
       case 'flee': this.leave(actor, 'flee'); break;
-      case 'wait': this.text(`${actor.name} waits.`); break;
+      case 'wait': this.text(a.line ? a.line.replace('{name}', actor.name) : `${actor.name} waits.`); break;
       default: this.warn(`act: unknown cmd ${a.cmd}`); ok = false;
     }
     if (!ok) { actor.lockedIn = false; return false; }
@@ -975,6 +1014,11 @@ export class BattleModel {
     if (this.noise) {
       this.addNoise(this.loudness(actor, a), a.cmd);
       actor.actedOnce = true;
+    }
+    // The cycle judge: every action that makes a sound was judged by the scene, and the script decides what it means.
+    if (this.judge === 'cycle' && actor.side === 'party' && LOUD_CMDS.includes(a.cmd) && !a.scripted) {
+      const grid = this.actionGrid;
+      this.hook('onCycle', actor, a, grid != null ? { cycle: 'grid', accents: grid } : { cycle: a.cycle || 'off', accents: null });
     }
     this.hook('onAction', actor, a);
     if (this.noise && this.noise.pending && !this.ended) this.shush();
@@ -1250,6 +1294,7 @@ export class BattleModel {
     const res = { hits: 0, crits: 0, kos: 0, best: 0, landed: land.filter(Boolean).length };
     const hitMove = { ...move, alwaysHit: true, hits: 1, grid: false };
     this.gridAccents = (this.gridAccents || 0) + res.landed;
+    this.actionGrid = (this.actionGrid || 0) + res.landed;
     for (let i = 0; i < GRID_ACCENTS; i++) {
       const landed = land[i];
       const word = GRID_WORDS[i];
@@ -1319,6 +1364,8 @@ export class BattleModel {
     this.applyMove(actor, n, targets, 'noise');
     // WHACK: the target goes to the bottom of the SETLIST (if it has not played yet this round).
     if (n.toBottom) for (const t of targets) this.toBottom(t);
+    // BZZZZT: what the target announced is cancelled.
+    if (n.cancel) for (const t of targets) this.cancelAnnounced(t, actor);
     if (n.uiTear) this.emit({ type: 'uiTear', level: n.uiTear });
     return true;
   }
@@ -1590,7 +1637,10 @@ export class BattleModel {
     if (!targets.length && move.target !== 'self') return false;
     // A telegraphed skill spends this turn taking aim: the shot (`telegraph` names it) comes on the next one.
     if (move.telegraph && !a.locked) return this.setLock(actor, targets[0], move);
+    // A reach (the button): this turn announces it, and the SETLIST shows what fires on the next one.
+    if (move.reach && !a.reached) return this.announceReach(actor, move);
     this.emit({ type: 'anim', who: actor.uid, key: move.anim || (actor.side === 'party' ? 'riff' : 'attack') });
+    if (move.dodge === 'offgrid' && !this.volleyKnocker()) this.text('Nobody is counting thirteen.');
     if (move.text) this.text(move.text.replace('{target}', targets.length === 1 ? targets[0].name : 'the band'));
     else this.text(`${actor.name}: ${move.name || a.skill}!`);
     if (move.word) this.emit({ type: 'word', word: move.word, who: actor.uid, level: 2, scripted: true });
@@ -1687,7 +1737,9 @@ export class BattleModel {
     if (!targets.length) targets = AI.resolveTargets(this, actor, a.mode || move.target || 'random', move);
     a.target = targets.map((t) => t.uid);
     const hits = [];
-    for (const t of targets) if (t.side === 'party' && move.pow) for (let h = 0; h < (move.hits || 1); h++) hits.push({ target: t.uid, can: this.canDodge(t), word: move.word || null });
+    // Off the grid needs a drummer in thirteen standing: with nobody counting it, there is nothing to stand on.
+    const floor = move.dodge !== 'offgrid' || !!this.volleyKnocker();
+    for (const t of targets) if (t.side === 'party' && (move.pow || move.fixed)) for (let h = 0; h < (move.hits || 1); h++) hits.push({ target: t.uid, can: floor && this.canDodge(t), word: move.word || null });
     return { grid: move.dodge, hits };
   }
 
@@ -1737,6 +1789,126 @@ export class BattleModel {
     if (throws.length && !landed) this.text(move.dodgeText || 'Every syllable goes past.');
     this.hook('onVolley', actor, { thrown: throws.length, landed, knocked: plan.knocked });
     return { thrown: throws.length, landed };
+  }
+
+  // ---- quantized schedules, reaches, BZZZZT (docs/chapters/CH04_DESIGN.md "Quantized, four ahead", "BZZZZT") -------
+
+  /** A skill's name as the SETLIST prints it. */
+  moveName(actor, id) {
+    const m = id ? this.moveFor(actor, id) : null;
+    return (m && m.name) || id || '...';
+  }
+
+  /**
+   * The next `n` things an enemy will do, in order: a cut a script put first (red), a reach waiting to fire, then
+   * its schedule from where it is, with the steps BZZZZT struck through. `model.planFor(enemy, 4)` is this.
+   */
+  planAhead(enemy, n = 4) {
+    const out = [];
+    if (!enemy) return out;
+    if (enemy.cut) out.push({ skill: null, name: enemy.cut.name, red: true });
+    if (enemy.reach) out.push({ skill: enemy.reach.fire, name: this.moveName(enemy, enemy.reach.fire), reach: true });
+    const sched = enemy.schedule || [];
+    for (let i = 0; sched.length && out.length < n; i++) {
+      const at = enemy.step + i;
+      const skill = sched[at % sched.length];
+      out.push({ skill, name: this.moveName(enemy, skill), struck: enemy.struck.includes(at), at });
+    }
+    return out.slice(0, n);
+  }
+
+  /** Tell the HUD what an enemy has announced (`{ type: 'schedule', who, moves }`; empty when nothing is). */
+  emitSchedule(enemy) {
+    if (!enemy) return;
+    this.emit({ type: 'schedule', who: enemy.uid, moves: this.isAlive(enemy) ? this.planAhead(enemy, enemy.schedule ? 4 : 1) : [] });
+  }
+
+  /** Has this enemy announced something BZZZZT can cancel: a lock, a reach, or a step on its schedule? */
+  announced(e) {
+    return !!(e && this.isAlive(e) && (e.lock || e.reach || (e.schedule && e.schedule.length)));
+  }
+
+  /** The schedule's next step. A struck step is a turn with nothing in it; the step after comes on time. */
+  takeStep(actor) {
+    const at = actor.step;
+    actor.step += 1;
+    const skill = actor.schedule[at % actor.schedule.length];
+    const k = actor.struck.indexOf(at);
+    if (k >= 0) {
+      actor.struck.splice(k, 1);
+      this.emitSchedule(actor);
+      return { cmd: 'wait', line: `{name}'s next step is struck through.`, struck: true, step: at };
+    }
+    const move = this.moveFor(actor, skill);
+    const out = { cmd: 'skill', skill, step: at };
+    // CALIBRATED: the next calibrated move goes to whoever has done the most damage this fight.
+    if (move && move.calibrated && hasStatus(actor, 'CALIBRATED')) {
+      const pool = this.living('party').filter((c) => !hasStatus(c, 'HIDING') && !hasFlag(c, 'untargetable'));
+      if (pool.length) {
+        const top = pool.reduce((b, c) => ((this.dmgBy[c.uid] || 0) > (this.dmgBy[b.uid] || 0) ? c : b), pool[0]);
+        out.target = [top.uid];
+      }
+      removeStatus(actor, 'CALIBRATED');
+      this.emit({ type: 'status', target: actor.uid, status: 'CALIBRATED', on: false });
+    }
+    this.emitSchedule(actor);
+    return out;
+  }
+
+  /** A lost turn (STUCK, DAZED, READING) is a step skipped: the schedule does not slip. */
+  skipStep(actor) {
+    actor.step += 1;
+    actor.struck = actor.struck.filter((s) => s >= actor.step);
+    this.emitSchedule(actor);
+  }
+
+  /** Cross out the next step on a quantized schedule. */
+  strikeStep(actor) {
+    if (!actor || !actor.schedule || !actor.schedule.length) return false;
+    let at = actor.step;
+    while (actor.struck.includes(at)) at += 1;
+    actor.struck.push(at);
+    this.text(`${this.moveName(actor, actor.schedule[at % actor.schedule.length])} is struck through.`);
+    this.emitSchedule(actor);
+    return true;
+  }
+
+  /** This turn announces a reach; the move it names (`fire`) comes on the enemy's next turn. */
+  announceReach(actor, move) {
+    actor.reach = { fire: move.fire || move.id, round: this.round, from: move.id };
+    this.emit({ type: 'anim', who: actor.uid, key: move.anim || 'attack' });
+    this.text(move.text ? move.text.replace('{name}', actor.name) : `${actor.name} reaches.`);
+    this.emitSchedule(actor);
+    this.hook('onReach', actor, move);
+    return true;
+  }
+
+  /** Take back an announced reach. Returns false if there was none. */
+  withdrawReach(actor, line = null) {
+    if (!actor || !actor.reach) return false;
+    actor.reach = null;
+    if (line) this.text(line.replace('{name}', actor.name));
+    this.emitSchedule(actor);
+    return true;
+  }
+
+  /** BZZZZT on one enemy: a lock is broken, else a reach withdrawn, else the next step struck through. */
+  cancelAnnounced(t, by = null) {
+    if (!t || !this.isAlive(t)) return null;
+    let kind = null;
+    if (t.lock) { this.breakLock(t); kind = 'lock'; }
+    else if (t.reach) { this.withdrawReach(t); kind = 'reach'; }
+    else if (this.strikeStep(t)) kind = 'step';
+    if (!kind) this.text('Nothing to cancel.');
+    this.hook('onCancel', t, { kind, by });
+    return kind;
+  }
+
+  /** Light up to three X lamps on the judges' table. */
+  setStrikes(n) {
+    this.strikes = Math.max(0, Math.min(3, Math.floor(n)));
+    this.emit({ type: 'strike', n: this.strikes });
+    return this.strikes;
   }
 
   // ---- telegraphed skills (TARGETED) -------------------------------------------------------------
@@ -1942,9 +2114,13 @@ export class BattleModel {
     if (actor.lockedIn) extraMult *= LOCK_IN_MULT;
     // A hit with a dodge is not rolled either: the press decided it. A member who cannot dodge is hit.
     let dodgeAsked = false;
+    let forceCrit = false;
     if (move.dodge && this.dodgeQueue && target.side === 'party') {
       dodgeAsked = true;
-      const pressed = !!this.dodgeQueue.list[this.dodgeQueue.i++];
+      const v = this.dodgeQueue.list[this.dodgeQueue.i++];
+      const pressed = v === true || v > 0;
+      // Off the grid: a press on one of his four marks is the wrong answer, and the hit is a crit.
+      if (v === -1 && this.canDodge(target)) { forceCrit = true; this.text('On the grid. That is his grid.'); }
       if (pressed && this.canDodge(target)) {
         this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source, dodged: true });
         this.emit({ type: 'sfx', name: 'miss' });
@@ -1959,10 +2135,19 @@ export class BattleModel {
       this.actionStats.misses += 1;
       return { hit: false, crit: false, dmg: 0, ko: false };
     }
-    const crit = timing ? (timing === 'on' && !hasFlag(actor, 'noCrit')) : this.rng.chance(F.critChance({ lck: ea.lck, toon: isParty ? this.toonLevel : 0, noCrit }));
+    const crit = forceCrit || (timing ? (timing === 'on' && !hasFlag(actor, 'noCrit')) : this.rng.chance(F.critChance({ lck: ea.lck, toon: isParty ? this.toonLevel : 0, noCrit })));
     const freq = move.freq || actor.freq || 'PHYS';
     this.actionStats.hits += 1;
     // A bar in place of HP: nothing does damage. The hit is handed to the script, which decides what it means.
+    if (target.noHp && target.traits && target.traits.noHealth) {
+      // No health: the number it would have done is shown, in gray, and goes nowhere. The HUD never fakes one.
+      const would = F.damage({ atk: ea.atk, def: et.def, pow: move.pow || 100, variance: this.rng.int(0, 20), freqMult: 1, toon: this.toonLevel, isParty, crit, tuning: false, ignoreDef: !!move.ignoreDef, extraMult });
+      this.emit({ type: 'damage', target: target.uid, amount: Math.max(0, Math.floor(would)), crit, miss: false, freq, source, by: actor.uid, gray: true });
+      this.emit({ type: 'sfx', name: 'hit' });
+      if (this.noHealthSaid !== this.log.length) { this.noHealthSaid = this.log.length; if (typeof target.traits.noHealth === 'string') this.text(target.traits.noHealth); }
+      this.hook('onBarHit', target, { by: actor, move, source, crit, would });
+      return { hit: true, crit, dmg: 0, ko: false };
+    }
     if (target.noHp) {
       this.emit({ type: 'damage', target: target.uid, amount: 0, crit, miss: false, freq, source, by: actor.uid, bar: true });
       this.emit({ type: 'sfx', name: 'hit' });
@@ -1990,7 +2175,9 @@ export class BattleModel {
       atk: ea.atk, def: et.def, pow: move.pow || 100, variance: this.rng.int(0, 20), freqMult: fm,
       toon: this.toonLevel, isParty, crit, tuning: target.tuning, ignoreDef: !!move.ignoreDef, extraMult,
     });
-    const ko = this.damage(target, dmg, { crit, freq, source, by: actor.uid, armored, timing, grid });
+    // A fixed number (Alibi's Quantized Strike: 88, exactly, always). A crit is half again.
+    const dealt = move.fixed ? Math.floor(move.fixed * (crit ? 1.5 : 1)) : dmg;
+    const ko = this.damage(target, dealt, { crit, freq, source, by: actor.uid, armored, timing, grid });
     // Aloft: a NOISE hit or a crit brings it down where PHYS can reach it, for the rest of this round and the next.
     if (!ko && isParty && target.traits && target.traits.aloft && !hasStatus(target, 'SAGGING') && (crit || [].concat(freq).includes('NOISE'))) {
       this.inflict(target, 'SAGGING', 2, target.traits.sagLine || `${target.name} sags.`);
@@ -2070,6 +2257,7 @@ export class BattleModel {
     }
     const before = target.hp;
     target.hp = Math.max(0, target.hp - dmg);
+    if (by) this.dmgBy[by] = (this.dmgBy[by] || 0) + Math.min(dmg, before);
     this.emit({ type: 'damage', target: target.uid, amount: dmg, crit, miss: false, freq, source, by, scripted, armored, timing, grid });
     if (target.side === 'party' && dmg > 0 && !scripted) this.addToon(F.TOON_FILL.damaged, 'damaged');
     if (target.side === 'party') this.updateMood(target);

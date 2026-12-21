@@ -629,6 +629,7 @@ export default class BattleHUD {
 
   layoutLamp() {
     if (this.lamp.steps === 13) { this.layoutLamp13(); return; }
+    for (const q of this.lamp.quarterObjs || []) q.setVisible(false);
     const L = LAYOUT.lamp;
     const big = this.lamp.big;
     const scale = big ? 2 : 1;
@@ -660,6 +661,20 @@ export default class BattleHUD {
     });
     this.lamp.band.setVisible(big && this.lamp.shown);
     this.lamp.label.setVisible(big && this.lamp.shown);
+    // Alibi's four, under the thirteen: where a quarter note falls in the same bar (CH04_DESIGN.md "Off the grid").
+    if (this.lamp.quarters) {
+      if (!this.lamp.quarterObjs) this.lamp.quarterObjs = [0, 1, 2, 3].map(() => this.scene.add.rectangle(0, 0, 2, 2, 0x5ca0f8, 1).setOrigin(0, 0));
+      this.lamp.quarterObjs.forEach((q, k) => {
+        q.setPosition(x0 + Math.round((total * scale * k) / 4), yBase + scale).setSize(L.pip * scale - (big ? 2 : 1), 2 * scale);
+        q.setDepth(big ? DEPTH.message + 4 : DEPTH.strip).setVisible(this.lamp.shown && this.visible !== false);
+      });
+    } else for (const q of this.lamp.quarterObjs || []) q.setVisible(false);
+  }
+
+  /** Show or hide Alibi's four marks under the lamp in thirteen (phase 1 and THE FINGER). */
+  setQuarterMarks(on) {
+    this.lamp.quarters = !!on;
+    if (this.lamp.steps === 13) this.layoutLamp13();
   }
 
   /**
@@ -780,6 +795,9 @@ export default class BattleHUD {
     for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); if (r.hpSmall) r.hpSmall.setVisible(v && r.hpSmall.text !== ''); if (r.icon) r.icon.setVisible(v); }
     for (const c of this.setlistCells) { c.rect.setVisible(v); c.letter.setVisible(v); c.cross.setVisible(v && c.consumed); }
     if (this.setlistNote) { this.setlistNote.text.setVisible(v); this.setlistNote.strike.setVisible(v && !!(this.model.setlistNote && this.model.setlistNote.struck)); }
+    for (const o of this.scheduleObjs || []) o.setVisible(v);
+    for (const o of this.strikeObjs || []) { o.box.setVisible(v); o.mark.setVisible(v && o.box.fillColor !== 0x10101c); }
+    for (const q of (this.lamp && this.lamp.quarterObjs) || []) q.setVisible(v && this.lamp.quarters && this.lamp.shown && this.lamp.steps === 13);
     if (this.word) { this.word.back.setVisible(v); for (const t of this.word.letters) t.setVisible(v); for (const o of this.word.slip || []) o.setVisible(v); }
     for (const p of this.barPlates.values()) for (const o of p.objs) o.setVisible(v);
     for (const sb of Object.values(this.stageBarObjs || {})) for (const o of sb.objs) o.setVisible(v);
@@ -878,6 +896,63 @@ export default class BattleHUD {
     n.strike.width = Math.max(1, String(note.text).slice(0, 18).length * SMALL_W);
     n.text.setVisible(this.visible !== false);
     n.strike.setVisible(this.visible !== false && !!note.struck);
+  }
+
+  /**
+   * What an enemy has announced, in small type under the SETLIST (CH04_DESIGN.md "Quantized, four ahead"): its name
+   * and its next moves in order. A struck step is gray with a red line through it; a cut (THE LYRIC) and a reach
+   * (BZZZZT) are red. One enemy's line at a time; an empty list takes it down.
+   */
+  setSchedule(who, moves) {
+    const s = this.scene;
+    this.schedules = this.schedules || new Map();
+    if (moves && moves.length) this.schedules.set(who, moves); else this.schedules.delete(who);
+    for (const o of this.scheduleObjs || []) o.destroy();
+    this.scheduleObjs = [];
+    const first = [...this.schedules.entries()].find(([uid]) => { const c = this.model.find(uid); return c && this.model.isAlive(c); });
+    if (!first) return;
+    const [uid, list] = first;
+    const c = this.model.find(uid);
+    // The name on the row under the setlist, and the moves under it, one a row, in order (CH04_DESIGN.md "Quantized,
+    // four ahead"). The column stays left of the lamp.
+    const y0 = LAYOUT.setlistY + 9;
+    const put = (x, y, text, color) => {
+      const t = hasSmallType(s) ? smallText(s, x, y, text, color) : s.add.text(x, y, text, textStyle(COLORS.text));
+      t.setDepth(DEPTH.strip + 1).setVisible(this.visible !== false);
+      this.scheduleObjs.push(t);
+      return t;
+    };
+    put(8, y0, `${String(c.name).split(' ')[0].toUpperCase()}:`, '#c8ccd4');
+    const room = Math.floor((LAYOUT.lamp13.x - 4 - 14) / SMALL_W);
+    list.forEach((m, i) => {
+      const move = m.skill ? this.model.moveFor(c, m.skill) : null;
+      const label = String((move && move.short) || m.name || '...').toUpperCase().slice(0, room);
+      const y = y0 + (i + 1) * 8;
+      put(14, y, label, m.red || m.reach ? '#e03040' : (m.struck ? '#9aa0a8' : '#f8f8f8'));
+      if (m.struck) {
+        const r = s.add.rectangle(14, y + 3, label.length * SMALL_W, 1, 0xe03040, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2).setVisible(this.visible !== false);
+        this.scheduleObjs.push(r);
+      }
+    });
+  }
+
+  /**
+   * The X lamps on the judges' table (CH04_DESIGN.md "Strikes"): three small lamps over the right of the stage,
+   * `n` of them lit red. Zero with none ever lit draws nothing.
+   */
+  setStrikes(n) {
+    const s = this.scene;
+    if (!this.strikeObjs) {
+      if (!n) return;
+      this.strikeObjs = [];
+      for (let i = 0; i < 3; i++) {
+        const x = WIDTH - 44 + i * 13, y = 24; // just under the TOON meter, above the band
+        const box = s.add.rectangle(x, y, 11, 11, 0x10101c, 1).setOrigin(0, 0).setStrokeStyle(1, 0xc8ccd4).setDepth(DEPTH.strip + 3); // over the stage's own graphics
+        const mark = s.add.text(x + 2, y + 1, 'X', textStyle(COLORS.red)).setDepth(DEPTH.strip + 4);
+        this.strikeObjs.push({ box, mark });
+      }
+    }
+    this.strikeObjs.forEach((o, i) => { const lit = i < n; o.mark.setVisible(lit && this.visible !== false); o.box.setFillStyle(lit ? 0x4c1018 : 0x10101c, 1); });
   }
 
   setMeter(value, level, { beige = this.beige } = {}) {
@@ -1125,6 +1200,10 @@ export default class BattleHUD {
     for (const c of this.setlistCells) { c.rect.destroy(); c.letter.destroy(); c.cross.destroy(); }
     this.setlistCells = [];
     if (this.setlistNote) { this.setlistNote.text.destroy(); this.setlistNote.strike.destroy(); this.setlistNote = null; }
+    for (const o of this.scheduleObjs || []) o.destroy();
+    this.scheduleObjs = []; this.schedules = null;
+    for (const o of this.strikeObjs || []) { o.box.destroy(); o.mark.destroy(); }
+    this.strikeObjs = null;
     this.barPlates.clear();
     this.word = null; this.legend = null; this.deadlineTag = null;
   }

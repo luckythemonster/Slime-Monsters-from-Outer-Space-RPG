@@ -4,7 +4,8 @@
 // solo mode (the trot, the high strip, CLIMB and DROP, ROLL, VAULT, FORM and the pulled kick, objectives in order,
 // the dull click, what she carries, the glance that sits her and the ROLL that goes under it, the treat, the pause
 // line, the look), the dodge ring pressed by hand on the swung eighth, TOO CLEAN, the swing pip, a volley with a
-// syllable knocked out of it, tier 2 on the PRACTICE page, and the linoleum card. Every section starts from a save
+// syllable knocked out of it, tier 2 on the PRACTICE page, the linoleum card, and part two's battle engine (a
+// quantized schedule four ahead, BZZZZT's struck step, the judges' strikes, the cycle judge's quarter marks). Every section starts from a save
 // made here, so one failure does not hide the rest.
 //
 //   node tests/chapter4_engine.mjs              (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
@@ -470,6 +471,43 @@ async function main() {
       await d.driveIdle('D card over');
       const x = await extra();
       check('D the card comes and goes clean', x.errors === 0, x.errors);
+    });
+
+    // ---- E: part two's battle engine on screen: four ahead, the struck step, the strikes, the quarter marks ----------
+    await section('E', 'quantized, the cycle judge and the strikes', async () => {
+      await fresh(bases.four, 'E');
+      brain = 'strum';
+      await ev(() => { window.__slime.dodge = 'all'; window.__slime.cycle = 'clean'; return true; });
+      await startFight('dev_ops_quant');
+      await toRound(2, 'E round 2');
+      await ev(async () => { const b = window.__slime.services.battle; b.model.setStrikes(2); await b.playEvents(b.model.drain()); return true; });
+      const st = await ev(() => {
+        const b = window.__slime.services.battle; const m = b.model; const e = m.living('enemy')[0];
+        const sched = b.hud.schedules ? [...b.hud.schedules.values()][0] : null;
+        return {
+          sched: sched ? sched.map((x) => x.name) : null, objs: (b.hud.scheduleObjs || []).length,
+          lit: (b.hud.strikeObjs || []).filter((o) => o.mark.visible).length, boxes: (b.hud.strikeObjs || []).length,
+          quarters: !!(b.hud.lamp && b.hud.lamp.quarters), step: e.step, judge: m.judge,
+        };
+      });
+      check('E the SETLIST shows his next four moves under his name', !!st.sched && st.sched.length === 4 && st.objs === 5 && st.step >= 1, st);
+      check('E the judges\' table: three boxes, two lit', st.boxes === 3 && st.lit === 2, st);
+      check('E a cycle fight shows the four quarter marks', st.judge === 'cycle' && st.quarters, st);
+      await shot('e_quant');
+      // BZZZZT on him: the next step is struck through, in red, on the list.
+      await ev(async () => { const b = window.__slime.services.battle; const m = b.model; m.cancelAnnounced(m.living('enemy')[0], null); await b.playEvents(m.drain()); return true; });
+      await sleep(600);
+      const struck = await ev(() => {
+        const b = window.__slime.services.battle; const e = b.model.living('enemy')[0];
+        const sched = [...b.hud.schedules.values()][0];
+        return { first: sched[0], step: e.step, struck: [...e.struck] };
+      });
+      check('E BZZZZT strikes his next step, and the list shows it', struck.first && (struck.first.struck === true || struck.first.reach === true), struck);
+      await toRound(3, 'E round 3');
+      const after = await ev(() => { const e = window.__slime.services.battle.model.living('enemy')[0]; return { step: e.step, struck: [...e.struck] }; });
+      check('E the struck turn passes with nothing in it, and the schedule does not slip', after.step > struck.step && after.struck.length === 0, { struck, after });
+      await ev(() => { window.__slime.cycle = null; return true; });
+      await leaveFight('E out');
     });
 
     const last = await extra();

@@ -230,7 +230,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 82, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 83, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -3598,6 +3598,130 @@ group('ch4: volleys', (check) => {
     const m = ch4({ enemyIds: ['t_scat'], party: STICKY() }); m.start();
     m.damage(m.find('sticky'), 9999, { scripted: true });
     check(m.dodgePlan(enemyOf(m).uid, { cmd: 'skill', skill: 'chorus' }).hits.length === 6, 'Sticky down: all six');
+  }
+});
+
+// Part two's engine (CH04_DESIGN.md "Quantized, four ahead" to "Locked commands"), on test enemies.
+const CH4B_ENEMIES = {
+  t_quant: tEnemy({ name: 'Test Quant', stats: { hp: 5000, atk: 10, def: 6, spd: 5 }, traits: { quantized: true }, schedule: ['tick', 'tock', 'drop'],
+    skills: { tick: { name: 'Tick', freq: 'PHYS', pow: 40 }, tock: { name: 'Tock', freq: 'PHYS', pow: 40 }, drop: { name: 'Drop', freq: 'PHYS', pow: 60, dodge: 'offgrid' } }, ai: [] }),
+  t_reacher: tEnemy({ name: 'Test Reacher', stats: { hp: 5000, atk: 10, def: 6, spd: 5 },
+    skills: { reach_out: { name: 'Reach', reach: true, fire: 'button', text: '{name} reaches for the button.' }, button: { name: 'The Button', freq: 'NOISE', pow: 10, status: 'UNPLUGGED' } },
+    ai: [{ do: 'reach_out', target: 'random', weight: 1 }] }),
+};
+const ch4bdata = { ...ch4data, enemies: { ...ch4data.enemies, ...CH4B_ENEMIES } };
+ch4bdata.makeSeed = (id, member = {}, opts = {}) => partySeed(ch4bdata, id, member, opts);
+const ch4b = ({ party = [seed('lucky', 13)], enemyIds = ['t_quant'], encounter = {}, script = null, words = ['bzzzzt'], meter = 100, rng = calmRng } = {}) =>
+  new BattleModel({ encounter: { enemies: enemyIds, ...encounter }, party, data: ch4bdata, rng, flags: {}, vars: {}, script, inventory: [], money: 4, meter, words });
+
+group('ch4: part two engine', (check) => {
+  // Quantized: the schedule loops, four ahead, and never slips.
+  {
+    const m = ch4b(); m.start();
+    const e = enemyOf(m);
+    const ahead = m.planFor(e, 4).map((x) => x.skill);
+    check(JSON.stringify(ahead) === JSON.stringify(['tick', 'tock', 'drop', 'tick']), `four ahead, looping (${ahead})`);
+    check(m.decide(e).skill === 'tick' && m.decide(e).skill === 'tock', 'the schedule plays in order');
+    applyStatus(e, 'STUCK', 1);
+    m.skipStep(e);
+    check(m.planFor(e, 1).skill === 'tick', 'a lost turn is a step skipped: drop is gone, tick comes on time');
+  }
+  // BZZZZT strikes the next step through; that turn has nothing in it, and the one after comes on time.
+  {
+    const m = ch4b(); m.start();
+    const e = enemyOf(m);
+    let from = m.events.length;
+    m.act('lucky', { cmd: 'noise', word: 'bzzzzt', target: e.uid });
+    check(textsOf(m, from).includes('Tick is struck through.') && m.planFor(e, 4)[0].struck === true, `BZZZZT strikes the next step (${textsOf(m, from)})`);
+    const a = m.decide(e);
+    check(a.cmd === 'wait' && a.struck === true, 'the struck step is a turn with nothing in it');
+    check(m.decide(e).skill === 'tock', 'and the next step is on time');
+    check(hitsOf(m, from).filter((h) => h.target === e.uid).length === 0, 'BZZZZT does no damage');
+  }
+  // Against nothing announced it is gray.
+  {
+    const m = ch4b({ enemyIds: ['t_thrower'] }); m.start();
+    const w = m.noiseMenu ? m.noiseMenu('lucky').find((x) => x.id === 'bzzzzt') : null;
+    check(!w || (w.disabled && w.reason === 'Nothing to cancel.'), `BZZZZT is gray with nothing to cancel (${JSON.stringify(w)})`);
+  }
+  // A reach: announced on one turn, fired on the next, withdrawn by BZZZZT.
+  {
+    const m = ch4b({ enemyIds: ['t_reacher'] }); m.start();
+    const e = enemyOf(m);
+    let from = m.events.length;
+    const d0 = m.decide(e);
+    m.act(e.uid, d0);
+    check(textsOf(m, from).includes('Test Reacher reaches for the button.') && !!e.reach && m.planFor(e, 1).reach === true, `the reach is announced (${JSON.stringify(d0)} ${textsOf(m, from)} ${JSON.stringify(e.reach)})`);
+    const fire = m.decide(e);
+    check(fire.skill === 'button' && fire.reached === true && !e.reach, 'and fires on its next turn');
+    m.act(e.uid, m.decide(e));
+    from = m.events.length;
+    m.act('lucky', { cmd: 'noise', word: 'bzzzzt', target: e.uid });
+    check(!e.reach, 'BZZZZT withdraws a reach');
+  }
+  // Off the grid: a press on his mark is a crit; with no drummer in thirteen there is no dodge.
+  {
+    const m = ch4b({ party: [seed('lucky', 13), seed('sticky', 12)] }); m.start();
+    const e = enemyOf(m);
+    const a = { cmd: 'skill', skill: 'drop', target: ['lucky'] };
+    const plan = m.dodgePlan(e.uid, a);
+    check(plan && plan.hits.length === 1 && plan.hits[0].can === true, 'with Sticky up, the offgrid hit can be dodged');
+    let from = m.events.length;
+    m.act(e.uid, { ...a, dodges: [-1] });
+    check(textsOf(m, from).includes('On the grid. That is his grid.') && hitsOf(m, from).some((h) => h.crit), 'a press on his grid: it lands and is a crit');
+    from = m.events.length;
+    m.act(e.uid, { ...a, dodges: [1] });
+    check(missesOf(m, from).length === 1, 'a press off his grid dodges');
+    const solo = ch4b(); solo.start();
+    const p2 = solo.dodgePlan(enemyOf(solo).uid, { cmd: 'skill', skill: 'drop', target: ['lucky'] });
+    check(p2 && p2.hits[0].can === false, 'with nobody in thirteen, no dodge is offered');
+    from = solo.events.length;
+    solo.act(enemyOf(solo).uid, { cmd: 'skill', skill: 'drop', target: ['lucky'] });
+    check(textsOf(solo, from).includes('Nobody is counting thirteen.'), '"Nobody is counting thirteen."');
+  }
+  // The cycle judge: every loud band action reaches the script with its judgment; silent ones do not.
+  {
+    const heard = [];
+    const m = ch4b({ enemyIds: ['t_thrower'], encounter: { judge: 'cycle' }, script: { onCycle: (model, actor, action, res) => heard.push(`${action.cmd}:${res.cycle}`) } });
+    m.start();
+    const t = enemyOf(m).uid;
+    m.act('lucky', { cmd: 'strum', target: t, cycle: 'clean' });
+    m.find('lucky').acted = false;
+    m.act('lucky', { cmd: 'tune' });
+    check(JSON.stringify(heard) === JSON.stringify(['strum:clean']), `STRUM is judged and TUNE is not (${heard})`);
+  }
+  // Strikes clamp to three lamps.
+  {
+    const m = ch4b({ enemyIds: ['t_thrower'] }); m.start();
+    const from = m.events.length;
+    check(m.setStrikes(2) === 2 && m.setStrikes(7) === 3 && m.setStrikes(-1) === 0, 'setStrikes holds 0 to 3');
+    check(m.events.slice(from).filter((e) => e.type === 'strike').length === 3, 'each is an event for the table');
+  }
+  // UNPLUGGED closes RIFF and NOISE for a round; STRUM still plays.
+  {
+    const m = ch4b({ enemyIds: ['t_thrower'] }); m.start();
+    applyStatus(m.find('lucky'), 'UNPLUGGED', 1);
+    check(m.lockFor(m.find('lucky'), { cmd: 'riff' }) === 'UNPLUGGED' && m.lockFor(m.find('lucky'), { cmd: 'noise' }) === 'UNPLUGGED' && !m.lockFor(m.find('lucky'), { cmd: 'strum' }), 'UNPLUGGED: RIFF and NOISE closed, STRUM open');
+  }
+  // The embargo comes from the save: RIFF is gray in every fight, "The contract."
+  {
+    const gs = new GameState({ characters, items, equipment, start }, null).newGame();
+    gs.flags.embargo = true;
+    const m = buildBattle({ state: gs, data, encounterId: 'hub_goose', rng: makeRng(3) });
+    check(m.lockFor(m.find('lucky'), { cmd: 'riff' }) === 'The contract.', 'flags.embargo: RIFF is "The contract."');
+    const m2 = buildBattle({ state: new GameState({ characters, items, equipment, start }, null).newGame(), data, encounterId: 'hub_goose', rng: makeRng(3) });
+    check(!m2.lockFor(m2.find('lucky'), { cmd: 'riff' }), 'and without it RIFF is open');
+  }
+  // The clock: the offgrid press and the cycle judge, in thirteen at 120.
+  {
+    let t = 0;
+    const clock = new BeatClock({ bpm: 120, beatsPerBar: 4, now: () => t });
+    const info = () => clock.read();
+    t = 0;
+    check(clock.judgeCycle('normal').result === 'on', 'the downbeat is an accent for the cycle judge');
+    check(clock.judgeOffGrid('normal').result !== 'on', 'but not a dodge: his downbeat does not count');
+    const marks = clock.quarterMarks(info());
+    check(marks.length === 4 && marks[0] === 0, `four marks a bar (${marks})`);
   }
 });
 

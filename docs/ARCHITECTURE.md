@@ -639,7 +639,18 @@ and `decide()` holds the enemy to it).
   `moodPow`, `actedBonus`, `ampGain`, `bandStatus`, `clearAll`, `repeatEnd` (it rings again at the end of the round), `strips` and
   `stripBuffs`, `statuses`, `hitPct` with `sureAtToon`, and `branch: "guitar"` (what Rhythm Guitar multiplies). The passives are
   `rhythm_guitar`, `lands_on_its_feet` and `bakers_dozen`. The statuses are `HEAVY_AURA` and `TAPED`.
-- **Test knob.** `window.__slime.dodge = 'all' | 'none' | [1, 0, ...]` answers every dodge without a press. TIMING: AUTO and
+- **Quantized.** An enemy with a `"schedule": [skill ids]` loops through it and never slips: a lost turn is a step skipped
+  (`skipStep`). `model.planFor(enemy, 4)` is the next four (`planAhead`), sent to the HUD as a `schedule` event and drawn as a
+  column under the setlist. A move with `reach: true` and `fire` is announced on one turn and fires on the next (`announceReach`,
+  `withdrawReach`). A NOISE word with `cancel` (BZZZZT) breaks a lock, else withdraws a reach, else strikes the next step through
+  (`cancelAnnounced`, hook `onCancel`); with nothing announced it is gray, "Nothing to cancel.".
+- **Off the grid and the cycle judge.** `dodge: "offgrid"` is judged by `BeatClock.judgeOffGrid` against Sticky's accents and four
+  quarter marks: a press on a mark is `-1` in `action.dodges`, a forced crit. With no `traits.grid13` member standing there is no
+  dodge. An encounter with `"judge": "cycle"` gives every loud band action (`LOUD_CMDS`) a `cycle` of `on`, `clean` or `off`
+  (`BeatClock.judgeCycle`), passed to the script's `onCycle`. `model.setStrikes(n)` lights up to three X lamps (a `strike` event).
+- **Locks from the save.** `STATE_LOCKS` in `setup.js` closes a command in every fight while a flag is set (`embargo`: RIFF, "The
+  contract.").
+- **Test knob.** `window.__slime.dodge = 'all' | 'none' | [1, 0, ...]` answers every dodge without a press. `window.__slime.cycle = 'on' | 'clean' | 'off'` answers the cycle judge. TIMING: AUTO and
   auto-advance dodge everything.
 - **The Strip and the grounds.** A move with `"powPerKin": n` adds `n` to its `pow` for every other one of the mover's kind
   still standing (Pack Hunt). `traits.aloft` (a line, or `true`): a PHYS hit from the band misses until the holder is SAGGING,
