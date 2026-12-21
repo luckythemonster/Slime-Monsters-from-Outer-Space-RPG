@@ -231,7 +231,7 @@ export class Solo {
     audioCall('sfx', 'deny', { volume: 0.5 });
   }
 
-  /** ROLL: two tiles the way she faces, or one if that is all there is. Not seen by a glance. */
+  /** ROLL: two tiles the way she faces, or one if that is all there is, or until she is under something. Not seen by a glance. */
   async roll() {
     if (this.carry || this.level === 'high') { this.click(); return false; }
     const p = this.player;
@@ -245,6 +245,8 @@ export class Solo {
         const ok = await p.step(dir, 120, { ghost: true, anim: this.animKey('roll') });
         if (!ok) break;
         moved += 1;
+        // A roll that goes under something stays under it: a `low` tile is where she stops, from any side.
+        if (this.isLow(p.tileX, p.tileY)) break;
       }
     } finally { this.rolling = false; this.busy = false; }
     if (!moved) { this.click(); return false; }
