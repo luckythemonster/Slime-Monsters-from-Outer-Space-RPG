@@ -380,8 +380,9 @@ async function main() {
       check('B then confirm looks at Pete, and "Not like this." stays said once', since(n0, 'narrator', 'Pete is watching the wall. The wall has not moved.') && count(n0, 'narrator', 'Not like this.') === 1 && x.solo.log.filter((l) => l === 'pull').length === 1, x.solo.log.slice(-4));
       // Under the table, from below: up into a ROLL.
       await looksDown(3000, 'B to the table');
-      x = await keys('RDRRRU', 'B under the table, from below');
-      check('B facing the table from below', x.player.x === 11 && x.player.y === 9 && x.player.facing === 'up', x.player);
+      // From the side, one tile away (where Lucky got stuck): the roll stops under the table, it does not go through.
+      x = await keys('RDRRRURUUL', 'B beside the table');
+      check('B beside the table, facing it', x.player.x === 12 && x.player.y === 7 && x.player.facing === 'left', x.player);
       await press('cancel');
       const p = await drive('B friendly fire -> the Strip', (q) => q.snap.map === 'ch04_strip' && idleOnMap(q), { timeout: 180_000 });
       check('B KABOOM, whatever was done', p.snap.flags.ch04_kaboom === true && since(n0, 'narrator', 'Management does not lose. This is filed as PENDING.') && p.snap.vars.ch04_toyTile === 0 && p.snap.vars.ch04_seen >= 5, { flags: p.snap.flags.ch04_kaboom, tile: p.snap.vars.ch04_toyTile });
