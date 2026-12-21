@@ -745,7 +745,10 @@ async function main() {
         return basePlan(b);
       };
       let n = seen.length;
-      p = await fight('fish_1', 'cleared_ch03_silverfish', 'F the fish, Phoenix down');
+      // Seeded: three on a band of three with Phoenix down is a fight it could lose on the dice, and this check is
+      // about the lesson, not the fight.
+      await ev(() => { window.__slime.seed = 11; });
+      try { p = await fight('fish_1', 'cleared_ch03_silverfish', 'F the fish, Phoenix down'); } finally { await ev(() => { window.__slime.seed = null; }); }
       check('F the lesson with Phoenix down: Lucky\'s line, and not Phoenix\'s', since(n, 'lucky', "That wasn't on there yesterday.") && !since(n, 'phoenix', 'a lot happened at the dock') && p.snap.flags.bajonkaTaught === true, seen.slice(n).filter((l) => l.who !== 'narrator').map((l) => l.text).slice(0, 8));
       check('F a Silverfish stacked; the first-call lines wait for Phoenix', called === 1 && p.snap.vars.bajonkaPages === 1 && p.snap.flags.bajonkaPageDue === true && !p.snap.flags.bajonkaUsed && !since(n, 'phoenix', 'we did not see that'), { pages: p.snap.vars.bajonkaPages, used: p.snap.flags.bajonkaUsed });
       // The fountain gets Phoenix up again before the next fight.

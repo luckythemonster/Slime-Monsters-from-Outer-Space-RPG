@@ -54,6 +54,20 @@
             "name": "Palm Mute",
             "riff": "palm_mute",
             "help": "4 AMP. POW 100, and Lucky is TUNING until their next turn."
+          },
+          {
+            "id": "loud_not_right",
+            "tier": 2,
+            "name": "Loud, Not Right",
+            "riff": "loud_not_right",
+            "help": "8 AMP. POW 200, hits 70% of the time. Cannot miss at Toon 2 or above."
+          },
+          {
+            "id": "drop_tune",
+            "tier": 2,
+            "name": "Drop Tune",
+            "riff": "drop_tune",
+            "help": "7 AMP. POW 150. Counts as HIGH and LOW, whichever is better."
           }
         ]
       },
@@ -76,6 +90,20 @@
             "name": "Banter",
             "riff": "banter",
             "help": "3 AMP. One enemy's ATK down 20% for 3 rounds, +5 Toon."
+          },
+          {
+            "id": "inner_truth",
+            "tier": 2,
+            "name": "Inner Truth",
+            "riff": "inner_truth",
+            "help": "8 AMP. POW 170. Stronger the further Lucky is from pastel."
+          },
+          {
+            "id": "hum",
+            "tier": 2,
+            "name": "Hum",
+            "riff": "hum",
+            "help": "Free. POW 60 on all enemies, and Lucky gets 3 AMP. Makes no noise."
           }
         ]
       },
@@ -98,6 +126,20 @@
             "name": "Flying Squirrel",
             "riff": "flying_squirrel",
             "help": "4 AMP. Flatten. The next PHYS hit on Lucky misses."
+          },
+          {
+            "id": "mach_2",
+            "tier": 2,
+            "name": "Mach 2",
+            "riff": "mach_2",
+            "help": "6 AMP. TEMPO UP on Lucky for 3 rounds, +6 Toon."
+          },
+          {
+            "id": "biomass",
+            "tier": 2,
+            "name": "Biomass",
+            "riff": "biomass",
+            "help": "7 AMP. Lucky heals 30% and sheds every status."
           }
         ]
       }
@@ -122,6 +164,20 @@
             "name": "Lock In",
             "passive": "lock_in",
             "help": "Always on. +30% when Phoenix acts directly after the drummer."
+          },
+          {
+            "id": "sub_drop",
+            "tier": 2,
+            "name": "Sub Drop",
+            "riff": "sub_drop",
+            "help": "8 AMP. All enemies, POW 150. Strips TEMPO UP."
+          },
+          {
+            "id": "security_deposit",
+            "tier": 2,
+            "name": "Security Deposit",
+            "riff": "security_deposit",
+            "help": "6 AMP. Pay up to $5 for POW 60 a dollar."
           }
         ]
       },
@@ -144,6 +200,20 @@
             "name": "Second Opinion",
             "passive": "second_opinion",
             "help": "Always on. My Brain Thinks also shows the enemy's next move."
+          },
+          {
+            "id": "time_signature_change",
+            "tier": 2,
+            "name": "Time Sig. Change",
+            "riff": "time_signature_change",
+            "help": "Time Signature Change. 6 AMP. Swap two names on this round's SETLIST."
+          },
+          {
+            "id": "officially",
+            "tier": 2,
+            "name": "Officially",
+            "riff": "officially",
+            "help": "8 AMP. Every status on everyone ends, friend and enemy."
           }
         ]
       },
@@ -175,6 +245,20 @@
             "name": "Bend",
             "riff": "bend",
             "help": "4 AMP. POW 130, 40% OUT OF TUNE."
+          },
+          {
+            "id": "no_solo",
+            "tier": 2,
+            "name": "No Solo",
+            "riff": "no_solo",
+            "help": "8 AMP. All enemies, POW 140, +40 for each bandmate who has acted this round."
+          },
+          {
+            "id": "rhythm_guitar",
+            "tier": 2,
+            "name": "Rhythm Guitar",
+            "passive": "rhythm_guitar",
+            "help": "Always on. Lucky's GUITAR riffs gain 15% while Diego stands."
           }
         ]
       },
@@ -197,6 +281,20 @@
             "name": "Raw Potato",
             "riff": "raw_potato",
             "help": "Free. Once a fight. Diego heals 40%."
+          },
+          {
+            "id": "heavy_aura",
+            "tier": 2,
+            "name": "Heavy Aura",
+            "riff": "heavy_aura",
+            "help": "6 AMP. One enemy's ATK down 25% for 3 rounds."
+          },
+          {
+            "id": "brothers",
+            "tier": 2,
+            "name": "Brothers",
+            "riff": "brothers",
+            "help": "7 AMP. TEMPO UP on the band for 2 rounds."
           }
         ]
       },
@@ -220,6 +318,20 @@
             "name": "Sincerity",
             "passive": "sincerity",
             "help": "Always on. TALK reaches people. A person talked down pays half again."
+          },
+          {
+            "id": "sorry_about_your_divorce",
+            "tier": 2,
+            "name": "Sorry About Divorce",
+            "riff": "sorry_about_your_divorce",
+            "help": "Sorry About Your Divorce. 8 AMP. An enemy loses its buffs and, half the time, its next turn."
+          },
+          {
+            "id": "math_test",
+            "tier": 2,
+            "name": "Math Test",
+            "riff": "math_test",
+            "help": "7 AMP. OUT OF TUNE and TEMPO DOWN on one enemy."
           }
         ]
       }
@@ -244,6 +356,20 @@
             "name": "Lean Into It",
             "passive": "lean_into_it",
             "help": "Always on. A missed grid tap still does half."
+          },
+          {
+            "id": "lands_on_its_feet",
+            "tier": 2,
+            "name": "Lands On Its Feet",
+            "passive": "lands_on_its_feet",
+            "help": "Always on. Once a fight, a killing hit leaves Sticky at 1 HP."
+          },
+          {
+            "id": "polyrhythm",
+            "tier": 2,
+            "name": "Polyrhythm",
+            "riff": "polyrhythm",
+            "help": "7 AMP. POW 110, and it repeats at the end of the round at half POW."
           }
         ]
       },
@@ -266,6 +392,20 @@
             "name": "Glued Sticks",
             "passive": "glued_on",
             "help": "Always on. Immune to DAZED."
+          },
+          {
+            "id": "smother",
+            "tier": 2,
+            "name": "Smother",
+            "riff": "smother",
+            "help": "6 AMP. POW 120 and DEAF. Silent."
+          },
+          {
+            "id": "stomp",
+            "tier": 2,
+            "name": "Stomp",
+            "riff": "stomp",
+            "help": "6 AMP. POW 160. Silent."
           }
         ]
       },
@@ -288,6 +428,20 @@
             "name": "Custodial Unit",
             "riff": "custodial_unit",
             "help": "4 AMP. Cure every status on one ally."
+          },
+          {
+            "id": "bakers_dozen",
+            "tier": 2,
+            "name": "Baker's Dozen",
+            "passive": "bakers_dozen",
+            "help": "Always on. Every thirteenth item the band uses is not used up."
+          },
+          {
+            "id": "duct_tape",
+            "tier": 2,
+            "name": "Duct Tape",
+            "riff": "duct_tape",
+            "help": "5 AMP. The next hit on one ally is absorbed."
           }
         ]
       }

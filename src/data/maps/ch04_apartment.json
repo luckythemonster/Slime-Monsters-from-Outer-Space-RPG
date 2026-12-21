@@ -1,0 +1,565 @@
+{
+  "id": "ch04_apartment",
+  "name": "Phoenix's apartment",
+  "tileset": "interiors",
+  "music": "ch04_bajonka",
+  "ambient": null,
+  "battleBackground": "apartment",
+  "onEnter": "ch04_apartment_enter",
+  "followers": false,
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "wall_plaster_top",
+    "#": "wall_plaster",
+    "a": "wall_poster_a",
+    "b": "wall_poster_b",
+    "c": "wall_poster_c",
+    "W": "window_billboard",
+    "B": "bathroom_door",
+    "d": "doorway",
+    ".": "wood_floor",
+    "r": "rug",
+    "l": "linoleum",
+    "[": "couch_l",
+    "]": "couch_r",
+    "s": "stool",
+    "=": "table",
+    "F": "fridge",
+    "K": "counter",
+    "k": "counter_corner",
+    "R": "radiator",
+    "S": "shelf",
+    "~": "cable",
+    "C": "carpet_stained"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTT",
+      "#B#a#cW#bSSSSSS#",
+      "#.......KlFllll#",
+      "#.......Kllllll#",
+      "#.......Kllllll#",
+      "#.......kKKllKK#",
+      "#.[]s.........R#",
+      "#..........=...#",
+      "#..............#",
+      "#.~............#",
+      "#...........rr.#",
+      "#.......C......#",
+      "#..............#",
+      "TTTTTTTTTTTTdTTT"
+    ]
+  },
+  "spawn": {
+    "x": 12,
+    "y": 12,
+    "facing": "up"
+  },
+  "solo": {
+    "sheet": "bajonka_ops",
+    "sheets": [{ "if": "flags.ch04_stash", "sheet": "bajonka_ops_band" }],
+    "carrySheet": "ops_carry",
+    "start": {
+      "x": 12,
+      "y": 1,
+      "facing": "down",
+      "level": "high"
+    },
+    "stepMs": 120,
+    "high": [
+      [
+        9,
+        1
+      ],
+      [
+        10,
+        1
+      ],
+      [
+        11,
+        1
+      ],
+      [
+        12,
+        1
+      ],
+      [
+        13,
+        1
+      ],
+      [
+        14,
+        1
+      ]
+    ],
+    "low": [
+      [
+        11,
+        7
+      ]
+    ],
+    "links": [
+      {
+        "low": [
+          14,
+          2
+        ],
+        "high": [
+          14,
+          1
+        ],
+        "dir": "up"
+      },
+      {
+        "low": [
+          9,
+          2
+        ],
+        "high": [
+          9,
+          1
+        ],
+        "dir": "up"
+      }
+    ],
+    "vaults": [
+      [
+        8,
+        2
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        9,
+        5
+      ],
+      [
+        10,
+        5
+      ],
+      [
+        13,
+        5
+      ],
+      [
+        14,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        5,
+        8
+      ]
+    ],
+    "paused": "Management does not pause.",
+    "idle": {
+      "ms": 40000
+    },
+    "pull": {
+      "id": "pete",
+      "script": "ch04_not_like_this"
+    },
+    "objectives": [
+      {
+        "id": "descend",
+        "done": "ch04_down",
+        "reach": [
+          14,
+          2
+        ]
+      },
+      {
+        "id": "stash",
+        "done": "ch04_stash",
+        "face": [
+          14,
+          5
+        ],
+        "anim": "nose_nudge",
+        "script": "ch04_obj_stash"
+      },
+      {
+        "id": "mine",
+        "done": "ch04_mineOut",
+        "face": [
+          14,
+          5
+        ],
+        "anim": "paws_extract",
+        "carry": "mine",
+        "script": "ch04_obj_mine"
+      },
+      {
+        "id": "mine_set",
+        "done": "ch04_mineSet",
+        "on": [
+          [
+            9,
+            4
+          ]
+        ],
+        "needs": "mine",
+        "anim": "set_down",
+        "script": "ch04_obj_mine_set"
+      },
+      {
+        "id": "splice",
+        "done": "ch04_spliced",
+        "on": [
+          [
+            11,
+            3
+          ]
+        ],
+        "presses": 3,
+        "anim": "splice",
+        "sfx": [
+          "scribble",
+          "scribble",
+          "squeak"
+        ],
+        "carry": "toy",
+        "script": "ch04_obj_splice"
+      },
+      {
+        "id": "toy",
+        "done": "ch04_toySet",
+        "on": [
+          [
+            10,
+            3
+          ],
+          [
+            11,
+            3
+          ],
+          [
+            12,
+            3
+          ]
+        ],
+        "needs": "toy",
+        "var": "ch04_toyTile",
+        "anim": "set_down",
+        "script": "ch04_obj_toy"
+      },
+      {
+        "id": "emitter_a",
+        "done": "ch04_emitterA",
+        "face": [
+          10,
+          5
+        ],
+        "anim": "set_down",
+        "script": "ch04_obj_emitter"
+      },
+      {
+        "id": "emitter_b",
+        "done": "ch04_armed",
+        "face": [
+          13,
+          5
+        ],
+        "anim": "set_down",
+        "script": "ch04_obj_armed"
+      },
+      {
+        "id": "wait",
+        "done": "ch04_underTable",
+        "reach": [
+          11,
+          7
+        ],
+        "script": "ch04_friendly_fire"
+      }
+    ],
+    "watchers": [
+      {
+        "id": "shannon",
+        "every": [
+          9000,
+          14000
+        ],
+        "tell": 1000,
+        "hold": 2000,
+        "emote": "?",
+        "cone": [
+          [
+            6,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            7,
+            6
+          ],
+          [
+            7,
+            7
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            8,
+            6
+          ],
+          [
+            8,
+            7
+          ],
+          [
+            8,
+            8
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            8,
+            10
+          ],
+          [
+            9,
+            6
+          ],
+          [
+            9,
+            7
+          ],
+          [
+            9,
+            8
+          ],
+          [
+            9,
+            9
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            6
+          ],
+          [
+            10,
+            7
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            11,
+            6
+          ],
+          [
+            11,
+            8
+          ],
+          [
+            11,
+            9
+          ],
+          [
+            11,
+            10
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            12,
+            7
+          ],
+          [
+            12,
+            8
+          ],
+          [
+            12,
+            9
+          ],
+          [
+            12,
+            10
+          ],
+          [
+            13,
+            6
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            13,
+            8
+          ],
+          [
+            13,
+            9
+          ],
+          [
+            13,
+            10
+          ],
+          [
+            11,
+            5
+          ],
+          [
+            12,
+            5
+          ],
+          [
+            11,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            11,
+            3
+          ],
+          [
+            12,
+            3
+          ],
+          [
+            11,
+            2
+          ],
+          [
+            12,
+            2
+          ]
+        ],
+        "seenVar": "ch04_seen",
+        "first": "ch04_seen_first"
+      }
+    ],
+    "throws": {
+      "from": "shannon",
+      "off": "pete",
+      "every": [
+        18000,
+        26000
+      ],
+      "land": [
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          8,
+          8
+        ]
+      ],
+      "bag": [
+        5,
+        8
+      ],
+      "var": "ch04_treats",
+      "sprite": "obj_treat",
+      "look": "ch04_look_treat"
+    }
+  },
+  "entities": [
+    {
+      "id": "shannon",
+      "type": "npc",
+      "sprite": "shannon_chair",
+      "x": 5,
+      "y": 8,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch04_look_shannon"
+    },
+    {
+      "id": "pete",
+      "type": "npc",
+      "sprite": "pete",
+      "x": 7,
+      "y": 10,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch04_look_pete"
+    },
+    {
+      "id": "speaker",
+      "type": "object",
+      "sprite": "obj_milk_crate",
+      "x": 3,
+      "y": 9,
+      "solid": true
+    },
+    {
+      "id": "wall",
+      "type": "object",
+      "x": 7,
+      "y": 13,
+      "script": "ch04_look_wall",
+      "solid": true
+    },
+    {
+      "id": "crater",
+      "type": "object",
+      "sprite": "obj_crater",
+      "x": 11,
+      "y": 3,
+      "solid": false,
+      "condition": "flags.ch04_kaboom"
+    }
+  ]
+}

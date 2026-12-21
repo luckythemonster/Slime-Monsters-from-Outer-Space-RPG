@@ -18,7 +18,7 @@ export const COMMANDS = new Set([
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
-  'deadline', 'noise', 'fieldStatus', 'pickup', 'drill',
+  'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -435,10 +435,21 @@ export class EventRunner {
 
   cmd_despawn(id) { this.explore.despawnEntity(id); }
 
+  /** {"refresh": true}: re-evaluate the map's entity conditions now, mid-script (behind a fade, as a rule). */
+  cmd_refresh() { this.explore.refreshConditions(); }
+
   cmd_sprite(arg) { this.entity(arg.who).setSheet(arg.sheet || arg.sprite); }
 
   async cmd_anim(arg) {
-    const p = this.entity(arg.who).playAnim(arg.key, { wait: arg.wait !== false });
+    // A short name (`gear_up`) is an animation of whatever sheet the entity is drawn from right now. Solo's player
+    // changes sheets mid-scene (the headband), so her scripts name the move, not the sheet.
+    const e = this.entity(arg.who);
+    let key = arg.key;
+    if (!this.explore.anims.exists(key)) {
+      const own = [e.texSheet, e.sheet].filter(Boolean).map((sh) => `${sh}_${arg.key}`).find((k) => this.explore.anims.exists(k));
+      if (own) key = own;
+    }
+    const p = e.playAnim(key, { wait: arg.wait !== false });
     if (arg.wait !== false) await p;
   }
 

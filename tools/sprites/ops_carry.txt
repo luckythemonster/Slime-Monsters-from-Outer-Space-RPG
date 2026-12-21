@@ -1,0 +1,34 @@
+# What Bajonka has in her teeth in the Chapter 4 sequence (8x8), drawn at her mouth by engine/Solo.js:
+# the mine, and the squeaky toy with its wire.
+name: ops_carry
+frame: 8x8
+palette:
+  . = transparent
+  k = #141018     # outline
+  G = #3c8c40     # the mine
+  g = #1c8c48     # mine shade
+  p = #ff5fd2     # the toy
+  P = #ff9ae6     # toy light
+  r = #d83030     # the wire
+anim: mine  frames: 0  fps: 1
+anim: toy  frames: 1  fps: 1
+
+frame 0: mine
+........
+.kkkkkk.
+kGGGGGGk
+kGggggGk
+kGGGGGGk
+.kkkkkk.
+..k..k..
+........
+
+frame 1: toy
+........
+.kk..kk.
+kPpkkpPk
+kppppppk
+kpPkkPpk
+.kk..kkr
+......r.
+.....r..

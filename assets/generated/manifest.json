@@ -1,9 +1,63 @@
 {
+  "ad_blimp_b": {
+    "type": "spritesheet",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "ad_blimp_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ad_blimp_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 6,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "ad_blimp_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "ad_blimp_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
   "alibi": {
     "type": "spritesheet",
     "frameWidth": 16,
     "frameHeight": 24,
-    "frames": 14,
+    "frames": 15,
     "names": [
       "down a",
       "down b (the lenses catch the light)",
@@ -18,7 +72,8 @@
       "walk left a",
       "walk left b",
       "note a (from behind, the pad up)",
-      "note b (he writes something down)"
+      "note b (he writes something down)",
+      "stand (the osmium guitar, one hand)"
     ],
     "anims": [
       {
@@ -128,6 +183,18 @@
           13
         ],
         "fps": 6,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "alibi_stand",
+        "frames": [
+          0,
+          14,
+          14,
+          14
+        ],
+        "fps": 4,
         "repeat": 0,
         "flipX": false
       }
@@ -556,6 +623,149 @@
       }
     ]
   },
+  "backstage": {
+    "type": "tileset",
+    "tileWidth": 16,
+    "tileHeight": 16,
+    "tiles": {
+      "bs_void": {
+        "index": 0,
+        "solid": true
+      },
+      "bs_wall_top": {
+        "index": 1,
+        "solid": true
+      },
+      "bs_wall": {
+        "index": 2,
+        "solid": true
+      },
+      "bs_wall_logo": {
+        "index": 3,
+        "solid": true
+      },
+      "bs_wall_vent": {
+        "index": 4,
+        "solid": true
+      },
+      "bs_wall_board": {
+        "index": 5,
+        "solid": true
+      },
+      "bs_door": {
+        "index": 6,
+        "solid": true
+      },
+      "bs_doorway": {
+        "index": 7,
+        "solid": false
+      },
+      "bs_carpet": {
+        "index": 8,
+        "solid": false
+      },
+      "bs_carpet_b": {
+        "index": 9,
+        "solid": false
+      },
+      "bs_tape": {
+        "index": 10,
+        "solid": false
+      },
+      "bs_tape_v": {
+        "index": 11,
+        "solid": false
+      },
+      "bs_bench_l": {
+        "index": 12,
+        "solid": true
+      },
+      "bs_bench_m": {
+        "index": 13,
+        "solid": true
+      },
+      "bs_bench_r": {
+        "index": 14,
+        "solid": true
+      },
+      "bs_chair": {
+        "index": 15,
+        "solid": true
+      },
+      "bs_riser": {
+        "index": 16,
+        "solid": false
+      },
+      "bs_riser_edge": {
+        "index": 17,
+        "solid": true
+      },
+      "bs_array": {
+        "index": 18,
+        "solid": true
+      },
+      "bs_cover": {
+        "index": 19,
+        "solid": true
+      },
+      "bs_case": {
+        "index": 20,
+        "solid": true
+      },
+      "bs_monitor": {
+        "index": 21,
+        "solid": true
+      },
+      "st_floor": {
+        "index": 22,
+        "solid": false
+      },
+      "st_floor_b": {
+        "index": 23,
+        "solid": false
+      },
+      "st_lip": {
+        "index": 24,
+        "solid": true
+      },
+      "st_steps": {
+        "index": 25,
+        "solid": false
+      },
+      "st_pit": {
+        "index": 26,
+        "solid": false
+      },
+      "st_pit_b": {
+        "index": 27,
+        "solid": false
+      },
+      "st_curtain": {
+        "index": 28,
+        "solid": true
+      },
+      "st_table_l": {
+        "index": 29,
+        "solid": true
+      },
+      "st_table_r": {
+        "index": 30,
+        "solid": true
+      },
+      "st_amp": {
+        "index": 31,
+        "solid": true
+      },
+      "st_stand_g": {
+        "index": 32,
+        "solid": true
+      },
+      "st_stand_d": {
+        "index": 33,
+        "solid": true
+      }
+    }
+  },
   "backup_cop_b": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -900,6 +1110,956 @@
         "fps": 2,
         "repeat": -1,
         "flipX": true
+      }
+    ]
+  },
+  "bajonka_ops": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 41,
+    "names": [
+      "down stand",
+      "down step a",
+      "down step b",
+      "up stand",
+      "up step a",
+      "up step b",
+      "left stand",
+      "left step a",
+      "left step b",
+      "crouch",
+      "tense: ears flat, low",
+      "roll a",
+      "roll b",
+      "roll c",
+      "roll d",
+      "vault: stretched over it",
+      "vault, toward the screen",
+      "vault, away",
+      "climb: paws over the edge",
+      "drop: the three-point landing",
+      "down, head low",
+      "up, head low",
+      "crouch, a paw in under it",
+      "splice: the strippers open",
+      "splice: the bite, a spark",
+      "splice: the twist, the wire",
+      "form: a strike",
+      "form: a second strike, low",
+      "form: the spinning back kick",
+      "form: the kick, pulled",
+      "sit_plain: a dog, sitting",
+      "ears up",
+      "slump",
+      "gear up: paws to her head",
+      "gear up: tied",
+      "gear up: the tails settle",
+      "facepaw a",
+      "facepaw b",
+      "facepaw c",
+      "facepaw d",
+      "after the paw"
+    ],
+    "anims": [
+      {
+        "key": "bajonka_ops_walk_down",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_walk_up",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_walk_left",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_walk_right",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "bajonka_ops_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_idle_up",
+        "frames": [
+          3
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_idle_left",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_idle_right",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "bajonka_ops_crouch",
+        "frames": [
+          9
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_roll",
+        "frames": [
+          11,
+          12,
+          13,
+          14
+        ],
+        "fps": 16,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_vault",
+        "frames": [
+          15
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_vault_down",
+        "frames": [
+          16
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_vault_up",
+        "frames": [
+          17
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_climb",
+        "frames": [
+          3,
+          18,
+          18
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_drop",
+        "frames": [
+          19,
+          19,
+          19,
+          0
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_nose_nudge",
+        "frames": [
+          6,
+          9,
+          9,
+          6
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_nose_nudge_down",
+        "frames": [
+          0,
+          20,
+          20,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_nose_nudge_up",
+        "frames": [
+          3,
+          21,
+          21,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_paws_extract",
+        "frames": [
+          9,
+          22,
+          9,
+          22,
+          9,
+          6
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_paws_extract_down",
+        "frames": [
+          20,
+          0,
+          20,
+          0,
+          20,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_paws_extract_up",
+        "frames": [
+          21,
+          3,
+          21,
+          3,
+          21,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_set_down",
+        "frames": [
+          6,
+          9,
+          9,
+          9,
+          6
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_set_down_down",
+        "frames": [
+          0,
+          20,
+          20,
+          20,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_set_down_up",
+        "frames": [
+          3,
+          21,
+          21,
+          21,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_splice_1",
+        "frames": [
+          9,
+          23,
+          23
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_splice_2",
+        "frames": [
+          23,
+          24,
+          23,
+          24
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_splice_3",
+        "frames": [
+          24,
+          25,
+          25,
+          9
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_form_1",
+        "frames": [
+          26,
+          26,
+          6
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_form_2",
+        "frames": [
+          27,
+          27,
+          6
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_form_3",
+        "frames": [
+          12,
+          14,
+          28,
+          28,
+          28,
+          6
+        ],
+        "fps": 14,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_form_pull",
+        "frames": [
+          12,
+          14,
+          29,
+          29,
+          29,
+          29,
+          29,
+          6
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_sit_plain",
+        "frames": [
+          30
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_gear_up",
+        "frames": [
+          30,
+          33,
+          33,
+          34,
+          34,
+          35,
+          35,
+          0
+        ],
+        "fps": 5,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_tense",
+        "frames": [
+          10
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_ears_up",
+        "frames": [
+          31
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_slump",
+        "frames": [
+          32
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_facepaw",
+        "frames": [
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "fps": 4,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "bajonka_ops_band": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 41,
+    "names": [
+      "down stand",
+      "down step a",
+      "down step b",
+      "up stand",
+      "up step a",
+      "up step b",
+      "left stand",
+      "left step a",
+      "left step b",
+      "crouch",
+      "tense: ears flat, low",
+      "roll a",
+      "roll b",
+      "roll c",
+      "roll d",
+      "vault: stretched over it",
+      "vault, toward the screen",
+      "vault, away",
+      "climb: paws over the edge",
+      "drop: the three-point landing",
+      "down, head low",
+      "up, head low",
+      "crouch, a paw in under it",
+      "splice: the strippers open",
+      "splice: the bite, a spark",
+      "splice: the twist, the wire",
+      "form: a strike",
+      "form: a second strike, low",
+      "form: the spinning back kick",
+      "form: the kick, pulled",
+      "sit_plain: a dog, sitting",
+      "ears up",
+      "slump",
+      "gear up: paws to her head",
+      "gear up: tied",
+      "gear up: the tails settle",
+      "facepaw a",
+      "facepaw b",
+      "facepaw c",
+      "facepaw d",
+      "after the paw"
+    ],
+    "anims": [
+      {
+        "key": "bajonka_ops_band_walk_down",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_walk_up",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_walk_left",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_walk_right",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "bajonka_ops_band_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_idle_up",
+        "frames": [
+          3
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_idle_left",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_idle_right",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "bajonka_ops_band_crouch",
+        "frames": [
+          9
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_roll",
+        "frames": [
+          11,
+          12,
+          13,
+          14
+        ],
+        "fps": 16,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_vault",
+        "frames": [
+          15
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_vault_down",
+        "frames": [
+          16
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_vault_up",
+        "frames": [
+          17
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_climb",
+        "frames": [
+          3,
+          18,
+          18
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_drop",
+        "frames": [
+          19,
+          19,
+          19,
+          0
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_nose_nudge",
+        "frames": [
+          6,
+          9,
+          9,
+          6
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_nose_nudge_down",
+        "frames": [
+          0,
+          20,
+          20,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_nose_nudge_up",
+        "frames": [
+          3,
+          21,
+          21,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_paws_extract",
+        "frames": [
+          9,
+          22,
+          9,
+          22,
+          9,
+          6
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_paws_extract_down",
+        "frames": [
+          20,
+          0,
+          20,
+          0,
+          20,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_paws_extract_up",
+        "frames": [
+          21,
+          3,
+          21,
+          3,
+          21,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_set_down",
+        "frames": [
+          6,
+          9,
+          9,
+          9,
+          6
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_set_down_down",
+        "frames": [
+          0,
+          20,
+          20,
+          20,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_set_down_up",
+        "frames": [
+          3,
+          21,
+          21,
+          21,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_splice_1",
+        "frames": [
+          9,
+          23,
+          23
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_splice_2",
+        "frames": [
+          23,
+          24,
+          23,
+          24
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_splice_3",
+        "frames": [
+          24,
+          25,
+          25,
+          9
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_form_1",
+        "frames": [
+          26,
+          26,
+          6
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_form_2",
+        "frames": [
+          27,
+          27,
+          6
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_form_3",
+        "frames": [
+          12,
+          14,
+          28,
+          28,
+          28,
+          6
+        ],
+        "fps": 14,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_form_pull",
+        "frames": [
+          12,
+          14,
+          29,
+          29,
+          29,
+          29,
+          29,
+          6
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_sit_plain",
+        "frames": [
+          30
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_gear_up",
+        "frames": [
+          30,
+          33,
+          33,
+          34,
+          34,
+          35,
+          35,
+          0
+        ],
+        "fps": 5,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_tense",
+        "frames": [
+          10
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_ears_up",
+        "frames": [
+          31
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_slump",
+        "frames": [
+          32
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "bajonka_ops_band_facepaw",
+        "frames": [
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "fps": 4,
+        "repeat": 0,
+        "flipX": false
       }
     ]
   },
@@ -1714,6 +2874,60 @@
         ],
         "fps": 1,
         "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "brand_ambassador_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "brand_ambassador_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "brand_ambassador_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "brand_ambassador_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "brand_ambassador_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
         "flipX": false
       }
     ]
@@ -2562,6 +3776,130 @@
       }
     ]
   },
+  "checker": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 12,
+    "names": [
+      "down a",
+      "down b (a blink)",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b"
+    ],
+    "anims": [
+      {
+        "key": "checker_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "checker_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "checker_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "checker_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "checker_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "checker_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "checker_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "checker_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "checker_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
   "chorus_b": {
     "type": "spritesheet",
     "frameWidth": 48,
@@ -2988,6 +4326,130 @@
         "fps": 1,
         "repeat": 0,
         "flipX": false
+      }
+    ]
+  },
+  "crew": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 12,
+    "names": [
+      "down a",
+      "down b (a blink)",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b"
+    ],
+    "anims": [
+      {
+        "key": "crew_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "crew_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "crew_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "crew_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "crew_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "crew_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "crew_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "crew_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "crew_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
       }
     ]
   },
@@ -3788,6 +5250,184 @@
       }
     ]
   },
+  "earl_man": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 12,
+    "names": [
+      "down a",
+      "down b (a blink)",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b"
+    ],
+    "anims": [
+      {
+        "key": "earl_man_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "earl_man_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
+  "earl_man_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "earl_man_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "earl_man_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
   "fare_b": {
     "type": "spritesheet",
     "frameWidth": 48,
@@ -4294,6 +5934,176 @@
       }
     ],
     "of": "analyst_map"
+  },
+  "feral_scooter_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle a",
+      "idle b (wheel)",
+      "attack a (zip)",
+      "attack b (zip, snow spray)",
+      "hurt",
+      "ko (on its side)"
+    ],
+    "anims": [
+      {
+        "key": "feral_scooter_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "feral_scooter_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "feral_scooter_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "feral_scooter_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ],
+    "of": "scooter_b"
+  },
+  "feral_scooter_map": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 6,
+    "names": [
+      "front a",
+      "front b",
+      "front c",
+      "side a",
+      "side b",
+      "side c"
+    ],
+    "anims": [
+      {
+        "key": "feral_scooter_map_walk_down",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "feral_scooter_map_walk_up",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "feral_scooter_map_walk_left",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "feral_scooter_map_walk_right",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "feral_scooter_map_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "feral_scooter_map_idle_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "feral_scooter_map_idle_left",
+        "frames": [
+          3,
+          4
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "feral_scooter_map_idle_right",
+        "frames": [
+          3,
+          4
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "feral_scooter_map_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "of": "scooter_map"
   },
   "floor_unit_b": {
     "type": "spritesheet",
@@ -5299,6 +7109,156 @@
       }
     ]
   },
+  "greg": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 15,
+    "names": [
+      "down a",
+      "down b (a blink)",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b",
+      "wave a",
+      "wave b",
+      "fist (held out)"
+    ],
+    "anims": [
+      {
+        "key": "greg_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "greg_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "greg_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "greg_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "greg_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "greg_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "greg_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "greg_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "greg_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "greg_wave",
+        "frames": [
+          12,
+          13,
+          12,
+          13,
+          12,
+          0
+        ],
+        "fps": 6,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "greg_fist",
+        "frames": [
+          14
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "hall_drone_b": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -5407,6 +7367,300 @@
         "flipX": false
       }
     ]
+  },
+  "hospitality": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 12,
+    "names": [
+      "down a",
+      "down b (a blink)",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b"
+    ],
+    "anims": [
+      {
+        "key": "hospitality_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hospitality_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hospitality_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hospitality_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hospitality_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "hospitality_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hospitality_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hospitality_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hospitality_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
+  "hype_drone_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle a",
+      "idle b (bob)",
+      "attack a (claw open)",
+      "attack b (taser prod)",
+      "hurt",
+      "ko (smoking, dropped)"
+    ],
+    "anims": [
+      {
+        "key": "hype_drone_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hype_drone_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "hype_drone_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "hype_drone_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ],
+    "of": "drone_b"
+  },
+  "hype_drone_map": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 6,
+    "names": [
+      "hover a",
+      "hover b",
+      "hover c",
+      "side a",
+      "side b",
+      "side c"
+    ],
+    "anims": [
+      {
+        "key": "hype_drone_map_walk_down",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hype_drone_map_walk_up",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hype_drone_map_walk_left",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hype_drone_map_walk_right",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "hype_drone_map_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hype_drone_map_idle_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hype_drone_map_idle_left",
+        "frames": [
+          3,
+          4
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "hype_drone_map_idle_right",
+        "frames": [
+          3,
+          4
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "hype_drone_map_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "of": "drone_map"
   },
   "ice_sculpture_b": {
     "type": "spritesheet",
@@ -7177,6 +9431,22 @@
     "layerOf": "lucky",
     "anims": []
   },
+  "lucky__festival_lanyard": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 18,
+    "layerOf": "lucky",
+    "anims": []
+  },
+  "lucky__poncho": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 18,
+    "layerOf": "lucky",
+    "anims": []
+  },
   "lucky__price_tag_jacket": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -7440,6 +9710,14 @@
     "layerOf": "lucky_battle",
     "anims": []
   },
+  "lucky_battle__demo_model": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 14,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
   "lucky_battle__denim_vest": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -7464,6 +9742,14 @@
     "layerOf": "lucky_battle",
     "anims": []
   },
+  "lucky_battle__festival_lanyard": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 14,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
   "lucky_battle__fried_pedalboard": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -7480,6 +9766,14 @@
     "layerOf": "lucky_battle",
     "anims": []
   },
+  "lucky_battle__poncho": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 14,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
   "lucky_battle__price_tag_jacket": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -7489,6 +9783,14 @@
     "anims": []
   },
   "lucky_battle__slime_sunglasses": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 14,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__smoker_cab": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -8330,6 +10632,179 @@
       },
       {
         "key": "lucky_deflated_stomp",
+        "frames": [
+          16,
+          17
+        ],
+        "fps": 6,
+        "repeat": 0,
+        "flipX": false
+      }
+    ],
+    "of": "lucky"
+  },
+  "lucky_dull": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 18,
+    "names": [
+      "down stand",
+      "down step a (right foot lifted)",
+      "down step b (left foot lifted)",
+      "up stand",
+      "up step a",
+      "up step b",
+      "left stand",
+      "left step a (near leg forward)",
+      "left step b (far leg forward)",
+      "melt a (slumping)",
+      "melt b (puddle)",
+      "reform pop (overshoot: thin and tall, arms flung up)",
+      "channel a (right arm raised, glowing green)",
+      "channel b (arm flaring, white-hot core)",
+      "bristle a (spikes straight up and spread, brows down)",
+      "bristle b (wider still, shoulder spikes)",
+      "stomp a (foot up)",
+      "stomp b (down, squashed, impact)"
+    ],
+    "anims": [
+      {
+        "key": "lucky_dull_walk_down",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_walk_up",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_walk_left",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_walk_right",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "lucky_dull_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_idle_up",
+        "frames": [
+          3
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_idle_left",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_idle_right",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "lucky_dull_melt",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 4,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_puddle",
+        "frames": [
+          10
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_reform",
+        "frames": [
+          10,
+          9,
+          11
+        ],
+        "fps": 6,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_channel",
+        "frames": [
+          12,
+          13
+        ],
+        "fps": 6,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_bristle",
+        "frames": [
+          14,
+          15
+        ],
+        "fps": 6,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_dull_stomp",
         "frames": [
           16,
           17
@@ -15580,6 +18055,26 @@
       }
     ]
   },
+  "obj_bracket": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 56,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_bracket_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_brain_xray": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -15704,6 +18199,26 @@
       }
     ]
   },
+  "obj_claymore": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 56,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_claymore_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_clipboard": {
     "type": "spritesheet",
     "frameWidth": 8,
@@ -15715,6 +18230,26 @@
     "anims": [
       {
         "key": "obj_clipboard_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_clipboard_holo": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 56,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_clipboard_holo_idle",
         "frames": [
           0
         ],
@@ -15819,6 +18354,26 @@
     "anims": [
       {
         "key": "obj_contract_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_coupon_holo": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 56,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_coupon_holo_idle",
         "frames": [
           0
         ],
@@ -16739,6 +19294,28 @@
       }
     ]
   },
+  "obj_laser_line": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 2,
+    "names": [
+      "a",
+      "b"
+    ],
+    "anims": [
+      {
+        "key": "obj_laser_line_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 6,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_long_leg": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -16860,6 +19437,82 @@
     "anims": [
       {
         "key": "obj_monitor_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_mote": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 3,
+    "names": [
+      "a",
+      "b",
+      "c"
+    ],
+    "anims": [
+      {
+        "key": "obj_mote_idle",
+        "frames": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_ops_emitter": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 2,
+    "names": [
+      "idle",
+      "armed"
+    ],
+    "anims": [
+      {
+        "key": "obj_ops_emitter_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_ops_emitter_armed",
+        "frames": [
+          1,
+          0
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_ops_mine": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_ops_mine_idle",
         "frames": [
           0
         ],
@@ -17411,6 +20064,26 @@
       }
     ]
   },
+  "obj_squeaky_toy": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_squeaky_toy_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_tape": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -17818,6 +20491,56 @@
         "key": "obj_wet_floor_sign_idle",
         "frames": [
           0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_xxx666_plate": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 56,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_xxx666_plate_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "ops_carry": {
+    "type": "spritesheet",
+    "frameWidth": 8,
+    "frameHeight": 8,
+    "frames": 2,
+    "names": [
+      "mine",
+      "toy"
+    ],
+    "anims": [
+      {
+        "key": "ops_carry_mine",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ops_carry_toy",
+        "frames": [
+          1
         ],
         "fps": 1,
         "repeat": -1,
@@ -18307,9 +21030,11 @@
     "type": "spritesheet",
     "frameWidth": 16,
     "frameHeight": 24,
-    "frames": 1,
+    "frames": 3,
     "names": [
-      "leaning"
+      "leaning",
+      "wag a (the strands sway)",
+      "wag b"
     ],
     "anims": [
       {
@@ -18356,6 +21081,18 @@
         "fps": 1,
         "repeat": -1,
         "flipX": true
+      },
+      {
+        "key": "pete_wag",
+        "frames": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
       }
     ]
   },
@@ -18532,6 +21269,22 @@
     "layerOf": "phoenix",
     "anims": []
   },
+  "phoenix__festival_lanyard": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 16,
+    "layerOf": "phoenix",
+    "anims": []
+  },
+  "phoenix__poncho": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 16,
+    "layerOf": "phoenix",
+    "anims": []
+  },
   "phoenix__price_tag_jacket": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -18668,7 +21421,23 @@
     "layerOf": "phoenix_battle",
     "anims": []
   },
+  "phoenix_battle__endorsement_bass": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
   "phoenix_battle__feed_trough_cab": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__festival_lanyard": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -18701,6 +21470,14 @@
     "anims": [],
     "of": "phoenix_battle__beatup_bass"
   },
+  "phoenix_battle__poncho": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
   "phoenix_battle__price_tag_jacket": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -18710,6 +21487,14 @@
     "anims": []
   },
   "phoenix_battle__reference_bass": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__smoker_cab": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -19829,7 +22614,7 @@
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 74,
+    "frames": 80,
     "names": [
       "lucky_neutral",
       "lucky_grin",
@@ -19904,7 +22689,13 @@
       "truffle",
       "techbro",
       "gala_guest",
-      "collar_strip"
+      "collar_strip",
+      "lucky_dull",
+      "shannon_soot",
+      "scout",
+      "ppp_man",
+      "earl_man",
+      "greg"
     ],
     "anims": [
       {
@@ -19913,6 +22704,242 @@
           0
         ],
         "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "ppp_man": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 12,
+    "names": [
+      "down a",
+      "down b (a blink)",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b"
+    ],
+    "anims": [
+      {
+        "key": "ppp_man_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "ppp_man_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
+  "ppp_man_b": {
+    "type": "spritesheet",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 8,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "scat_a",
+      "scat_b",
+      "hurt",
+      "bow",
+      "announce",
+      "breath"
+    ],
+    "anims": [
+      {
+        "key": "ppp_man_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_b_attack",
+        "frames": [
+          2,
+          3,
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_b_swing",
+        "frames": [
+          7,
+          7,
+          2,
+          3,
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_b_bow",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_b_announce",
+        "frames": [
+          6,
+          6,
+          6,
+          0
+        ],
+        "fps": 4,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_b_breath",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "ppp_man_b_scat",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
         "repeat": -1,
         "flipX": false
       }
@@ -23172,6 +26199,73 @@
     ],
     "of": "ryan"
   },
+  "salamander": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 2,
+    "names": [
+      "curled up",
+      "wrap (the cable goes round)"
+    ],
+    "anims": [
+      {
+        "key": "salamander_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salamander_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salamander_idle_up",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salamander_idle_left",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salamander_idle_right",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salamander_wrap",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "scarecrow_b": {
     "type": "spritesheet",
     "frameWidth": 48,
@@ -23621,6 +26715,130 @@
       }
     ]
   },
+  "scout": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 12,
+    "names": [
+      "down a",
+      "down b (a blink)",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b"
+    ],
+    "anims": [
+      {
+        "key": "scout_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "scout_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "scout_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "scout_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "scout_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "scout_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "scout_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "scout_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "scout_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
   "seed_drill_b": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -23799,11 +27017,368 @@
       }
     ]
   },
+  "session_drums": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 12,
+    "names": [
+      "down a",
+      "down b (a blink)",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b"
+    ],
+    "anims": [
+      {
+        "key": "session_drums_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "session_drums_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      }
+    ],
+    "of": "session_guitar"
+  },
+  "session_drums_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "session_drums_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "session_drums_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "session_guitar": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 12,
+    "names": [
+      "down a",
+      "down b (a blink)",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b"
+    ],
+    "anims": [
+      {
+        "key": "session_guitar_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "session_guitar_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      }
+    ]
+  },
+  "session_guitar_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "session_guitar_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "session_guitar_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
   "shannon": {
     "type": "spritesheet",
     "frameWidth": 16,
     "frameHeight": 24,
-    "frames": 13,
+    "frames": 14,
     "names": [
       "down a",
       "down b",
@@ -23817,7 +27392,8 @@
       "walk up b",
       "walk left a",
       "walk left b",
-      "sit (the armchair)"
+      "sit (the armchair)",
+      "kick (a boot leaves her foot)"
     ],
     "anims": [
       {
@@ -23925,6 +27501,18 @@
         ],
         "fps": 1,
         "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_kick",
+        "frames": [
+          8,
+          13,
+          13,
+          13
+        ],
+        "fps": 6,
+        "repeat": 0,
         "flipX": false
       }
     ]
@@ -24038,6 +27626,150 @@
         "flipX": false
       }
     ]
+  },
+  "shannon_soot": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 14,
+    "names": [
+      "down a",
+      "down b",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b",
+      "sit (the armchair)",
+      "kick (a boot leaves her foot)"
+    ],
+    "anims": [
+      {
+        "key": "shannon_soot_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_soot_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_soot_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_soot_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_soot_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "shannon_soot_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_soot_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_soot_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_soot_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "shannon_soot_sit",
+        "frames": [
+          12
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_soot_kick",
+        "frames": [
+          8,
+          13,
+          13,
+          13
+        ],
+        "fps": 6,
+        "repeat": 0,
+        "flipX": false
+      }
+    ],
+    "of": "shannon"
   },
   "silverfish_b": {
     "type": "spritesheet",
@@ -26057,6 +29789,60 @@
       }
     ]
   },
+  "the_line_b": {
+    "type": "spritesheet",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "the_line_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "the_line_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 6,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "the_line_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "the_line_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
   "the_pit_b": {
     "type": "spritesheet",
     "frameWidth": 64,
@@ -27277,6 +31063,24 @@
         "y": 50,
         "w": 8,
         "h": 8
+      },
+      "icon_wrong_color": {
+        "x": 32,
+        "y": 50,
+        "w": 8,
+        "h": 8
+      },
+      "icon_sagging": {
+        "x": 40,
+        "y": 50,
+        "w": 8,
+        "h": 8
+      },
+      "icon_leasing": {
+        "x": 48,
+        "y": 50,
+        "w": 8,
+        "h": 8
       }
     }
   },
@@ -27874,6 +31678,201 @@
       }
     ]
   },
+  "wasteland": {
+    "type": "tileset",
+    "tileWidth": 16,
+    "tileHeight": 16,
+    "tiles": {
+      "dust": {
+        "index": 0,
+        "solid": false
+      },
+      "dust_b": {
+        "index": 1,
+        "solid": false
+      },
+      "road": {
+        "index": 2,
+        "solid": false
+      },
+      "road_b": {
+        "index": 3,
+        "solid": false
+      },
+      "road_rut": {
+        "index": 4,
+        "solid": false
+      },
+      "rock": {
+        "index": 5,
+        "solid": true
+      },
+      "rock_top": {
+        "index": 6,
+        "solid": true
+      },
+      "awning_red": {
+        "index": 7,
+        "solid": true
+      },
+      "awning_green": {
+        "index": 8,
+        "solid": true
+      },
+      "awning_pink": {
+        "index": 9,
+        "solid": true
+      },
+      "stall": {
+        "index": 10,
+        "solid": true
+      },
+      "stall_b": {
+        "index": 11,
+        "solid": true
+      },
+      "neon_pink": {
+        "index": 12,
+        "solid": true
+      },
+      "neon_green": {
+        "index": 13,
+        "solid": true
+      },
+      "fence": {
+        "index": 14,
+        "solid": true
+      },
+      "gate_post": {
+        "index": 15,
+        "solid": true
+      },
+      "gate_arch": {
+        "index": 16,
+        "solid": false
+      },
+      "cable_ramp": {
+        "index": 17,
+        "solid": false
+      },
+      "cable_ramp_syrup": {
+        "index": 18,
+        "solid": false
+      },
+      "cable": {
+        "index": 19,
+        "solid": false
+      },
+      "rope": {
+        "index": 20,
+        "solid": true
+      },
+      "tent": {
+        "index": 21,
+        "solid": true
+      },
+      "tent_top": {
+        "index": 22,
+        "solid": true
+      },
+      "shade": {
+        "index": 23,
+        "solid": false
+      },
+      "shade_b": {
+        "index": 24,
+        "solid": false
+      },
+      "cooler": {
+        "index": 25,
+        "solid": true
+      },
+      "road_case": {
+        "index": 26,
+        "solid": true
+      },
+      "tank_l": {
+        "index": 27,
+        "solid": true
+      },
+      "tank_sign": {
+        "index": 28,
+        "solid": true
+      },
+      "tank_window": {
+        "index": 29,
+        "solid": true
+      },
+      "tank_r": {
+        "index": 30,
+        "solid": true
+      },
+      "sign_post": {
+        "index": 31,
+        "solid": true
+      },
+      "sign_post_b": {
+        "index": 32,
+        "solid": true
+      },
+      "venue_wall": {
+        "index": 33,
+        "solid": true
+      },
+      "venue_top": {
+        "index": 34,
+        "solid": true
+      },
+      "venue_logo": {
+        "index": 35,
+        "solid": true
+      },
+      "venue_door": {
+        "index": 36,
+        "solid": true
+      },
+      "venue_doorway": {
+        "index": 37,
+        "solid": false
+      },
+      "blimp_shadow": {
+        "index": 38,
+        "solid": false
+      },
+      "blimp_l": {
+        "index": 39,
+        "solid": false
+      },
+      "blimp_m": {
+        "index": 40,
+        "solid": false
+      },
+      "blimp_r": {
+        "index": 41,
+        "solid": false
+      },
+      "board_chalk": {
+        "index": 42,
+        "solid": true
+      },
+      "merch_table": {
+        "index": 43,
+        "solid": true
+      },
+      "merch_table_b": {
+        "index": 44,
+        "solid": true
+      },
+      "honor_box": {
+        "index": 45,
+        "solid": true
+      },
+      "crate_records": {
+        "index": 46,
+        "solid": true
+      }
+    }
+  },
   "whrnnng_b": {
     "type": "spritesheet",
     "frameWidth": 64,
@@ -28011,6 +32010,37 @@
       },
       {
         "key": "word_boom_swing",
+        "frames": [
+          1,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "word_bzzzzt": {
+    "type": "spritesheet",
+    "frameWidth": 63,
+    "frameHeight": 15,
+    "frames": 2,
+    "names": [
+      "idle",
+      "swing (up a pixel)"
+    ],
+    "anims": [
+      {
+        "key": "word_bzzzzt_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "word_bzzzzt_swing",
         "frames": [
           1,
           0
@@ -28197,6 +32227,37 @@
       },
       {
         "key": "word_g_swing",
+        "frames": [
+          1,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "word_kaboom": {
+    "type": "spritesheet",
+    "frameWidth": 90,
+    "frameHeight": 22,
+    "frames": 2,
+    "names": [
+      "idle",
+      "swing (up a pixel)"
+    ],
+    "anims": [
+      {
+        "key": "word_kaboom_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "word_kaboom_swing",
         "frames": [
           1,
           0
@@ -28579,6 +32640,37 @@
       }
     ]
   },
+  "word_squeak": {
+    "type": "spritesheet",
+    "frameWidth": 60,
+    "frameHeight": 15,
+    "frames": 2,
+    "names": [
+      "idle",
+      "swing (up a pixel)"
+    ],
+    "anims": [
+      {
+        "key": "word_squeak_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "word_squeak_swing",
+        "frames": [
+          1,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
   "word_squelch": {
     "type": "spritesheet",
     "frameWidth": 72,
@@ -28853,6 +32945,60 @@
           0
         ],
         "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "wristband_checker_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "wristband_checker_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "wristband_checker_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "wristband_checker_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "wristband_checker_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
         "repeat": 0,
         "flipX": false
       }

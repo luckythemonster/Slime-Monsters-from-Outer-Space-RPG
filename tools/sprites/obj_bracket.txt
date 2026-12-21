@@ -1,0 +1,72 @@
+# Insert (96x56): the bracket board. Chalkboard green, names as bars of paint, some struck in red. No name on it is legible at this size: the lines come as text. Chapter 4, backstage.
+name: obj_bracket
+frame: 96x56
+palette:
+  . = transparent
+  k = #141018     # outline
+  B = #7c4c2c     # the frame
+  g = #1c8c48     # the board
+  G = #3c8c40     # board light
+  w = #f8f8f8     # paint
+  r = #d83030     # struck
+  c = #c8ccd4     # chalk lines
+  y = #f8d820     # the cup, the one yellow line
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+................................................................................................
+..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..
+.kBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBk.
+.kBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBk.
+.kBBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBk.
+.kBBggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggBBk.
+.kBBgggwwwwwwwwwwwwwwwwwgcggggggggggggggggggggggggggggggggggggggggggggcgwwwwwwwwwwwwwwwwwgggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggggggggggggggggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcccccccwwwwwwwwwgcggggggggggcgrrrrrrrrrcccccccgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggcggggggggggcggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggcggggggggggcggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggwwwwwwwwwwwwwwwwwgcggggggggggggggggcggggggggggcggggggggggggggggcgrrrrrrrrrrrrrrrrrgggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggcggggggggggcggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggcggggggggggcggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggcggggggggggcggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggcggggggggggcggggggggggggggggggggggggggggggggggggggBBk.
+.kBBgggrrrrrrrrrrrrrrrrrgcggggggggggggggggcggggggggggcggggggggggggggggcgwwwwwwwwwwwwwwwwwgggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggcggggggggggcggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcccccccwwwwwwwwwgcggggggggggcgwwwwwwwwwcccccccgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggggggggggggggggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggggggggggggggggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggwwwwwwwwwwwwwwwwwgcgggggggggggggggggBBBBBBBBBBgggggggggggggggggcgwwwwwwwwwwwwwwwwwgggBBk.
+.kBBgggggggggggggggggggggggggggggggggggggggByyyyyyyyBgggggggggggggggggggggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggggggggggggggggggggByyyyyyyyBgggggggggggggggggggggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggggggggggggggggggggByyyyyyyyBgggggggggggggggggggggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggggggggggggggggggggByyyyyyyyBgggggggggggggggggggggggggggggggggggggggBBk.
+.kBBgggwwwwwwwwwwwwwwwwwgcgggggggggggggggggByyyyyyyyBgggggggggggggggggcgrrrrrrrrrrrrrrrrrgggBBk.
+.kBBgggggggggggggggggggggcgggggggggggggggggByyyyyyyyBgggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcccccccwwwwwwwwwgcBBBBBBBBBBcgwwwwwwwwwcccccccgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggcgggBBBBgggcggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggcggggggggggcggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggrrrrrrrrrrrrrrrrrgcggggggggggggggggcggggggggggcggggggggggggggggcgwwwwwwwwwwwwwwwwwgggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggcggggggggggcggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggcggggggggggcggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggcggggggggggcggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggcggggggggggcggggggggggggggggggggggggggggggggggggggBBk.
+.kBBgggrrrrrrrrrrrrrrrrrgcggggggggggggggggcggggggggggcggggggggggggggggcgwwwwwwwwwwwwwwwwwgggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggcggggggggggcggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcccccccyyyyyyyyygcggggggggggcgwwwwwwwwwcccccccgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggggggggggggggggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggggggggggggggggggggcggggggggggggggggggggggggggggggggggggggggggggcgggggggggggggggggggggBBk.
+.kBBgggwwwwwwwwwwwwwwwwwgcggggggggggggggggggggggggggggggggggggggggggggcgwwwwwwwwwwwwwwwwwgggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggwwggwwggwwwgwwwgwgwgwwwgwwwgggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggwgwgwgwgwgwgwgggwgwgwggggwggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggwwggwwggwwwgwgggwwggwwgggwggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggwgwgwgwgwgwgwgggwgwgwggggwggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggwwggwgwgwgwgwwwgwgwgwwwggwggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggBBk.
+.kBBggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggBBk.
+.kBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBk.
+.kBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBk.
+..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..
+................................................................................................

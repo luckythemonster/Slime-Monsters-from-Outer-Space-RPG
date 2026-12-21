@@ -301,6 +301,7 @@ Rules:
 - `"noise": { "word": "SHHHHHHHHH", "decay": 2, "counter": "ch03_shushes", "creak": ["lib_creak"], "onShush": "ch03_shush", "thin": 3 }` makes the map listen (the SHHH meter, `src/engine/Noise.js`, which documents every field, `condition` and `hold` included). Running lights a letter every four tiles, a `creak` tile lights one, standing or walking puts one out every two seconds, and the last letter is a Shush: the word, a freeze, every enemy in eight tiles chasing, `vars.<counter>` up by one and `onShush` run. A fight opens with the letters the map had lit and hands back what it has left. The letters are `vars.noise` and go out on a map that is not listening.
 - An entity can be loud: `"noise": { "radius": 3, "every": 1000 }` lights a letter every `every` ms while the player is within `radius` tiles (the Squeaky Cart). `"creak": true` makes its own tile a creaky board.
 - `"winSting": "quiet"` plays the four-chord win sting at a third of the volume on every fight started on the map (the Library).
+- `"solo": { ... }` hands the map to one character (`src/engine/Solo.js`, which documents every field). It is on while `flags.solo_<map id>` is set: the player is drawn from `solo.sheet`, starts at `solo.start`, the band does not follow, and the menu key says `solo.paused`. She trots (`stepMs`), walks a second strip (`high`, joined to the floor by `links`: CLIMB and DROP), goes over `vaults`, and enters a `low` tile only in a ROLL (cancel: two tiles, and a glance does not see it). Confirm is whatever she faces: the current objective, a VAULT, a CLIMB or DROP, a thing with a script, and FORM if there is nothing. `objectives` are met in order (`reach`, or `face` or `on` with `presses` confirms); meeting one sets `flags[done]` and runs `script`, `carry` puts something in her teeth and closes ROLL, VAULT and CLIMB, and a later objective answers with a click. A `watchers` entry is an entity that looks up (`every`, `tell`, `hold`, `cone`): on a tinted tile and not in a ROLL she sits until it passes, the objective under way starts over and `vars[seenVar]` goes up. `throws` is something thrown over the room now and then that a FORM kick sends back. `sheets` is a list of `{if, sheet}` that swaps her sheet when a condition holds (the headband). An anim named for an objective is looked up as `<anim>_<facing>` first when she faces up or down, and `carrySheet` names an 8x8 sheet whose anim `<carry>` is drawn at her mouth while she carries. `tests/data.test.mjs` lets one shipped map carry `solo`.
 
 The `MapLoader` resolves legend names to tile indices through the manifest and builds the tilemap with
 `this.make.tilemap({ tileWidth: 16, tileHeight: 16, width, height })` + `createBlankLayer` + `putTilesAt`.
@@ -328,7 +329,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"face": {"who": "lucky", "dir": "up"}}` / `{"face": {"who":"ryan","toward":"player"}}` / `{"face": {"who":"also_bajonka","away":"player"}}` | Facing. `away` turns the back on someone. |
 | `{"teleport": {"map": "apartment", "x": 5, "y": 6, "facing": "down"}}` | Change map with fade. `"fade": false` cuts instead (a script that has already faded the camera out). |
 | `{"spawn": {"id": "ryan", "sprite": "ryan", "x": 1, "y": 5, "facing": "right"}}` / `{"despawn": "ryan"}` | Temporary entities for cutscenes. `"lift": 14` draws the entity that many pixels above its tile (carried over a crowd); `setEntity` takes it too. |
-| `{"sprite": {"who": "ryan", "sheet": "ryan_eternity"}}` / `{"anim": {"who": "ryan", "key": "ryan_drum", "wait": false}}` | Swap sheet / play animation. A waited-on `anim` (no `"wait": false`) on an entity that is still on a scripted `move` starts when the move ends. |
+| `{"sprite": {"who": "ryan", "sheet": "ryan_eternity"}}` / `{"anim": {"who": "ryan", "key": "ryan_drum", "wait": false}}` | Swap sheet / play animation. `key` can be the short name (`gear_up`): it is looked up on the entity's current sheet when no animation has that full key. A waited-on `anim` (no `"wait": false`) on an entity that is still on a scripted `move` starts when the move ends. |
 | `{"emote": {"who": "lucky", "type": "!"}}` | Emote bubble: `! ? … ♪ ♥ zzz`. |
 | `{"camera": {"shake": 400, "intensity": 0.01}}` / `{"camera": {"flash": 200, "color": "#ffffff"}}` / `{"camera": {"fade": "out", "ms": 400}}` / `{"camera": {"pan": {"x":..,"y":..,"ms":..}}}` / `{"camera": {"follow": "player"}}` | Camera effects. Three more are counted in frames: `{"camera": {"bend": 60}}` (the screen border waves), `{"camera": {"tear": 6, "frames": 6}}` (the panel tears by that many px and snaps back), `{"camera": {"mosaic": 10}}` (pixelate out and back). |
 | `{"wait": 500}` | Milliseconds. |
@@ -338,7 +339,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"battle": "encounterId", "onWin": [ … ], "onLose": "gameover" | [ … ]}` | Run a battle; continue after. |
 | `{"scene": "freefall", "data": {}}` | Run a special scene (`freefall`, `viewport`, `parking`, `networking`); resume after it calls back. The key is the scene's own key in lower case. `data` is handed to the scene. `"variant"` on the command is shorthand for `data.variant`: `{"scene": "parking", "variant": "combine"}`. What the scene hands back under `set` is written into GameState. `ParkingScene` has two variants, `van` (the default) and `combine`, with the same rules on a fixed 60 Hz step, and each writes its own record: `flags.parked`, `flags.bajonkaParked`, `vars.parkTries` for the van; `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` for the combine. `ViewportScene` takes `data.captions`, a list of `{ "at": ms, "text": "…" }` on its 11 s clock (scaled under `?fast=1`), and types each one out under the frame until the next. `NetworkingScene` (Chapter 3) takes `data.intro`, the lines it opens on, and hands back `vars.ch03_roi`, `flags.ch03_roiByPlay` and `vars.ch03_pitches`. |
 | `{"save": true}` | Open the save prompt (Bajonka). `{"save": {"prompt": "…"}}` changes the line on the clipboard. `{"save": {"auto": true}}` saves silently to the active page (`?slot=N`, else the last page initialed, else page 1) and writes the map to `vars.lastAutosave`. |
-| `{"shop": "pawnshop"}` | Open a shop (`src/data/shops.json`). A list row is built by `shopRow(name, price, cols)` in `src/engine/Shop.js`: the name on the left, the price flush right. A name that does not fit is cut at a word, or inside its last word when a word cut would leave less than two thirds of the room, and the row's hint opens with the whole name. A `{var:name}` in an item's name is filled in. |
+| `{"shop": "pawnshop"}` | Open a shop (`src/data/shops.json`). A list row is built by `shopRow(name, price, cols)` in `src/engine/Shop.js`: the name on the left, the price flush right. A name that does not fit is cut at a word, or inside its last word when a word cut would leave less than two thirds of the room, and the row's hint opens with the whole name. A `{var:name}` in an item's name is filled in. A shop's `"labels": { itemId: "NAME" }` is what that shop calls an item on its shelf (the truck's water is ARTISANAL HYDRATION); the bag keeps the item's own name. |
 | `{"run": "otherScriptId"}` | Call another script (returns when done). |
 | `{"label": "x"}` / `{"goto": "x"}` | Local jumps within the same script. |
 | `{"end": true}` | Stop the script early. |
@@ -350,6 +351,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"moneyTick": {"to": 4, "label": "AUTOPAY"}}` | Count the band fund down (never up) to `to` in the status window. Does nothing when there is already less. |
 | `{"word": {"word": "boom", "x": 14, "y": 11, "ms": 700, "shake": 900, "sfx": "roof_boom"}}` | An SFX word as an object on the map (`word_<id>`), at a tile. |
 | `{"word": {"word": "whack", "text": "WHACK", "fill": true, "ms": 900, "refresh": true}, "then": [ … ]}` | A word that takes the whole screen. `fill` lays a flat panel edge to edge with the word across it (SHHHHHHHHH!, WHACK); `"over": true` draws it white on top of a `blackout` (THUD.). `text` is what it says when there is no `word_<id>` art. The `then` block runs while the word is up, so the room behind it can change (`spawn`, `despawn`, `set`); `refresh` re-reads the map's entity conditions after it, so what a flag set there shows or hides is in place when the word lifts. Nothing waits for a key. |
+| `{"refresh": true}` | Re-reads the map's entity conditions now, in the middle of a script. Behind a plain `camera` fade it does what `refresh` does on a `blackout`: what a flag set a moment ago shows or hides is in place when the picture comes back (the Side Stage after the opening round). |
 | `{"deadline": {"label": "EVICTION", "seconds": 1200}}` / `{"deadline": {"runOut": true}}` / `{"deadline": {"label": "EVICTION", "value": "FINALIZED"}}` / `{"deadline": null}` | The deadline tag (`src/engine/Deadline.js`). `seconds` starts a clock on it that counts down in play time: the field, cutscenes and battles. The pause menu and the save prompt hold it. `runOut` spins what is left down to 0:00 in two seconds, ticking; nothing moves when nothing is left. `value` stops the clock on a word. `null` takes the tag away. |
 | `{"noise": {"letters": 4}}` / `{"noise": {"add": 1}}` / `{"noise": {"fade": true}}` | Set the map's lit letters, light some (a negative `add` puts some out; a script never lights the last one), or put them all out. |
 | `{"fieldStatus": {"who": "lucky", "id": "BRUISED", "sheet": "lucky_bruised"}}` / `{"fieldStatus": {"who": "lucky", "sheet": "lucky_rage"}}` / `{"fieldStatus": {"who": "lucky", "clear": true}}` | A status a member carries from map to map: every fight opens with it, and with `sheet` their map sprite wears it. With a `sheet` and no `id` it is a look, not a status: the sprite changes and no fight opens with anything (Lucky magenta after Alibi). `clear` takes off both. A map's own `fieldStatus` (section 4) is the other kind. |
@@ -458,6 +460,10 @@ whatever plays until it is set back to 0. The field sets it from the room's word
 A battle script thins its own song with `m.emit({ type: 'music', thin: n })` (the Great Tuber, a voice thicker at each size),
 and the battle sets it back to 0 when it ends.
 
+A swung song says `swing: true`. It is still written on a straight grid, three steps to the beat (`stepsPerBeat: 3`), so the
+second eighth is the third step. `swingVoice` names the channel a fight leans on, and `validateSong` fails the song if that
+channel misses the first or the third step of any beat in any bar of `order`.
+
 ## 8. Battle model contract
 
 `BattleModel` is pure JS: `new BattleModel({ encounter, encounterId, party, enemies, data, inventory, rng, meter, flags, vars, words, script, money })`
@@ -480,7 +486,7 @@ so nothing moves past the question. `BattleScene.playPrompt(ev)` turns the event
 window and cursor, opened where Ryan's caption was; nothing else takes input) and calls `ev.resolve(index)`, which runs `onAnswer(index, model)`
 on the spot; the script's reaction is queued behind the prompt, so the scene drains and plays it before the rest of the batch. The driving
 loop treats a `{ prompt }` turn as "answer, then continue" (a safety net: the event normally resolves while its batch plays). Under
-`autoAdvance` the window picks `ui.chooseIndex` (default 0, the first option; tests set `__slime.chooseIndex`). The answer is logged in
+`autoAdvance` the window picks `ui.chooseIndex` (default 0, the first option; tests set `__slime.chooseIndex`; section 8.4 has a prompt's own default). The answer is logged in
 `model.log` as `{ round, prompt, index }`; answering twice is a no-op.
 **Down and back up.** A party member at 0 HP is `ko`: no turn, no target, statuses cleared (sticky ones aside). `model.fallen()`
 lists the band members on stage who are down. Three things stand one back up, all through `model.revive(target, hp)`, which emits
@@ -592,7 +598,8 @@ and `decide()` holds the enemy to it).
   "dry". `"bandStatus": { id, turns }` lands on every member after it.
 - **Other move fields.** `"toBottom": true` sends the target to the bottom of the setlist (WHACK). `"allyCureAll": true` clears every
   bad status on an ally (Custodial Unit). `"vsShield": 1.5` is half again against `dampened` and a DEF buff. An item with
-  `"hpPctAll": 20` heals every standing member by that percent, in battle and from the menu (Challah).
+  `"hpPctAll": 20` heals every standing member by that percent, in battle and from the menu (Challah). `"hpPct": 50` heals
+  one member by that percent of their own max HP (the Quantum Brisket).
 - **Enemy traits** added: `offMenu` (not a target for anyone; BAJONKA's cursor still reaches it), `actsLast` (always the bottom of the
   setlist). **Passives** added: `lean_into_it`, `dont_hug_him` (a PHYS hit on him leaves the hitter STUCK: "{name} is stuck to Sticky."),
   `glued_on` (no DAZED).
@@ -612,6 +619,46 @@ and `decide()` holds the enemy to it).
   kraaang and the shake. The backgrounds `dining_hall_crack1` and `dining_hall_crack2` are the dining hall with the glass going.
 - **A pinned member's level-up.** A member whose level is pinned to another's (Sticky to Lucky) levels with them after a win, is healed,
   and earns their jammy; `applyResults` lists it in `summary.levelups` beside the others.
+
+### 8.4 Chapter 4 in the model
+
+- **Dodges.** A move with `"dodge": "swing"` asks for one press a hit. The scene asks first: `model.dodgePlan(uid, action)` fixes the
+  action's targets and returns `{ grid, hits: [{ target, can, word }] }`, the scene collects the presses and passes them back as
+  `action.dodges` (1 or 0 a hit, in the plan's order). A dodged hit is a miss event with `dodged: true` and the move's `dodgeText`
+  (`{target}` allowed). A hit with no press lands, whatever the dice say. A member who is TUNING, STUCK or DAZED cannot dodge
+  (`can: false`, no ring). With no `dodges` passed (a headless run) everything lands.
+- **Swing.** A fight is swung when its song says `swing: true` or its encounter does. `BeatClock.swing()` reports where the beat
+  is and `judgeSwing(mode)` answers `on`, `clean` or `off`: the target is two thirds through the beat, and a press on the beat
+  itself is `clean`. In a swung fight every timed riff is judged that way (`clean` counts as off and reads TOO CLEAN), the dodge
+  rings land on the swung eighth, and a pip beside the lamp lights on both eighths. With Sticky on stage the lamp is still in
+  thirteen, so swing is read from the song's own clock (`scene.songClock`), not the lamp's.
+- **Volleys.** A move with `"volley": { count, words, pow, freq }` throws `count` word objects as one `volley` event, each with a
+  dodge. A member with `traits.grid13` knocks one out of the air before it is thrown, and one more for every accent past the
+  first they landed since the last volley, three more at most (`model.volleyAccents`). The script hook is `onVolley`.
+- **Tier 2 riff fields.** `perDollar: { pow, max }` reads `action.dollars`, `swapOrder` reads `action.swap` (two of `model.upNext()`),
+  `moodPow`, `actedBonus`, `ampGain`, `bandStatus`, `clearAll`, `repeatEnd` (it rings again at the end of the round), `strips` and
+  `stripBuffs`, `statuses`, `hitPct` with `sureAtToon`, and `branch: "guitar"` (what Rhythm Guitar multiplies). The passives are
+  `rhythm_guitar`, `lands_on_its_feet` and `bakers_dozen`. The statuses are `HEAVY_AURA` and `TAPED`.
+- **Test knob.** `window.__slime.dodge = 'all' | 'none' | [1, 0, ...]` answers every dodge without a press. TIMING: AUTO and
+  auto-advance dodge everything.
+- **The Strip and the grounds.** A move with `"powPerKin": n` adds `n` to its `pow` for every other one of the mover's kind
+  still standing (Pack Hunt). `traits.aloft` (a line, or `true`): a PHYS hit from the band misses until the holder is SAGGING,
+  and a NOISE hit or a crit puts SAGGING on it for the rest of that round and the next (`traits.sagLine`). WRONG COLOR closes
+  ITEM for its holder, with the reason. LEASING is DEF x1.5 for two rounds. Equipment may carry `"damagePct": 15` (the wearer's
+  hits do that much more) and `"lateMs": 60` (the wearer's timed riffs also land that many ms behind the target; the scene
+  reads it, the model does not).
+- **TALK without a node, and scripted handles.** `talk.tag: "mood"` is a crowd with one feeling: Diego needs no node, and it
+  pays nothing when it leaves. A handle with `"scripted": true` neither fits nor misses: the bar does not move, the turn is
+  spent, and the fight's script answers in `onTalk(m, actor, target, { handle, scripted: true })`. A script that adds a handle
+  replaces `target.talk.states` on its own combatant. The record's states belong to the data.
+- **A prompt's default.** `model.prompt(options, onAnswer, { auto: 1 })` names the option the scene picks under auto-advance
+  when `ui.chooseIndex` is 0. `window.__slime.promptIndex = n` overrules both, for tests.
+- **A press on the beat.** In a swung fight a timed riff whose press was `clean` carries `clean: true` in its action, so a
+  script can say so. `{ type: 'stage', fx: 'breath', ms }` drops the song's level to nothing for that long and brings it
+  back. The clock keeps counting.
+- **Chapter 4's scripts** are in `src/engine/battle/scripts/ch04.js`: the scooters, the Checkers, the Hype Drone, THE AD BLIMP
+  (its banner is its next move: the script sets its one AI row each round and writes it under the SETLIST), THE LINE, and
+  `ch04_bring_it_back` (IMMINENT, the breath, the choruses, the list).
 
 ## 9. Debug API (required; tests depend on it)
 
@@ -642,6 +689,7 @@ window.__slime = {
   textInstant(bool),            // typewriter off
   autoAdvance(bool),            // dialogue advances itself; choices pick the first option unless chooseIndex is set
   chooseIndex: 0,
+  promptIndex: null,            // the option a scripted battle prompt picks under autoAdvance (over its own default)
   beat: null,                   // 'on' | 'off' forces every timed riff; null judges it on the clock (and lands it under autoAdvance)
   parking: null,                // 'clean' | 'bumps' | 'bajonka' resolves the parking scene at once, in either variant; null plays it
                                 // (?fast=1 parks it); 'play' always plays it

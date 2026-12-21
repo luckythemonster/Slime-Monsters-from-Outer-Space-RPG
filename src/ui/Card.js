@@ -20,7 +20,7 @@ export default class Card {
   /**
    * `aside` is a line somebody says to the card while it is up ({"who": "Lucky", "text": "Pick one.", "at": 1400}):
    * it shows in a strip at the bottom and nothing answers it. The card still leaves when it is done (CS3-02).
-   * @param {{lines?: string[], sub?: string, pattern?: 'space', sprite?: string, ms?: number, skipAfter?: number,
+   * @param {{lines?: string[], sub?: string, pattern?: 'space'|'linoleum', sprite?: string, ms?: number, skipAfter?: number,
    *          aside?: {who?: string, text: string, at?: number}}} opts
    */
   show({ lines = [], sub = '', pattern = 'space', sprite = null, ms = 3600, skipAfter = 1200, aside = null } = {}) {
@@ -66,6 +66,22 @@ export default class Card {
         const star = add(ui.add.rectangle(Math.floor(rnd() * SCREEN_W), Math.floor(rnd() * SCREEN_H), big ? 2 : 1, big ? 2 : 1, [0xf8f8f8, 0x40e0f0, 0xff9ae6][i % 3], 1).setOrigin(0, 0).setDepth(d + 1));
         this.stars.push({ star, speed: big ? 2 : 1 });
       }
+    }
+    if (pattern === 'linoleum') {
+      // A kitchen floor, seen from above (docs/chapters/CH04_DESIGN.md CS4-03): cream and green checks, scuffed.
+      const T = 16;
+      for (let y = 0; y < SCREEN_H; y += T) {
+        for (let x = 0; x < SCREEN_W; x += T) {
+          const dark = ((x / T) + (y / T)) % 2 === 0;
+          add(ui.add.rectangle(x, y, T, T, dark ? 0x2c5a4a : 0xd8d0a8, 1).setOrigin(0, 0).setDepth(d + 1));
+        }
+      }
+      let seed = 11;
+      const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      for (let i = 0; i < 24; i++) add(ui.add.rectangle(Math.floor(rnd() * SCREEN_W), Math.floor(rnd() * SCREEN_H), 3 + Math.floor(rnd() * 6), 1, 0x141018, 0.35).setOrigin(0, 0).setDepth(d + 1));
+      // A band behind the type so the pink reads on the checks.
+      add(ui.add.rectangle(0, 44, SCREEN_W, 14 * Math.max(1, lines.length) + 12, 0x141018, 0.88).setOrigin(0, 0).setDepth(d + 2));
+      if (sub) add(ui.add.rectangle(0, 144, SCREEN_W, 28, 0x141018, 0.88).setOrigin(0, 0).setDepth(d + 2));
     }
     const style = (color, size = 8) => ({ fontFamily: PIXEL_FONT, fontSize: `${size}px`, color, resolution: 1, align: 'center' });
     lines.forEach((line, i) => {

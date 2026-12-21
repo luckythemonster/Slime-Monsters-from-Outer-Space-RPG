@@ -15,6 +15,7 @@ import { fieldStatuses, fieldSheetVar, isBenched } from '../engine/battle/setup.
 import { evaluate } from '../engine/Conditions.js';
 import { audioCall, mapMusic, mapMusicVolume } from '../engine/Audio.js';
 import InteractHints from '../engine/InteractHints.js';
+import { Solo, soloActive } from '../engine/Solo.js';
 
 const CamEvents = Phaser.Cameras.Scene2D.Events;
 const SNAP_KEY = '__cam_snapshot';
@@ -83,6 +84,8 @@ export default class ExploreScene extends Phaser.Scene {
     this.clockHolds = 0;
     /** Glints and the talk bubble (InteractHints.js); rebuilt with every start of the scene. */
     this.hints = new InteractHints(this);
+    /** Solo mode on this map (engine/Solo.js), or null. */
+    this.solo = null;
   }
 
   get state() { return services.state; }
@@ -180,6 +183,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.overlay) { this.overlay.destroy(); this.overlay = null; }
     for (const l of this.lights) l.obj.destroy();
     this.lights = [];
+    if (this.solo) { this.solo.destroy(); this.solo = null; }
     if (this.built) { this.built.destroy(); this.built = null; }
   }
 
@@ -197,7 +201,17 @@ export default class ExploreScene extends Phaser.Scene {
     const chars = this.gameData.characters.characters;
     // A vehicle map (`"playerSheet": "van_map"`) draws the band as what it is riding in: one tile of collision,
     // whatever the frame size. Such a map also sets `"followers": false`.
-    const sprite = def.playerSheet || this.playerSheet(leader && chars[leader.id] ? chars[leader.id].sprite : 'lucky', leader ? leader.id : null);
+    let sprite = def.playerSheet || this.playerSheet(leader && chars[leader.id] ? chars[leader.id].sprite : 'lucky', leader ? leader.id : null);
+    // Solo (engine/Solo.js): the map belongs to one character, who is not in the band's line. She starts where the
+    // map says, whatever tile the script named.
+    if (this.solo) { this.solo.destroy(); this.solo = null; }
+    const solo = soloActive(def, this.state) ? def.solo : null;
+    if (solo) {
+      this.solo = new Solo(this, solo);
+      sprite = this.solo.sheet();
+      const st = solo.start || {};
+      x = st.x ?? x; y = st.y ?? y; facing = st.facing || facing;
+    }
     this.player = new Entity(this, {
       id: 'player', type: 'player', sprite, behavior: 'idle',
       x: x ?? def.spawn.x, y: y ?? def.spawn.y, facing: facing || def.spawn.facing,
@@ -613,7 +627,14 @@ export default class ExploreScene extends Phaser.Scene {
     if (on) this.queuedDir = null;
   }
 
+  /** The map's own collision: its solid tiles and its edges. */
+  mapBlocked(tx, ty) {
+    return !this.built || isSolidAt(this.built, tx, ty);
+  }
+
   isBlocked(tx, ty, self) {
+    // In solo the player has a second strip to walk on and tiles only a roll reaches (engine/Solo.js).
+    if (this.solo && self === this.player) return this.solo.blocked(tx, ty);
     if (!this.built || isSolidAt(this.built, tx, ty)) return true;
     for (const e of this.entities.values()) {
       if (e === self || !e.solid) continue;
@@ -624,7 +645,7 @@ export default class ExploreScene extends Phaser.Scene {
 
   // ---- followers (E14) ---------------------------------------------------------------------------
 
-  get followersEnabled() { return !!this.mapDef && this.mapDef.followers !== false; }
+  get followersEnabled() { return !!this.mapDef && this.mapDef.followers !== false && !this.solo; }
 
   /** A follower by party member id (hidden ones included). */
   follower(id) { return this.followers.find((f) => f.memberId === id) || null; }
@@ -745,11 +766,14 @@ export default class ExploreScene extends Phaser.Scene {
     this.hints.update(time, !this.inputLocked && !(this.runner && this.runner.running) && !(services.ui && services.ui.isBusy()));
     const frozen = this.inputLocked;
     if (!frozen) for (const e of this.entities.values()) if (e !== this.player) e.updateBehavior(time);
+    if (this.solo && (this.inputLocked || (this.runner && this.runner.running) || (services.ui && services.ui.isBusy()))) { this.solo.update(time, true); return; }
     if (this.inputLocked) return; // re-read: a behavior above may have started an encounter (lockInput) this frame
     this.tickNoise(delta);
     if (this.inputLocked) return; // the last letter lit: the room is holding still
 
     const input = services.input;
+    // Solo: her own moves, her own confirm, and no pause menu.
+    if (this.solo) { this.solo.update(time, false); return; }
     if (input.justPressed('menu')) { this.openMenu(); return; }
     if (input.justPressed('confirm') && !this.player.moving) { this.interact(); return; }
     if (this.player.moving) {
@@ -761,17 +785,25 @@ export default class ExploreScene extends Phaser.Scene {
     if (dir) this.player.step(dir, input.isDown('run') ? 'run' : 'walk', { ghost: false });
   }
 
-  /** `confirm` while facing an entity with a script, or a save point. */
-  interact() {
+  /**
+   * `confirm` while facing an entity with a script, or a save point. `only: 'script'` looks and does nothing else
+   * (solo: nobody turns to face her, nothing is fought, nothing is saved). Returns true when something answered.
+   */
+  interact({ only = null } = {}) {
     const [dx, dy] = DELTA[this.player.facing];
     const tx = this.player.tileX + dx, ty = this.player.tileY + dy;
     for (const e of this.entities.values()) {
       if (e === this.player || e.type === 'follower' || !e.occupies(tx, ty)) continue;
-      if (e.type === 'enemy') { this.onEnemyTouch(e, { initiator: 'player', emote: false }); return; }
+      if (only === 'script') {
+        if (e.def.script && this.scripts(e.def.script)) { this.hints.markLooked(e); this.runner.run(e.def.script, { entity: e }); return true; }
+        continue;
+      }
+      if (e.type === 'enemy') { this.onEnemyTouch(e, { initiator: 'player', emote: false }); return true; }
       if (e.type === 'npc' && !e.moving) e.faceToward(this.player);
-      if (e.def.script) { this.hints.markLooked(e); this.runner.run(e.def.script, { entity: e }); return; }
-      if (e.type === 'save') { this.runSave(e); return; }
+      if (e.def.script) { this.hints.markLooked(e); this.runner.run(e.def.script, { entity: e }); return true; }
+      if (e.type === 'save') { this.runSave(e); return true; }
     }
+    return false;
   }
 
   /** Bajonka's clipboard for a `save` entity (interact, or SAVE in the pause menu next to her). */
@@ -818,7 +850,7 @@ export default class ExploreScene extends Phaser.Scene {
       this.state.setPosition(this.mapId, entity.tileX, entity.tileY, entity.facing);
       // `"stepSfx": { "id": "squelch", "every": 4 }`: the mud says so every fourth step.
       const ss = this.mapDef && this.mapDef.stepSfx;
-      if (ss && ss.id && !this.runner.running && (++this.stepCount % Math.max(1, ss.every || 1)) === 0) audioCall('sfx', ss.id, { volume: ss.volume ?? 0.5 });
+      if (ss && ss.id && !this.solo && !this.runner.running && (++this.stepCount % Math.max(1, ss.every || 1)) === 0) audioCall('sfx', ss.id, { volume: ss.volume ?? 0.5 });
       if (this.inputLocked) return; // scripts, transitions and an engagement in progress own the player
       for (const z of this.zones) {
         const inside = entity.tileX >= z.x && entity.tileX < z.x + (z.w || 1) && entity.tileY >= z.y && entity.tileY < z.y + (z.h || 1);

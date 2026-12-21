@@ -1,0 +1,171 @@
+{
+  "id": "ch04_backstage",
+  "name": "The staging area",
+  "tileset": "backstage",
+  "music": "ch04_backstage",
+  "ambient": null,
+  "battleBackground": "backstage",
+  "onFirstEnter": "ch04_waiting_room",
+  "onEnter": "ch04_backstage_enter",
+  "followers": true,
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "bs_wall_top",
+    "W": "bs_wall",
+    "L": "bs_wall_logo",
+    "V": "bs_wall_vent",
+    "B": "bs_wall_board",
+    "D": "bs_door",
+    "o": "bs_doorway",
+    ".": "bs_carpet",
+    ",": "bs_carpet_b",
+    "-": "bs_tape",
+    "|": "bs_tape_v",
+    "[": "bs_bench_l",
+    "=": "bs_bench_m",
+    "]": "bs_bench_r",
+    "h": "bs_chair",
+    "r": "bs_riser",
+    "A": "bs_array",
+    "C": "bs_cover",
+    "c": "bs_case",
+    "M": "bs_monitor"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTT",
+      "WWWLWWVWWWBWWLWWWWWWLWWW",
+      "W..[==]...,...rACr.,...W",
+      "W.,...........rrrr.....W",
+      "W......,...........,...W",
+      "W..,.........,.........W",
+      "W...........|......,...W",
+      "o.....,.....|..........D",
+      "W----------------------W",
+      "W..,........|.....,....W",
+      "W......,....|.......M..W",
+      "Wh..........|..,....cc.W",
+      "W....,......|..........W",
+      "TTTTTTTTTTTToTTTTTTTTTTT"
+    ]
+  },
+  "spawn": {
+    "x": 12,
+    "y": 12,
+    "facing": "up"
+  },
+  "entities": [
+    {
+      "id": "alibi",
+      "type": "npc",
+      "sprite": "alibi",
+      "x": 4,
+      "y": 2,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch04_alibi"
+    },
+    {
+      "id": "salamander",
+      "type": "npc",
+      "sprite": "salamander",
+      "x": 1,
+      "y": 11,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch04_salamander"
+    },
+    {
+      "id": "greg",
+      "type": "npc",
+      "sprite": "greg",
+      "x": 20,
+      "y": 5,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch04_greg"
+    },
+    {
+      "id": "greg_rig",
+      "type": "object",
+      "sprite": "obj_amp_bass",
+      "x": 20,
+      "y": 3,
+      "script": "ch04_greg_rig",
+      "solid": true
+    },
+    {
+      "id": "greg_bass",
+      "type": "object",
+      "sprite": "obj_bass_stand",
+      "x": 21,
+      "y": 3,
+      "solid": true
+    },
+    {
+      "id": "riser_cover",
+      "type": "object",
+      "x": 16,
+      "y": 2,
+      "script": "ch04_cover",
+      "solid": true
+    },
+    {
+      "id": "board",
+      "type": "object",
+      "x": 10,
+      "y": 1,
+      "script": "ch04_board",
+      "solid": true
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 6,
+      "y": 2,
+      "facing": "down",
+      "script": "ch04_save"
+    },
+    {
+      "id": "wings_shut",
+      "type": "object",
+      "x": 0,
+      "y": 7,
+      "solid": true,
+      "condition": "!flags.ch04_sawRig"
+    },
+    {
+      "id": "to_grounds",
+      "type": "exit",
+      "x": 12,
+      "y": 13,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch04_grounds",
+        "x": 18,
+        "y": 3,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "to_side_stage",
+      "type": "exit",
+      "x": 0,
+      "y": 7,
+      "w": 1,
+      "h": 1,
+      "condition": "flags.ch04_sawRig",
+      "to": {
+        "map": "ch04_side_stage",
+        "x": 22,
+        "y": 9,
+        "facing": "left"
+      }
+    }
+  ]
+}

@@ -394,6 +394,58 @@ const PATTERNS = {
       px(ctx, ox + col * 16, y0 + 14, '#7c4c2c', 16, 1);              // the lip of the rack
     }
   },
+  /** The Strip: a hot sky in bands, heat coming off the road, a neon tube that walks down the awnings. */
+  strip(ctx, phase, ox) {
+    const sky = ['#e88830', '#f0a850', '#f0c8a0', '#f0dcb0'];
+    for (let y = 0; y < TILE; y++) {
+      const band = Math.min(3, Math.floor((y + (phase % 2)) / 16));
+      px(ctx, ox, y, sky[band], TILE, 1);
+      if (y % 16 === 15) for (let x = (y + phase * 2) % 4; x < TILE; x += 4) px(ctx, ox + x, y, sky[Math.max(0, band - 1)]);
+    }
+    for (let x = 0; x < TILE; x += 16) {
+      const lit = ((x / 16) + phase) % 4 === 0;
+      px(ctx, ox + x + 2, 44, PAL.outline, 12, 6);
+      px(ctx, ox + x + 3, 45, lit ? '#ff5fd2' : '#b0308c', 10, 2);
+      px(ctx, ox + x + 3, 48, lit ? '#39ff8a' : '#1c8c48', 10, 1);
+    }
+  },
+  /** The grounds: dust, cable runs, and lanyards going by at two speeds. */
+  grounds(ctx, phase, ox) {
+    px(ctx, ox, 0, '#c89060', TILE, TILE);
+    const r = prng(404);
+    for (let i = 0; i < 90; i++) px(ctx, ox + Math.floor(r() * TILE), Math.floor(r() * TILE), r() < 0.5 ? '#f0c8a0' : '#7c4c2c');
+    for (let y = 10; y < TILE; y += 32) {
+      px(ctx, ox, y, PAL.outline, TILE, 2);
+      for (let x = (phase * 4) % 16; x < TILE; x += 16) px(ctx, ox + x, y, '#f8d820', 4, 2);
+    }
+    for (let y = 26; y < TILE; y += 32) {
+      px(ctx, ox, y, '#48281c', TILE, 1);
+      for (let x = (TILE - phase * 2) % 8; x < TILE; x += 8) px(ctx, ox + x, y + 1, '#40e0f0', 2, 3);
+    }
+  },
+  /** Backstage: branded panels, the cyan stripe, cold air coming down in a slow line. */
+  backstage(ctx, phase, ox) {
+    px(ctx, ox, 0, '#30303c', TILE, TILE);
+    for (let x = 0; x < TILE; x += 16) px(ctx, ox + x, 0, PAL.outline, 1, TILE);
+    for (let y = 0; y < TILE; y += 32) {
+      px(ctx, ox, y + 20, '#40e0f0', TILE, 2);
+      px(ctx, ox, y + 22, '#142050', TILE, 6);
+      for (let x = 4; x < TILE; x += 16) px(ctx, ox + x, y + 6, '#24386c', 8, 8);
+    }
+    const yy = (phase * 8) % TILE;
+    for (let x = 0; x < TILE; x += 2) px(ctx, ox + x, yy, '#5c6068');
+  },
+  /** The Side Stage: a red curtain, and one can of light crossing it. */
+  side_stage(ctx, phase, ox) {
+    for (let x = 0; x < TILE; x++) {
+      const fold = x % 8;
+      const lit = Math.abs(((x / 8) | 0) - phase) === 0;
+      const col = fold < 1 ? '#48281c' : (fold < 5 ? (lit ? '#cc6c50' : '#a84838') : (lit ? '#a84838' : '#6c2828'));
+      px(ctx, ox + x, 0, col, 1, TILE);
+    }
+    px(ctx, ox, 0, PAL.outline, TILE, 2);
+    px(ctx, ox, TILE - 3, '#1c0c2c', TILE, 3);
+  },
   /** The mansion's back of house: white panels, the gray SERVICE stripe at shoulder height, a gleam walking along it. */
   mansion_service(ctx, phase, ox) {
     px(ctx, ox, 0, '#e8e8f0', TILE, TILE);
@@ -473,7 +525,7 @@ function domeCrack(ctx, ox, phase, n) {
 }
 
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 export const BACKGROUND_ALIASES = ALIASES;

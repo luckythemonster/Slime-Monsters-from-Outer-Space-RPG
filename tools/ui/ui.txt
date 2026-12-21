@@ -896,3 +896,34 @@ kLLLLLLk
 kLLkkkLk
 .kLLLLk.
 ..kkkk..
+
+# Chapter 4 status icons.
+region icon_wrong_color:
+.kkkkkk.
+kLLLLLLk
+krrrrrrk
+krwrrwrk
+krrwwrrk
+krwrrwrk
+kLLLLLLk
+.kkkkkk.
+
+region icon_sagging:
+.kkkkkk.
+kwwwwwLk
+kwwwLLLk
+.kLLLmk.
+..kLmk..
+..kmmk..
+.kyk....
+kkk.....
+
+region icon_leasing:
+kkkkkkkk
+kaaaaaak
+kayyyyak
+kaaaaaak
+kayyayak
+kaaaaaak
+kkkkkkkk
+.k....k.

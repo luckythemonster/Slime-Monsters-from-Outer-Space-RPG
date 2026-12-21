@@ -480,7 +480,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
    * Walk to a tile by the shortest route, one press per step, re-planning whenever a step starts something (a
    * trigger, a fight, a cutscene that moves the band). Stops early when `until(p)` holds or the map changes.
    */
-  const goTo = async (tx, ty, label = `goTo ${tx},${ty}`, { adjacent = false, until = null } = {}) => {
+  const goTo = async (tx, ty, label = `goTo ${tx},${ty}`, { adjacent = false, until = null, eager = false } = {}) => {
     let p = await driveIdle(`${label}: before`);
     const map = p.snap.map;
     for (let guard = 0; guard < 400; guard++) {
@@ -490,8 +490,9 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       if (route === '') return p;
       const before = p;
       await press(DIRS[route[0]]);
-      p = await driveIdle(`${label}: step`);
-      if (p.snap.map === before.snap.map && at(p, before.player.x, before.player.y) && p.player.facing === before.player.facing) await sleep(60);
+      // `eager` hands a step back the moment `until` holds, so a long scene it starts is the caller's to drive.
+      p = eager && until ? await drive(`${label}: step`, (q) => idleOnMap(q) || until(q), { predFirst: true }) : await driveIdle(`${label}: step`);
+      if (p.snap.map === before.snap.map && p.player && at(p, before.player.x, before.player.y) && p.player.facing === before.player.facing) await sleep(60);
     }
     notes.push(`${label}: gave up`);
     return p;

@@ -364,7 +364,7 @@ export class Entity extends Phaser.GameObjects.Sprite {
    * @param {{ghost?: boolean}} [opts] ghost steps ignore collision
    * @returns {Promise<boolean>}
    */
-  step(dir, speed = 'walk', { ghost = this.ghost } = {}) {
+  step(dir, speed = 'walk', { ghost = this.ghost, anim = null, hop = 0 } = {}) {
     if (!this.scene || !this.active || this.moving) return Promise.resolve(false);
     const [dx, dy] = DELTA[dir] || [0, 0];
     const tx = this.tileX + dx, ty = this.tileY + dy;
@@ -378,17 +378,23 @@ export class Entity extends Phaser.GameObjects.Sprite {
     this.moving = true;
     this.idlePending = false;
     this.targetX = tx; this.targetY = ty;
-    this.playWalk(dir);
+    // `anim`: a move of its own in place of the walk (a roll, a vault). `hop`: the step rises that many pixels.
+    if (anim && this.scene.anims.exists(anim)) this.play(anim, true); else this.playWalk(dir);
     if (typeof this.scene.onEntityStepStart === 'function') this.scene.onEntityStepStart(this, fromX, fromY, speed);
     const p = this.pixelFor(tx, ty);
+    const y0 = this.y;
     return new Promise((resolve) => {
       this.scene.tweens.add({
         targets: this,
         x: p.x,
         y: p.y,
-        duration: stepMs(speed),
+        // A number is the step's length in ms (the solo trot); a name is one of the band's gaits.
+        duration: typeof speed === 'number' ? scaleMs(speed) : stepMs(speed),
         ease: 'Linear',
-        onUpdate: () => this.updateDepth(),
+        onUpdate: (tw) => {
+          if (hop) { const t = tw.progress; this.y = Math.round(y0 + (p.y - y0) * t - Math.sin(t * Math.PI) * hop); }
+          this.updateDepth();
+        },
         onComplete: () => {
           this.moving = false;
           this.setTile(tx, ty);

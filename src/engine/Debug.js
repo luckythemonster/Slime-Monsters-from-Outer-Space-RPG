@@ -152,6 +152,8 @@ export function installDebug(game) {
     autoAdvance(v) { if (services.ui) services.ui.setAutoAdvance(v); },
     get chooseIndex() { return services.ui ? services.ui.chooseIndex : 0; },
     set chooseIndex(v) { if (services.ui) services.ui.chooseIndex = v; },
+    /** The option a scripted battle prompt picks under auto-advance, over the prompt's own default and chooseIndex. null: off. */
+    promptIndex: null,
     /**
      * Force the answer of every timed action (GUITAR SWING, Crash): 'on' | 'off' | null. Unset, a timed action
      * lands on the crash under autoAdvance and is judged on the real clock otherwise.

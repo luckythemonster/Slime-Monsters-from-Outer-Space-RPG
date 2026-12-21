@@ -1,0 +1,22 @@
+{
+  "ch04_save": [
+    { "sfx": "sneeze" },
+    { "say": "Bajonka holds out the clipboard.", "who": "narrator" },
+    { "if": "flags.bajonkaPageDue && !flags.bajonkaPageSeen", "then": [
+      { "say": "There is a new page on top. It is already filled in, in very small print. There is a line at the bottom.", "who": "narrator" },
+      { "set": { "flags.bajonkaPageSeen": true } }
+    ] },
+    { "if": "party.has('sticky') && !flags.ch04_tinkered", "then": [
+      { "say": "Sticky takes the Strat. There is a sound like a zipper losing an argument. He gives it back.", "who": "narrator" },
+      { "say": "It's got a new note in it, man. I didn't put it there.", "who": "diego", "portrait": "diego_peace" },
+      { "give": { "item": "red_strat_tinkered_2", "toast": "TINKER: the Red Strat reads ATK +11.", "equip": "diego" } },
+      { "take": { "item": "red_strat" } },
+      { "take": { "item": "red_strat_tinkered" } },
+      { "set": { "flags.ch04_tinkered": true } }
+    ] },
+    { "save": { "pages": true } }
+  ],
+
+  "ch04_after_fight": [
+  ]
+}

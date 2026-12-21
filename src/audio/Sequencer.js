@@ -91,6 +91,29 @@ export function validateSong(song) {
     if (!Array.isArray(song.thin)) errs.push(`${id}: thin must be an array of channel names`);
     else for (const name of song.thin) if (!song.channels[name]) errs.push(`${id}: thin names unknown channel "${name}"`);
   }
+  // `swing: true` (docs/chapters/CH04_DESIGN.md "Audio"): the song is written three steps to the beat, so the second
+  // eighth is the third step. `swingVoice` names the channel a fight leans on: it plays on the first and third step
+  // of every beat of every bar, and never drops one.
+  if (song.swing !== undefined && song.swing !== false) {
+    if (song.swing !== true) errs.push(`${id}: swing must be true or absent`);
+    if (stepsPerBeat !== 3) errs.push(`${id}: a swung song has stepsPerBeat 3`);
+    const voice = song.swingVoice;
+    const ch = voice ? song.channels[voice] : null;
+    if (!ch) errs.push(`${id}: swingVoice must name a channel`);
+    else if (stepsPerBeat === 3) {
+      song.order.forEach((bar, b) => {
+        const pat = bar && bar[voice] != null && ch.patterns ? ch.patterns[bar[voice]] : null;
+        if (typeof pat !== 'string') { errs.push(`${id}: order[${b}] drops the swing voice "${voice}"`); return; }
+        const toks = tokenizePattern(pat);
+        for (let beat = 0; beat < beatsPerBar; beat++) {
+          for (const off of [0, 2]) {
+            const t = toks[beat * 3 + off];
+            if (!t || t === '.' || t === '=') { errs.push(`${id}/${voice}/${bar[voice]}: no note on step ${beat * 3 + off} (the swing voice plays every swung eighth)`); }
+          }
+        }
+      });
+    }
+  }
   song.order.forEach((bar, b) => {
     if (!bar || typeof bar !== 'object') { errs.push(`${id}: order[${b}] is not an object`); return; }
     for (const [name, pname] of Object.entries(bar)) {

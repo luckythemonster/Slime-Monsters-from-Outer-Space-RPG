@@ -314,5 +314,82 @@
     "type": "key",
     "price": 0,
     "desc": "A strip off the staff board. TRAY 6. The plates have opinions."
+  },
+  "water": {
+    "name": "Flat Water",
+    "type": "consumable",
+    "effect": {
+      "hp": 30,
+      "cure": [
+        "MELTING"
+      ]
+    },
+    "price": 9,
+    "sell": 0,
+    "mapUsable": true,
+    "desc": "Flat. Rationed. Heals 30 HP, cures MELTING."
+  },
+  "sparkling_water": {
+    "name": "Sparkling Water",
+    "type": "consumable",
+    "effect": {
+      "hp": 30,
+      "amp": 6
+    },
+    "price": 0,
+    "sell": 0,
+    "desc": "SIGNED talent only. Heals 30 HP and 6 AMP."
+  },
+  "quantum_brisket": {
+    "name": "Quantum Brisket",
+    "type": "consumable",
+    "effect": {
+      "hpPct": 50
+    },
+    "price": 14,
+    "mapUsable": true,
+    "desc": "It is and is not tender. Heals 50% HP."
+  },
+  "gas_can": {
+    "name": "Gas Can",
+    "type": "key",
+    "price": 6,
+    "desc": "For a generator. About three songs' worth."
+  },
+  "bracket_wristband": {
+    "name": "Bracket Wristband",
+    "type": "key",
+    "price": 0,
+    "desc": "TALENT, UNSIGNED. It is gray."
+  },
+  "session_wristband": {
+    "name": "Session Wristband",
+    "type": "key",
+    "price": 0,
+    "desc": "SESSION. Silver. Somebody left in a hurry."
+  },
+  "embargo_terms": {
+    "name": "Embargo Terms",
+    "type": "key",
+    "price": 0,
+    "desc": "Thirty days. No playing, broadcasting or synthesizing. Organs."
+  },
+  "credit_ch04": {
+    "name": "Credit: The Root Canals",
+    "type": "key",
+    "price": 0,
+    "desc": "THE ROOT CANALS, WITHDREW. BASS: DALE NIXON."
+  },
+  "tab_the_lot": {
+    "name": "Tab (THE LOT)",
+    "type": "key",
+    "price": 0,
+    "desc": "A strip off a flyer. LOT C. AFTER DARK. BRING GAS."
+  },
+  "tab_two_waters": {
+    "name": "Tab (TWO WATERS)",
+    "type": "key",
+    "price": 0,
+    "desc": "Greg asked. Two flat waters. No rush."
   }
 }

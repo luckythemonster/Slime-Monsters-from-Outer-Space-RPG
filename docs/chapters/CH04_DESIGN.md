@@ -350,7 +350,9 @@ player. Nobody in the room sees any of it (call 6). She makes no sound and has n
     slides off with it.
 11. `say narrator` "Management has never lost before." *(new)* `wait 600`. "Management does not lose. This is
     filed as PENDING." *(new)*
-12. `camera fade out`. `teleport` `ch04_strip`, the gate. `music ch04_strip`. Control. The gate is open.
+12. `camera fade out`. `teleport` `ch04_strip`, the gate. `music ch04_strip`. `party heal`. `say narrator`
+    "The band has been standing at the gate the whole time. It counts as rest." *(new)* Control. The gate is
+    open. Saving restores AMP only, so this is the one full rest between the Strip and the opening round.
 
 ### CS4-06 `ch04_gate` (`ch04_grounds.onFirstEnter`) Toon 1
 
@@ -812,14 +814,14 @@ drawn. The whole fight is the threat.
   *(new)*: "Front row. You know what's coming." / "Rows two and three. You are not safe either." / "It is going
   to happen. It is going to happen to all of you." / "It is IMMINENT."
 - **Hitting him** does not hurt him. Each hit that lands interrupts him: IMMINENT -3, -6 on a late crit, and
-  never more than -12 in a round. He cannot be stopped. He can be slowed by a round.
+  never more than -6 in a round. He cannot be stopped. He can be slowed by a round. At 100 nothing moves the bar.
 - **The room reacts**, once a round, as stage effects. The stage bar CROWD starts at 60 and falls 8. A poncho
   opens in the front row, then an umbrella. The Tall Guitarist's chair goes back one tile
   (`{ type: 'stage', fx: 'chairBack' }`). The session players each step one tile toward the wings
   (`fx: 'inch'`). Earl does not move.
 - **At 100.** His next turn is the breath. Text: "He takes the biggest breath in the game." *(brief)* The
   music stops. The screen holds for a full bar. The front row is entirely poncho. Then he scats: a volley on
-  the `swing` grid, flawless and fast. Chorus one is six syllables at NOISE 45. As far as he is concerned this
+  the `swing` grid, flawless and fast. Chorus one is six syllables at NOISE 85. As far as he is concerned this
   is the thing he promised. Text after it: "That was it. That was the whole thing." *(new)* IMMINENT falls to
   40 and starts again.
 - **Tips**, beige. Round 1: "He swings. The crash is late in here. Hit on the back of the beat." On the first
@@ -851,17 +853,17 @@ drawn. The whole fight is the threat.
   The names are names he says. None of them appears, none gets a line, and none gets a picture.
 - **The end.** [That's enough] at any point, or the seventh name: the judges' buzzer. `sfx zap`. -> `win`. He
   bows.
-- **If nobody asks.** The choruses come round again and get longer: eight syllables at NOISE 50, then ten at
-  55. After the third, Diego asks on his own. "Diego cannot not ask." *(new)* The fight always ends on the list.
+- **If nobody asks.** The choruses come round again and get longer: eight syllables at NOISE 90, then ten at
+  120. After the third, Diego asks on his own. "Diego cannot not ask." *(new)* The fight always ends on the list.
 - **The crowd comes back.** The round banks `30 + 2 x depth` into `vars.crowdBank`, where depth is the
   number of names heard, 1 to 7. That is 32 to 44, which is more than CROWD lost.
 - **Loss.** The band is down. `onLose: gameover`. The retry is the autosave at the steps.
 - Reward: 110 XP fixed, $25 (a per diem, in an envelope marked OPENING ROUND). PONCHO and the sticker are
   CS4-11's.
 - **Tuning** (level 14, 200 simulated fights a case, NORMAL). A player who dodges half of chorus one loses
-  about 12% of the band's HP pool and wins in six rounds by asking. A player who dodges nothing and never asks
-  takes three choruses, about 65% of the pool with Diego healing, and wins when Diego asks. A band at level 13
-  that dodges nothing and does not heal loses in the third chorus about one time in three. On EASY that band
+  about 8% of the band's HP pool and wins in six rounds by asking. A player who dodges nothing and never asks
+  takes three choruses, about 80% of the pool with Diego healing, and wins when Diego asks. A band at level 13
+  that dodges nothing and does not heal loses in the third chorus about one time in twenty. On EASY that band
   wins. With TIMING: AUTO nothing lands.
 
 **`ch04_great_big_thing` BOSS, PHASE 1: GREAT BIG THING CRAWLING ALL OVER ME, "Four".** Lucky, Phoenix,
@@ -1040,15 +1042,15 @@ Stats are HP / ATK / DEF / SPD. Scan lines are Phoenix's and all *(new)*.
 
 | id | Name | Size | Stats | Moves | Notes |
 |---|---|---|---|---|---|
-| `feral_scooter` | Feral Scooter | 32 | 300 / 20 / 12 / 19 | Ram (PHYS 60); Pack Hunt (PHYS 45, +15 for each other scooter standing); Idle Beep | weak LOW. `dog: false` (it has no voice). Scan: "My brain thinks it is rentable. My brain thinks it resents that." |
-| `brand_ambassador` | Brand Ambassador | 32 | 360 / 19 / 14 / 12 | Free Sample (heals an ally 60); Synergize (PAIRED on an ally); Lanyard Whip (PHYS 55) | Scan: "My brain thinks the smile is load-bearing." `dog`: "Is that a dog? Is the dog an influencer?" |
-| `wristband_checker` | Wristband Checker | 32 | 400 / 21 / 20 / 9 | Scan (telegraphs Deny); Deny (PHYS 85); Wrong Color (WRONG COLOR on one member) | `armored`. Scan: "My brain thinks we have access to the areas we have access to." |
-| `hype_drone` | Hype Drone | 32 | 280 / 22 / 10 / 16 | Sponsored Message (NOISE 50, all); Drop the Beat (NOISE 70; `ampLoss: 3`) | `traits.loud`. weak HIGH. `dog: false` |
-| `ad_blimp` | The Ad Blimp | 64 | 620 / 22 / 16 / 6 | Banner: NOW LEASING (DEF up); Banner: LIMITED TIME (TEMPO UP); Banner: ACT NOW (NOISE 80, all); Drift | aloft: PHYS misses until SAG |
-| `the_line` | The Line | 64 | 560 / 20 / 18 / 4 | Shuffle Forward (PHYS 50, all); Hold My Spot (heals 40); Sigh (ATK down on one) | `talk`: PATIENCE |
-| `ppp_man` | THE POOPOOPEEPEE MAN | 48 | bar: IMMINENT | Announce; The Breath; the choruses | `boss`. No HP. Scan under Battles |
-| `earl_man` | EARL MAN | 32 | none | none | `fixture`. Scan: "My brain thinks he has heard the list." |
-| `session_guitar`, `session_drums` | SESSION PLAYER | 32 | none | none | `fixture`. Scan: "My brain thinks that shirt has never been to a show." |
+| `feral_scooter` | Feral Scooter | 32 | 300 / 28 / 12 / 19 | Ram (PHYS 70); Pack Hunt (PHYS 44, +14 for each other scooter standing); Idle Beep | weak LOW. `dog: false` (it has no voice). Scan: "My brain thinks it is rentable. My brain thinks it resents that." |
+| `brand_ambassador` | Brand Ambassador | 32 | 360 / 27 / 14 / 12 | Free Sample (heals an ally 60); Synergize (PAIRED on an ally); Lanyard Whip (PHYS 85) | Scan: "My brain thinks the smile is load-bearing." `dog`: "Is that a dog? Is the dog an influencer?" |
+| `wristband_checker` | Wristband Checker | 32 | 400 / 34 / 20 / 9 | Scan (telegraphs Deny); Deny (PHYS 130); Wrong Color (PHYS 80, WRONG COLOR on its target) | `armored`. Scan: "My brain thinks we have access to the areas we have access to." |
+| `hype_drone` | Hype Drone | 32 | 280 / 30 / 10 / 16 | Sponsored Message (NOISE 65, all); Drop the Beat (NOISE 95; `ampLoss: 3`) | `traits.loud`. weak HIGH. `dog: false` |
+| `ad_blimp` | The Ad Blimp | 64 | 860 / 36 / 16 / 6 | Banner: NOW LEASING (DEF up); Banner: LIMITED TIME (TEMPO UP); Banner: ACT NOW (NOISE 110, all); Drift (PHYS 130, under the banner YOUR AD HERE) | aloft: PHYS misses until SAG. The banners run NOW LEASING, YOUR AD HERE, ACT NOW, LIMITED TIME, YOUR AD HERE, ACT NOW |
+| `the_line` | The Line | 64 | 700 / 32 / 18 / 4 | Shuffle Forward (PHYS 110, all); Hold My Spot (heals 40); Sigh (ATK down on one) | `talk`: PATIENCE, tag `mood` (Diego needs no node) |
+| `ppp_man` | THE POOPOOPEEPEE MAN | 48 | bar: IMMINENT; ATK 34 | Announce; The Breath; the choruses | `boss`. No HP. Scan under Battles. The name plate is 15 columns, so it reads POOPOOPEEPEE |
+| `earl_man` | EARL MAN | 32 | none | none | `fixture`, `offMenu` (not on the cursor). Scan: "My brain thinks he has heard the list." |
+| `session_guitar`, `session_drums` | SESSION PLAYER | 32 | none | none | `fixture`, `offMenu`. Scan: "My brain thinks that shirt has never been to a show." |
 | `alibi_boss` | STEVEN ALIBI | 48 | 880 / 24 / 26 / 10 | schedule: Quantized Strike, Pressure, Calibrate, Quantized Strike | `boss`, `quantized`. Scan: "My brain thinks he hits for eighty-eight. My brain thinks he has always hit for eighty-eight." |
 | `salamander` | SALAMANDER | 32 | 320 / 19 / 12 / 15 | Fill; Cable Wrap | ON HIS BACK. Scan: "My brain thinks he is playing lying down. My brain is a little jealous." |
 | `greg_stage` | GREG | 32 | none | Root Note (no effect) | `offMenu`. Scan: "My brain thinks that is a very nice bass." Nothing about the bass is said beyond that |
@@ -1091,10 +1093,10 @@ Checkers, and they are in armor.
 
 All names and lines are *(new)* except PONCHO and the two stickers the brief and PROGRESSION name.
 
-- **Gear layers.** The Demo Model, the Endorsement Bass, the Smoker Cab, the lanyard and the PONCHO each get
-  `<sheet>__<item id>` layers for Lucky and Phoenix, map and battle. Lucky's PONCHO has a clear hood: all three
-  eyes show. Diego's lanyard and PONCHO are listed in `tests/data.test.mjs` with the reason the plain sprite
-  stands (as Chapter 3's turtleneck is for him), unless the art slice has room.
+- **Gear layers.** The Demo Model, the Endorsement Bass and the Smoker Cab get `<sheet>__<item id>` layers on
+  Lucky's and Phoenix's battle sheets, where instruments and rigs show. The lanyard and the PONCHO get them on
+  the map and battle sheets both. The PONCHO is yellow and has no hood: all three of Lucky's eyes show. Diego
+  wears either with his plain sprite, as he does Chapter 3's turtleneck.
 - **Shops.** `ch04_merch_row`: Demo Model, Endorsement Bass, Brisket Smoker Cab, Festival Lanyard, Jumper
   Cables, Hotdish, Lighter, Coffee, Tupperware. `ch04_brisket`: Quantum Brisket, Artisanal Hydration, Gas Can,
   Rebar Corn Dog.
@@ -1151,7 +1153,11 @@ How the player is Bajonka. This is the one place the game shows her act, by Luck
   `roll`, `vault`, `climb`, `drop` (the three-point landing), `nose_nudge`, `gear_up`, `paws_extract`, `carry`
   (the mine, the toy, the emitter), `splice` (three frames, the wire strippers in her mouth), `set_down`,
   `form` (three frames and the pulled kick), `sit_plain`, `tense`, `ears_up`, `slump` and `facepaw`. The
-  headband is in every frame after `gear_up` except `sit_plain`. Her cream patch stays on her left.
+  moves are drawn from the side, and the ones she does at a counter have a toward and an away drawing
+  (`nose_nudge_down`, `nose_nudge_up`). The headband is its own sheet, `bajonka_ops_band`, with it in every
+  frame except `sit_plain`; the map's `solo.sheets` swaps to it once the stash is open. What she carries is
+  drawn at her mouth from `ops_carry` (`solo.carrySheet`), and what she sets down stays in the room
+  (`obj_ops_mine`, `obj_squeaky_toy`, `obj_ops_emitter`, `obj_laser_line`). Her cream patch stays on her left.
 - The pause menu is closed in solo: start opens a one-line window, "Management does not pause." *(new)*
 - Chapter 11's infiltration can use the same mode with a watcher whose `onSeen` matters. Whether she is on
   screen there is that chapter's question for Lucky. This spec does not answer it.
@@ -1169,8 +1175,7 @@ New songs, all synthesized from `src/audio/songs/`:
 | id | Use | Notes |
 |---|---|---|
 | `ch04_strip` | the Strip and the grounds | a bazaar in a hurry; `thin` gives up a voice indoors |
-| `ch04_bajonka` | the sequence | pizzicato and a snare with the snares off; stops dead at the boot |
-| `ch04_speaker` | Shannon's speaker | soft, acoustic, original, never named; plays under `ch04_bajonka` at 0.3 |
+| `ch04_bajonka` | the sequence | pizzicato and a snare with the snares off; stops dead at the boot. Shannon's speaker is a quiet voice inside it: soft, acoustic, original, never named |
 | `ch04_backstage` | the staging area | air conditioning with a chord in it |
 | `ch04_bring_it_back` | the opening round | in four, `swing: true`, 132 BPM; the bass is Earl: the root on every swung eighth |
 | `ch04_main_stage` | the Main Stage before the final | a house PA playing nothing in particular |

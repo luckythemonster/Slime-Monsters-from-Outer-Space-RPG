@@ -1,4 +1,113 @@
 {
+  "dev_ops_swing": {
+    "name": "Dev Swing",
+    "enemies": [
+      "dev_thrower"
+    ],
+    "canFlee": true,
+    "script": null,
+    "swing": true
+  },
+  "dev_ops_volley": {
+    "name": "Dev Volley",
+    "enemies": [
+      "dev_scat"
+    ],
+    "canFlee": true,
+    "script": null,
+    "swing": true
+  },
+  "ch04_scooters": {
+    "name": "Feral Scooters",
+    "enemies": [
+      "feral_scooter",
+      "feral_scooter",
+      "feral_scooter"
+    ],
+    "background": "strip",
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 9,
+    "script": "ch04_scooters"
+  },
+  "ch04_scooters_ambassador": {
+    "name": "Feral Scooters",
+    "enemies": [
+      "feral_scooter",
+      "brand_ambassador",
+      "feral_scooter"
+    ],
+    "background": "strip",
+    "canFlee": true,
+    "fixedXp": 30,
+    "fixedMoney": 9,
+    "script": "ch04_scooters"
+  },
+  "ch04_ad_blimp": {
+    "name": "THE AD BLIMP",
+    "enemies": [
+      "ad_blimp"
+    ],
+    "background": "strip",
+    "canFlee": true,
+    "fixedXp": 35,
+    "fixedMoney": 14,
+    "script": "ch04_ad_blimp"
+  },
+  "ch04_checkers": {
+    "name": "Wristband Checkers",
+    "enemies": [
+      "wristband_checker",
+      "wristband_checker"
+    ],
+    "background": "grounds",
+    "canFlee": true,
+    "fixedXp": 35,
+    "fixedMoney": 11,
+    "script": "ch04_checkers"
+  },
+  "ch04_hype": {
+    "name": "Hype Drone",
+    "enemies": [
+      "brand_ambassador",
+      "hype_drone",
+      "brand_ambassador"
+    ],
+    "background": "grounds",
+    "canFlee": true,
+    "fixedXp": 35,
+    "fixedMoney": 11,
+    "script": "ch04_hype"
+  },
+  "ch04_the_line": {
+    "name": "THE LINE",
+    "enemies": [
+      "the_line"
+    ],
+    "background": "grounds",
+    "canFlee": true,
+    "fixedXp": 35,
+    "script": "ch04_the_line"
+  },
+  "ch04_bring_it_back": {
+    "name": "THE POOPOOPEEPEE MAN",
+    "enemies": [
+      "session_guitar",
+      "ppp_man",
+      "earl_man",
+      "session_drums"
+    ],
+    "background": "side_stage",
+    "canFlee": false,
+    "noFlee": true,
+    "music": "ch04_bring_it_back",
+    "swing": true,
+    "toonStart": 50,
+    "fixedXp": 110,
+    "fixedMoney": 25,
+    "rewardLine": "A per diem, in an envelope marked OPENING ROUND.",
+    "script": "ch04_bring_it_back"
+  },
   "street_cop_duo": {
     "name": "Two Cops",
     "enemies": [

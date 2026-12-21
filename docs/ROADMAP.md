@@ -14,7 +14,10 @@ gets built, what each chapter needs from the engine, and what has to be remember
   `docs/chapters/CH03_DESIGN.md`. The van at the Library to the armchair in the apartment: the Library, the
   midpoint save in the van, then the mansion. It ends on `flags.ch3Complete`, a save, and a return to the title
   screen. The band is four again: Sticky in, Warner out. Shannon and Pete live in the apartment.
-- **Next:** Chapter 4, "Battle of the Bands". Spec first, from `docs/chapters/CH04_BRIEF.md`.
+- **Building:** Chapter 4, "Battle of the Bands", from its spec, `docs/chapters/CH04_DESIGN.md`. Part one is
+  in: the Strip, the kitchen where the player is Bajonka, the grounds and the opening round against the
+  poopoopeepee man, to the save after it. CONTINUE from that save shows TO BE CONTINUED. Part two is the lot,
+  the final and the stinger.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
@@ -45,8 +48,8 @@ What every chapter after the first stands on. Details are in `docs/ARCHITECTURE.
 
 1. **Chapter boundaries.** `src/engine/Chapters.js` is the one table: each chapter's complete flag and entry
    script. CONTINUE on a save with `flags.ch1Complete` runs `ch02_start`, one with `flags.ch2Complete` runs
-   `ch03_start`, and one with `flags.ch3Complete` runs `ch04_start`. Until Chapter 4 is built that script shows
-   the chapter card and TO BE CONTINUED, then returns to the title.
+   `ch03_start`, and one with `flags.ch3Complete` runs `ch04_start`. A chapter that is not built yet has a stub
+   there: the chapter card and TO BE CONTINUED, then the title.
 2. **Save versioning.** The save is `version: 2`. `migrateSave` steps an older save up on load. An old save is
    never refused. `tests/fixtures/save_ch1_end_v1.json` is a real version 1 save from the end of Chapter 1.
 3. **A way to start anywhere.** `tests/fixtures/chNN_start.json`, one per chapter start, built from a real

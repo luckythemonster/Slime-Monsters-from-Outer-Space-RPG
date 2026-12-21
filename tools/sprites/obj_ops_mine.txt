@@ -1,0 +1,29 @@
+# The mine, set down facing the room (16x16). Chapter 4, the sequence. It is a dull green curve on two wire legs.
+name: obj_ops_mine
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  G = #3c8c40     # body
+  g = #1c8c48     # shade
+  l = #9aa0a8     # legs, the cap
+  y = #f8d820     # embossed letters
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+................
+................
+................
+................
+................
+................
+......l..l......
+..kkkkkkkkkkkk..
+.kGGGGGGGGGGGGk.
+.kGyyGyyyGyyyGk.
+.kGGGGGGGGGGGGk.
+.kggggggggggggk.
+..kkkkkkkkkkkk..
+...l........l...
+..l..........l..
+................

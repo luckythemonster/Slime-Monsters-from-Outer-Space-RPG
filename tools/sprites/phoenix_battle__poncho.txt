@@ -1,0 +1,24 @@
+# Gear layer: the PONCHO on Phoenix's battle sprite. Yellow rain plastic over the body, one white snap. The hood is clear and is not drawn.
+name: phoenix_battle__poncho
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  j = #f8d820     # yellow rain plastic
+  D = #e88830     # its folds
+  w = #f8f8f8     # a snap
+
+piece vest: 12x10
+.jjj.....jjj
+..jjj...jjj.
+..jjjj..jjjj
+Djjjjj..jjjD
+Djjjjj..jjjD
+Djjjjj..jwjD
+Djjjjj..jjjD
+Djjjjj..jjjD
+Djjjjj..jjjD
+.DDDDD..DDD.
+
+place: frames: 0 1 2 3 4 5 6 9 10  piece: vest  at: 8,18
+place: frames: 7                   piece: vest  at: 10,18

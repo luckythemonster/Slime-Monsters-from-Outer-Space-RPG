@@ -8,7 +8,8 @@
 //               "buys": true,                           // false = SELL is hidden
 //               "sellRate": 0.5,                        // or "buyRate" (what the shop pays, × item price)
 //               "sellPrice": { "fried_pedalboard": 11 },  // or "buyPrices"; items.json `sell` also counts
-//               "refuse": ["half_ounce"] } }            // or "refuses"; key items and locked gear are always refused
+//               "refuse": ["half_ounce"],              // or "refuses"; key items and locked gear are always refused
+//               "labels": { "water": "ARTISANAL HYDRATION" } } }  // what this shop calls an item on its shelf
 //
 // Every field is optional. Prices come from items.json / equipment.json `price`.
 import { evaluate } from './Conditions.js';
@@ -38,6 +39,7 @@ export function normalizeShop(id, def = {}) {
     sellRate: Number(def.sellRate ?? def.buyRate ?? 0.5),
     sellPrice: { ...(def.buyPrices || {}), ...(def.sellPrice || {}) },
     refuse,
+    labels: { ...(def.labels || {}) },
   };
 }
 
@@ -141,8 +143,10 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
       const rows = ids.map((id) => {
         const d = defOf(id) || { name: id, desc: '' };
         const price = buyPrice(d);
-        const row = shopRow(nameOf(id), money(price), BUY_COLS);
-        return { id, price, label: row.label, hint: `${row.cut ? `${nameOf(id)}. ` : ''}${d.desc || ''}`, disabled: price > state.money };
+        // What the shop calls it on the shelf (the truck's water). The bag still calls it what it is.
+        const shelf = shop.labels[id] || nameOf(id);
+        const row = shopRow(shelf, money(price), BUY_COLS);
+        return { id, price, label: row.label, hint: `${row.cut ? `${shelf}. ` : ''}${d.desc || ''}`, disabled: price > state.money };
       });
       const i = await ui.menu(rows, { x: 8, y: 32, cancelable: true, selected: sel });
       if (i < 0) return;

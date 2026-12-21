@@ -1,0 +1,73 @@
+{
+  "ch04_gate": [
+    { "face": { "who": "checker", "toward": "player" } },
+    { "sfx": "validate" },
+    { "say": "Talent. Unsigned. Enjoy your access to the areas you have access to.", "who": "checker" },
+    { "deadline": { "label": "EVICTION", "value": "21 HOURS" } },
+    { "say": "Everybody here has a lanyard, man. Even the lanyards have lanyards.", "who": "diego" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "emote": { "who": "crew", "type": "…" } },
+    { "toast": "Tier 2 is open on the PRACTICE page.", "tip": true }
+  ],
+
+  "ch04_checker": [
+    { "say": "The areas you have access to are the areas you have access to.", "who": "checker" }
+  ],
+
+  "ch04_merch": [
+    { "shop": "ch04_merch_row" }
+  ],
+
+  "ch04_public_board": [
+    { "say": "A chalk copy of the bracket. The painted one is backstage.", "who": "narrator" },
+    { "say": "OPENING ROUND, SIDE STAGE: SLIME MONSTERS FROM OUTER SPACE v. THE POOPOOPEEPEE MAN.", "who": "narrator" }
+  ],
+
+  "ch04_kurt_table": [
+    { "say": "KURT BREEZESTEIN. Nobody is at the table. There is one shirt and an honor box.", "who": "narrator" },
+    { "say": "One size. It is a tarp.", "who": "narrator" },
+    { "if": "!flags.ch04_tonnage", "then": [
+      { "say": "The honor box: STICKERS, $5. DISQUALIFIED: EXCESSIVE TONNAGE.", "who": "narrator" },
+      { "if": "money >= 5", "then": [
+        { "choice": [
+          { "text": "Put $5 in the box", "then": [
+            { "take": { "money": 5 } },
+            { "sfx": "item" },
+            { "give": { "item": "sticker_tonnage", "toast": "Got the sticker DISQUALIFIED: EXCESSIVE TONNAGE." } },
+            { "set": { "flags.ch04_tonnage": true } }
+          ] },
+          { "text": "Leave it" }
+        ] }
+      ], "else": [
+        { "say": "The band does not have five dollars. The box does not judge.", "who": "narrator" }
+      ] }
+    ], "else": [
+      { "say": "There are five dollars in the honor box. Nobody has taken them.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch04_kurt_crate": [
+    { "say": "A crate of records with no labels.", "who": "narrator" },
+    { "if": "inventory.has('mystery_7inch')", "then": [
+      { "say": "There is a gap in the crate the width of one record.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch04_hospitality": [
+    { "if": "!flags.ch04_rationed", "then": [
+      { "say": "TALENT, UNSIGNED. One flat water per act, per day.", "who": "attendant" },
+      { "give": { "item": "water" } },
+      { "set": { "flags.ch04_rationed": true } }
+    ], "else": [
+      { "if": "inventory.has('session_wristband') && !flags.ch04_sessionWater", "then": [
+        { "say": "SESSION. One flat water per player.", "who": "attendant" },
+        { "wait": 700 },
+        { "say": "...Per wristband.", "who": "attendant" },
+        { "give": { "item": "water" } },
+        { "set": { "flags.ch04_sessionWater": true } }
+      ], "else": [
+        { "say": "Per act.", "who": "attendant" }
+      ] }
+    ] }
+  ]
+}

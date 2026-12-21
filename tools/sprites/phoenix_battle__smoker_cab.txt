@@ -1,0 +1,27 @@
+# Gear layer: the Brisket Smoker Cab on the floor in front of Phoenix's battle sprite. A steel smoker stood on end
+# with a speaker cut into it: black steel, a lit top, a red thermometer, and the coals are on. Nothing on the ko frame.
+name: phoenix_battle__smoker_cab
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  L = #9aa0a8     # steel, the lit top
+  m = #30303c     # black steel
+  d = #1c0c2c     # the door seams
+  s = #5c6068     # the cone
+  b = #d83030     # the thermometer
+  g = #e88830     # the coals are on
+
+piece cab: 8x9
+.kkkkkk.
+kLLLLLLk
+kkkkkkkk
+kmmkkmdk
+kmksskgk
+kmksskdk
+kbmkkmdk
+kmdmdmdk
+kkkkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10  piece: cab  at: 0,23

@@ -9,7 +9,7 @@ Everything story for Chapter 4 lives here: the beats, the build plan, the sidequ
 
 **Beats**
 1. EVICTION IN 24 HOURS. The Scout: "You guys are fully un-optimized! I love it!" A month's rent coupon; Diego reads the fine print: "What's this clause about an 'Acoustic Embargo'?" "A month?! Without playing? I'll literally melt!" / "Lucky... my landlord is going to change the locks tomorrow morning." / "Fine. We'll do it. Let's go sell out."
-2. *Playable Bajonka (silent, Toon 2).* Pete barks at drywall: "Good boy, Pete. You keep an eye on that wall." FRONT TOWARD ENEMY; a squeaky-toy detonator; a trip-laser. Scripted to fail: Pete steps over the laser; Shannon's boot. SQUEAK. KABOOM.
+2. *Playable Bajonka (silent, on screen, Toon 2).* Pete barks at drywall: "Good boy, Pete. You keep an eye on that wall." FRONT TOWARD ENEMY; a squeaky-toy detonator; a trip-laser. Scripted to fail: Pete steps over the laser; Shannon's boot. SQUEAK. KABOOM.
 3. Backstage. Greg: "Hey. I'm Greg. I play the root notes." Phoenix, a beat too long on his rig: "My brain thinks that's a nicer bass than mine." *(new, seed — canon, Lucky)* Alibi: "Stop socializing with the variables." / "You brought a defective custodial unit as a rhythm section." Bracket board: KURT BREEZESTEIN — DISQUALIFIED (EXCESSIVE TONNAGE) *(new, seed)*. Under it, in older paint than anything else on the board: THE FOURTH STATE, DISQUALIFIED (DETONATION). It is painted on, not chalked; the festival puts it up every year. Nobody in the band knows the name. *(new, seed; canon, Lucky: it pays off in Chapter 11)* Greg's bass is breathing; nobody mentions it. On Alibi's riser, under a dust cover, a drum machine with a serial plate: XXX-666. *(new, seeds; canon, Lucky)*
 4. *The opening round (the Side Stage, Toon 2).* The bracket puts the band against THE POOPOOPEEPEE MAN: a shock-rock frontman, his brother Earl on bass, and two session players in clean shirts who took the gig off a flyer. "Rock and roll got clean. Somebody has to bring poopoo and peepee back to rock and roll." *Mid-boss.* Afterward the board gains a line: THE POOPOOPEEPEE MAN, DISQUALIFIED (SANITATION). He never did anything. The session players are gone and their gear is still on stage. Earl is coiling cables. *(canon, Lucky; staging is proposal; see "The poopoopeepee man" below)*
 5. The Tall Guitarist judges. Diego: "It feels like a math test and a dentist appointment at the same time."
@@ -26,7 +26,9 @@ Everything story for Chapter 4 lives here: the beats, the build plan, the sidequ
 
 ## Build plan
 
-- **New:** playable Bajonka, silent, with traps (a sequence scripted to fail); the opening round against the
+- **New:** playable Bajonka, silent, with traps (a sequence scripted to fail). She is on screen for it, her
+  commando and martial arts background on full display: Lucky's one exception to "Nobody sees Bajonka do
+  anything". Also new: the opening round against the
   poopoopeepee man (see "The poopoopeepee man" below): the IMMINENT bar, scat syllables as thrown objects, a
   swung timing window, and the list under TALK with [Keep asking] / [That's enough]; dueling sets where the enemy
   is on a 4/4 grid and the party is on 13/8; THE FINGER, a meter with no enemy HP that fills on messy inputs.

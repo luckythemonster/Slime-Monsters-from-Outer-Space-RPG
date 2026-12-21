@@ -28,11 +28,31 @@
       "held": "flags.ch03_overdueTaken",
       "done": "flags.ch03_overdueDone",
       "item": "tab_overdue"
+    },
+    {
+      "id": "the_lot",
+      "chapter": 4,
+      "name": "THE LOT",
+      "from": "The bracket board, backstage.",
+      "line": "NOT ON THE BRACKET? LOT C. AFTER DARK. BRING GAS.",
+      "held": "flags.ch04_lotTaken",
+      "done": "flags.ch04_lotDone",
+      "item": "tab_the_lot"
+    },
+    {
+      "id": "two_waters",
+      "chapter": 4,
+      "name": "TWO WATERS",
+      "from": "Greg, backstage.",
+      "line": "TWO FLAT WATERS. NO RUSH.",
+      "held": "flags.ch04_watersTaken",
+      "done": "flags.ch04_watersDone",
+      "item": "tab_two_waters"
     }
   ],
   "credits": [
     { "chapter": 1, "item": "credit_ch01", "text": "CEDAR AVENUE, VOL. 4. TRACK 9. BASS: DALE NIXON." },
     { "chapter": 2, "item": "credit_ch02", "text": "CROP ROTATION / (SIDE B IS BLANK). BASS (D. NIXON)." },
-    { "chapter": 3, "item": "credit_ch03", "text": "GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON." }
+    { "chapter": 3, "item": "credit_ch03", "text": "GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON." }, { "chapter": 4, "item": "credit_ch04", "text": "THE ROOT CANALS, WITHDREW. BASS: DALE NIXON." }
   ]
 }

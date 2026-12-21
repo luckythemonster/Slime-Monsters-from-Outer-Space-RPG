@@ -56,6 +56,10 @@ export const STATUS = {
   YIELD_UP: { name: 'YIELD UP', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
   // PRACTICE, tier 1 (docs/PROGRESSION.md). Banter: the enemy's ATK is down 20%.
   HECKLED: { name: 'HECKLED', turns: 3, tick: 'round', icon: 'icon_heckled', bad: true, mods: { atkMult: 0.8 } },
+  // PRACTICE, tier 2 (docs/PROGRESSION.md). Heavy Aura: the enemy's ATK is down 25%.
+  HEAVY_AURA: { name: 'HEAVY AURA', turns: 3, tick: 'round', icon: 'icon_heckled', bad: true, mods: { atkMult: 0.75 } },
+  // Duct Tape: the next hit on the holder is absorbed, and that spends it.
+  TAPED: { name: 'TAPED', turns: 0, tick: 'never', icon: 'icon_hold_space', bad: false },
   // Flying Squirrel: flattened. The next PHYS hit on the holder misses, and that spends it.
   FLAT: { name: 'FLAT', turns: 0, tick: 'never', icon: 'icon_hiding', bad: false },
   // The Lighter: the first time the holder drops this fight, the room calls them back up (BattleModel.handleZero).
@@ -88,6 +92,16 @@ export const STATUS = {
   PAIRED: { name: 'PAIRED', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
   // The Smart Pane's Opaque: its DEF is up, which is a shield (Odd Accent's half again).
   OPAQUE: { name: 'OPAQUE', turns: 2, tick: 'round', icon: 'icon_deadpan', bad: false, mods: { defMult: 1.5 } },
+  // Chapter 4 (docs/chapters/CH04_DESIGN.md "Statuses").
+  // The Wristband Checker's Wrong Color: ITEM is closed until the end of the next round.
+  WRONG_COLOR: {
+    name: 'WRONG COLOR', turns: 2, tick: 'round', icon: 'icon_wrong_color', bad: true,
+    locks: [{ cmd: 'item', reason: 'That wristband does not get items.' }],
+  },
+  // The Ad Blimp, brought down where PHYS can reach it (BattleModel.attack, `traits.aloft`).
+  SAGGING: { name: 'SAGGING', turns: 2, tick: 'round', icon: 'icon_sagging', bad: true, sticky: true },
+  // The Ad Blimp's NOW LEASING: its DEF is up while the banner is out.
+  LEASING: { name: 'NOW LEASING', turns: 2, tick: 'round', icon: 'icon_leasing', bad: false, mods: { defMult: 1.5 } },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 

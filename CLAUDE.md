@@ -86,7 +86,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - **Brian is a brain in a jar and nobody mentions it.** No character says so. The word never appears. He never
   learns. It is never explained. His portrait is a normal guy; his sprite is the jar.
 - **Bajonka never speaks as a dog and is never explained.** She speaks only as a human, for one night, in
-  Chapter 10.
+  Chapter 10. She is seen at work once, in the kitchen in Chapter 4, where the player is her. That is Lucky's
+  exception. She does not speak there either.
 - **Ryan never comes back.** After Chapter 1 he has no lines and one caption, from behind a fence.
 - **The old band has no names.** A returning bandmate was cut from the game. Do not write one, name one, or
   add a second band on Planet California. `docs/design-proposals/` still names him in old text. That text is
@@ -133,11 +134,10 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   passed on the rerun. The section starts the rehearsal with the whole band at 1 HP and an unseeded RNG, and the
   check needs at least one command window. If the band is wiped before anyone gets a turn, the log is empty. If it
   recurs, seed the battle or wait for a command window before the wipe. Do not delete the check.
-- `tests/chapter2_wrong.mjs` section E timed out once on "game over → CONTINUE → the breach autosave → the boss
-  again → load out", then passed on the rerun. When the off-the-crash Riot Solo is won (about 3 times in 4 since
-  the drones were eased), the section sets up a 1 HP band, loses the boss on purpose, and retries it from the breach
-  autosave, which keeps the HP the set left. The retry uses an unseeded RNG and can lose again until the drive times
-  out. If it recurs, seed the retry or heal the band before it. Do not delete the check.
+- `tests/chapter2_wrong.mjs` section E used to time out now and then on "game over → CONTINUE → the breach autosave
+  → the boss again → load out". When the off-the-crash Riot Solo is won, the section sets up a 1 HP band and loses
+  the boss on purpose, and the breach autosave kept that 1 HP for the unseeded retry. The band now rests in that save
+  before CONTINUE. If the section times out again it is something new. Do not delete the check.
 - `tests/chapter2.mjs` hit a game over once in "Bajonka on the landing: step", then passed on the rerun. The
   trench fights had left Diego and Warner down, and the duster caught the band on the ramp before it reached the
   save point. The fights use an unseeded RNG. If it recurs, seed the trench fights or have the test heal before

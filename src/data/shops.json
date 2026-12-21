@@ -108,5 +108,37 @@
       "studded_cardigan"
     ],
     "buys": false
+  },
+  "ch04_merch_row": {
+    "name": "The Merch Row",
+    "keeper": "merch",
+    "greeting": "Everything is limited. Nothing is scarce.",
+    "items": [
+      "demo_model",
+      "endorsement_bass",
+      "smoker_cab",
+      "festival_lanyard",
+      "jumper_cables",
+      "hotdish",
+      "lighter",
+      "coffee",
+      "tupperware"
+    ],
+    "buys": false
+  },
+  "ch04_brisket": {
+    "name": "QUANTUM BRISKET",
+    "keeper": "brisket",
+    "greeting": "It is ready. It is also not ready.",
+    "labels": {
+      "water": "ARTISANAL HYDRATION"
+    },
+    "items": [
+      "quantum_brisket",
+      "water",
+      "gas_can",
+      "rebar_corn_dog"
+    ],
+    "buys": false
   }
 }

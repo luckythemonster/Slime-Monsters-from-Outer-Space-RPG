@@ -1,0 +1,683 @@
+# The staging area and the Side Stage. 16x16. Carpet, stage boards and the pit floor are opaque and edge-free
+# so they repeat. The wall tiles carry the cyan stripe at the same height so they line up.
+name: backstage
+tile: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # white
+  L = #c8ccd4     # gray light
+  m = #9aa0a8     # gray mid
+  d = #5c6068     # gray dark
+  s = #30303c     # shadow
+  e = #1c0c2c     # eternity (deep shade)
+  n = #142050     # navy
+  j = #3c5c9c     # denim
+  J = #24386c     # denim dark
+  h = #7c4c2c     # brown
+  H = #48281c     # brown dark
+  t = #c89060     # tan (dust)
+  c = #f0dcb0     # cream (canvas, sun)
+  i = #f0c8a0     # skin (pale dust)
+  y = #f8d820     # yellow
+  o = #e88830     # orange (rust, sun)
+  r = #d83030     # red
+  b = #a84838     # brick
+  B = #6c2828     # brick dark
+  l = #cc6c50     # brick light
+  p = #ff5fd2     # pink (neon)
+  P = #ff9ae6     # pink light
+  D = #b0308c     # pink dark
+  g = #39ff8a     # green (neon)
+  G = #1c8c48     # green dark
+  v = #3c8c40     # dumpster green
+  C = #40e0f0     # cyan
+  u = #6c7890     # slush
+  N = #bcd0ec     # snow
+  S = #8ca4cc     # snow shadow
+
+tile bs_void:   # outside the room
+solid: true
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+
+tile bs_wall_top:
+solid: true
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+LLLLLLLLLLLLLLLL
+dddddddddddddddd
+dddddddddddddddd
+dddddddddddddddd
+
+tile bs_wall:   # branded, and cold
+solid: true
+kkkkkkkkkkkkkkkk
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+kkkkkkkkkkkkkkkk
+
+tile bs_wall_logo:
+solid: true
+kkkkkkkkkkkkkkkk
+ssssssssssssssss
+sssCCCCCCCCCCsss
+sssCnnnnnnnnCsss
+sssCnnCCCCnnCsss
+sssCnnCCCCnnCsss
+sssCnnCCCCnnCsss
+sssCnnnnnnnnCsss
+sssCCCCCCCCCCsss
+ssssssssssssssss
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+kkkkkkkkkkkkkkkk
+
+tile bs_wall_vent:   # the air conditioning
+solid: true
+kkkkkkkkkkkkkkkk
+ssssssssssssssss
+ssLLLLLLLLLLLLss
+ssLddddddddddLss
+ssLkkkkkkkkkkLss
+ssLddddddddddLss
+ssLkkkkkkkkkkLss
+ssLddddddddddLss
+ssLLLLLLLLLLLLss
+ssssssssssssssss
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+kkkkkkkkkkkkkkkk
+
+tile bs_wall_board:   # the bracket board, painted
+solid: true
+kkkkkkkkkkkkkkkk
+sdddddddddddddds
+sdwwwwwwwwwwwwds
+sdwkkwkkkwkkkwds
+sdwwwwwwwwwwwwds
+sdwwkkkwkkkwkwds
+sdwwwwwwwwrrrwds
+sdwkkwkkkwrrrwds
+sdwwwwwwwwrrrwds
+sdddddddddddddds
+CCCCCCCCCCCCCCCC
+CCCCCCCCCCCCCCCC
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+kkkkkkkkkkkkkkkk
+
+tile bs_door:   # a door that is not open yet
+solid: true
+kkkkkkkkkkkkkkkk
+ssLLLLLLLLLLLLss
+ssLddddddddddLss
+ssLddggggggddLss
+ssLddggggggddLss
+ssLddggggggddLss
+ssLddddddddddLss
+ssLddddddddddLss
+ssLddddddddddLss
+ssLddddddddydLss
+CCLddddddddddLCC
+CCLddddddddddLCC
+nnLddddddddddLnn
+nnLddddddddddLnn
+nnLddddddddddLnn
+kkLLLLLLLLLLLLkk
+
+tile bs_doorway:
+solid: false
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLeeeeeeeeeeeeLL
+LLJJJJJJJJJJJJLL
+LLJJJJJJJJJJJJLL
+LLJJJJJJJJJJJJLL
+LLJJJJJJJJJJJJLL
+
+tile bs_carpet:
+solid: false
+jJJJJJJJJjJJJJJJ
+JJJJJJJJJJJJJJJJ
+JJJJjJJJJJJJJJJn
+JJJJJJJJJJJJJJJJ
+JJJJJJJnJJJJnJJJ
+JJJjJJJJJJJJJJJJ
+JJJJJJJJJJJJjJJJ
+jJJJJJJjJJJJJJJj
+JJJJJJJJJJJJJJjn
+JJJJJJjJJJJJJJJJ
+JJJjJJJJJJJJJJJJ
+JJJJJJJJJJJJJJJJ
+JJJJnJJJJJJJJJJj
+JJJJJJJJJJJJjJJJ
+JJJJJJJJJJJJJJJJ
+JJJjJJnJJJJJJJJJ
+
+tile bs_carpet_b:
+solid: false
+JjJJJJJJJJJJJJJJ
+JJJJJJJJJJJJJJJJ
+JjnJJJJJJJJJJJJJ
+JJJJJnJJJJJJJJJJ
+JJJJJJJJJJJJJJJJ
+JJJJJJJJJJJjJjJJ
+JJJJJJJJjJJJJJJJ
+JJJJJJJjJJJJJJJJ
+JJJJJJJJJJJJJJJJ
+JJJJJJJnJJJJnJJJ
+JJJJJjJJJJJJJJjJ
+JJJJjJJnJJJjJJJj
+JJJJJjJJJJJJJJJJ
+JJJJJjJJJJJJJJjJ
+JJJJJJJJJJJjJJJJ
+JJJJJJJjJJJJnJJJ
+
+tile bs_tape:   # cable runs taped in straight lines
+solid: false
+JJJJJJJJJjJJJJJJ
+JJJJJJJJJJJnJJJJ
+JnJJJJJJjJJJJnJJ
+JJJJJjJJJJJJJJJJ
+JLLJjJLLJJnLLJJJ
+JLLJJjLLJJJLLjJJ
+kLLkkkLLkkkLLkkk
+sLLsssLLsssLLsss
+kLLkkkLLkkkLLkkk
+kLLkkkLLkkkLLkkk
+JLLJJJLLJJJLLJJJ
+JLLJJJLLjJJLLJJJ
+JJJJJjJJJJJJJJJJ
+JJnJJJjJJJJJJJJJ
+JJJJJJJJJJJJJJJJ
+JJJJJJJJJJJJJJJJ
+
+tile bs_tape_v:
+solid: false
+JJJJJJkskkJJJJJJ
+JJJJLLLLLLLLJJJJ
+JnJJLLLLLLLLJnJJ
+JJJJJjkskkJJJJJJ
+JJjJjJkskknJJJJJ
+JJJJJjkskkJJJjJJ
+jJJJLLLLLLLLJJJJ
+JJJjLLLLLLLLJJjj
+JJJJJJkskkJJJJJJ
+JJJJJJkskkJJJJJJ
+JJJJJJkskkJJJJJJ
+JJJJLLLLLLLLJJJJ
+JJJJLLLLLLLLJJJJ
+JJnJJJkskkJJJJJJ
+JJJJJJkskkJJJJJJ
+JJJJJJkskkJJJJJJ
+
+tile bs_bench_l:   # a sleek bench
+solid: true
+JJJjJnJJJJJJJJJJ
+JJJJJJJJJJjJJJJJ
+JJJJJJJJJJJJJjJJ
+JjJJJnJJJJJJJJJJ
+JJJJJJJJJnJJJJJJ
+LLCCCCCCCCCCCCCC
+LLwwwwwwwwwwwwww
+LLwwwwwwwwwwwwww
+LLwwwwwwwwwwwwww
+LLwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+JnddJJjJJJJJJJJJ
+jJddJJJJJJJJJJJJ
+JJddJjJJJJjJJJnJ
+JJJJJJJJJJJJjJJJ
+
+tile bs_bench_m:
+solid: true
+JJJjJnJJJJJJJJJJ
+JJJJJJJJJJjJJJJJ
+JJJJJJJJJJJJJjJJ
+JjJJJnJJJJJJJJJJ
+JJJJJJJJJnJJJJJJ
+CCCCCCCCCCCCCCCC
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+JnjJJJjJJJJJJJJJ
+jJJJJJJJJJJJJJJJ
+JJJJJjJJJJjJJJnJ
+JJJJJJJJJJJJjJJJ
+
+tile bs_bench_r:
+solid: true
+JJJjJnJJJJJJJJJJ
+JJJJJJJJJJjJJJJJ
+JJJJJJJJJJJJJjJJ
+JjJJJnJJJJJJJJJJ
+JJJJJJJJJnJJJJJJ
+CCCCCCCCCCCCCCLL
+wwwwwwwwwwwwwwLL
+wwwwwwwwwwwwwwLL
+wwwwwwwwwwwwwwLL
+wwwwwwwwwwwwwwLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+JnjJJJjJJJJJddJJ
+jJJJJJJJJJJJddJJ
+JJJJJjJJJJjJddnJ
+JJJJJJJJJJJJjJJJ
+
+tile bs_chair:   # a folding chair
+solid: true
+JJJJJjJjJjJJJJJJ
+JjJJJJJJJJJJJJJJ
+jJJJddddddddJJJJ
+JJJJddddddddJJJJ
+JJJJdnJnnjJdJnJJ
+JJJJdJjJJJJdJJJJ
+JJJJdJJJJJJdJJJJ
+JJJJdJJJJJJdJJJJ
+JJJmmmmmmmmmmJJJ
+JJJmmmmmmmmmmJJJ
+JJJmmmmmmmmmmJJJ
+JJJddJJJJJJddJJJ
+JjJddJJJJjJddJJJ
+JJJddJJJjJJddJJJ
+JJJddJJJJJjddJjJ
+JJJJJJJJJJJJJJJJ
+
+tile bs_riser:   # Alibi's riser
+solid: false
+LLLLLLLLLLLLLLLL
+dddddddddddddddd
+ddddsddddddddddd
+dddddddddddddddd
+dddddddddddddddd
+dddddddddddddddd
+ddddddddddddsddd
+sddddddddddddddd
+ddddddddddddddsd
+dddddddddddddddd
+dddsdddddddddddd
+dddddddddddddddd
+ddddddddddddddds
+ddddddddddddsddd
+dddddddddddddddd
+dddsdddddddddddd
+
+tile bs_riser_edge:
+solid: true
+LLLLLLLLLLLLLLLL
+dddddddddddddddd
+dsdddddddddddddd
+dddddddddddddddd
+dddddddddddddddd
+dddddddddddsdsdd
+ddddddddsddddddd
+dddddddsdddddddd
+dddddddddddddddd
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+ssssssssssssssss
+ssyysssyysssyyss
+ssyysssyysssyyss
+ssyysssyysssyyss
+ssssssssssssssss
+
+tile bs_array:   # the Rhythm Array
+solid: true
+LLLLLLLLLLLLLLLL
+dddddddddddddddd
+dLLLLLLLLLLLLLLd
+dLkkkkkkkkkkkkLd
+dLkCkgkCkCkgkkLd
+dLkkkkkkkkkkkkLd
+dLkkkkkkkkkkkkLd
+dLkCkgkCkCkgkkLd
+dLkkkkkkkkkkkkLd
+dLkkkkkkkkkkkkLd
+dLkCkgkCkCkgkkLd
+dLkkkkkkkkkkkkLd
+dLkkkkkkkkkkkkLd
+dLLLLLLLLLLLLLLd
+dddddddddddddddd
+ddddddddddddsddd
+
+tile bs_cover:   # something under a dust cover
+solid: true
+LLLLLLLLLLLLLLLL
+dddddddddddddddd
+ddLLLLLLLLLLLLdd
+dmLLLLLLLLLLLLmd
+dmmmdmmmdmmdmmmd
+dmmmdmmmdmmdmmmd
+dmmmdmmmdmmdmmmd
+dmmmdmmmdmmdmmmd
+smmmdmmmdmmdmmmd
+dmmmdmmmdmmdmmmd
+dmmmdmmmdmmdmmmd
+dmmmdmmmdmmdmmms
+dmmmdmmmdmmykymd
+dmmmdmmmdmmyyymd
+dmmmmmmmmmmmmmmd
+ddsddddddddddddd
+
+tile bs_case:
+solid: true
+JJJJJJnJJJJJJJJJ
+JJJJJJJJJJJJJJJJ
+JJJJJJJJJJJJJJJJ
+JJJJJJJnJJJJJJJJ
+JnJJJjJjjJJJJjjJ
+JJJJJJjJJJJJJJjJ
+JLLLLLLLLLLLLLLJ
+JLssssssssssssLJ
+JLssssssssssssLJ
+JLssssLLLLssssLJ
+JLssssLLLLssssLJ
+JLssssssssssssLJ
+JLssssssssssssLJ
+JLssssssssssssLJ
+JLLLLLLLLLLLLLLJ
+JJJJJJJjJJJJJJJJ
+
+tile bs_monitor:   # a screen that shows the Main Stage
+solid: true
+JJkkkkkkkkkkkkJJ
+JJknnnnnnnnnnkJJ
+JJknCCCCnnnnnkJJ
+JJknCCCCnpppnkJJ
+JnknCCCCnpppnkjJ
+JJknnnnnnnnnnkjJ
+JLkkkkkkkkkkkkLJ
+JLssssssssssssLJ
+JLssssssssssssLJ
+JLssssLLLLssssLJ
+JLssssLLLLssssLJ
+JLssssssssssssLJ
+JLssssssssssssLJ
+JLssssssssssssLJ
+JLLLLLLLLLLLLLLJ
+JJJJJJJjJJJJJJJJ
+
+tile st_floor:   # a low stage
+solid: false
+hhhHhhhhhhhhhhhh
+hhhHthhhhhhhhhhh
+hhhHhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+hhhhhhhhhHhhhhhh
+hhthhhhhhHhhhhhh
+hhhhhhhhhHhhhhhh
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhhhH
+hhhhhhhhthhhhhhH
+hhhhhhhhhhhhhhhH
+HHHHHHHHHHHHHHHH
+hhhhhHhhhhhhhhhh
+hhhthHhhhhhhhhhh
+hhhhhHhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile st_floor_b:
+solid: false
+hhhhhhHhhhhhhhhh
+hthhhhHhhhhhhhhh
+hhhhhhHhhhhhhhhh
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhHhhh
+hhthhhhhhhhhHhhh
+hhhhhhhhhhhhHhhh
+HHHHHHHHHHHHHHHH
+hhHhhhhhhhhhhhhh
+hhHhhhhhhhhhhhhh
+hhHhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+hhhhhhhhHhhhhhhh
+hhhhhhhhHhhthhhh
+hhhhhhhhHhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile st_lip:
+solid: true
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+ksskksskksskkssk
+ksskksskksskkssk
+ksskksskksskkssk
+ksskksskksskkssk
+ksskksskksskkssk
+ksskksskksskkssk
+ksskksskksskkssk
+ksskksskksskkssk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+
+tile st_steps:
+solid: false
+tttttttttttttttt
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+tttttttttttttttt
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+tttttttttttttttt
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+tttttttttttttttt
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+
+tile st_pit:   # a floor for sixty
+solid: false
+dkssssssssssssss
+ssssssssssssssss
+skssdsssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssskssss
+ssssssssksssssss
+ssssssssssssssss
+ssssssssssssssds
+ssssssssssssssss
+sssdssssssssssss
+ssssssssssssssss
+sssssssssssssssd
+ssssskssssssdsss
+ssssssssssskssss
+sssdssssssssssss
+
+tile st_pit_b:
+solid: false
+sdssssssssssssss
+ssssssssssssssss
+sdsssssssssssssk
+ssssssssssssssss
+ssssssskssssksss
+sssssssssssdsdss
+ssssssssdsssssss
+ssssssssssssssss
+sssssssssssssssk
+ssssssssssssssss
+ssssssssssssssds
+ssssssssssssssss
+ssssksssssssssss
+sssssdssssssssss
+sssssssssssdssss
+ssssssksssssssss
+
+tile st_curtain:
+solid: true
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+BBBbbbBBBbbbBBBb
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile st_table_l:   # the judges' table for this round
+solid: true
+ssssssssssssssss
+sssssssssssddsss
+sdsssssssssssdss
+ssssssssssssssss
+ssksssssssdsssss
+cccccccccccccccc
+cccccccccccccccc
+cccccccccccccccc
+cccccccccccccccc
+tttttttttttttttt
+tttttttttttttttt
+sddsssskssssssss
+sddsssksssssssss
+sddsssssssssssss
+sddsssssssssssss
+sddsssssssssksks
+
+tile st_table_r:
+solid: true
+ssssssssssssssss
+sssssssssssddsss
+sdssssrlrrsssdss
+ssssssrrrrssssss
+ssksssrrrrdsssss
+ccccccrrrrcccccc
+cccccccccccccccc
+cccccccccccccccc
+cccccccccccccccc
+tttttttttttttttt
+tttttttttttttttt
+sssssssksssssdds
+sssssskssssssdds
+ssdssssssssssdds
+sssssssssssssdds
+sssssssssssskdds
+
+tile st_amp:   # still on
+solid: true
+hhhhhhhhhHhhhhhh
+hhhhhhhthHhhhhhh
+hhhhhhhhhHhhhhhh
+HHddddddddddddHH
+hhdLkLkLkLkLrdhH
+hhdLLLLLLLLLLdhH
+hhdkkkkkkkkkkdhH
+HHdkskskskskkdHH
+hhdkkkkkkkkkkdhh
+hhdkskskskskkdhh
+hhdkkkkkkkkkkdhh
+HHdkskskskskkdHH
+hhdkkkkkkkkkkdhh
+hhdkskskskskkdht
+hhddddddddddddhh
+HHHHHHHHHHHHHHHH
+
+tile st_stand_g:
+solid: true
+hhhhhhhhhhhhhhhH
+hhhhhhhLhhhhhhhH
+hhhhhhhhhhhhhhhH
+HHHHHHHhhHHHHHHH
+hhhhhHhhhhhhhhhh
+hhhhhHhhhhhthhhh
+hhhhhHhhhhhhhhhh
+HHHHHHrrrrHHHHHH
+hhhhhhrrrrhHhhhh
+thhhhhrrrrhHhhhh
+hhhhhhrrrrhHhhhh
+HHHHHHrrrrHHHHHH
+hHhhhhrrrrhhhhhh
+hHhhhhhddhhhhhth
+hHhhhddddddhhhhh
+HHHHHHHHHHHHHHHH
+
+tile st_stand_d:
+solid: true
+hhhhhhhhhhhhhhhH
+hhhhhhhLhhhhhhhH
+hhhhhhhhhhhhhhhH
+HHHHHHHhhHHHHHHH
+hhhhhHhhhhhhhhhh
+hhhhhHhhhhhthhhh
+hhhhhHhhhhhhhhhh
+HHHHHHccccHHHHHH
+hhhhhhcccchHhhhh
+thhhhhcccchHhhhh
+hhhhhhcccchHhhhh
+HHHHHHccccHHHHHH
+hHhhhhcccchhhhhh
+hHhhhhhddhhhhhth
+hHhhhddddddhhhhh
+HHHHHHHHHHHHHHHH

@@ -1,0 +1,45 @@
+# Gear layer: the PONCHO on Lucky's map sprite. Yellow rain plastic over the body, one white snap. The hood is clear and is not drawn: all three eyes show.
+name: lucky__poncho
+layer: lucky
+frame: 16x24
+palette:
+  . = transparent
+  j = #f8d820     # yellow rain plastic
+  D = #e88830     # its folds
+  w = #f8f8f8     # a snap
+
+piece front: 8x4
+Djj..jjD
+Djj..wjD
+Djj..jjD
+Djj..jjD
+
+piece back: 8x4
+DjjjjjjD
+DjjwwjjD
+DjjwwjjD
+DjjjjjjD
+
+piece side: 8x4
+DjjjjjjD
+DjjjjjjD
+DjjjjjjD
+DjjjjjjD
+
+piece melt: 8x3
+Djj..jjD
+Djj..wjD
+Djj..jjD
+
+piece pop: 6x4
+Dj..jD
+Dj..wD
+Dj..jD
+Dj..jD
+
+place: frames: 0 1 2 12 13 14 15 16  piece: front  at: 4,14
+place: frames: 17                    piece: front  at: 4,15
+place: frames: 3 4 5                 piece: back   at: 4,14
+place: frames: 6 7 8                 piece: side   at: 5,14
+place: frames: 9                     piece: melt   at: 4,14
+place: frames: 11                    piece: pop    at: 5,14

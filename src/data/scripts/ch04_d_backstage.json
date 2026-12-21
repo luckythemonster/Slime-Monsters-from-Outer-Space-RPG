@@ -1,0 +1,136 @@
+{
+  "ch04_waiting_room": [
+    { "camera": { "pan": { "x": 88, "y": 56, "ms": 900 } } },
+    { "camera": { "pan": { "x": 40, "y": 168, "ms": 800 } } },
+    { "camera": { "pan": { "x": 248, "y": 56, "ms": 1000 } } },
+    { "wait": 300 },
+    { "camera": { "follow": "player" } },
+    { "sfx": "tin_clank" },
+    { "say": "I see the local biological hazard has arrived. Try not to track your slime onto the cable runs.", "who": "alibi" },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_rage" } },
+    { "emote": { "who": "player", "type": "!" } },
+    { "run": "ch04_nice_bassist" }
+  ],
+
+  "ch04_nice_bassist": [
+    { "move": { "who": "greg", "to": { "x": 13, "y": 12, "first": "x" } } },
+    { "face": { "who": "greg", "toward": "player" } },
+    { "face": { "who": "player", "toward": "greg" } },
+    { "say": "Hey. I'm Greg. I play the root notes. Good to see you guys made the bracket.", "who": "greg" },
+    { "fieldStatus": { "who": "lucky", "clear": true } },
+    { "say": "...Thanks?", "who": "lucky" },
+    { "sfx": "click" },
+    { "give": { "item": "water" } },
+    { "say": "Really dug the footage of you guys at that library show. The telepathic vegetable argument? Brilliant stagecraft. Very disruptive.", "who": "greg", "small": true },
+    { "face": { "who": "phoenix", "toward": "greg_rig" } },
+    { "wait": 1400 },
+    { "say": "My brain thinks that's a nicer bass than mine.", "who": "phoenix" },
+    { "say": "Greg. Focus. We are executing a precision audio schematic in ten minutes. Stop socializing with the variables.", "who": "alibi" },
+    { "move": { "who": "greg", "to": { "x": 20, "y": 5, "first": "y" } } },
+    { "face": { "who": "greg", "dir": "down" } },
+    { "anim": { "who": "alibi", "key": "alibi_stand" } },
+    { "sfx": "thud_low" },
+    { "face": { "who": "alibi", "toward": "sticky" } },
+    { "say": "You brought a defective custodial unit as a rhythm section. You aren't playing music. You're just generating friction.", "who": "alibi" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "say": "We'll see how the judges score the friction, Alibi.", "who": "lucky" },
+    { "face": { "who": "alibi", "dir": "down" } },
+    { "set": { "flags.metGreg": true } },
+    { "deadline": { "label": "EVICTION", "value": "18 HOURS" } }
+  ],
+
+  "ch04_backstage_enter": [
+    { "if": "flags.ch04_midpoint && !flags.ch04_secondHalf", "then": [
+      { "run": "ch04_to_be_continued" }
+    ] }
+  ],
+
+  "ch04_to_be_continued": [
+    { "caption": "TO BE CONTINUED", "ms": 1800, "style": "plain" },
+    { "title": true }
+  ],
+
+  "ch04_alibi": [
+    { "if": "flags.metGreg && !flags.ch04_alibiAnswered", "then": [
+      { "set": { "flags.ch04_alibiAnswered": true } },
+      { "say": "Ten minutes is a measurement. Not an invitation.", "who": "alibi" }
+    ], "else": [
+      { "say": "He does not look up.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch04_salamander": [
+    { "say": "He is looking at the carpet. The carpet is winning.", "who": "narrator" }
+  ],
+
+  "ch04_greg_rig": [
+    { "say": "A clean amp. Every knob at noon.", "who": "narrator" }
+  ],
+
+  "ch04_greg": [
+    { "if": "flags.ch04_watersDone", "then": [
+      { "say": "Good luck out there. I mean it.", "who": "greg" }
+    ], "else": [
+      { "if": "flags.ch04_watersTaken", "then": [
+        { "if": "inventory.count('water') >= 2", "then": [
+          { "take": { "item": "water", "qty": 2 } },
+          { "say": "Two. You're the best. Sal says thanks.", "who": "greg" },
+          { "say": "Salamander has not moved.", "who": "narrator" },
+          { "say": "Take one of mine. You look evaporated.", "who": "greg" },
+          { "give": { "item": "sparkling_water" } },
+          { "set": { "flags.ch04_watersDone": true, "flags.ch04_watered": true } }
+        ], "else": [
+          { "say": "Two flat waters. No rush.", "who": "greg" }
+        ] }
+      ], "else": [
+        { "say": "Hey, could I ask a thing? The rhythm section's dry. Hospitality rations by wristband, and mine says SIGNED, which gets sparkling. Sal can't do bubbles. Two flat waters. No rush.", "who": "greg" },
+        { "choice": [
+          { "text": "Sure", "then": [
+            { "give": { "item": "tab_two_waters" } },
+            { "set": { "flags.ch04_watersTaken": true } }
+          ] },
+          { "text": "Later" }
+        ] }
+      ] }
+    ] }
+  ],
+
+  "ch04_cover": [
+    { "insert": { "sprite": "obj_xxx666_plate", "text": "A serial plate, where the cover rides up. XXX-666." } },
+    { "if": "!flags.ch04_sawRig", "then": [
+      { "say": "My brain thinks we should not lift that.", "who": "phoenix" },
+      { "set": { "flags.ch04_sawRig": true } }
+    ] }
+  ],
+
+  "ch04_board": [
+    { "insert": { "sprite": "obj_bracket", "text": "OPENING ROUND, SIDE STAGE: SLIME MONSTERS FROM OUTER SPACE v. THE POOPOOPEEPEE MAN." } },
+    { "insert": { "sprite": "obj_bracket", "text": "GREAT BIG THING CRAWLING ALL OVER ME: BYE (SPONSOR'S DISCRETION)." } },
+    { "insert": { "sprite": "obj_bracket", "text": "KURT BREEZESTEIN, DISQUALIFIED (EXCESSIVE TONNAGE)." } },
+    { "if": "flags.ch04_roundOne", "then": [
+      { "insert": { "sprite": "obj_bracket", "text": "THE POOPOOPEEPEE MAN, DISQUALIFIED (SANITATION)." } },
+      { "say": "The paint is wet.", "who": "narrator" }
+    ] },
+    { "insert": { "sprite": "obj_bracket", "text": "THE FOURTH STATE, DISQUALIFIED (DETONATION)." } },
+    { "say": "This line is paint, and older than the board's other paint. Somebody puts it up every year.", "who": "narrator" },
+    { "insert": { "sprite": "obj_bracket", "text": "THE ROOT CANALS, WITHDREW. BASS: DALE NIXON." } },
+    { "if": "!flags.ch04_linerNotes", "then": [
+      { "give": { "item": "credit_ch04" } },
+      { "set": { "flags.ch04_linerNotes": true } },
+      { "say": "My brain thinks Dale Nixon would have stayed.", "who": "phoenix" }
+    ] },
+    { "if": "!flags.ch04_lotTaken", "then": [
+      { "say": "A flyer pinned to the frame, with tabs. NOT ON THE BRACKET? LOT C. AFTER DARK. BRING GAS.", "who": "narrator" },
+      { "choice": [
+        { "text": "Take a tab", "then": [
+          { "sfx": "tear" },
+          { "give": { "item": "tab_the_lot" } },
+          { "set": { "flags.ch04_lotTaken": true } }
+        ] },
+        { "text": "Leave it" }
+      ] }
+    ], "else": [
+      { "say": "A flyer pinned to the frame. One tab is gone.", "who": "narrator" }
+    ] }
+  ]
+}

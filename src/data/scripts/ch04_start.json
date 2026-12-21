@@ -1,8 +1,104 @@
 {
   "ch04_start": [
     { "camera": { "fade": "out", "ms": 300 } },
-    { "caption": "CHAPTER 4\nBATTLE OF THE\nBANDS", "ms": 2400, "style": "flyer" },
-    { "caption": "TO BE CONTINUED", "ms": 1800 },
-    { "title": true }
+    { "set": { "chapter": 4, "flags.ch4Started": true, "vars.ch04SaveBase": "vars.saveCount", "meter": 50 } },
+    { "party": { "heal": true } },
+    { "card": { "lines": ["CHAPTER 4", "BATTLE OF THE BANDS"], "pattern": "space", "ms": 3600, "skipAfter": 1200, "sprite": "van_map" } },
+    { "caption": "TWENTY-NINE DAYS LATER", "ms": 2000, "style": "tape" },
+    { "teleport": { "map": "ch04_strip", "x": 3, "y": 13, "facing": "right", "fade": false } },
+    { "camera": { "fade": "in", "ms": 600 } },
+    { "camera": { "pan": { "x": 328, "y": 152, "ms": 1600 } } },
+    { "wait": 500 },
+    { "camera": { "pan": { "x": 56, "y": 216, "ms": 1200 } } },
+    { "camera": { "follow": "player" } },
+    { "say": "South by South-Wasteland. A festival that ate a bazaar.", "who": "narrator" },
+    { "sfx": "stool_scrape" },
+    { "move": { "who": "player", "path": "RRR", "speed": 260, "band": true } },
+    { "emote": { "who": "player", "type": "…" } },
+    { "emote": { "who": "diego", "type": "…" } },
+    { "sfx": "phone_buzz" },
+    { "insert": { "sprite": "obj_phone", "screen": { "x": 12, "y": 23, "w": 72, "h": 92 }, "pages": [["THE TOWERS", "UNIT 4"], ["RENT DUE", "$2,112"], ["BALANCE", "$4"], ["EVICTION", "IN 24 HOURS"]] } },
+    { "deadline": { "label": "EVICTION", "value": "24 HOURS" } },
+    { "say": "My brain thinks I am evaporating. My brain thinks that is the smaller problem.", "who": "phoenix", "portrait": "phoenix_melting" },
+    { "toast": "MELTING. Phoenix loses a little every round out here. Shade and water stop it.", "tip": true },
+    { "say": "We just have to find the loading dock, man.", "who": "diego" }
+  ],
+
+  "ch04_strip_enter": [
+    { "if": "flags.ch04_signed && !flags.ch04_kaboom", "then": [
+      { "caption": "MEANWHILE", "ms": 1600, "style": "tape" },
+      { "run": "ch04_usurper" }
+    ] }
+  ],
+
+  "ch04_scout": [
+    { "move": { "who": "player", "to": { "x": 43, "y": 3, "first": "y" }, "band": true } },
+    { "face": { "who": "player", "dir": "right" } },
+    { "spawn": { "id": "scout", "sprite": "scout", "x": 46, "y": 3, "facing": "left" } },
+    { "sfx": "pa_ding" },
+    { "move": { "who": "scout", "path": "L" } },
+    { "say": "Whoa! Stop the metrics! Look at this organic grit! You guys are fully un-optimized! I love it!", "who": "scout" },
+    { "say": "Uh... thanks, man. We're just trying to find the loading dock for the battle of the bands.", "who": "diego" },
+    { "move": { "who": "scout", "path": "L" } },
+    { "say": "I can streamline that journey, brother. I'm scouting raw IP for the Main Stage. We need authentic, un-synergized noise to pivot our demographic.", "who": "scout" },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_rage" } },
+    { "say": "We don't care about your demographic pivot. We just need to know if the prize money is real.", "who": "lucky", "portrait": "lucky_rage" },
+    { "insert": { "sprite": "obj_coupon_holo" } },
+    { "say": "Oh, the ROI is massive! The grand prize is a fully validated, non-transferable corporate coupon. Good for exactly one standard month's rent at any Vanguard-approved housing sector.", "who": "scout" },
+    { "say": "My brain thinks that is the most beautiful thing I have ever seen.", "who": "phoenix" },
+    { "say": "Just sign right here to enter the bracket. Fast-track your synergy.", "who": "scout" },
+    { "say": "Whatever. If it pays Phoenix's rent, we'll play.", "who": "lucky" },
+    { "insert": { "sprite": "obj_clipboard_holo" } },
+    { "say": "Hold up, man. What's this clause about an 'Acoustic Embargo'?", "who": "diego" },
+    { "say": "Standard industry protection! By accepting the prize, you legally agree to a thirty-day non-compete gag order. You can't play, broadcast, or synthesize music for a month, or the coupon is voided and the Vanguard repossesses your organs!", "who": "scout" },
+    { "sfx": "click" },
+    { "camera": { "shake": 300, "intensity": 0.01 } },
+    { "say": "A month?! Without playing? I'll literally melt! That's a death sentence for my soul!", "who": "lucky", "portrait": "lucky_rage" },
+    { "say": "Lucky... my landlord is going to change the locks tomorrow morning.", "who": "phoenix", "portrait": "phoenix_melting" },
+    { "wait": 900 },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_dull" } },
+    { "choice": [
+      { "text": "Sign it" },
+      { "text": "Read it", "disabled": true, "hint": "Diego already did." },
+      { "text": "Slap it", "disabled": true, "hint": "Tomorrow morning." }
+    ] },
+    { "sfx": "scribble" },
+    { "say": "Fine. We'll do it. Let's go sell out.", "who": "lucky", "portrait": "lucky_dull" },
+    { "give": { "item": "bracket_wristband", "toast": "Got the Bracket Wristband. TALENT, UNSIGNED. It is gray." } },
+    { "give": { "item": "embargo_terms" } },
+    { "set": { "flags.ch04_signed": true } },
+    { "move": { "who": "scout", "path": "RRR" } },
+    { "despawn": "scout" },
+    { "blackout": { "ms": 300, "hold": 400, "refresh": true }, "then": [
+      { "wait": 200 }
+    ] },
+    { "sfx": "sneeze" },
+    { "save": { "pages": true } },
+    { "caption": "MEANWHILE", "ms": 1600, "style": "tape" },
+    { "run": "ch04_usurper" }
+  ],
+
+  "ch04_sign_weird": [
+    { "say": "KEEP THE WASTELAND WEIRD (TM).", "who": "narrator" }
+  ],
+
+  "ch04_sign_dock": [
+    { "say": "LOADING DOCK: SEE MAP. THE MAP IS SPONSORED.", "who": "narrator" }
+  ],
+
+  "ch04_sign_gate": [
+    { "if": "!flags.ch04_signed", "then": [
+      { "say": "BRACKET ENTRANTS ONLY. SEE A SCOUT.", "who": "narrator" }
+    ], "else": [
+      { "say": "BRACKET ENTRANTS ONLY. The gate is open.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch04_brisket_sign": [
+    { "say": "QUANTUM BRISKET. It is and is not tender.", "who": "narrator" }
+  ],
+
+  "ch04_brisket_truck": [
+    { "shop": "ch04_brisket" }
   ]
 }
