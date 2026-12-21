@@ -27541,9 +27541,10 @@
     "type": "spritesheet",
     "frameWidth": 16,
     "frameHeight": 24,
-    "frames": 1,
+    "frames": 2,
     "names": [
-      "sit"
+      "sit",
+      "look right (she turns her head to the room)"
     ],
     "anims": [
       {
@@ -27586,6 +27587,15 @@
         "key": "shannon_chair_idle_right",
         "frames": [
           0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_chair_look_right",
+        "frames": [
+          1
         ],
         "fps": 1,
         "repeat": -1,

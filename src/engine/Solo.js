@@ -29,7 +29,7 @@
 //       { "id": "toy", "done": "ch04_toySet", "on": [[10, 4], [11, 4], [12, 4]], "needs": "toy", "var": "ch04_toyTile" },
 //       { "id": "wait", "done": "ch04_armed2", "reach": [9, 5], "script": "ch04_friendly_fire" } ],
 //     "watchers": [{ "id": "shannon", "every": [9000, 14000], "tell": 1000, "hold": 2000, "emote": "?",
-//                    "cone": [[4, 6], [5, 6]], "seenVar": "ch04_seen", "first": "ch04_seen_first" }],
+//                    "cone": { "dir": "right", "range": 9 }, "look": "look_right", "seenVar": "ch04_seen", "first": "ch04_seen_first" }],
 //     "throws": { "from": "shannon", "off": "pete", "every": [20000, 26000], "land": [[5, 8], [6, 9]],
 //                 "bag": [3, 7], "var": "ch04_treats", "sprite": "obj_treat", "look": "ch04_look_treat" }
 //   }
@@ -453,18 +453,60 @@ export class Solo {
         if (who) who.showEmote(d.emote || '?', d.tell || 1000);
         // The first time, the game says what is about to happen: the yellow is where she looks.
         if (!this.warned && d.warn && services.ui && services.ui.toast) { this.warned = true; services.ui.toast(d.warn, 2600, { tip: true }); }
+        // She turns her head to the room first, so the yellow that follows comes from her eyes.
+        const look = who && d.look && this.scene.anims.exists(`${who.sheet}_${d.look}`) ? `${who.sheet}_${d.look}` : null;
+        if (look) who.playAnim(look, { wait: false });
       } else if (w.state === 'tell' && time >= w.at) {
         w.state = 'hold'; w.at = time + scaleMs(d.hold || 2000); w.saw = false;
-        for (const [x, y] of d.cone || []) this.tints.push(this.scene.add.rectangle(x * TILE, y * TILE, TILE, TILE, 0xf8d820, 0.22).setOrigin(0, 0).setDepth(DEPTH.DECO + 0.5));
+        w.cone = this.coneOf(d, who);
+        for (const [x, y] of w.cone) this.tints.push(this.scene.add.rectangle(x * TILE, y * TILE, TILE, TILE, 0xf8d820, 0.22).setOrigin(0, 0).setDepth(DEPTH.DECO + 0.5));
       } else if (w.state === 'hold') {
-        if (!w.saw && !this.rolling && this.level === 'low' && !p.moving && has(d.cone, p.tileX, p.tileY)) { w.saw = true; this.seen(w); }
+        if (!w.saw && !this.rolling && this.level === 'low' && !p.moving && has(w.cone, p.tileX, p.tileY)) { w.saw = true; this.seen(w); }
         if (time >= w.at) {
           w.state = 'idle'; w.at = time + between(this.rnd, d.every[0], d.every[1]);
           this.clearTints();
+          w.cone = null;
+          if (who && d.look) who.playIdle();
           if (this.sitting) this.stand();
         }
       }
     }
+  }
+
+  /**
+   * The tiles a glance covers. A list of tiles is used as written. `{ dir, range }` is a wedge from the watcher's
+   * tile the way she looks: every tile up to `range` ahead and no further to the side than it is ahead, that she
+   * has a clear line to. Walls, counters and the furniture of the map block the line; the tiles under the table
+   * (the solo map's `low` strip) are out of sight.
+   */
+  coneOf(d, who) {
+    const c = d.cone;
+    if (Array.isArray(c)) return c;
+    if (!c || !who) return [];
+    const [fx, fy] = DELTA[c.dir] || DELTA.right;
+    const ox = who.tileX; const oy = who.tileY;
+    const range = c.range || 8;
+    const out = [];
+    for (let a = 1; a <= range; a++) {
+      for (let b = -a; b <= a; b++) {
+        const x = ox + fx * a + (fx === 0 ? b : 0);
+        const y = oy + fy * a + (fy === 0 ? b : 0);
+        if (this.isLow(x, y) || this.scene.mapBlocked(x, y)) continue;
+        if (this.clearLine(ox, oy, x, y)) out.push([x, y]);
+      }
+    }
+    return out;
+  }
+
+  /** True when nothing solid in the map stands between two tiles (the tiles themselves are not tested). */
+  clearLine(x0, y0, x1, y1) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2;
+    for (let i = 1; i < n; i++) {
+      const x = Math.round(x0 + ((x1 - x0) * i) / n); const y = Math.round(y0 + ((y1 - y0) * i) / n);
+      if ((x === x0 && y === y0) || (x === x1 && y === y1)) continue;
+      if (this.scene.mapBlocked(x, y)) return false;
+    }
+    return true;
   }
 
   /** A glance landed on her: she is sitting. The objective under way starts over. */
