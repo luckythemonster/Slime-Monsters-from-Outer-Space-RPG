@@ -446,6 +446,46 @@ const PATTERNS = {
     px(ctx, ox, 0, PAL.outline, TILE, 2);
     px(ctx, ox, TILE - 3, '#1c0c2c', TILE, 3);
   },
+  /** The Main Stage: black, a truss across the top, and two followspots that cross and part on the beat. */
+  main_stage(ctx, phase, ox) {
+    px(ctx, ox, 0, '#0a0612', TILE, TILE);
+    px(ctx, ox, 4, '#5c6068', TILE, 1);                                            // the truss
+    px(ctx, ox, 9, '#5c6068', TILE, 1);
+    for (let x = 0; x < TILE; x += 4) px(ctx, ox + x + ((x / 4) % 2) * 2, 5, '#8c8ca0', 1, 4);
+    for (let x = 6; x < TILE; x += 16) {
+      const on = ((x - 6) / 16 + phase) % 4 === 0;
+      px(ctx, ox + x, 10, PAL.outline, 4, 3);                                      // the cans
+      px(ctx, ox + x + 1, 12, on ? '#ffe066' : '#3c3c58', 2, 1);
+    }
+    const a = (phase * 4) % TILE, b = TILE - 1 - a;
+    for (let y = 13; y < 56; y++) {                                                // two beams, crossing
+      const w = 1 + ((y - 13) >> 3);
+      px(ctx, ox + Math.max(0, Math.min(TILE - w, a + ((y - 13) >> 1) - 10)), y, '#24386c', w, 1);
+      px(ctx, ox + Math.max(0, Math.min(TILE - w, b - ((y - 13) >> 1) + 10 - w)), y, '#24386c', w, 1);
+    }
+    px(ctx, ox, 56, '#30303c', TILE, 1);                                           // the deck
+    px(ctx, ox, 57, '#141018', TILE, 7);
+    for (let x = (phase * 2) % 8; x < TILE; x += 8) px(ctx, ox + x, 60, '#3c3c58', 3, 1);
+  },
+  /** Lot C: asphalt at night, painted stalls, one sodium lamp, and the generator's light breathing in the corner. */
+  lot(ctx, phase, ox) {
+    px(ctx, ox, 0, '#1a0a2a', TILE, 22);                                           // the sky over the lot
+    const r = prng(77);
+    for (let i = 0; i < 8; i++) px(ctx, ox + Math.floor(r() * TILE), Math.floor(r() * 18), i % 3 ? '#505878' : '#8ea0c8');
+    px(ctx, ox, 22, '#30303c', TILE, TILE - 22);                                   // the asphalt
+    for (let i = 0; i < 60; i++) px(ctx, ox + Math.floor(r() * TILE), 22 + Math.floor(r() * 42), r() < 0.5 ? '#3c3c58' : '#141018');
+    for (let x = 4; x < TILE; x += 20) px(ctx, ox + x, 34, '#e8e8f0', 1, 24);     // the stall lines
+    px(ctx, ox, 33, '#e8e8f0', TILE, 1);
+    const flick = phase % 7 === 3;                                                 // the lamp misses a beat
+    px(ctx, ox + 46, 2, '#5c6068', 2, 20);
+    px(ctx, ox + 42, 2, '#5c6068', 8, 2);
+    px(ctx, ox + 42, 4, flick ? '#7c4c2c' : '#f0a850', 4, 1);
+    if (!flick) for (let y = 22; y < 40; y++) px(ctx, ox + 44 - ((y - 22) >> 2), y, '#48281c', 2 + ((y - 22) >> 1), 1);
+    const glow = [ '#f8d820', '#f0a850', '#e88830', '#f0a850' ][phase % 4];         // the generator
+    px(ctx, ox + 6, 48, PAL.outline, 12, 8);
+    px(ctx, ox + 7, 49, '#a84838', 10, 6);
+    px(ctx, ox + 8, 50, glow, 2, 2);
+  },
   /** The mansion's back of house: white panels, the gray SERVICE stripe at shoulder height, a gleam walking along it. */
   mansion_service(ctx, phase, ox) {
     px(ctx, ox, 0, '#e8e8f0', TILE, TILE);
@@ -525,7 +565,7 @@ function domeCrack(ctx, ox, phase, n) {
 }
 
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, main_stage: 8, lot: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 export const BACKGROUND_ALIASES = ALIASES;

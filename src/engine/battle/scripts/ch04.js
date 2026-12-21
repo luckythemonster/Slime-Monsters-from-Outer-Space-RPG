@@ -350,6 +350,7 @@ function ch04_great_big_thing() {
     onTurnStart(m, actor) {
       if (done || !lyric || actor.id !== 'alibi_boss') return;
       done = true;
+      m.emit({ type: 'anim', who: actor.uid, key: 'mic' });
       m.text('Alibi steps to the microphone. He has calculated what this room needs.');
       m.finish('win');
     },
@@ -400,6 +401,9 @@ function ch04_the_finger() {
     }
     if (finger >= 100 && !done) {
       done = true;
+      const tg = m.find('tall_guitarist');
+      if (tg) m.emit({ type: 'anim', who: tg.uid, key: 'tap' });
+      m.emit({ type: 'sfx', name: 'glass_tap' });
       m.text('One impeccably manicured finger on the crystal. On the accents. For a full bar.');
       const unlit = 3 - (m.strikes || 0);
       m.vars.crowdBank = (m.vars.crowdBank || 0) + FINGER.bank + FINGER.bankPerUnlit * unlit + (cleanEver ? 0 : FINGER.bankNoClean);
@@ -414,7 +418,7 @@ function ch04_the_finger() {
   };
   return {
     onStart(m) {
-      m.setStageBar('right', { label: 'THE FINGER', value: 0, max: 100, color: 'white' });
+      m.setStageBar('right', { label: 'FINGER', value: 0, max: 100, color: 'white' });
       m.text("The judges' table. One chair matters.");
       m.toast('Loud, not right. Land on the lurch and the finger moves.', TIP);
     },

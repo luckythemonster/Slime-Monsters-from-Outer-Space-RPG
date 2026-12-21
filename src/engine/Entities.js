@@ -96,6 +96,8 @@ export class Entity extends Phaser.GameObjects.Sprite {
     this.ghost = !!def.ghost || this.type === 'follower';
     /** Blocks movement of others (objects may opt out with solid:false; followers never block). */
     this.solid = this.type === 'follower' ? false : def.solid !== undefined ? !!def.solid : this.type !== 'object' || !!def.sprite;
+    /** A mark on the floor (scorch, a fallen door): drawn on the floor under every character, never y-sorted. */
+    this.floor = !!def.floor;
     this.homeX = def.x;
     this.homeY = def.y;
     this.setOrigin(0.5, 1);
@@ -141,6 +143,7 @@ export class Entity extends Phaser.GameObjects.Sprite {
 
   /** Y-sorted depth strictly between DECO and OVER (the player wins ties). */
   updateDepth() {
+    if (this.floor) { this.setDepth(DEPTH.DECO + 0.4); this._placeEmote(); return; }
     this.setDepth(DEPTH.ENTITY + (this.y + (this.lift || 0) + (this.lift ? 1 : 0)) / 1024 + (this.type === 'player' ? 0.0005 : 0));
     this._placeEmote();
   }

@@ -200,6 +200,93 @@
       }
     ]
   },
+  "alibi_b": {
+    "type": "spritesheet",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 8,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko",
+      "calibrate",
+      "mic"
+    ],
+    "anims": [
+      {
+        "key": "alibi_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "alibi_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "alibi_b_strike",
+        "frames": [
+          2,
+          3,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "alibi_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "alibi_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "alibi_b_calibrate",
+        "frames": [
+          6,
+          6,
+          0
+        ],
+        "fps": 3,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "alibi_b_mic",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "alibi_carry": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -7255,6 +7342,60 @@
         ],
         "fps": 1,
         "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "greg_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "greg_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "greg_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "greg_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "greg_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
         "flipX": false
       }
     ]
@@ -18983,6 +19124,35 @@
       }
     ]
   },
+  "obj_cabinet_hang": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "hanging"
+    ],
+    "anims": [
+      {
+        "key": "obj_cabinet_hang_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_cabinet_hang_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_cash_box": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -19894,6 +20064,35 @@
       }
     ]
   },
+  "obj_fridge_door": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "flat"
+    ],
+    "anims": [
+      {
+        "key": "obj_fridge_door_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_fridge_door_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_gate_arm": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -20767,6 +20966,45 @@
       }
     ]
   },
+  "obj_scorch": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 2,
+    "names": [
+      "scorch a",
+      "scorch b"
+    ],
+    "anims": [
+      {
+        "key": "obj_scorch_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_scorch_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_scorch_b",
+        "frames": [
+          1
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_seed_cart": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -20888,6 +21126,35 @@
         ],
         "fps": 8,
         "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_sofa_scorch": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "marks"
+    ],
+    "anims": [
+      {
+        "key": "obj_sofa_scorch_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_sofa_scorch_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
         "flipX": false
       }
     ]
@@ -21691,6 +21958,61 @@
       }
     }
   },
+  "parking_enforcement_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "parking_enforcement_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "parking_enforcement_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "parking_enforcement_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "parking_enforcement_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ],
+    "of": "wristband_checker_b"
+  },
   "pawn_guy": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -21926,11 +22248,12 @@
     "type": "spritesheet",
     "frameWidth": 16,
     "frameHeight": 24,
-    "frames": 3,
+    "frames": 4,
     "names": [
       "standing",
       "wag a",
-      "wag b"
+      "wag b",
+      "asleep (curled up, eye shut, z z)"
     ],
     "anims": [
       {
@@ -21987,6 +22310,15 @@
           0
         ],
         "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "pete_sleep",
+        "frames": [
+          3
+        ],
+        "fps": 1,
         "repeat": -1,
         "flipX": false
       }
@@ -23207,6 +23539,82 @@
     ],
     "of": "phoenix"
   },
+  "phoenix_puddle": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 2,
+    "names": [
+      "puddle",
+      "an eye"
+    ],
+    "anims": [
+      {
+        "key": "phoenix_puddle_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "phoenix_puddle_idle_down",
+        "frames": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "phoenix_puddle_idle_up",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "phoenix_puddle_idle_left",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "phoenix_puddle_idle_right",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "phoenix_puddle_eye",
+        "frames": [
+          1
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "phone_map": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -23510,7 +23918,7 @@
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 80,
+    "frames": 83,
     "names": [
       "lucky_neutral",
       "lucky_grin",
@@ -23591,7 +23999,10 @@
       "scout",
       "ppp_man",
       "earl_man",
-      "greg"
+      "greg",
+      "tall_guitarist",
+      "sponsor",
+      "phoenix_puddle"
     ],
     "anims": [
       {
@@ -27162,6 +27573,60 @@
       }
     ]
   },
+  "salamander_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "salamander_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salamander_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "salamander_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "salamander_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
   "scarecrow_b": {
     "type": "spritesheet",
     "frameWidth": 48,
@@ -30188,6 +30653,60 @@
       }
     ]
   },
+  "sponsor_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "atk_a",
+      "atk_b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "sponsor_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sponsor_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "sponsor_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "sponsor_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
   "sprinkler_b": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -31045,6 +31564,116 @@
       }
     ]
   },
+  "tall_guitarist_b": {
+    "type": "spritesheet",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 8,
+    "names": [
+      "idle_a",
+      "idle_b",
+      "sip",
+      "reach",
+      "tap",
+      "thumb",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "tall_guitarist_b_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "tall_guitarist_b_attack",
+        "frames": [
+          2,
+          2,
+          0
+        ],
+        "fps": 3,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "tall_guitarist_b_sip",
+        "frames": [
+          2,
+          2,
+          0
+        ],
+        "fps": 3,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "tall_guitarist_b_watch",
+        "frames": [
+          1,
+          1,
+          0
+        ],
+        "fps": 2,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "tall_guitarist_b_reach",
+        "frames": [
+          3
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "tall_guitarist_b_tap",
+        "frames": [
+          3,
+          4,
+          4
+        ],
+        "fps": 6,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "tall_guitarist_b_thumb",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "tall_guitarist_b_hurt",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "tall_guitarist_b_ko",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
   "the_dome_b": {
     "type": "spritesheet",
     "frameWidth": 224,
@@ -31743,6 +32372,61 @@
         "flipX": false
       }
     ]
+  },
+  "tow_drone_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle a",
+      "idle b (bob)",
+      "attack a (claw open)",
+      "attack b (taser prod)",
+      "hurt",
+      "ko (smoking, dropped)"
+    ],
+    "anims": [
+      {
+        "key": "tow_drone_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "tow_drone_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "tow_drone_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "tow_drone_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ],
+    "of": "drone_b"
   },
   "transit": {
     "type": "tileset",

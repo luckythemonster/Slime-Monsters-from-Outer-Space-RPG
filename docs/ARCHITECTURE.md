@@ -288,7 +288,8 @@ Rules:
 - All coordinates are tile coordinates. Entities stand on a tile; sprites are drawn with the feet at the tile's bottom.
 - `condition` is evaluated when the map loads (and re-evaluated after every script ends); false ⇒ entity not present.
 - `behavior`: `idle` | `wander` (random steps within `radius`, default 2) | `patrol` (`path`: string of `UDLR`) | `chase` (enemy walks toward the player when within `sight` tiles, default 5) | `static`.
-- `pose`: an animation of the entity's sheet played in place of its idle, by its short name (`"pose": "puddle"` plays `phoenix_puddle`). Phoenix on the sofa at night.
+- `pose`: an animation of the entity's sheet played in place of its idle, by its short name (`"pose": "sleep"` plays `pete_sleep`). Pete in the crater at night.
+- `floor`: the entity is a mark on the floor (scorch, a fallen door). It draws on the floor under every character and is never y-sorted. Pair it with `"solid": false`.
 - Touching an enemy of any behavior starts its encounter: the player stepping into its tile, the enemy stepping into the player's, a `chase` enemy reaching the tile next to the player, or `confirm` facing it. An enemy with a `script` fights through it (its flavor line, `{"battle"}` and the `onWin` flags); one without runs `encounter` directly and honours `setOnWin` / `onDefeat`. Touched from behind (the enemy's facing equals the player's when the enemy made contact) the battle launches with `ambush: true` (enemies act first in round 1). After BAIL the enemy idles 2 s.
 - `exit` entities teleport on overlap with a fade. `trigger` entities run `script` on overlap (`once` sets `flags.trig_<mapId>_<id>` automatically).
 - `type: "save"` entities are Bajonka save points: interacting opens the save prompt (and plays the sneeze).

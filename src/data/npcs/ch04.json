@@ -10,8 +10,8 @@
   "announcer": { "name": "Announcer", "blip": "B3" },
   "session_guitar": { "name": "Session guitar", "blip": "A4", "small": true },
   "session_drums": { "name": "Session drums", "blip": "G4", "small": true },
-  "tall_guitarist": { "name": "The Tall Guitarist", "blip": "C3" },
-  "sponsor": { "name": "The Sponsor", "blip": "A4" },
+  "tall_guitarist": { "name": "The Tall Guitarist", "portrait": "tall_guitarist", "blip": "C3" },
+  "sponsor": { "name": "The Sponsor", "portrait": "sponsor", "blip": "A4" },
   "crew": { "name": "Crew", "blip": "D4" },
   "lot_boss": { "name": "Lot C", "blip": "E4" },
   "salamander": { "name": "Salamander", "blip": "B2" }

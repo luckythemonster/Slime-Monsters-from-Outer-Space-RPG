@@ -805,10 +805,10 @@
       "alibi_boss",
       "greg_stage"
     ],
-    "background": "side_stage",
+    "background": "main_stage",
     "noFlee": true,
     "canFlee": false,
-    "music": "band_monsters",
+    "music": "ch04_quantized",
     "toonStart": 40,
     "watchers": [
       {
@@ -829,10 +829,10 @@
       "tall_guitarist",
       "sponsor"
     ],
-    "background": "side_stage",
+    "background": "main_stage",
     "noFlee": true,
     "canFlee": false,
-    "music": "band_monsters",
+    "music": "band_monsters_138",
     "judge": "cycle",
     "fixedXp": 130,
     "fixedMoney": 0,
@@ -845,7 +845,7 @@
       "tow_drone",
       "parking_enforcement"
     ],
-    "background": "grounds",
+    "background": "lot",
     "canFlee": false,
     "noFlee": true,
     "noLose": true,

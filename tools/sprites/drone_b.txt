@@ -19,6 +19,7 @@ anim: hurt  frames: 4  fps: 1  repeat: 0
 anim: ko  frames: 5  fps: 1  repeat: 0
 variant: hall_drone_b  swap: a=#9aa0a8,A=#5c6068,r=#39ff8a
 variant: hype_drone_b  swap: a=#ff5fd2,A=#b0308c,b=#f8d820,r=#39ff8a
+variant: tow_drone_b  swap: a=#f8d820,A=#e88830,b=#30303c,r=#e88830
 
 frame 0: idle a
 ................................

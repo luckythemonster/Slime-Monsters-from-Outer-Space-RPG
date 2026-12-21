@@ -3949,7 +3949,7 @@
   },
   "alibi_boss": {
     "name": "STEVEN ALIBI",
-    "sprite": "alibi",
+    "sprite": "alibi_b",
     "size": 48,
     "boss": true,
     "stats": {
@@ -3978,6 +3978,7 @@
         "freq": "PHYS",
         "fixed": 88,
         "calibrated": true,
+        "anim": "strike",
         "dodge": "offgrid",
         "dodgeText": "{target} is not where four is.",
         "text": "Quantized Strike. Exactly eighty-eight."
@@ -3992,6 +3993,7 @@
       },
       "calibrate": {
         "name": "Calibrate",
+        "anim": "calibrate",
         "selfStatus": {
           "id": "CALIBRATED",
           "turns": 0
@@ -4005,7 +4007,7 @@
   },
   "salamander": {
     "name": "SALAMANDER",
-    "sprite": "salamander",
+    "sprite": "salamander_b",
     "size": 32,
     "stats": {
       "hp": 320,
@@ -4058,7 +4060,7 @@
   },
   "greg_stage": {
     "name": "GREG",
-    "sprite": "greg",
+    "sprite": "greg_b",
     "size": 32,
     "stats": {
       "hp": 1,
@@ -4084,7 +4086,7 @@
   "tall_guitarist": {
     "name": "TALL GUITARIST",
     "fullName": "THE TALL GUITARIST",
-    "sprite": "tall_guitarist",
+    "sprite": "tall_guitarist_b",
     "size": 48,
     "boss": true,
     "stats": {
@@ -4104,11 +4106,13 @@
     "skills": {
       "sip": {
         "name": "Sip",
+        "anim": "sip",
         "target": "self",
         "text": "He sips. The glass glows."
       },
       "watch": {
         "name": "Check His Watch",
+        "anim": "watch",
         "status": {
           "id": "TEMPO_DOWN",
           "turns": 2
@@ -4117,6 +4121,7 @@
       },
       "reach_out": {
         "name": "Reach for the Button",
+        "anim": "reach",
         "target": "self",
         "reach": true,
         "fire": "button",
@@ -4124,6 +4129,7 @@
       },
       "button": {
         "name": "BZZZZT",
+        "anim": "tap",
         "target": "self",
         "text": "BZZZZT."
       }
@@ -4145,7 +4151,7 @@
   },
   "sponsor": {
     "name": "THE SPONSOR",
-    "sprite": "sponsor",
+    "sprite": "sponsor_b",
     "size": 32,
     "stats": {
       "hp": 240,
@@ -4245,7 +4251,7 @@
   "parking_enforcement": {
     "name": "Parking Enf.",
     "fullName": "Parking Enforcement",
-    "sprite": "wristband_checker_b",
+    "sprite": "parking_enforcement_b",
     "size": 32,
     "stats": {
       "hp": 380,
@@ -4292,7 +4298,7 @@
   },
   "tow_drone": {
     "name": "Tow Drone",
-    "sprite": "hype_drone_b",
+    "sprite": "tow_drone_b",
     "size": 32,
     "stats": {
       "hp": 300,

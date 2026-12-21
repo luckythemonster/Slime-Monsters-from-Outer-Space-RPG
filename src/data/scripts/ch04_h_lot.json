@@ -69,6 +69,7 @@
 
   "ch04_lot_won": [
     { "set": { "flags.ch04_lotGassed": false, "flags.ch04_lotDry": false } },
+    { "sfx": "generator" },
     { "say": "The generator coughs on the last chord and holds.", "who": "narrator" },
     { "give": { "chops": 1, "who": ["lucky", "phoenix", "diego", "sticky"] } },
     { "give": { "item": "sticker_lot_c", "toast": "Got the sticker LOT C." } },
@@ -81,6 +82,7 @@
 
   "ch04_lot_dry": [
     { "set": { "flags.ch04_lotGassed": false, "flags.ch04_lotDry": false } },
+    { "sfx": "generator_die" },
     { "say": "The generator stops. The set ends where it ends. Twelve people clap.", "who": "narrator" },
     { "if": "!flags.ch04_lotFuelOut", "then": [
       { "inc": { "vars.crowdBank": 5 } },

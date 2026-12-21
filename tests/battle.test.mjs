@@ -4513,7 +4513,7 @@ group('ch4: the final and the lot, by hand', (check) => {
     m.act('lucky', { cmd: 'strum', target: tg.uid, cycle: 'off' });
     check(saysOf(m).includes("lucky: Where's your health bar?") && saysOf(m).includes("tall_guitarist: I don't have health. I have taste."), 'the first hit on him is the gag');
     check(m.events.some((e) => e.type === 'damage' && e.target === tg.uid && e.gray), 'the number shows, gray');
-    check(m.stageBars.right && m.stageBars.right.label === 'THE FINGER' && m.stageBars.right.value === 0, 'an off action does nothing');
+    check(m.stageBars.right && m.stageBars.right.label === 'FINGER' && m.stageBars.right.value === 0, 'an off action does nothing');
     m.act('phoenix', { cmd: 'strum', target: tg.uid, cycle: 'on' });
     check(m.stageBars.right.value === 3, `an on STRUM adds 3 (${m.stageBars.right.value})`);
     m.act('diego', { cmd: 'strum', target: tg.uid, cycle: 'clean' });

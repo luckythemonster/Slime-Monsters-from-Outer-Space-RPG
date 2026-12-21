@@ -47,7 +47,7 @@
     { "sprite": { "who": "player", "sheet": "lucky_sofa" } },
     { "anim": { "who": "player", "key": "guitar_lap" } },
     { "wait": 800 },
-    { "say": "Lucky...", "who": "phoenix", "small": true },
+    { "say": "Lucky...", "who": "phoenix", "portrait": "phoenix_puddle", "small": true },
     { "wait": 1500 },
     { "say": "No drones at the window. No lock on the guitar. Only the contract.", "who": "narrator" },
     { "wait": 2500 },
@@ -56,9 +56,7 @@
     { "sfx": "squelch" },
     { "wait": 900 },
     { "anim": { "who": "player", "key": "case_close" } },
-    { "sfx": "click" },
-    { "wait": 250 },
-    { "sfx": "click" },
+    { "sfx": "latch" },
     { "wait": 500 },
     { "commandWindow": { "who": "lucky", "lock": "riff", "reason": "The contract." } },
     { "set": { "flags.embargo": true } },
@@ -80,6 +78,7 @@
   ],
 
   "ch04_look_pete_night": [
+    { "sfx": "snore" },
     { "say": "Pete is asleep in the crater. He snores.", "who": "narrator" }
   ],
 

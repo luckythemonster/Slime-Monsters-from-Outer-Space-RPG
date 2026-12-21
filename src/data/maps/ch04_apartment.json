@@ -384,12 +384,155 @@
       "solid": true
     },
     {
+      "id": "scorch_0",
+      "type": "object",
+      "sprite": "obj_scorch",
+      "x": 9,
+      "y": 2,
+      "solid": false,
+      "floor": true,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "scorch_1",
+      "type": "object",
+      "sprite": "obj_scorch",
+      "x": 12,
+      "y": 2,
+      "solid": false,
+      "floor": true,
+      "pose": "b",
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "scorch_2",
+      "type": "object",
+      "sprite": "obj_scorch",
+      "x": 10,
+      "y": 3,
+      "solid": false,
+      "floor": true,
+      "pose": "b",
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "scorch_3",
+      "type": "object",
+      "sprite": "obj_scorch",
+      "x": 13,
+      "y": 3,
+      "solid": false,
+      "floor": true,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "scorch_4",
+      "type": "object",
+      "sprite": "obj_scorch",
+      "x": 9,
+      "y": 4,
+      "solid": false,
+      "floor": true,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "scorch_5",
+      "type": "object",
+      "sprite": "obj_scorch",
+      "x": 12,
+      "y": 4,
+      "solid": false,
+      "floor": true,
+      "pose": "b",
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "scorch_6",
+      "type": "object",
+      "sprite": "obj_scorch",
+      "x": 14,
+      "y": 4,
+      "solid": false,
+      "floor": true,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "scorch_7",
+      "type": "object",
+      "sprite": "obj_scorch",
+      "x": 11,
+      "y": 5,
+      "solid": false,
+      "floor": true,
+      "pose": "b",
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "scorch_8",
+      "type": "object",
+      "sprite": "obj_scorch",
+      "x": 12,
+      "y": 5,
+      "solid": false,
+      "floor": true,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "cabinet_hang_a",
+      "type": "object",
+      "sprite": "obj_cabinet_hang",
+      "x": 10,
+      "y": 1,
+      "solid": false,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "cabinet_hang_b",
+      "type": "object",
+      "sprite": "obj_cabinet_hang",
+      "x": 13,
+      "y": 1,
+      "solid": false,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "fridge_door",
+      "type": "object",
+      "sprite": "obj_fridge_door",
+      "x": 13,
+      "y": 2,
+      "solid": false,
+      "floor": true,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "sofa_scorch_a",
+      "type": "object",
+      "sprite": "obj_sofa_scorch",
+      "x": 2,
+      "y": 6,
+      "solid": false,
+      "floor": true,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
+      "id": "sofa_scorch_b",
+      "type": "object",
+      "sprite": "obj_sofa_scorch",
+      "x": 3,
+      "y": 6,
+      "solid": false,
+      "floor": true,
+      "condition": "flags.ch04_kaboom"
+    },
+    {
       "id": "crater",
       "type": "object",
       "sprite": "obj_crater",
       "x": 11,
       "y": 3,
       "solid": false,
+      "floor": true,
       "condition": "flags.ch04_kaboom"
     },
     {
@@ -400,6 +543,7 @@
       "y": 3,
       "facing": "down",
       "behavior": "static",
+      "pose": "sleep",
       "script": "ch04_look_pete_night",
       "condition": "flags.ch04_thumb"
     },
@@ -447,12 +591,11 @@
     {
       "id": "phoenix_s",
       "type": "npc",
-      "sprite": "phoenix",
+      "sprite": "phoenix_puddle",
       "x": 2,
       "y": 6,
       "facing": "down",
       "behavior": "static",
-      "pose": "puddle",
       "script": "ch04_look_phoenix_night",
       "condition": "flags.ch04_home"
     },
