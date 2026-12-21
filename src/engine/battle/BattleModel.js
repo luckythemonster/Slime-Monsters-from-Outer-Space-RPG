@@ -174,6 +174,8 @@ export class BattleModel {
     this.noFlee = !!encounter.noFlee || encounter.canFlee === false;
     this.bailReason = encounter.bailReason || 'the dog has the contract';
     this.noLose = !!encounter.noLose;
+    /** Every riff costs nothing for the whole fight (THE LOT, while the generator runs). A script may turn it off. */
+    this.freeRiffs = !!encounter.freeRiffs;
     /** Locks: a command, a riff or a branch grayed for this fight, each with its reason (see `lockFor`). */
     this.locks = (encounter.locks || []).map((l) => ({ ...l }));
     /** Two bars on the lip of the stage that a script owns (the Dome's SHIELD and DONENESS), by side. */
@@ -365,7 +367,7 @@ export class BattleModel {
   hasNode(c, id) { return !!(c && c.nodes && c.nodes.includes(id)); }
 
   /** What a riff costs this member right now (This One's Called makes the next one free; a surcharge adds to it). */
-  riffCost(c, r) { return this.freeRiff && c.side === 'party' ? 0 : (r.amp || 0) + (c.side === 'party' ? (this.surcharge[c.id] || 0) : 0); }
+  riffCost(c, r) { return (this.freeRiff || this.freeRiffs) && c.side === 'party' ? 0 : (r.amp || 0) + (c.side === 'party' ? (this.surcharge[c.id] || 0) : 0); }
 
   /**
    * Why a command, a riff or a branch is closed to this member right now, or null (docs/chapters/CH03_DESIGN.md
@@ -709,6 +711,9 @@ export class BattleModel {
   /** Begin the battle: onStart hook, then round 1. */
   start() {
     this.emit({ type: 'start', encounterId: this.encounterId });
+    // A sticker that starts the fight louder (LOT C): the largest one worn, once.
+    const plus = Math.max(0, ...this.party().map((c) => this.equipped(c).reduce((n, g) => n + (g.toonStart || 0), 0)));
+    if (plus > 0) this.meter = Math.min(F.METER_MAX, this.meter + plus);
     this.emit({ type: 'meter', value: this.meter, level: this.toonLevel });
     this.toonFired = this.toonLevel;
     // A field status that changes a member's sheet shows from the first frame (BRUISED).
@@ -2040,7 +2045,7 @@ export class BattleModel {
       if (move.stripBuffs) for (const id of buffs(target)) { removeStatus(target, id); this.emit({ type: 'status', target: target.uid, status: id, on: false }); }
       // Math Test: more than one status at once.
       for (const st of move.statuses || []) if (this.statusFits(st, target) && this.rng.chance(st.chance ?? 100)) this.inflict(target, st.id, st.turns);
-      if (!move.pow) {
+      if (!move.pow && !move.fixed) {
         if (move.status && this.statusFits(move.status, target) && (move.status.chance !== undefined ? this.rng.chance(move.status.chance) : true)) this.inflict(target, move.status.id, move.status.turns);
         // A move that only drains AMP (a canape's Pairing Note).
         if (move.ampLoss && target.side === 'party' && this.isAlive(target) && this.changeAmp(target, -move.ampLoss) < 0 && move.ampLine) this.text(move.ampLine);
@@ -2120,7 +2125,7 @@ export class BattleModel {
       const v = this.dodgeQueue.list[this.dodgeQueue.i++];
       const pressed = v === true || v > 0;
       // Off the grid: a press on one of his four marks is the wrong answer, and the hit is a crit.
-      if (v === -1 && this.canDodge(target)) { forceCrit = true; this.text('On the grid. That is his grid.'); }
+      if (v === -1 && this.canDodge(target)) { forceCrit = true; this.actionStats.wrongPress = (this.actionStats.wrongPress || 0) + 1; this.text('On the grid. That is his grid.'); }
       if (pressed && this.canDodge(target)) {
         this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source, dodged: true });
         this.emit({ type: 'sfx', name: 'miss' });

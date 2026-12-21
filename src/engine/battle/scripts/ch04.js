@@ -307,22 +307,189 @@ function ch04_bring_it_back() {
   };
 }
 
-/** `ch04_great_big_thing`: phase 1 of the final. Alibi's schedule is on the SETLIST, four ahead. */
+/**
+ * `ch04_great_big_thing`: phase 1 of the final. Alibi's schedule is on the SETLIST, four ahead, and he hits where four
+ * is. He cannot fall: at 35% of his HP, or at the end of round 9, his next turn is THE LYRIC, and the fight ends on it
+ * (a win, with no sting: CS4-14 is what follows). Salamander does not have to be down. Greg holds the root.
+ */
+export const GBT = { lyricPct: 35, lyricRound: 9, recalcPct: 67, calibrateMax: 3, calibrateDef: 1.1 };
+
 function ch04_great_big_thing() {
+  let lyric = false;
+  let done = false;
+  let calibrations = 0;
+  let missesSeen = 0;
+  let niceSaid = false;
+  let wrongTold = false;
+  const queueLyric = (m) => {
+    if (lyric) return;
+    lyric = true;
+    m.setSetlistNote({ text: 'ALIBI: THE LYRIC' });
+  };
   return {
+    hpBelow: [{ who: 'alibi_boss', pct: GBT.recalcPct }, { who: 'alibi_boss', pct: GBT.lyricPct }],
     onStart(m) {
+      const alibi = m.find('alibi_boss');
+      if (alibi) alibi.minHp = 1;
       m.text('Great Big Thing Crawling All Over Me. Stage A. Perfectly in time.');
       m.toast("His hits land on four. Sticky's accents are not on four. Dodge on an accent.", TIP);
+    },
+    onRound(m, n) {
+      if (n === 2) {
+        m.say('alibi', 'Your drummer is thirteen errors per bar.');
+        m.say('sticky', 'CLANK.');
+      }
+    },
+    onHpBelow(m, uid, pct) {
+      if (pct === GBT.recalcPct) m.say('alibi', 'Recalculating.');
+      if (pct === GBT.lyricPct) queueLyric(m);
+    },
+    onRoundEnd(m, n) {
+      if (n >= GBT.lyricRound) queueLyric(m);
+    },
+    onTurnStart(m, actor) {
+      if (done || !lyric || actor.id !== 'alibi_boss') return;
+      done = true;
+      m.text('Alibi steps to the microphone. He has calculated what this room needs.');
+      m.finish('win');
+    },
+    onAction(m, actor, a) {
+      if (actor.side !== 'enemy') return;
+      // CALIBRATE: his DEF rises a tenth for the fight, three times at most.
+      if (actor.id === 'alibi_boss' && a.skill === 'calibrate' && calibrations < GBT.calibrateMax) {
+        calibrations += 1;
+        actor.def = Math.round(actor.def * GBT.calibrateDef);
+      }
+      const misses = m.actionStats.misses || 0;
+      if (!niceSaid && misses > missesSeen) { niceSaid = true; m.say('greg', 'Oh, nice.', { small: true }); }
+      missesSeen = misses;
+      if (!wrongTold && (m.actionStats.wrongPress || 0) > 0) { wrongTold = true; m.toast("That was his beat. Press on Sticky's.", TIP); }
     },
   };
 }
 
-/** `ch04_the_finger`: phase 2. The Tall Guitarist has no HP. THE FINGER is the bar on the table. */
+/**
+ * `ch04_the_finger`: phase 2. The Tall Guitarist has no HP. THE FINGER is the bar on the table, 0 to 100, and the cycle
+ * judge decides what each loud action is worth: `on` fills it by how loud it was, `clean` drains it, `off` is nothing.
+ * TUNE drains it a little and the end of every round a little more. On rounds 3, 7 and 11 he reaches for the button.
+ */
+export const FINGER = {
+  fill: { strum: 3, riff: 4, noise: 5, sync: 7 }, gridAccent: 2, toonMult: [1, 1, 1.25, 1.5], outOfTune: 2,
+  clean: 4, tune: 4, drift: 2, driftEasy: 1, whisper: 5, button: 10, buttonEasy: 5, holdBack: 8,
+  reachRounds: [3, 7, 11], lastRound: 14, mercyRound: 5, mercyUnder: 25, lines: [35, 70],
+  bank: 40, bankPerUnlit: 5, bankNoClean: 5,
+};
+
 function ch04_the_finger() {
+  let finger = 0;
+  let done = false;
+  let gagSaid = false;
+  let cleanEver = false;
+  let atReach = null;
+  let messSaid = false;
+  const said = new Set();
+  const loud = {};
+  const set = (m, v) => {
+    finger = Math.max(0, Math.min(100, Math.round(v)));
+    m.setStageBar('right', { value: finger });
+    for (const at of FINGER.lines) {
+      if (finger < at || said.has(at)) continue;
+      said.add(at);
+      if (at === 35) m.say('narrator', 'One finger. Against the glass. Nearly in time.');
+      if (at === 70) { m.text('The crowd starts to nod. Out of phase with each other.'); m.say('tall_guitarist', "It's a mess."); }
+    }
+    if (finger >= 100 && !done) {
+      done = true;
+      m.text('One impeccably manicured finger on the crystal. On the accents. For a full bar.');
+      const unlit = 3 - (m.strikes || 0);
+      m.vars.crowdBank = (m.vars.crowdBank || 0) + FINGER.bank + FINGER.bankPerUnlit * unlit + (cleanEver ? 0 : FINGER.bankNoClean);
+      m.finish('win');
+    }
+  };
+  const lose = (m) => {
+    if (done) return;
+    done = true;
+    m.say('tall_guitarist', 'Thank you. Next.');
+    m.finish('lose');
+  };
   return {
     onStart(m) {
       m.setStageBar('right', { label: 'THE FINGER', value: 0, max: 100, color: 'white' });
-      m.text('The judges\' table. One chair matters.');
+      m.text("The judges' table. One chair matters.");
+      m.toast('Loud, not right. Land on the lurch and the finger moves.', TIP);
+    },
+    onRound(m, n) {
+      const tg = m.find('tall_guitarist');
+      if (tg && m.isAlive(tg)) {
+        tg.ai = FINGER.reachRounds.includes(n) ? [{ do: 'reach_out', target: 'self', weight: 1 }]
+          : [{ do: 'sip', target: 'self', weight: 2 }, { do: 'watch', target: 'random', weight: 1 }];
+      }
+      const sponsor = m.find('sponsor');
+      if (sponsor && m.isAlive(sponsor)) sponsor.ai = [{ do: n % 2 === 0 ? 'whisper' : 'cufflinks', target: 'self', weight: 1 }];
+      if (n === FINGER.mercyRound + 1 && finger < FINGER.mercyUnder && !m.gridMercy) {
+        m.gridMercy = true;
+        m.say('greg', "It's the lurch, man. Lean on the lurch.", { small: true });
+      }
+    },
+    onCycle(m, actor, a, res) {
+      if (done) return;
+      if (res.cycle === 'clean') { cleanEver = true; m.text('Clean. He has heard clean.'); set(m, finger - FINGER.clean); return; }
+      let add = 0;
+      if (res.cycle === 'grid') add = FINGER.gridAccent * (res.accents || 0);
+      else if (res.cycle === 'on') add = FINGER.fill[a.cmd] || 0;
+      if (!add) return;
+      add *= FINGER.toonMult[Math.min(3, m.toonLevel)] || 1;
+      if ((actor.status || []).some((st) => st.id === 'OUT_OF_TUNE')) {
+        add += FINGER.outOfTune;
+        if (!messSaid) { messSaid = true; m.text("It's a mess."); }
+      }
+      loud[actor.uid] = (loud[actor.uid] || 0) + add;
+      set(m, finger + add);
+    },
+    onAction(m, actor, a) {
+      if (done) return;
+      if (actor.side === 'party' && a.cmd === 'tune') set(m, finger - FINGER.tune);
+      if (actor.id === 'sponsor' && a.skill === 'whisper') set(m, finger - FINGER.whisper);
+      if (actor.id === 'tall_guitarist' && a.skill === 'button') {
+        m.emit({ type: 'word', word: 'bzzzzt', who: actor.uid, level: 2, scripted: true });
+        m.setStrikes((m.strikes || 0) + 1);
+        const pool = m.living('party');
+        const top = pool.reduce((b, c) => ((loud[c.uid] || 0) > (loud[b.uid] || 0) ? c : b), pool[0]);
+        if (top) m.inflict(top, 'UNPLUGGED', 1);
+        set(m, finger - (m.difficulty === 'easy' ? FINGER.buttonEasy : FINGER.button));
+        if ((m.strikes || 0) >= 3) lose(m);
+      }
+    },
+    onReach(m, actor) {
+      if (actor.id === 'tall_guitarist') atReach = finger;
+    },
+    onTurnStart(m, actor) {
+      // If the finger rose enough between the reach and his turn, his hand goes back to the glass.
+      if (actor.id === 'tall_guitarist' && actor.reach && atReach !== null && finger - atReach >= FINGER.holdBack) {
+        m.withdrawReach(actor, 'His hand goes back to the glass.');
+        atReach = null;
+      }
+    },
+    onCancel(m, t, { kind }) {
+      if (t.id !== 'tall_guitarist' || kind !== 'reach') return;
+      atReach = null;
+      m.text('Lucky buzzes the buzzer.');
+      m.say('tall_guitarist', '...Huh.');
+    },
+    onBarHit(m, target) {
+      if (gagSaid || target.id !== 'tall_guitarist') return;
+      gagSaid = true;
+      m.say('lucky', "Where's your health bar?");
+      m.say('tall_guitarist', "I don't have health. I have taste.");
+    },
+    onLeave(m, uid, how) {
+      if (String(uid).startsWith('sponsor') && how === 'walk') m.flags.ch04_sponsorTalked = true;
+    },
+    onRoundEnd(m, n) {
+      if (done) return;
+      m.text('His attention drifts to the glass.');
+      set(m, finger - (m.difficulty === 'easy' ? FINGER.driftEasy : FINGER.drift));
+      if (!done && n >= FINGER.lastRound) lose(m);
     },
   };
 }
@@ -339,6 +506,14 @@ function ch04_the_lot() {
       m.flags.ch04_lotDry = false;
       m.setStageBar('right', { label: 'FUEL', value: fuel, max: LOT_FUEL.base + LOT_FUEL.gas, color: 'orange' });
       m.text('Lot C. A flatbed and a sky, again.');
+      m.toast('Every riff is free while there is fuel. Nobody is selling anything.', TIP);
+    },
+    onWipe(m) {
+      // Nobody loses on the flatbed: the band stops, and so does the set.
+      if (m.ended) return;
+      m.flags.ch04_lotDry = true;
+      m.text('The set ends where it ends.');
+      m.finish('win');
     },
     onRoundEnd(m) {
       if (m.ended) return;

@@ -3953,7 +3953,7 @@
     "size": 48,
     "boss": true,
     "stats": {
-      "hp": 880,
+      "hp": 2500,
       "atk": 24,
       "def": 26,
       "spd": 10
@@ -3985,7 +3985,8 @@
       "pressure": {
         "name": "Pressure",
         "freq": "NOISE",
-        "pow": 30,
+        "fixed": 20,
+        "alwaysHit": true,
         "target": "all",
         "text": "Music is math and pressure."
       },
@@ -4113,6 +4114,18 @@
           "turns": 2
         },
         "text": "He checks his watch. {target} feels it."
+      },
+      "reach_out": {
+        "name": "Reach for the Button",
+        "target": "self",
+        "reach": true,
+        "fire": "button",
+        "text": "{name} reaches for the button."
+      },
+      "button": {
+        "name": "BZZZZT",
+        "target": "self",
+        "text": "BZZZZT."
       }
     },
     "ai": [
@@ -4150,17 +4163,84 @@
         "name": "Whisper",
         "target": "self",
         "text": "The sponsor says something about demographics."
+      },
+      "cufflinks": {
+        "name": "Cufflinks",
+        "target": "self",
+        "text": "The sponsor adjusts a cufflink."
       }
     },
     "ai": [
       {
-        "do": "whisper",
+        "do": "cufflinks",
         "target": "self",
         "weight": 1
       }
     ],
     "drops": [],
-    "dog": "Is that a dog? Is the dog a demographic?"
+    "dog": "Is that a dog? Is the dog a demographic?",
+    "talk": {
+      "bar": "METRICS",
+      "start": 60,
+      "max": 100,
+      "tag": "mood",
+      "flag": "ch04_sponsorTalked",
+      "leave": "The sponsor hums four bars of something. He goes to find a bass player.",
+      "states": [
+        {
+          "id": "the_deck",
+          "says": "This act does not map to a vertical.",
+          "read": "My brain thinks nobody has asked him a question all day.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "agree",
+              "label": "AGREE",
+              "line": "We're pretty horizontal.",
+              "answer": "That is not a FORMAT."
+            },
+            {
+              "id": "ask",
+              "label": "ASK",
+              "line": "What's your vertical, man? Like, you. Personally.",
+              "fit": true
+            },
+            {
+              "id": "explain",
+              "label": "EXPLAIN",
+              "line": "It's thirteen-eight.",
+              "answer": "Can it be twelve?"
+            }
+          ]
+        },
+        {
+          "id": "the_band",
+          "says": "I had a band. We had a logo.",
+          "read": "My brain thinks the logo was the best part.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "Start it again.",
+              "answer": "With what QUARTER?"
+            },
+            {
+              "id": "stay",
+              "label": "STAY",
+              "line": "Play us the logo, man.",
+              "fit": true
+            },
+            {
+              "id": "joke",
+              "label": "JOKE",
+              "line": "Was it silver?",
+              "answer": "...It was chrome."
+            }
+          ]
+        }
+      ]
+    }
   },
   "parking_enforcement": {
     "name": "Parking Enf.",
@@ -4173,7 +4253,7 @@
       "def": 16,
       "spd": 11
     },
-    "xp": 10,
+    "xp": 13,
     "money": 0,
     "weak": [],
     "resist": [],
@@ -4220,7 +4300,7 @@
       "def": 12,
       "spd": 15
     },
-    "xp": 10,
+    "xp": 14,
     "money": 0,
     "weak": [
       "HIGH"

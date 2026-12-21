@@ -848,8 +848,10 @@
     "background": "grounds",
     "canFlee": false,
     "noFlee": true,
+    "noLose": true,
+    "freeRiffs": true,
+    "bailReason": "Not this one.",
     "music": "band_hunger",
-    "fixedXp": 40,
     "fixedMoney": 0,
     "script": "ch04_the_lot"
   }
