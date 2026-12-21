@@ -307,13 +307,36 @@ async function main() {
       const clicks = x.solo.log.filter((l) => l === 'click').length;
       check('B three later objectives, three clicks, no flag', clicks === 3 && !x.flags.ch04_mineSet && !x.flags.ch04_spliced && !x.flags.ch04_emitterA && !x.flags.ch04_stash && x.solo.objective === 'stash', { log: x.solo.log, objective: x.solo.objective });
       // Seen. Five times, standing in the doorway. Each glance sits her, and the first says what it saw.
-      x = await keys('RR', 'B into the doorway');
-      check('B in the doorway, in Shannon\'s line', x.player.x === 12 && x.player.y === 4, x.player);
-      for (let k = 1; k <= 5; k++) x = await glance(`B glance ${k}`);
+      // Her line comes up through the threshold at a slant: the one kitchen tile it reaches is (13, 4).
+      x = await keys('RRR', 'B into her line through the doorway');
+      check('B past the doorway, in Shannon\'s line', x.player.x === 13 && x.player.y === 4, x.player);
+      // She turns her head to the room as she looks up, and the yellow is a wedge from her chair, cut by the walls.
+      await ev(() => { window.__slime.explore().solo.watchers[0].at = 0; return true; });
+      let look = null;
+      for (let t = 0; t < 100 && !look; t++) {
+        look = await ev(() => {
+          const ex = window.__slime.explore(); const w = ex.solo.watchers[0];
+          if (w.state !== 'hold' || !w.cone) return null;
+          const sh = ex.entities.get('shannon');
+          const on = (x, y) => w.cone.some((c) => c[0] === x && c[1] === y);
+          return { anim: sh.anims.getName(), tints: ex.solo.tints.length, cone: w.cone.length, me: on(13, 4), table: on(11, 7), behind: on(12, 7), kitchen: on(11, 3), back: w.cone.some((c) => c[0] <= 5) };
+        });
+        if (!look) await sleep(50);
+      }
+      check('B the glance: she turns her head, and the yellow is her line', !!look && look.anim === 'shannon_chair_look_right' && look.tints === look.cone && look.cone > 30 && look.me && !look.table && !look.behind && !look.kitchen && !look.back, look);
+      for (const t0 = Date.now(); ;) {
+        await drive('B the first glance: reading', () => true, { timeout: 20_000 });
+        x = await sx();
+        if (x.solo.watchers[0].state === 'idle' && !x.solo.sitting) break;
+        if (Date.now() - t0 > 20_000) throw new Error('B the first glance never passed');
+        await sleep(60);
+      }
+      x = await calm('B the first glance passes');
+      for (let k = 2; k <= 5; k++) x = await glance(`B glance ${k}`);
       check('B seen five times, and nothing lost', x.vars.ch04_seen === 5 && x.solo.log.filter((l) => l === 'seen').length === 5 && x.solo.objective === 'stash' && x.flags.solo_ch04_apartment === true, { seen: x.vars.ch04_seen, objective: x.solo.objective });
       check('B the first glance says what it saw, once', count(n0, 'narrator', 'A dog is sitting on the linoleum. That is all there is to see.') === 1, null);
       // Forty seconds with no input, out of the line: FORM, once, slowly, by herself.
-      x = await keys('RR', 'B out of the line');
+      x = await keys('R', 'B out of the line');
       const t0 = Date.now();
       while (Date.now() - t0 < 47_000) { x = await sx(); if (x.solo.log.includes('idle')) break; await sleep(500); }
       x = await calm('B after the idle');

@@ -7,8 +7,11 @@ palette:
   k = #141018     # outline
   f = #f0c8a0     # skin
   F = #c89060     # skin shade
-  h = #c8ccd4     # silver hair
-  H = #9aa0a8     # hair shade
+  h = #f0dcb0     # white-blonde hair
+  H = #c89060     # hair shade
+  W = #f8f8f8     # hair shine
+  o = #e88830     # the lit end
+  m = #9aa0a8     # smoke
   w = #f8f8f8     # eye whites
   u = #7c4c2c     # leather jacket
   U = #48281c     # jacket shade
@@ -24,21 +27,48 @@ anim: idle_down  frames: 0  fps: 1
 anim: idle_up  frames: 0  fps: 1
 anim: idle_left  frames: 0  fps: 1
 anim: idle_right  frames: 0  fps: 1
+anim: look_right  frames: 1  fps: 1
 
 frame 0: sit
 ................
 .....kkkkkk.....
-....khhhhhhk....
+....khhWWhhk....
 ...khhhhhhhhk...
-...khhHHHHhhk...
-..khhffffffhhk..
-..khkkkffkkkhk..
-..khfwkffwkfhk..
-..khffffffffhk..
-..kHkfffffFkHk..
-..kHkffkkfFkHk..
-...kkffffffkk...
+...khhHhhHhhkm..
+...khfHffHfhk...
+...kfkkffkkfk.m.
+..kFfwkffwkfFk..
+...kffffffffkm..
+....kfffffFk....
+....kffkwwwwo...
 ....kkffffkk....
+.....kffffk.....
+..kuuucccccuuk..
+akuuuuccccuuuUka
+akuukkkkkkkkuUka
+akuukfuuuufkuUka
+akkpppppppppppka
+aakppppkkppppkaa
+arrkPPPkkPPPkrra
+aaakpppkkpppkaaa
+AAAkBBBkkBBBkAAA
+A..kkkkkkkkkk..A
+A..............A
+
+frame 1: look right (she turns her head to the room)
+................
+.....kkkkkk.....
+....khhhWWhk....
+...khhhhhhhhk...
+...khhhhhhHhk..m
+...khhhhffHfk...
+...kHhhhfkkkfkm.
+...kHhhFffkwfk..
+....kHffffffffkm
+....kffffffffk..
+....kffffffkwwo.
+.....kkffffk....
+.....kffffkk....
 ..kuuucccccuuk..
 akuuuuccccuuuUka
 akuukkkkkkkkuUka

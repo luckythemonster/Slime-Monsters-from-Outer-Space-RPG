@@ -311,8 +311,10 @@ player. Nobody in the room sees any of it (call 6). She makes no sound and has n
 | 7 | Under the kitchen table | ROLL in. She turns to face the room and goes still | CS4-05 |
 
 - **Shannon's glance.** Every nine to fourteen seconds Shannon looks up from the blaster: `emote shannon ?`
-  for one second, then a cone across the lounge and through the threshold for two. Behind the counter and
-  under the table are out of it. If the cone lands on Bajonka and she is not in a ROLL, she is sitting
+  for one second, and she turns her head to the room (`look_right`). Then the yellow lies on the floor for
+  two seconds: a wedge from her chair to the right, nine tiles deep and as wide as it is deep, that stops at
+  anything solid. It crosses the lounge and goes through the kitchen threshold. Behind the counter and under
+  the table are out of it, because she cannot see there. If the cone lands on Bajonka and she is not in a ROLL, she is sitting
   (`sit_plain`): tongue out, no headband, whatever she carried under her. Shannon sees the dog who lives here,
   on the linoleum. The first time, `say narrator` "A dog is sitting on the linoleum. That is all there is to
   see." *(new)* The glance ends and she is back at work. The objective under way starts over, and
@@ -1144,10 +1146,15 @@ How the player is Bajonka. This is the one place the game shows her act, by Luck
 - **Objectives** are a list in order: `{ "id", "at", "anim", "presses", "carry", "script", "set" }`. An arrow
   bobs over the current one. `presses` is how many confirms it takes (the splice takes three). `carry` puts
   something in her teeth until it is set down, and closes ROLL, VAULT and CLIMB while she has it. A later
-  objective answers with a dull click and nothing else.
-- **Watchers.** An NPC with `"glance": { "every": [9000, 14000], "tell": 1000, "hold": 2000, "cone": [...] }`
-  shows its tell, then the cone's tiles are tinted for the hold. If the player is on a tinted tile and not in
-  a ROLL, `onSeen` runs. In this chapter `onSeen` is the sit: `sit_plain`, the objective under way starts
+  objective answers with a dull click and nothing else. Each objective has a `hint`, a few plain words shown
+  at the foot of the screen with the keys under them ("NEXT: Nose open the board" / "Z act  X roll"). It is
+  the game talking to the player, not anyone in the room, so she stays silent.
+- **Watchers.** An NPC with `"glance": { "every": [9000, 14000], "tell": 1000, "hold": 2000, "cone": {...} }`
+  shows its tell and plays its `look` animation, then the cone's tiles are tinted for the hold. The cone is
+  `{ "dir", "range" }`: a wedge from the watcher's tile, as wide as it is deep, cut by line of sight against
+  the map's solid tiles and leaving out the `low` tiles. A list of tiles also works, for a dev room. If the player is on a tinted tile and not in
+  a ROLL, `onSeen` runs. The first tell comes with a tip (`warn`): "She turns to look. Stay out of the
+  yellow, or roll." *(new)* In this chapter `onSeen` is the sit: `sit_plain`, the objective under way starts
   over, `vars.ch04_seen` goes up by one. There is no fail state in this chapter's use.
 - **`bajonka_ops`** is a new sheet beside `bajonka`, which is not touched: the trot four ways, `crouch`,
   `roll`, `vault`, `climb`, `drop` (the three-point landing), `nose_nudge`, `gear_up`, `paws_extract`, `carry`
