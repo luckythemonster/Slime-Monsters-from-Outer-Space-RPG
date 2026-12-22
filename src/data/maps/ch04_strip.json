@@ -261,5 +261,31 @@
         "facing": "right"
       }
     }
+  ],
+  "next": [
+    {
+      "if": "!flags.ch04_signed",
+      "hint": "Up the Strip to the hilltop.",
+      "at": [
+        43,
+        3
+      ]
+    },
+    {
+      "if": "flags.ch04_kaboom && !flags.ch04_sawJudges",
+      "hint": "The festival gate, top right.",
+      "at": [
+        47,
+        2
+      ]
+    },
+    {
+      "if": "flags.ch04_sawJudges && !flags.ch04_finalStarted",
+      "hint": "Through the gate, then the monitor backstage.",
+      "at": [
+        47,
+        2
+      ]
+    }
   ]
 }

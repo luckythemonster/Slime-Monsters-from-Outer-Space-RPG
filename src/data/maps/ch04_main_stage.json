@@ -254,5 +254,15 @@
       "condition": "!flags.ch04_finalStarted"
     }
   ],
-  "onEnter": "ch04_main_stage_enter"
+  "onEnter": "ch04_main_stage_enter",
+  "next": [
+    {
+      "if": "flags.ch04_sawJudges && !flags.ch04_finalStarted",
+      "hint": "Left door: backstage, the monitor.",
+      "at": [
+        0,
+        9
+      ]
+    }
+  ]
 }

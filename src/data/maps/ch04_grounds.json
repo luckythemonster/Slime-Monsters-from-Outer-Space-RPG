@@ -317,5 +317,39 @@
       "script": "ch04_main_door_shut",
       "condition": "!flags.ch04_midpoint"
     }
+  ],
+  "next": [
+    {
+      "if": "!flags.ch04_roundOne && !flags.ch04_sawRig",
+      "hint": "Backstage: the door at the top.",
+      "at": [
+        18,
+        2
+      ]
+    },
+    {
+      "if": "!flags.ch04_roundOne",
+      "hint": "Side Stage: the door top left.",
+      "at": [
+        6,
+        2
+      ]
+    },
+    {
+      "if": "flags.ch04_midpoint && !flags.ch04_sawJudges",
+      "hint": "Main Stage: the door top right.",
+      "at": [
+        30,
+        2
+      ]
+    },
+    {
+      "if": "flags.ch04_sawJudges && !flags.ch04_finalStarted",
+      "hint": "Backstage, top middle: the monitor.",
+      "at": [
+        18,
+        2
+      ]
+    }
   ]
 }
