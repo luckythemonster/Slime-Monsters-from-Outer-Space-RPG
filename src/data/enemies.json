@@ -35,6 +35,61 @@
       }
     ]
   },
+  "dev_quant": {
+    "name": "Dev Quant",
+    "sprite": "pigeon_map",
+    "battleSprite": "pigeon_b",
+    "size": 32,
+    "xp": 3,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "drops": [],
+    "dog": false,
+    "stats": {
+      "hp": 5000,
+      "atk": 12,
+      "def": 6,
+      "spd": 30
+    },
+    "scan": "My brain thinks it's a dev-room metronome.",
+    "traits": {
+      "quantized": true
+    },
+    "schedule": [
+      "tick",
+      "drop",
+      "tick",
+      "reach_out"
+    ],
+    "skills": {
+      "tick": {
+        "name": "Tick",
+        "freq": "PHYS",
+        "pow": 30
+      },
+      "drop": {
+        "name": "Drop",
+        "freq": "PHYS",
+        "pow": 40,
+        "dodge": "offgrid",
+        "dodgeText": "DEV: {target} is not where four is."
+      },
+      "reach_out": {
+        "name": "Reach",
+        "reach": true,
+        "fire": "button",
+        "text": "{name} reaches for the button."
+      },
+      "button": {
+        "name": "The Button",
+        "freq": "NOISE",
+        "pow": 10,
+        "status": "UNPLUGGED"
+      }
+    },
+    "ai": []
+  },
   "dev_scat": {
     "name": "Dev Scat",
     "sprite": "pigeon_map",
@@ -3889,6 +3944,406 @@
     "scan": "My brain thinks that shirt has never been to a show.",
     "skills": {},
     "ai": [],
+    "drops": [],
+    "dog": false
+  },
+  "alibi_boss": {
+    "name": "STEVEN ALIBI",
+    "sprite": "alibi_b",
+    "size": 48,
+    "boss": true,
+    "stats": {
+      "hp": 2500,
+      "atk": 24,
+      "def": 26,
+      "spd": 10
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "quantized": true
+    },
+    "scan": "My brain thinks he hits for eighty-eight. My brain thinks he has always hit for eighty-eight.",
+    "schedule": [
+      "quantized_strike",
+      "pressure",
+      "calibrate",
+      "quantized_strike"
+    ],
+    "skills": {
+      "quantized_strike": {
+        "name": "Quantized Strike",
+        "freq": "PHYS",
+        "fixed": 88,
+        "calibrated": true,
+        "anim": "strike",
+        "dodge": "offgrid",
+        "dodgeText": "{target} is not where four is.",
+        "text": "Quantized Strike. Exactly eighty-eight."
+      },
+      "pressure": {
+        "name": "Pressure",
+        "freq": "NOISE",
+        "fixed": 20,
+        "alwaysHit": true,
+        "target": "all",
+        "text": "Music is math and pressure."
+      },
+      "calibrate": {
+        "name": "Calibrate",
+        "anim": "calibrate",
+        "selfStatus": {
+          "id": "CALIBRATED",
+          "turns": 0
+        },
+        "text": "Alibi calibrates."
+      }
+    },
+    "ai": [],
+    "drops": [],
+    "dog": "Is that a dog? Has the dog been quantized?"
+  },
+  "salamander": {
+    "name": "SALAMANDER",
+    "sprite": "salamander_b",
+    "size": 32,
+    "stats": {
+      "hp": 320,
+      "atk": 19,
+      "def": 12,
+      "spd": 15
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "onHisBack": true
+    },
+    "scan": "My brain thinks he is playing lying down. My brain is a little jealous.",
+    "skills": {
+      "fill": {
+        "name": "Fill",
+        "freq": "PHYS",
+        "pow": 35,
+        "hits": 3,
+        "target": "random",
+        "dodge": "offgrid",
+        "dodgeText": "{target} was not on four.",
+        "text": "Salamander plays a fill. On his back."
+      },
+      "cable_wrap": {
+        "name": "Cable Wrap",
+        "status": {
+          "id": "TEMPO_DOWN",
+          "turns": 2
+        },
+        "text": "A patch cable around {target}'s wrist."
+      }
+    },
+    "ai": [
+      {
+        "do": "fill",
+        "target": "random",
+        "weight": 3
+      },
+      {
+        "do": "cable_wrap",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": false
+  },
+  "greg_stage": {
+    "name": "GREG",
+    "sprite": "greg_b",
+    "size": 32,
+    "stats": {
+      "hp": 1,
+      "atk": 1,
+      "def": 0,
+      "spd": 1
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "fixture": true,
+      "offMenu": true
+    },
+    "offMenuLine": "He is being very nice about it.",
+    "scan": "My brain thinks that is a very nice bass.",
+    "skills": {},
+    "ai": [],
+    "drops": [],
+    "dog": false
+  },
+  "tall_guitarist": {
+    "name": "TALL GUITARIST",
+    "fullName": "THE TALL GUITARIST",
+    "sprite": "tall_guitarist_b",
+    "size": 48,
+    "boss": true,
+    "stats": {
+      "hp": 1,
+      "atk": 20,
+      "def": 0,
+      "spd": 6
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": {
+      "noHealth": "He does not have health."
+    },
+    "scan": "My brain thinks he does not have a number. My brain does not like that.",
+    "skills": {
+      "sip": {
+        "name": "Sip",
+        "anim": "sip",
+        "target": "self",
+        "text": "He sips. The glass glows."
+      },
+      "watch": {
+        "name": "Check His Watch",
+        "anim": "watch",
+        "status": {
+          "id": "TEMPO_DOWN",
+          "turns": 2
+        },
+        "text": "He checks his watch. {target} feels it."
+      },
+      "reach_out": {
+        "name": "Reach for the Button",
+        "anim": "reach",
+        "target": "self",
+        "reach": true,
+        "fire": "button",
+        "text": "{name} reaches for the button."
+      },
+      "button": {
+        "name": "BZZZZT",
+        "anim": "tap",
+        "target": "self",
+        "text": "BZZZZT."
+      }
+    },
+    "ai": [
+      {
+        "do": "sip",
+        "target": "self",
+        "weight": 2
+      },
+      {
+        "do": "watch",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? Does the dog have taste?"
+  },
+  "sponsor": {
+    "name": "THE SPONSOR",
+    "sprite": "sponsor_b",
+    "size": 32,
+    "stats": {
+      "hp": 240,
+      "atk": 16,
+      "def": 12,
+      "spd": 11
+    },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks he has a deck about us. My brain thinks it is short.",
+    "skills": {
+      "whisper": {
+        "name": "Whisper",
+        "target": "self",
+        "text": "The sponsor says something about demographics."
+      },
+      "cufflinks": {
+        "name": "Cufflinks",
+        "target": "self",
+        "text": "The sponsor adjusts a cufflink."
+      }
+    },
+    "ai": [
+      {
+        "do": "cufflinks",
+        "target": "self",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? Is the dog a demographic?",
+    "talk": {
+      "bar": "METRICS",
+      "start": 60,
+      "max": 100,
+      "tag": "mood",
+      "flag": "ch04_sponsorTalked",
+      "leave": "The sponsor hums four bars of something. He goes to find a bass player.",
+      "states": [
+        {
+          "id": "the_deck",
+          "says": "This act does not map to a vertical.",
+          "read": "My brain thinks nobody has asked him a question all day.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "agree",
+              "label": "AGREE",
+              "line": "We're pretty horizontal.",
+              "answer": "That is not a FORMAT."
+            },
+            {
+              "id": "ask",
+              "label": "ASK",
+              "line": "What's your vertical, man? Like, you. Personally.",
+              "fit": true
+            },
+            {
+              "id": "explain",
+              "label": "EXPLAIN",
+              "line": "It's thirteen-eight.",
+              "answer": "Can it be twelve?"
+            }
+          ]
+        },
+        {
+          "id": "the_band",
+          "says": "I had a band. We had a logo.",
+          "read": "My brain thinks the logo was the best part.",
+          "drop": 30,
+          "handles": [
+            {
+              "id": "fix",
+              "label": "FIX",
+              "line": "Start it again.",
+              "answer": "With what QUARTER?"
+            },
+            {
+              "id": "stay",
+              "label": "STAY",
+              "line": "Play us the logo, man.",
+              "fit": true
+            },
+            {
+              "id": "joke",
+              "label": "JOKE",
+              "line": "Was it silver?",
+              "answer": "...It was chrome."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "parking_enforcement": {
+    "name": "Parking Enf.",
+    "fullName": "Parking Enforcement",
+    "sprite": "parking_enforcement_b",
+    "size": 32,
+    "stats": {
+      "hp": 380,
+      "atk": 21,
+      "def": 16,
+      "spd": 11
+    },
+    "xp": 13,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it is writing us up. My brain thinks we are parked fine.",
+    "skills": {
+      "citation": {
+        "name": "Citation",
+        "freq": "PHYS",
+        "pow": 55,
+        "moneyLoss": 3,
+        "text": "A citation for {target}. Three dollars."
+      },
+      "boot": {
+        "name": "Boot",
+        "status": {
+          "id": "STUCK",
+          "turns": 1
+        },
+        "text": "{target} is booted."
+      }
+    },
+    "ai": [
+      {
+        "do": "citation",
+        "target": "random",
+        "weight": 3
+      },
+      {
+        "do": "boot",
+        "target": "random",
+        "weight": 1
+      }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? Is the dog parked here?"
+  },
+  "tow_drone": {
+    "name": "Tow Drone",
+    "sprite": "tow_drone_b",
+    "size": 32,
+    "stats": {
+      "hp": 300,
+      "atk": 22,
+      "def": 12,
+      "spd": 15
+    },
+    "xp": 14,
+    "money": 0,
+    "weak": [
+      "HIGH"
+    ],
+    "resist": [],
+    "scan": "My brain thinks it wants the van. My brain thinks we came on foot.",
+    "skills": {
+      "hook": {
+        "name": "Hook",
+        "freq": "PHYS",
+        "pow": 65,
+        "status": {
+          "id": "STUCK",
+          "turns": 1
+        },
+        "text": "The Tow Drone hooks {target}."
+      },
+      "beep": {
+        "name": "Beep Beep Beep",
+        "freq": "NOISE",
+        "pow": 45,
+        "target": "all",
+        "text": "Beep. Beep. Beep."
+      }
+    },
+    "ai": [
+      {
+        "do": "hook",
+        "target": "random",
+        "weight": 2
+      },
+      {
+        "do": "beep",
+        "target": "all",
+        "weight": 2
+      }
+    ],
     "drops": [],
     "dog": false
   }

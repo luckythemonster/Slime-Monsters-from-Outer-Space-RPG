@@ -14,6 +14,14 @@ import { STAT_KEYS, EQUIP_SLOTS, levelStats } from '../Party.js';
 // here because the battle tests and BattleScene import them from the bridge.
 export { STAT_KEYS, levelStats };
 
+/**
+ * Commands a flag in the save closes in every fight, with the reason the menu shows. `embargo` is set by the last scene
+ * of Chapter 4 and is how Chapter 5 opens: RIFF is gray for every member.
+ */
+export const STATE_LOCKS = [
+  { flag: 'embargo', cmd: 'riff', reason: 'The contract.' },
+];
+
 /** Equipment bonuses and flags for an equip map { instrument, rig, wear, sticker }. */
 export function equipBonus(equipment, equip = {}) {
   const out = { bonus: {}, immune: [], hit100: false, noCrit: false, freq: null, onHit: null, toonPerAction: 0, selfOutOfTune: 0 };
@@ -145,6 +153,10 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
   const bundle = { ...data, makeSeed: (id, member = {}, opts = {}) => partySeed(data, id, member, opts) };
   // An encounter can open the room's word at a number of its own (the Great Tuber: eight. The argument did that).
   const word = noise && enc.noiseStart !== undefined ? { ...noise, letters: enc.noiseStart } : noise;
+  // A lock that comes from the save, not the encounter (CH04_DESIGN.md "Locked commands, with the reason").
+  const flags = state.flags || {};
+  const stateLocks = STATE_LOCKS.filter((l) => flags[l.flag]).map(({ cmd, riff, reason }) => ({ cmd, riff, reason }));
+  if (stateLocks.length) enc.locks = [...(enc.locks || []), ...stateLocks];
   return new BattleModel({ encounter: enc, encounterId, party, data: bundle, inventory, rng, meter: startMeter, flags: state.flags, vars: state.vars, words: state.words, script, money: state.money, difficulty, noise: word });
 }
 

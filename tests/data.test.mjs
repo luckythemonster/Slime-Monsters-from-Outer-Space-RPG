@@ -256,6 +256,7 @@ group('gear', (check) => {
     sticker_slime: 'too small to draw',
     sticker_tonnage: 'too small to draw',
     sticker_greats: 'too small to draw',
+    sticker_lot_c: 'too small to draw',
   };
   // Lucky and Phoenix show everything they put on. Diego shows only the costume the story locks on him
   // (the gala turtleneck); a piece he picks himself is not drawn on him, as with Warner, Brian and Sticky.
@@ -902,6 +903,17 @@ group('chapters', (check) => {
     check(['the_briefcase', 'contractor_waiver', 'little_guy', 'folding_table'].every((id) => mid.inventory.some((e) => e.id === id)) && !mid.inventory.some((e) => e.id === 'raw_cosmic_potatoes'), 'the briefcase, the waiver, Little Guy and the table, and no sack');
     check(mid.vars.deadlineLabel === 'EVICTION' && mid.vars.deadlineValue === 'FINALIZED' && mid.vars.bajonkaPages === 1 && !mid.flags.bajonkaPageDue, 'EVICTION: FINALIZED, and one page called and initialed');
     check(nextChapterEntry(mid) === null, 'CONTINUE on it resumes in the van');
+  }
+  // The seeded Chapter 5 start: the save the real Chapter 4 playthrough ends on, at the guitar case.
+  const ch05Path = path.join(ROOT, 'tests', 'fixtures', 'ch05_start.json');
+  check(existsSync(ch05Path), 'tests/fixtures/ch05_start.json exists (CH4_END_FIXTURE_OUT=tests/fixtures/ch05_start.json node tests/chapter4.mjs)');
+  if (existsSync(ch05Path)) {
+    const c5 = readJson(ch05Path);
+    check(c5.version === SAVE_VERSION && c5.chapter === 4 && c5.flags.ch4Complete === true && c5.flags.ch3Complete === true, `the Chapter 5 start is a current save at the end of Chapter 4 (version ${c5.version}, chapter ${c5.chapter})`);
+    check(c5.party.map((m) => m.id).join() === 'lucky,phoenix,diego,sticky' && c5.money <= 4, `it carries the band of four, broke: ${c5.party.map((m) => m.id).join()}, $${c5.money}`);
+    check(c5.flags.embargo === true && c5.inventory.some((e) => e.id === 'embargo_terms') && c5.vars.deadlineLabel === 'EMBARGO' && c5.vars.deadlineValue === 'DAY 1 / 30', 'the embargo: the flag, the terms and DAY 1 / 30');
+    check((c5.words || []).includes('bzzzzt'), 'and the word BZZZZT');
+    check(nextChapterEntry(c5) === 'ch05_start', 'CONTINUE on it runs ch05_start');
   }
 });
 

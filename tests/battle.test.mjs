@@ -230,7 +230,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 82, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 83, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -3601,6 +3601,130 @@ group('ch4: volleys', (check) => {
   }
 });
 
+// Part two's engine (CH04_DESIGN.md "Quantized, four ahead" to "Locked commands"), on test enemies.
+const CH4B_ENEMIES = {
+  t_quant: tEnemy({ name: 'Test Quant', stats: { hp: 5000, atk: 10, def: 6, spd: 5 }, traits: { quantized: true }, schedule: ['tick', 'tock', 'drop'],
+    skills: { tick: { name: 'Tick', freq: 'PHYS', pow: 40 }, tock: { name: 'Tock', freq: 'PHYS', pow: 40 }, drop: { name: 'Drop', freq: 'PHYS', pow: 60, dodge: 'offgrid' } }, ai: [] }),
+  t_reacher: tEnemy({ name: 'Test Reacher', stats: { hp: 5000, atk: 10, def: 6, spd: 5 },
+    skills: { reach_out: { name: 'Reach', reach: true, fire: 'button', text: '{name} reaches for the button.' }, button: { name: 'The Button', freq: 'NOISE', pow: 10, status: 'UNPLUGGED' } },
+    ai: [{ do: 'reach_out', target: 'random', weight: 1 }] }),
+};
+const ch4bdata = { ...ch4data, enemies: { ...ch4data.enemies, ...CH4B_ENEMIES } };
+ch4bdata.makeSeed = (id, member = {}, opts = {}) => partySeed(ch4bdata, id, member, opts);
+const ch4b = ({ party = [seed('lucky', 13)], enemyIds = ['t_quant'], encounter = {}, script = null, words = ['bzzzzt'], meter = 100, rng = calmRng } = {}) =>
+  new BattleModel({ encounter: { enemies: enemyIds, ...encounter }, party, data: ch4bdata, rng, flags: {}, vars: {}, script, inventory: [], money: 4, meter, words });
+
+group('ch4: part two engine', (check) => {
+  // Quantized: the schedule loops, four ahead, and never slips.
+  {
+    const m = ch4b(); m.start();
+    const e = enemyOf(m);
+    const ahead = m.planFor(e, 4).map((x) => x.skill);
+    check(JSON.stringify(ahead) === JSON.stringify(['tick', 'tock', 'drop', 'tick']), `four ahead, looping (${ahead})`);
+    check(m.decide(e).skill === 'tick' && m.decide(e).skill === 'tock', 'the schedule plays in order');
+    applyStatus(e, 'STUCK', 1);
+    m.skipStep(e);
+    check(m.planFor(e, 1).skill === 'tick', 'a lost turn is a step skipped: drop is gone, tick comes on time');
+  }
+  // BZZZZT strikes the next step through; that turn has nothing in it, and the one after comes on time.
+  {
+    const m = ch4b(); m.start();
+    const e = enemyOf(m);
+    let from = m.events.length;
+    m.act('lucky', { cmd: 'noise', word: 'bzzzzt', target: e.uid });
+    check(textsOf(m, from).includes('Tick is struck through.') && m.planFor(e, 4)[0].struck === true, `BZZZZT strikes the next step (${textsOf(m, from)})`);
+    const a = m.decide(e);
+    check(a.cmd === 'wait' && a.struck === true, 'the struck step is a turn with nothing in it');
+    check(m.decide(e).skill === 'tock', 'and the next step is on time');
+    check(hitsOf(m, from).filter((h) => h.target === e.uid).length === 0, 'BZZZZT does no damage');
+  }
+  // Against nothing announced it is gray.
+  {
+    const m = ch4b({ enemyIds: ['t_thrower'] }); m.start();
+    const w = m.noiseMenu ? m.noiseMenu('lucky').find((x) => x.id === 'bzzzzt') : null;
+    check(!w || (w.disabled && w.reason === 'Nothing to cancel.'), `BZZZZT is gray with nothing to cancel (${JSON.stringify(w)})`);
+  }
+  // A reach: announced on one turn, fired on the next, withdrawn by BZZZZT.
+  {
+    const m = ch4b({ enemyIds: ['t_reacher'] }); m.start();
+    const e = enemyOf(m);
+    let from = m.events.length;
+    const d0 = m.decide(e);
+    m.act(e.uid, d0);
+    check(textsOf(m, from).includes('Test Reacher reaches for the button.') && !!e.reach && m.planFor(e, 1).reach === true, `the reach is announced (${JSON.stringify(d0)} ${textsOf(m, from)} ${JSON.stringify(e.reach)})`);
+    const fire = m.decide(e);
+    check(fire.skill === 'button' && fire.reached === true && !e.reach, 'and fires on its next turn');
+    m.act(e.uid, m.decide(e));
+    from = m.events.length;
+    m.act('lucky', { cmd: 'noise', word: 'bzzzzt', target: e.uid });
+    check(!e.reach, 'BZZZZT withdraws a reach');
+  }
+  // Off the grid: a press on his mark is a crit; with no drummer in thirteen there is no dodge.
+  {
+    const m = ch4b({ party: [seed('lucky', 13), seed('sticky', 12)] }); m.start();
+    const e = enemyOf(m);
+    const a = { cmd: 'skill', skill: 'drop', target: ['lucky'] };
+    const plan = m.dodgePlan(e.uid, a);
+    check(plan && plan.hits.length === 1 && plan.hits[0].can === true, 'with Sticky up, the offgrid hit can be dodged');
+    let from = m.events.length;
+    m.act(e.uid, { ...a, dodges: [-1] });
+    check(textsOf(m, from).includes('On the grid. That is his grid.') && hitsOf(m, from).some((h) => h.crit), 'a press on his grid: it lands and is a crit');
+    from = m.events.length;
+    m.act(e.uid, { ...a, dodges: [1] });
+    check(missesOf(m, from).length === 1, 'a press off his grid dodges');
+    const solo = ch4b(); solo.start();
+    const p2 = solo.dodgePlan(enemyOf(solo).uid, { cmd: 'skill', skill: 'drop', target: ['lucky'] });
+    check(p2 && p2.hits[0].can === false, 'with nobody in thirteen, no dodge is offered');
+    from = solo.events.length;
+    solo.act(enemyOf(solo).uid, { cmd: 'skill', skill: 'drop', target: ['lucky'] });
+    check(textsOf(solo, from).includes('Nobody is counting thirteen.'), '"Nobody is counting thirteen."');
+  }
+  // The cycle judge: every loud band action reaches the script with its judgment; silent ones do not.
+  {
+    const heard = [];
+    const m = ch4b({ enemyIds: ['t_thrower'], encounter: { judge: 'cycle' }, script: { onCycle: (model, actor, action, res) => heard.push(`${action.cmd}:${res.cycle}`) } });
+    m.start();
+    const t = enemyOf(m).uid;
+    m.act('lucky', { cmd: 'strum', target: t, cycle: 'clean' });
+    m.find('lucky').acted = false;
+    m.act('lucky', { cmd: 'tune' });
+    check(JSON.stringify(heard) === JSON.stringify(['strum:clean']), `STRUM is judged and TUNE is not (${heard})`);
+  }
+  // Strikes clamp to three lamps.
+  {
+    const m = ch4b({ enemyIds: ['t_thrower'] }); m.start();
+    const from = m.events.length;
+    check(m.setStrikes(2) === 2 && m.setStrikes(7) === 3 && m.setStrikes(-1) === 0, 'setStrikes holds 0 to 3');
+    check(m.events.slice(from).filter((e) => e.type === 'strike').length === 3, 'each is an event for the table');
+  }
+  // UNPLUGGED closes RIFF and NOISE for a round; STRUM still plays.
+  {
+    const m = ch4b({ enemyIds: ['t_thrower'] }); m.start();
+    applyStatus(m.find('lucky'), 'UNPLUGGED', 1);
+    check(m.lockFor(m.find('lucky'), { cmd: 'riff' }) === 'UNPLUGGED' && m.lockFor(m.find('lucky'), { cmd: 'noise' }) === 'UNPLUGGED' && !m.lockFor(m.find('lucky'), { cmd: 'strum' }), 'UNPLUGGED: RIFF and NOISE closed, STRUM open');
+  }
+  // The embargo comes from the save: RIFF is gray in every fight, "The contract."
+  {
+    const gs = new GameState({ characters, items, equipment, start }, null).newGame();
+    gs.flags.embargo = true;
+    const m = buildBattle({ state: gs, data, encounterId: 'hub_goose', rng: makeRng(3) });
+    check(m.lockFor(m.find('lucky'), { cmd: 'riff' }) === 'The contract.', 'flags.embargo: RIFF is "The contract."');
+    const m2 = buildBattle({ state: new GameState({ characters, items, equipment, start }, null).newGame(), data, encounterId: 'hub_goose', rng: makeRng(3) });
+    check(!m2.lockFor(m2.find('lucky'), { cmd: 'riff' }), 'and without it RIFF is open');
+  }
+  // The clock: the offgrid press and the cycle judge, in thirteen at 120.
+  {
+    let t = 0;
+    const clock = new BeatClock({ bpm: 120, beatsPerBar: 4, now: () => t });
+    const info = () => clock.read();
+    t = 0;
+    check(clock.judgeCycle('normal').result === 'on', 'the downbeat is an accent for the cycle judge');
+    check(clock.judgeOffGrid('normal').result !== 'on', 'but not a dodge: his downbeat does not count');
+    const marks = clock.quarterMarks(info());
+    check(marks.length === 4 && marks[0] === 0, `four marks a bar (${marks})`);
+  }
+});
+
 group('ch4: PRACTICE (the twenty-two tier 2 nodes)', (check) => {
   const practice = readJson(path.join(DATA, 'practice.json'));
   const tier2 = [];
@@ -4263,6 +4387,189 @@ group('monte carlo: chapter 4, part one', (check) => {
   }
   const auto = cell('ppp: TIMING AUTO', B, pol({ p: 1 }), { level: 14, dodge: 1 });
   check(auto.winPct === 100 && auto.hpCostPct === 0, `${auto.cell}: nothing lands (${auto.hpCostPct}%)`);
+});
+
+group('monte carlo: chapter 4, part two', (check) => {
+  const RUNS = Number(process.env.MC_RUNS || 200);
+  const P2 = { words: ['squelch', 'whack', 'bzzzzt'] };
+  const state2 = (level) => { const st = ch4State({ level, inv: [{ id: 'coffee', qty: 2 }, { id: 'green_drink', qty: 2 }, { id: 'hotdish', qty: 2 }] }); st.words = P2.words.slice(); return st; };
+  // Phase 1: the usual band, with the dodges a player lands. A press on his four is a crit (`wrong`).
+  const phase1 = (name, { level = 14, dodge = 0, wrong = 0, difficulty } = {}) => {
+    let wins = 0; let rounds = 0; let cost = 0;
+    for (let i = 0; i < RUNS; i++) {
+      const st = state2(level);
+      const pool0 = st.party.members.reduce((n, mm) => n + mm.hp, 0);
+      const m = ch4Battle('ch04_great_big_thing', { state: st, rng: makeRng(7100 + i), difficulty });
+      const rng = makeRng(310 + i);
+      const pol = ch4Policy({ rng: makeRng(910 + i) });
+      if (m.round === 0) m.start();
+      let guard = 0;
+      while (!m.ended) {
+        const t = m.advance();
+        if (!t) break;
+        if (t.prompt) { t.prompt.resolve(1); continue; }
+        const a = t.needsInput ? pol(m, t.actor) : m.decide(t.actor);
+        if (!t.needsInput) { const plan = m.dodgePlan(t.actor.uid, a); if (plan) a.dodges = plan.hits.map(() => { const r = rng.float(); return r < dodge ? true : (r < dodge + wrong ? -1 : false); }); }
+        if (!m.act(t.actor.uid, a)) m.act(t.actor.uid, { cmd: 'tune' });
+        if (++guard > 800) throw new Error(`${name}: guard`);
+      }
+      if (m.result !== 'win') continue;
+      wins++; rounds += m.round;
+      cost += ((pool0 - m.party().reduce((n, c) => n + (c.ko ? 0 : c.hp), 0)) * 100) / pool0;
+    }
+    const out = { cell: name, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, hpCostPct: wins ? Math.round(cost / wins) : null };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch4b', ...out })}\n`);
+    return out;
+  };
+  // Phase 2: each loud action is judged `on` at `p`, else `clean` (pressed on the beat) at `beat`, else `off`. The band
+  // buzzes a reach when it has the Toon (`buzz`), and never tunes unless it is out of AMP.
+  const phase2 = (name, { level = 15, p = 0.6, beat = 0, buzz = 1, difficulty } = {}) => {
+    let wins = 0; let rounds = 0; let xs = 0; let bank = 0;
+    for (let i = 0; i < RUNS; i++) {
+      const st = state2(level);
+      st.vars.crowdBank = 0;
+      const m = ch4Battle('ch04_the_finger', { state: st, rng: makeRng(7300 + i), difficulty });
+      const rng = makeRng(330 + i);
+      const base = ch4Policy({ p, rng: makeRng(930 + i) });
+      // After Greg's line the count is printed over the lamp: a player on the beat starts landing the lurch.
+      const judge = () => { const r = rng.float(); const [pp, bb] = m.gridMercy && p < 0.5 ? [0.75, 0.15] : [p, beat]; return r < pp ? 'on' : (r < pp + bb ? 'clean' : 'off'); };
+      let buzzed = 0;
+      if (m.round === 0) m.start();
+      let guard = 0;
+      while (!m.ended) {
+        const t = m.advance();
+        if (!t) break;
+        if (t.prompt) { t.prompt.resolve(1); continue; }
+        let a;
+        if (t.needsInput) {
+          const tg = m.find('tall_guitarist');
+          if (buzzed < buzz && t.actor.id === 'lucky' && tg && tg.reach && m.noiseMenu(t.actor.uid).some((w) => w.id === 'bzzzzt' && !w.disabled)) { a = { cmd: 'noise', word: 'bzzzzt', target: tg.uid }; buzzed++; }
+          else {
+            a = base(m, t.actor);
+            if (a.cmd === 'riff' && a.riff === 'thirteen_eight') a.taps = gridTaps(rng, m.gridMercy && p < 0.5 ? 0.75 : p);
+            if (['strum', 'riff', 'noise', 'sync'].includes(a.cmd)) a.cycle = judge();
+          }
+        } else a = m.decide(t.actor);
+        if (!m.act(t.actor.uid, a)) m.act(t.actor.uid, { cmd: 'tune' });
+        if (++guard > 800) throw new Error(`${name}: guard`);
+      }
+      xs += m.strikes || 0;
+      if (m.result !== 'win') continue;
+      wins++; rounds += m.round; bank += st.vars.crowdBank;
+    }
+    const out = { cell: name, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, avgX: +(xs / RUNS).toFixed(1), bank: wins ? Math.round(bank / wins) : null };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch4b', ...out })}\n`);
+    return out;
+  };
+  const half = phase1('final 1: dodges half', { dodge: 0.5 });
+  const none = phase1('final 1: dodges nothing', { dodge: 0 });
+  const all = phase1('final 1: dodges everything', { dodge: 1 });
+  const wrong = phase1('final 1: presses on his four', { dodge: 0, wrong: 0.5 });
+  const easy = phase1('final 1: dodges nothing, EASY', { dodge: 0, difficulty: 'easy' });
+  const fill = phase2('final 2: three accents in five, one buzz', { p: 0.6 });
+  const every = phase2('final 2: every accent', { p: 1 });
+  const onBeat = phase2('final 2: on the beat, as taught', { p: 0, beat: 0.9 });
+  const beatEasy = phase2('final 2: on the beat, EASY', { p: 0, beat: 0.9, difficulty: 'easy' });
+  // Phase 1 (docs/chapters/CH04_DESIGN.md, "Tuning"): half dodged reaches the lyric in seven or eight rounds with
+  // about 45% of the pool gone; nothing dodged gets there about two times in three; every dodge costs what PRESSURE
+  // takes. Alibi's HP is 2,500, not the spec's 880, so that the rounds come out as the spec asks.
+  check(half.winPct >= 98 && half.avgRound >= 6.5 && half.avgRound <= 8.5 && half.hpCostPct >= 30 && half.hpCostPct <= 55, `${half.cell}: ${half.avgRound} rounds, ${half.hpCostPct}%`);
+  check(none.winPct >= 60 && none.winPct <= 92, `${none.cell}: ${none.winPct}%`);
+  check(all.winPct === 100 && all.hpCostPct >= 12 && all.hpCostPct <= 28, `${all.cell}: ${all.hpCostPct}%`);
+  check(wrong.winPct < none.winPct, `${wrong.cell}: a press on his four is worse than no press (${wrong.winPct}% < ${none.winPct}%)`);
+  check(easy.winPct >= 98, `${easy.cell}: ${easy.winPct}%`);
+  // Phase 2: three accents in five and one buzz fills it in nine or ten rounds, about one X; every accent in four or
+  // five; on the beat, Greg's line and the mercy rule win about three in four; on EASY that player wins.
+  check(fill.winPct >= 95 && fill.avgRound >= 8 && fill.avgRound <= 10.5 && fill.avgX <= 1.2, `${fill.cell}: ${fill.avgRound} rounds, ${fill.avgX} X`);
+  check(every.winPct === 100 && every.avgRound >= 4 && every.avgRound <= 5.5 && every.bank === 60, `${every.cell}: ${every.avgRound} rounds, crowd ${every.bank}`);
+  check(onBeat.winPct >= 60 && onBeat.winPct <= 90, `${onBeat.cell}: ${onBeat.winPct}%`);
+  check(beatEasy.winPct >= 88, `${beatEasy.cell}: ${beatEasy.winPct}%`);
+  check(fill.bank >= 40 && fill.bank <= 60, `the crowd gains 40 to 60 (${fill.bank})`);
+});
+
+group('ch4: the final and the lot, by hand', (check) => {
+  const st = (o = {}) => { const g = ch4State({ level: 15, ...o }); g.words = ['squelch', 'whack', 'bzzzzt']; return g; };
+  // Phase 1: Alibi cannot fall; at 35% his next turn is THE LYRIC, and the fight is a win with no sting.
+  {
+    const m = ch4Battle('ch04_great_big_thing', { state: st() }); m.start();
+    const alibi = m.find('alibi_boss');
+    m.damage(alibi, alibi.maxHp * 2, { scripted: true });
+    check(alibi.hp === 1 && !alibi.ko, `Alibi stops at 1 HP (${alibi.hp})`);
+    check(m.setlistNote && /THE LYRIC/.test(m.setlistNote.text), 'the SETLIST shows THE LYRIC');
+    run4(m, tune);
+    check(m.result === 'win' && textsOf(m).some((t) => /steps to the microphone/.test(t)) && m.encounter.noSting === true, 'his next turn is the lyric, and it ends the fight');
+    check(m.rewards && m.rewards.xp === 150 && m.rewards.money === 0, `150 XP, $0 (${m.rewards && m.rewards.xp})`);
+  }
+  {
+    const m = ch4Battle('ch04_great_big_thing', { state: st() }); m.start();
+    m.invincible = true;
+    run4(m, tune, { maxRounds: 12 });
+    check(m.result === 'win' && m.round <= 10, `a band that only tunes still reaches the lyric after round 9 (round ${m.round}, ${m.result})`);
+  }
+  // Phase 2: the gag, the drift, the button, BZZZZT on a reach.
+  {
+    const m = ch4Battle('ch04_the_finger', { state: st() }); m.start();
+    const tg = m.find('tall_guitarist');
+    m.act('lucky', { cmd: 'strum', target: tg.uid, cycle: 'off' });
+    check(saysOf(m).includes("lucky: Where's your health bar?") && saysOf(m).includes("tall_guitarist: I don't have health. I have taste."), 'the first hit on him is the gag');
+    check(m.events.some((e) => e.type === 'damage' && e.target === tg.uid && e.gray), 'the number shows, gray');
+    check(m.stageBars.right && m.stageBars.right.label === 'FINGER' && m.stageBars.right.value === 0, 'an off action does nothing');
+    m.act('phoenix', { cmd: 'strum', target: tg.uid, cycle: 'on' });
+    check(m.stageBars.right.value === 3, `an on STRUM adds 3 (${m.stageBars.right.value})`);
+    m.act('diego', { cmd: 'strum', target: tg.uid, cycle: 'clean' });
+    check(m.stageBars.right.value === 0 && textsOf(m).some((t) => t === 'Clean. He has heard clean.'), 'a clean one takes it back');
+  }
+  {
+    const m = ch4Battle('ch04_the_finger', { state: st() }); m.start();
+    const tg = m.find('tall_guitarist');
+    m.act(tg.uid, { cmd: 'skill', skill: 'reach_out' });
+    check(!!tg.reach, 'he reaches for the button');
+    m.setMeter(100);
+    m.act('lucky', { cmd: 'noise', word: 'bzzzzt', target: tg.uid });
+    check(!tg.reach && textsOf(m).includes('Lucky buzzes the buzzer.') && saysOf(m).includes('tall_guitarist: ...Huh.'), 'BZZZZT takes the reach back');
+    for (let i = 0; i < 3; i++) m.act(tg.uid, { cmd: 'skill', skill: 'button', reached: true });
+    check(m.strikes === 3 && m.result === 'lose' && saysOf(m).includes('tall_guitarist: Thank you. Next.'), 'three X lamps: "Thank you. Next."');
+  }
+  // The Sponsor: talked off the table, stacked, or left alone to whisper.
+  {
+    const m = ch4Battle('ch04_the_finger', { state: st() }); m.start();
+    const sp = m.find('sponsor');
+    m.act('diego', { cmd: 'talk', target: sp.uid, handle: 'ask' });
+    m.act('diego', { cmd: 'talk', target: sp.uid, handle: 'stay' });
+    check(!m.isAlive(sp) && m.flags.ch04_sponsorTalked === true && textsOf(m).some((t) => /goes to find a bass player/.test(t)) && !m.ended, 'two fits talk the Sponsor off the table, and the fight goes on');
+  }
+  {
+    const m = ch4Battle('ch04_the_finger', { state: st() }); m.start();
+    const sp = m.find('sponsor');
+    const ok = m.act('lucky', { cmd: 'bajonka', target: sp.uid });
+    check(ok !== false && sp.stacked === true && !m.ended && m.isAlive(m.find('tall_guitarist')), 'BAJONKA stacks the Sponsor; the Tall Guitarist is still at the table');
+  }
+  {
+    const m = ch4Battle('ch04_the_finger', { state: st() }); m.start();
+    const tg = m.find('tall_guitarist');
+    for (const id of ['lucky', 'phoenix', 'diego', 'sticky']) m.act(id, { cmd: 'strum', target: tg.uid, cycle: 'on' });
+    const before = m.stageBars.right.value;
+    m.act(m.find('sponsor').uid, { cmd: 'skill', skill: 'whisper' });
+    check(before > 5 && m.stageBars.right.value === before - 5 && textsOf(m).includes('The sponsor says something about demographics.'), `left alone, a whisper takes 5 off THE FINGER (${before} -> ${m.stageBars.right.value})`);
+  }
+  // LOT C, the sticker: the fight starts 10 Toon louder.
+  {
+    const a = ch4Battle('ch04_hype', { state: st() }); a.start();
+    const b = ch4Battle('ch04_hype', { state: st({ sticker: 'sticker_lot_c' }) }); b.start();
+    check(b.meter === a.meter + 10, `LOT C starts a fight with +10 Toon (${a.meter} -> ${b.meter})`);
+  }
+  // THE LOT: FUEL 8, 11 with a gas can. Riffs are free. At 0 the set ends, and it is not a loss.
+  {
+    const m = ch4Battle('ch04_the_lot', { state: st() }); m.start();
+    check(m.stageBars.right && m.stageBars.right.label === 'FUEL' && m.stageBars.right.value === 8 && m.freeRiffs, 'FUEL 8, every riff free');
+    run4(m, tune);
+    check(m.result === 'win' && m.flags.ch04_lotDry === true && m.round === 8, `tuning only, the generator stops after round 8 (round ${m.round})`);
+    const g = ch4Battle('ch04_the_lot', { state: st({ flags: { ch04_lotGassed: true } }) }); g.start();
+    check(g.stageBars.right.value === 11, 'a gas can makes it 11');
+    const w = ch4Battle('ch04_the_lot', { state: st() });
+    run4(w, ch4Policy({ rng: makeRng(5) }));
+    check(w.result === 'win' && !w.flags.ch04_lotDry && w.rewards.xp === 40, `played, the band wins before the fuel runs out, for 40 XP (round ${w.round})`);
+  }
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);

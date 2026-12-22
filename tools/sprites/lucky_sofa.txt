@@ -1,0 +1,177 @@
+# Lucky on the sofa at night (CS4-19). 16x24, the same head as lucky.txt: all three eyes show in every frame.
+# The unplugged laser guitar across the knees, the fingers coming down with no sound, the case shut, the ceiling.
+name: lucky_sofa
+frame: 16x24
+palette:
+  . = transparent
+  k = #141018     # outline
+  p = #ff5fd2     # pink slime
+  P = #ff9ae6     # pink highlight
+  d = #b0308c     # pink shadow
+  g = #39ff8a     # green glow, the laser strings
+  G = #1c8c48     # green knuckles
+  w = #f8f8f8     # eye whites
+  e = #1c0c2c     # belt, boots, the case
+  l = #c8ccd4     # studs, latches
+  a = #30303c     # the laser guitar's body
+  n = #9aa0a8     # the neck
+anim: idle_down     frames: 0  fps: 1
+anim: guitar_lap    frames: 1 1 2 2 2  fps: 2  repeat: 0
+anim: case_close    frames: 3 4  fps: 3  repeat: 0
+anim: lean_back     frames: 5  fps: 1  repeat: 0
+
+frame 0: sitting
+...k...k...k....
+..kgk.kgk.kgk...
+.kpgpkpgpkpgpk..
+.kppppppppppppk.
+.kpPPpppppppppk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
+.kpppppppppppGk.
+.kppppppkkkppdk.
+..kppkkkpppppk..
+...kppppppppk...
+....kppppppk....
+..kkkppppppkkk..
+.kppdpPpppPdppk.
+.kppdppppppdppk.
+.kgkdppppppdkgk.
+...kelelelelk...
+..kppppppppppk..
+..kppppppppppk..
+..kkkkkkkkkkkk..
+...kppk..kppk...
+...keek..keek...
+...kkkk..kkkk...
+
+frame 1: guitar across the knees
+...k...k...k....
+..kgk.kgk.kgk...
+.kpgpkpgpkpgpk..
+.kppppppppppppk.
+.kpPPpppppppppk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
+.kpppppppppppGk.
+.kppppppkkkppdk.
+..kppkkkpppppk..
+...kppppppppk...
+....kppppppk....
+..kkkppppppkkk..
+.kppdpPpppPdppk.
+.kppdppppppdppk.
+..kkdppppppdkk..
+...kelelelelk...
+kaaakkkkkkkGkkkk
+kagakgnnnnnnnnnk
+kaaGkkkkkkkkkkkk
+...kppk..kppk...
+...keek..keek...
+...kkkk..kkkk...
+
+frame 2: fingers on the fretboard, no sound
+...k...k...k....
+..kgk.kgk.kgk...
+.kpgpkpgpkpgpk..
+.kppppppppppppk.
+.kpPPpppppppppk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
+.kpppppppppppGk.
+.kppppppkkkppdk.
+..kppkkkpppppk..
+...kppppppppk...
+....kppppppk....
+..kkkppppppkkk..
+.kppdpPpppPdppk.
+.kppdppppppdppk.
+..kkdppppppdkk..
+...kelelelelk...
+kaaakkkkkkkkkkkk
+kagakgnnnnnGnnnk
+kaaGkkkkkkkkkkkk
+...kppk..kppk...
+...keek..keek...
+...kkkk..kkkk...
+
+frame 3: the case, closing
+...k...k...k....
+..kgk.kgk.kgk...
+.kpgpkpgpkpgpk..
+.kppppppppppppk.
+.kpPPpppppppppk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
+.kpppppppppppGk.
+.kppppppkkkppdk.
+..kppkkkpppppk..
+...kppppppppk...
+....kppppppk....
+..kkkppppppkkk..
+.kppdpPpppPdppk.
+.kppdppppppdppk.
+..kkdppppppdkk..
+...kelelkkkkkkkk
+keeeeeeeeeeeeeek
+keeeeeeeeeeeeeek
+kkkkkkkkkkkkkkkk
+...kppk..kppk...
+...keek..keek...
+...kkkk..kkkk...
+
+frame 4: the case, shut
+...k...k...k....
+..kgk.kgk.kgk...
+.kpgpkpgpkpgpk..
+.kppppppppppppk.
+.kpPPpppppppppk.
+.kppkkpkkpkkppk.
+.kppwwpwwpwwpgk.
+.kppkwpkwpkwpgk.
+.kpppppppppppGk.
+.kppppppkkkppdk.
+..kppkkkpppppk..
+...kppppppppk...
+....kppppppk....
+..kkkppppppkkk..
+.kppdpPpppPdppk.
+.kppdppppppdppk.
+..kkdppppppdkk..
+...kelelelelk...
+kkkkkkkkkkkkkkkk
+keeeleeeeeeleeek
+kkkkkkkkkkkkkkkk
+...kppk..kppk...
+...keek..keek...
+...kkkk..kkkk...
+
+frame 5: leaning back, looking at the ceiling
+...k...k...k....
+..kgk.kgk.kgk...
+.kpgpkpgpkpgpk..
+.kppppppppppppk.
+.kpPPpppppppppk.
+.kppkkpkkpkkppk.
+.kppkwpkwpkwpgk.
+.kppwwpwwpwwpgk.
+.kpppppppppppGk.
+.kppppppkkkppdk.
+..kppkkkpppppk..
+...kppppppppk...
+....kppppppk....
+..kkkppppppkkk..
+.kppdpPpppPdppk.
+.kppdppppppdppk.
+..kkdppppppdkk..
+...kelelelelk...
+kkkkkkkkkkkkkkkk
+keeeleeeeeeleeek
+kkkkkkkkkkkkkkkk
+...kppk..kppk...
+...keek..keek...
+...kkkk..kkkk...

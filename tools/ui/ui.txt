@@ -908,6 +908,36 @@ krwrrwrk
 kLLLLLLk
 .kkkkkk.
 
+region icon_unplugged:
+..k..k..
+..k..k..
+.kLLLLk.
+.kLLLLk.
+..kLLk..
+...kk.r.
+...k.r.r
+..k...r.
+
+region icon_on_his_back:
+.k....k.
+kGk..kGk
+.kGGGGk.
+kGgGGgGk
+kGGGGGGk
+.kGGGGk.
+kGk..kGk
+.k....k.
+
+region icon_calibrated:
+...kk...
+..kwwk..
+.kw..wk.
+kw.rr.wk
+kw.rr.wk
+.kw..wk.
+..kwwk..
+...kk...
+
 region icon_sagging:
 .kkkkkk.
 kwwwwwLk

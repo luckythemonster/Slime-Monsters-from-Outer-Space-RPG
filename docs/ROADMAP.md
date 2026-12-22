@@ -14,10 +14,11 @@ gets built, what each chapter needs from the engine, and what has to be remember
   `docs/chapters/CH03_DESIGN.md`. The van at the Library to the armchair in the apartment: the Library, the
   midpoint save in the van, then the mansion. It ends on `flags.ch3Complete`, a save, and a return to the title
   screen. The band is four again: Sticky in, Warner out. Shannon and Pete live in the apartment.
-- **Building:** Chapter 4, "Battle of the Bands", from its spec, `docs/chapters/CH04_DESIGN.md`. Part one is
-  in: the Strip, the kitchen where the player is Bajonka, the grounds and the opening round against the
-  poopoopeepee man, to the save after it. CONTINUE from that save shows TO BE CONTINUED. Part two is the lot,
-  the final and the stinger.
+- **Shipped:** Chapter 4, "Battle of the Bands", from its spec, `docs/chapters/CH04_DESIGN.md`. The apartment
+  to the guitar case: the Strip, the kitchen where the player is Bajonka, the grounds, the opening round against
+  the poopoopeepee man and the save after it, then the lot, the final against Alibi's band and THE FINGER, the
+  night at home and the stinger. It ends on `flags.ch4Complete` and `flags.embargo`, a save, and a return to the
+  title screen. CONTINUE from that save shows the Chapter 5 card and TO BE CONTINUED.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
@@ -48,7 +49,8 @@ What every chapter after the first stands on. Details are in `docs/ARCHITECTURE.
 
 1. **Chapter boundaries.** `src/engine/Chapters.js` is the one table: each chapter's complete flag and entry
    script. CONTINUE on a save with `flags.ch1Complete` runs `ch02_start`, one with `flags.ch2Complete` runs
-   `ch03_start`, and one with `flags.ch3Complete` runs `ch04_start`. A chapter that is not built yet has a stub
+   `ch03_start`, one with `flags.ch3Complete` runs `ch04_start`, and one with `flags.ch4Complete` runs
+   `ch05_start`. A chapter that is not built yet has a stub
    there: the chapter card and TO BE CONTINUED, then the title.
 2. **Save versioning.** The save is `version: 2`. `migrateSave` steps an older save up on load. An old save is
    never refused. `tests/fixtures/save_ch1_end_v1.json` is a real version 1 save from the end of Chapter 1.
@@ -88,6 +90,8 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | Enemy that grows when attacked | Ch 3, the Great Tuber | |
 | The 13-step grid (Sticky's riff in thirteen: the player confirms on the five accents) | Ch 3, THE SPILL | Ch 4, Ch 10, Ch 11 (STICKY-R), Ch 12 |
 | A timer bar racing a shield bar | Ch 3, the Dome | Ch 5 embargo clock |
+| A defensive press (a dodge on an enemy's hit, judged on the beat) | Ch 4, the opening round | any fight with a dodge |
+| Off the grid (a dodge on Sticky's accents, not on the enemy's four) | Ch 4, the final | any fight against a band on a 4/4 grid |
 | Solo-character chapters with their own verbs | Ch 4, Bajonka | Ch 5 Phoenix and Sticky; Ch 11 Bajonka |
 | A swung timing window (the hit sits late, on the back third of the beat) | Ch 4, the poopoopeepee man | Ch 10, Alibi plays late |
 | A bar in place of enemy HP | Ch 3, the Great Tuber (INSECURITY) | Ch 4, the poopoopeepee man (IMMINENT) |
@@ -149,8 +153,8 @@ brief also holds the beats, the sidequests and the gags, so a chapter is planned
 |---|---|---|
 | 1 | Coagulation (VERTICAL SLICE) | Shipped |
 | 2 | Gig in the Potato Belt | Shipped |
-| 3 | The Merch Table Incident / Eat the Rich (Literally) | Part one built (the Library); part two next |
-| 4 | Battle of the Bands |  |
+| 3 | The Merch Table Incident / Eat the Rich (Literally) | Shipped |
+| 4 | Battle of the Bands | Shipped |
 | 5 | The Acoustic Embargo (Days 14–30) |  |
 | 6 | Planets Collide (MIDPOINT) |  |
 | 7 | The Luthier of Debris |  |
@@ -176,7 +180,7 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | Zerkel Pit Tape (key item, optional) | Ch 1, Extreme Noise on the gig night | nothing after Ch 1 | the band's own live tape, bought for $3; SIDE A is cut |
 | Mystery 7-inch (key item, optional) | Ch 1, the Completist | nothing yet | |
 | Tinny Ride Cymbal | Ch 1 | Ch 6 (saved), Ch 10 (hung on the wire) | never pays off mechanically, on purpose |
-| `vars.crowdBank` | every gig: Ch 1 banks 80 (Zerkel Pit 40, Palmer's 40); Ch 2 banks 40 to 60 (the set, by how much of it was on the crash); Ch 3 banks 20 to 40 at the Library set (140 to 180 after it) | Ch 12 Phase 3 | |
+| `vars.crowdBank` | every gig: Ch 1 banks 80 (Zerkel Pit 40, Palmer's 40); Ch 2 banks 40 to 60 (the set, by how much of it was on the crash); Ch 3 banks 20 to 40 at the Library set (140 to 180 after it); Ch 4 banks at the opening round, the lot and THE FINGER (40 to 60) | Ch 12 Phase 3 | |
 | Raw Cosmic Potatoes (key item) | Ch 2, the dock | Ch 3 (the merch; accessioned at the dock) | VANGUARD PROPERTY; the door money. Gone after Ch 3 |
 | Eviction Warning (key item), `flags.evictionWarned`, `vars.deadlineLabel` / `deadlineValue` | Ch 2, orbit | Ch 3 (the clock goes live, then FINALIZED) | the tag reads EVICTION: PENDING until the merch table |
 | Warner in the party (pinned to Lucky's level, no jammies) | Ch 2, the door | Ch 3 (he leaves at the dock) | |
@@ -224,6 +228,8 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | How far down the list the player got (0 to 7) | Ch 4, the opening round | Ch 10 ("You asked." / "All seven.") | all seven also awards the ONE OF THE GREATS sticker |
 | The poopoopeepee man's first band (two session players) | Ch 4 | Ch 10 (the gift-shop register) | same Earl, new band |
 | PONCHO (WEAR) | Ch 4 | any | never needed |
+| `flags.embargo`, EMBARGO TERMS (key item), `vars.deadlineLabel` EMBARGO, DAY 1 / 30 | Ch 4, the guitar case | Ch 5 | RIFF is gray in every fight, "The contract." |
+| The word BZZZZT (`state.words`) | Ch 4, the ruling | every chapter | cancels a move an enemy has started |
 | Phoenix's four notes | Ch 7 | Ch 12 | |
 | The zine quote | Ch 8 | Ch 9 | Phoenix hid it |
 | The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |

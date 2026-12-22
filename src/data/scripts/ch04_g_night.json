@@ -1,0 +1,96 @@
+{
+  "ch04_warzone": [
+    { "music": null },
+    { "teleport": { "map": "ch04_apartment", "x": 12, "y": 12, "facing": "up" } },
+    { "sfx": "door" },
+    { "wait": 600 },
+    { "camera": { "pan": { "x": 176, "y": 56, "ms": 900 } } },
+    { "wait": 900 },
+    { "camera": { "follow": "player" } },
+    { "move": { "who": "phoenix_w", "to": { "x": 2, "y": 6, "first": "y" } } },
+    { "face": { "who": "phoenix_w", "dir": "down" } },
+    { "move": { "who": "diego_w", "to": { "x": 13, "y": 10, "first": "y" } } },
+    { "face": { "who": "diego_w", "dir": "left" } },
+    { "say": "Huh. Did we leave a window open?", "who": "diego" },
+    { "run": "ch04_transaction" }
+  ],
+
+  "ch04_transaction": [
+    { "sfx": "validate" },
+    { "insert": { "sprite": "obj_phone", "screen": { "x": 12, "y": 23, "w": 72, "h": 92 }, "pages": [
+      ["COUPON", "", "[##        ]"], ["COUPON", "", "[#####     ]"], ["COUPON", "", "[########  ]"], ["COUPON", "", "[##########]"],
+      ["COUPON", "REDEEMED.", "", "RENT", "ACCOUNT", "SETTLED."], ["EVICTION", "CANCELLED."]
+    ] } },
+    { "take": { "item": "rent_coupon" } },
+    { "deadline": { "label": "EVICTION", "value": "CANCELLED" } },
+    { "set": { "flags.evictionCancelled": true, "flags.ch04_watered": true } },
+    { "insert": { "sprite": "obj_phone", "screen": { "x": 12, "y": 23, "w": 72, "h": 92 }, "pages": [["COUPON", "PROCESSING", "FEE"]] } },
+    { "moneyTick": { "to": 4, "label": "PROCESSING" } },
+    { "say": "It leaves four.", "who": "narrator" },
+    { "anim": { "who": "phoenix_w", "key": "puddle" } },
+    { "say": "My brain thinks I'm going to sleep for a week.", "who": "phoenix", "portrait": "phoenix_tired" },
+    { "move": { "who": "player", "to": { "x": 3, "y": 6, "first": "y" } } },
+    { "face": { "who": "player", "dir": "down" } },
+    { "fieldStatus": { "who": "lucky", "clear": true } },
+    { "emote": { "who": "player", "type": "..." } },
+    { "set": { "flags.ch04_home": true } },
+    { "refresh": true },
+    { "deadline": null }
+  ],
+
+  "ch04_panopticon": [
+    { "choice": [
+      { "text": "Pick it up", "then": [] }
+    ] },
+    { "move": { "who": "player", "to": { "x": 3, "y": 6, "first": "y" } } },
+    { "face": { "who": "player", "dir": "down" } },
+    { "sprite": { "who": "player", "sheet": "lucky_sofa" } },
+    { "anim": { "who": "player", "key": "guitar_lap" } },
+    { "wait": 800 },
+    { "say": "Lucky...", "who": "phoenix", "portrait": "phoenix_puddle", "small": true },
+    { "wait": 1500 },
+    { "say": "No drones at the window. No lock on the guitar. Only the contract.", "who": "narrator" },
+    { "wait": 2500 },
+    { "sfx": "squelch" },
+    { "wait": 700 },
+    { "sfx": "squelch" },
+    { "wait": 900 },
+    { "anim": { "who": "player", "key": "case_close" } },
+    { "sfx": "latch" },
+    { "wait": 500 },
+    { "commandWindow": { "who": "lucky", "lock": "riff", "reason": "The contract." } },
+    { "set": { "flags.embargo": true } },
+    { "caption": "RENT VOUCHER: VALID.", "ms": 1400, "style": "plain" },
+    { "caption": "ACOUSTIC ANOMALIES: 0.", "ms": 1400, "style": "plain" },
+    { "caption": "DAY 1 / 30.", "ms": 1400, "style": "plain" },
+    { "deadline": { "label": "EMBARGO", "value": "DAY 1 / 30" } },
+    { "anim": { "who": "player", "key": "lean_back" } },
+    { "wait": 2000 },
+    { "caption": "END OF ARC 1", "ms": 2200, "style": "plain" },
+    { "caption": "NEXT: THE ACOUSTIC EMBARGO", "ms": 2200, "style": "plain" },
+    { "set": { "flags.ch4Complete": true } },
+    { "save": { "prompt": "INITIAL HERE TO END CHAPTER 4", "pages": true } },
+    { "title": true }
+  ],
+
+  "ch04_not_tonight": [
+    { "say": "Not tonight.", "who": "narrator" }
+  ],
+
+  "ch04_look_pete_night": [
+    { "sfx": "snore" },
+    { "say": "Pete is asleep in the crater. He snores.", "who": "narrator" }
+  ],
+
+  "ch04_look_phoenix_night": [
+    { "say": "A puddle on the sofa. It is breathing.", "who": "narrator" }
+  ],
+
+  "ch04_look_diego_night": [
+    { "say": "Somebody should look at that window, man. Tomorrow.", "who": "diego" }
+  ],
+
+  "ch04_look_sticky_night": [
+    { "say": "CLANK.", "who": "sticky", "small": true }
+  ]
+}

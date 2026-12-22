@@ -30,6 +30,7 @@ import Card from '../ui/Card.js';
 import PracticePanel from '../ui/PracticePanel.js';
 import TabsPage from '../ui/TabsPage.js';
 import GridDrill from '../ui/GridDrill.js';
+import FieldCommandWindow from '../ui/FieldCommandWindow.js';
 import { runPractice } from '../ui/Practice.js';
 import Window from '../ui/Window.js';
 import { expandVars } from '../engine/TextVars.js';
@@ -196,6 +197,12 @@ export default class UIScene extends Phaser.Scene {
     const o = { ...opts };
     if (o.text) o.text = expandVars(o.text, services.state);
     return this._runModal(d, () => d.show(o));
+  }
+
+  /** A member's battle command window over the map, with no fight under it (CS4-19): one command grays, with its reason. */
+  commandWindow(opts = {}) {
+    const w = new FieldCommandWindow(this);
+    return this._runModal(w, () => w.show(opts));
   }
 
   /** The TABS page: the tabs and credits clipped to the Band Agreement. Resolves when it is put away. */

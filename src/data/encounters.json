@@ -17,6 +17,15 @@
     "script": null,
     "swing": true
   },
+  "dev_ops_quant": {
+    "name": "Dev Quant",
+    "enemies": [
+      "dev_quant"
+    ],
+    "canFlee": true,
+    "script": null,
+    "judge": "cycle"
+  },
   "ch04_scooters": {
     "name": "Feral Scooters",
     "enemies": [
@@ -788,5 +797,62 @@
     "fixedXp": 95,
     "fixedMoney": 0,
     "script": "ch03_dinner_service"
+  },
+  "ch04_great_big_thing": {
+    "name": "GREAT BIG THING CRAWLING ALL OVER ME",
+    "enemies": [
+      "salamander",
+      "alibi_boss",
+      "greg_stage"
+    ],
+    "background": "main_stage",
+    "noFlee": true,
+    "canFlee": false,
+    "music": "ch04_quantized",
+    "toonStart": 40,
+    "watchers": [
+      {
+        "id": "tall_guitarist",
+        "sprite": "tall_guitarist",
+        "x": 224,
+        "y": 118
+      }
+    ],
+    "noSting": true,
+    "fixedXp": 150,
+    "fixedMoney": 0,
+    "script": "ch04_great_big_thing"
+  },
+  "ch04_the_finger": {
+    "name": "THE JUDGES' TABLE",
+    "enemies": [
+      "tall_guitarist",
+      "sponsor"
+    ],
+    "background": "main_stage",
+    "noFlee": true,
+    "canFlee": false,
+    "music": "band_monsters_138",
+    "judge": "cycle",
+    "fixedXp": 130,
+    "fixedMoney": 0,
+    "script": "ch04_the_finger"
+  },
+  "ch04_the_lot": {
+    "name": "THE LOT",
+    "enemies": [
+      "parking_enforcement",
+      "tow_drone",
+      "parking_enforcement"
+    ],
+    "background": "lot",
+    "canFlee": false,
+    "noFlee": true,
+    "noLose": true,
+    "freeRiffs": true,
+    "bailReason": "Not this one.",
+    "music": "band_hunger",
+    "fixedMoney": 0,
+    "script": "ch04_the_lot"
   }
 }

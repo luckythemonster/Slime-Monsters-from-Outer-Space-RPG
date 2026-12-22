@@ -24,6 +24,7 @@ anim: idle  frames: 0 1  fps: 3
 anim: attack  frames: 2 3  fps: 8  repeat: 0
 anim: hurt  frames: 4  fps: 1  repeat: 0
 anim: ko  frames: 5  fps: 1  repeat: 0
+variant: parking_enforcement_b  swap: u=#e8f0ff,U=#8ca4cc,H=#24386c,L=#f8d820,r=#f8d820,g=#f8f8f8
 
 frame 0: idle_a
 ................................

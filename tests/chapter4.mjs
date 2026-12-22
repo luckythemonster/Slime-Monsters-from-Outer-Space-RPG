@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-// Chapter 4, "Battle of the Bands": the honest playthrough (docs/chapters/CH04_DESIGN.md "Tests"), part one.
+// Chapter 4, "Battle of the Bands": the honest playthrough (docs/chapters/CH04_DESIGN.md "Tests").
 // From tests/fixtures/ch04_start.json (a real end-of-Chapter-3 save) through CONTINUE on the title screen, up the
 // Strip, through the Scout's clipboard, PRINCESS BAJONKA VS. PETE played by hand, the grounds, the waiting room and
-// the opening round on the Side Stage, to the midpoint save. Every step is a key press, every map is walked and
+// the opening round on the Side Stage, to the midpoint save. Then part two: TWO WATERS and THE LOT, the judges,
+// the final to the lyric, THE FINGER filled, the coupon, and the guitar case, to the end save and the title. Every step is a key press, every map is walked and
 // every fight is fought. In the apartment the player is Bajonka: she waits for Shannon to look down before she
 // crosses the doorway, the way a player who has been seen once does. Nothing is warped and no flag is set by hand.
 //
 //   node tests/chapter4.mjs                     (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   CH4_MID_FIXTURE_OUT=path node tests/chapter4.mjs   also writes the midpoint save
+//   CH4_END_FIXTURE_OUT=path node tests/chapter4.mjs   also writes the end save (tests/fixtures/ch05_start.json)
 //
 // Prints one JSON line and exits non-zero on any failure, console error included.
 
@@ -45,8 +47,18 @@ async function main() {
     if (!ok) { failures.push(`${name}${detail !== undefined ? ` (${JSON.stringify(detail)})` : ''}`); log(`FAIL ${name} ${detail !== undefined ? JSON.stringify(detail) : ''}`); }
   };
 
+  /** Part two takes both sidequests the first half left on the table. */
+  let partTwo = false;
+  /** Menus answered in order before any policy: `{ match: (labels) => bool, pick: number | 'cancel' | (labels) => number }`. */
+  const uiPlan = [];
   const defaultPick = (labels, m) => {
     const l0 = labels[0] || '';
+    if (uiPlan.length && uiPlan[0].match(labels)) {
+      const { pick } = uiPlan.shift();
+      return typeof pick === 'function' ? pick(labels) : pick;
+    }
+    if (partTwo && (l0 === 'Take a tab' || l0 === 'Sure')) return 0;
+    if (l0 === 'Watch' || l0 === 'Pick it up' || l0 === 'Top it off' || l0 === 'Play') return 0;
     if (/^PAGE 1 /.test(l0) && m) return m.selected; // CONTINUE's page list: the cursor starts on the newest page
     const row = (re) => labels.findIndex((l) => re.test(l));
     if (l0 === 'New Game') return labels.indexOf('Continue');
@@ -145,6 +157,14 @@ async function main() {
       const orig = ui.toast.bind(ui);
       ui.toast = (text, ...rest) => { window.__toasts.push(String(text)); return orig(text, ...rest); };
     });
+    // CH4_FROM_MID=1 (a debugging aid, not the proof): start part two from tests/fixtures/ch04_mid.json, backstage.
+    const FROM_MID = !!process.env.CH4_FROM_MID;
+    if (FROM_MID) {
+      const midFix = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch04_mid.json'), 'utf8'));
+      await ev(async (o) => { await window.__slime.loadSave(o); }, midFix);
+      p = await driveIdle('from the midpoint fixture');
+      notes.push('CH4_FROM_MID: part one skipped');
+    } else {
     check('S0 title up with the Chapter 3 save on page 1', p.scene === 'Title' && (await ev(() => window.__slime.state.hasSave(1))) === true, p.scene);
 
     // ==== 1: twenty-nine days later ===========================================================================
@@ -267,7 +287,7 @@ async function main() {
     p = await driveIdle('the Side Stage');
     check('9 the Side Stage: ponchos, two clean shirts, "Yep."', p.snap.map === 'ch04_side_stage' && seenLine('narrator', 'The front row has brought ponchos.') && seenLine('session_guitar', "The flyer said 'vocal jazz'.") && seenLine('session_drums', "The flyer said 'paid'.") && seenLine('earl', 'Yep.'), pos(p));
     await goTo(12, 6, 'the stage steps', { until: (q) => q.runner || q.uiBusy, eager: true });
-    p = await drive('take the stage -> the opening round -> sanitation -> the save -> TO BE CONTINUED', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 600_000 });
+    p = await drive('take the stage -> the opening round -> sanitation -> the save -> control backstage', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage' && q.snap.flags.ch04_midpoint === true && !q.runner && !q.uiBusy, { predFirst: true, timeout: 600_000 });
     check('10 the announcer, and why he is here', seenLine('announcer', 'Opening round. Side Stage. Judges, at your leisure.') && seenLine('ppp', 'Rock and roll got clean. Somebody has to bring poopoo and peepee back to rock and roll.') && seenLine('phoenix', 'My brain thinks nobody should ask a follow-up question.'), null);
     check('10 the opening round is played', d.battleLog.some((e) => e.id === 'ch04_bring_it_back'), null);
     const bring = d.battleLog.filter((e) => e.id === 'ch04_bring_it_back');
@@ -280,7 +300,7 @@ async function main() {
     check('10 it ended in one chorus', Math.max(...bring.map((e) => e.round)) <= 9, Math.max(...bring.map((e) => e.round)));
     check('11 sanitation: he leaves happy', seenLine('announcer', 'The judges thank the poopoopeepee man. The judges ask that the front row be checked.') && seenLine('ppp', "Thank you. You've been a beautiful audience. You were all in great danger."), null);
     check('11 "there were four of them"', seenLine('phoenix', 'My brain thinks there were four of them.') && seenLine('diego', 'They had a vibe of leaving, man. The whole time.'), null);
-    check('11 TO BE CONTINUED', cards.some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.filter((c) => c.type === 'caption'));
+    check('11 the save hands back control backstage: part one no longer stops here', !cards.some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED'), cards.filter((c) => c.type === 'caption'));
 
     // ==== the midpoint save ===================================================================================
     const mid = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
@@ -296,10 +316,90 @@ async function main() {
     check('MID nobody named a real singer outside the list', seen.filter((l) => l.who !== 'ppp' && /\b(Iggy|Jagger|Elvis|Sinatra)\b/.test(l.text)).length === 0, null);
     if (process.env.CH4_MID_FIXTURE_OUT) { writeFileSync(process.env.CH4_MID_FIXTURE_OUT, `${JSON.stringify(mid, null, 2)}\n`); notes.push(`wrote ${process.env.CH4_MID_FIXTURE_OUT}`); }
 
-    // CONTINUE from the midpoint: until part two is merged the chapter stops where the save was made.
-    p = await drive('CONTINUE at the midpoint', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage', { timeout: 60_000 });
-    p = await drive('TO BE CONTINUED, again', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 60_000 });
-    check('MID CONTINUE from the midpoint ends on the title again', p.scene === 'Title' && (await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')).flags.ch04_midpoint)) === true, p.scene);
+    } // part one
+    // ==== part two: the two sidequests ========================================================================
+    partTwo = true;
+    p = await interact(20, 5, 'Greg: TWO WATERS');
+    check('P2 TWO WATERS: Greg asks, and the tab', p.snap.flags.ch04_watersTaken === true && has(p.snap, 'tab_two_waters') && seenLine('greg', "Hey, could I ask a thing? The rhythm section's dry. Hospitality rations by wristband, and mine says SIGNED, which gets sparkling. Sal can't do bubbles. Two flat waters. No rush."), p.snap.flags);
+    p = await interact(20, 5, 'Greg: two flat waters');
+    check('P2 TWO WATERS: two given, one sparkling back', p.snap.flags.ch04_watersDone === true && qty(p.snap, 'water') === 0 && has(p.snap, 'sparkling_water') && seenLine('greg', "Two. You're the best. Sal says thanks.") && seenLine('narrator', 'Salamander has not moved.'), { water: qty(p.snap, 'water'), inv: p.snap.inventory });
+    p = await interact(10, 1, 'the board again: the flyer');
+    check('P2 THE LOT: a tab from the flyer', p.snap.flags.ch04_lotTaken === true && has(p.snap, 'tab_the_lot') && seenLine('narrator', 'A flyer pinned to the frame, with tabs. NOT ON THE BRACKET? LOT C. AFTER DARK. BRING GAS.'), p.snap.flags);
+    check('P2 the board has the wet paint now', seenLine('narrator', 'THE POOPOOPEEPEE MAN, DISQUALIFIED (SANITATION).') && seenLine('narrator', 'The paint is wet.'), null);
+    p = await goTo(12, 13, 'out to the grounds', { until: (q) => q.snap.map !== 'ch04_backstage' });
+    p = await driveIdle('the grounds');
+    p = await goTo(0, 18, 'out to the Strip', { until: (q) => q.snap.map !== 'ch04_grounds' });
+    p = await driveIdle('the Strip');
+    const before = p.snap.money;
+    uiPlan.push(
+      { match: (l) => l[0] === 'BUY', pick: 0 },
+      { match: (l) => l.some((x) => /^Gas Can/i.test(x)), pick: (l) => l.findIndex((x) => /^Gas Can/i.test(x)) },
+      { match: (l) => /^x1/.test(l[0]), pick: 0 },
+      { match: (l) => l.some((x) => /^Gas Can/i.test(x)), pick: 'cancel' },
+      { match: (l) => l[0] === 'BUY', pick: (l) => l.indexOf('LEAVE') },
+    );
+    p = await interact(26, 6, 'the brisket truck: a gas can');
+    p = await driveIdle('after the truck');
+    check('P2 THE LOT: a gas can from the truck, six dollars', qty(p.snap, 'gas_can') === 1 && p.snap.money === before - 6, { money: p.snap.money, before, inv: p.snap.inventory, plan: uiPlan.length });
+    uiPlan.length = 0;
+    p = await goTo(47, 2, 'back to the grounds', { until: (q) => q.snap.map !== 'ch04_strip' });
+    p = await driveIdle('the grounds again');
+    p = await goTo(17, 23, 'down to Lot C', { until: (q) => q.snap.map !== 'ch04_grounds' });
+    p = await driveIdle('Lot C');
+    check('P2 Lot C: a flatbed and a sky, again', p.snap.map === 'ch04_lot' && seenLine('narrator', 'The bands that missed the bracket. A flatbed and a sky, again.'), pos(p));
+    p = await interact(18, 6, 'the generator: top it off');
+    check('P2 the generator, topped off', p.snap.flags.ch04_lotGassed === true && qty(p.snap, 'gas_can') === 0, p.snap.flags);
+    const bank0 = p.snap.vars.crowdBank || 0;
+    await interact(14, 6, 'the tailgate', { settle: false });
+    p = await drive('THE LOT', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_lot' && q.snap.flags.ch04_lotDone === true && !q.runner && !q.uiBusy, { predFirst: false, timeout: 300_000 });
+    check('P2 THE LOT is played and won before the fuel runs out', d.battleLog.some((e) => e.id === 'ch04_the_lot') && !p.snap.flags.ch04_lotFuelOut && seenLine('narrator', 'The generator coughs on the last chord and holds.') && seenLine('diego', 'Nobody scored that, man.'), p.snap.flags);
+    check('P2 the lot pays: the sticker, the crowd, and no coupon', has(p.snap, 'sticker_lot_c') && (p.snap.vars.crowdBank || 0) - bank0 === 15 && !has(p.snap, 'rent_coupon'), { bank: p.snap.vars.crowdBank, bank0 });
+
+    // ==== CS4-12: the judges ==================================================================================
+    p = await goTo(14, 0, 'up to the grounds', { until: (q) => q.snap.map !== 'ch04_lot' });
+    p = await driveIdle('the grounds, after the lot');
+    p = await goTo(30, 2, 'the Main Stage door', { until: (q) => q.snap.map !== 'ch04_grounds' });
+    p = await driveIdle('CS4-12 the Tall Guitarist');
+    check('12 the Main Stage: the judges, and the one chair that matters', p.snap.map === 'ch04_main_stage' && p.snap.flags.ch04_sawJudges === true && seenLine('narrator', "The judges' table. One chair matters.") && seenLine('sponsor', 'The next two acts test very differently. One is optimal. One is... organic.'), pos(p));
+    check('12 nobody names him', seen.filter((l) => /tall guitarist/i.test(l.text)).length === 0 && p.deadline === 'EVICTION: 9 HOURS', p.deadline);
+
+    // ==== CS4-13 to CS4-16: the final =========================================================================
+    p = await goTo(0, 9, 'back to the waiting room', { until: (q) => q.snap.map !== 'ch04_main_stage' });
+    p = await driveIdle('backstage, before the final');
+    await interact(20, 10, 'the monitor', { settle: false });
+    p = await drive('the final: phase 1, the ruling, THE FINGER, the thumb, the night', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_apartment' && q.snap.flags.ch04_home === true && !q.runner && !q.uiBusy, { predFirst: false, timeout: 900_000 });
+    const gbt = d.battleLog.filter((e) => e.id === 'ch04_great_big_thing');
+    const finger = d.battleLog.filter((e) => e.id === 'ch04_the_finger');
+    check('13 the monitor, then "We\'re B."', seenLine('announcer', 'Final round. Head to head. Slime Monsters from Outer Space, stage B.') && seenLine('lucky', "We're B.") && seenLine('phoenix', 'My brain thinks we have always been B.'), null);
+    check('13 phase 1 is played to the lyric, not to a KO', gbt.length > 0 && p.snap.flags.alibiBuzzed === true && seenLine('narrator', 'The lyrics are graphic, medical, and specific about one person at the judges\' table\'s former wife.'), { rounds: gbt.length ? Math.max(...gbt.map((e) => e.round)) : 0 });
+    check('14 the ruling: alimony, tacky, boring, and Greg', seenLine('tall_guitarist', "Kid. I pay seventy thousand credits a month in alimony specifically so I don't have to think about that woman.") && seenLine('tall_guitarist', "It's tacky. And it's boring. Get your cables off my stage.") && seenLine('greg', "It's cool, man. We'll get 'em next time. Let's hit the merch table."), null);
+    check('15 the load-in: Diego is sorry about the divorce', seenLine('diego', 'Hey man. Sorry about your divorce.'), null);
+    check('15 the count-in', seenLine('lucky', 'One, two, three, four!') && seenLine('sticky', 'CLANK.'), null);
+    check('15 THE FINGER is filled, not survived', finger.length > 0 && p.snap.flags.ch04_thumb === true, { rounds: finger.length ? Math.max(...finger.map((e) => e.round)) : 0 });
+    check('16 the thumb: a mess, but loud', seenLine('tall_guitarist', "It's a mess. But it's loud, and they aren't singing about my ex-wife.") && seenLine('greg', 'Good set. 13/8 is a bold choice for this market.'), null);
+    check('17 the warzone: did we leave a window open?', seenLine('diego', 'Huh. Did we leave a window open?'), null);
+    check('18 the coupon is spent, the eviction cancelled, and it leaves four', p.snap.flags.evictionCancelled === true && !has(p.snap, 'rent_coupon') && p.snap.money === 4 && seenLine('narrator', 'It leaves four.') && seenLine('phoenix', "My brain thinks I'm going to sleep for a week."), { money: p.snap.money });
+    check('18 the tag is gone', !p.deadline, p.deadline);
+
+    // ==== CS4-19: the case ====================================================================================
+    p = await interact(12, 13, 'the front door');
+    check('18 the door: not tonight', seenLine('narrator', 'Not tonight.') && p.snap.map === 'ch04_apartment', pos(p));
+    await interact(3, 7, 'the guitar case', { settle: false });
+    p = await drive('CS4-19 the case -> the save -> the title', (q) => q.scene === 'Title', { predFirst: false, timeout: 300_000 });
+    check('19 one option, and it is Pick it up', d.menus.some((m) => m.labels.join('|') === 'Pick it up'), d.menus.slice(-4).map((m) => m.labels));
+    check('19 "Lucky...", then the contract', seenLine('phoenix', 'Lucky...') && seenLine('narrator', 'No drones at the window. No lock on the guitar. Only the contract.'), null);
+    check('19 the captions: voucher, anomalies, day 1, END OF ARC 1', ['RENT VOUCHER: VALID.', 'ACOUSTIC ANOMALIES: 0.', 'DAY 1 / 30.', 'END OF ARC 1', 'NEXT: THE ACOUSTIC EMBARGO'].every((t) => cards.some((c) => c.type === 'caption' && c.text === t)), cards.filter((c) => c.type === 'caption').map((c) => c.text).slice(-6));
+
+    // ==== the end save ========================================================================================
+    const end = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
+    levels.end = (end.party.find((m) => m.id === 'lucky') || {}).level;
+    check('END the save: ch4Complete, embargo, four dollars, in the apartment', end.flags.ch4Complete === true && end.flags.embargo === true && end.money === 4 && end.map === 'ch04_apartment', { flags: { c: end.flags.ch4Complete, e: end.flags.embargo }, money: end.money, map: end.map });
+    check('END the band is four, and nobody says the word', end.party.map((m) => m.id).join(',') === 'lucky,phoenix,diego,sticky' && seen.filter((l) => /\bjar\b/i.test(l.text)).length === 0, end.party.map((m) => m.id));
+    check('END the word BZZZZT is the band\'s', Array.isArray(end.words) && end.words.includes('bzzzzt'), end.words);
+    check('END the lot\'s sticker and both tabs are spent or kept, and TWO WATERS is done', end.flags.ch04_watersDone === true && end.flags.ch04_lotDone === true, null);
+    check('END the tag reads EMBARGO: DAY 1 / 30', end.vars.deadlineLabel === 'EMBARGO' && end.vars.deadlineValue === 'DAY 1 / 30', { l: end.vars.deadlineLabel, v: end.vars.deadlineValue });
+    if (process.env.CH4_END_FIXTURE_OUT) { writeFileSync(process.env.CH4_END_FIXTURE_OUT, `${JSON.stringify(end, null, 2)}\n`); notes.push(`wrote ${process.env.CH4_END_FIXTURE_OUT}`); }
+
     await sleep(100);
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

@@ -380,6 +380,12 @@
     "price": 0,
     "desc": "THE ROOT CANALS, WITHDREW. BASS: DALE NIXON."
   },
+  "rent_coupon": {
+    "name": "Rent Coupon",
+    "type": "key",
+    "price": 0,
+    "desc": "One standard month. Non-transferable."
+  },
   "tab_the_lot": {
     "name": "Tab (THE LOT)",
     "type": "key",

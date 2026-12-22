@@ -4,11 +4,11 @@
     { "set": { "flags.solo_ch04_apartment": true } },
     { "teleport": { "map": "ch04_apartment", "x": 12, "y": 1, "facing": "down", "fade": false } },
     { "camera": { "pan": { "x": 104, "y": 152, "ms": 1 } } },
-    { "sfx": "bark_pro" },
+    { "sfx": "bark_wall" },
     { "wait": 350 },
-    { "sfx": "bark_pro" },
+    { "sfx": "bark_wall" },
     { "wait": 350 },
-    { "sfx": "bark_pro" },
+    { "sfx": "bark_wall" },
     { "wait": 500 },
     { "say": "Good boy, Pete. You keep an eye on that wall.", "who": "shannon" },
     { "wait": 600 },
@@ -70,7 +70,7 @@
     { "wait": 300 },
     { "spawn": { "id": "ops_line_a", "sprite": "obj_laser_line", "x": 11, "y": 5, "facing": "down", "type": "object", "solid": false } },
     { "spawn": { "id": "ops_line_b", "sprite": "obj_laser_line", "x": 12, "y": 5, "facing": "down", "type": "object", "solid": false } },
-    { "sfx": "laser_hum" }
+    { "sfx": "laser_arm" }
   ],
 
   "ch04_seen_first": [
@@ -92,6 +92,10 @@
   ],
 
   "ch04_look_shannon": [
+    { "if": "flags.ch04_thumb", "then": [
+      { "say": "She is asleep in notes.", "who": "narrator" },
+      { "end": true }
+    ] },
     { "if": "!flags.ch04_lookedShannon", "then": [
       { "set": { "flags.ch04_lookedShannon": true } },
       { "say": "Shannon cleans the same part twice.", "who": "narrator" }
@@ -162,7 +166,7 @@
       ] }
     ] },
     { "wait": 400 },
-    { "word": { "word": "kaboom", "fill": true, "ms": 1200, "text": "KABOOM", "shake": 1200, "refresh": true, "sfx": "roof_boom" }, "then": [
+    { "word": { "word": "kaboom", "fill": true, "ms": 1200, "text": "KABOOM", "shake": 1200, "refresh": true, "sfx": "kaboom" }, "then": [
       { "set": { "flags.ch04_kaboom": true } },
       { "setEntity": { "id": "pete", "x": 10, "y": 4, "facing": "right" } },
       { "sprite": { "who": "shannon", "sheet": "shannon_soot" } },

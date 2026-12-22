@@ -18,7 +18,7 @@ export const COMMANDS = new Set([
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
-  'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh',
+  'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -329,6 +329,7 @@ export class EventRunner {
     if (arg.word && !this.state.words.includes(arg.word)) {
       this.state.words.push(arg.word);
       await this.toast(arg.toast || `New NOISE word: ${String(arg.word).toUpperCase()}.`);
+      if (arg.tip) await this.toast(arg.tip, { tip: true });
     }
   }
 
@@ -381,7 +382,14 @@ export class EventRunner {
       }
     }
     if (arg.remove) this.state.party.remove(arg.remove);
-    if (arg.heal) this.state.party.healAll();
+    // `heal: true` is a full rest; a fraction (`heal: 0.2`) gives each member that share of their max HP and AMP back.
+    if (typeof arg.heal === 'number' && arg.heal < 1) {
+      for (const m of this.state.party.members) {
+        if (m.hp <= 0) continue;
+        const st = this.state.party.stats(m.id);
+        this.state.party.heal(m.id, { hp: Math.round(st.maxHp * arg.heal), amp: Math.round(st.maxAmp * arg.heal) });
+      }
+    } else if (arg.heal) this.state.party.healAll();
     if (typeof this.explore.refreshFollowers === 'function') this.explore.refreshFollowers();
   }
 
@@ -824,6 +832,14 @@ export class EventRunner {
     const cfg = { ...arg };
     if (cfg.sheet !== undefined && cfg.sprite === undefined) cfg.sprite = cfg.sheet;
     e.configure(cfg);
+  }
+
+  /**
+   * {"commandWindow": {"who": "lucky", "lock": "riff", "reason": "The contract."}}: the battle command window over the
+   * map (CS4-19). The cursor goes to `lock`, it grays over 600 ms, and the reason prints under it. It takes no input.
+   */
+  async cmd_commandWindow(arg) {
+    if (typeof this.ui.commandWindow === 'function') await this.ui.commandWindow({ ...(arg || {}) });
   }
 
   cmd_gameover(text) {

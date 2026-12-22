@@ -1,0 +1,258 @@
+{
+  "id": "ch04_main_stage",
+  "name": "The Main Stage",
+  "tileset": "backstage",
+  "music": "ch04_backstage",
+  "ambient": null,
+  "battleBackground": "side_stage",
+  "onFirstEnter": "ch04_tall_guitarist",
+  "followers": true,
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "bs_wall_top",
+    "W": "bs_wall",
+    "L": "bs_wall_logo",
+    "o": "bs_doorway",
+    ".": "bs_carpet",
+    "-": "bs_tape",
+    "|": "bs_tape_v",
+    "r": "bs_riser",
+    "K": "st_curtain",
+    "S": "st_floor",
+    "s": "st_floor_b",
+    "P": "st_lip",
+    "/": "st_steps",
+    ":": "st_pit",
+    ";": "st_pit_b",
+    "{": "st_table_l",
+    "}": "st_table_r",
+    "A": "st_amp"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "WKKKKKKKKKKKKKKKKKKKKKKKKKLWWWWW",
+      "WK.ASSSsSSSSSSSsSSSSSSA.KW.....W",
+      "WK..SSSSSSsSSSSSSSSsSS..KW.....W",
+      "WK..SSsSSSSSSSSSSSsSSS..KW.....W",
+      "W...PPPPPPPPP//PPPPPPPPP.W.....W",
+      "W..---------::----------.rrrrr.W",
+      "W..:::;::::::::::::;:::|.rrrrr.W",
+      "W..::::::;::::::;::::::|.r{}rr.W",
+      "o..:;::::::::::::::::;:|.rrrrr.W",
+      "W..::::::::;::::::;::::|.rrrrr.W",
+      "W..---------::----------.......W",
+      "W...PPPPPPPPP//PPPPPPPPP.......W",
+      "WK..SSSsSSSSSSSSSsSSSS..KW.....W",
+      "WK..SSSSSSSSsSSSSSSSSS..KW.....W",
+      "WK.ASSSSSSsSSSSSSSSsSSA.KW.....W",
+      "WKKKKKKKKKKKKKKKKKKKKKKKKW.....W",
+      "W..............................W",
+      "W..............................W",
+      "TTTTTTTTTTTTTTTToTTTTTTTTTTTTTTT"
+    ]
+  },
+  "spawn": {
+    "x": 16,
+    "y": 18,
+    "facing": "up"
+  },
+  "entities": [
+    {
+      "id": "tall_guitarist",
+      "type": "npc",
+      "sprite": "tall_guitarist",
+      "x": 27,
+      "y": 7,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_look_tg"
+    },
+    {
+      "id": "sponsor",
+      "type": "npc",
+      "sprite": "sponsor",
+      "x": 29,
+      "y": 8,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_sponsor"
+    },
+    {
+      "id": "red_button",
+      "type": "object",
+      "x": 28,
+      "y": 9,
+      "script": "ch04_look_button",
+      "solid": true
+    },
+    {
+      "id": "alibi",
+      "type": "npc",
+      "sprite": "alibi",
+      "x": 13,
+      "y": 3,
+      "facing": "down",
+      "behavior": "static",
+      "condition": "!flags.alibiBuzzed"
+    },
+    {
+      "id": "salamander",
+      "type": "npc",
+      "sprite": "salamander",
+      "x": 9,
+      "y": 3,
+      "facing": "down",
+      "behavior": "static",
+      "condition": "!flags.alibiBuzzed"
+    },
+    {
+      "id": "greg",
+      "type": "npc",
+      "sprite": "greg",
+      "x": 17,
+      "y": 3,
+      "facing": "down",
+      "behavior": "static",
+      "condition": "!flags.alibiBuzzed"
+    },
+    {
+      "id": "crowd_a",
+      "type": "npc",
+      "sprite": "scout_silver",
+      "x": 5,
+      "y": 7,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch04_look_scouts"
+    },
+    {
+      "id": "crowd_b",
+      "type": "npc",
+      "sprite": "linen",
+      "x": 8,
+      "y": 8,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch04_look_linen"
+    },
+    {
+      "id": "crowd_c",
+      "type": "npc",
+      "sprite": "scout_silver",
+      "x": 11,
+      "y": 10,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch04_look_scouts"
+    },
+    {
+      "id": "crowd_d",
+      "type": "npc",
+      "sprite": "linen_b",
+      "x": 16,
+      "y": 7,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch04_look_linen"
+    },
+    {
+      "id": "crowd_e",
+      "type": "npc",
+      "sprite": "scout_silver",
+      "x": 19,
+      "y": 9,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_look_scouts"
+    },
+    {
+      "id": "crowd_f",
+      "type": "npc",
+      "sprite": "linen",
+      "x": 21,
+      "y": 10,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch04_look_linen"
+    },
+    {
+      "id": "crew",
+      "type": "npc",
+      "sprite": "crew",
+      "x": 26,
+      "y": 13,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_main_crew"
+    },
+    {
+      "id": "to_backstage",
+      "type": "exit",
+      "x": 0,
+      "y": 9,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch04_backstage",
+        "x": 12,
+        "y": 12,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "to_grounds",
+      "type": "exit",
+      "x": 16,
+      "y": 19,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch04_grounds",
+        "x": 30,
+        "y": 3,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "rope_0",
+      "type": "object",
+      "x": 13,
+      "y": 12,
+      "solid": true,
+      "script": "ch04_riser_rope",
+      "condition": "!flags.ch04_finalStarted"
+    },
+    {
+      "id": "rope_1",
+      "type": "object",
+      "x": 14,
+      "y": 12,
+      "solid": true,
+      "script": "ch04_riser_rope",
+      "condition": "!flags.ch04_finalStarted"
+    },
+    {
+      "id": "rope_2",
+      "type": "object",
+      "x": 13,
+      "y": 5,
+      "solid": true,
+      "script": "ch04_riser_rope",
+      "condition": "!flags.ch04_finalStarted"
+    },
+    {
+      "id": "rope_3",
+      "type": "object",
+      "x": 14,
+      "y": 5,
+      "solid": true,
+      "script": "ch04_riser_rope",
+      "condition": "!flags.ch04_finalStarted"
+    }
+  ],
+  "onEnter": "ch04_main_stage_enter"
+}

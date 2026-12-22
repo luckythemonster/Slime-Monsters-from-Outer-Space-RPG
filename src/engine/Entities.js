@@ -96,6 +96,8 @@ export class Entity extends Phaser.GameObjects.Sprite {
     this.ghost = !!def.ghost || this.type === 'follower';
     /** Blocks movement of others (objects may opt out with solid:false; followers never block). */
     this.solid = this.type === 'follower' ? false : def.solid !== undefined ? !!def.solid : this.type !== 'object' || !!def.sprite;
+    /** A mark on the floor (scorch, a fallen door): drawn on the floor under every character, never y-sorted. */
+    this.floor = !!def.floor;
     this.homeX = def.x;
     this.homeY = def.y;
     this.setOrigin(0.5, 1);
@@ -120,6 +122,8 @@ export class Entity extends Phaser.GameObjects.Sprite {
     this.sight = arg.sight !== undefined ? arg.sight : (this.sight ?? 5);
     this.patrolPath = arg.path !== undefined ? String(arg.path) : (this.patrolPath ?? '');
     if (arg.solid !== undefined) this.solid = !!arg.solid;
+    // `pose`: an animation of the sheet played instead of the idle (Phoenix as a puddle on the sofa, CS4-18).
+    if (arg.pose !== undefined) { this.pose = arg.pose || null; if (!initial) this.playIdle(); }
     if (arg.ghost !== undefined) this.ghost = !!arg.ghost;
     if (arg.visible !== undefined) this.setVisible(!!arg.visible);
     // `lift`: draw this many whole pixels above the tile (a farmer crowd-surfing over the pit).
@@ -139,6 +143,7 @@ export class Entity extends Phaser.GameObjects.Sprite {
 
   /** Y-sorted depth strictly between DECO and OVER (the player wins ties). */
   updateDepth() {
+    if (this.floor) { this.setDepth(DEPTH.DECO + 0.4); this._placeEmote(); return; }
     this.setDepth(DEPTH.ENTITY + (this.y + (this.lift || 0) + (this.lift ? 1 : 0)) / 1024 + (this.type === 'player' ? 0.0005 : 0));
     this._placeEmote();
   }
@@ -195,6 +200,11 @@ export class Entity extends Phaser.GameObjects.Sprite {
 
   playIdle() {
     this.idlePending = false;
+    if (this.pose) {
+      const tex = this.texSheet || this.sheet;
+      const key = [`${tex}_${this.pose}`, this.pose].find((k) => this.scene.anims.exists(k));
+      if (key) { this.play(key, true); return; }
+    }
     const idle = this.animFor('idle', this.facing);
     if (idle) { this.setFlipX(idle.flip); this.play(idle.key, true); return; }
     const walk = this.animFor('walk', this.facing);

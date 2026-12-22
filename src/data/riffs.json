@@ -899,6 +899,17 @@
     "desc": "One enemy to the end of the SETLIST, DAZED. From the merch table.",
     "toonCost": 25
   },
+  "bzzzzt": {
+    "name": "BZZZZT",
+    "kind": "noise",
+    "level": 2,
+    "collected": true,
+    "target": "enemy",
+    "cancel": true,
+    "word": "bzzzzt",
+    "desc": "Single. Cancels what it announced. From the table.",
+    "toonCost": 50
+  },
   "loud_not_right": {
     "name": "Loud, Not Right",
     "kind": "riff",

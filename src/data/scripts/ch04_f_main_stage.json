@@ -1,0 +1,198 @@
+{
+  "ch04_tall_guitarist": [
+    { "if": "flags.ch04_sawJudges", "then": [{ "end": true }] },
+    { "camera": { "pan": { "x": 200, "y": 136, "ms": 900 } } },
+    { "music": "ch04_backstage" },
+    { "camera": { "pan": { "x": 432, "y": 128, "ms": 900 } } },
+    { "say": "The judges' table. One chair matters.", "who": "narrator" },
+    { "anim": { "who": "tall_guitarist", "key": "tg_sip" } },
+    { "move": { "who": "sponsor", "to": { "x": 28, "y": 7, "first": "y" } } },
+    { "face": { "who": "sponsor", "toward": "tall_guitarist" } },
+    { "say": "The next two acts test very differently. One is optimal. One is... organic.", "who": "sponsor", "small": true },
+    { "face": { "who": "tall_guitarist", "dir": "up" } },
+    { "wait": 700 },
+    { "say": "He looks like a man who played basements for five dollars and has not paid for a meal in twenty years.", "who": "narrator" },
+    { "face": { "who": "tall_guitarist", "dir": "left" } },
+    { "move": { "who": "sponsor", "to": { "x": 29, "y": 8, "first": "x" } } },
+    { "face": { "who": "sponsor", "dir": "left" } },
+    { "camera": { "follow": "player" } },
+    { "set": { "flags.ch04_sawJudges": true } },
+    { "refresh": true },
+    { "deadline": { "label": "EVICTION", "value": "9 HOURS" } }
+  ],
+
+  "ch04_main_stage_enter": [
+    { "if": "flags.ch04_fingerStarted && !flags.ch04_thumb", "then": [
+      { "run": "ch04_finger_count_in" }
+    ] }
+  ],
+
+  "ch04_look_tg": [
+    { "if": "flags.ch04_thumb", "then": [
+      { "say": "He is looking at his glass. It is still glowing.", "who": "narrator" }
+    ], "else": [
+      { "say": "Very tall. Gray. A suit that was expensive before somebody distressed it on purpose. The glass glows.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch04_sponsor": [
+    { "say": "Not now. I'm with talent.", "who": "sponsor", "small": true }
+  ],
+
+  "ch04_look_button": [
+    { "say": "A red button on the table. It glows. It is close to his hand.", "who": "narrator" }
+  ],
+
+  "ch04_look_scouts": [
+    { "say": "Silver. A lanyard, a tablet, a face that is waiting to be told.", "who": "narrator" }
+  ],
+
+  "ch04_look_linen": [
+    { "say": "Linen. Somebody paid a lot to look this relaxed.", "who": "narrator" }
+  ],
+
+  "ch04_main_crew": [
+    { "if": "flags.ch04_sawJudges && !flags.alibiBuzzed", "then": [
+      { "say": "Final's off the monitor backstage. You'll go out when it says.", "who": "crew" }
+    ], "else": [
+      { "say": "Gloves stay on. House rules.", "who": "crew" }
+    ] }
+  ],
+
+  "ch04_riser_rope": [
+    { "say": "A velvet rope across the steps. Not yet.", "who": "narrator" }
+  ],
+
+  "ch04_main_door_shut": [
+    { "say": "Main Stage is closed till the bracket gets there. Side Stage first.", "who": "crew" }
+  ],
+
+  "ch04_monitor_dark": [
+    { "say": "A screen on a flight case. It shows an empty Main Stage.", "who": "narrator" }
+  ],
+
+  "ch04_monitor": [
+    { "say": "The monitor shows the Main Stage. The final is about to start.", "who": "narrator" },
+    { "choice": [
+      { "text": "Watch", "then": [
+        { "save": { "auto": true } },
+        { "run": "ch04_final" }
+      ] },
+      { "text": "Not yet" }
+    ] }
+  ],
+
+  "ch04_final": [
+    { "insert": { "sprite": "obj_monitor_feed", "frame": 0 } },
+    { "insert": { "sprite": "obj_monitor_feed", "frame": 1 } },
+    { "insert": { "sprite": "obj_monitor_feed", "frame": 2 } },
+    { "say": "Their aura is very confusing. It feels like a math test and a dentist appointment at the same time.", "who": "diego" },
+    { "sfx": "click" },
+    { "music": null },
+    { "say": "Final round. Head to head. Slime Monsters from Outer Space, stage B.", "who": "announcer" },
+    { "say": "We're B.", "who": "lucky" },
+    { "say": "My brain thinks we have always been B.", "who": "phoenix" },
+    { "set": { "flags.ch04_finalStarted": true } },
+    { "teleport": { "map": "ch04_main_stage", "x": 12, "y": 14, "facing": "up" } },
+    { "battle": "ch04_great_big_thing", "onWin": [{ "run": "ch04_ruling" }], "onLose": "gameover" }
+  ],
+
+  "ch04_ruling": [
+    { "music": { "volume": 0.5 } },
+    { "insert": { "sprite": "obj_lyric_balloon" } },
+    { "say": "The lyrics are graphic, medical, and specific about one person at the judges' table's former wife.", "who": "narrator" },
+    { "music": { "volume": 0.2 } },
+    { "camera": { "pan": { "x": 432, "y": 128, "ms": 600 } } },
+    { "wait": 600 },
+    { "anim": { "who": "tall_guitarist", "key": "tg_button" } },
+    { "word": { "word": "bzzzzt", "text": "BZZZZT", "x": 12, "y": 12, "fill": true, "ms": 900, "sfx": "buzzer" } },
+    { "music": null, "cut": true },
+    { "sfx": "stick_click" },
+    { "wait": 300 },
+    { "sfx": "stick_click" },
+    { "wait": 500 },
+    { "sfx": "stick_click" },
+    { "wait": 800 },
+    { "sfx": "stick_click" },
+    { "wait": 600 },
+    { "say": "Kid. I pay seventy thousand credits a month in alimony specifically so I don't have to think about that woman.", "who": "tall_guitarist" },
+    { "camera": { "pan": { "x": 216, "y": 56, "ms": 600 } } },
+    { "say": "The lyrics were engineered to simulate maximum transgressive friction. It is the optimal abrasive authenticity.", "who": "alibi" },
+    { "camera": { "pan": { "x": 432, "y": 128, "ms": 600 } } },
+    { "say": "It's tacky. And it's boring. Get your cables off my stage.", "who": "tall_guitarist" },
+    { "camera": { "pan": { "x": 216, "y": 56, "ms": 600 } } },
+    { "move": { "who": "greg", "to": { "x": 14, "y": 3, "first": "x" } } },
+    { "face": { "who": "greg", "toward": "alibi" } },
+    { "say": "It's cool, man. We'll get 'em next time. Let's hit the merch table.", "who": "greg" },
+    { "camera": { "fade": "out", "ms": 500 } },
+    { "set": { "flags.alibiBuzzed": true } },
+    { "refresh": true },
+    { "camera": { "follow": "player" } },
+    { "camera": { "fade": "in", "ms": 500 } },
+    { "give": { "word": "bzzzzt", "toast": "Learned the word BZZZZT.", "tip": "BZZZZT cancels a move an enemy has announced." } },
+    { "run": "ch04_load_in" }
+  ],
+
+  "ch04_load_in": [
+    { "move": { "who": "crew", "to": { "x": 24, "y": 11, "first": "y" } } },
+    { "face": { "who": "crew", "toward": "player" } },
+    { "emote": { "who": "crew", "type": "!" } },
+    { "move": { "who": "player", "to": { "x": 13, "y": 3, "first": "x" }, "band": true } },
+    { "emote": { "who": "crew", "type": "!" } },
+    { "sfx": "squelch" },
+    { "emote": { "who": "crew", "type": "!" } },
+    { "face": { "who": "player", "dir": "right" } },
+    { "camera": { "pan": { "x": 432, "y": 128, "ms": 700 } } },
+    { "say": "Hey man. Sorry about your divorce.", "who": "diego" },
+    { "wait": 1200 },
+    { "anim": { "who": "tall_guitarist", "key": "tg_sip" } },
+    { "sfx": "ice" },
+    { "camera": { "follow": "player" } },
+    { "party": { "heal": 0.2 } },
+    { "set": { "flags.ch04_fingerStarted": true } },
+    { "save": { "auto": true } },
+    { "run": "ch04_finger_count_in" }
+  ],
+
+  "ch04_finger_count_in": [
+    { "music": null },
+    { "say": "One, two, three, four!", "who": "lucky" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "battle": "ch04_the_finger", "onWin": [{ "run": "ch04_approval" }], "onLose": "gameover" }
+  ],
+
+  "ch04_approval": [
+    { "camera": { "pan": { "x": 216, "y": 136, "ms": 700 } } },
+    { "say": "The scouts do not know how to market it. They are nodding anyway.", "who": "narrator" },
+    { "camera": { "pan": { "x": 432, "y": 128, "ms": 700 } } },
+    { "face": { "who": "tall_guitarist", "toward": "sponsor" } },
+    { "say": "It's a mess. But it's loud, and they aren't singing about my ex-wife.", "who": "tall_guitarist" },
+    { "face": { "who": "tall_guitarist", "dir": "left" } },
+    { "anim": { "who": "tall_guitarist", "key": "tg_thumb" } },
+    { "set": { "flags.ch04_thumb": true } },
+    { "wait": 800 },
+    { "sfx": "rifle_clatter" },
+    { "give": { "item": "rent_coupon", "toast": "Got the Rent Coupon. One standard month. Non-transferable." } },
+    { "camera": { "follow": "player" } },
+    { "spawn": { "id": "greg_out", "type": "npc", "sprite": "greg", "x": 9, "y": 3, "facing": "right" } },
+    { "move": { "who": "greg_out", "to": { "x": 12, "y": 3, "first": "x" } } },
+    { "face": { "who": "player", "toward": "greg_out" } },
+    { "say": "Good set. 13/8 is a bold choice for this market.", "who": "greg" },
+    { "sfx": "slime_pop" },
+    { "move": { "who": "greg_out", "to": { "x": 3, "y": 3, "first": "x" } } },
+    { "despawn": "greg_out" },
+    { "camera": { "pan": { "x": 24, "y": 144, "ms": 800 } } },
+    { "sfx": "scribble" },
+    { "insert": { "sprite": "obj_ledger", "text": "ANOMALOUS DATA" } },
+    { "if": "vars.alibiNotes > 0", "then": [
+      { "insert": { "sprite": "obj_ledger", "text": "Library: {var:alibiNotes} deviations logged." } }
+    ] },
+    { "insert": { "sprite": "obj_ledger", "text": "Slime/Robot variable yielded unexpected positive result. Recalibrate margin of error." } },
+    { "sfx": "book_slide" },
+    { "set": { "flags.ch04_ledgerSeen": true } },
+    { "camera": { "follow": "player" } },
+    { "deadline": { "label": "EVICTION", "value": "6 HOURS" } },
+    { "caption": "THAT NIGHT", "ms": 2000 },
+    { "run": "ch04_warzone" }
+  ]
+}
