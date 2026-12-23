@@ -24,7 +24,11 @@ gets built, what each chapter needs from the engine, and what has to be remember
   sprint planning, the stairs, the stand-up, the grievance, the Osmium Dozen, Pete at the window, the last minute and
   the chord. It ends on `flags.ch5Complete`, a save, and a return to the title screen, with the room leaning. RIFF is
   back.
-- **Next:** Chapter 6, "Planets Collide". CONTINUE on a finished Chapter 5 shows its card and TO BE CONTINUED.
+- **Shipped:** Chapter 6, "Planets Collide", from its spec, `docs/chapters/CH06_DESIGN.md`. Day 31, leaning, to the end
+  of Disc 1: the stairs, the Claims Adjuster, the roof, the Sludge Duel, INTERMISSION and the asteroid. It ends on
+  `flags.ch6Complete` and `flags.disc2`, a save, and a return to the title screen. The band is four, with no guitar, no
+  van, no planet and no money.
+- **Next:** Chapter 7, "The Luthier of Debris". CONTINUE on a finished Chapter 6 shows its card and TO BE CONTINUED.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
@@ -39,7 +43,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 | 3 | The Merch Table Incident / Eat the Rich | Issues 2 and 3 | 2 h | + Sticky, minus Warner | The Great Tuber; the Reinforced Dome | XL |
 | 4 | Battle of the Bands | Issue 4 + new | 1.75 h | Lucky, Phoenix, Diego, Sticky; Bajonka playable | The poopoopeepee man; Alibi's band, then the Judges' Table | L |
 | 5 | The Acoustic Embargo | Issues 5 and 6 | 1.5 h | same; Phoenix solo; Sticky solo | Kevin (The Audit); the Osmium Dozen | shipped |
-| 6 | Planets Collide | Planets Collide | 1 h | Lucky, Phoenix, Diego, Sticky | Kurt (unwinnable) | M |
+| 6 | Planets Collide | Planets Collide | 1 h | Lucky, Phoenix, Diego, Sticky | The Claims Adjuster; Kurt (unwinnable) | shipped |
 | 7 | The Luthier of Debris | Grand Finale + new | 1.5 h | Lucky with no guitar; Shannon guest | Repo-Mech and Salvage Swarm | L |
 | 8 | The Golem's Grief | new | 1.5 h | Diego leads | Sludge Duel II | M |
 | 9 | Planet California | new | 2 h | Lucky, Phoenix, Diego, Sticky | Dad, "Quarterly Performance Review" | L |
@@ -55,8 +59,7 @@ What every chapter after the first stands on. Details are in `docs/ARCHITECTURE.
 
 1. **Chapter boundaries.** `src/engine/Chapters.js` is the one table: each chapter's complete flag and entry
    script. CONTINUE on a save with `flags.ch1Complete` runs `ch02_start`, one with `flags.ch2Complete` runs
-   `ch03_start`, one with `flags.ch3Complete` runs `ch04_start`, and one with `flags.ch4Complete` runs
-   `ch05_start`. A chapter that is not built yet has a stub
+   `ch03_start`, and so on up to `flags.ch6Complete` and `ch07_start`. A chapter that is not built yet has a stub
    there: the chapter card and TO BE CONTINUED, then the title.
 2. **Save versioning.** The save is `version: 2`. `migrateSave` steps an older save up on load. An old save is
    never refused. `tests/fixtures/save_ch1_end_v1.json` is a real version 1 save from the end of Chapter 1.
@@ -97,7 +100,9 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | A rhythm fight with no sound (the silent bar: an arrow under each accent, a word in place of HP) | Ch 5, the Osmium Dozen | Ch 9 (count-in), Ch 11 (STICKY-R) |
 | A form filled in by hand, with one part in the real Options menu | Ch 5, the grievance | Ch 7 Terms and Conditions |
 | One command that comes back inside a scene (`commandWindow` with `unlock`) | Ch 5, the chord | Ch 7, no guitar |
-| A room that leans (`camera.tilt`) | Ch 5, Day 31 | Ch 6 |
+| A shot that leans (`camera.tilt`) | Ch 5, Day 31 | Ch 6 |
+| A floor that leans, on the map and in a fight (`lean`) | Ch 6, the stairs | any map; not needed again |
+| A deductible (the first n of every hit does nothing) | Ch 6, the Claims Adjuster | |
 | A deadline on the HUD (eviction clock) | Ch 2, shown; Ch 3, live | Ch 4, Ch 5 |
 | A map-wide NOISE meter that punishes loud actions | Ch 3, the Library | Ch 5, the Panopticon; Ch 5 Osmium Dozen |
 | TALK (Diego's command; a dialogue tree as an attack) | Ch 3 | Ch 4 "Which greats?"; Ch 8 COMMUNE; gone in Ch 11 |
@@ -113,8 +118,8 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | A boss with no HP (a meter you fill by playing wrong) | Ch 4, THE FINGER | Ch 8 |
 | Locked commands, each with its reason (RIFF greyed out) | Ch 3, SHUSHED and BAIL | Ch 4 stinger, Ch 5, Ch 7, Ch 9 beam |
 | Form toggle (Cyan Phoenix) | Ch 5 | Disc 2 |
-| A fight that cannot be won, with honest numbers | Ch 6 | |
-| Disc flip: INTERMISSION, fake cartridge card, save relabel | Ch 6 | |
+| A fight that cannot be won, with honest numbers (`unmoved`, a bar the script owns, one last command) | Ch 6 | Ch 8, Sludge Duel II |
+| Disc flip: INTERMISSION, fake cartridge card, save relabel | Ch 6 | every save row after |
 | Terms and Conditions (build attacks from a word bank) | Ch 7 | Ch 12 |
 | READ on the save prompt (Bajonka's clipboard has pages) | Ch 7 | Ch 10, the rider |
 | Win by matching, lose by damage | Ch 8 | |
@@ -169,8 +174,8 @@ brief also holds the beats, the sidequests and the gags, so a chapter is planned
 | 2 | Gig in the Potato Belt | Shipped |
 | 3 | The Merch Table Incident / Eat the Rich (Literally) | Shipped |
 | 4 | Battle of the Bands | Shipped |
-| 5 | The Acoustic Embargo (Days 14–30) |  |
-| 6 | Planets Collide (MIDPOINT) |  |
+| 5 | The Acoustic Embargo (Days 14–30) | Shipped |
+| 6 | Planets Collide (MIDPOINT) | Shipped |
 | 7 | The Luthier of Debris |  |
 | 8 | The Golem's Grief (Sludge Duel II) |  |
 | 9 | Planet California |  |
@@ -258,6 +263,17 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | Ironed Shirt (WEAR) | Ch 5, Diego | survives the collision if worn | optional |
 | Kevin's clipboard; the Sanctuary | Ch 5 | Ch 6: THE DEPOSIT; the guest book | |
 | $4; the apartment, tilted | Ch 5, Day 31 | Ch 6 opens on it | |
+| `flags.disc2` | Ch 6, INTERMISSION | every save row after; Ch 7 ("Where's disc one?") | the row says DISC 2 where PAGE n was |
+| `flags.ch06_guitarLost`, `vars.emptied_lucky_instrument` | Ch 6, the asteroid and the collision | Ch 7: no RIFF, then the hubcap guitar | the slot reads a long dash until something goes in it |
+| `synth` on Phoenix | Ch 6, the collision | Ch 7: four notes; BASS riffs transposed | |
+| RESOLVE, Lucky's story node | Ch 6, the last scene | every chapter | |
+| `vars.ch06_dealt`, `flags.ch06_talkedKurt` | Ch 6, the Sludge Duel | Ch 8: Sludge Duel II; COMMUNE | everything the band did to him |
+| `vars.ch06_lastChord` | Ch 6, ONE MORE CHORD | Ch 12, optional | the biggest number the guitar ever did |
+| The pod, Shannon on its radio, Little Guy in its cup holder | Ch 6, the asteroid | Ch 7: the hub; Ch 10 | nobody saw who took it off the rack |
+| The back of the cartridge card | Ch 6, INTERMISSION | Ch 7: the first page of the word bank | too fast to read |
+| `flags.ch06_depositDone`, `deposit_receipt` (key item, optional) | Ch 6, THE DEPOSIT | Disc 2 mail: DEPOSIT REFUND: $0.00 | |
+| `credit_ch06` (key item, optional) | Ch 6, the guest book | LINER NOTES; Ch 12 | |
+| `flags.ch06_sawRecords` (optional) | Ch 6, the parapet | Ch 9 or 11, one line about Laserstein's evidence | nobody in the band mentions the sign |
 | Phoenix's four notes | Ch 7 | Ch 12 | |
 | The zine quote | Ch 8 | Ch 9 | Phoenix hid it |
 | The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |

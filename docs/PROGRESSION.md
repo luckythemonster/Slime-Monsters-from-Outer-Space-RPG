@@ -49,7 +49,7 @@ costs 90, level 38 to 39 costs 540). Extend it from 20 entries to 50. Nothing in
 | 3 | 10 | 13 | 420 | 290 | 130 | 15 |
 | 4 | 13 | 16 | 555 | 390 | 170 | 18 |
 | 5 | 16 | 18 | 440 | 310 | 130 | 20 |
-| 6 | 18 | 19 | 245 | 170 | 70 | 21 |
+| 6 | 18 | 19 | 240 | 170 | 70 | 21 |
 | 7 | 19 | 22 | 825 | 580 | 250 | 25 |
 | 8 | 22 | 25 | 960 | 670 | 290 | 28 |
 | 9 | 25 | 28 | 1,095 | 770 | 330 | 32 |
@@ -199,7 +199,7 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
   weapon was in the tree the whole time.
 - **COUNT IN** (Ch 9): Lucky spends their turn counting a bandmate in. That member acts at once, at +25%, or
   +50% if the player confirms on the four.
-- **RESOLVE** (Ch 6): BRISTLING without the DEF penalty. Resolve, not rage.
+- **RESOLVE** (Ch 6): 4 AMP. BRISTLING for three turns without the DEF penalty. Resolve, not rage.
 - **WE ARE ALL SLIME** (Ch 10, at the fence, on "We have a drummer."): from here the whole band starts every
   fight coated and everyone can Sync with everyone. It is given, not bought. *(canon, Lucky)* It still holds
   while Lucky is clear.
@@ -381,7 +381,7 @@ works from the pause menu too, and an HP item will not touch someone who is down
 - Every chapter still ends broke. Gear is the one thing that carries over, and then the collision takes it.
 
 **What the collision takes.** Lucky's instrument, Phoenix's instrument, every RIG, everything not being worn,
-all the money. **What is left:** WEAR, the Strat, Sticky, the sticker sheet, consumables, key items. Phoenix's
+the Folding Table, all the money. **What is left:** WEAR, the Strat, Sticky, the sticker sheet, consumables, key items. Phoenix's
 slot reads SYNTH. Lucky's reads a dash. *(canon, Lucky)*
 
 ### Disc 2: built
