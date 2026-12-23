@@ -284,16 +284,16 @@ async function main() {
     p = await t.pending();
     t.check('portrait say resolved after 2 pages (3 more confirms)', p.done && !p.error && presses === 3, `presses=${presses}`);
 
-    // Ryan's caption never types (DESIGN E11): it is complete the frame it opens, at x 8..136, y 28..52.
+    // Ryan's caption never types (DESIGN E11): it is complete the frame it opens, at x 8..152, from y 28, as tall as its lines.
     await t.start('say', { who: 'ryan_caption', text: "Note to self: the amp is not supposed to smell like that." });
     await t.waitTop(() => __uih.state().top && (__uih.state().top.state === 'typing' || __uih.state().top.state === 'complete'));
     st = await t.state();
     t.check('ryan_caption uses caption style, no tag', st.top.style === 'caption' && st.top.name === '');
-    t.check('ryan_caption is instant and square', st.top.state === 'complete' && st.top.cols === 14 && st.top.box && st.top.box.x === 8 && st.top.box.y === 28 && st.top.box.w === 128 && st.top.box.h === 24, JSON.stringify(st.top.box));
+    t.check('ryan_caption is instant and square', st.top.state === 'complete' && st.top.cols === 16 && st.top.box && st.top.box.x === 8 && st.top.box.y === 28 && st.top.box.w === 144 && st.top.box.h === 40, JSON.stringify(st.top.box));
     await t.shot('05_say_ryan_caption');
     const capPresses = await t.confirmUntilDone(8, 200);
     p = await t.pending();
-    t.check('ryan_caption resolved (3 pages of 2x14 chars)', p.done && !p.error && capPresses === 3, `presses=${capPresses}`);
+    t.check('ryan_caption resolved (2 pages of up to 3x16 chars)', p.done && !p.error && capPresses === 2, `presses=${capPresses}`);
 
     await t.start('say', { who: 'narrator', text: 'Snow fell on the West Bank.\nNobody noticed the crater.' });
     await t.waitTop(() => __uih.state().top && __uih.state().top.state === 'typing');

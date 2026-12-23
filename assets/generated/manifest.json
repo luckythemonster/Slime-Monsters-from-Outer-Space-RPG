@@ -38779,6 +38779,31 @@
     ],
     "of": "thud_thud_b"
   },
+  "title_logo": {
+    "type": "spritesheet",
+    "frameWidth": 224,
+    "frameHeight": 84,
+    "frames": 2,
+    "names": [
+      "a",
+      "b, a drip lower"
+    ],
+    "anims": [
+      {
+        "key": "title_logo_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "toll_booth_b": {
     "type": "spritesheet",
     "frameWidth": 64,

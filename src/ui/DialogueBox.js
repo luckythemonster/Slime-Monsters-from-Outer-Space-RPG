@@ -1,5 +1,5 @@
 // Dialogue box (docs/ARCHITECTURE.md section 12.2 geometry + DESIGN.md "UI & presentation"):
-//   window x 8..248, y 160..216; 3 lines of 8 px text on a 12 px line height; 28 chars per line
+//   window x 8..248, y 160..216 (y 28..84 when the lower one would cover the speaker, `place: 'top'`); 3 lines of 8 px text on a 12 px line height; 28 chars per line
 //   (23 with a 32x32 portrait at the left); name tag mini-window above the top-left corner;
 //   typewriter at 30 ms/char (fast 15, slow 60, instant 0) driven by scene.time;
 //   markup: \n, {pause:300}, {speed:fast|slow|instant}, {color:pink}...{/color}, {shake}...{/shake},
@@ -9,7 +9,7 @@
 //   'ff'      Dad's FF blue-gradient window (`window: "ff"` on the speaker, or who === 'dad'):
 //             name tag VANGUARD INTERCOM; `collapse: true` squashes it 56 → 0 px in 4 frames with
 //             `squelch` once the last page has been read (E10)
-//   'caption' Ryan's inverted square box at x 8..136, y 28..52, 2 lines of 14 chars, INSTANT text
+//   'caption' Ryan's inverted square box at x 8..152 from y 28, up to 3 lines of 16 chars, INSTANT text
 //             with one `caption_tick`; `shake: true` jitters the whole box 1 px for its duration (E11).
 //             `window: "subtitle"` is the same box in the lower third, 24 characters wide (Pete, Chapter 5)
 //   'tip'     onboarding (`window: "tip"`): the flat window with a beige inner rule and beige text,
@@ -33,18 +33,20 @@ import { smallText, hasSmallType, SMALL_W, SMALL_LINE_H } from './SmallType.js';
 const baseDelay = () => SPEED_MS[(services.settings && services.settings.text) || 'normal'] ?? SPEED_MS.normal;
 
 export const BOX = { x: 8, y: 160, w: 240, h: 56 };
+/** The box at the top of the screen, name tag and all under y 8: for a line whose speaker the lower one would cover. */
+export const BOX_TOP_Y = 28;
 const PAD = 8;
 export const LINES_PER_PAGE = 3;
 export const COLS = 28;
 export const COLS_PORTRAIT = 23;
 const TEXT_X = BOX.x + PAD; // 16
 const TEXT_X_PORTRAIT = TEXT_X + 40; // 56: text shifts right 40 px when a portrait is shown
-const TEXT_Y = BOX.y + PAD + 2; // first text line; glyph tops land on the 12 px grid
-const PORTRAIT = { x: TEXT_X, y: BOX.y + 12, w: 32, h: 32 };
-const ARROW = { x: BOX.x + BOX.w - 16, y: BOX.y + BOX.h - 10 };
+const TEXT_DY = PAD + 2; // first text line; glyph tops land on the 12 px grid
+const PORTRAIT = { x: TEXT_X, dy: 12, w: 32, h: 32 };
+const ARROW = { x: BOX.x + BOX.w - 16, dy: BOX.h - 10 };
 const TAG = { x: BOX.x, h: 20, pad: PAD };
-/** Ryan's caption window (DESIGN.md E11): x 8..136, y 28..52, 2 lines of 14 chars. */
-export const CAPTION_BOX = { x: 8, y: 28, w: 128, h: 24, cols: 14, lines: 2, textX: 16, textY: 31, lineH: 10 };
+/** Ryan's caption window (DESIGN.md E11): x 8..152, from y 28, up to 3 lines of 16 chars, cut to the lines it has. */
+export const CAPTION_BOX = { x: 8, y: 28, w: 144, h: 28, cols: 16, lines: 3, textX: 16, textY: 34, lineH: 10, fit: true };
 /** A subtitle: the caption window, wide and in the lower third. Somebody said it in a language the player reads. */
 export const SUBTITLE_BOX = { x: 24, y: 184, w: 208, h: 26, cols: 24, lines: 2, textX: 32, textY: 188, lineH: 10 };
 /**
@@ -155,9 +157,53 @@ export function paginate(lines, perPage = LINES_PER_PAGE) {
   return pages;
 }
 
+const SENTENCE_END = /[.?!\u2026]/;
+const CLAUSE_END = /[,;:\u2013\u2014]/;
+const CLOSER = /["'\u2019\u201d\])]/;
+/** Fewest characters worth a page of their own. */
+const MIN_PAGE_CHARS = 14;
+
+/** How a page reads when it stops before the space at `i`: 2 after a sentence, 1 after a clause, 0 mid-phrase. */
+function breakRank(items, i) {
+  if (items[i].ch === '\n') return 2;
+  for (let k = i - 1; k >= 0; k--) {
+    const ch = items[k].ch;
+    if (ch === undefined || CLOSER.test(ch)) continue;
+    return SENTENCE_END.test(ch) ? 2 : CLAUSE_END.test(ch) ? 1 : 0;
+  }
+  return 0;
+}
+
+/**
+ * Pages that end where a voice would: after a sentence if one ends on the page, else after a clause, and never with a
+ * word or two left over for the last page. It never takes more pages than filling every line would.
+ */
+export function paginateItems(items, maxCols, perPage = LINES_PER_PAGE) {
+  const lines = wrapItems(items, maxCols);
+  const total = Math.ceil(lines.length / perPage);
+  if (total <= 1) return paginate(lines, perPage);
+  const chars = items.filter((it) => it.ch !== undefined).length;
+  let best = null;
+  let seen = 0;
+  for (let i = 0; i < items.length; i++) {
+    const ch = items[i].ch;
+    if (ch === undefined) continue;
+    seen++;
+    if ((ch !== ' ' && ch !== '\n') || seen === chars) continue;
+    if (wrapItems(items.slice(0, i), maxCols).length > perPage) break;
+    const rest = items.slice(i + 1);
+    if (Math.ceil(wrapItems(rest, maxCols).length / perPage) > total - 1) continue;
+    const small = Math.min(seen, chars - seen);
+    const score = breakRank(items, i) * 40 - (small < MIN_PAGE_CHARS ? 60 : 0) - Math.abs(seen - chars / total) / 4;
+    if (!best || score > best.score) best = { score, i, rest };
+  }
+  if (!best) return paginate(lines, perPage);
+  return [wrapItems(items.slice(0, best.i), maxCols), ...paginateItems(best.rest, maxCols, perPage)];
+}
+
 /** Full pipeline: markup string -> pages for the given column width. */
 export function layoutText(text, maxCols, perPage = LINES_PER_PAGE) {
-  return paginate(wrapItems(parseMarkup(text), maxCols), perPage);
+  return paginateItems(parseMarkup(text), maxCols, perPage);
 }
 
 /** Speaker entry from the registry (characters.json + npcs/*.json) when the caller gave none. */
@@ -301,9 +347,9 @@ export default class DialogueBox {
 
   /**
    * Show the box; resolves when the last page is dismissed.
-   * @param {{text?: string, who?: string, portrait?: string, name?: string, window?: string, blip?: string|number, collapse?: boolean, shake?: boolean, small?: boolean, at?: {x: number, y: number, h?: number}}} opts
+   * @param {{text?: string, who?: string, portrait?: string, name?: string, window?: string, blip?: string|number, collapse?: boolean, shake?: boolean, small?: boolean, at?: {x: number, y: number, h?: number}, place?: 'top'|'bottom'}} opts
    */
-  show({ text = '', who = null, portrait = null, name = null, window = null, blip = null, collapse = false, shake = false, small = false, at = null, live = false } = {}) {
+  show({ text = '', who = null, portrait = null, name = null, window = null, blip = null, collapse = false, shake = false, small = false, at = null, live = false, place = 'bottom' } = {}) {
     return new Promise((resolve) => {
       this._resolve = resolve;
       this.style = resolveStyle(who, window);
@@ -341,6 +387,7 @@ export default class DialogueBox {
         this.cols = this.small ? Math.floor((box.w - 16) / SMALL_W) : box.cols;
         this.textX = box.textX;
         this.pages = layoutText(body, this.cols, box.lines);
+        if (box.fit) this.geo.h = pageExtent(this.pages).lines * box.lineH + 10;
       } else if (whisper) {
         // A balloon is cut to its text: lay the text out first, then measure it.
         this.cols = this.small ? WHISPER_BOX.cols : Math.floor((WHISPER_BOX.cols * SMALL_W) / CHAR_W);
@@ -349,7 +396,8 @@ export default class DialogueBox {
         this.geo = whisperGeometry(extent.cols, extent.lines, at, this.charW);
         this.textX = this.geo.textX;
       } else {
-        this.geo = { ...BOX, textY: TEXT_Y, lineH: LINE_H };
+        const y = place === 'top' ? BOX_TOP_Y : BOX.y;
+        this.geo = { ...BOX, y, textY: y + TEXT_DY, lineH: LINE_H };
         const textW = BOX.w - PAD * 2 - (this.portraitId ? 40 : 0);
         this.cols = this.small ? Math.floor(textW / SMALL_W) : this.portraitId ? COLS_PORTRAIT : COLS;
         this.textX = this.portraitId ? TEXT_X_PORTRAIT : TEXT_X;
@@ -389,21 +437,21 @@ export default class DialogueBox {
         this.tagText = ui.add.text(TAG.x + TAG.pad, g.y - TAG.h + 6, this.name, textStyle(COLORS.text)).setDepth(this.depth + 2);
       }
       if (this.portraitId) {
-        this.portrait = ui.add.image(PORTRAIT.x, PORTRAIT.y, PORTRAIT_KEY, this.portraitId).setOrigin(0, 0).setDepth(this.depth + 2);
+        this.portrait = ui.add.image(PORTRAIT.x, g.y + PORTRAIT.dy, PORTRAIT_KEY, this.portraitId).setOrigin(0, 0).setDepth(this.depth + 2);
         // The collar strip (E3-21): a frame over the bottom rows while the turtleneck is on. Until the frame is drawn,
         // a black band six rows tall stands in.
         const strip = this.stripId;
         if (strip && hasPortrait(ui.textures, strip)) {
-          this.portraitStrip = ui.add.image(PORTRAIT.x, PORTRAIT.y, PORTRAIT_KEY, strip).setOrigin(0, 0).setDepth(this.depth + 3);
+          this.portraitStrip = ui.add.image(PORTRAIT.x, g.y + PORTRAIT.dy, PORTRAIT_KEY, strip).setOrigin(0, 0).setDepth(this.depth + 3);
         } else if (strip) {
-          this.portraitStrip = ui.add.rectangle(PORTRAIT.x, PORTRAIT.y + PORTRAIT.h - 6, PORTRAIT.w, 6, 0x101010).setOrigin(0, 0).setDepth(this.depth + 3);
+          this.portraitStrip = ui.add.rectangle(PORTRAIT.x, g.y + PORTRAIT.dy + PORTRAIT.h - 6, PORTRAIT.w, 6, 0x101010).setOrigin(0, 0).setDepth(this.depth + 3);
         }
       }
     }
     // The caption box and the balloon have no spare column, so their "more" arrow hangs just under the right corner.
     const hung = this.style === 'caption' || this.style === 'whisper';
     const ax = hung ? g.x + g.w - 12 : ARROW.x;
-    const ay = hung ? g.y + g.h + 1 : ARROW.y;
+    const ay = hung ? g.y + g.h + 1 : g.y + ARROW.dy;
     this.arrow = ui.add.image(ax, ay, UI_KEY, 'arrow_more').setOrigin(0, 0).setDepth(this.depth + 3).setVisible(false);
     if (this.shakeBox) this._startBoxShaker();
     this._typePage(0);

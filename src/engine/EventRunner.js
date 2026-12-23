@@ -112,6 +112,8 @@ export class EventRunner {
     this.shops = shops || (services.data && services.data.shops) || {};
     this.depth = 0;
     this.destroyed = false;
+    /** Where the last dialogue box sat (placeFor). */
+    this.place = 'bottom';
   }
 
   get ui() { return services.ui; }
@@ -248,7 +250,47 @@ export class EventRunner {
       shake: !!cmd.shake,
       small: !!(cmd.small ?? (def ? def.small : false)),
       at: cmd.at ? this.anchorOf(cmd.at) : undefined,
+      place: cmd.live ? 'bottom' : cmd.box || this.placeFor(who),
     };
+  }
+
+  /**
+   * Which end of the screen the dialogue box goes to: the lower one, unless it would hide whoever is talking (or the
+   * player, or the band) and the upper one would hide less. It stays where it is until the other end is clearly better,
+   * so a conversation does not jump about. A map listening to the room keeps its letters at the top, so the box
+   * stays low there. `"box": "top"` or `"bottom"` on a say decides by hand.
+   */
+  placeFor(who) {
+    const ex = this.explore;
+    const cam = ex && ex.cameras && ex.cameras.main;
+    if (!cam || !ex.entities || (ex.noiseRec && ex.noiseRec())) return (this.place = 'bottom');
+    const top = this.boxCost(who, cam, 8, 84);
+    const bottom = this.boxCost(who, cam, 140, 216);
+    const now = this.place || 'bottom';
+    const [here, there] = now === 'top' ? [top, bottom] : [bottom, top];
+    if (there + 1 <= here) this.place = now === 'top' ? 'bottom' : 'top';
+    else this.place = now;
+    return this.place;
+  }
+
+  /** How much of the cast a box between two screen rows hides: the speaker counts 3, the player 2, a bandmate 1. */
+  boxCost(who, cam, y0, y1) {
+    const ex = this.explore;
+    const seen = new Map();
+    const add = (e, weight) => { if (e && e.visible !== false && e.alpha !== 0) seen.set(e, Math.max(seen.get(e) || 0, weight)); };
+    const talks = (e) => !!e && (e.id === who || e.memberId === who || e.sheet === who || String(e.sheet).startsWith(`${who}_`));
+    add(ex.entities.get('player'), 2);
+    for (const f of ex.followers || []) add(f, 1);
+    for (const e of ex.entities.values()) if (talks(e)) add(e, 3);
+    let cost = 0;
+    for (const [e, weight] of seen) {
+      const h = e.displayHeight || 16;
+      const foot = e.y - cam.scrollY;
+      const x = e.x - cam.scrollX;
+      if (x < 0 || x > cam.width || foot <= 0 || foot - h >= cam.height) continue;
+      cost += weight * Math.max(0, Math.min(foot, y1) - Math.max(foot - h, y0)) / h;
+    }
+    return cost;
   }
 
   /** The top-centre of an entity's sprite in screen pixels (`{ x, y, h }`), or undefined when it is not on the map. */
