@@ -32,7 +32,7 @@ export const LAYOUT = {
   enemyName: { x: 8, y: 14, w: 128, h: 20 },
   scan: { x: 8, y: 26, w: 168, h: 48 },
   message: { x: 8, y: 144, w: 240, h: 14 },
-  command: { x: 8, y: 160, w: 104, h: 56, cols: 2, rowH: 16, pad: 8, colW: 48 },
+  command: { x: 8, y: 160, w: 104, h: 56, cols: 2, rowH: 16, pad: 8, colW: 50 },
   status: { x: 112, y: 160, w: 136, h: 56, rowH: 12, nameX: 119, iconX: 174, hpX: 222, ampX: 243 }, // 3 px of window either side; the icon ends where a 5-char HP starts
   submenu: { x: 8, y: 24, w: 192, h: 60, rows: 4 }, // over the stage, so the audience stays in view while you pick
   rewards: { x: 40, y: 52, w: 176, h: 120 },
@@ -186,7 +186,8 @@ class CursorMenu {
       // A divider with a name is a heading (-SYNC----); one with an empty name is a plain rule.
       const label = it.divider ? `-${String(it.label ?? 'SYNC').padEnd(cw / CHAR_W - 3, '-')}` : it.label;
       // A label too long for its column of the grid (LINT ROLL, SPATULA) is set in small type, a word a line.
-      if (this.cols > 1 && String(label).length * CHAR_W > cw - 10 && hasSmallType(this.scene)) {
+      const room = Math.min(cw - 10, this.x + this.w - 4 - lx);
+      if (this.cols > 1 && String(label).length * CHAR_W > room && hasSmallType(this.scene)) {
         const words = String(label).split(' ');
         words.forEach((w, k) => this.labels.push(smallText(this.scene, lx, ly + (words.length > 1 ? k * 8 - 3 : 0), w, color).setDepth(this.depth + 2)));
       } else if (this.cols === 1 && !it.divider && (String(label).length + String(it.right ?? '').length + 1) * CHAR_W > cw - 10 && hasSmallType(this.scene)) {

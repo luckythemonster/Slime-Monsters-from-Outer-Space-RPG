@@ -16,6 +16,7 @@ import { Chatter, current } from '../src/engine/Chatter.js';
 import { PUDDLE_FLAG, canPour, isGap, isPuddle } from '../src/engine/Puddle.js';
 import { stepMs } from '../src/config.js';
 import { LEAN_PERIOD, WALK_DOWN, flipped, leanStepMs, makeClock, slideAll, tickClock } from '../src/engine/Lean.js';
+import { EventRunner } from '../src/engine/EventRunner.js';
 import { EMPTIED, applyCollision, isEmptied } from '../src/engine/Collision.js';
 import { slotRows } from '../src/engine/SaveSlots.js';
 import { services } from '../src/engine/services.js';
@@ -401,6 +402,25 @@ group('DISC 2 on a save row', (check) => {
   check(/^An asteroid/.test(rows[0].hint) && /^PAGE 2: An asteroid/.test(rows[1].hint), `the hint keeps the page: ${rows[1].hint}`);
   check(/^PAGE 3/.test(rows[2].label), 'an unsigned page is on neither disc');
   services.data = null;
+});
+
+group('dialogue: which end of the screen', (check) => {
+  const at = (id, y, h = 24) => ({ id, x: 128, y, displayHeight: h, visible: true, alpha: 1 });
+  const runner = (entities, extra = {}) => Object.assign(Object.create(EventRunner.prototype), {
+    place: 'bottom',
+    explore: { cameras: { main: { scrollX: 0, scrollY: 0, width: 256, height: 224 } }, entities: new Map(entities.map((e) => [e.id, e])), followers: [], ...extra },
+  });
+  check(runner([at('player', 100), at('diego', 110)]).placeFor('diego') === 'bottom', 'nobody is under the box: it stays low');
+  const low = runner([at('player', 200), at('diego', 200)]);
+  check(low.placeFor('diego') === 'top', 'the speaker is under the box: it goes up');
+  check(low.placeFor(null) === 'top', 'and it stays up for the narrator');
+  low.explore.entities.get('player').y = 110;
+  low.explore.entities.get('diego').y = 110;
+  check(low.placeFor('diego') === 'top', 'neither end hides anybody: it does not move');
+  low.explore.entities.get('diego').y = 70;
+  check(low.placeFor('diego') === 'bottom', 'the speaker is under the upper box: it comes down');
+  check(runner([at('player', 200)], { noiseRec: () => ({}) }).placeFor('lucky') === 'bottom', "a listening room's letters keep the top");
+  check(runner([Object.assign(at('player', 200), { visible: false })]).placeFor('lucky') === 'bottom', 'nobody hides from an invisible player');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

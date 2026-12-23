@@ -722,7 +722,7 @@ y 160 ├────────────────────┬──�
       │ STRUM   ITEM  y168 │ NAME x119  st x174  HP →x222  AMP →x243   rows y166,178,190,202
       │ RIFF    TUNE  y184 │ LUCKY   ◆  46/52   11            │
       │ NOISE   BAIL  y200 │ PHOENIX    61/61    8            │
-      │ (cols x16, x64)    │ beat lamp 4×4 at (242,164), band fights only (cosmetic)
+      │ (cols x16, x66)    │ beat lamp 4×4 at (242,164), band fights only (cosmetic)
 y 216 └────────────────────┴─────────────────────────────────┘
 ```
 

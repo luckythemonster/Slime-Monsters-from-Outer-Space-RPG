@@ -250,6 +250,14 @@ async function main() {
     await t.key('z', 200);
     p = await t.waitDone();
     t.check('after 2 confirms: say resolved', p.done && !p.error, p.error || '');
+    // A page ends where a voice would, not wherever the third line fills up.
+    await t.start('say', { who: 'narrator', text: 'The roof is gone and so is the ceiling. Nobody at the bar looks up, because the second band is still on.' });
+    await t.waitTop(() => __uih.state().top && __uih.state().top.state === 'complete');
+    st = await t.state();
+    t.check('a two-page say breaks after the sentence', st.top.pages === 2 && /ceiling\.$/.test(st.top.text.split('\f')[0]), JSON.stringify(st.top.text));
+    await t.key('z', 120);
+    await t.key('z', 200);
+    await t.waitDone();
     await page.evaluate(() => __uih.ui.setTextInstant(false));
 
     // ---- 2. typewriter: confirm during typing completes the page, second confirm closes ----
