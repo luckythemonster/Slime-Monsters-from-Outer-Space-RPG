@@ -381,6 +381,7 @@ async function main() {
     s.noise = null; s.bajonka = null; s.beat = 'on'; s.talk = 'fit'; s.seed = null; s.drill = null; s.networking = null; s.grid = null;
     if (window.__gridEar) window.__gridEar.pattern = null;
     await s.loadSave(o.save);
+    s.state.slot = 1; // these games are on page 1, the way a loaded one is
     const st = s.state;
     st.party.healAll();
     for (const m of st.party.members) {

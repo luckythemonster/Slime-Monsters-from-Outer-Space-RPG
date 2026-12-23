@@ -72,6 +72,7 @@ async function main() {
       s.seed = null; s.beat = 'on'; s.lean = null;
       if (write) localStorage.setItem('smfos.save.1', JSON.stringify(obj));
       await s.loadSave(obj);
+      s.state.slot = 1; // these games are on page 1, the way a loaded one is
       s.state.party.healAll();
       if (low) for (const m of s.state.party.members) m.hp = low;
     }, [o, hp, page]);
