@@ -185,5 +185,39 @@
       "solid": true,
       "condition": "!flags.ch04_sawJudges"
     }
+  ],
+  "next": [
+    {
+      "if": "!flags.ch04_roundOne && !flags.ch04_sawRig",
+      "hint": "Look under the dust cover on Alibi's riser.",
+      "at": [
+        16,
+        2
+      ]
+    },
+    {
+      "if": "!flags.ch04_roundOne",
+      "hint": "The wings on the left: Side Stage.",
+      "at": [
+        0,
+        7
+      ]
+    },
+    {
+      "if": "flags.ch04_midpoint && !flags.ch04_sawJudges",
+      "hint": "Bottom door, then the Main Stage, top right.",
+      "at": [
+        12,
+        13
+      ]
+    },
+    {
+      "if": "flags.ch04_sawJudges && !flags.ch04_finalStarted",
+      "hint": "Watch the monitor.",
+      "at": [
+        20,
+        10
+      ]
+    }
   ]
 }

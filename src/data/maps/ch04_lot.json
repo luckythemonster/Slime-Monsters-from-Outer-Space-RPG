@@ -166,5 +166,23 @@
         "facing": "up"
       }
     }
+  ],
+  "next": [
+    {
+      "if": "!flags.ch04_sawJudges",
+      "hint": "Up to the grounds. Main Stage is top right.",
+      "at": [
+        14,
+        0
+      ]
+    },
+    {
+      "if": "flags.ch04_sawJudges && !flags.ch04_finalStarted",
+      "hint": "Up to the grounds, then the monitor backstage.",
+      "at": [
+        14,
+        0
+      ]
+    }
   ]
 }

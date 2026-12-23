@@ -221,5 +221,15 @@
         "facing": "down"
       }
     }
+  ],
+  "next": [
+    {
+      "if": "!flags.ch04_roundOne",
+      "hint": "Walk up the stage steps.",
+      "at": [
+        12,
+        6
+      ]
+    }
   ]
 }

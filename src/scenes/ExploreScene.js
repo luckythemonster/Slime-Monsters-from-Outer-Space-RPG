@@ -15,6 +15,7 @@ import { fieldStatuses, fieldSheetVar, isBenched } from '../engine/battle/setup.
 import { evaluate } from '../engine/Conditions.js';
 import { audioCall, mapMusic, mapMusicVolume } from '../engine/Audio.js';
 import InteractHints from '../engine/InteractHints.js';
+import { NextLine } from '../engine/NextLine.js';
 import { Solo, soloActive } from '../engine/Solo.js';
 
 const CamEvents = Phaser.Cameras.Scene2D.Events;
@@ -84,6 +85,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.clockHolds = 0;
     /** Glints and the talk bubble (InteractHints.js); rebuilt with every start of the scene. */
     this.hints = new InteractHints(this);
+    this.nextLine = new NextLine(this);
     /** Solo mode on this map (engine/Solo.js), or null. */
     this.solo = null;
   }
@@ -173,6 +175,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.stopAmbient();
     for (const t of this.tweens.getTweens()) t.stop();
     if (this.hints) this.hints.destroy();
+    if (this.nextLine) this.nextLine.destroy();
     for (const e of this.entities.values()) e.destroy();
     for (const f of this.followers) if (f.active) f.destroy();
     this.entities.clear();
@@ -763,7 +766,10 @@ export default class ExploreScene extends Phaser.Scene {
     if (!this.player) return;
     this.refreshGear();
     // Hints show only while the player is in control: no cutscene, no window, no fade.
+    const inControl = !this.inputLocked && !(this.runner && this.runner.running) && !(services.ui && services.ui.isBusy()) && !this.transitioning;
     this.hints.update(time, !this.inputLocked && !(this.runner && this.runner.running) && !(services.ui && services.ui.isBusy()));
+    // The NEXT line: where to go. The kitchen's own strip owns the foot of the screen while she is on.
+    if (this.nextLine) this.nextLine.update(time, inControl && !this.solo);
     const frozen = this.inputLocked;
     if (!frozen) for (const e of this.entities.values()) if (e !== this.player) e.updateBehavior(time);
     if (this.solo && (this.inputLocked || (this.runner && this.runner.running) || (services.ui && services.ui.isBusy()))) { this.solo.update(time, true); return; }

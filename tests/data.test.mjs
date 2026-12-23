@@ -1228,6 +1228,48 @@ group('canon (chapter 2)', (check) => {
 // Battle backgrounds: a fight's background is the map's `battleBackground`, unless the encounter is a set piece that
 // names its own. Every name has to be a pattern or an alias in src/ui/BattleBackground.js (which imports Phaser, so
 // the names are read from its source), and every map a player can fight on has one that is not the generic street.
+group('the NEXT line', (check) => {
+  const COLS = 30;
+  const lines = (hint) => { const out = ['']; for (const w of `NEXT: ${hint}`.split(' ')) { const c = out[out.length - 1]; if (c && c.length + 1 + w.length > COLS) out.push(w); else out[out.length - 1] = c ? `${c} ${w}` : w; } return out; };
+  const size = (m) => { const L = Array.isArray(m.layers) ? m.layers[0] : Object.values(m.layers)[0]; const rows = Array.isArray(L) ? L : (L.rows || L.data || []); return [rows[0] ? rows[0].length : 0, rows.length]; };
+  const state = new GameState({ characters, items, equipment, start }, null).newGame();
+  for (const [id, m] of Object.entries(maps)) {
+    if (m.next === undefined) continue;
+    check(Array.isArray(m.next) && m.next.length > 0, `map ${id}: next is a list`);
+    const [w, h] = size(m);
+    for (const [i, e] of (m.next || []).entries()) {
+      if (e.if !== undefined) { try { evaluate(e.if, state); } catch (err) { check(false, `map ${id}: next[${i}].if: ${err.message}`); } }
+      check(typeof e.hint === 'string' && e.hint.length > 0 && lines(e.hint).length <= 2, `map ${id}: next[${i}] fits two lines ("${e.hint}")`);
+      check(e.at === undefined || (Array.isArray(e.at) && e.at[0] >= 0 && e.at[0] < w && e.at[1] >= 0 && e.at[1] < h), `map ${id}: next[${i}].at is on the map`);
+    }
+  }
+  // Chapter 4's spine: wherever the band can stand on the festival maps, the line says where to go next.
+  const shows = (mapId, flags) => {
+    const s = new GameState({ characters, items, equipment, start }, null).newGame();
+    for (const [k, v] of Object.entries(flags)) s.set(`flags.${k}`, v);
+    return (maps[mapId].next || []).find((e) => e.if === undefined || evaluate(e.if, s)) || null;
+  };
+  const spine = [
+    ['ch04_strip', { ch04_signed: true, ch04_kaboom: true }],
+    ['ch04_grounds', { ch04_signed: true, ch04_kaboom: true }],
+    ['ch04_backstage', { ch04_signed: true, ch04_kaboom: true }],
+    ['ch04_backstage', { ch04_signed: true, ch04_kaboom: true, ch04_sawRig: true }],
+    ['ch04_side_stage', { ch04_signed: true, ch04_kaboom: true, ch04_sawRig: true }],
+    ['ch04_backstage', { ch04_roundOne: true, ch04_midpoint: true }],
+    ['ch04_grounds', { ch04_roundOne: true, ch04_midpoint: true }],
+    ['ch04_lot', { ch04_roundOne: true, ch04_midpoint: true }],
+    ['ch04_main_stage', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true }],
+    ['ch04_grounds', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true }],
+    ['ch04_backstage', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true }],
+  ];
+  for (const [mapId, flags] of spine) {
+    const e = shows(mapId, flags);
+    check(!!e, `${mapId} with ${Object.keys(flags).join(', ')}: NEXT says ${e ? `"${e.hint}"` : 'nothing'}`);
+  }
+  check(/dust cover/.test((shows('ch04_backstage', { ch04_kaboom: true }) || {}).hint || ''), 'backstage before the riser: the dust cover opens the wings, and NEXT says so');
+  check(!shows('ch04_grounds', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true, ch04_finalStarted: true }), 'after the final starts, the festival says nothing');
+});
+
 group('battle backgrounds', (check) => {
   const src = readFileSync(path.join(ROOT, 'src', 'ui', 'BattleBackground.js'), 'utf8');
   const body = src.slice(src.indexOf('const PATTERNS = {'), src.indexOf('const ALIASES'));
