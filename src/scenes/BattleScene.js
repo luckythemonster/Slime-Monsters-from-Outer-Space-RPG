@@ -24,6 +24,7 @@ import { BeatClock, TIMED_BARS, TIMING_WINDOWS } from '../engine/battle/BeatCloc
 import { BAJONKA_LINES, GRID_WORDS, LOUD_CMDS } from '../engine/battle/BattleModel.js';
 import * as Deadline from '../engine/Deadline.js';
 import { dressedSheet } from '../engine/Gear.js';
+import { PART_COLORS } from '../ui/CardPanel.js';
 import BattleHUD, { PALE_GREEN, wordPlate } from '../ui/BattleHUD.js';
 import BattleBackground from '../ui/BattleBackground.js';
 import { spawnDamage } from '../ui/DamageText.js';
@@ -227,6 +228,7 @@ export default class BattleScene extends Phaser.Scene {
    */
   songId() {
     if (this.encounter && this.encounter.music) return this.encounter.music;
+    if (this.encounter && this.encounter.music === null) return null; // a fight with no song at all
     return this.gridOnStage() ? 'battle_138' : 'battle';
   }
 
@@ -361,7 +363,8 @@ export default class BattleScene extends Phaser.Scene {
     const a = services.audio;
     const want = this.songId();
     const same = a && typeof a.resolveSongId === 'function' && a.currentMusic && a.currentMusic === a.resolveSongId(want);
-    if (!(this.encounter.musicContinue && same)) this.playMusic(want);
+    if (want === null) audioCall('stopMusic', { fade: 0.2 });
+    else if (!(this.encounter.musicContinue && same)) this.playMusic(want);
   }
 
   makeNoiseTexture() {
@@ -628,8 +631,22 @@ export default class BattleScene extends Phaser.Scene {
     }
   }
 
+  /** The hand in place of the command window. CIRCLE BACK is free: the panel comes back with the new cards. */
+  async chooseCards() {
+    const m = this.model;
+    for (;;) {
+      if (this.finished || m.ended) return { cmd: 'tune' };
+      const pick = await this.hud.cardMenu();
+      if (!pick) return { cmd: 'tune' };
+      if (pick.finisher) return { cmd: 'cards', finisher: true };
+      if (pick.cards) return { cmd: 'cards', cards: pick.cards };
+      if (pick.circle && m.circleBack(pick.circle)) this.sfx('page_turn', 'cursor');
+    }
+  }
+
   async chooseActionLoop(actor) {
     const m = this.model;
+    if (m.cards) return this.chooseCards();
     let selected = 0;
     let tries = 0;
     for (;;) {
@@ -1420,6 +1437,9 @@ export default class BattleScene extends Phaser.Scene {
       case 'shush':
         await this.showShush(ev);
         break;
+      case 'cards':
+        await this.showCards(ev);
+        break;
       case 'bubble':
         await this.showBubble(ev);
         break;
@@ -1899,6 +1919,31 @@ export default class BattleScene extends Phaser.Scene {
     } else {
       this.hud.setWord(ev.letters);
     }
+  }
+
+  /**
+   * Cards said out loud: each leaves the speaker's mouth as an object, crosses the stage and hangs in the doorway, one
+   * under another. They stay there until the next thing is said.
+   */
+  async showCards(ev) {
+    this.hud.clearMessage();
+    const v = this.actors.get(ev.who);
+    for (const o of this.saidWords || []) this.tweens.add({ targets: o, y: o.y + 40, alpha: 0, duration: scaleMs(220), onComplete: () => o.destroy() });
+    this.saidWords = [];
+    const words = ev.finisher ? [{ text: ev.finisher, part: 'subject' }] : ev.cards;
+    let y = 30;
+    for (const w of words) {
+      const label = this.add.text(0, 0, w.text, textStyle('#141018'));
+      const back = this.add.rectangle(-3, -3, label.width + 6, 13, PART_COLORS[w.part], 1).setOrigin(0, 0).setStrokeStyle(1, 0x141018);
+      const box = this.add.container(v ? Math.round(v.root.x) : 200, v ? Math.round(v.root.y - 24) : 120, [back, label]).setDepth(DEPTH.fx - 1);
+      this.saidWords.push(box);
+      this.sfx('letter_on', 'cursor');
+      const x = Math.max(8, Math.round(4 + (WIDTH - label.width) / 2) - 8);
+      await new Promise((resolve) => this.tweens.add({ targets: box, x, y, duration: scaleMs(240), ease: 'Cubic.easeOut', onUpdate: () => { box.x = Math.round(box.x); box.y = Math.round(box.y); }, onComplete: resolve }));
+      if (!ev.finisher) this.shakeFor(1, scaleMs(60));
+      y += 14;
+    }
+    await this.wait(ev.sentence ? 420 : 260);
   }
 
   /**

@@ -75,6 +75,32 @@ export function partySeed(data, id, member = {}, opts = {}) {
   };
 }
 
+/**
+ * The stance a member is in, or null (docs/chapters/CH05_DESIGN.md "Cyan"): the first of their `stances` whose flag is
+ * set. A stance swaps their sheets and changes their numbers: `{ id, flag, sheet, battleSheet, dmgPct, hit100, noCrit,
+ * halvesToon, beige, locks }`. A lock closes a branch, a riff or every Sync, with its reason.
+ */
+export function stanceOf(def, flags) {
+  for (const [id, s] of Object.entries((def && def.stances) || {})) if (flags && flags[s.flag]) return { id, ...s };
+  return null;
+}
+
+/** Put a seed in its stance, when the save has one for it. */
+function takeStance(seed, def, flags) {
+  const s = stanceOf(def, flags);
+  if (!s) return seed;
+  seed.stance = s.id;
+  if (s.battleSheet) { seed.sprite = s.battleSheet; seed.mapSprite = s.sheet || seed.mapSprite; seed.moodSheets = null; }
+  if (s.portrait) seed.portrait = s.portrait;
+  seed.dmgPct = (seed.dmgPct || 0) + (s.dmgPct || 0);
+  seed.hit100 = seed.hit100 || !!s.hit100;
+  seed.noCrit = seed.noCrit || !!s.noCrit;
+  seed.halvesToon = !!s.halvesToon;
+  seed.beige = !!s.beige;
+  seed.locks = [...(s.locks || [])];
+  return seed;
+}
+
 /** The flag that says a member is on the bench: in the band, earning XP, not on stage and not in the line. */
 export const benchFlag = (id) => `bench_${id}`;
 /** True when a member is benched (`{"party": {"bench": id}}`). */
@@ -134,6 +160,7 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
   // Per-encounter overrides (docs/chapters/CH02_DESIGN.md "Guests at Lucky's level"): `auto` hands a member to the
   // AI for this fight only (Warner in the Riot Solo), `minHp` floors their HP.
   for (const seed of party) {
+    takeStance(seed, (data.characters || {})[seed.id], state.flags);
     if ((enc.auto || []).includes(seed.id)) { seed.auto = true; seed.controllable = false; }
     if (enc.minHp && enc.minHp[seed.id] !== undefined) seed.minHp = enc.minHp[seed.id];
     // The map's field status opens every fight fought on it, and so does an encounter's own `status` table.

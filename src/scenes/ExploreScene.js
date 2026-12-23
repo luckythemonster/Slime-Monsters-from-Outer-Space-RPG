@@ -10,13 +10,17 @@ import { Entity, DELTA, PATH_DIR } from '../engine/Entities.js';
 import { dressedSheet, gearRoot, gearSignature } from '../engine/Gear.js';
 import { EventRunner, SAVE_PROMPT, pathTo } from '../engine/EventRunner.js';
 import * as Deadline from '../engine/Deadline.js';
-import { FIELD, FieldMeter, noiseRecord, shown, addLetters, setLetters, thinLevel, tilesApart } from '../engine/Noise.js';
-import { fieldStatuses, fieldSheetVar, isBenched } from '../engine/battle/setup.js';
+import { FIELD, FieldMeter, noiseRecord, shown, addLetters, setLetters, thinLevel, tilesApart, letterInk, WORD_INK } from '../engine/Noise.js';
+import { fieldStatuses, fieldSheetVar, isBenched, stanceOf } from '../engine/battle/setup.js';
 import { evaluate } from '../engine/Conditions.js';
 import { audioCall, mapMusic, mapMusicVolume } from '../engine/Audio.js';
 import InteractHints from '../engine/InteractHints.js';
 import { NextLine } from '../engine/NextLine.js';
 import { Solo, soloActive } from '../engine/Solo.js';
+import { BeamField } from '../engine/Beams.js';
+import { Chatter, current as currentChatter } from '../engine/Chatter.js';
+import { GapGlints, PUDDLE_FLAG, PUDDLE_SHEET, canPour, isGap, isPuddle } from '../engine/Puddle.js';
+import { readMs } from '../ui/theme.js';
 
 const CamEvents = Phaser.Cameras.Scene2D.Events;
 const SNAP_KEY = '__cam_snapshot';
@@ -25,8 +29,6 @@ const BEND_STRIP = 8; // px
 const TEAR_SPLIT = 112; // y of the panel tear
 /** `camera.shake` intensity → whole pixels (DESIGN.md "Transitions"). */
 const SHAKE_PX = [[0.01, 1], [0.02, 2], [0.03, 4], [0.04, 6]];
-/** The room's word on the map: a letter that is out, one that is lit, and the last one (the battle HUD draws the same). */
-const NOISE_COLORS = { dark: '#5c6068', lit: '#ffffff', last: '#ff5a5a' };
 /** What a word sounds like when it lands, unless the script names a sound (`sfx`). */
 const WORD_SFX = { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big', shh: 'shush', shh_long: 'shush', whack: 'crash_big', schluck: 'schluck', whoosh: 'door_whoosh', swoosh: 'door_whoosh', krrr_crack: 'crack_big', r_r_r_rip: 'tear', pop: 'slime_pop' };
 
@@ -88,6 +90,12 @@ export default class ExploreScene extends Phaser.Scene {
     this.nextLine = new NextLine(this);
     /** Solo mode on this map (engine/Solo.js), or null. */
     this.solo = null;
+    /** The puddle (engine/Puddle.js): the shape the player's sheet shows, and the twinkle on the map's gaps. */
+    this.puddleForm = false;
+    this.gapGlints = new GapGlints(this);
+    /** The scan (engine/Beams.js) and the talk that does not stop the player (engine/Chatter.js), or null. */
+    this.beams = null;
+    this.chatter = null;
   }
 
   get state() { return services.state; }
@@ -165,6 +173,9 @@ export default class ExploreScene extends Phaser.Scene {
     this.lights = [];
     this.deadline = null;
     this.noiseHud = null;
+    this.beams = null;
+    this.chatter = null;
+    this.gapGlints.imgs = [];
     this.fx = { shake: null, objects: [] };
     if (this.textures.exists(SNAP_KEY)) this.textures.remove(SNAP_KEY);
   }
@@ -176,6 +187,10 @@ export default class ExploreScene extends Phaser.Scene {
     for (const t of this.tweens.getTweens()) t.stop();
     if (this.hints) this.hints.destroy();
     if (this.nextLine) this.nextLine.destroy();
+    this.gapGlints.destroy();
+    if (this.beams) { this.beams.destroy(); this.beams = null; }
+    this.chatter = null;
+    if (services.ui && services.ui.closeLive) services.ui.closeLive();
     for (const e of this.entities.values()) e.destroy();
     for (const f of this.followers) if (f.active) f.destroy();
     this.entities.clear();
@@ -220,6 +235,7 @@ export default class ExploreScene extends Phaser.Scene {
       x: x ?? def.spawn.x, y: y ?? def.spawn.y, facing: facing || def.spawn.facing,
     });
     this.entities.set('player', this.player);
+    this.puddleForm = isPuddle(this.state);
     this.buildOverlay(def);
     this.refreshConditions();
     this.refreshFollowers();
@@ -266,6 +282,8 @@ export default class ExploreScene extends Phaser.Scene {
     if (typeof gait === 'string' && gait && this.manifest && this.manifest[gait]) return gait;
     const carried = this.carriedSheet(id);
     if (carried) return carried;
+    const stance = this.stanceSheet(id);
+    if (stance) return stance;
     const fs = this.fieldStatus();
     if (fs && fs.who === id && fs.sheet && this.manifest && this.manifest[fs.sheet]) return fs.sheet;
     return base;
@@ -275,6 +293,12 @@ export default class ExploreScene extends Phaser.Scene {
   carriedSheet(id) {
     const sheet = id ? this.state.vars[fieldSheetVar(id)] : null;
     return typeof sheet === 'string' && sheet && this.manifest && this.manifest[sheet] ? sheet : null;
+  }
+
+  /** The sheet of the stance the story has a member in (Phoenix in Cyan), when the art exists. */
+  stanceSheet(id) {
+    const s = id ? stanceOf(this.gameData.characters.characters[id], this.state.flags) : null;
+    return s && s.sheet && this.manifest && this.manifest[s.sheet] ? s.sheet : null;
   }
 
   /** A script changed what a member carries (`{"fieldStatus": …}`): their map sprite changes now, mid-scene. */
@@ -346,11 +370,12 @@ export default class ExploreScene extends Phaser.Scene {
   /** The map's noise record while the room is listening (engine/Noise.js), or null. `__slime.noise = 'off'` turns it off. */
   noiseRec() {
     if (typeof window !== 'undefined' && window.__slime && window.__slime.noise === 'off') return null;
+    if (isPuddle(this.state)) return null; // a puddle makes no sound
     return noiseRecord(this.mapDef, this.state, evaluate);
   }
 
   /**
-   * Draw the word at the top left of the map, one letter per unit: a lit letter is white and the last one is red.
+   * Draw the word at the top left of the map, one letter per unit, in the word's own inks.
    * A map that is not listening has no word. The map's song thins with it (`"thin"`).
    */
   refreshNoise() {
@@ -366,7 +391,7 @@ export default class ExploreScene extends Phaser.Scene {
       const back = this.add.rectangle(4, 4, rec.max * 8 + 8, 12, 0x10101c, 0.9).setOrigin(0, 0).setScrollFactor(0).setDepth(DEPTH.OVER + 40).setStrokeStyle(1, 0x5c6068);
       back.isFx = true;
       const letters = [...rec.word].map((ch, i) => {
-        const t = this.add.text(8 + i * 8, 6, ch, { fontFamily: PIXEL_FONT, fontSize: '8px', color: NOISE_COLORS.dark, resolution: 1 }).setScrollFactor(0).setDepth(DEPTH.OVER + 41);
+        const t = this.add.text(8 + i * 8, 6, ch, { fontFamily: PIXEL_FONT, fontSize: '8px', color: WORD_INK.dark, resolution: 1 }).setScrollFactor(0).setDepth(DEPTH.OVER + 41);
         t.isFx = true;
         return t;
       });
@@ -375,7 +400,7 @@ export default class ExploreScene extends Phaser.Scene {
     const lit = shown(this.state, rec);
     if (hud.lit !== lit) {
       hud.lit = lit;
-      hud.letters.forEach((t, i) => t.setColor(i < lit ? (i === hud.letters.length - 1 ? NOISE_COLORS.last : NOISE_COLORS.lit) : NOISE_COLORS.dark));
+      hud.letters.forEach((t, i) => t.setColor(letterInk(i, lit, rec.max, rec.colors)));
     }
     audioCall('setMusicThin', thinLevel(this.state, rec));
   }
@@ -390,8 +415,18 @@ export default class ExploreScene extends Phaser.Scene {
     if (r.delta > 0) audioCall('sfx', 'letter_on', { volume: 0.5 });
     this.refreshNoise();
     if (!r.shush) return false;
-    this.fieldShush(rec);
+    this.shushDone = this.fieldShush(rec);
     return true;
+  }
+
+  /**
+   * Something with a price was done (`"loud": n` on an option, an entity or an exit; `{"noise": {"act": n}}`): light
+   * its letters, and when that fills the word wait for the Shush to be over.
+   */
+  async loudAct(n) {
+    const rec = this.noiseRec();
+    if (!rec || !(n > 0) || this.shushing) return;
+    if (this.lightLetters(rec, n)) await this.shushDone;
   }
 
   /** One frame with the player in control: loud things in earshot light letters, and quiet puts them out. */
@@ -423,7 +458,7 @@ export default class ExploreScene extends Phaser.Scene {
   }
 
   /**
-   * Ten letters on the field is a Shush: the word fills the screen, the room holds still, and every enemy within
+   * Ten letters on the field is a Shush: the word (or the map's `text` for it) fills the screen, the room holds still, and every enemy within
    * eight tiles gives chase. A fight that starts inside that chase opens with the band SHUSHED (startBattle). The
    * chase ends at the fight (onEnemyTouch puts the enemy back to what it was doing), or when the band leaves the map.
    */
@@ -433,13 +468,15 @@ export default class ExploreScene extends Phaser.Scene {
     this.lockInput(true);
     const mapId = this.mapId;
     try {
-      setLetters(this.state, 0);
+      setLetters(this.state, rec.reset, rec.max);
       this.meter.reset();
       if (rec.counter) this.state.inc(`vars.${rec.counter}`, 1);
       audioCall('sfx', 'shush');
-      await services.ui.bigWord({ word: 'shh', text: `${rec.word}!`, fill: true, ms: scaleMs(FIELD.freezeMs), shake: scaleMs(300) });
+      const own = rec.text !== rec.word; // a map with its own word for it does not borrow the Library's art
+      await services.ui.bigWord({ word: own ? rec.text.toLowerCase() : 'shh', text: own ? rec.text : `${rec.word}!`, fill: true, ms: scaleMs(FIELD.freezeMs), shake: scaleMs(300) });
       if (mapId !== this.mapId || !this.player) return;
       this.refreshNoise();
+      if (rec.line) services.ui.toast(rec.line, readMs(rec.line));
       for (const e of this.entities.values()) {
         if (e.type !== 'enemy' || e.engaged || !e.active) continue;
         if (tilesApart(e.tileX, e.tileY, this.player.tileX, this.player.tileY) > FIELD.chaseTiles) continue;
@@ -523,9 +560,12 @@ export default class ExploreScene extends Phaser.Scene {
   }
 
   playerSheet(base, id = null) {
+    if (isPuddle(this.state) && base === 'lucky' && this.manifest && this.manifest[PUDDLE_SHEET]) return PUDDLE_SHEET;
     // A status the leader carries wins (Lucky, BRUISED): it is what happened to them last.
     const carried = this.carriedSheet(id);
     if (carried) return carried;
+    const stance = this.stanceSheet(id);
+    if (stance) return stance;
     if (base === 'lucky' && this.state.flags.luckyRageLocked && this.manifest && this.manifest.lucky_rage) return 'lucky_rage';
     return base;
   }
@@ -597,6 +637,7 @@ export default class ExploreScene extends Phaser.Scene {
       }
     }
     this.refreshOverlay();
+    this.refreshPuddle();
     this.refreshFollowers();
     this.refreshDeadline();
     this.refreshNoise();
@@ -638,6 +679,7 @@ export default class ExploreScene extends Phaser.Scene {
   isBlocked(tx, ty, self) {
     // In solo the player has a second strip to walk on and tiles only a roll reaches (engine/Solo.js).
     if (this.solo && self === this.player) return this.solo.blocked(tx, ty);
+    if (self === this.player && isPuddle(this.state) && isGap(this.mapDef, tx, ty)) return false;
     if (!this.built || isSolidAt(this.built, tx, ty)) return true;
     for (const e of this.entities.values()) {
       if (e === self || !e.solid) continue;
@@ -646,9 +688,106 @@ export default class ExploreScene extends Phaser.Scene {
     return false;
   }
 
+  // ---- the puddle (docs/chapters/CH05_DESIGN.md "Lucky as a puddle") ----------------------------------------
+
+  /** True when the player is a puddle in one of the map's gaps: nothing sees them there. */
+  inGap(tx = this.player && this.player.tileX, ty = this.player && this.player.tileY) {
+    return !!this.player && isPuddle(this.state) && isGap(this.mapDef, tx, ty);
+  }
+
+  /** The flag moved: the player's sheet, the scan and the room's talk follow it. */
+  refreshPuddle() {
+    const def = this.mapDef;
+    const on = isPuddle(this.state);
+    if (this.player && on !== this.puddleForm) {
+      this.puddleForm = on;
+      const m = this.state.party.members[0];
+      if (m) this.refreshFieldSheet(m.id);
+    }
+    const scan = !!def.beams && (!def.beams.condition || evaluate(def.beams.condition, this.state));
+    if (scan && !this.beams) this.beams = new BeamField(this, def.beams);
+    else if (!scan && this.beams) { this.beams.destroy(); this.beams = null; }
+    if (def.chatter && !this.chatter) {
+      this.chatter = new Chatter(def.chatter, {
+        pick: (sets) => currentChatter(sets, evaluate, this.state),
+        say: (line) => services.ui.live(this.runner.sayOpts(line.text, line)),
+        isOpen: () => services.ui.isLive(),
+        hush: () => services.ui.closeLive(),
+      });
+    }
+  }
+
+  /** Pour, or stand up. */
+  setPuddle(on) {
+    this.state.set(`flags.${PUDDLE_FLAG}`, !!on);
+    audioCall('sfx', on ? 'squelch' : 'slime_pop');
+    this.refreshConditions();
+  }
+
+  /** CONFIRM as a puddle: there are no hands. With the verb, on open floor, it stands Lucky up. */
+  puddleInteract(tx, ty) {
+    for (const e of this.entities.values()) {
+      if (e === this.player || e.type === 'follower' || !e.occupies(tx, ty) || !(e.def.script || e.type === 'save')) continue;
+      if (e.def.puddle && e.def.script) { this.hints.markLooked(e); this.runner.run(e.def.script, { entity: e }); return true; }
+      this.runner.run([{ say: 'No hands.', who: 'narrator' }], { scriptId: 'no_hands' });
+      return true;
+    }
+    if (canPour(this.state) && !this.inGap()) { this.setPuddle(false); return true; }
+    return false;
+  }
+
+  /** CONFIRM facing a gap, with the verb. Something to look at there asks which. True when it answered. */
+  pourInto(tx, ty) {
+    if (!canPour(this.state) || this.solo || !isGap(this.mapDef, tx, ty)) return false;
+    const pour = () => { this.setPuddle(true); return this.player.step(this.player.facing, 'puddle'); };
+    const e = [...this.entities.values()].find((o) => o !== this.player && o.type !== 'follower' && o.def.script && o.occupies(tx, ty));
+    if (!e) { pour(); return true; }
+    this.lockInput(true);
+    services.ui.choice(['[Look]', '[Pour]'], { cancelIndex: 2 }).then((i) => {
+      this.lockInput(false);
+      if (i === 0) this.answer(e); else if (i === 1) pour();
+    });
+    return true;
+  }
+
+  /** The text box over the floor, while a live one is open (engine/Beams.js). */
+  boxOpen() { return !!services.ui && services.ui.isLive(); }
+
+  /** The scan had them: it says what it thinks it saw, and Lucky is back under the last gap they were in. */
+  async scanned(def, back) {
+    if (def.counter) this.state.inc(`vars.${def.counter}`, 1);
+    audioCall('sfx', 'zap', { volume: 0.5 });
+    if (def.say && !services.ui.debugState().toast) services.ui.toast(def.say, readMs(def.say));
+    const p = this.player;
+    while (p.active && p.moving) await new Promise((resolve) => this.time.delayedCall(16, resolve));
+    if (p !== this.player || !p.active) return;
+    if (back) { p.setTile(back.x, back.y); this.state.setPosition(this.mapId, back.x, back.y, p.facing); }
+  }
+
+  /**
+   * Lucky under a text box: a faint mark on the box shows where they are, and the map's `underBox` lines are said, each
+   * once: `{ "flag", "text" }` is a small note over the box; `{ "flag", "who", "script" }` waits for `who` to be the
+   * one talking and runs a script.
+   */
+  updateUnderBox(inControl) {
+    const ui = services.ui;
+    if (!ui || !ui.liveMark) return;
+    const p = this.player;
+    const cam = this.cameras.main;
+    const under = inControl && isPuddle(this.state) && ui.isLive() && p.y - 4 - cam.scrollY >= 160;
+    ui.liveMark(under ? { x: Math.round(p.x - cam.scrollX), y: Math.round(p.y - cam.scrollY) } : null);
+    if (!under) return;
+    for (const l of this.mapDef.underBox || []) {
+      if (this.state.flags[l.flag] || (l.condition && !evaluate(l.condition, this.state)) || (l.who && ui.liveWho() !== l.who)) continue;
+      this.state.set(`flags.${l.flag}`, true);
+      if (l.script) this.runner.run(l.script); else ui.liveNote(l.text, readMs(l.text));
+      return;
+    }
+  }
+
   // ---- followers (E14) ---------------------------------------------------------------------------
 
-  get followersEnabled() { return !!this.mapDef && this.mapDef.followers !== false && !this.solo; }
+  get followersEnabled() { return !!this.mapDef && this.mapDef.followers !== false && !this.solo && !isPuddle(this.state); }
 
   /** A follower by party member id (hidden ones included). */
   follower(id) { return this.followers.find((f) => f.memberId === id) || null; }
@@ -770,6 +909,10 @@ export default class ExploreScene extends Phaser.Scene {
     this.hints.update(time, !this.inputLocked && !(this.runner && this.runner.running) && !(services.ui && services.ui.isBusy()));
     // The NEXT line: where to go. The kitchen's own strip owns the foot of the screen while she is on.
     if (this.nextLine) this.nextLine.update(time, inControl && !this.solo);
+    this.gapGlints.update(time, inControl && !this.solo && !isPuddle(this.state) && canPour(this.state));
+    if (this.chatter) this.chatter.update(delta, inControl);
+    this.updateUnderBox(inControl);
+    if (this.beams) this.beams.update(delta, inControl);
     const frozen = this.inputLocked;
     if (!frozen) for (const e of this.entities.values()) if (e !== this.player) e.updateBehavior(time);
     if (this.solo && (this.inputLocked || (this.runner && this.runner.running) || (services.ui && services.ui.isBusy()))) { this.solo.update(time, true); return; }
@@ -788,7 +931,7 @@ export default class ExploreScene extends Phaser.Scene {
     }
     const dir = this.queuedDir || input.heldDirection();
     this.queuedDir = null;
-    if (dir) this.player.step(dir, input.isDown('run') ? 'run' : 'walk', { ghost: false });
+    if (dir) this.player.step(dir, isPuddle(this.state) ? 'puddle' : input.isDown('run') ? 'run' : 'walk', { ghost: false });
   }
 
   /**
@@ -798,6 +941,8 @@ export default class ExploreScene extends Phaser.Scene {
   interact({ only = null } = {}) {
     const [dx, dy] = DELTA[this.player.facing];
     const tx = this.player.tileX + dx, ty = this.player.tileY + dy;
+    if (!only && isPuddle(this.state)) return this.puddleInteract(tx, ty);
+    if (!only && this.pourInto(tx, ty)) return true;
     for (const e of this.entities.values()) {
       if (e === this.player || e.type === 'follower' || !e.occupies(tx, ty)) continue;
       if (only === 'script') {
@@ -806,10 +951,28 @@ export default class ExploreScene extends Phaser.Scene {
       }
       if (e.type === 'enemy') { this.onEnemyTouch(e, { initiator: 'player', emote: false }); return true; }
       if (e.type === 'npc' && !e.moving) e.faceToward(this.player);
-      if (e.def.script) { this.hints.markLooked(e); this.runner.run(e.def.script, { entity: e }); return true; }
+      if (e.def.script) { this.answer(e); return true; }
       if (e.type === 'save') { this.runSave(e); return true; }
     }
     return false;
+  }
+
+  /** An entity answers CONFIRM with its script. One with a price (`"loud": n`) lights its letters first. */
+  answer(e) {
+    this.hints.markLooked(e);
+    if (!e.def.loud) return this.runner.run(e.def.script, { entity: e });
+    return this.runner.run([{ noise: { act: e.def.loud } }, { run: e.def.script }], { entity: e, scriptId: e.def.script });
+  }
+
+  /** Through an exit. A door with a price lights its letters before it opens. */
+  async useExit(z) {
+    if (z.loud && this.noiseRec()) {
+      const mapId = this.mapId;
+      this.lockInput(true);
+      try { await this.loudAct(z.loud); } finally { this.lockInput(false); }
+      if (mapId !== this.mapId || this.leaving) return;
+    }
+    await this.changeMap(z.to.map, z.to.x, z.to.y, z.to.facing);
   }
 
   /** Bajonka's clipboard for a `save` entity (interact, or SAVE in the pause menu next to her). */
@@ -863,7 +1026,7 @@ export default class ExploreScene extends Phaser.Scene {
         if (!inside) continue;
         if (z.type === 'exit') {
           if (z.condition && !evaluate(z.condition, this.state)) { if (z.refuse && this.scripts(z.refuse)) this.runner.run(z.refuse); continue; }
-          this.changeMap(z.to.map, z.to.x, z.to.y, z.to.facing);
+          this.useExit(z);
           return;
         }
         if (z.condition && !evaluate(z.condition, this.state)) continue;
@@ -906,6 +1069,7 @@ export default class ExploreScene extends Phaser.Scene {
    */
   async onEnemyTouch(enemy, { initiator = 'enemy', emote = true } = {}) {
     if (enemy.engaged || !enemy.active || this.inputLocked || this.leaving) return;
+    if (this.inGap()) return; // under the furniture nobody is there
     // What it goes back to after a BAIL. A chase a Shush started ends at this fight.
     const behavior = enemy.shushFrom ? enemy.shushFrom.behavior : enemy.behavior;
     enemy.engaged = true;
@@ -1054,6 +1218,8 @@ export default class ExploreScene extends Phaser.Scene {
     const encounter = this.gameData.encounters[encounterId];
     if (!encounter) { console.error(`[explore] unknown encounter "${encounterId}"`); return 'win'; }
     services.ui.closeAll();
+    // A puddle cannot fight. With the verb Lucky stands up first.
+    if (isPuddle(this.state) && canPour(this.state) && !this.inGap()) this.setPuddle(false);
     audioCall('sfx', 'kraaang');
     await services.ui.fade('out', scaleMs(200));
     // It is one meter on the field and in battle: the fight opens with the letters the map had lit…
@@ -1062,7 +1228,7 @@ export default class ExploreScene extends Phaser.Scene {
     const result = await this.runSub('Battle', {
       encounterId, encounter, background: this.mapDef.battleBackground || 'street', ambush: !!ambush,
       fieldStatus: fieldStatuses(this.state, this.fieldStatus()),
-      noise: rec ? { word: rec.word, decay: rec.decay, counter: rec.counter, letters: shown(this.state, rec) } : null,
+      noise: rec ? { word: rec.word, decay: rec.decay, counter: rec.counter, letters: shown(this.state, rec), reset: rec.reset, text: rec.text, colors: rec.colors } : null,
       shushed: !!shushed, winSting: this.mapDef.winSting || null,
     });
     // …and hands back what it has left. (The set draws the word under a slip and lights nothing: `stage`.)

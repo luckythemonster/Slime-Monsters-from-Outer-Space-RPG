@@ -147,7 +147,8 @@ export function probeFn() {
     const mnu = b.hud && b.hud.activeMenu;
     let menu = null;
     if (mnu) {
-      if (mnu.targets) menu = { kind: 'target', state: mnu.state, i: mnu.i, targets: mnu.targets.map((t) => ({ uid: t.uid, name: t.name, side: t.side })) };
+      if (mnu.picked && mnu.debugState) menu = { kind: 'cards', state: mnu.state, ...mnu.debugState() };
+      else if (mnu.targets) menu = { kind: 'target', state: mnu.state, i: mnu.i, targets: mnu.targets.map((t) => ({ uid: t.uid, name: t.name, side: t.side })) };
       else if (mnu.items) menu = { kind: mnu.cols > 1 ? 'command' : 'list', state: mnu.state, selected: mnu.selected, cols: mnu.cols, items: mnu.items.map((it) => ({ id: it.id, label: it.label, disabled: !!it.disabled, divider: !!it.divider, kind: it.kind, reason: it.reason || null })) };
       else menu = { kind: 'prompt', state: mnu.state };
     }
@@ -386,11 +387,27 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       await press('down');
     }
   };
+  /** The card hand, a key at a time: pick what the panel would (`__slime.cards` names the policy), then the button. */
+  const playCards = async (m) => {
+    const s = m.suggestion;
+    const ids = s.cards || s.circle || [];
+    const now = async () => { const q = await probe(); const x = q.battle && q.battle.menu; return x && x.kind === 'cards' && x.state === 'open' ? x : null; };
+    const goTo = async (at) => { for (let i = 0; i < 12; i++) { const x = await now(); if (!x) return null; if (x.at === at) return x; await press(at >= x.cards.length && x.at >= x.cards.length ? 'right' : x.at < at && x.at < x.cards.length ? 'down' : 'up'); } return null; };
+    for (const id of ids) {
+      const x = await now();
+      if (!x || x.picked.includes(id)) continue;
+      if (await goTo(x.cards.findIndex((c) => c.id === id))) await press('confirm');
+    }
+    const x = await now();
+    if (!x) return;
+    if (await goTo(x.cards.length + x.buttons.findIndex((b) => b.id === (s.finisher ? 'finisher' : s.circle ? 'circle' : 'say')))) await press('confirm');
+  };
   const handleBattle = async (p) => {
     const b = p.battle;
     const m = b.menu;
     if (!m || m.state !== 'open') return false;
     if (m.kind === 'prompt') { await press('confirm'); return true; }
+    if (m.kind === 'cards') { await playCards(m); return true; }
     const key = `${b.id}:${b.round}:${b.actor}:${b.log}`;
     if (!plan || plan.key !== key) {
       if (onBattleMenu && m.kind === 'command') await onBattleMenu(p);

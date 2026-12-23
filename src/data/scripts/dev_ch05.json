@@ -1,0 +1,82 @@
+{
+  "dev5_anomaly": [
+    {
+      "inc": {
+        "vars.dev5_heard": 1
+      }
+    }
+  ],
+  "dev5_noisy": [
+    {
+      "say": "It rattles."
+    }
+  ],
+  "dev5_look": [
+    {
+      "say": "A sofa. There is a gap under it."
+    }
+  ],
+  "dev5_drain": [
+    {
+      "set": {
+        "flags.dev5_drained": true
+      }
+    }
+  ],
+  "dev5_ask": [
+    {
+      "choice": [
+        {
+          "text": "[No.]",
+          "loud": 4,
+          "then": [
+            {
+              "set": {
+                "vars.dev5_said": "loud"
+              }
+            }
+          ]
+        },
+        {
+          "text": "[no]",
+          "loud": 1,
+          "then": [
+            {
+              "set": {
+                "vars.dev5_said": "soft"
+              }
+            }
+          ]
+        },
+        {
+          "text": "[Leave it]"
+        }
+      ]
+    }
+  ],
+  "dev5_under": [
+    {
+      "say": "Get out from under the interface, Lucky.",
+      "who": "phoenix"
+    }
+  ],
+  "dev5_live": [
+    {
+      "say": "I close myself.",
+      "live": true
+    },
+    {
+      "set": {
+        "flags.dev5_lived": true
+      }
+    }
+  ],
+  "dev5_node": [
+    {
+      "give": {
+        "node": "puddle",
+        "who": "lucky"
+      }
+    }
+  ]
+}

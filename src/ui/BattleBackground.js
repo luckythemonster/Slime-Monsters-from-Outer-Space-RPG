@@ -467,6 +467,23 @@ const PATTERNS = {
     px(ctx, ox, 57, '#141018', TILE, 7);
     for (let x = (phase * 2) % 8; x < TILE; x += 8) px(ctx, ox + x, 60, '#3c3c58', 3, 1);
   },
+  /** Phoenix's front door, from inside: a plain door, a chain, and one line of cold light under it that breathes. */
+  doorway(ctx, phase, ox) {
+    px(ctx, ox, 0, '#48281c', TILE, TILE);                                          // the wall by the door
+    for (let y = 3; y < TILE; y += 8) px(ctx, ox, y, '#2a1a1a', TILE, 1);
+    px(ctx, ox + 14, 4, PAL.outline, 36, 56);                                       // the frame
+    px(ctx, ox + 16, 6, '#d8d8e0', 32, 52);                                         // the door
+    for (const [dx, dy] of [[19, 10], [34, 10], [19, 34], [34, 34]]) {
+      px(ctx, ox + dx, dy, '#8c8ca0', 11, 20);
+      px(ctx, ox + dx + 1, dy + 1, '#b8b8cc', 10, 19);
+    }
+    px(ctx, ox + 43, 31, '#5c6068', 3, 3);                                          // the knob
+    for (let i = 0; i < 6; i++) px(ctx, ox + 38 + i * 2, 24 + (i % 2), '#5c6068');  // the chain
+    px(ctx, ox, 60, '#141018', TILE, 4);                                            // the floor
+    const glow = ['#24386c', '#24386c', '#40c0ff', '#40c0ff', '#c8d8f0', '#40c0ff', '#40c0ff', '#24386c'][phase];
+    px(ctx, ox + 16, 58, glow, 32, 1);
+    px(ctx, ox + 12, 60, phase > 1 && phase < 7 ? '#24386c' : '#1a0a2a', 40, 1);
+  },
   /** Lot C: asphalt at night, painted stalls, one sodium lamp, and the generator's light breathing in the corner. */
   lot(ctx, phase, ox) {
     px(ctx, ox, 0, '#1a0a2a', TILE, 22);                                           // the sky over the lot
@@ -565,7 +582,7 @@ function domeCrack(ctx, ox, phase, n) {
 }
 
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, main_stage: 8, lot: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, doorway: 4, main_stage: 8, lot: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 export const BACKGROUND_ALIASES = ALIASES;

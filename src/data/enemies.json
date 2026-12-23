@@ -4346,5 +4346,30 @@
     ],
     "drops": [],
     "dog": false
+  },
+  "kevin": {
+    "name": "KEVIN",
+    "fullName": "INTERN UNIT 74-B (KEVIN)",
+    "sprite": "kevin_b",
+    "size": 48,
+    "boss": true,
+    "stats": { "hp": 1, "atk": 1, "def": 0, "spd": 1 },
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "traits": { "noHealth": "He makes a note of that.", "actsLast": true },
+    "scan": "It says Kevin. It is on his shirt.",
+    "skills": {
+      "note": {
+        "name": "Make a Note",
+        "anim": "note",
+        "target": "self",
+        "text": "He writes something down."
+      }
+    },
+    "ai": [{ "do": "note", "target": "self", "weight": 1 }],
+    "drops": [],
+    "dog": "Is that a... I am not cleared to ask that."
   }
 }

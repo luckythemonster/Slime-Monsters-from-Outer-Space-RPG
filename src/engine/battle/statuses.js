@@ -115,6 +115,8 @@ export const STATUS = {
   SAGGING: { name: 'SAGGING', turns: 2, tick: 'round', icon: 'icon_sagging', bad: true, sticky: true },
   // The Ad Blimp's NOW LEASING: its DEF is up while the banner is out.
   LEASING: { name: 'NOW LEASING', turns: 2, tick: 'round', icon: 'icon_leasing', bad: false, mods: { defMult: 1.5 } },
+  // Chapter 5 (docs/chapters/CH05_DESIGN.md "The Audit"). Kevin was given an answer to what he asked.
+  PROCESSING: { name: 'PROCESSING', turns: 1, tick: 'turn', icon: 'icon_reading', bad: true, sticky: true, skipsTurn: true, skipLine: '{name} is processing.' },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 

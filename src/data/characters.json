@@ -88,6 +88,16 @@
         "wear": "hoodie",
         "sticker": null
       },
+      "stances": {
+        "cyan": {
+          "flag": "cyan", "sheet": "phoenix_cyan", "battleSheet": "phoenix_cyan_battle", "portrait": "phoenix_cyan",
+          "dmgPct": 25, "hit100": true, "noCrit": true, "halvesToon": true, "beige": true,
+          "locks": [
+            { "branch": "brain", "reason": "Not required at this time." },
+            { "cmd": "sync", "reason": "Not required at this time." }
+          ]
+        }
+      },
       "freq": "LOW",
       "earnsChops": true,
       "riffs": [
@@ -95,7 +105,8 @@
         "my_brain_thinks",
         "deadpan",
         "drone_note",
-        "rent_is_due"
+        "rent_is_due",
+        "action_item"
       ],
       "syncs": [
         "shared_aura",

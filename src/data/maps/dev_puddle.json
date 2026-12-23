@@ -1,0 +1,164 @@
+{
+  "id": "dev_puddle",
+  "name": "Dev Puddle Room",
+  "tileset": "minneapolis",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "street",
+  "legend": {
+    "T": "brick_wall_top",
+    "#": "brick_wall",
+    ".": "snow",
+    "F": "fence"
+  },
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTT",
+      "################",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "################",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "FFFFFFFFFFFFFFFF"
+    ]
+  },
+  "spawn": {
+    "x": 3,
+    "y": 4,
+    "facing": "right"
+  },
+  "noise": {
+    "word": "PANOPTICON",
+    "decay": 2,
+    "counter": "dev5_anomalies",
+    "reset": 5,
+    "text": "ANOMALY",
+    "line": "ANOMALY REVIEWED. NOT MUSIC.",
+    "colors": "signal",
+    "onShush": "dev5_anomaly"
+  },
+  "puddle": {
+    "low": [
+      [
+        4,
+        6
+      ],
+      [
+        11,
+        6
+      ],
+      [
+        7,
+        9
+      ]
+    ]
+  },
+  "beams": {
+    "condition": "flags.ch05_puddle && flags.dev5_scan",
+    "lines": [
+      {
+        "axis": "x",
+        "from": 2,
+        "to": 13,
+        "span": [
+          7,
+          12
+        ],
+        "period": 6000
+      }
+    ],
+    "start": {
+      "x": 4,
+      "y": 6
+    },
+    "say": "UNCLASSIFIED LIQUID.",
+    "counter": "dev5_scans"
+  },
+  "chatter": [
+    {
+      "condition": "flags.dev5_talk",
+      "gap": 700,
+      "lines": [
+        {
+          "who": "diego",
+          "text": "It is an iron."
+        },
+        {
+          "who": "phoenix",
+          "text": "It is an amp."
+        }
+      ]
+    }
+  ],
+  "underBox": [
+    {
+      "flag": "dev5_under",
+      "text": "It's nice under here."
+    },
+    {
+      "flag": "dev5_under2",
+      "who": "phoenix",
+      "script": "dev5_under"
+    }
+  ],
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "entities": [
+    {
+      "id": "noisy",
+      "type": "object",
+      "sprite": "bajonka",
+      "x": 6,
+      "y": 3,
+      "script": "dev5_noisy",
+      "loud": 3
+    },
+    {
+      "id": "asker",
+      "type": "object",
+      "sprite": "bajonka",
+      "x": 9,
+      "y": 3,
+      "script": "dev5_ask"
+    },
+    {
+      "id": "sofa",
+      "type": "object",
+      "sprite": "bajonka",
+      "x": 7,
+      "y": 9,
+      "script": "dev5_look"
+    },
+    {
+      "id": "drain",
+      "type": "object",
+      "sprite": "bajonka",
+      "x": 10,
+      "y": 9,
+      "script": "dev5_drain",
+      "puddle": true
+    },
+    {
+      "id": "door",
+      "type": "exit",
+      "x": 14,
+      "y": 2,
+      "loud": 1,
+      "to": {
+        "map": "dev_puddle",
+        "x": 2,
+        "y": 2,
+        "facing": "right"
+      }
+    }
+  ]
+}

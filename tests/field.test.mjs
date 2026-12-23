@@ -10,7 +10,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as Deadline from '../src/engine/Deadline.js';
-import { FIELD, NOISE_VAR, FieldMeter, noiseRecord, letters, shown, addLetters, setLetters, thinLevel, tilesApart } from '../src/engine/Noise.js';
+import { FIELD, NOISE_VAR, FieldMeter, noiseRecord, letters, letterInk, WORD_INK, shown, addLetters, setLetters, thinLevel, tilesApart } from '../src/engine/Noise.js';
+import { beamAt, beamHits } from '../src/engine/Beams.js';
+import { Chatter, current } from '../src/engine/Chatter.js';
+import { PUDDLE_FLAG, canPour, isGap, isPuddle } from '../src/engine/Puddle.js';
+import { stepMs } from '../src/config.js';
 import { evaluate } from '../src/engine/Conditions.js';
 import { GameState } from '../src/engine/GameState.js';
 
@@ -212,6 +216,63 @@ group('noise: on the field', (check) => {
   let both = 0;
   for (let i = 0; i < 8; i++) both += two.tick(250, { sources: [{ id: 'cart' }, { id: 'shelver', every: 500 }] });
   check(both === 6, `a cart and a faster shelver for two seconds: 2 + 4 (${both})`);
+});
+
+// ---------------------------------------------------------------------------------------------
+group('noise: a word of its own', (check) => {
+  const def = { noise: { word: 'PANOPTICON', reset: 5, text: 'ANOMALY', line: 'ANOMALY REVIEWED.', colors: 'signal' } };
+  const rec = noiseRecord(def, state(), evaluate);
+  check(rec.max === 10 && rec.reset === 5 && rec.text === 'ANOMALY' && rec.line === 'ANOMALY REVIEWED.' && rec.colors === 'signal', JSON.stringify(rec));
+  const old = noiseRecord({ noise: { word: 'SHHHHHHHHH' } }, state(), evaluate);
+  check(old.reset === 0 && old.text === 'SHHHHHHHHH' && old.line === null && old.colors === null, 'the Library reads as it did');
+  check(noiseRecord({ noise: { word: 'SHH', reset: 9 } }, state(), evaluate).reset === 2, 'a reset is never the whole word');
+  const inks = (lit, colors) => Array.from({ length: 10 }, (_, i) => letterInk(i, lit, 10, colors));
+  check(inks(10, 'signal').join() === [...Array(6).fill(WORD_INK.green), ...Array(3).fill(WORD_INK.amber), WORD_INK.last].join(), 'green, amber from the seventh, red at the last');
+  check(inks(10, null).join() === [...Array(9).fill(WORD_INK.lit), WORD_INK.last].join() && inks(3, 'signal').slice(3).every((c) => c === WORD_INK.dark), 'white and then red, as shipped; a letter that is out is dark');
+});
+
+group('beams: the scan', (check) => {
+  const line = { axis: 'x', from: 2, to: 6, span: [4, 7], period: 4000 };
+  check(beamAt(line, 0) === 40 && beamAt(line, 1000) === 72 && beamAt(line, 2000) === 104 && beamAt(line, 3000) === 72 && beamAt(line, 4000) === 40, 'there and back in one period, at one speed');
+  check(beamAt({ ...line, phase: 1000 }, 0) === 72 && beamAt(line, -1000) === 72, 'a phase starts it further on');
+  check(beamHits(line, 1000, 72, 80) && beamHits(line, 1000, 77, 80) && !beamHits(line, 1000, 78, 80), 'five pixels either side');
+  check(!beamHits(line, 1000, 72, 63) && beamHits(line, 1000, 72, 64) && beamHits(line, 1000, 72, 127) && !beamHits(line, 1000, 72, 128), 'and only along its own span');
+  const flat = { axis: 'y', from: 2, to: 6, span: [0, 3], period: 4000 };
+  check(beamHits(flat, 1000, 20, 72) && !beamHits(flat, 1000, 72, 72) && !beamHits(flat, 1000, 20, 90), 'a flat one sweeps the rows');
+});
+
+group('puddle: the shape and the verb', (check) => {
+  const s = state();
+  const def = { puddle: { low: [[4, 6]] } };
+  check(!isPuddle(s) && isPuddle(state({}, { [PUDDLE_FLAG]: true })) && !isPuddle(null), 'the shape is a flag');
+  check(isGap(def, 4, 6) && !isGap(def, 6, 4) && !isGap({}, 4, 6) && !isGap(null, 0, 0), 'a gap is a tile on the map\'s list');
+  check(Math.abs(stepMs('puddle') / stepMs('walk') - 4 / 3) < 0.02, `three quarters of a walk (${stepMs('puddle')} ms a tile)`);
+  check(!canPour(s), 'no verb without the node');
+  s.party.members[0].nodes = ['puddle'];
+  check(s.party.members[0].id === 'lucky' && canPour(s), 'Lucky with the node can pour');
+});
+
+group('chatter: talk that does not stop the player', (check) => {
+  const said = [];
+  let open = false, hushed = 0;
+  const flags = state();
+  const sets = [{ condition: 'flags.b', lines: [{ text: 'B' }] }, { gap: 500, lines: [{ text: '1' }, { text: '2' }] }, { lines: [] }];
+  check(current(sets, evaluate, flags) === sets[1] && current([sets[2]], evaluate, flags) === null && current(null, evaluate, flags) === null, 'the first set whose condition holds, and never an empty one');
+  const c = new Chatter(sets, { pick: (x) => current(x, evaluate, flags), say: (l) => { said.push(l.text); open = true; return new Promise(() => {}); }, isOpen: () => open, hush: () => { hushed++; open = false; } });
+  c.update(16, false);
+  check(said.length === 0, 'nobody talks over a cutscene');
+  c.update(16, true); c.update(16, true);
+  check(said.join() === '1', 'one line at a time');
+  open = false;
+  for (let i = 0; i < 4; i++) c.update(100, true);
+  check(said.join() === '1', 'with a gap between them');
+  for (let i = 0; i < 2; i++) c.update(100, true);
+  open = false;
+  for (let i = 0; i < 6; i++) c.update(100, true);
+  check(said.join() === '1,2,1', `and round again: ${said.join()}`);
+  flags.flags.b = true;
+  c.update(16, true);
+  check(hushed === 1 && said[said.length - 1] === 'B', 'the story moves on: the old set is cut off and the new one starts');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);
