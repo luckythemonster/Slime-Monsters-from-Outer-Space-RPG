@@ -285,6 +285,7 @@ group('gear', (check) => {
 
   check(gearRoot(manifest, 'lucky_rage') === 'lucky' && gearRoot(manifest, 'lucky') === 'lucky', 'a mood variant wears its base sheet\'s gear');
   check(JSON.stringify(gearLayers(manifest, 'lucky_rage', { wear: 'slime_sunglasses' })) === '["lucky__slime_sunglasses"]', 'lucky_rage + sunglasses → lucky__slime_sunglasses');
+  check(gearRoot(manifest, 'phoenix_cyan') === 'phoenix' && gearRoot(manifest, 'phoenix_cyan_battle') === 'phoenix_battle', 'a sheet that says `wears` wears that sheet\'s gear');
   check(JSON.stringify(gearLayers(manifest, 'phoenix_battle', { instrument: 'pbass_copy', rig: 'fried_pedalboard', wear: 'denim_vest', sticker: 'band_sticker' }))
     === '["phoenix_battle__denim_vest","phoenix_battle__fried_pedalboard","phoenix_battle__pbass_copy"]', 'draw order: wear, rig, instrument');
   check(gearLayers(manifest, 'lucky', { instrument: 'thrift_telecaster' }).length === 0, 'no guitar on the map sprite');
@@ -1019,6 +1020,24 @@ group('nobody sees Bajonka do anything', (check) => {
   // Lucky", 1): PRINCESS BAJONKA VS. PETE. The second (docs/chapters/CH05_DESIGN.md "Decided by Lucky", 1): Chapter 5's Cold War. These scripts, and no others, may move her with the lights on.
   const SEEN = new Set(['ch04_usurper', 'ch04_counter_offensive', 'ch04_friendly_fire', 'ch05_cold_war']);
   for (const [sid, cmds] of Object.entries(scripts)) if (!/^dev(_|\.)/.test(scriptOwner[sid]) && !SEEN.has(sid)) scan(cmds, sid, false);
+});
+
+group('Phoenix, Cyan, never says "my brain thinks"', (check) => {
+  // docs/chapters/CH05_DESIGN.md "Cyan". From the flag to the end of the script, and in every script that runs after it.
+  const AFTER = ['ch05_knock', 'ch05_audit', 'ch05_ticket_closed'];
+  let lines = 0;
+  const say = (cmd, sid) => {
+    if (cmd.say === undefined || cmd.who !== 'phoenix') return;
+    lines += 1;
+    check(cmd.portrait === 'phoenix_cyan', `script ${sid}: a line of Phoenix's while Cyan has the Cyan portrait ("${cmd.say}")`);
+    check(!/my brain thinks/i.test(cmd.say), `script ${sid}: "${cmd.say}"`);
+  };
+  const math = scripts.ch05_math || [];
+  const from = math.findIndex((c) => c.set && c.set['flags.cyan'] === true);
+  check(from > 0, 'ch05_math turns Phoenix');
+  for (const c of math.slice(from)) say(c, 'ch05_math');
+  for (const sid of AFTER) for (const c of scripts[sid] || []) say(c, sid);
+  check(lines >= 4, `and there are lines to read (${lines})`);
 });
 
 group('solo', (check) => {

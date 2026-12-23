@@ -198,7 +198,8 @@ place: frames: 14 15     piece: front  at: 3,5
 
 A layer is built from `piece` blocks stamped with `place:` lines, from whole `frame N:` blocks (any subset of
 the base's frames), or both. A frame nothing is placed on stays empty. A `variant:` of a layer is a recolored
-layer (`phoenix_battle__pbass_copy` is `phoenix_battle__beatup_bass` in cream). The manifest marks a layer
+layer (`phoenix_battle__pbass_copy` is `phoenix_battle__beatup_bass` in cream). A redrawn sheet with the same frames as
+another says `wears: <sheet>` and that sheet's layers fit it (`phoenix_cyan` wears `phoenix`). The manifest marks a layer
 `"layerOf": "<sheet>"` and every variant `"of": "<the sheet it recolors>"`.
 
 At run time `src/engine/Gear.js` draws the sheet and its layers into one canvas texture the first time a look

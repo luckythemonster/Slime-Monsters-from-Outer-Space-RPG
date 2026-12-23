@@ -83,7 +83,7 @@ function ch05_the_audit() {
         if (before > at && script <= at && !slipped.has(at)) {
           slipped.add(at);
           if (k) m.emit({ type: 'anim', who: k.uid, key: 'slip' });
-          m.say('kevin', AUDIT_SLIPS[at], { small: true, slip: true });
+          m.say('kevin', AUDIT_SLIPS[at], { portrait: 'kevin_person', small: true, slip: true });
           break;
         }
       }
@@ -109,7 +109,7 @@ function ch05_the_audit() {
       const k = kevin(m);
       if (k) m.emit({ type: 'anim', who: k.uid, key: 'drop' });
       m.emit({ type: 'sfx', name: 'pen_drop' });
-      m.say('kevin', 'My... my metrics?', { small: true });
+      m.say('kevin', 'My... my metrics?', { portrait: 'kevin_person', small: true });
       if (k) m.emit({ type: 'anim', who: k.uid, key: 'hand' });
       m.say('phoenix', 'Close the ticket, Kevin. Let\'s touch base offline in Q4. Pivot.', cyan);
       m.finish('win');

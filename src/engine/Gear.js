@@ -10,10 +10,10 @@
 /** Bottom to top: clothes, then the board on the floor, then what is held, then what is stuck on it. */
 const DRAW_ORDER = ['wear', 'rig', 'instrument', 'sticker'];
 
-/** The sheet a color variant recolors, or the sheet itself. */
+/** The sheet whose gear this one wears: the one it recolors (`of`), the one it is drawn over frame for frame (`wears`), or itself. */
 export function gearRoot(manifest, sheet) {
   const entry = manifest && manifest[sheet];
-  return entry && entry.of ? entry.of : sheet;
+  return (entry && (entry.wears || entry.of)) || sheet;
 }
 
 /**

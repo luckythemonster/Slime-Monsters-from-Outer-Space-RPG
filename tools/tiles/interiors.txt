@@ -1740,3 +1740,154 @@ ssssssssLLLLLLLL
 ssssssssLLLLLLLL
 ssssssssLLLLLLLL
 
+tile sanctuary_wall:
+solid: true
+tthHtthHtthHtthH
+thhHthhHthhHthhH
+hhHHhhHHhhHHhhHH
+HHHkHHHkHHHkHHHk
+tthHtthHtthHtthH
+thhHthhHthhHthhH
+hhHHhhHHhhHHhhHH
+HHHkHHHkHHHkHHHk
+tthHtthHtthHtthH
+thhHthhHthhHthhH
+hhHHhhHHhhHHhhHH
+HHHkHHHkHHHkHHHk
+tthHtthHtthHtthH
+thhHthhHthhHthhH
+hhHHhhHHhhHHhhHH
+HHHkHHHkHHHkHHHk
+
+tile sanctuary_fur:
+solid: true
+tthHtthHtthHtthH
+thhHtLLHthhHthhH
+hPppLwwLhhHLLhHH
+HpppLwwwLLLwPppk
+ttDLwwwwwwwwpppH
+LLwDccwwwwwwLDhH
+LwwwcwwwwwwwLhDH
+HLwwwwwwwwwLLLHk
+ttLwwwwwwwLLLLLH
+thLwwwwwLLccLLLH
+hhLwwwLLLLLcLhHH
+HHPppLLLLLLPppHk
+ttpppthLLLLppphH
+thhDthhHLLhHDhhH
+hhHHDhHHhhHHhDHH
+HHHkHHHkHHHkHHHk
+
+tile sanctuary_top:
+solid: true
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+kkkkkkkkkkkkkkkk
+hhHHhhHHhhHHhhHH
+HHHkHHHkHHHkHHHk
+tthHtthHtthHtthH
+thhHthhHthhHthhH
+hhHHhhHHhhHHhhHH
+HHHkHHHkHHHkHHHk
+tthHtthHtthHtthH
+thhHthhHthhHthhH
+hhHHhhHHhhHHhhHH
+HHHkHHHkHHHkHHHk
+
+tile sanctuary_side:
+solid: true
+kkSSSSSSSSSSSSkk
+kjjjjjjjjjjjjjJk
+kjjjjjjjjjjjjjJk
+kjjjjjjJJjjjjjJk
+kjjjjjjjjjjjjjJk
+kjjjjjjjjjjjjjJk
+kJJJJJJJJJJJJJJk
+kkkkkkkkkkkkkkkk
+kkSSSSSSSSSSSSkk
+kjjjjjjjjjjjjjJk
+kjjjjjjjjjjjjjJk
+kjjjjjjJJjjjjjJk
+kjjjjjjjjjjjjjJk
+kjjjjjjjjjjjjjJk
+kJJJJJJJJJJJJJJk
+kkkkkkkkkkkkkkkk
+
+tile sanctuary_cushion:
+solid: true
+HHHHHHHHHHHHHHHH
+kkkkkkkkkkkkkkkk
+kjSSSSSSSSSSSSjk
+kSjjjjjjjjjjjjJk
+kSjjjjjjjjjjjjJk
+kSjjJjjjjjjJjjJk
+kSjjjjjjjjjjjjJk
+kSjjjjjjjjcccjJk
+kSjjjjjjjjcccjJk
+kSjjjjjjjjcccjJk
+kSjjJjjjjjiiijJk
+kSjjjjjjjjjjjjJk
+kSjjjjjjjjjjjjJk
+kJJJJJJJJJJJJJJk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+
+tile sanctuary_cushion_b:
+solid: true
+HHHHHHHHHHHHHHHH
+kkkkkkkkkkkkkkkk
+kjSSSSSSSSSSSSjk
+kSjjjjjjjjjjjjJk
+kSjjjjjjjjjjjjJk
+kSjjJjjjjjjJjjJk
+kSjjjjjjjjjjjjJk
+kSjcccjjjjjjjjJk
+kSjcccjjjjjjjjJk
+kSjcccjjjjjjjjJk
+kSjiiijjjjjJjjJk
+kSjjjjjjjjjjjjJk
+kSjjjjjjjjjjjjJk
+kJJJJJJJJJJJJJJk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+
+tile sanctuary_base:
+solid: true
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhhhh
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile cable_v:
+solid: false
+.......kk.......
+.......kk.......
+.......kk.......
+.......kk.......
+........kk......
+........kk......
+........kk......
+........kk......
+........kk......
+........kk......
+.......kk.......
+.......kk.......
+.......kk.......
+.......kk.......
+.......kk.......
+.......kk.......

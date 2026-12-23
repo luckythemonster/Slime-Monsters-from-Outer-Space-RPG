@@ -27,12 +27,12 @@
     { "face": { "who": "phoenix_door", "dir": "down" } },
     { "sfx": "door" },
     { "wait": 300 },
-    { "spawn": { "id": "kevin", "sprite": "scout", "x": 12, "y": 12, "facing": "up", "ghost": true } },
+    { "spawn": { "id": "kevin", "sprite": "kevin", "x": 12, "y": 12, "facing": "up", "ghost": true } },
     { "wait": 300 },
     { "move": { "who": "kevin", "path": "UUUU", "speed": 260 } },
     { "say": "Vzzt. Acoustic Anomaly registered. State your employee ID and surrender your lease deliverables. Vzzt.", "who": "kevin" },
     { "wait": 1500 },
-    { "say": "Uh, I mean... beep boop. I am here to evict you.", "who": "kevin", "small": true },
+    { "say": "Uh, I mean... beep boop. I am here to evict you.", "who": "kevin", "portrait": "kevin_person", "small": true },
     { "battle": "ch05_the_audit", "onWin": [{ "run": "ch05_ticket_closed" }] }
   ],
 
