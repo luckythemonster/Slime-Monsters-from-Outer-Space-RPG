@@ -950,6 +950,17 @@ group('chapters', (check) => {
     check((c6.words || []).includes('krrrraaannnggggg') && c6.inventory.some((e) => e.id === 'packing_slip') && c6.flags.peteGone === true, 'the word KRRRRAAANNNGGGGG, the packing slip, and Pete is gone');
     check(nextChapterEntry(c6) === 'ch06_start', 'CONTINUE on it runs ch06_start');
   }
+  // The seeded Chapter 7 start: the save the real Chapter 6 playthrough ends on, on the asteroid.
+  const ch07Path = path.join(ROOT, 'tests', 'fixtures', 'ch07_start.json');
+  check(existsSync(ch07Path), 'tests/fixtures/ch07_start.json exists (CH6_END_FIXTURE_OUT=tests/fixtures/ch07_start.json node tests/chapter6.mjs)');
+  if (existsSync(ch07Path)) {
+    const c7 = readJson(ch07Path);
+    check(c7.version === SAVE_VERSION && c7.chapter === 6 && c7.flags.ch6Complete === true && c7.flags.disc2 === true && c7.map === 'ch06_asteroid', `the Chapter 7 start is a current save at the end of Chapter 6 (version ${c7.version}, chapter ${c7.chapter}, ${c7.map})`);
+    check(c7.party.map((m) => m.id).join() === 'lucky,phoenix,diego,sticky' && c7.money === 0, `it carries the band of four, broke: $${c7.money}`);
+    check(c7.party[0].equip.instrument === null && c7.party[1].equip.instrument === 'synth' && c7.party.every((m) => m.equip.rig === null), 'no guitar, no rigs, and Phoenix has the synth');
+    check(c7.party[0].nodes.includes('resolve') && c7.inventory.some((e) => e.id === 'credit_ch06') && c7.vars.resumeAt == null, 'Lucky owns RESOLVE, the credit is in the notes, and nothing is left to resume');
+    check(nextChapterEntry(c7) === 'ch07_start', 'CONTINUE on it runs ch07_start');
+  }
 });
 
 group('practice', (check) => {
