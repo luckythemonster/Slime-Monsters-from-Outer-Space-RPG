@@ -4391,7 +4391,7 @@
   },
   "decibel_meter": {
     "name": "Decibel Meter",
-    "sprite": "drone_b",
+    "sprite": "decibel_meter_b",
     "size": 32,
     "stats": { "hp": 240, "atk": 32, "def": 12, "spd": 15 },
     "xp": 20,
@@ -4411,7 +4411,7 @@
   },
   "smart_lock": {
     "name": "Smart Lock",
-    "sprite": "smart_pane_b",
+    "sprite": "smart_lock_b",
     "size": 32,
     "armored": true,
     "stats": { "hp": 300, "atk": 34, "def": 22, "spd": 8 },
@@ -4432,7 +4432,7 @@
   },
   "suggestion_box": {
     "name": "Suggestion Box",
-    "sprite": "slush_pile_b",
+    "sprite": "suggestion_box_b",
     "size": 32,
     "stats": { "hp": 320, "atk": 34, "def": 12, "spd": 12 },
     "xp": 25,
@@ -4455,7 +4455,7 @@
   },
   "boiler": {
     "name": "THE BOILER",
-    "sprite": "toll_booth_b",
+    "sprite": "boiler_b",
     "size": 64,
     "stats": { "hp": 900, "atk": 36, "def": 18, "spd": 4 },
     "xp": 45,

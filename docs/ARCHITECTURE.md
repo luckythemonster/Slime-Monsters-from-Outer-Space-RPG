@@ -709,7 +709,8 @@ and `decide()` holds the enemy to it).
   once `flags.ch05_loophole` is set only what sounds is (`"sound": true`, which reads `riffSounds(riff)`: the riff's own
   row, never the gear), with HUM and every Sync.
 - **Silence.** `model.quiet` is `flags.embargo`. No song, no count-in voice (four fingers), no sting, no level-up jingle,
-  and a small thud. STRUM takes its label, its loudness and its animation from the character's `quietStrum`.
+  and a small thud. STRUM takes its label and its loudness from the character's `quietStrum`; `anim` there names a frame of
+  `fx_quiet` (a lint roller, a memo, a sponge, a spatula), which wipes the air by the hand. The arm does not strum.
 - **The stairs.** A move with `"powPerLetter": n` adds `n` to its `pow` for every lit letter of the room's word (the Decibel
   Meter). An item with `effect.hush: n` puts `n` letters out, in a fight or from the menu on a map that listens; it is gray
   in the quiet. A NOISE word with `"bandAmp": "max"` refills the band's AMP. The Boiler's script takes the tenth letter for

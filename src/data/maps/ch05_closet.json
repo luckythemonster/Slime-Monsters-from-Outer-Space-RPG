@@ -37,8 +37,8 @@
     {"id": "bulb", "type": "object", "sprite": "obj_bulb", "x": 7, "y": 7, "solid": true, "script": "ch05_look_bulb"},
     {"id": "cartons", "type": "object", "x": 6, "y": 8, "solid": true, "script": "ch05_look_cartons"},
     {"id": "fur", "type": "object", "x": 8, "y": 8, "solid": true, "script": "ch05_look_fur", "condition": "!flags.ch05_plate"},
-    {"id": "phone_books", "type": "object", "sprite": "obj_armchair", "x": 8, "y": 8, "solid": true, "condition": "flags.ch05_plate"},
-    {"id": "shannon", "type": "npc", "sprite": "shannon", "x": 8, "y": 8, "facing": "left", "behavior": "static", "ghost": true, "lift": 6, "condition": "flags.ch05_plate"},
+    {"id": "phone_books", "type": "object", "sprite": "obj_phone_books", "x": 8, "y": 8, "solid": true, "condition": "flags.ch05_plate"},
+    {"id": "shannon", "type": "npc", "sprite": "shannon_sit", "x": 8, "y": 8, "facing": "left", "behavior": "static", "ghost": true, "lift": 6, "condition": "flags.ch05_plate"},
     {"id": "toaster", "type": "object", "x": 7, "y": 9, "solid": true, "script": "ch05_toaster", "condition": "!flags.ch05_hummed"}
   ]
 }

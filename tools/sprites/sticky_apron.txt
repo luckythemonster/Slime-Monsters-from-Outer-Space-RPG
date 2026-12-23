@@ -29,6 +29,8 @@ anim: walk_right  frames: 4 10 4 11  fps: 8  flipX: true
 anim: off         frames: 12  fps: 1
 anim: power_on    frames: 12 13 12 13 0  fps: 6  repeat: 0
 anim: blur        frames: 14 15  fps: 14
+# the Dozen arrives: his eyes go red
+variant: sticky_red  swap: y=#ff2040,o=#6c2828
 
 frame 0: down a
 ................

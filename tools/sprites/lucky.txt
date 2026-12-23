@@ -32,6 +32,8 @@ anim: stomp  frames: 16 17  fps: 6  repeat: 0           # CS-13: pedal stomp, co
 # mood variants (docs/ARCHITECTURE.md section 11, design_feel "Palette discipline"): same drawing,
 # swapped slime colors. Rage is hotter MAGENTA, deflated is PALE PINK, bruised is purple, plaster is dust.
 variant: lucky_rage      swap: p=#ff1aa0,P=#ff66c8,d=#8a0a5a,g=#c8ff3c,G=#7cb028
+# lucky_hot: Day 29, a grievance in hand. Neon, one step past rage.
+variant: lucky_hot       swap: p=#ff14e0,P=#ffb0f6,d=#96108c,g=#c8ff3c,G=#7cb028
 variant: lucky_deflated  swap: p=#ffb8e8,P=#ffe0f4,d=#c880b0,g=#b8ffd6,G=#78c8a0
 variant: lucky_bruised   swap: p=#8a4fc8,P=#b080e0,d=#4a2070,g=#6a2a8a,G=#3a1050
 # lucky_glow: lit up after `channel` (docs/DESIGN.md CS-05)

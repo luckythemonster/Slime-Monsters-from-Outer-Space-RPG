@@ -1780,13 +1780,14 @@ export default class BattleScene extends Phaser.Scene {
       return;
     }
     if (!v) return;
-    // `alt`: what the arm does instead while nobody may play (a lint roller, a sponge), when the sheet has it.
-    const anim = [alt, key].filter(Boolean).map((k) => `${v.sheet.key}_${k}`).find((k) => this.anims.exists(k));
+    // `alt`: what is in the hand instead while nobody may play (a lint roller, a sponge). The arm does not strum.
+    const anim = alt ? null : [`${v.sheet.key}_${key}`].find((k) => this.anims.exists(k));
     const idle = this.restKey(v);
     if (anim) {
       v.sprite.play(anim);
       if (idle && this.anims.exists(idle)) v.sprite.chain(idle);
     }
+    if (alt) this.quietProp(v, alt);
     if (key === 'attack' || key === 'riff' || key === 'drum' || key === 'swing' || key === 'crash') {
       const dx = v.c.side === 'party' ? -8 : 8;
       await new Promise((resolve) => this.tweens.chain({ targets: v.root, tweens: [{ x: v.root.x + dx, duration: scaleMs(60) }, { x: v.root.x, duration: scaleMs(60) }], onUpdate: () => { v.root.x = Math.round(v.root.x); }, onComplete: resolve }));
@@ -1797,6 +1798,16 @@ export default class BattleScene extends Phaser.Scene {
       const hair = this.add.rectangle(v.root.x, v.root.y - v.h, 6, 6, 0x39ff8a, 1).setDepth(DEPTH.fx);
       await new Promise((resolve) => this.tweens.add({ targets: hair, x: hair.x + 48, y: hair.y + 40, angle: 180, duration: scaleMs(400), ease: 'Quad.easeIn', onComplete: () => { hair.destroy(); resolve(); } }));
     }
+  }
+
+  /** The quiet STRUM's prop (`fx_quiet`: lint, memo, sponge, spatula): out of the hand, two wipes, and away. */
+  quietProp(v, name) {
+    const i = ['lint', 'memo', 'sponge', 'spatula'].indexOf(name);
+    if (i < 0 || !this.textures.exists('fx_quiet')) return;
+    const x = v.root.x - Math.round((v.sprite.width || 32) / 2) - 2;
+    const p = this.add.image(x, v.root.y - 14, 'fx_quiet', i).setDepth(DEPTH.fx);
+    const step = (y) => ({ x: x - 6, y, duration: scaleMs(90) });
+    this.tweens.chain({ targets: p, tweens: [step(v.root.y - 18), step(v.root.y - 8), step(v.root.y - 18), step(v.root.y - 8)], onUpdate: () => { p.x = Math.round(p.x); p.y = Math.round(p.y); }, onComplete: () => p.destroy() });
   }
 
   async showDamage(ev) {

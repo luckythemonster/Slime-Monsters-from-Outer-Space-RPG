@@ -145,7 +145,7 @@
   ],
 
   "ch05_look_kanban": [
-    { "insert": { "sprite": "obj_ledger", "text": "TO DO: RECYCLING (LUCKY). DOING: BREAD (STICKY). DONE: EVERYTHING ELSE (PHOENIX)." } }
+    { "insert": { "sprite": "obj_kanban", "text": "TO DO: RECYCLING (LUCKY). DOING: BREAD (STICKY). DONE: EVERYTHING ELSE (PHOENIX)." } }
   ],
 
   "ch05_look_shelf": [

@@ -355,6 +355,6 @@
   ],
 
   "ch03_apt_pete": [
-    { "say": "A mop. It is facing the wall.", "who": "narrator" }
+    { "say": "Pete. He is facing the wall.", "who": "narrator" }
   ]
 }
