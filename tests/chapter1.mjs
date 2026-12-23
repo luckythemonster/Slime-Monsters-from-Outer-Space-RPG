@@ -560,20 +560,20 @@ async function main() {
     }, 0);
     check('S3 party = lucky,phoenix after the drone', party(p.snap) === 'lucky,phoenix', party(p.snap));
     check('S3 drone paid $2 severance + 8 XP each', p.snap.money === 6 && member(p.snap, 'lucky').xp === 8 && member(p.snap, 'phoenix').xp === 8, { money: p.snap.money, party: p.snap.party });
-    check('S3 Lucky stepped out of the crater to (9,9)', at(p, 9, 9), pos(p));
+    check('S3 Lucky walked over to the dog: (18,6)', at(p, 18, 6), pos(p));
     check('S3 crater, tipped dumpsters, drone wreck, Bajonka cameo present', ['crater', 'dumpster_3', 'dumpster_4', 'drone_wreck', 'bajonka_cameo'].every((id) => !!ent(p, id)), p.entities.map((e) => e.id));
     check('S3 Phoenix trails as a follower', p.followers.some((f) => f.id === 'phoenix'), p.followers);
-    check('S3 autosave 1 landed in slot 1', (await ev(() => window.__slime.state.hasSave(1))) === true);
+    check('S3 Bajonka is introduced: Lucky\'s dog, the manager, the save, the battle command', seenLine('lucky', "That's Bajonka. She's my dog. As much as she's anybody's.") && seenLine('lucky', "She does that. She's our manager.") && seen.some((l) => /^TIP: Bajonka is how you save/.test(l.text)) && seen.some((l) => /^TIP: BAJONKA is a battle command/.test(l.text)), seen.filter((l) => l.map === 'alley').map((l) => l.text));
+    check('S3 the first page is the one picked: PAGE 2, and the autosave after it went there too', JSON.stringify(await ev(() => [1, 2, 3].map((n) => window.__slime.state.hasSave(n)))) === '[false,true,false]' && p.snap.vars.saveCount === 1 && p.snap.vars.lastAutosave === 'alley', p.snap.vars);
     await shot('ch1_03b_alley');
     // the alley loot and the dog on the crate
-    p = await walk('RRUUUu', 'to the tipped dumpster');
+    p = await walk('LLLLLLLu', 'to the tipped dumpster');
     await press('confirm');
     p = await driveIdle('dumpster');
     check('S3 tipped dumpster gives one Pizza Slice', p.snap.flags.pizzaBoxLooted === true && qty(p.snap, 'pizza_slice') === 1, p.snap.inventory);
     p = await walk('RRRRRRRr', 'to the crate');
-    await press('confirm'); p = await driveIdle('bajonka cameo 1');
-    await press('confirm'); p = await driveIdle('bajonka cameo 2');
-    check('S3 Bajonka cameo on the crate (flags.bajonkaSeen)', p.snap.flags.bajonkaSeen === true, p.snap.flags);
+    await press('confirm'); p = await driveIdle('bajonka on the crate');
+    check('S3 Bajonka on the crate is a save point (saveCount 2)', p.snap.flags.bajonkaMet === true && p.snap.vars.saveCount === 2 && ent(p, 'bajonka_cameo').type === 'save', p.snap.vars);
     check('S3 Lucky pets their dog: "Hey, sweet girl!"', seenLine('narrator', 'Lucky pets her.') && seenLine('lucky', 'Hey, sweet girl!'), seen.filter((l) => l.map === 'alley').slice(-6));
     p = await walk('DLLLLLLLLLLLLLLLLLL', 'alley west exit');
     check('S4 alley west exit → street_cedar (38,12)', p.snap.map === 'street_cedar' && at(p, 38, 12), pos(p));
@@ -604,7 +604,7 @@ async function main() {
     check('S5 couch nap: full heal + $2 in the cushions', p.snap.flags.couchCushions === true && p.snap.money === 8, { money: p.snap.money, flags: p.snap.flags.couchCushions });
     p = await walk('R u', 'face Bajonka on the couch');
     await press('confirm'); p = await driveIdle('couch bajonka');
-    check('S5 Bajonka on the couch arm has her line', p.snap.flags.aptBajonkaRead === true, p.snap.flags);
+    check('S5 Bajonka on the couch arm has her line and the clipboard (saveCount 3)', p.snap.flags.aptBajonkaRead === true && p.snap.vars.saveCount === 3, p.snap.vars);
     p = await walk('R UUUU RRRRR u', 'to the fridge');
     await press('confirm'); p = await driveIdle('fridge');
     check('S5 fridge gives Pizza Slice + Tater Tot Hotdish once', p.snap.flags.fridgeLooted === true && qty(p.snap, 'pizza_slice') === 2 && qty(p.snap, 'hotdish') === 1, p.snap.inventory);
@@ -734,7 +734,7 @@ async function main() {
         await press('confirm');
         p = await driveIdle('clipboard save PAGE 2');
         const peek = await ev(() => ({ slot: window.__slime.state.slot, has2: window.__slime.state.hasSave(2), peek: window.__slime.state.peekSave(2) }));
-        check('S8 initialed PAGE 2 (saveCount 1, slot 2, page 2 holds the hall)', p.snap.vars.saveCount === 1 && peek.slot === 2 && peek.has2 && peek.peek && peek.peek.map === 'city_sound_hall', { vars: p.snap.vars, peek });
+        check('S8 initialed PAGE 2 (saveCount 4, slot 2, page 2 holds the hall)', p.snap.vars.saveCount === 4 && peek.slot === 2 && peek.has2 && peek.peek && peek.peek.map === 'city_sound_hall', { vars: p.snap.vars, peek });
       } else {
         check(`S8 retry ${attempt}: CONTINUE loaded PAGE 2 outside Room 4`, p.snap.map === 'city_sound_hall' && at(p, 20, 6) && p.snap.flags.hasBajonka === true, pos(p));
       }
@@ -745,7 +745,7 @@ async function main() {
       p = await drive('CS-12 → ONE MONTH LATER → CS-13 → the Chorus → CS-14', (q) => idleOnMap(q) && q.snap.flags.monthLaterRan === true && q.snap.flags.brianQuit === true);
     });
     check('S9 audition reward: auditionDone, ryanJoined, band agreement; the Tinny Ride stays on the kit until he quits', p.snap.flags.auditionDone === true && p.snap.flags.ryanJoined === true && has(p.snap, 'band_agreement') && !has(p.snap, 'tinny_ride_cymbal'), p.snap.inventory);
-    check('S9 contract pages = 3 + pages initialed before it (4); the contract save bumped saveCount to 2', p.snap.vars.contractPages === 4 && p.snap.vars.saveCount === 2, p.snap.vars);
+    check('S9 contract pages = 3 + pages initialed before it (7); the contract save bumped saveCount to 5', p.snap.vars.contractPages === 7 && p.snap.vars.saveCount === 5, p.snap.vars);
     check('S10 ONE MONTH LATER ran: monthLater, monthLaterRan, pedalboardFried, kraaangFired, brianQuit', ['monthLater', 'monthLaterRan', 'pedalboardFried', 'kraaangFired', 'brianQuit'].every((f) => p.snap.flags[f] === true), p.snap.flags);
     check('S10 THAT SUMMER: Zerkel Pit was played and won on the way (zerkelPlayed, zerkelWon, zerkelLetGo), and the band is back in Room 4', ['zerkelPlayed', 'zerkelWon', 'zerkelLetGo'].every((f) => p.snap.flags[f] === true) && p.snap.map === 'room4', { flags: p.snap.flags, map: p.snap.map });
     check('S10 Zerkel Pit: Ryan said it out loud ("I thought we\'d suck.") and Lucky let it go (vars.zerkelChoice 0, zerkelLetGo)', seenLine('ryan', "I almost quit before the show. I thought we'd suck.") && p.snap.vars.zerkelChoice === 0 && p.snap.flags.zerkelLetGo === true && seenLine('narrator', 'Lucky lets it go.'), { vars: p.snap.vars });
@@ -764,12 +764,12 @@ async function main() {
       { match: (l) => l[0] === 'New Game', pick: 1 },
     );
     await press('menu');
-    p = await drive('pause menu → title → CONTINUE', (q) => q.scene === 'Explore' && q.titleSeen > titlesBefore && q.exploreSeen > exploresBefore && q.snap.map === 'room4' && q.snap.vars.saveCount === 2 && (q.idle || q.runner));
+    p = await drive('pause menu → title → CONTINUE', (q) => q.scene === 'Explore' && q.titleSeen > titlesBefore && q.exploreSeen > exploresBefore && q.snap.map === 'room4' && q.snap.vars.saveCount === 5 && (q.idle || q.runner));
     notes.push(`RT: titleSeen=${p.titleSeen} exploreSeen=${p.exploreSeen}`);
     check('RT menu plan fully consumed', uiPlan.length === 0, uiPlan.length);
     uiPlan.length = 0;
     const reload = await ev(() => ({ slot: window.__slime.state.slot, has1: window.__slime.state.hasSave(1), has2: window.__slime.state.hasSave(2), has3: window.__slime.state.hasSave(3) }));
-    check('RT CONTINUE loaded PAGE 2 (the newest page)', reload.slot === 2 && reload.has1 && reload.has2 && !reload.has3, reload);
+    check('RT CONTINUE loaded PAGE 2 (the only page)', reload.slot === 2 && !reload.has1 && reload.has2 && !reload.has3, reload);
     check('RT reload: Room 4, the contract state (ryanJoined, not brianQuit)', p.snap.map === 'room4' && p.snap.flags.ryanJoined === true && p.snap.flags.brianQuit !== true && p.snap.flags.pedalboardFried !== true, p.snap.flags);
     check('RT reload: party lucky,phoenix,brian,ryan with Lucky L4 / 76 XP', party(p.snap) === 'lucky,phoenix,brian,ryan' && member(p.snap, 'lucky').level === 4 && member(p.snap, 'lucky').xp === 76, p.snap.party);
     check('RT reload: inventory from the page (band agreement, no fried pedalboard, pizza x3 or what was eaten, $14)', has(p.snap, 'band_agreement') && !has(p.snap, 'fried_pedalboard') && p.snap.money === 14, p.snap.inventory);
@@ -810,7 +810,7 @@ async function main() {
         check('S11 at (6,9) facing Bajonka by Palmer\'s door', at(p, 6, 9) && p.player.facing === 'left', pos(p));
         await press('confirm');
         p = await driveIdle('night save');
-        check('S11 initialed PAGE 2 outside Palmer\'s (saveCount 3)', p.snap.vars.saveCount === 3 && (await ev(() => window.__slime.state.peekSave(2).map)) === 'street_cedar', p.snap.vars);
+        check('S11 initialed PAGE 2 outside Palmer\'s (saveCount 6)', p.snap.vars.saveCount === 6 && (await ev(() => window.__slime.state.peekSave(2).map)) === 'street_cedar', p.snap.vars);
       } else {
         check(`S11 retry ${attempt}: CONTINUE loaded PAGE 2 outside Palmer's`, p.snap.map === 'street_cedar' && at(p, 6, 9), pos(p));
       }
@@ -868,7 +868,7 @@ async function main() {
     check('S13 CONTINUE on the finished chapter starts Chapter 2: THE NEXT MORNING, then the apartment', cardsSeen.includes('THE NEXT MORNING') && p.snap.chapter === 2 && p.snap.map === 'apartment', { cardsSeen, chapter: p.snap.chapter, map: p.snap.map });
     check('S13 ch1Complete, van keys + itinerary + the Tinny Ride he left', p.snap.flags.ch1Complete === true && has(p.snap, 'van_keys') && has(p.snap, 'tour_itinerary') && has(p.snap, 'tinny_ride_cymbal'), p.snap.inventory);
     check('S13 the honest road never tore a tab off the hydrant flyer', !p.snap.flags.noTabTaken && !has(p.snap, 'no_tab'), p.snap.inventory);
-    check('S13 the final clipboard page (saveCount 4) went to PAGE 2 and CONTINUE loaded it', p.snap.vars.saveCount === 4 && p.slot === 2, { vars: p.snap.vars, slot: p.slot });
+    check('S13 the final clipboard page (saveCount 7) went to PAGE 2 and CONTINUE loaded it', p.snap.vars.saveCount === 7 && p.slot === 2, { vars: p.snap.vars, slot: p.slot });
     check('S13 the title screen came up for the round trip, the chapter end and every retry', p.titleSeen === 2 + report.retries, { titleSeen: p.titleSeen, retries: report.retries });
     check('S13 Chapter 2 opens with the band of two and the rage lock let go', party(p.snap) === 'lucky,phoenix' && p.snap.flags.luckyRageLocked === false, { party: party(p.snap), locked: p.snap.flags.luckyRageLocked });
     check('S13 carried into Chapter 2: the Pothole Invoice from the alley, and 80 in the crowd bank (Zerkel Pit and Palmer\'s)', has(p.snap, 'pothole_invoice') && p.snap.vars.crowdBank === 80, { inv: p.snap.inventory, vars: p.snap.vars });

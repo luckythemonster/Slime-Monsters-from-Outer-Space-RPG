@@ -995,8 +995,8 @@ out the clipboard.", the prompt) with two additions.
   so the count is true. Until now it was set once, at the audition.
 - **The new page.** With `flags.bajonkaPageDue`, the first time only, before the prompt: `say narrator` "There
   is a new page on top. It is already filled in, in very small print. There is a line at the bottom." *(new)*
-  `set flags.bajonkaPageSeen`. Every time, a save that is initialed ends on "You initial page {count}. And the
-  new one. Bajonka sneezes." *(new)* in place of the shipped toast, and clears `flags.bajonkaPageDue`. DECLINE
+  `set flags.bajonkaPageSeen`. Every time, a save that is initialed ends on "Saved to PAGE {slot}. You
+  initial the new page too. Bajonka sneezes." *(new)* in place of the shipped toast, and clears `flags.bajonkaPageDue`. DECLINE
   leaves the page due. Lucky still does not read it.
 - **Sticky's bench.** With Sticky in the party: Challah and, once, TINKER (Party and progression).
 

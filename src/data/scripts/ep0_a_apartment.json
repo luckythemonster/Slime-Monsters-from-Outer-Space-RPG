@@ -51,11 +51,12 @@
   ],
 
   "ep0_apt_bajonka": [
-    { "say": "The dog is on the couch. Phoenix has not mentioned the dog.", "who": "narrator" },
+    { "say": "Bajonka is on the couch. Nobody let her in.", "who": "narrator" },
     { "if": "flags.aptBajonkaRead", "then": [
       { "say": "She has a key. My brain thinks she has always had a key.", "who": "phoenix" }
     ] },
-    { "set": { "flags.aptBajonkaRead": true } }
+    { "set": { "flags.aptBajonkaRead": true } },
+    { "run": "ep0_clipboard" }
   ],
 
   "ep0_apt_bills": [
