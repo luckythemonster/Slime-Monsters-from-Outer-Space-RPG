@@ -270,6 +270,7 @@ async function main() {
     await waitFn(() => window.__slime.services.ui.debugState().top && window.__slime.services.ui.debugState().top.type !== 'menu' || true);
     await page.waitForTimeout(150);
     await shot('explore_status');
+    await press('menu'); // Escape: back to the list, then out
     await press('menu');
     await waitFn(() => window.__slime.scene() === 'Explore');
     await waitIdle();

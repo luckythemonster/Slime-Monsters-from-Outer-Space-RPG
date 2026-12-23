@@ -80,7 +80,9 @@ src/
     atlas.js                registers the generated `ui` atlas regions as frames
     Window.js               SNES window frame (9-slice from generated 'ui' sheet)
     DialogueBox.js          typewriter text, name tag, portrait, choices, markup
-    ListMenu.js             cursor-driven vertical/grid menus with a hint window
+    ListMenu.js             cursor-driven vertical/grid menus with a hint window; scrolls, and remembers its row (section 12.2)
+    MenuFrame.js            what stays on screen behind the pause menu and the debug menu: the panes, the key line
+    StatusPage.js           the pause menu's Status, one member to a page
     Toast.js                the small notification window at the top centre
     Caption.js              title cards ("ONE MONTH LATER")
     Card.js                 a title card with a background and a moving sprite (the Chapter 2 card)
@@ -845,16 +847,20 @@ menu and the tests reach the game the same way. Nothing it sets is saved: a relo
 - **CHAPTER** lists CH 1 START (a new game) and one row per seeded save in `tests/fixtures/`: `chNN_start.json` loads through the same
   door CONTINUE uses (the chapter's entry script runs), `chNN_mid.json` resumes where it stands. A new fixture shows up by itself. The
   fixtures are bundled as separate chunks and only fetched when picked.
-- **WARP** lists every map (a page of ten at a time) and lands at its `spawn`.
+- Every list opens on the row it was left on, for as long as the page is loaded. An action that does not leave the menu keeps the cursor
+  where it is, and says what it did in the hint window.
+- **WARP** lists every map by chapter, the dev rooms last, and lands at its `spawn`. Left and right jump from chapter to chapter. The
+  first time, the cursor is on the map the band is standing in.
 - **PARTY**: HEAL ALL, LEVEL +1, LEVEL +5 (a member pinned by `levelFrom` follows their anchor), ADD or DROP any character.
-- **ITEMS** gives one of any item or piece of gear. **MONEY** adds $100 or $1000, or empties the wallet. **SAVE** writes any page.
+- **ITEMS** gives one of any item or piece of gear and shows how many are in the bag. Left and right jump between things to use, key
+  items and each gear slot. **MONEY** adds $100 or $1000, or empties the wallet. **SAVE** writes any page.
 - **WIN NOW** ends the fight in a win through `model.finish('win')`: rewards and XP are paid, but the fight script's own win lines and
   flags do not run. **HEAL BAND** fills HP and AMP and gets the KOed up.
 - Toggles: **GOD MODE** (`model.invincible`: the band never drops under 1 HP), **AUTO-WIN** (every fight is won as it opens, same caveat
   as WIN NOW), **NO SHHH** (`noise = 'off'`), **TEXT FAST** (`textInstant`).
 
 `tests/debug.mjs` proves it with real key presses: no menu without `?debug=1`, the title rows, a chapter jump, every map row, GOD MODE,
-WIN NOW and AUTO-WIN.
+WIN NOW and AUTO-WIN. `tests/menus.mjs` proves that this menu and the pause menu keep their place.
 
 The browser suites from Chapter 2 on share one driver, `tests/lib/harness.mjs`: it opens the built game, probes what the player can see,
 walks by shortest path one key press a tile (`goTo`, `interact`, `fight`), answers menus from a plan, and plays battles through the real
@@ -905,6 +911,9 @@ ui.say({ text, who, portrait, name, window }) // dialogue box; who → character
 ui.live(sayOpts) / ui.isLive() / ui.closeLive()  // a dialogue box that turns its own pages and closes itself; not busy, takes no key (`say` with "live": true)
 ui.choice(options /* string[] */, { cancelIndex = -1, x, y })  // → index (or cancelIndex on cancel)
 ui.menu(items /* {label, disabled?, hint?}[] */, { x, y, width, columns = 1, cancelable = true, selected = 0 }) // → index | -1
+                                           // and for menus that stay put, the options listed below
+ui.statusPage(pages, memory)               // the pause menu's Status page (ui/StatusPage.js)
+ui.keepWidget(key, w) / ui.releaseKept(key?)  // widgets left on screen under the ones they opened; closeAll() lets go of all of them
 ui.caption(text, ms = 1500, { style })     // centered title card over black; style 'plain' | 'tape' | 'flyer'
 ui.card(opts) / ui.insert(opts)            // the {"card"} and {"insert"} script commands
 ui.status(text | null)                     // small persistent window, top right (the shop's money)
@@ -915,6 +924,21 @@ ui.setTextInstant(bool); ui.setAutoAdvance(bool); ui.chooseIndex = 0   // test h
 ui.isBusy()                                // true while a box/menu/caption is open
 ui.closeAll()                              // used by scene changes / game over
 ```
+`ui.menu` takes more options, all optional. The pause menu and the debug menu use them:
+
+| Option | What it does |
+|---|---|
+| `memory: {}` | An object the menu keeps its row in (`id`, `index`, `top`). Open a menu with the same object and the cursor is where it was, by the row's `id` when it has one, else at the same place in the list. The pause menu's live in `state.menus`, which is never saved and is empty after a new game or a load. |
+| `rows: n` | At most `n` rows on screen; the rest scrolls. Left and right move a window at a time, or from group to group when the items carry `group`. |
+| `keep: 'key'` | The list stays on screen after it answers, its cursor dimmed, until a menu with the same key opens, `releaseKept` or `closeAll`. A cancel closes it. |
+| `title`, `tag` | A title line, and small type at its right end. A list that scrolls adds its place (`43/60`). |
+| `hintBox`, `note` | Where the hint window goes, and a green line that holds it until the cursor moves (what just happened). |
+| `sides: true` | Left and right answer the menu with `SIDE.LEFT` or `SIDE.RIGHT` (`ui/theme.js`). |
+| `onMove(i)` | Runs whenever the cursor lands on a row, the first one included. |
+| `height`, `depth`, `instant` | A fixed height, a render depth, no unfold animation. |
+
+An item may carry `value` (drawn flush right, in `valueColor`); `debugState().labels` reads `"label value"`.
+
 Dialogue box geometry: bottom of screen, x 8..248, y 160..216 (height 56), 3 text lines of 8 px font with 12 px line height,
 28 chars per line max; portrait (32×32) at the left inside the frame when present (text shifts right 40 px); name tag in a
 small window above the box's top-left. Pages advance on `confirm`; `confirm` during typing completes the page.

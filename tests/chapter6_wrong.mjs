@@ -190,7 +190,7 @@ async function main() {
       await interact(10, 5, 'F the synth');
       await interact(14, 7, 'F the pod');
       await interact(8, 7, 'F her', { settle: false });
-      p = await drive('F to the title', (q) => q.scene === 'Title', { timeout: 200_000 });
+      p = await drive('F to the title', (q) => q.scene === 'Title', { predFirst: true, timeout: 200_000 });
       check('F nobody scraped a closet', !since(n0, 'phoenix', 'I scraped the closet') && since(n0, 'phoenix', 'We are never getting that deposit back.'), null);
       check('F there was no money in the van and no Little Guy in the cup holder', !since(n0, 'narrator', 'in the van') && !inserts.includes('obj_cup_holder_guy') && inserts.includes('obj_cymbal_belt'), inserts);
       const s = await save1();

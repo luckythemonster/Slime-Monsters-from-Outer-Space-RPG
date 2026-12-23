@@ -43,6 +43,8 @@ export class Input {
     this.step = 0;
     /** What the player touched last, 'keys' or 'pad': a key legend on screen names that device's button. */
     this.lastDevice = 'keys';
+    /** The physical key behind the last press, or null after the pad: Escape and C are both `menu`, and one is also cancel. */
+    this.lastCode = null;
 
     this.onKeyDown = (ev) => this.handleKey(ev, true);
     this.onKeyUp = (ev) => this.handleKey(ev, false);
@@ -79,6 +81,7 @@ export class Input {
     if (down) {
       if (ev.repeat) return;
       this.lastDevice = 'keys';
+      this.lastCode = ev.code;
       // While a UI widget is open the keyboard belongs to UIScene (which handles the same DOM
       // event synchronously); never let a press it consumes leak into Explore/Battle as a
       // justPressed. `menu`/`run` are not UI actions, so C/Esc still close the pause menu.
@@ -173,7 +176,7 @@ export class Input {
       if (lx < -0.5) now.add('left'); else if (lx > 0.5) now.add('right');
       if (ly < -0.5) now.add('up'); else if (ly > 0.5) now.add('down');
     }
-    for (const a of now) if (!this.padHeld.has(a)) { this.padJust.add(a); this.lastDevice = 'pad'; }
+    for (const a of now) if (!this.padHeld.has(a)) { this.padJust.add(a); this.lastDevice = 'pad'; this.lastCode = null; }
     this.padHeld = now;
   }
 

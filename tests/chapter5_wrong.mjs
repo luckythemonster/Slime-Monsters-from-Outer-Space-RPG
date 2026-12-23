@@ -399,7 +399,7 @@ async function main() {
       p = await drive('J nobody walks', (q) => q.snap.flags.ch05_drained === true && idleOnMap(q), { timeout: 120_000 });
       check('J the clock walks Lucky over at twenty, and it is still void', p.deadline === 'EMBARGO: 00:00:03' && since(n1, 'phoenix', 'This grievance is algorithmically void.') && p.player.x === 12 && qty(p.snap, 'formal_grievance') === 0, { from, now: pos2(p), tag: p.deadline });
       p = await interact(3, 6, 'J the case', { settle: false });
-      p = await drive('J the chord -> the title', (q) => q.scene === 'Title', { timeout: 200_000 });
+      p = await drive('J the chord -> the title', (q) => q.scene === 'Title', { predFirst: true, timeout: 200_000 });
       const end = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
       check('J the same ending: four dollars, and the word', p.scene === 'Title' && end && end.flags.ch5Complete === true && end.money === 4 && end.words.includes('krrrraaannnggggg'), end && end.money);
     });

@@ -617,6 +617,7 @@ async function main() {
       { match: (l) => l[0] === 'Lucky' && l[1] === 'Phoenix', pick: 1 },
       { match: (l) => /^Inst:/.test(l[0]), pick: 0 },
       { match: (l) => l[0] === 'Beat-Up Bass', pick: 0 },
+      { match: (l) => /^Inst: Beat-Up Bass/.test(l[0]), pick: 'cancel' }, // the cursor stays on the slot
       { match: (l) => l[0] === 'Lucky' && l[1] === 'Phoenix', pick: 'cancel' },
       { match: (l) => l[0] === 'Items' && l.includes('Equip'), pick: 'cancel' },
     );

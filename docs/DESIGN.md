@@ -339,7 +339,7 @@ Lucky talks about her, to Phoenix. Nobody asks her a question (Chapter 10 collec
 - **Toon 2 objects on the map** (CRASH, KRAAANG's G, the xray, the splat) are ordinary `object` entities moved with `move`; no special system. Physical SFX words that are part of a scene persist afterward as solid deco (the alley CRASH lies against the fence; the Room 4 KRAAANG hangs on the back wall from `pedalboardFried` on).
 - **Night** is a flag, not a map: `flags.hasPalmersFlyer` dresses `street_cedar` with a blue overlay rectangle at depth 50, lit-window objects, the night NPC roster and the night enemies.
 - **Emotes** (`! ? … ♪ ♥ zzz`, 8×8 from the UI atlas) pop 4 px above the head with a 3-frame "boing" (frame 1 at y−2, frame 2 at y−5, frame 3 at y−4; no scaling).
-- **Pause menu:** Items / Riffs / Equip / Status / Save. Save is grayed "Find the dog" unless adjacent to a `save` entity. Status shows Lucky's mood swatch.
+- **Pause menu:** Items / Riffs / Equip / Status / Save. Save is grayed "Find the dog" unless adjacent to a `save` entity. Lucky is drawn in their current mood. The cursor stays where it was left (see "Pause menu (MenuScene)").
 
 ## Battle system
 
@@ -691,7 +691,14 @@ Black field. Starfield: 40 single-pixel stars in three depths (`#404058`, `#8080
 Sequence: frame 0 black; 30 → stars; 60 → "SLIME MONSTERS" (16 px letters from the `ui` atlas `logo_*`, 14 glyphs = 224 px, at x 16, y 40..56) drops from y −16 to y 40 in 8 frames and lands with a 2 px shake and `kraaang`; 90 → "FROM OUTER SPACE" (8 px font, letter-spaced to 12 px per char) at y 72, typed in; 150 → a pink-and-green contrail streak arcs from (256, 0) to (40, 176) over 40 frames leaving a 2 px trail that palette-cycles pink→green→dark over 90 frames; 190 → "PRESS Z" blinking (30 on / 30 off) at y 150; on press → NEW GAME / CONTINUE at x 96, y 150 / 162 with the hand cursor at x 84. CONTINUE is gray with no save. Idle 20 s → attract: the freefall scene plays with no input, then returns. Music `title`.
 
 ### Pause menu (MenuScene)
-Left window x 8..160, y 8..216: four party rows, 48 px each (y 16 + 48i): portrait at (16, 16 + 48i), name at (56, 18 + 48i), "LV 3" at (56, 30 + 48i), "HP 54/54" at (56, 42 + 48i) and a 64×4 HP bar at (112, 44 + 48i) in the mood color, "AMP 12" at (56, 54 + 48i). Right top window x 160..248, y 8..84: ITEMS / RIFFS / EQUIP / STATUS / SAVE at y 16 + 12i, cursor hand x 168. Right bottom window x 160..248, y 84..216: "$4" (y 92), "TIME 00:42" (y 104), location (y 116, wraps), "MOOD" + an 8×8 swatch of Lucky's current palette (y 140), "NEXT GIG:" + the flyer text once held (y 160). Submenus open as a full-width window over the left column. The menu slides in from the right 32 px over 6 frames; `cursor` on move, `cancel` on back. STATUS → OPTIONS holds text speed and volumes.
+The map stays behind it under a dark sheet. Everything fits one frame (`src/ui/MenuFrame.js`): lists and panes in y 6..164, a three-row hint window at x 8..248, y 166..214, and one line of small type with the keys at y 215.
+- **Main list** x 8..100, y 6..128. **Money and time played** x 8..100, y 130..164. **The band** x 102..248, y 6..164: each member as they look on the map, gear on, with name, level, HP and AMP bars. HP under a quarter is red, and so is the name of anyone down.
+- **Items, Riffs** take the full width (x 8..248, y 6..164): ten rows, the quantity or the AMP cost flush right, and arrows when there is more. Using an item opens the band over the bag. Left and right in Riffs change the member.
+- **Equip** has the members top left, the numbers top right and the gear below. While the cursor is on a piece from the bag, every number it would change shows where it would go, green for up and red for down.
+- **Status** is one page a member; left and right turn it. **Options**: left and right change the value under the cursor.
+- **The cursor stays put.** Every list opens on the row it was left on, after an action, on the way back out, and the next time the menu is opened. A new game or a loaded save starts at the top.
+- **Nothing waits.** What an action did is a green line in the hint window until the cursor moves.
+- Cancel and Escape go back one list. C or Start closes the menu from anywhere. `cursor` on move, `cancel` on back.
 
 ### Battle HUD pixel map
 

@@ -739,7 +739,7 @@ async function main() {
       await setup2('Q', { map: 'ch04_apartment', x: 3, y: 9, facing: 'up', money: 4, flags: { ...FINGER_FLAGS, ch04_thumb: true, ch04_home: true, evictionCancelled: true, ch04_watered: true }, vars: { deadlineLabel: null, deadlineValue: null } });
       uiPlan.push({ match: (l) => l[0] === 'Pick it up', pick: 'cancel' });
       await interact(3, 7, 'Q the guitar case', { settle: false });
-      const p = await drive('Q the case -> the title', (q) => q.scene === 'Title', { timeout: 300_000 });
+      const p = await drive('Q the case -> the title', (q) => q.scene === 'Title', { predFirst: true, timeout: 300_000 });
       const asked = menus.slice(m0).filter((m) => m.labels[0] === 'Pick it up');
       check('Q one option, and cancel does not close it', asked.length >= 2 && asked.every((m) => m.labels.length === 1) && asked[asked.length - 1].pick === 0, asked);
       check('Q Lucky says nothing to the machinery', !seen.slice(n0).some((l) => l.who === 'lucky'), seen.slice(n0).filter((l) => l.who === 'lucky'));

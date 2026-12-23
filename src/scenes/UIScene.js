@@ -5,11 +5,14 @@
 //   ui.live(sayOpts) -> Promise<void>   a dialogue box that closes itself and does not stop the player
 //   ui.choice(options, { cancelIndex = -1, x, y }) -> Promise<number>
 //   ui.menu(items, { x, y, width, columns = 1, cancelable = true, selected = 0 }) -> Promise<number>
+//     and { rows, title, tag, memory, keep, hintBox, note, sides, onMove, height, instant, depth }: see ui/ListMenu.js
+//   ui.keepWidget(key, w); ui.releaseKept(key?)              (widgets left on screen under the ones they opened)
 //   ui.caption(text, ms = 1500, { style: 'plain'|'tape'|'flyer' }) / ui.toast(text, ms = 1200, { tip }) -> Promise<void>
 //   ui.insert({ sprite, frame, text }) -> Promise<void>      (DESIGN E9: sprite window + narrator line)
 //   ui.insert({ slip: "text" }) -> Promise<void>             (Chapter 3: the Librarian's stamped slip)
 //   ui.bigWord({ word, text, fill, over, ms, shake, under }) -> Promise<void>   (a word that fills the screen)
 //   ui.tabs(page) -> Promise<void>                           (the TABS page: engine/Tabs.js tabsPage())
+//   ui.statusPage(pages, memory) -> Promise<void>            (the pause menu's Status: ui/StatusPage.js)
 //   ui.drill({ text }) -> Promise<void>                      (Sticky's lamp over a box, CS3-23: taps score nothing)
 //   ui.status(text | null)                                   (small persistent window, top-right: shop money)
 //   ui.fade('out'|'in', ms = 400, color = 0x000000) / ui.flash(ms = 150, color = 0xffffff) -> Promise<void>
@@ -30,6 +33,7 @@ import InsertWindow from '../ui/InsertWindow.js';
 import Card from '../ui/Card.js';
 import PracticePanel from '../ui/PracticePanel.js';
 import TabsPage from '../ui/TabsPage.js';
+import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
 import { runPractice } from '../ui/Practice.js';
@@ -51,6 +55,7 @@ export default class UIScene extends Phaser.Scene {
 
     this._stack = []; // input consumers, top-most last
     this._open = new Set(); // modal widgets currently open (busy)
+    this._kept = new Map(); // key -> a widget left on screen under the ones it opened
     this._modal = Promise.resolve(); // serialises say/choice/menu/caption
     this._toasts = Promise.resolve();
     this._toast = null;
@@ -213,9 +218,31 @@ export default class UIScene extends Phaser.Scene {
   }
 
   /** Menu of { label, disabled?, hint? } items (or strings); resolves index or -1 on cancel. */
-  menu(items = [], { x, y, width, columns = 1, cancelable = true, selected = 0 } = {}) {
-    const menu = new ListMenu(this, items, { x, y, width, columns, cancelable, cancelIndex: -1, selected, anchor: 'center' });
+  menu(items = [], { x, y, width, columns = 1, cancelable = true, selected = 0, ...rest } = {}) {
+    const menu = new ListMenu(this, items, { ...rest, x, y, width, columns, cancelable, cancelIndex: -1, selected, anchor: 'center' });
     return this._runModal(menu, () => menu.show());
+  }
+
+  /**
+   * Leave a widget on screen after it has answered (a list under the list it opened, the pause menu's panes). It takes
+   * no input. `release()` is called on it when its key is used again, on releaseKept() and on closeAll().
+   */
+  keepWidget(key, widget) {
+    if (this._kept.get(key) !== widget) this.releaseKept(key);
+    this._kept.set(key, widget);
+  }
+
+  /** The widget kept under a key, or null. */
+  kept(key) { return this._kept.get(key) || null; }
+
+  /** Let go of one kept widget, or of every one when no key is given. */
+  releaseKept(key) {
+    const keys = key === undefined ? [...this._kept.keys()] : [key];
+    for (const k of keys) {
+      const w = this._kept.get(k);
+      this._kept.delete(k);
+      if (w) w.release();
+    }
   }
 
   /** Title card over black; `style` tape | flyer | plain (DESIGN E8). */
@@ -237,8 +264,8 @@ export default class UIScene extends Phaser.Scene {
   }
 
   /** The whole PRACTICE page (grid, question, chop spent) until the player backs out. */
-  runPractice(state = services.state, closed = () => false) {
-    return runPractice(this, state, closed);
+  runPractice(state = services.state, closed = () => false, memory = {}) {
+    return runPractice(this, state, closed, memory);
   }
 
   /** Centred 128×72 sprite window with an optional narrator line (DESIGN E9). */
@@ -270,6 +297,12 @@ export default class UIScene extends Phaser.Scene {
   tabs(page) {
     const sheet = new TabsPage(this, page);
     return this._runModal(sheet, () => sheet.show());
+  }
+
+  /** The Status page: one member to a page. Resolves when it is put away. */
+  statusPage(pages, memory) {
+    const page = new StatusPage(this, pages, memory);
+    return this._runModal(page, () => page.show());
   }
 
   /**
@@ -429,6 +462,7 @@ export default class UIScene extends Phaser.Scene {
     for (const w of Array.from(this._open)) w.forceClose();
     this._open.clear();
     this._stack.length = 0;
+    this.releaseKept();
     this.closeLive();
     if (this._toast) this._toast.forceClose();
     this._toast = null;

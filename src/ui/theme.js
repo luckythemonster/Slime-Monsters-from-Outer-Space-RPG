@@ -61,6 +61,9 @@ export const KEY_ACTIONS = {
   ArrowRight: 'right', KeyD: 'right',
 };
 
+/** What a menu opened with `sides` resolves with when left or right is pressed (ui/ListMenu.js). */
+export const SIDE = { LEFT: -2, RIGHT: -3 };
+
 /** Phaser Text style for the pixel font. */
 export function textStyle(color = COLORS.text, extra = {}) {
   return { fontFamily: FONT_FAMILY, fontSize: `${FONT_SIZE}px`, color, resolution: 1, ...extra };
