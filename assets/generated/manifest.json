@@ -31411,7 +31411,7 @@
   "tall_guitarist": {
     "type": "spritesheet",
     "frameWidth": 16,
-    "frameHeight": 24,
+    "frameHeight": 32,
     "frames": 15,
     "names": [
       "down a",
