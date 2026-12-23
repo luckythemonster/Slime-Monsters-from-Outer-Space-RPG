@@ -613,11 +613,14 @@ async function main() {
         }
         throw new Error(`pick ${label}: could not reach it`);
       };
-      said.length = 0;
       await pick('Status');
-      await settle('C the status pages', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'menu' && p.ui.top.labels[0] === 'Items' && said.length > 0);
-      check('C Diego\'s status page says where he is', said.some((l) => l.text.includes('With the amp.')), said.map((l) => l.text));
-      check('C Lucky\'s says ATK', said.some((l) => l.text.includes('ATK')), said.map((l) => l.text));
+      r = await settle('C the status page', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'status');
+      check('C Lucky\'s page has the numbers', r.p.ui.top.member === 'lucky' && r.p.ui.top.stats.ATK > 0, r.p.ui.top);
+      await press('left'); // around to the last member
+      r = await settle('C the last status page', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'status' && p.ui.top.member === 'diego');
+      check('C Diego\'s status page says where he is', r.p.ui.top.note.includes('With the amp.'), r.p.ui.top.note);
+      await press('cancel');
+      await settle('C the status page put away', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'menu' && p.ui.top.labels[0] === 'Items');
       await pick('Equip');
       r = await settle('C the band to equip', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'menu' && p.ui.top.labels[0] !== 'Items');
       check('C every member row says where they are', (r.x.hints || []).join('|') === 'On stage.|On stage.|With the amp.', r.x.hints);

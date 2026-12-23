@@ -1,0 +1,239 @@
+#!/usr/bin/env node
+// The pause menu and the debug menu stay where they were left (src/scenes/MenuScene.js, src/engine/DebugMenu.js,
+// src/ui/ListMenu.js), in a real browser, driven by real key presses:
+//   A. The main list opens on the row it was closed on.
+//   B. Items: using one keeps the cursor on it and on the member, says what happened, and never waits. The last one of
+//      a stack goes and the cursor stays in its place. The list scrolls.
+//   C. Escape goes back one list; C closes the menu from inside a page.
+//   D. Riffs: left and right change the member, and each member's row is remembered.
+//   E. Equip: the numbers show what a piece would do; after equipping the cursor is still on the slot.
+//   F. Practice opens where it was left. Status turns with left and right. Options: left and right change a value in place. Quit, then [Keep playing].
+//   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
+//      group; WARP comes back to the last map.
+//   H. Closing takes every window with it, and a new save starts with fresh cursors.
+// Zero console errors throughout. Builds with Vite unless EXPLORE_KEEP_DIST=1. Prints one JSON line.
+//
+//   node tests/menus.mjs
+
+import path from 'node:path';
+import { readFileSync } from 'node:fs';
+import { ROOT, SHOTS, openGame, sleep } from './lib/harness.mjs';
+
+const START = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch05_mid.json'), 'utf8'));
+const results = [];
+const check = (name, ok, detail) => { results.push({ name, ok: !!ok, detail: ok ? undefined : detail }); process.stderr.write(`[menus] ${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ` ${JSON.stringify(detail)}`}\n`); };
+
+function probe() {
+  const s = window.__slime;
+  const ui = s.services.ui;
+  const d = ui.debugState();
+  const top = d.top;
+  return {
+    scene: s.scene(), idle: s.idle(), top, on: top && top.labels ? top.labels[top.selected] : null, kept: [...ui._kept.keys()], toast: d.toast,
+    hint: ui._stack.length && ui._stack[ui._stack.length - 1].hintText ? ui._stack[ui._stack.length - 1].hintText.text.replace(/\n/g, ' ') : null,
+    inv: Object.fromEntries(s.state.inventory.entries.map((e) => [e.id, e.qty])), money: s.state.money, map: s.state.map,
+    party: s.state.party.members.map((m) => ({ id: m.id, hp: m.hp, equip: { ...m.equip } })), volume: s.services.settings.values.music,
+    debug: s.debug ? { open: s.debug.open, god: s.debug.god } : null, errors: [...s.lastErrors],
+  };
+}
+
+async function main() {
+  const g = await openGame({ name: 'menus', query: '?fast=1&mute=1&debug=1' });
+  const { page } = g;
+  const P = () => page.evaluate(probe);
+  const key = async (k, n = 1) => { for (let i = 0; i < n; i++) { await page.keyboard.press(k); await sleep(50); } return P(); };
+  const until = async (label, pred, ms = 15_000) => {
+    const t0 = Date.now();
+    for (;;) {
+      const p = await P();
+      if (pred(p)) return p;
+      if (Date.now() - t0 > ms) throw new Error(`timed out: ${label} ${JSON.stringify(p)}`);
+      await sleep(40);
+    }
+  };
+  /** Cursor to the row starting with `text`, by real presses. */
+  const to = async (text) => {
+    let p = await until(`a list with ${text}`, (q) => q.top && q.top.type === 'menu' && q.top.state === 'open' && q.top.labels.some((l) => l.startsWith(text)));
+    const n = p.top.labels.length;
+    for (let i = 0; i <= n && !p.on.startsWith(text); i++) p = await key('ArrowDown');
+    return p;
+  };
+  const pick = async (text) => { await to(text); return key('KeyZ'); };
+  const shot = (name) => page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
+  const closed = (label) => until(label, (q) => q.scene === 'Explore' && q.idle && !q.top);
+  const load = async () => {
+    await page.evaluate((save) => window.__slime.loadSave(save), START);
+    for (let i = 0; i < 400; i++) {
+      const p = await P();
+      if (p.scene === 'Explore' && p.idle && !p.top) return;
+      if (p.top && p.top.type !== 'menu') await page.evaluate(() => window.__slime.services.ui.press('confirm'));
+      await sleep(50);
+    }
+    throw new Error('the save never settled');
+  };
+
+  try {
+    await page.goto(g.url);
+    await page.waitForFunction(() => window.__slime && window.__slime.isReady, null, { timeout: 30_000 });
+    await load();
+    // A full bag, a hurt band and a spare piece of gear for Lucky.
+    await page.evaluate(() => {
+      const s = window.__slime;
+      s.warp('ch04_grounds', 17, 20, 'down');
+      const { items } = s.state.inventory;
+      for (const [id, it] of Object.entries(items)) if ((it.type || 'consumable') === 'consumable') s.give(id, 1);
+      s.state.inventory.remove('pizza_slice', s.state.inventory.count('pizza_slice'));
+      s.give('pizza_slice', 2);
+      s.give('thrift_telecaster', 1);
+      s.give('slime_sunglasses', 1);
+      const lucky = s.state.party.get('lucky');
+      lucky.equip.instrument = 'beatup_guitar';
+      lucky.equip.wear = null;
+      for (const m of s.state.party.members) m.hp = 5;
+    });
+    await sleep(400);
+    await closed('on the map');
+
+    // ---- A: the main list ----
+    await key('KeyC');
+    let p = await to('Equip');
+    await shot('menus_main');
+    await key('KeyX');
+    await closed('closed');
+    p = await key('KeyC');
+    check('A the menu opens on the row it was closed on', p.on === 'Equip', p.on);
+
+    // ---- B: Items ----
+    await pick('Items');
+    p = await to('Pizza Slice');
+    const row = p.top.selected;
+    check('B a long bag scrolls: ten rows on screen, the cursor among them', p.top.items > 10 && p.top.visible === 10 && row >= p.top.top && row < p.top.top + 10, p.top);
+    await shot('menus_items');
+    await key('KeyZ');
+    p = await to('Phoenix');
+    const t0 = Date.now();
+    p = await key('KeyZ');
+    check('B using one: still on Phoenix, the note says so, no toast to sit through', p.on.startsWith('Phoenix') && /^Phoenix: \+\d+ HP/.test(p.hint) && !p.toast && p.inv.pizza_slice === 1 && Date.now() - t0 < 1000, p);
+    await shot('menus_target');
+    p = await key('KeyZ');
+    check('B the last one goes: back in the bag, the cursor in the same place', !p.inv.pizza_slice && p.top.title === 'ITEMS' && p.top.selected === Math.min(row, p.top.items - 1), p.top);
+    p = await key('ArrowRight');
+    check('B right goes a window down', p.top.selected === Math.min(row + 10, p.top.items - 1), p.top);
+
+    // ---- C: Escape and C ----
+    p = await key('Escape');
+    check('C Escape goes back one list, not out of the menu', p.scene === 'Menu' && p.on === 'Items', p);
+    await key('KeyZ');
+    await key('KeyC');
+    p = await closed('C closes');
+    check('C the C key closes the whole menu from inside a page, windows and all', p.kept.length === 0, p.kept);
+
+    // ---- D: Riffs ----
+    await key('KeyC');
+    await pick('Riffs');
+    p = await key('ArrowDown', 2);
+    const mine = p.on;
+    await shot('menus_riffs');
+    p = await key('ArrowRight');
+    const theirs = p.top.labels;
+    p = await key('ArrowLeft');
+    check('D left and right change the member, and Lucky\'s row is where it was', p.on === mine && theirs.join() !== p.top.labels.join(), { mine, on: p.on, theirs });
+    await key('KeyX');
+
+    // ---- E: Equip ----
+    await pick('Equip');
+    await pick('Lucky');
+    await pick('Inst');
+    await to('Thrift Telecaster');
+    await shot('menus_equip');
+    p = await key('KeyZ');
+    check('E the Telecaster is on and the cursor is still on the instrument', p.party[0].equip.instrument === 'thrift_telecaster' && p.on.startsWith('Inst: Thrift') && /on\.$/.test(p.hint), p);
+    p = await key('ArrowDown');
+    check('E the note gives way to the hint when the cursor moves', !p.top.note && p.on.startsWith('Rig'), p.top);
+    await key('KeyX', 2);
+
+    // ---- F: Status, Options, Quit ----
+    await pick('Status');
+    p = await P();
+    const first = p.top.member;
+    await shot('menus_status');
+    p = await key('ArrowRight');
+    check('F Status turns to the next member', p.top.type === 'status' && p.top.member !== first, p.top);
+    await key('KeyX');
+    await pick('Practice');
+    p = await key('ArrowDown', 2);
+    const node = [p.top.row, p.top.col, p.top.slot].join();
+    await key('KeyX');
+    p = await key('KeyZ');
+    check('F Practice opens on the pick it was left on', p.top.type === 'practice' && p.top.row === 1 && [p.top.row, p.top.col, p.top.slot].join() === node, p.top);
+    await key('KeyX');
+    await pick('Options');
+    p = await to('MUSIC');
+    const vol = p.volume;
+    p = await key('ArrowLeft');
+    check('F left turns the music down, the cursor still on MUSIC', p.volume === vol - 2 && p.on.startsWith('MUSIC'), { vol, now: p.volume, on: p.on });
+    p = await key('ArrowRight');
+    check('F right turns it back up', p.volume === vol && p.on.startsWith('MUSIC'), p.volume);
+    await shot('menus_options');
+    await key('KeyX');
+    await pick('Quit');
+    await until('the question', (q) => q.on === 'Quit to title');
+    await sleep(200);
+    await pick('Keep playing');
+    p = await until('back on the menu', (q) => q.top && q.top.labels && q.top.labels[0] === 'Items');
+    check('F [Keep playing] goes back to the menu, the cursor on Quit', p.on === 'Quit', p.on);
+    await key('KeyX');
+    await closed('out');
+
+    // ---- G: the debug menu ----
+    await key('Backquote');
+    await to('GOD MODE');
+    p = await key('KeyZ');
+    check('G a toggle keeps the cursor on it', p.debug.god && p.on === 'GOD MODE ON', p.on);
+    await shot('menus_debug');
+    await pick('ITEMS');
+    p = await to('COFFEE');
+    const had = p.inv.coffee || 0;
+    p = await key('KeyZ', 3);
+    check('G ITEMS gives three in three presses', p.inv.coffee === had + 3 && p.on === `COFFEE x${had + 3}`, { on: p.on, coffee: p.inv.coffee });
+    await shot('menus_debug_items');
+    await key('KeyX');
+    await pick('WARP');
+    p = await P();
+    check('G WARP opens on the map the band is on', p.on === p.map.toUpperCase(), { on: p.on, map: p.map });
+    p = await key('ArrowRight');
+    check('G right jumps to the next chapter\'s maps', /^CH05_/.test(p.on), p.on);
+    await shot('menus_debug_warp');
+    await pick('CH06_ASTEROID');
+    p = await until('warped', (q) => !q.debug.open && q.map === 'ch06_asteroid');
+    await page.evaluate(() => window.__slime.warp('pod_bay', 7, 9, 'down'));
+    await closed('in the pod bay');
+    await key('Backquote');
+    p = await until('the debug menu', (q) => q.debug.open && q.top);
+    check('G it opens on WARP, where it was left', p.on === 'WARP', p.on);
+    p = await key('KeyZ');
+    check('G and WARP on the last map picked', p.on === 'CH06_ASTEROID', p.on);
+    await key('KeyX', 2);
+    p = await closed('debug closed');
+    check('H the debug menu takes every window with it', p.kept.length === 0 && !p.debug.open, p);
+
+    // ---- H: another save ----
+    await load();
+    await key('KeyC');
+    p = await until('the pause menu', (q) => q.top && q.top.type === 'menu');
+    check('H a loaded save starts at the top', p.on === 'Items', p.on);
+    await key('KeyX');
+    const errs = (await P()).errors.concat(g.failures, g.consoleMessages.filter((m) => m.type === 'error').map((m) => m.text));
+    check('zero console errors', errs.length === 0, errs);
+  } catch (err) {
+    await shot('menus_failed');
+    check('the run finished', false, String(err && err.stack ? err.stack : err));
+  } finally {
+    await g.close();
+  }
+  const ok = results.every((r) => r.ok);
+  process.stdout.write(`${JSON.stringify({ test: 'menus', ok, passed: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok) })}\n`);
+  process.exit(ok ? 0 : 1);
+}
+
+main().catch((err) => { process.stderr.write(`${err.stack || err}\n`); process.exit(1); });

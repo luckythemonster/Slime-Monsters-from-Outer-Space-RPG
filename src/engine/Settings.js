@@ -65,12 +65,17 @@ export class Settings {
     return next[key];
   }
 
-  /** Step a value to its next choice (Options rows cycle on confirm). */
-  cycle(key) {
-    if (key === 'timing') return this.set('timing', TIMING_MODES[(TIMING_MODES.indexOf(this.timing) + 1) % TIMING_MODES.length]);
-    if (key === 'difficulty') return this.set('difficulty', DIFFICULTIES[(DIFFICULTIES.indexOf(this.difficulty) + 1) % DIFFICULTIES.length]);
-    if (key === 'text') return this.set('text', TEXT_SPEEDS[(TEXT_SPEEDS.indexOf(this.text) + 1) % TEXT_SPEEDS.length]);
-    if (key === 'music' || key === 'sfx') return this.set(key, this.values[key] >= 10 ? 0 : Math.min(10, this.values[key] + 2));
+  /** Step a value to its next choice, or with `dir` -1 the one before. Confirm and left/right in Options do this. */
+  cycle(key, dir = 1) {
+    const step = (list) => this.set(key, list[(list.indexOf(this.values[key]) + dir + list.length) % list.length]);
+    if (key === 'timing') return step(TIMING_MODES);
+    if (key === 'difficulty') return step(DIFFICULTIES);
+    if (key === 'text') return step(TEXT_SPEEDS);
+    if (key === 'music' || key === 'sfx') {
+      const v = this.values[key];
+      if (dir < 0) return this.set(key, v <= 0 ? 10 : Math.max(0, v - 2));
+      return this.set(key, v >= 10 ? 0 : Math.min(10, v + 2));
+    }
     return undefined;
   }
 

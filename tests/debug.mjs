@@ -86,15 +86,6 @@ async function main() {
     await key('KeyZ');
     await sleep(120);
   };
-  /** Page through a long list (MORE rows) to the row starting with `text`, then confirm it. */
-  const pickPaged = async (text) => {
-    for (let i = 0; i < 8; i++) {
-      const p = await until('a list page', (q) => q.menu && q.menu.state === 'open');
-      if (p.menu.labels.some((l) => l.startsWith(text))) return pick(text);
-      await pick('MORE');
-    }
-    throw new Error(`no row ${text}`);
-  };
   const toMap = (label) => until(label, (q) => q.scene === 'Explore' && q.idle && !q.debug.open);
   /** Confirm through the fight's reward windows until the map is back. */
   const throughRewards = async (label, pred, ms = 30_000) => {
@@ -146,9 +137,9 @@ async function main() {
     // ---- D: the map rows ----
     await key('Backquote');
     p = await until('map debug menu', (q) => q.debug.open && q.menu && q.menu.labels.includes('WARP'));
-    check('D on the map the menu has WARP, PARTY, ITEMS, MONEY and SAVE', ['WARP', 'PARTY', 'ITEMS', 'MONEY', 'SAVE'].every((r) => p.debug.rows.includes(r)), p.debug.rows);
+    check('D on the map the menu has WARP, PARTY, ITEMS, MONEY and SAVE', ['WARP', 'PARTY', 'ITEMS', 'MONEY', 'SAVE'].every((r) => p.debug.rows.some((x) => x.startsWith(r))), p.debug.rows);
     await pick('WARP');
-    await pickPaged('POD_BAY');
+    await pick('POD_BAY');
     p = await toMap('warped');
     check('D WARP -> POD_BAY lands in the pod bay', p.map === 'pod_bay', p.map);
 
@@ -169,10 +160,13 @@ async function main() {
     const money = p.money;
     await key('Backquote');
     await pick('ITEMS');
-    await pickPaged('COFFEE');
+    await pick('COFFEE');
     await key('KeyX');
     await pick('MONEY');
     await pick('+$100');
+    p = await until('the money note', (q) => q.menu && q.menu.title === 'MONEY' && q.menu.note === `$${money + 100}`);
+    check('D MONEY stays open, the cursor still on +$100, and says what is in the wallet', p.menu.labels[p.menu.selected] === '+$100', p.menu);
+    await key('KeyX');
     await pick('SAVE');
     await pick('PAGE 3');
     await key('KeyX');

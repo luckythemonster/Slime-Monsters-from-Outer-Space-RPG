@@ -10,17 +10,17 @@ export { practice as PRACTICE };
  * @param {object} ui the UI service
  * @param {import('../engine/GameState.js').GameState} state
  * @param {() => boolean} [closed] true when the scene that opened the page has gone away
+ * @param {{sel?: object}} [memory] where the cursor was left (the pause menu's; a script opens the page at the top)
  */
-export async function runPractice(ui, state, closed = () => false) {
+export async function runPractice(ui, state, closed = () => false, memory = {}) {
   const party = state.party;
   const nameOf = (id) => (party.def(id) || {}).name || id;
-  let sel = {};
   for (;;) {
     const members = practicing(practice, party.members);
     if (!members.length) { await ui.say({ text: 'Nobody here has anything to practice.', who: 'narrator' }); return; }
-    const res = await ui.practice({ practice, members, nameOf, chapter: state.chapter || 1, flags: state.flags, sel });
+    const res = await ui.practice({ practice, members, nameOf, chapter: state.chapter || 1, flags: state.flags, sel: memory.sel || {} });
+    if (res && res.sel) memory.sel = res.sel;
     if (closed() || !res || res.type !== 'node') return;
-    sel = res.sel || sel;
     const member = party.get(res.member);
     const found = findNode(practice, res.member, res.node);
     if (!member || !found) return;

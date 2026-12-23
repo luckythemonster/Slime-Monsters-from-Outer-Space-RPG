@@ -522,6 +522,8 @@ async function main() {
         else await sleep(15);
       } else if (top.type === 'insert') {
         if (top.state === 'open') { seen.push({ text: `insert:${top.sprite}`, who: 'insert', map: p.snap.map }); await press('confirm'); } else await sleep(15);
+      } else if (top.type === 'status') {
+        await press('cancel'); // the pause menu's Status page
       } else {
         await sleep(15); // captions close on their own
       }

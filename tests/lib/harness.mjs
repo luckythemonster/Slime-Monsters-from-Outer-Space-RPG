@@ -339,6 +339,8 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     } else if (top.type === 'commandWindow' && top.waiting) {
       await press('confirm'); // Chapter 5: the command that came back
       await sleep(40);
+    } else if (top.type === 'status') {
+      await press('cancel'); // the pause menu's Status page
     } else if (top.type === 'practice') {
       // The PRACTICE page: the test's brain names one key at a time; with no brain the page is closed.
       if (top.state === 'open') { practiceSeen.push({ member: top.member, chops: top.chops, cell: top.cell, rows: top.rows, branches: top.branches, help: top.help }); await press(onPractice ? onPractice(top, p) : 'cancel'); }

@@ -113,6 +113,8 @@ export class GameState {
     this.stickers = [];
     /** SCRAP, the Disc 2 currency. Not money. */
     this.scrap = 0;
+    /** Where the pause menu's cursors were left, page by page. Kept while the game runs, never saved. */
+    this.menus = {};
     this.party.fromJSON([], []);
     this.inventory.fromJSON([]);
   }

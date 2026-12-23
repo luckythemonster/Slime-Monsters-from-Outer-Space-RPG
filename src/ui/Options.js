@@ -1,9 +1,10 @@
 // The Options page (docs/chapters/CH02_DESIGN.md "Options"): TIMING, DIFFICULTY, MUSIC, SFX, TEXT SPEED, on the title
 // menu and
 // in the pause menu. Values live in localStorage under smfos.settings (engine/Settings.js), outside the save.
-// Confirm on a row steps it to its next value. The page has one blank row at the bottom. It does nothing.
+// Confirm or right steps a row to its next value, left steps it back, and the cursor stays on it. The page has one blank row at the bottom. It does nothing.
 
 import { NOTARIZE_ROW, notarizeOpen } from '../engine/Paperwork.js';
+import { SIDE } from './theme.js';
 
 const TIMING_LABEL = { normal: 'NORMAL', wide: 'WIDE', auto: 'AUTO' };
 const TIMING_HINT = {
@@ -43,19 +44,20 @@ export function optionRows(settings, state = null) {
  * @param {import('../engine/Settings.js').Settings} settings
  * @param {() => boolean} [closed] true when the scene that opened the page has gone away
  * @param {object|null} [state] the save being played (null on the title)
+ * @param {object} [opts] more ui.menu options (the pause menu's place on screen and its cursor memory)
  */
-export async function runOptions(ui, settings, closed = () => false, state = null) {
+export async function runOptions(ui, settings, closed = () => false, state = null, opts = {}) {
   if (!settings) return;
-  let selected = 0;
+  const memory = {};
   for (;;) {
     const rows = optionRows(settings, state);
-    const idx = await ui.menu(rows.map((r) => ({ label: r.label, hint: r.hint, gray: r.gray, onStop: r.flag ? () => state.set(r.flag, true) : null })), { x: 48, y: 52, width: 160, cancelable: true, selected });
-    if (closed() || idx < 0) return;
-    selected = idx;
-    const key = rows[idx].key;
-    if (key === 'back') return;
-    if (key) settings.cycle(key);
+    const idx = await ui.menu(rows.map((r) => ({ label: r.label, hint: r.hint, gray: r.gray, onStop: r.flag ? () => state.set(r.flag, true) : null })), { x: 48, y: 52, width: 160, cancelable: true, sides: true, memory, keep: 'options', instant: true, ...opts });
+    if (closed()) return;
+    const side = idx === SIDE.LEFT ? -1 : idx === SIDE.RIGHT ? 1 : 0;
+    const row = side ? rows[(opts.memory || memory).index] : rows[idx];
+    if (!row || (row.key === 'back' && !side)) { ui.releaseKept('options'); return; }
+    if (row.key && row.key !== 'back') settings.cycle(row.key, side || 1);
     // Under autoAdvance (tests) a menu answers itself: one pass, then out, or it would loop for ever.
-    if (ui.autoAdvance) return;
+    if (ui.autoAdvance) { ui.releaseKept('options'); return; }
   }
 }

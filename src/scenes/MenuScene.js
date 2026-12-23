@@ -1,5 +1,10 @@
-// MenuScene: pause menu overlay (Esc) above a paused Explore. Items / Tabs / Riffs / Equip / Status /
-// Save / Quit, all driven through the UI service's menus so the windowed UI owns the look.
+// MenuScene: pause menu overlay (Esc) above a paused Explore. Items / Tabs / Riffs / Practice / Equip / Status /
+// Save / Options / Quit. Everything is a ui/ListMenu.js list over one ui/MenuFrame.js frame:
+//   - The band is beside the main list, and every list puts its hint in the same place along the bottom.
+//   - Every cursor stays where it was left: after using an item, after equipping, on the way back out, and the next
+//     time the menu is opened. `state.menus` holds them (never saved).
+//   - What just happened is a note in the hint window. Nothing makes the player wait.
+//   - Cancel and Escape go back one list. C (or Start) closes the menu from anywhere.
 // TABS is the clipboard's own page (ui/TabsPage.js): it joins the list the first time a tab or a credit is held.
 // EQUIP swaps instruments/accessories from the bag (DESIGN.md "Items, equipment, shops"); SAVE is
 // grayed "Find the dog" unless a Bajonka `save` entity is adjacent, and then opens her clipboard.
@@ -13,6 +18,9 @@ import { BENCH_NOTE, benchNoteVar } from '../engine/EventRunner.js';
 import { isEmptied, EMPTIED, EMPTIED_HINT } from '../engine/Collision.js';
 import { tabsPage } from '../engine/Tabs.js';
 import { runOptions } from '../ui/Options.js';
+import { dressedSheet } from '../engine/Gear.js';
+import MenuFrame, { AMP_COLOR, HINT_BOX, HP_COLOR, PAGE, pageDepth } from '../ui/MenuFrame.js';
+import { COLORS, SIDE } from '../ui/theme.js';
 
 /**
  * PRACTICE joins the list when its first tier opens (Chapter 2); Chapter 1's menu is as it shipped. TABS joins it
@@ -23,7 +31,23 @@ const PRACTICE_FROM_CHAPTER = 2;
 /** Every row has a hint, so the hint window under the menu is never blank. Save's depends on the dog. */
 const TOP_HINTS = { Items: 'Use what is in the bag.', Tabs: 'Clipped to the agreement.', Riffs: 'What the band can play.', Practice: 'Spend jammies. Learn things.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Options: 'Timing, volume, text.', Quit: 'Back to the title.' };
 const SLOT_LABEL = { instrument: 'Inst', rig: 'Rig', wear: 'Wear', sticker: 'Stkr' };
-const SLOT_COLS = 26; // w 234 fits once ListMenu clamps x
+const SLOT_NAME = { instrument: 'INSTRUMENT', rig: 'RIG', wear: 'WEAR', sticker: 'STICKER' };
+const SLOT_COLS = 26; // the gear window, less its border and the cursor
+const STAT_ROWS = [['HP', 'maxHp'], ['AMP', 'maxAmp'], ['ATK', 'atk'], ['DEF', 'def'], ['SPD', 'spd'], ['LCK', 'lck']];
+
+// Where things are. The main list and the money on the left, the band on the right; a page takes the whole width.
+const NAV = { x: 8, y: 6, w: 92, h: 122 };
+const CASH = { x: 8, y: 130, w: 92, h: 34 };
+const BAND = { x: 102, y: 6, w: 146, h: 158 };
+const WHO = { x: 8, y: 6, w: 104, h: 90 };
+const STATS = { x: 114, y: 6, w: 134, h: 90 };
+const GEAR = { x: 8, y: 98, w: 240, h: 66 };
+const PAGE_ROWS = 10;
+const LEGEND = {
+  top: 'Z PICK   X BACK   C CLOSE',
+  member: '< > MEMBER   X BACK   C CLOSE',
+  options: '< > CHANGE   X BACK   C CLOSE',
+};
 
 /** "Wear: Spiky Slime Sunglasses" is 28 columns: a row that does not fit is cut at a word, never mid-word. */
 function slotRow(prefix, name) {
@@ -39,44 +63,108 @@ export default class MenuScene extends Phaser.Scene {
 
   create() {
     this.closed = false;
+    this.frame = new MenuFrame(this.ui, 'pause.frame');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.closed = true; });
     this.loop();
   }
 
   update() {
-    if (!this.closed && services.input.justPressed('menu')) {
-      services.input.consume();
-      this.close();
-    }
+    if (this.closed || !services.input.justPressed('menu')) return;
+    // Escape is also the open list's cancel (theme.js KEY_ACTIONS): there it goes back one list, and only C or Start
+    // closes the menu whole.
+    const escape = services.input.lastCode === 'Escape' && this.ui.isBusy();
+    services.input.consume();
+    if (!escape) this.close();
   }
 
   get ui() { return services.ui; }
   get state() { return services.state; }
 
+  /** The cursor memory of one page. */
+  memory(page) { return (this.state.menus[page] ||= {}); }
+
+  /**
+   * A list on this menu. It stays on screen under whatever it opens, its cursor comes back to the row it left, and its
+   * hint is in the usual place. `page` names all three.
+   */
+  list(page, items, level, opts) {
+    return this.ui.menu(items, { depth: pageDepth(level), hintBox: HINT_BOX, instant: true, keep: `pause.${page}`, memory: this.memory(page), cancelable: true, ...opts });
+  }
+
+  /** Let go of a page's lists when it is left by any door but cancel. */
+  release(...pages) { for (const p of pages) this.ui.releaseKept(`pause.${p}`); }
+
   async loop() {
-    let selected = 0;
     while (!this.closed) {
       const dog = this.nearbySave();
       const tabs = tabsPage(this.state, services.data.tabs);
       const rows = TOP_ITEMS.filter((label) => (label !== 'Practice' || (this.state.chapter || 1) >= PRACTICE_FROM_CHAPTER) && (label !== 'Tabs' || tabs.any));
-      const items = rows.map((label) => (label === 'Save' ? { label, disabled: !dog, hint: dog ? 'Bajonka is here.' : 'Find the dog' } : { label, hint: TOP_HINTS[label] }));
-      const idx = await this.ui.menu(items, { x: 48, y: rows.length > 7 ? 54 : 60, cancelable: true, selected });
+      const items = rows.map((label) => (label === 'Save' ? { id: label, label, disabled: !dog, hint: dog ? 'Bajonka is here.' : 'Find the dog' } : { id: label, label, hint: TOP_HINTS[label] }));
+      this.drawBand();
+      this.frame.legend(LEGEND.top);
+      const idx = await this.list('top', items, 0, { x: NAV.x, y: NAV.y, width: NAV.w, height: NAV.h });
       if (this.closed) return;
       if (idx < 0) { this.close(); return; }
-      selected = idx;
       switch (rows[idx]) {
         case 'Items': await this.items(); break;
         case 'Tabs': await this.ui.tabs(tabs); break;
         case 'Riffs': await this.riffs(); break;
-        case 'Practice': await this.ui.runPractice(this.state, () => this.closed); break;
+        case 'Practice': await this.ui.runPractice(this.state, () => this.closed, this.memory('practice')); break;
         case 'Equip': await this.equip(); break;
-        case 'Status': await this.status(); break;
+        case 'Status':
+          this.frame.legend(this.state.party.members.length > 1 ? LEGEND.member : LEGEND.top);
+          await this.ui.statusPage(this.statusPages(), this.memory('status'));
+          break;
         case 'Save': await this.save(dog); return;
-        case 'Options': await runOptions(this.ui, services.settings, () => this.closed, this.state); break;
-        case 'Quit': await this.quit(); return;
+        case 'Options':
+          this.frame.legend(LEGEND.options);
+          await runOptions(this.ui, services.settings, () => this.closed, this.state, { depth: pageDepth(1), hintBox: HINT_BOX, memory: this.memory('options') });
+          break;
+        case 'Quit': if (await this.quit()) return; break;
         default: break;
       }
     }
+  }
+
+  /** The texture a member is drawn with on the map, gear and all (Diego's hair makes that sheet taller). Lucky keeps the mood the map has them in. */
+  spriteOf(m) {
+    const { manifest } = services.data;
+    const def = this.state.party.def(m.id);
+    const pl = this.explore && this.explore.player;
+    const mood = pl && m === this.state.party.members[0] ? pl.sheet : null;
+    const fits = (k) => { const e = k && manifest && manifest[k]; return e && e.frameWidth <= 24 && e.frameHeight <= 32; };
+    const sheet = [mood, def.sprite].find(fits);
+    return sheet ? dressedSheet(this.ui, manifest, sheet, m.equip) : null;
+  }
+
+  /** The band and the money, beside the main list. */
+  drawBand() {
+    const p = this.state.party;
+    const n = Math.max(1, p.members.length);
+    const step = Math.min(36, Math.floor((BAND.h - 12) / n));
+    const room = step >= 28; // six or more (the debug menu can do it): the AMP line goes
+    this.frame.pane('band', BAND, (d) => {
+      p.members.forEach((m, i) => {
+        const s = p.stats(m.id);
+        const x = BAND.x + 30;
+        const right = BAND.x + BAND.w - 8;
+        const y = BAND.y + 8 + i * step;
+        const down = m.hp <= 0;
+        d.sprite(BAND.x + 16, y + 24, this.spriteOf(m));
+        d.text(x, y, p.def(m.id).name, down ? COLORS.red : this.benchNote(m) ? COLORS.disabled : COLORS.text);
+        d.right(right, y, `Lv${p.levelOf(m.id)}`, COLORS.tip);
+        d.small(x, y + 10, down ? 'DOWN' : `HP ${m.hp}/${s.maxHp}`, down ? COLORS.red : COLORS.text);
+        d.bar(x + 68, y + 12, right - x - 68, m.hp, s.maxHp, HP_COLOR);
+        if (!room) return;
+        d.small(x, y + 19, `AMP ${m.amp}/${s.maxAmp}`);
+        d.bar(x + 68, y + 21, right - x - 68, m.amp, s.maxAmp, AMP_COLOR);
+      });
+    });
+    const min = Math.floor(this.state.playtimeMs / 60000);
+    this.frame.pane('cash', CASH, (d) => {
+      d.text(CASH.x + 8, CASH.y + 7, `$${this.state.money}`, COLORS.yellow);
+      d.small(CASH.x + 8, CASH.y + 19, `PLAYED ${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`);
+    });
   }
 
   /** The Explore scene this menu sits over (paused). */
@@ -103,11 +191,6 @@ export default class MenuScene extends Phaser.Scene {
     this.scene.stop();
   }
 
-  memberLabel(m) {
-    const s = this.state.party.stats(m.id);
-    return `${this.state.party.def(m.id).name} ${m.hp <= 0 ? 'DOWN' : `HP${m.hp}/${s.maxHp}`}`;
-  }
-
   /** Where a benched member is ("With the amp."), or null for someone on stage. */
   benchNote(m) {
     if (!isBenched(this.state, m.id)) return null;
@@ -118,133 +201,244 @@ export default class MenuScene extends Phaser.Scene {
    * Rows for a list of the band. While anyone is on the bench every row says where its member is, so the hint
    * window under the list is never blank.
    */
-  memberRows(members, label) {
+  memberRows(members) {
+    const p = this.state.party;
     const anyBenched = members.some((m) => this.benchNote(m));
-    return members.map((m) => (anyBenched ? { label: label(m), hint: this.benchNote(m) || 'On stage.' } : { label: label(m) }));
+    return members.map((m) => ({ id: m.id, label: p.def(m.id).name, hint: anyBenched ? this.benchNote(m) || 'On stage.' : null }));
   }
 
+  /** The bag. Using something leaves the cursor on it; the band window stays up while there is more of it to use. */
   async items() {
     const inv = this.state.inventory;
+    let note = '';
     while (!this.closed) {
       const list = inv.consumables();
-      if (!list.length) { await this.ui.say({ text: 'No items.', who: 'narrator' }); return; }
-      const i = await this.ui.menu(list.map((e) => ({ label: `${e.def.name} x${e.qty}`, hint: e.def.desc })), { x: 128, y: 72, cancelable: true });
+      this.frame.legend(LEGEND.top);
+      const rows = list.length ? list.map((e) => ({ id: e.id, label: e.def.name, value: `x${e.qty}`, hint: e.def.desc })) : [{ label: 'No items.', gray: true, hint: 'The bag is empty.' }];
+      const i = await this.list('items', rows, 1, { x: PAGE.x, y: PAGE.y, width: PAGE.w, height: PAGE.h, rows: PAGE_ROWS, title: 'ITEMS', note });
       if (this.closed || i < 0) return;
-      const item = list[i];
-      const members = this.state.party.members;
-      const all = item.def.effect || {};
-      // The Lint Strip: letters of the room's word, not anybody's HP.
-      if (all.hush) {
-        if (!(this.state.vars.noise > 0)) { await this.ui.toast('It is quiet already.'); continue; }
-        this.state.set('vars.noise', Math.max(0, this.state.vars.noise - all.hush));
-        inv.remove(item.id, 1);
-        audioCall('sfx', 'item');
-        await this.ui.toast(`${all.hush} letters go out.`);
-        continue;
-      }
-      // A loaf heals everyone 20%: no one to pick (Challah).
-      if (all.hpPctAll) {
-        for (const mm of members) {
-          if (mm.hp > 0) this.state.party.heal(mm.id, { hp: Math.floor((this.state.party.stats(mm.id).maxHp * all.hpPctAll) / 100) });
-        }
-        inv.remove(item.id, 1);
-        audioCall('sfx', 'item');
-        await this.ui.toast(`Everyone: +${all.hpPctAll}% HP.`);
-        continue;
-      }
-      let m = 0;
-      if (members.length > 1) {
-        m = await this.ui.menu(this.memberRows(members, (mm) => this.memberLabel(mm)), { x: 128, y: 120, cancelable: true });
-        if (this.closed || m < 0) continue;
-      }
-      const eff = item.def.effect || {};
-      const who = members[m];
-      const name = this.state.party.def(who.id).name;
-      const down = who.hp <= 0;
-      // A revive (the Hotdish, the Jumper Cables) only works on someone who is down; anything else waits for one.
-      if (item.def.battleOnly) { await this.ui.toast('Save it for a fight.'); continue; }
-      if (eff.revive && !down) { await this.ui.toast(`${name} is still standing.`); continue; }
-      if (!eff.revive && down) { await this.ui.toast(`${name} is down. That takes a revive.`); continue; }
-      if (eff.revive) {
-        who.hp = Math.max(1, Math.floor((this.state.party.stats(who.id).maxHp * eff.revive) / 100));
-        who.status = (who.status || []).filter((st) => st !== 'KO');
-        inv.remove(item.id, 1);
-        audioCall('sfx', 'item');
-        await this.ui.toast(`${name} is back up. HP ${who.hp}`);
-        continue;
-      }
-      // `hpPct` is a share of their own max HP (the Quantum Brisket).
-      const pct = eff.hpPct ? Math.floor((this.state.party.stats(who.id).maxHp * eff.hpPct) / 100) : 0;
-      const d = this.state.party.heal(who.id, { hp: (eff.hp || 0) + pct, amp: eff.amp || 0 });
-      inv.remove(item.id, 1);
-      audioCall('sfx', 'item');
-      await this.ui.toast(`${name}: +${d.hp} HP${d.amp ? ` +${d.amp} AMP` : ''}`);
+      if (!list.length) { this.release('items'); return; } // autoAdvance: a gray row cannot be confirmed by hand
+      note = await this.use(list[i]);
+      if (this.closed) return;
+      this.drawBand();
     }
   }
 
+  /** Use an item from the bag. Returns the line for the hint window: what happened, or why it did not. */
+  async use(item) {
+    const inv = this.state.inventory;
+    const p = this.state.party;
+    const eff = item.def.effect || {};
+    const spend = () => { inv.remove(item.id, 1); audioCall('sfx', 'item'); };
+    // The Lint Strip: letters of the room's word, not anybody's HP.
+    if (eff.hush) {
+      if (!(this.state.vars.noise > 0)) return 'It is quiet already.';
+      this.state.set('vars.noise', Math.max(0, this.state.vars.noise - eff.hush));
+      spend();
+      return `${eff.hush} letters go out.`;
+    }
+    // A loaf heals everyone 20%: no one to pick (Challah).
+    if (eff.hpPctAll) {
+      for (const m of p.members) {
+        if (m.hp > 0) p.heal(m.id, { hp: Math.floor((p.stats(m.id).maxHp * eff.hpPctAll) / 100) });
+      }
+      spend();
+      return `Everyone: +${eff.hpPctAll}% HP.`;
+    }
+    if (item.def.battleOnly) return 'Save it for a fight.';
+    if (p.members.length === 1) return this.useOn(item, p.members[0], spend);
+    let note = '';
+    while (!this.closed && inv.has(item.id)) {
+      const { members } = p;
+      const rows = members.map((m) => {
+        const s = p.stats(m.id);
+        const down = m.hp <= 0;
+        return { id: m.id, label: p.def(m.id).name, value: down ? 'DOWN' : `${m.hp}/${s.maxHp}`, valueColor: down ? COLORS.red : null, hint: `HP ${m.hp}/${s.maxHp}  AMP ${m.amp}/${s.maxAmp}${this.benchNote(m) ? `\n${this.benchNote(m)}` : ''}` };
+      });
+      const i = await this.list('target', rows, 2, { x: 72, width: 168, y: 34, title: item.def.name.slice(0, 19), note });
+      if (this.closed || i < 0) return '';
+      note = this.useOn(item, members[i], spend);
+    }
+    this.release('target');
+    return note;
+  }
+
+  /** Use an item on one member, if it does anything for them. */
+  useOn(item, m, spend) {
+    const p = this.state.party;
+    const eff = item.def.effect || {};
+    const { name } = p.def(m.id);
+    const { maxHp } = p.stats(m.id);
+    const down = m.hp <= 0;
+    // A revive (the Hotdish, the Jumper Cables) only works on someone who is down; anything else waits for one.
+    if (eff.revive && !down) return `${name} is still standing.`;
+    if (!eff.revive && down) return `${name} is down. That takes a revive.`;
+    if (eff.revive) {
+      m.hp = Math.max(1, Math.floor((maxHp * eff.revive) / 100));
+      m.status = (m.status || []).filter((st) => st !== 'KO');
+      spend();
+      return `${name} is back up. HP ${m.hp}`;
+    }
+    // `hpPct` is a share of their own max HP (the Quantum Brisket).
+    const pct = eff.hpPct ? Math.floor((maxHp * eff.hpPct) / 100) : 0;
+    const d = p.heal(m.id, { hp: (eff.hp || 0) + pct, amp: eff.amp || 0 });
+    spend();
+    return `${name}: +${d.hp} HP${d.amp ? ` +${d.amp} AMP` : ''}`;
+  }
+
+  /** What a member can play: the kit up to their level, then what they learned on the PRACTICE page. */
+  riffsOf(m) {
+    const p = this.state.party;
+    const ids = (p.def(m.id).riffs || []).filter((id) => RIFFS[id] && RIFFS[id].kind === 'riff' && !RIFFS[id].node && (RIFFS[id].level || 1) <= p.levelOf(m.id) && (!RIFFS[id].flag || !!this.state.flags[RIFFS[id].flag]));
+    for (const [id, r] of Object.entries(RIFFS)) if (r.kind === 'riff' && r.node && r.who === m.id && (m.nodes || []).includes(r.node)) ids.push(id);
+    return ids;
+  }
+
+  /** One member's riffs at a time, with what each costs and does. Left and right change the member. */
   async riffs() {
-    const lines = this.state.party.members.map((m) => {
-      // characters.json lists riff ids; riffs.json carries the names the battle RIFF list shows, level-gated the same way.
-      const riffs = (this.state.party.def(m.id).riffs || []).filter((id) => RIFFS[id] && RIFFS[id].kind === 'riff' && !RIFFS[id].node && (RIFFS[id].level || 1) <= this.state.party.levelOf(m.id) && (!RIFFS[id].flag || !!this.state.flags[RIFFS[id].flag]));
-      // Riffs learned on the PRACTICE page (riffs.json `node`) follow the kit.
-      for (const [id, r] of Object.entries(RIFFS)) if (r.kind === 'riff' && r.node && r.who === m.id && (m.nodes || []).includes(r.node)) riffs.push(id);
-      return `${this.state.party.def(m.id).name}: ${riffs.length ? riffs.map((id) => RIFFS[id].name || id).join(', ') : 'no riffs yet'}`;
+    const { members } = this.state.party;
+    const at = this.memory('riffs');
+    while (!this.closed) {
+      const who = Math.max(0, members.findIndex((m) => m.id === at.who));
+      const m = members[who];
+      at.who = m.id;
+      const { name } = this.state.party.def(m.id);
+      const rows = this.riffsOf(m).map((id) => ({ id, label: RIFFS[id].name || id, value: RIFFS[id].amp ? `${RIFFS[id].amp} AMP` : '', hint: RIFFS[id].desc || '' }));
+      if (!rows.length) rows.push({ label: 'No riffs yet.', gray: true, hint: `${name} is working on it.` });
+      this.frame.legend(members.length > 1 ? LEGEND.member : LEGEND.top);
+      const i = await this.ui.menu(rows, {
+        depth: pageDepth(1), hintBox: HINT_BOX, instant: true, keep: 'pause.riffs', memory: this.memory(`riffs.${m.id}`), cancelable: true,
+        x: PAGE.x, y: PAGE.y, width: PAGE.w, height: PAGE.h, rows: PAGE_ROWS, title: 'RIFFS', tag: members.length > 1 ? `< ${name.toUpperCase()} >` : name.toUpperCase(), sides: members.length > 1,
+      });
+      if (this.closed || i === -1) return;
+      if (i === SIDE.LEFT || i === SIDE.RIGHT) at.who = members[(who + (i === SIDE.RIGHT ? 1 : -1) + members.length) % members.length].id;
+      else if (this.ui.autoAdvance) { this.release('riffs'); return; }
+    }
+  }
+
+  /** A member's gear as rows. The hint says what the piece does, and carries the full name when the row was cut. */
+  slotRows(m) {
+    const eq = this.state.party.equipment;
+    return EQUIP_SLOTS.map((slot) => {
+      const id = m.equip[slot];
+      const def = id ? eq[id] || { name: id } : null;
+      const lost = isEmptied(this.state, m, slot);
+      const label = slotRow(SLOT_LABEL[slot], lost ? EMPTIED : def ? def.name : '-');
+      return { id: slot, label, hint: def ? `${label.endsWith('…') ? `${def.name}. ` : ''}${def.desc || ''}` : lost ? EMPTIED_HINT : 'Nothing on.' };
     });
-    await this.ui.say({ text: lines.join('\n'), who: 'narrator' });
+  }
+
+  /** The numbers beside the gear. With `tryOn` (an equipment id) each one shows where it would go. */
+  drawStats(m, tryOn = null) {
+    const p = this.state.party;
+    const now = p.stats(m.id);
+    let then = now;
+    if (tryOn) {
+      const { slot } = p.equipment[tryOn];
+      const worn = m.equip[slot];
+      m.equip[slot] = tryOn;
+      then = p.stats(m.id);
+      m.equip[slot] = worn;
+    }
+    this.frame.pane('stats', STATS, (d) => {
+      STAT_ROWS.forEach(([label, k], i) => {
+        const y = STATS.y + 10 + i * 12;
+        d.text(STATS.x + 8, y, label, COLORS.tip);
+        d.right(STATS.x + 72, y, now[k]);
+        if (then[k] === now[k]) return;
+        const color = then[k] > now[k] ? COLORS.green : COLORS.red;
+        d.text(STATS.x + 80, y, '>', color);
+        d.right(STATS.x + STATS.w - 10, y, then[k], color);
+      });
+    });
+  }
+
+  /** The gear of the member the cursor is on, before they are picked. */
+  drawGear(m) {
+    this.frame.pane('gear', GEAR, (d) => {
+      this.slotRows(m).forEach((r, i) => d.text(GEAR.x + 18, GEAR.y + 10 + i * 12, r.label, COLORS.disabled));
+    });
   }
 
   /** Member → slot → a piece from the bag that fits (slot, `who`, not locked); the old piece goes back in the bag. */
   async equip() {
     const p = this.state.party;
+    const { members } = p;
+    // The band window goes: this page has its own panes in the same place.
+    this.frame.clearPane('band');
+    this.frame.clearPane('cash');
+    this.release('top');
+    while (!this.closed) {
+      this.frame.legend(LEGEND.top);
+      const mi = await this.list('equip', this.memberRows(members), 1, {
+        x: WHO.x, y: WHO.y, width: WHO.w, height: WHO.h, rows: 5, title: 'EQUIP',
+        onMove: (i) => { this.drawStats(members[i]); this.drawGear(members[i]); },
+      });
+      if (this.closed || mi < 0) break;
+      await this.equipMember(members[mi]);
+    }
+    this.frame.clearPane('stats');
+    this.frame.clearPane('gear');
+  }
+
+  async equipMember(m) {
+    const p = this.state.party;
     const eq = p.equipment;
     const inv = this.state.inventory;
-    const nameOf = (id) => (id ? (eq[id] || {}).name || id : '-');
+    const { name } = p.def(m.id);
+    let note = '';
     while (!this.closed) {
-      const members = p.members;
-      const mi = await this.ui.menu(this.memberRows(members, (m) => p.def(m.id).name), { x: 128, y: 72, cancelable: true });
-      if (this.closed || mi < 0) return;
-      const m = members[mi];
-      // The hint says what the piece does, and carries the full name when the row had to be cut to fit.
-      const slotItems = EQUIP_SLOTS.map((slot) => {
-        const id = m.equip[slot];
-        const def = id ? eq[id] : null;
-        const lost = isEmptied(this.state, m, slot);
-        const label = slotRow(SLOT_LABEL[slot], lost ? EMPTIED : nameOf(id));
-        const cut = label.endsWith('…');
-        return { label, hint: def ? `${cut ? `${def.name}. ` : ''}${def.desc || ''}` : lost ? EMPTIED_HINT : 'Nothing on.' };
-      });
-      const si = await this.ui.menu(slotItems, { x: 128, y: 108, cancelable: true });
-      if (this.closed || si < 0) continue;
+      this.drawStats(m);
+      const si = await this.list('slot', this.slotRows(m), 1, { x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, note });
+      if (this.closed || si < 0) return;
       const slot = EQUIP_SLOTS[si];
+      const { flags } = this.state;
       const cur = m.equip[slot] ? eq[m.equip[slot]] : null;
-      const flags = this.state.flags;
-      if (cur && isLocked(cur, flags)) { await this.ui.say({ text: `${nameOf(m.equip[slot])} stays on. It is not up for discussion.`, who: 'narrator' }); continue; }
+      if (cur && isLocked(cur, flags)) { note = `${cur.name} stays on. It is not up for discussion.`; continue; }
       const fits = inv.list().filter((e) => e.def.type === 'equipment' && e.def.slot === slot && !isLocked(e.def, flags) && (!e.def.who || e.def.who.includes(m.id)));
       // Sticky's WEAR: "There was no turtleneck in his size. There was no size."
       const wearLine = slot === 'wear' && (p.def(m.id).traits || {}).wearLine;
-      if (!fits.length) { await this.ui.say({ text: wearLine || `Nothing in the bag fits ${p.def(m.id).name}'s ${slot}.`, who: 'narrator' }); continue; }
-      const ii = await this.ui.menu(fits.map((e) => ({ label: e.def.name.slice(0, 26), hint: e.def.desc || '' })), { x: 128, y: 168, cancelable: true });
-      if (this.closed || ii < 0) continue;
+      if (!fits.length) { note = wearLine || `Nothing in the bag fits ${name}'s ${slot}.`; continue; }
+      const ii = await this.list('piece', fits.map((e) => ({ id: e.id, label: e.def.name, value: e.qty > 1 ? `x${e.qty}` : '', hint: e.def.desc || '' })), 2, {
+        x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, rows: 4, memory: this.memory(`piece.${slot}`),
+        onMove: (i) => this.drawStats(m, fits[i].id),
+      });
+      note = '';
+      if (this.closed) return;
+      if (ii < 0) continue;
+      this.release('piece');
       const pick = fits[ii];
       const prev = p.equip(m.id, pick.id);
       inv.remove(pick.id, 1);
       if (prev && eq[prev] && !isLocked(eq[prev], flags)) inv.add(prev, 1);
       audioCall('sfx', 'item');
-      await this.ui.toast(`${p.def(m.id).name}: ${pick.def.name} on.`);
+      note = `${name}: ${pick.def.name} on.`;
+      // Under autoAdvance (tests) a page answers itself: one pass, then out.
+      if (this.ui.autoAdvance) { this.release('slot'); return; }
     }
   }
 
-  async status() {
+  /** One page a member for ui/StatusPage.js. */
+  statusPages() {
     const p = this.state.party;
-    for (const m of p.members) {
+    return p.members.map((m) => {
       const s = p.stats(m.id);
-      // Someone on the bench is not on stage: the line says where they are, in place of what they would hit with.
-      const note = this.benchNote(m);
-      const text = `${p.def(m.id).name} Lv${p.levelOf(m.id)}${p.def(m.id).levelFrom ? '' : ` XP${m.xp}`}\nHP ${m.hp}/${s.maxHp} AMP ${m.amp}/${s.maxAmp}\n${note || `ATK ${s.atk} DEF ${s.def} SPD ${s.spd}`}`;
-      await this.ui.say({ text, who: 'narrator' });
-      if (this.closed) return;
-    }
-    await this.ui.say({ text: `$${this.state.money}  Playtime ${Math.floor(this.state.playtimeMs / 60000)}m`, who: 'narrator' });
+      const pinned = p.def(m.id).levelFrom;
+      const next = p.xpToNext(m.id);
+      const lines = [this.benchNote(m)];
+      lines.push(pinned ? `Levels with ${p.def(pinned).name}.` : next > 0 ? `XP ${m.xp}. ${next} to the next level.` : `XP ${m.xp}.`);
+      if (m.chops) lines.push(`Jammies to spend: ${m.chops}`);
+      return {
+        id: m.id, name: p.def(m.id).name, level: p.levelOf(m.id), sprite: this.spriteOf(m),
+        hp: m.hp, maxHp: s.maxHp, amp: m.amp, maxAmp: s.maxAmp,
+        stats: [['ATK', s.atk], ['DEF', s.def], ['SPD', s.spd], ['LCK', s.lck]],
+        gear: EQUIP_SLOTS.map((slot) => {
+          const def = m.equip[slot] ? p.equipment[m.equip[slot]] : null;
+          return [SLOT_NAME[slot], isEmptied(this.state, m, slot) ? EMPTIED : def ? def.name : '-'];
+        }),
+        note: lines.filter(Boolean).join('\n'),
+      };
+    });
   }
 
   /** Close the menu and hand the adjacent Bajonka's clipboard to Explore (the same prompt as talking to her). */
@@ -255,14 +449,16 @@ export default class MenuScene extends Phaser.Scene {
     if (ex && typeof ex.runSave === 'function') ex.runSave(dog);
   }
 
+  /** True when the player really quit. [Keep playing] goes back to the menu, the cursor still on Quit. */
   async quit() {
     const idx = await this.ui.choice(['Quit to title', 'Keep playing'], { cancelIndex: 1 });
-    if (this.closed) return;
-    if (idx !== 0) return;
+    if (this.closed) return true;
+    if (idx !== 0) return false;
     this.closed = true;
     this.ui.closeAll();
     audioCall('stopMusic', { fade: 0.3 });
     this.scene.stop('Explore');
     this.scene.start('Title');
+    return true;
   }
 }
