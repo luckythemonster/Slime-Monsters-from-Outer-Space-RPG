@@ -200,8 +200,9 @@ recolors: no glasses, no sweat, a smooth outline, eyes that do not blink. Gear l
 ## Cutscenes
 
 Format: numbered steps, EventRunner commands in short form. `say X` is `{"say": ..., "who": X}`. Portraits are named
-where they are not the default. `tip` is the beige onboarding window. Every `blackout` is Bajonka's. "The voice" is
-the ceiling speaker, a new speaker record, `ceiling`, in the Dad family window (the Vanguard's).
+where they are not the default. `tip` is the beige onboarding window. Bajonka acts on screen in CS5-02 and CS5-14 only
+(Decided by Lucky, 1). "The voice" is the ceiling speaker, a new speaker record, `ceiling`, in the Dad family window
+(the Vanguard's).
 
 ### CS5-01 `ch05_start` (chapter entry) Toon 1
 
@@ -253,14 +254,15 @@ The third tuft runs CS5-02. After the sixth, NEXT: "The closet, end of the hall.
 
 ### CS5-02 `ch05_cold_war` Toon 1 to 2
 
-1. `blackout`. In the dark: carpet, very slowly. `caption` "At the floor level, the silence isn't a retreat. It's a
-   theater of war." Lights up. Bajonka is under the edge of the sofa, turtleneck, still. A manila folder is on the
-   carpet in front of Pete.
+1. `caption` "At the floor level, the silence isn't a retreat. It's a theater of war." Bajonka, in the turtleneck,
+   belly-crawls out from under the sofa and across the carpet, two pixels at a time (`bajonka_crawl`). `insert`
+   `obj_thermal`: Pete through two small round lenses, crosshairs on him. He is sitting in the middle of the room. One
+   claw slides a manila folder across the carpet. It stops in front of his paws.
 2. `insert` `obj_dossier`: a red star, and the tab, "CLASSIFIED DOSSIER: SLEEPER AGENT P.E.T.E." Photographs, held by
    paperclips, of Pete beside people with lanyards.
 3. Pete looks down at it. `anim pete lick`. He licks a piece of lint off the carpet beside it. He looks at the wall.
-4. Bajonka is facing out of the room. `wait 1500`. `say narrator` "She has never been this disappointed in a rug."
-   *(new)*
+4. Bajonka turns and looks straight out of the screen (`anim bajonka look_out`). `wait 1500`. `say narrator` "She has
+   never been this disappointed in a rug." *(new)*
 5. Shannon crosses the middle of it with a mug and steps over the folder. `say shannon` "I gotta say, I am loving this
    acoustic embargo. Finally, I can hear myself think without that 13/8 metallic racket."
 6. She stops. `say shannon` "Lucky, what are you doing?" `say lucky portrait:lucky_rage` "Harvesting."
@@ -454,18 +456,20 @@ for a long time. `give packing_slip`. `set flags.ch05_dozenDown`. Nobody says an
 
 ### CS5-14 `ch05_blind_spot` Toon 1 to 2
 
-1. Pan to the window. Bajonka is sitting with her back to the wall. Pete is standing on his hind legs.
+1. Pan to the window. Bajonka is backed against the wall. Pete is standing on his hind legs.
 2. `anim pete earpiece`: a paw moves the hair aside. A small light. His eyes are not the same eyes.
 3. Pete speaks in subtitled barks: no portrait, no voice, a caption in the lower third under a very small bark
-   (speaker record `pete_sub`). "You thought you were the only operator in this sector."
+   (speaker record `pete_sub`). "You thought you were the only operator in this sector." Bajonka bares her teeth,
+   without a sound, and shifts her weight.
 4. A glass-cutter against the pane. "This wasn't about the music. This was about Laserstein's mansion."
 5. Sepia, one frame, two seconds: the dome in pieces, and a dog like Pete in a security vest, floating away. "You blew
    the dome. You took my brother."
 6. The room again. "I took your peace."
 7. The pane comes out. He sets it down on the floor without a sound. The grapple goes out into the city. He salutes.
    He falls backward out of the window.
-8. `blackout`, two full seconds. No sound at all. `say narrator` "That was a bark. It was the loudest thing in the
-   building. Nobody heard it." *(new)* Lights up. Bajonka is on the sill, facing out. The curtain is moving.
+8. Bajonka runs to the window. She stands on her hind legs on the sill, points out into the city, and barks as hard as
+   she can (`anim bajonka bark_silent`). No sound at all, for two full seconds. The word does not light. `say
+   narrator` "That was a bark. It was the loudest thing in the building. Nobody heard it." *(new)*
 9. Diego walks past, looking at a fork. `say diego` "Excellent airflow on the window, Bajonka. Very synergistic."
 10. `set flags.peteGone`.
 
@@ -771,15 +775,16 @@ game so far. `rehearsal` comes back for Day 31.
 
 - **Map sprites:** `lucky_puddle`, `lucky_smile` (portrait), `lucky_hot` (variant), `lucky_charades`, `phoenix_cyan`,
   `kevin`, `sticky_red` (variant), an apron for `sticky`, a tie and gloves for `diego`, `pete` (new anims: lick,
-  stand, earpiece, cutter, salute), `pete_brother` (Pete's own drawing, in a vest), `bajonka_turtleneck` (shipped),
-  `cat_no` (shipped; a walk), `shannon` (reading glasses), and the four stair enemies.
+  stand, earpiece, cutter, salute), `pete_brother` (Pete's own drawing, in a vest), `bajonka_turtleneck` (shipped; new
+  anims: crawl, slide, look out, snarl, hind legs, silent bark), `cat_no` (shipped; a walk), `shannon` (reading
+  glasses), and the four stair enemies.
 - **Portraits:** `lucky_smile`, `lucky_puddle`, `lucky_hot`, `phoenix_cyan`, `phoenix_flicker`, `kevin`.
 - **Battle sprites:** `phoenix_cyan_battle`, `kevin_b` (48: robot, person, writing, processing), `osmium_machine_b`
   (closed, open, wires, flat), `sticky_battle` (stomp, smother, rip), the four STRUM stand-ins, `decibel_meter_b`,
   `smart_lock_b`, `suggestion_box_b`, `boiler_b` (64).
 - **Objects:** the coupon, the microphone, the ironing board amp, the toaster and its tally, the cup and its math, the
-  dossier, the peephole, the kanban, the by-laws, the grievance, the mail slot, the drum machine's screen, the packing
-  slip, the pane, the grapple.
+  dossier, the thermal lenses, the peephole, the kanban, the by-laws, the grievance, the mail slot, the drum machine's
+  screen, the packing slip, the pane, the grapple.
 - **Words:** SKRRRCH, THWACK, THWUMP, KA-CLUNK, Fwump., KRRRRAAANNNGGGGG.
 - **Data:** five maps, about seven script files, `npcs/ch05.json`, five encounters, six enemies, `scripts/ch05.js`.
   Tiles: the Sanctuary, the hallway, the stairs, the clean kitchen. Battle backgrounds: `doorway`, `stairwell`.
@@ -809,11 +814,12 @@ E5-1, E5-3, E5-6 and E5-11 are used again (Chapters 7 to 12). Nothing here chang
 ## Tests
 
 - **Fast.** `data.test`: ids resolve; no map or encounter of this chapter names a song before `ch05_lifted`; no
-  Phoenix line while Cyan contains "my brain thinks", and the first one after the chord does; Bajonka has no line and
-  no move or anim outside a `blackout`; nobody comments on QTY 13; the precedent's text is the brief's; every `next`
-  step says something; the CH5 fixture. `battle.test`: every rule in the two boss sections, the loudness lock with
-  each riff in the game, HUM closed, a Decibel Meter by letters, the Boiler's vent, Cyan's numbers. `field.test`: the
-  tenth letter, the third anomaly, the long clock.
+  Phoenix line while Cyan contains "my brain thinks", and the first one after the chord does; Bajonka has no line, and
+  no move or anim outside a `blackout` except in `ch05_cold_war` and `ch05_blind_spot`, which join the list Chapter 4
+  started; nobody comments on QTY 13; the precedent's text is the brief's; every `next` step says something; the CH5
+  fixture. `battle.test`: every rule in the two boss sections, the loudness lock with each riff in the game, HUM
+  closed, a Decibel Meter by letters, the Boiler's vent, Cyan's numbers. `field.test`: the tenth letter, the third
+  anomaly, the long clock.
 - **`tests/chapter5_engine.mjs`**, a dev room: a gap, a beam, a box as cover, [Pour], the hand, the silent bar, the
   slap both ways, the gray Options row.
 - **`tests/chapter5.mjs`**, honest: `ch05_start.json` to the title with every canon line in order. It checks that the
@@ -864,21 +870,14 @@ stub, the roadmap and the bible.
 Kevin's name; THE FOURTH STATE; the gray NOTARIZE; QTY 13, SHIPPED 12; Pete's window; the slap; the player's own hand
 on RIFF; Day 31.
 
-## For Lucky
+## Decided by Lucky
 
-Three things here are yours. The spec is written to the default for each.
-
-1. **Bajonka in the Cold War and at the window.** The comic draws her crawling the carpet, sliding the folder and
-   barking without a sound. Your rule is that nobody sees her do anything, and the kitchen was the one exception.
-   *Default:* the rule holds. The crawl and the bark happen in the dark, and the lights come up on the result.
-   *Alternative:* the exception covers these two moments too, and she is on screen for them.
-2. **Pete's brother.** Chapter 3 shows him in the vacuum as an actual mop in a vest, from before you said Pete has to
-   read as a dog. *Default:* he is a dog here, in Pete's new drawing, and Chapter 3's sprite and its mop lines are
-   changed to match in part two. *Alternative:* leave Chapter 3 alone.
-3. **The stairwell.** The brief keeps the chapter in the apartment and the closet, with a stairwell for the cat.
-   *Default:* the stairwell is on the critical path, with the chapter's two ordinary fights, so the band fights
-   together once under the embargo. *Alternative:* it stays optional, the two bosses are the only fights, and the
-   chapter is about ten minutes shorter.
+1. **Bajonka is on screen for the Cold War and at Pete's window.** She crawls, slides the folder, snarls, points and
+   barks without a sound, as the comic draws it. The exception covers those two scenes and no more. Everywhere else in
+   the chapter she is still or in the dark. She does not speak. Nobody in the room notices.
+2. **Pete's brother is redrawn as a dog like Pete**, here and in Chapter 3. `mop_vest` gets the new drawing, and
+   Chapter 3's three mop lines are changed to match, in part two.
+3. **The stairwell is on the critical path**, with the chapter's two ordinary fights.
 
 ## Calls made in this spec
 
@@ -896,7 +895,8 @@ Three things here are yours. The spec is written to the default for each.
    and this is how she gets in.
 8. **Pete's captions are the comic's subtitled barks.** He speaks once and nobody but Bajonka hears it.
 9. **Alibi is shoes.** Nobody names him. He has no line in the chapter.
-10. **Bajonka's nod after the audit is left out.** The comic has it. She is in the room.
+10. **Bajonka's nod after the audit is left out.** The comic has it. The exception is for two scenes and this is not
+    one of them. She is in the room.
 11. **The coupon's clock is played**, for eleven tiles, and cannot be lost.
 12. **RIFF comes back in the window that took it.** Chapter 4 ended on that window going gray by itself. Here the
     player presses it.
@@ -939,7 +939,8 @@ This pull request changes no story. The build's two pull requests carry these.
 
 - **Roadmap:** Chapter 5's status, one half at a time; systems rows for the puddle, costed options, the silent grid
   and the card hand; the ledger rows below.
-- **Bible:** Phoenix's spare glasses; the crater going through; Pete's window; whatever Lucky answers above.
+- **Bible:** Phoenix's spare glasses; the crater going through; Pete's window; the voice rule on Bajonka, with Lucky's
+  second exception (CLAUDE.md gets the same sentence); Pete's brother as a dog.
 - **`docs/chapters/CH05_BRIEF.md`:** Day 21, the stairs, what a full meter does, how the audit is lost.
 - **`docs/PROGRESSION.md`:** PUDDLE's effect, Action Item, Chapter 5's XP row, and no gear step here.
 
