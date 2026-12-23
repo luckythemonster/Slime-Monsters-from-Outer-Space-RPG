@@ -937,6 +937,17 @@ group('chapters', (check) => {
     check(mid.vars.deadlineLabel === 'EMBARGO' && mid.vars.deadlineValue === 'DAY 14/30', 'EMBARGO: DAY 14/30');
     check(nextChapterEntry(mid) === null, 'CONTINUE on it resumes in the apartment');
   }
+  // The seeded Chapter 6 start: the save the real Chapter 5 playthrough ends on, on Day 31.
+  const ch06Path = path.join(ROOT, 'tests', 'fixtures', 'ch06_start.json');
+  check(existsSync(ch06Path), 'tests/fixtures/ch06_start.json exists (CH5_END_FIXTURE_OUT=tests/fixtures/ch06_start.json node tests/chapter5.mjs)');
+  if (existsSync(ch06Path)) {
+    const c6 = readJson(ch06Path);
+    check(c6.version === SAVE_VERSION && c6.chapter === 5 && c6.flags.ch5Complete === true && c6.flags.ch4Complete === true, `the Chapter 6 start is a current save at the end of Chapter 5 (version ${c6.version}, chapter ${c6.chapter})`);
+    check(c6.party.map((m) => m.id).join() === 'lucky,phoenix,diego,sticky' && c6.money === 4, `it carries the band of four, broke: ${c6.party.map((m) => m.id).join()}, $${c6.money}`);
+    check(!c6.flags.embargo && !c6.flags.cyan && c6.vars.deadlineLabel === undefined && !c6.inventory.some((e) => e.id === 'embargo_terms'), 'the embargo is over: no flag, no tag, no terms, and Phoenix is Phoenix');
+    check((c6.words || []).includes('krrrraaannnggggg') && c6.inventory.some((e) => e.id === 'packing_slip') && c6.flags.peteGone === true, 'the word KRRRRAAANNNGGGGG, the packing slip, and Pete is gone');
+    check(nextChapterEntry(c6) === 'ch06_start', 'CONTINUE on it runs ch06_start');
+  }
 });
 
 group('practice', (check) => {

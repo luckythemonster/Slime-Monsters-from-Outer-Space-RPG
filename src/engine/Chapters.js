@@ -14,6 +14,7 @@ export const CHAPTERS = [
   { n: 3, title: 'The Merch Table Incident', completeFlag: 'ch3Complete', entry: 'ch03_start' },
   { n: 4, title: 'Battle of the Bands', completeFlag: 'ch4Complete', entry: 'ch04_start' },
   { n: 5, title: 'The Acoustic Embargo', completeFlag: 'ch5Complete', entry: 'ch05_start' },
+  { n: 6, title: 'Planets Collide', completeFlag: 'ch6Complete', entry: 'ch06_start' },
 ];
 
 /** The chapter record for a number, or undefined. */

@@ -56,7 +56,7 @@
 
   "ch05_stand_up": [
     { "camera": { "fade": "out", "ms": 10 } },
-    { "set": { "flags.ch05_day29": true } },
+    { "set": { "flags.ch05_day29": true, "flags.ch05_catUp": false } },
     { "party": { "heal": true } },
     { "noise": { "fade": true } },
     { "teleport": { "map": "ch05_apartment", "x": 11, "y": 4, "facing": "up", "fade": false } },

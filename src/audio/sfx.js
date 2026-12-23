@@ -1004,7 +1004,7 @@ SFX.kaboom = function kaboom(s, { when, volume, pitch, dest }) {
   s.tone({ wave: 'triangle', freq: 40 * pitch, slideFrom: 120 * pitch, slideTime: 0.3, when, duration: 0.6, volume: 0.6 * volume, env: E(0.001, 0.3, 0.4, 0.2), dest });
   s.noise({ when, duration: 1.2, volume: 0.6 * volume, filter: { type: 'lowpass', freq: 3000, freqTo: 200, sweep: 1.2 }, env: E(0.001, 0.5, 0.4, 0.5), dest });
   s.drum('crash', { when: when + 0.02, volume: 0.7 * volume, dest });
-  return 1.4;
+  return 1.55;
 };
 
 /** A cough: two short bursts of band-passed noise. */
@@ -1033,7 +1033,7 @@ SFX.amp_drag = function amp_drag(s, { when, volume, pitch, dest }) {
 /** A big breath in: noise opening up through a rising filter for a full second. */
 SFX.breath_big = function breath_big(s, { when, volume, pitch, dest }) {
   s.noise({ when, duration: 1.2, volume: 0.3 * volume, filter: { type: 'bandpass', freq: 500 * pitch, freqTo: 2400 * pitch, sweep: 1.2, Q: 0.8 }, env: E(0.4, 0.4, 0.8, 0.3), dest });
-  return 1.3;
+  return 1.45;
 };
 
 /** A syllable that misses: a quick falling vowel and air. */
@@ -1143,7 +1143,7 @@ SFX.hum_two_notes = function hum_two_notes(s, { when, volume, pitch, dest }) {
 SFX.grid_scan = function grid_scan(s, { when, volume, pitch, dest }) {
   s.tone({ wave: 'square', freq: 1760 * pitch, freqTo: 440 * pitch, when, duration: 0.5, volume: 0.07 * volume, env: E(0.01, 0.2, 0.5, 0.1), dest });
   s.tone({ wave: 'sawtooth', freq: 98 * pitch, when: when + 0.35, duration: 0.7, volume: 0.08 * volume, env: E(0.1, 0.2, 0.7, 0.3), dest });
-  return 1.1;
+  return 1.25;
 };
 
 /** A pair of glasses on a wooden floor. Once. */

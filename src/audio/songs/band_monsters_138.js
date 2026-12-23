@@ -16,7 +16,7 @@ export default {
   loopStart: 1,
   channels: {
     vox: {
-      wave: 'pulse', duty: 0.5, volume: 0.3,
+      wave: 'pulse', duty: 0.5, volume: 0.26,
       env: { attack: 0.003, decay: 0.05, sustain: 0.8, release: 0.04 },
       vibrato: { rate: 5.5, depth: 16, delay: 0.12 },
       patterns: {
@@ -28,7 +28,7 @@ export default {
       },
     },
     gtr: {
-      wave: 'pulse', duty: 0.25, volume: 0.26,
+      wave: 'pulse', duty: 0.25, volume: 0.225,
       env: { attack: 0.002, decay: 0.04, sustain: 0.75, release: 0.03 },
       patterns: {
         GI: 'G3! = = = = = = = = = = = | . . . . . . . . . . . . . .',
@@ -48,7 +48,7 @@ export default {
       },
     },
     tri: {
-      wave: 'triangle', volume: 0.6,
+      wave: 'triangle', volume: 0.5,
       env: { attack: 0.002, decay: 0.02, sustain: 0.9, release: 0.02 },
       patterns: {
         XI: 'G2! = = = = = = = = = = = | . . . . . . . . . . . . . .',
@@ -58,7 +58,7 @@ export default {
       },
     },
     noise: {
-      wave: 'noise', volume: 0.4,
+      wave: 'noise', volume: 0.32,
       patterns: {
         DI: 'c . . . . . | . . . . . . | . . . . . . | s . s . | s s s s',
         DA: 'k . h . h . | s . h . h . | k . h . k . | s . h . | s . h .',

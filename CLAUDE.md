@@ -143,3 +143,7 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   trench fights had left Diego and Warner down, and the duster caught the band on the ramp before it reached the
   save point. The fights use an unseeded RNG. If it recurs, seed the trench fights or have the test heal before
   the ramp. Do not delete the check.
+- `tests/chapter3.mjs` missed one line once, "the parenthetical is a threat" on the dock, with four suites running at
+  once, then passed on the rerun. The line opens 300 ms after the title card closes, and the driver is still pressing
+  confirm to skip the card, so a slow page may eat the line. If it recurs, make the driver wait for the card to close.
+  Do not delete the check.
