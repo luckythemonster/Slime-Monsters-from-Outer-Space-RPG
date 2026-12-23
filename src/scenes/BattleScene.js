@@ -14,13 +14,14 @@
 // `services.lastBattle`.
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
-import { audioCall } from '../engine/Audio.js';
+import { audioCall, hushSfx } from '../engine/Audio.js';
 import { WIDTH, HEIGHT, PIXEL_FONT, PARAMS, scaleMs } from '../config.js';
 import { buildBattle, applyResults } from '../engine/battle/setup.js';
 import { battleData } from '../engine/battle/data.js';
 import { makeRng } from '../engine/battle/rng.js';
 import { STATUS, hasStatus } from '../engine/battle/statuses.js';
 import { BeatClock, TIMED_BARS, TIMING_WINDOWS } from '../engine/battle/BeatClock.js';
+import { HANDS, DIRS } from '../engine/battle/Hush.js';
 import { BAJONKA_LINES, GRID_WORDS, LOUD_CMDS } from '../engine/battle/BattleModel.js';
 import * as Deadline from '../engine/Deadline.js';
 import { dressedSheet } from '../engine/Gear.js';
@@ -54,6 +55,9 @@ const WORD_TEXT = { pop: 'POP!', krraaanng: 'KRRAAANNNG!', crash: 'CRASH!' };
 /** The Dome's mercy (docs/chapters/CH03_DESIGN.md): the TIMING window one step wider, and the count over the lamp. */
 const GRID_WIDER = { normal: 'wide', wide: 'auto' };
 const GRID_COUNT = [1, 2, 3, 1, 2, 3, 1, 2, 3, 1, 2, 1, 2];
+/** How long the gap before the sting's last chord is, by TIMING, and how long a letter takes to go out by itself. */
+const SLAP_MS = { normal: 600, wide: 1200 };
+const STILL_MS = 500;
 /** COATED: a pink overlay on the battle sprite (a multiply tint, put back after every hit flash). */
 const COATED_TINT = 0xff9ae6;
 /** `__slime.seed` (tests): a number fixes every fight's dice. Unset, they roll on the clock. */
@@ -118,6 +122,10 @@ export default class BattleScene extends Phaser.Scene {
     this.lastCrash = -1;
     /** The timed press in progress (GUITAR SWING, Crash): { resolve, deadline } or null. */
     this.timed = null;
+    /** The silent bar in progress, the stillness after the last one, and the hand coming for the sting. */
+    this.hushing = null;
+    this.still = null;
+    this.slapping = null;
     this.lastBar = -1;
     this.lockLines = new Map();
     this.finished = false;
@@ -149,6 +157,7 @@ export default class BattleScene extends Phaser.Scene {
       this.model = buildBattle({ state: services.state, data: this.data_, encounterId: this.encounterId, encounter: enc, rng: makeRng(debugSeed()), ambush: this.ambush, fieldStatus: this.fieldStatus, difficulty: services.settings ? services.settings.difficulty : undefined, noise, shushed: this.shushed });
       if (dbg.debug && dbg.debug.god) this.model.invincible = true; // the debug menu's GOD MODE
       services.battle = this;
+      if (enc.mute) hushSfx(true);
       this.clock = this.makeClock(enc);
       this.bg = new BattleBackground(this, enc.background || this.backgroundId, { depth: DEPTH.bg });
       this.bg.setToonLevel(this.model.toonLevel);
@@ -227,6 +236,7 @@ export default class BattleScene extends Phaser.Scene {
    * on stage: whenever he plays, the song is in thirteen.
    */
   songId() {
+    if (this.model && this.model.quiet) return null; // the embargo: no song at all (CH05_DESIGN.md E5-8)
     if (this.encounter && this.encounter.music) return this.encounter.music;
     if (this.encounter && this.encounter.music === null) return null; // a fight with no song at all
     return this.gridOnStage() ? 'battle_138' : 'battle';
@@ -234,6 +244,10 @@ export default class BattleScene extends Phaser.Scene {
 
   cleanup() {
     if (services.battle === this) services.battle = null;
+    if (this.encounter && this.encounter.mute) hushSfx(false);
+    this.hushing = null;
+    this.still = null;
+    this.slapping = null;
     this.grid = null;
     for (const g of this.lockLines.values()) g.destroy();
     this.lockLines.clear();
@@ -298,11 +312,12 @@ export default class BattleScene extends Phaser.Scene {
       }
       // A fight inside a song (the set, the Riot Solo) has no sting: the band is still playing. `noSting`: the fight's
       // last event is the cutscene's (the Dome's shockwave).
-      if (!this.encounter.musicContinue && !this.encounter.noSting) this.playVictory();
+      if (this.encounter.slap) await this.slapSting(this.encounter.slap);
+      else if (!this.encounter.musicContinue && !this.encounter.noSting && !this.model.quiet) this.playVictory();
       this.hud.refresh();
       await this.wait(T.text);
       if (this.stingLine) { await this.ui.say({ who: 'lucky', text: this.stingLine }); this.stingLine = null; }
-      if (summary.levelups.length) this.sfx('level_up'); // DESIGN cue list: the arpeggio follows the sting when earned
+      if (summary.levelups.length && !this.model.quiet) this.sfx('level_up'); // DESIGN cue list: the arpeggio follows the sting when earned
       await this.hud.rewards(summary, this.model);
     } else if (result === 'lose') {
       await this.wait(T.text * 2);
@@ -344,7 +359,7 @@ export default class BattleScene extends Phaser.Scene {
       strips.push({ black, noise, dir: i % 2 === 0 ? 1 : -1 });
     }
     await this.ui.fade('in', 1);
-    audioCall('sfx', 'feedback');
+    if (!this.model.quiet) audioCall('sfx', 'feedback');
     const frames = PARAMS.fast ? 8 : 20;
     const speeds = PARAMS.fast ? [8, 16, 24, 32] : [4, 8, 12, 16];
     for (let f = 0; f < frames; f++) {
@@ -391,6 +406,7 @@ export default class BattleScene extends Phaser.Scene {
       await this.ui.say({ who: 'warner', portrait: 'warner_count', text: '{speed:instant}One! Two! Three! Four!' });
       return;
     }
+    if (this.model.quiet) { await this.countFingers(beat); return; }
     // In a room with a word the count-in is drawn small and in parentheses: (1, 2, 3, 4.)
     if (this.model.noise && !this.model.noise.stage) {
       const parts = ['(1,', ' 2,', ' 3,', ' 4.)'];
@@ -418,6 +434,23 @@ export default class BattleScene extends Phaser.Scene {
       await this.wait(beat);
       obj.destroy();
     }
+  }
+
+  /** The count-in under the embargo: four fingers, one at a time, and nobody says a number. */
+  async countFingers(beat) {
+    const x = WIDTH / 2 - 10, y = 84;
+    const g = this.add.graphics().setDepth(DEPTH.fx);
+    this.fingers = 0;
+    for (let n = 1; n <= 4; n++) {
+      this.fingers = n;
+      g.clear();
+      const part = (px, py, w, h) => { g.fillStyle(0x141018, 1); g.fillRect(x + px - 1, y + py - 1, w + 2, h + 2); };
+      const fill = (px, py, w, h) => { g.fillStyle(0xff5fd2, 1); g.fillRect(x + px, y + py, w, h); g.fillStyle(0xff9ae6, 1); g.fillRect(x + px, y + py, 1, h); };
+      const up = [0, 1, 2, 3].map((i) => (i < n ? [i * 5, i === 0 || i === 3 ? 3 : 0, 4, 14] : [i * 5, 11, 4, 5]));
+      for (const draw of [part, fill]) { draw(0, 14, 19, 12); for (const u of up) draw(...u); draw(-5, 16, 6, 4); }
+      await this.wait(beat);
+    }
+    g.destroy();
   }
 
   // ---- actors ------------------------------------------------------------------------------------
@@ -631,6 +664,232 @@ export default class BattleScene extends Phaser.Scene {
     }
   }
 
+  // ---- the silent bar (docs/chapters/CH05_DESIGN.md "THE OSMIUM DOZEN") ----------------------------------------------
+
+  /** Between bars: the next one, or LISTEN. After the last machine there is nothing to choose. */
+  async chooseHush(actor) {
+    const m = this.model;
+    if (m.hush.phase !== 'bar') return this.stillness();
+    this.drawMachines();
+    for (;;) {
+      if (this.finished || m.ended) return { cmd: 'tune' };
+      const id = await this.hud.commandMenu(m.commands(actor.uid), 0);
+      if (id === 'listen') return { cmd: 'listen' };
+      if (id === 'hush') {
+        const hands = await this.hushBar(actor);
+        await this.flushHush();
+        return { cmd: 'hush', hands };
+      }
+    }
+  }
+
+  /**
+   * One bar of thirteen with nothing to hear. The whole bar is up before it starts: an arrow under each accent on the
+   * big lamp, and each machine showing how to stop it. LEFT stomps, UP smothers, RIGHT rips, in the TIMING window of
+   * the accent. TIMING: AUTO asks for the hands and not the time: the bar waits for each one. Answers go to the model
+   * as they happen; what this returns is only what a test forced (`__slime.hush = 'all' | 'none' | [1, 0, ...]`).
+   */
+  async hushBar(actor) {
+    const h = this.model.hush;
+    const forced = typeof window !== 'undefined' && window.__slime ? window.__slime.hush : null;
+    if (forced === 'none') return [];
+    if (Array.isArray(forced)) return h.prompts.map((p, i) => (forced[i] ? p.dir : null));
+    if (forced === 'all' || (this.ui && this.ui.autoAdvance)) return h.prompts.map((p) => p.dir);
+    const mode = (services.settings && services.settings.timing) || 'normal';
+    const info = this.clock.read();
+    this.hud.setLampBig(true);
+    this.hud.setLampLabel('');
+    this.hud.setHushPrompts(h.prompts);
+    this.hud.showMessage('LEFT stomps. UP smothers. RIGHT rips.', { tip: true });
+    services.input?.consume?.();
+    // At least a second to read it.
+    const bar = info.bar + (info.barMs - info.inBar < 1000 ? 2 : 1);
+    await new Promise((resolve) => { this.hushing = { resolve, mode, bar, started: this.time.now }; });
+    this.hushing = null;
+    await this.wait(200);
+    this.hud.setHushPrompts(null);
+    this.hud.setLampBig(false);
+    this.hud.setLampLabel('CRASH');
+    this.hud.clearMessage();
+    return [];
+  }
+
+  updateHush() {
+    const g = this.hushing;
+    if (!g) return;
+    const m = this.model;
+    const prompts = m.hush.prompts;
+    const input = services.input;
+    const dir = input ? DIRS.find((d) => input.justPressed(d)) : null;
+    const answer = (i, d) => { m.hushPress(i, d); for (const ev of m.drain()) this.drawHushNow(ev); this.hud.setHushPrompts(prompts); this.drawMachines(); };
+    if (g.mode === 'auto') {
+      const i = prompts.findIndex((p) => p.done === null);
+      if (dir && i >= 0) answer(i, dir);
+    } else {
+      const info = this.clock.read();
+      if (info.bar < g.bar - 3) g.bar = info.bar + 1;
+      const acc = this.clock.gridAccents(info);
+      const rel = (info.bar - g.bar) * info.barMs + info.inBar;
+      const windowMs = TIMING_WINDOWS[g.mode] ?? TIMING_WINDOWS.normal;
+      if (dir) {
+        let best = -1; let off = Infinity;
+        prompts.forEach((p, i) => { const d = Math.abs(rel - acc.at[p.accent]); if (p.done === null && d < off) { off = d; best = i; } });
+        if (best >= 0 && off <= windowMs) answer(best, dir);
+      }
+      prompts.forEach((p, i) => { if (p.done === null && !m.ended && rel > acc.at[p.accent] + windowMs) answer(i, null); });
+    }
+    // The one that sounds next is shaking. It is the one the white arrow is for.
+    const next = prompts.find((p) => p.done === null);
+    for (const k of m.hush.machines) {
+      const v = this.actors.get(k.uid);
+      if (v) v.root.x = v.baseX + (next && next.uid === k.uid && Math.floor(this.time.now / 60) % 2 ? 1 : 0);
+    }
+    if (m.ended || prompts.every((p) => p.done !== null)) g.resolve();
+  }
+
+  /** After the twelfth: the letters go out by themselves, two a second. A press lights one. */
+  async stillness() {
+    const m = this.model;
+    if (m.noise.letters > 0) {
+      services.input?.consume?.();
+      await new Promise((resolve) => { this.still = { resolve, next: this.time.now + scaleMs(STILL_MS) }; });
+      this.still = null;
+      await this.flushHush();
+    }
+    return { cmd: 'still' };
+  }
+
+  /** What the bar could not stop to draw: anything that is not a hit, a miss or a letter. */
+  async flushHush() {
+    const late = this.hushLate || [];
+    this.hushLate = null;
+    if (late.length) await this.playEvents(late);
+  }
+
+  updateStill() {
+    const g = this.still;
+    if (!g) return;
+    const m = this.model;
+    const input = services.input;
+    const moved = !!input && ['up', 'down', 'left', 'right', 'confirm', 'cancel'].some((a) => input.justPressed(a));
+    if (!moved && this.time.now < g.next) return;
+    g.next = this.time.now + scaleMs(STILL_MS);
+    const more = m.hushStill(moved);
+    for (const ev of m.drain()) this.drawHushNow(ev);
+    if (!more) g.resolve();
+  }
+
+  /** What a press did, drawn at once: the bar does not wait for it. */
+  drawHushNow(ev) {
+    if (ev.type === 'noise') { this.hud.setWord(ev.letters); return; }
+    if (ev.type !== 'hush') { (this.hushLate = this.hushLate || []).push(ev); return; }
+    const v = this.actors.get(ev.who);
+    if (ev.kind !== 'hit' && ev.kind !== 'miss') return;
+    if (ev.kind === 'miss') {
+      // The only sound in the fight, and it is a real one.
+      this.sfx('osmium_kick', 'drum_hit', { loud: true });
+      this.shakeFor(2, scaleMs(120));
+      if (v) this.floatLabel('DOOF', '#e88830', v.root.x, v.root.y - v.h - 4);
+      return;
+    }
+    const st = this.actors.get('sticky');
+    const key = st ? `${st.sheet.key}_${HANDS[ev.dir].verb}` : null;
+    if (key && this.anims.exists(key)) { st.sprite.play(key); const rest = this.restKey(st); if (rest) st.sprite.chain(rest); }
+    if (v) {
+      const small = registerSmallType(this) ? smallText(this, Math.round(v.root.x - 18), v.root.y - v.h - 8, 'Fwump.', '#c8ccd4') : null;
+      if (small) { small.setDepth(DEPTH.fx + 5); this.tweens.add({ targets: small, alpha: 0, duration: scaleMs(400), delay: scaleMs(150), onComplete: () => small.destroy() }); }
+    }
+  }
+
+  /** Each machine as it stands: flat when it is finished, else showing the hand that stops it next. */
+  drawMachines() {
+    const h = this.model && this.model.hush;
+    if (!h) return;
+    for (const m of h.machines) {
+      const v = this.actors.get(m.uid);
+      if (!v || !v.sprite) continue;
+      const p = h.prompts.find((x) => x.uid === m.uid && x.done === null);
+      const state = m.left === 0 ? 'flat' : (p ? HANDS[p.dir].state : 'idle');
+      if (v.machine === state) continue;
+      v.machine = state;
+      const key = `${v.sheet.key}_${state}`;
+      if (this.anims.exists(key)) v.sprite.play(key);
+      v.sprite.setAlpha(state === 'idle' ? 0.7 : 1);
+    }
+  }
+
+  /** The wave is flat: it slides off under the audience and the next four are pushed in. */
+  async showWave() {
+    const views = this.model.hush.machines.map((m) => this.actors.get(m.uid)).filter(Boolean);
+    const slide = (x) => Promise.all(views.map((v, i) => new Promise((resolve) => this.tweens.add({ targets: v.root, x: x(v), duration: scaleMs(260), delay: scaleMs(60 * i), ease: 'Quad.easeInOut', onUpdate: () => { v.root.x = Math.round(v.root.x); }, onComplete: resolve }))));
+    await slide(() => -40);
+    for (const v of views) { v.root.x = WIDTH + 40; v.machine = null; }
+    this.drawMachines();
+    await slide((v) => v.baseX);
+  }
+
+  /**
+   * The sting that can be slapped (E5-11): two of its three chords, and then a gap with a pink arm reaching into it.
+   * Confirm in the gap and the last chord never plays. Miss it and it plays, at full volume, and the word goes to nine
+   * for as long as the chord lasts. The fight is won either way. TIMING: AUTO, autoAdvance and `__slime.slap = 'hit'`
+   * land it; `'miss'` does not.
+   */
+  async slapSting({ flag = null, line = null } = {}) {
+    hushSfx(false);
+    const forced = typeof window !== 'undefined' && window.__slime ? window.__slime.slap : null;
+    const mode = (services.settings && services.settings.timing) || 'normal';
+    const own = forced !== 'hit' && forced !== 'miss' && mode !== 'auto' && !(this.ui && this.ui.autoAdvance);
+    audioCall('playMusic', 'win_sting_open', { fade: 0, volume: 1 });
+    const arm = this.slapArm();
+    this.hud.showMessage('Slap it.', { tip: true });
+    services.input?.consume?.();
+    this.tweens.add({ targets: arm, x: WIDTH - 88, duration: scaleMs(500), ease: 'Quad.easeOut', onUpdate: () => { arm.x = Math.round(arm.x); } });
+    // The two chords are a quarter second apart, and the gap opens a quarter second after the second.
+    await this.wait(500);
+    let hit = forced ? forced === 'hit' : true;
+    if (own) hit = await new Promise((resolve) => { this.slapping = { resolve, until: this.time.now + (SLAP_MS[mode] || SLAP_MS.normal) }; });
+    else await this.wait(200);
+    this.slapping = null;
+    this.hud.clearMessage();
+    if (hit) {
+      audioCall('stopMusic', { fade: 0 });
+      this.sfx('squelch', 'slime_pop');
+      arm.x = WIDTH - 112;
+      this.shakeFor(2, scaleMs(150));
+      this.floatLabel('SQUELCH', '#ff5fd2', WIDTH - 72, 112);
+      if (flag) services.state.set(`flags.${flag}`, true);
+      await this.wait(700);
+    } else {
+      audioCall('playMusic', 'win_sting_last', { fade: 0, volume: 1 });
+      this.hud.setWord(9);
+      this.shakeFor(2, scaleMs(300));
+      await this.wait(1500);
+      this.hud.setWord(0);
+      await this.wait(300);
+    }
+    this.slapped = hit;
+    await new Promise((resolve) => this.tweens.add({ targets: arm, x: WIDTH + 8, duration: scaleMs(250), onUpdate: () => { arm.x = Math.round(arm.x); }, onComplete: resolve }));
+    arm.destroy();
+    if (line) await this.ui.say({ who: 'lucky', small: true, text: line });
+  }
+
+  /** Lucky's arm, from under the hall door at the right of the frame: a sleeve of slime and a flat hand. */
+  slapArm() {
+    const art = this.textures.exists('fx_slap_arm');
+    const c = this.add.container(WIDTH + 8, 124).setDepth(DEPTH.fx + 2);
+    if (art) c.add(this.add.image(0, 0, 'fx_slap_arm', 0).setOrigin(0, 0));
+    else for (const [x, y, w, h, color] of [[0, 0, 20, 14, 0x141018], [14, 3, 110, 8, 0x141018], [1, 1, 18, 12, 0xff5fd2], [18, 4, 106, 6, 0xff5fd2], [1, 1, 18, 2, 0xff9ae6]]) c.add(this.add.rectangle(x, y, w, h, color, 1).setOrigin(0, 0));
+    return c;
+  }
+
+  updateSlap() {
+    const g = this.slapping;
+    if (!g) return;
+    const input = services.input;
+    if (input && input.justPressed('confirm')) g.resolve(true);
+    else if (this.time.now >= g.until) g.resolve(false);
+  }
+
   /** The hand in place of the command window. CIRCLE BACK is free: the panel comes back with the new cards. */
   async chooseCards() {
     const m = this.model;
@@ -647,6 +906,7 @@ export default class BattleScene extends Phaser.Scene {
   async chooseActionLoop(actor) {
     const m = this.model;
     if (m.cards) return this.chooseCards();
+    if (m.hush) return this.chooseHush(actor);
     let selected = 0;
     let tries = 0;
     for (;;) {
@@ -1197,6 +1457,9 @@ export default class BattleScene extends Phaser.Scene {
     this.updateBeat();
     this.updateTimed();
     this.updateGrid();
+    this.updateHush();
+    this.updateStill();
+    this.updateSlap();
     this.updateDodge();
     this.updateSwingPip();
     this.updateDeadline(delta);
@@ -1345,7 +1608,7 @@ export default class BattleScene extends Phaser.Scene {
         this.ui.toast(ev.text, scaleMs(readMs(ev.text, 1400)), { tip: !!ev.tip });
         break;
       case 'anim':
-        await this.playAnim(ev.who, ev.key);
+        await this.playAnim(ev.who, ev.key, ev.alt);
         break;
       case 'damage':
         await this.showDamage(ev);
@@ -1440,6 +1703,13 @@ export default class BattleScene extends Phaser.Scene {
       case 'cards':
         await this.showCards(ev);
         break;
+      case 'hush':
+        // A bar played by hand has drawn its hits already. One a test answered is drawn here, a beat apart.
+        if (ev.kind === 'hit' || ev.kind === 'miss') { this.drawHushNow(ev); this.drawMachines(); await this.wait(150); break; }
+        if (ev.kind === 'bar') { if (ev.clean) { this.floatLabel('QUIET', '#39ff8a'); await this.wait(300); } this.drawMachines(); break; }
+        if (ev.kind === 'wave') { await this.showWave(); break; }
+        if (ev.kind === 'listen') { const v = this.actors.get(ev.who); this.drawMachines(); if (v) { for (const dx of [2, -2, 2, 0]) { v.root.x = v.baseX + dx; await this.frames(3); } } }
+        break;
       case 'bubble':
         await this.showBubble(ev);
         break;
@@ -1501,7 +1771,7 @@ export default class BattleScene extends Phaser.Scene {
     }
   }
 
-  async playAnim(who, key) {
+  async playAnim(who, key, alt = null) {
     const v = this.actors.get(who === 'word' ? '__none' : who);
     if (who === 'word') {
       // One swing per KRAAANG: the word event already swung the G when the letters were physical.
@@ -1510,9 +1780,10 @@ export default class BattleScene extends Phaser.Scene {
       return;
     }
     if (!v) return;
-    const anim = `${v.sheet.key}_${key}`;
+    // `alt`: what the arm does instead while nobody may play (a lint roller, a sponge), when the sheet has it.
+    const anim = [alt, key].filter(Boolean).map((k) => `${v.sheet.key}_${k}`).find((k) => this.anims.exists(k));
     const idle = this.restKey(v);
-    if (this.anims.exists(anim)) {
+    if (anim) {
       v.sprite.play(anim);
       if (idle && this.anims.exists(idle)) v.sprite.chain(idle);
     }
@@ -2061,16 +2332,17 @@ export default class BattleScene extends Phaser.Scene {
   /** The battle's own blackout: black over everything, then THUD. in white, a thud and a shake. */
   async lightsOut() {
     if (this.dark) return;
+    // Under the embargo the THUD is in small type, and it lights nothing.
+    const quiet = !!(this.model && this.model.quiet);
     const rect = this.add.rectangle(-8, -8, WIDTH + 16, HEIGHT + 16, 0x000000, 1).setOrigin(0, 0).setDepth(DEPTH.burst + 10);
-    const thud = this.add.text(WIDTH / 2, 104, 'THUD.', { fontFamily: PIXEL_FONT, fontSize: '16px', color: '#f8f8f8', resolution: 1 }).setOrigin(0.5, 0.5).setDepth(DEPTH.burst + 11).setVisible(false);
+    const thud = this.add.text(WIDTH / 2, 104, quiet ? 'thud.' : 'THUD.', { fontFamily: PIXEL_FONT, fontSize: quiet ? '8px' : '16px', color: '#f8f8f8', resolution: 1 }).setOrigin(0.5, 0.5).setDepth(DEPTH.burst + 11).setVisible(false);
     this.dark = { rect, thud };
     this.darkCount = (this.darkCount || 0) + 1;
     audioCall('setMusicLevel', 0.3, { ramp: 0.05 }); // the song plays on underneath, ducked
     await this.wait(120);
     if (!this.dark) return;
     thud.setVisible(true);
-    this.sfx('thud_word', 'thud');
-    this.shakeFor(3, scaleMs(300));
+    if (!quiet) { this.sfx('thud_word', 'thud'); this.shakeFor(3, scaleMs(300)); }
     await this.wait(300);
   }
 
@@ -2253,6 +2525,7 @@ export default class BattleScene extends Phaser.Scene {
 
   /** The set-piece cues (`audition`, `rehearsal_brian`, `palmers_set`, `eternity`) are aliases the engine resolves. */
   playMusic(id) {
+    if (this.model && this.model.quiet) return;
     const a = services.audio;
     const has = (s) => { try { return !!a && (typeof a.hasSong === 'function' ? a.hasSong(s) : true); } catch { return false; } };
     if (has(id)) audioCall('playMusic', id, { fade: 0.1 });

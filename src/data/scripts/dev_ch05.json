@@ -71,6 +71,27 @@
       }
     }
   ],
+  "dev5_unlock": [
+    { "commandWindow": { "who": "lucky", "lock": "riff", "reason": "The contract.", "unlock": true, "wait": true } },
+    { "set": { "flags.dev5_riffed": true } }
+  ],
+  "dev5_tilt": [
+    { "camera": { "tilt": 45, "steps": 5, "ms": 600 } },
+    { "set": { "flags.dev5_tilted": true } },
+    { "wait": 300 },
+    { "camera": { "tilt": 0, "steps": 1, "ms": 100 } },
+    { "set": { "flags.dev5_upright": true } }
+  ],
+  "dev5_clock": [
+    { "deadline": { "label": "EMBARGO", "seconds": 22, "long": true, "hold": "box", "floor": 20, "onFloor": "dev5_floor" } }
+  ],
+  "dev5_floor": [
+    { "set": { "flags.dev5_floored": true } }
+  ],
+  "dev5_paperwork": [
+    { "scene": "paperwork" },
+    { "set": { "flags.dev5_filed": true } }
+  ],
   "dev5_node": [
     {
       "give": {

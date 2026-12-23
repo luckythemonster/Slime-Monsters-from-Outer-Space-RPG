@@ -1159,6 +1159,14 @@ SFX.pen_drop = function pen_drop(s, { when, volume, pitch, dest }) {
   return 0.32;
 };
 
+/** The Osmium Dozen's one sound: a bad kick drum. A cardboard thump, a click that is too loud, and a rattle. */
+SFX.osmium_kick = function osmium_kick(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 52 * pitch, slideFrom: 190 * pitch, slideTime: 0.05, when, duration: 0.16, volume: 0.75 * volume, env: E(0.001, 0.12, 0.2, 0.05), dest });
+  s.noise({ when, duration: 0.02, volume: 0.5 * volume, filter: { type: 'bandpass', freq: 1800, Q: 2 }, dest });
+  s.noise({ when: when + 0.05, duration: 0.12, volume: 0.18 * volume, filter: { type: 'bandpass', freq: 420, Q: 6 }, dest });
+  return 0.26;
+};
+
 /** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
@@ -1176,7 +1184,7 @@ export const SFX_NAMES = Object.freeze([
   'crack_small', 'crack_big', 'gasp',
   'bark_wall', 'wire_strip', 'laser_arm', 'kaboom', 'cough', 'fist_bump', 'amp_drag', 'breath_big', 'syllable_whiff',
   'buzzer', 'glass_tap', 'latch', 'snore', 'generator', 'generator_die', 'ice',
-  'iron_hiss', 'whir_138', 'tape_peel', 'hum_two_notes', 'grid_scan', 'glass_break', 'pen_drop',
+  'iron_hiss', 'whir_138', 'tape_peel', 'hum_two_notes', 'grid_scan', 'glass_break', 'pen_drop', 'osmium_kick',
 ]);
 
 export default SFX;

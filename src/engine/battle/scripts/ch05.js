@@ -119,5 +119,25 @@ function ch05_the_audit() {
   };
 }
 
-export const CH05_SCRIPTS = { ch05_the_audit };
+/**
+ * THE OSMIUM DOZEN (docs/chapters/CH05_DESIGN.md, BOSS 2). The rules are the model's (Hush.js); this is what is said.
+ * Nobody talks. The tips say what the hands do, once each.
+ */
+function ch05_osmium_dozen() {
+  return {
+    onStart(m) {
+      m.toast('There is nothing to hear. The lamp is the beat. Every arrow is a machine about to sound.', TIP);
+      m.toast('LEFT stomps a closed one. UP smothers an open one. RIGHT rips the wires.', TIP);
+      m.toast('Late, early or wrong lights a letter. Ten letters and the building hears it.', TIP);
+    },
+    onHushWave(m, n) {
+      m.toast(n === 1 ? 'Four more. These take two each.' : 'The last four. Three each.', TIP);
+    },
+    onHushLast(m) {
+      m.toast('Do not move.', TIP);
+    },
+  };
+}
+
+export const CH05_SCRIPTS = { ch05_the_audit, ch05_osmium_dozen };
 export default CH05_SCRIPTS;

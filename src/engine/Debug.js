@@ -36,7 +36,7 @@ export function markReady(scene) {
   readyResolve();
 }
 
-const SCENE_PRIORITY = ['GameOver', 'Freefall', 'Viewport', 'Parking', 'Networking', 'Battle', 'Menu', 'Explore', 'Title', 'Boot'];
+const SCENE_PRIORITY = ['GameOver', 'Freefall', 'Viewport', 'Parking', 'Networking', 'Paperwork', 'Battle', 'Menu', 'Explore', 'Title', 'Boot'];
 
 /**
  * @param {Phaser.Game} game

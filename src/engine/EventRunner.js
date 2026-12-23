@@ -660,14 +660,15 @@ export class EventRunner {
    * {"deadline": {"label": "EVICTION", "seconds": 1200}} starts the clock on the deadline tag (engine/Deadline.js).
    * {"deadline": {"runOut": true}} spins whatever is left down to 0:00 in two seconds, ticking. If nothing is left,
    * nothing moves. {"deadline": {"label": "EVICTION", "value": "FINALIZED"}} stops the clock on a word, and
-   * {"deadline": null} takes the tag away.
+   * {"deadline": null} takes the tag away. `"long": true` reads 00:00:45; `"hold": "box"` stops the clock while a window is
+   * open, and `"hold": true` until the next command; `"floor": 20, "onFloor": "script"` stops it there and runs that.
    */
   async cmd_deadline(arg) {
     const ex = this.explore;
     const vars = this.state.vars;
     const redraw = () => { if (typeof ex.refreshDeadline === 'function') ex.refreshDeadline(); };
     if (!arg || typeof arg !== 'object') {
-      for (const k of ['deadlineLabel', 'deadlineValue', 'deadlineLeft', 'deadlineOut']) delete vars[k];
+      for (const k of Deadline.KEYS) delete vars[k];
       redraw();
       return;
     }
@@ -694,7 +695,7 @@ export class EventRunner {
       redraw();
       return;
     }
-    if (arg.seconds !== undefined) Deadline.start(this.state, { label: arg.label, seconds: Number(resolveValue(arg.seconds, this.state)) || 0 });
+    if (arg.seconds !== undefined) Deadline.start(this.state, { label: arg.label, seconds: Number(resolveValue(arg.seconds, this.state)) || 0, long: arg.long, hold: arg.hold, floor: arg.floor, onFloor: arg.onFloor });
     else Deadline.stop(this.state, { label: arg.label, value: arg.value !== undefined ? this.text(String(arg.value)) : undefined });
     redraw();
   }
@@ -854,6 +855,8 @@ export class EventRunner {
   /**
    * {"commandWindow": {"who": "lucky", "lock": "riff", "reason": "The contract."}}: the battle command window over the
    * map (CS4-19). The cursor goes to `lock`, it grays over 600 ms, and the reason prints under it. It takes no input.
+   * With `"unlock": true` it opens gray, the reason is struck through and the command comes back; with `"wait": true` the
+   * window stays until the player presses that command, for as long as it takes (CS5-15).
    */
   async cmd_commandWindow(arg) {
     if (typeof this.ui.commandWindow === 'function') await this.ui.commandWindow({ ...(arg || {}) });

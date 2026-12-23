@@ -16,10 +16,15 @@ export { STAT_KEYS, levelStats };
 
 /**
  * Commands a flag in the save closes in every fight, with the reason the menu shows. `embargo` is set by the last scene
- * of Chapter 4 and is how Chapter 5 opens: RIFF is gray for every member.
+ * of Chapter 4 and is how Chapter 5 opens: RIFF is gray for every member. Once Shannon has read them the terms
+ * (`ch05_loophole`) the contract closes what makes a sound and leaves the rest. HUM lights nothing on the meter and is
+ * closed all the same.
  */
 export const STATE_LOCKS = [
-  { flag: 'embargo', cmd: 'riff', reason: 'The contract.' },
+  { flag: 'embargo', unless: 'ch05_loophole', cmd: 'riff', reason: 'The contract.' },
+  { flag: 'embargo', and: 'ch05_loophole', riff: 'hum', reason: 'Not again.' },
+  { flag: 'embargo', and: 'ch05_loophole', sound: true, reason: 'The contract.' },
+  { flag: 'embargo', and: 'ch05_loophole', cmd: 'sync', reason: 'The contract.' },
 ];
 
 /** Equipment bonuses and flags for an equip map { instrument, rig, wear, sticker }. */
@@ -72,6 +77,8 @@ export function partySeed(data, id, member = {}, opts = {}) {
     moodSheets: def.moodSheets || null, altSheets: def.altSheets || null,
     status: (member.status || []).filter((s) => s !== 'KO'), guest: !!opts.guest,
     nodes: [...(member.nodes || [])],
+    /** What STRUM is while nobody may play (`flags.embargo`): `{ label, loud, anim }`. */
+    quietStrum: def.quietStrum || null,
   };
 }
 
@@ -182,7 +189,8 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
   const word = noise && enc.noiseStart !== undefined ? { ...noise, letters: enc.noiseStart } : noise;
   // A lock that comes from the save, not the encounter (CH04_DESIGN.md "Locked commands, with the reason").
   const flags = state.flags || {};
-  const stateLocks = STATE_LOCKS.filter((l) => flags[l.flag]).map(({ cmd, riff, reason }) => ({ cmd, riff, reason }));
+  const stateLocks = STATE_LOCKS.filter((l) => flags[l.flag] && !(l.unless && flags[l.unless]) && (!l.and || flags[l.and]))
+    .map(({ cmd, riff, sound, reason }) => ({ cmd, riff, sound, reason }));
   if (stateLocks.length) enc.locks = [...(enc.locks || []), ...stateLocks];
   return new BattleModel({ encounter: enc, encounterId, party, data: bundle, inventory, rng, meter: startMeter, flags: state.flags, vars: state.vars, words: state.words, script, money: state.money, difficulty, noise: word });
 }

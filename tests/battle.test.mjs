@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import * as F from '../src/engine/battle/formulas.js';
 import { makeRng } from '../src/engine/battle/rng.js';
 import { STATUS, applyStatus, removeStatus, hasStatus, tickRound, statusMods, statusId } from '../src/engine/battle/statuses.js';
-import { BattleModel, PASSIVES, LOCK_IN_MULT, RHYTHM_GUITAR_MULT } from '../src/engine/battle/BattleModel.js';
+import { BattleModel, PASSIVES, LOCK_IN_MULT, RHYTHM_GUITAR_MULT, riffSounds } from '../src/engine/battle/BattleModel.js';
 import { decide, aiContext } from '../src/engine/battle/BattleAI.js';
 import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
@@ -4739,6 +4739,99 @@ group('ch5: PUDDLE, the riff', (check) => {
   until(m, () => m.current.id === 'lucky');
   check(lucky.hp === hp && !hasStatus(lucky, 'POURED'), 'nothing touched them, and they stand up on their turn');
   check(m.riffMenu('lucky').find((r) => r.id === 'puddle').disabled === true, 'once a fight');
+});
+
+group('ch5: the contract, read closely', (check) => {
+  const shut = ch5Battle('ch04_scooters', { state: ch5State() }); shut.start();
+  const open = ch5Battle('ch04_scooters', { state: ch5State({ flags: { ch05_loophole: true } }) }); open.start();
+  const free = ch5Battle('ch04_scooters', { state: ch5State({ flags: { embargo: false, ch05_loophole: true } }) }); free.start();
+  const who = open.find('lucky');
+  const real = Object.entries(riffs).filter(([id]) => !id.startsWith('dev'));
+  for (const [id, r] of real) {
+    const c = r.owner && open.find(r.owner) ? open.find(r.owner) : who;
+    const want = id === 'hum' ? 'Not again.' : (r.kind === 'sync' || riffSounds(r) ? 'The contract.' : null);
+    check(shut.lockFor(shut.find(c.id), { riff: id }) === 'The contract.', `${id}: before anybody reads it, it is closed`);
+    const got = open.lockFor(c, { riff: id });
+    check(got === want || (id === 'hum' && got === 'Not again.'), `${id}: ${JSON.stringify(got)}, wants ${JSON.stringify(want)}`);
+    check(!free.lockFor(free.find(c.id), { riff: id }), `${id}: open once it is lifted`);
+  }
+  for (const id of ['stomp', 'smother', 'puddle', 'croissant', 'duct_tape', 'flying_squirrel']) if (riffs[id]) check(!riffSounds(riffs[id]), `${id} makes no sound`);
+  check(real.filter(([id, r]) => !open.lockFor(who, { riff: id }) && r.kind !== 'sync').length >= 8, 'there is something left to do');
+});
+
+group('ch5: no instruments', (check) => {
+  const m = ch5Battle('ch04_scooters', { state: ch5State({ flags: { ch05_loophole: true } }), noise: { word: 'PANOPTICON', decay: 0 } }); m.start();
+  until(m, () => true);
+  const label = (id) => m.commands(id).find((c) => c.id === 'strum').label;
+  check(label('lucky') === 'LINT ROLL' && label('phoenix') === 'MEMO' && label('diego') === 'SPONGE' && label('sticky') === 'SPATULA', ['lucky', 'phoenix', 'diego', 'sticky'].map(label).join());
+  const e = m.living('enemy')[0]; e.hp = e.maxHp = 9999;
+  for (const [id, n] of [['lucky', 1], ['phoenix', 0], ['diego', 1], ['sticky', 1]]) {
+    until(m, () => m.current.id === id);
+    m.noise.letters = 0;
+    m.act(id, { cmd: 'strum', target: e.uid });
+    check(m.noise.letters === n, `${label(id)} lights ${n} (${m.noise.letters})`);
+  }
+  const loud = ch5Battle('ch04_scooters', { state: ch5State({ flags: { embargo: false } }) }); loud.start();
+  check(loud.commands('lucky').find((c) => c.id === 'strum').label === 'STRUM', 'and it is a STRUM again when it is over');
+});
+
+/** Play the Dozen at an accuracy: `rng` rolls each accent. LISTENs at `listenAt` letters. */
+function dozen(acc, { rng = makeRng(1), listenAt = 99, difficulty } = {}) {
+  const m = ch5Battle('ch05_osmium_dozen', { state: ch5State(), rng, difficulty });
+  m.start();
+  let guard = 0;
+  while (!m.ended && guard++ < 400) {
+    if (!until(m, () => true)) break;
+    const h = m.hush;
+    if (h.phase === 'still') { m.act('sticky', { cmd: 'still' }); continue; }
+    if (m.noise.letters >= listenAt) { m.act('sticky', { cmd: 'listen' }); continue; }
+    m.act('sticky', { cmd: 'hush', hands: h.prompts.map((p) => (rng.int(0, 99) < acc ? p.dir : null)) });
+  }
+  return m;
+}
+
+group('ch5: The Osmium Dozen', (check) => {
+  const m = ch5Battle('ch05_osmium_dozen', { state: ch5State() }); m.start(); until(m, () => true);
+  check(m.current.id === 'sticky' && m.living('party').length === 1 && m.hushMachines().length === 4, 'Sticky, alone, and four machines');
+  check(m.noise.word === 'PANOPTICON' && m.noise.letters === 0, 'the word is there, at zero');
+  check(m.commands('sticky').map((c) => c.label).join() === 'HUSH,LISTEN' && m.commands('sticky')[1].disabled, 'HUSH, and LISTEN with nothing to put out');
+  check(m.hush.prompts.length === 4 && new Set(m.hush.prompts.map((p) => p.uid)).size === 4, `the first wave is one hit each (${m.hush.prompts.length})`);
+  const hands = () => m.hush.prompts.map((p) => p.dir);
+  const wrong = (d) => ({ left: 'up', up: 'right', right: 'left' }[d]);
+  // One late, one wrong, two right.
+  const h = hands(); m.act('sticky', { cmd: 'hush', hands: [null, wrong(h[1]), h[2], h[3]] }); until(m, () => true);
+  check(m.noise.letters === 2 && m.hush.left === 2 && m.hush.prompts.length === 2, `two got out: ${m.noise.letters} letters, ${m.hush.left} left`);
+  const round = m.round;
+  m.act('sticky', { cmd: 'listen' }); until(m, () => true);
+  check(m.noise.letters === 0 && m.hush.left === 3 && m.round > round, `LISTEN: ${m.noise.letters} letters, and one twitched (${m.hush.left})`);
+  m.act('sticky', { cmd: 'hush', hands: hands() }); until(m, () => true);
+  check(m.hush.wave === 1 && m.hush.left === 8 && m.hush.prompts.length === 5, `the second four take two each (${m.hush.left})`);
+  m.noise.letters = 5;
+  m.act('sticky', { cmd: 'hush', hands: hands() }); until(m, () => true);
+  check(m.noise.letters === 2, `a clean bar puts out three (${m.noise.letters})`);
+  let guard = 0; while (m.hush.phase === 'bar' && guard++ < 20) { m.act('sticky', { cmd: 'hush', hands: hands() }); until(m, () => true); }
+  check(m.hush.phase === 'still' && !m.ended && m.hush.wave === 2 && m.hush.downs >= 12, 'the twelfth is down, and it is not over');
+  m.noise.letters = 3;
+  check(m.hushStill(false) && m.noise.letters === 2 && m.hushStill(true) && m.noise.letters === 3, 'letters go out by themselves, and a move lights one');
+  m.act('sticky', { cmd: 'still' });
+  check(m.result === 'win' && m.noise.letters === 0 && m.rewards.xp === 160 && m.rewards.money === 0, `won, dark: ${JSON.stringify(m.rewards)}`);
+  const lost = dozen(0);
+  check(lost.result === 'lose' && lost.noise.letters === 10, `ten letters is the end of it (${lost.result})`);
+  const easy = ch5Battle('ch05_osmium_dozen', { state: ch5State(), difficulty: 'easy' }); easy.start(); until(easy, () => true);
+  easy.act('sticky', { cmd: 'hush', hands: [] });
+  check(easy.noise.letters === 2, `EASY charges every second one (${easy.noise.letters})`);
+  const N = 400;
+  const cell = (acc, listenAt) => {
+    let wins = 0, bars = 0;
+    for (let i = 0; i < N; i++) { const b = dozen(acc, { rng: makeRng(7000 + i), listenAt, difficulty: 'normal' }); if (b.result === 'win') { wins++; bars += b.hush.bars; } }
+    const r = { winPct: Math.round((wins * 1000) / N) / 10, bars: wins ? +(bars / wins).toFixed(1) : null };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch5', cell: `the dozen: ${acc}%${listenAt < 99 ? `, LISTEN at ${listenAt}` : ''}`, runs: N, ...r })}\n`);
+    return r;
+  };
+  const a = cell(85, 99), b = cell(70, 7), c = cell(60, 7), d = cell(50, 7);
+  check(a.winPct >= 98 && a.bars <= 9, `85% never loses (${a.winPct}%, ${a.bars} bars)`);
+  check(b.winPct >= 96, `70% with LISTEN (${b.winPct}%)`);
+  check(c.winPct >= 85 && d.winPct >= 55 && d.winPct <= 90, `60% ${c.winPct}, 50% ${d.winPct}`);
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);

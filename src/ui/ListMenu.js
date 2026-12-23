@@ -26,7 +26,9 @@ export default class ListMenu {
     this.items = (items || []).map((it) =>
       typeof it === 'string' || typeof it === 'number'
         ? { label: String(it), disabled: false, hint: null }
-        : { label: String(it?.label ?? it?.text ?? ''), disabled: !!it?.disabled, hint: it?.hint ? String(it.hint) : null, loud: Math.max(0, it?.loud | 0) },
+        : { label: String(it?.label ?? it?.text ?? ''), disabled: !!it?.disabled, hint: it?.hint ? String(it.hint) : null, loud: Math.max(0, it?.loud | 0),
+          // `gray`: drawn like a disabled row, but the cursor stops on it. `onStop` runs when it does.
+          gray: !!it?.gray, onStop: typeof it?.onStop === 'function' ? it.onStop : null },
     );
     if (this.items.length === 0) this.items.push({ label: '', disabled: false, hint: null });
     this.cols = Math.max(1, (opts.columns | 0) || 1);
@@ -91,7 +93,7 @@ export default class ListMenu {
       const r = Math.floor(i / this.cols);
       const lx = this.x + PAD + c * (colW + COL_GAP) + CURSOR_W;
       const ly = this.y + PAD + r * LINE_H + TEXT_DY;
-      return ui.add.text(lx, ly, it.label, textStyle(it.disabled ? COLORS.disabled : COLORS.text)).setDepth(this.depth + 2);
+      return ui.add.text(lx, ly, it.label, textStyle(it.disabled || it.gray ? COLORS.disabled : COLORS.text)).setDepth(this.depth + 2);
     });
     this.pips = this.items.flatMap((it, i) => Array.from({ length: it.loud || 0 }, (_, k) => {
       const l = this.labels[i];
@@ -130,6 +132,7 @@ export default class ListMenu {
     const c = i % this.cols;
     const r = Math.floor(i / this.cols);
     this.cursor.setPosition(this.x + PAD + c * (this.colW + COL_GAP), this.y + PAD + r * LINE_H + TEXT_DY);
+    if (this.items[i].onStop) this.items[i].onStop();
     if (this.hintText) this.hintText.setText(wrapWords(this.items[i].hint || '', this.hint.cols, this.hint.rows).join('\n'));
   }
 
@@ -165,7 +168,7 @@ export default class ListMenu {
       case 'left': if (this.cols > 1) this._move(0, -1); break;
       case 'right': if (this.cols > 1) this._move(0, 1); break;
       case 'confirm':
-        if (this.items[this.selected].disabled) {
+        if (this.items[this.selected].disabled || this.items[this.selected].gray) {
           sfx('cancel');
         } else {
           sfx('confirm');

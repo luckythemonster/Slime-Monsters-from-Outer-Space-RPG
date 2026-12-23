@@ -71,7 +71,7 @@ export default class MenuScene extends Phaser.Scene {
         case 'Equip': await this.equip(); break;
         case 'Status': await this.status(); break;
         case 'Save': await this.save(dog); return;
-        case 'Options': await runOptions(this.ui, services.settings, () => this.closed); break;
+        case 'Options': await runOptions(this.ui, services.settings, () => this.closed, this.state); break;
         case 'Quit': await this.quit(); return;
         default: break;
       }

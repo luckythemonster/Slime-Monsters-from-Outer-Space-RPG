@@ -15,6 +15,8 @@ import { beamAt, beamHits } from '../src/engine/Beams.js';
 import { Chatter, current } from '../src/engine/Chatter.js';
 import { PUDDLE_FLAG, canPour, isGap, isPuddle } from '../src/engine/Puddle.js';
 import { stepMs } from '../src/config.js';
+import { VIOLATIONS, PAGES, CASES, STAMPS, PAGES_PER_STAMP, COUNTS, stampPage } from '../src/engine/Paperwork.js';
+import { optionRows } from '../src/ui/Options.js';
 import { evaluate } from '../src/engine/Conditions.js';
 import { GameState } from '../src/engine/GameState.js';
 
@@ -273,6 +275,45 @@ group('chatter: talk that does not stop the player', (check) => {
   flags.flags.b = true;
   c.update(16, true);
   check(hushed === 1 && said[said.length - 1] === 'B', 'the story moves on: the old set is cut off and the new one starts');
+});
+
+group('deadline: the long clock, the hold and the floor', (check) => {
+  check(Deadline.formatClock(45, true) === '00:00:45' && Deadline.formatClock(3725, true) === '01:02:05' && Deadline.formatClock(0, true) === '00:00:00', 'it reads in hours');
+  const s = state();
+  Deadline.start(s, { label: 'EMBARGO', seconds: 45, long: true, hold: 'box', floor: 20, onFloor: 'ch05_no' });
+  check(Deadline.tag(s).text === 'EMBARGO: 00:00:45', Deadline.tag(s).text);
+  let asked = 0;
+  for (let i = 0; i < 8; i++) if (Deadline.tick(s, 250)) asked += 1;
+  check(Math.abs(s.vars.deadlineLeft - 43) < 1e-6 && asked === 0, `it runs, and it never ticks out loud (${s.vars.deadlineLeft}, ${asked})`);
+  Deadline.tick(s, 250, { busy: true });
+  check(Math.abs(s.vars.deadlineLeft - 43) < 1e-6, 'a window holds it');
+  let r = null; let n = 0; let at = 0;
+  for (let i = 0; i < 400; i++) { const x = Deadline.tick(s, 250); if (x) { r = x; n += 1; at = i; } }
+  check(r && r.floor === 'ch05_no' && n === 1 && s.vars.deadlineLeft === 20 && !s.vars.deadlineOut, `it stops at twenty, once: ${JSON.stringify(r)} ${n} ${at}`);
+  Deadline.start(s, { label: 'EMBARGO', seconds: 15, hold: true, floor: null });
+  check(Deadline.tag(s).text === 'EMBARGO: 00:00:15' && s.vars.deadlineFloor === undefined, 'a new number keeps what it is not told to change');
+  Deadline.tick(s, 250);
+  check(s.vars.deadlineLeft === 15, 'held is held');
+  Deadline.start(s, { label: 'EMBARGO', seconds: 1, hold: false });
+  for (let i = 0; i < 8; i++) r = Deadline.tick(s, 250) || r;
+  check(r.out === true && s.vars.deadlineOut === true, 'let go, it runs out');
+  Deadline.stop(s, 'LIFTED');
+  check(!Deadline.KEYS.some((k) => !['deadlineLabel', 'deadlineValue', 'deadlineOut'].includes(k) && s.vars[k] !== undefined), JSON.stringify(s.vars));
+});
+
+group('the grievance: the by-laws and the row in Options', (check) => {
+  VIOLATIONS.forEach((v, i) => {
+    const right = PAGES.filter((_, p) => stampPage(i, p).ok);
+    check(right.length === 1 && right[0].code === v.page, `${v.id}: one page fits`);
+    PAGES.forEach((p, k) => { const r = stampPage(i, k); check(r.ok || (typeof r.says === 'string' && r.says.length > 3 && r.turn === null), `${v.id} on ${p.code}: an answer`); });
+    const second = stampPage(i, 0, 1);
+    check(PAGES[second.turn].code === v.page, `${v.id}: after two she turns the page`);
+  });
+  check(PAGES.length === 9 && CASES.length === 3 && CASES.filter((c) => c.precedent).length === 1, 'nine pages, three cards, one precedent');
+  check(STAMPS * PAGES_PER_STAMP === 40 && COUNTS.length === STAMPS, 'forty pages');
+  const settings = { values: { timing: 'normal', difficulty: 'normal', music: 5, sfx: 5, textSpeed: 'normal' } };
+  const has = (st) => optionRows(settings, st).some((r) => r.label === 'NOTARIZE');
+  check(!has(null) && !has(state()) && !has(state({}, { ch05_grievance: true })) && has(state({}, { ch05_grievance: true, embargo: true })), 'the row is there while the form is, and not after the embargo');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

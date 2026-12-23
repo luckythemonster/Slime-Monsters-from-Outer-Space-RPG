@@ -586,7 +586,7 @@ group('scripts', (check) => {
         if (manifest && cmd.drop.sheet) check(!!manifest[cmd.drop.sheet], `script ${sid}: drop sheet "${cmd.drop.sheet}" in manifest`);
         if (manifest && cmd.drop.sheet && cmd.drop.anim) check(((manifest[cmd.drop.sheet] || {}).anims || []).some((a) => a.key === cmd.drop.anim), `script ${sid}: drop anim "${cmd.drop.anim}" belongs to sheet "${cmd.drop.sheet}"`);
       }
-      if (k === 'scene') check(['freefall', 'viewport', 'parking', 'networking'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
+      if (k === 'scene') check(['freefall', 'viewport', 'parking', 'networking', 'paperwork'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
       if (k === 'caption' && cmd.style !== undefined) check(CAPTION_STYLES.has(cmd.style), `script ${sid}: caption style "${cmd.style}"`);
       if (k === 'insert') {
         const ins = typeof cmd.insert === 'string' ? { sprite: cmd.insert } : cmd.insert;

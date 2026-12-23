@@ -79,6 +79,21 @@ const AUTO_MS = 60;
 const STATUS_RANK = ['KO', 'TARGETED', 'HIDING', 'CONFUSED', 'STUNNED', 'DAZED'];
 const PARTY_COLORS = { lucky: 0xff5fd2, phoenix: 0x8c8ca0, brian: 0x40c0ff, ryan: 0xb02828, diego: 0xd83030, warner: 0xf8d820 };
 
+/** The three hands of the silent bar, each its own color, and its arrow: 9x9, one pixel a cell. */
+const ARROW_COLORS = { left: 0xe88830, up: 0x5ca0f8, right: 0xff5fd2 };
+const ARROW = ['....#....', '...##....', '..#######', '.########', '..#######', '...##....', '....#....'];
+function arrow(scene, x, y, dir, color) {
+  const g = scene.add.graphics();
+  const cells = [];
+  ARROW.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === '#') cells.push(dir === 'left' ? [c, r + 1] : dir === 'right' ? [8 - c, r + 1] : [r + 1, c]); }));
+  g.fillStyle(0x141018, 1);
+  for (const [c, r] of cells) g.fillRect(c - 1, r - 1, 3, 3);
+  g.fillStyle(color, 1);
+  for (const [c, r] of cells) g.fillRect(c, r, 1, 1);
+  g.setPosition(Math.round(x), Math.round(y));
+  return g;
+}
+
 /** Columns of 8 px text that fit a window of width `w` with the usual 8 px padding. */
 const colsIn = (w) => Math.floor((w - 16) / CHAR_W);
 const MSG_COLS = Math.floor((LAYOUT.message.w - 8) / CHAR_W); // 29
@@ -169,7 +184,11 @@ class CursorMenu {
       const color = it.divider ? COLORS.disabled : (it.disabled ? COLORS.disabled : COLORS.text);
       // A divider with a name is a heading (-SYNC----); one with an empty name is a plain rule.
       const label = it.divider ? `-${String(it.label ?? 'SYNC').padEnd(cw / CHAR_W - 3, '-')}` : it.label;
-      this.labels.push(this.scene.add.text(lx, ly, label, textStyle(color)).setDepth(this.depth + 2));
+      // A label too long for its column of the grid (LINT ROLL, SPATULA) is set in small type, a word a line.
+      if (this.cols > 1 && String(label).length * CHAR_W > cw - 10 && hasSmallType(this.scene)) {
+        const words = String(label).split(' ');
+        words.forEach((w, k) => this.labels.push(smallText(this.scene, lx, ly + (words.length > 1 ? k * 8 - 4 : 0), w, color).setDepth(this.depth + 2)));
+      } else this.labels.push(this.scene.add.text(lx, ly, label, textStyle(color)).setDepth(this.depth + 2));
       // The small potato: the handle that fits, once the player has earned the hint (TALK's mercy).
       if (it.mark && !it.divider) this.marks.push(...potatoMark(this.scene, lx + String(label).length * CHAR_W + 4, ly, this.depth + 2));
       if (it.right !== undefined && it.right !== null && !it.divider) {
@@ -692,6 +711,24 @@ export default class BattleHUD {
     lamp.beat = -1;
   }
 
+  /**
+   * The silent bar's prompts under the big lamp, one arrow under each accent: gray until it is answered, green when it
+   * was stopped, dark red when it got out. `null` takes them down.
+   */
+  setHushPrompts(prompts) {
+    for (const o of this.hushObjs || []) o.destroy();
+    this.hushObjs = [];
+    if (!prompts || this.lamp.steps !== 13) return;
+    const pips = this.lamp.pips.filter((p) => p.accent);
+    const next = prompts.find((p) => p.done === null);
+    for (const p of prompts) {
+      const at = pips[p.accent];
+      if (!at) continue;
+      const color = p.done === null ? (p === next ? 0xf8f8f8 : ARROW_COLORS[p.dir]) : (p.done ? LAMP_COLORS.landed : LAMP_COLORS.missed);
+      this.hushObjs.push(arrow(this.scene, at.obj.x - 1, LAYOUT.lamp.bigY + 18, p.dir, color).setDepth(DEPTH.message + 5));
+    }
+  }
+
   /** The label under the big lamp: CRASH for a timed action, the count for a grid bar. */
   setLampLabel(text) {
     if (this.lamp.label) this.lamp.label.setText(text);
@@ -998,7 +1035,7 @@ export default class BattleHUD {
       if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); if (row.hpSmall) row.hpSmall.setText('').setVisible(false); return; }
       const color = c.ko ? COLORS.disabled : (c.uid === this.activeUid ? COLORS.yellow : (c.hp * 4 < c.maxHp ? COLORS.pink : COLORS.text));
       row.name.setText(c.name.toUpperCase().slice(0, 7)).setColor(color).setVisible(true);
-      const hpText = `${c.hp}/${c.maxHp}`;
+      const hpText = this.model.hush ? '--' : `${c.hp}/${c.maxHp}`; // nobody has HP in the silent bar: the word is the HP
       if (row.hpSmall && hpText.length > 5) {
         row.hp.setText('').setVisible(false);
         row.hpSmall.setText(hpText).setPosition(LAYOUT.status.hpX - hpText.length * SMALL_W, row.y).setVisible(true);
@@ -1101,16 +1138,18 @@ export default class BattleHUD {
    */
   async commandMenu(commands, selected = 0) {
     const L = LAYOUT.command;
-    const order = [0, 3, 1, 4, 2, 5];
+    // Two or three commands (the silent bar's HUSH and LISTEN) are one column, each with what it does.
+    const short = commands.length < 6;
+    const order = short ? commands.map((_, i) => i) : [0, 3, 1, 4, 2, 5];
     const items = order.map((i) => ({ ...commands[i] }));
     // A seventh command is a legend on the window's edge, on the cancel key (Lucky's BAJONKA). Cancel does nothing
     // on anyone else's window. While she cannot be called it prints the reason.
     const legend = commands.find((c) => c.legend) || null;
     let viaCancel = null;
     const menu = new CursorMenu(this, {
-      x: L.x, y: L.y, w: L.w, h: L.h, items, cols: 2, rows: 3, selected: Math.max(0, order.indexOf(selected)), cancelable: false, win: this.commandWin,
-      rowH: L.rowH, colW: L.colW, textDy: 0, // rows y 168 / 184 / 200, cursor columns x 16 / 64
-      onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else this.clearMessage(); },
+      x: L.x, y: L.y, w: L.w, h: L.h, items, cols: short ? 1 : 2, rows: 3, selected: Math.max(0, order.indexOf(selected)), cancelable: false, win: this.commandWin,
+      rowH: L.rowH, colW: short ? null : L.colW, textDy: 0, // rows y 168 / 184 / 200, cursor columns x 16 / 64
+      onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else if (short && it.desc) this.showMessage(it.desc); else this.clearMessage(); },
       onCancel: legend ? (m) => {
         if (legend.disabled) { sfx('cancel'); if (legend.reason) this.showMessage(legend.reason); return; }
         sfx('confirm'); viaCancel = legend.id; m.choose(-1);

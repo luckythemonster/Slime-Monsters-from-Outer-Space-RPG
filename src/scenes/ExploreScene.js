@@ -357,7 +357,8 @@ export default class ExploreScene extends Phaser.Scene {
   tickDeadline(delta) {
     if (!Deadline.isLive(this.state)) return;
     if (this.clockHolds === 0) {
-      const r = Deadline.tick(this.state, delta);
+      const r = Deadline.tick(this.state, delta, { busy: !!(services.ui && services.ui.isBusy()) });
+      if (r && typeof r.floor === 'string') this.floorScript = r.floor;
       if (r && r.out) audioCall('sfx', 'phone_buzz');
       else if (r && r.second) audioCall('sfx', 'tick', { volume: 0.5 });
     }
@@ -917,6 +918,8 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.chatter) this.chatter.update(delta, inControl);
     this.updateUnderBox(inControl);
     if (this.beams) this.beams.update(delta, inControl);
+    // A clock that has reached its floor runs its script, once the player is standing on a tile.
+    if (this.floorScript && inControl && !this.inputLocked && !this.player.moving) { const id = this.floorScript; this.floorScript = null; this.runner.run(id); return; }
     const frozen = this.inputLocked;
     if (!frozen) for (const e of this.entities.values()) if (e !== this.player) e.updateBehavior(time);
     if (this.solo && (this.inputLocked || (this.runner && this.runner.running) || (services.ui && services.ui.isBusy()))) { this.solo.update(time, true); return; }
@@ -1277,7 +1280,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     services.ui.closeAll();
-    for (const k of ['Battle', 'Menu', 'Freefall', 'Viewport', 'Parking', 'Networking']) {
+    for (const k of ['Battle', 'Menu', 'Freefall', 'Viewport', 'Parking', 'Networking', 'Paperwork']) {
       if (this.scene.isActive(k) || this.scene.isPaused(k) || this.scene.isSleeping(k)) this.scene.stop(k);
     }
     this.scene.start(key, data);
@@ -1296,6 +1299,7 @@ export default class ExploreScene extends Phaser.Scene {
    *   flash ms color / fade in|out ms / pan {x,y,ms} / follow id
    *   bend N        screen-border bulge: 28 TileSprite strips of a frozen snapshot for N frames
    *   tear px frames  panel tear: halves offset ±px with a 2 px gap, snap back with a 4 px shake
+   *   tilt N steps ms  the room leans N degrees, in steps (0 stands it up again)
    *   mosaic N      pixelate 1→16→1 over 2N frames (fade when filters are unavailable)
    */
   camera(fx) {
@@ -1315,6 +1319,7 @@ export default class ExploreScene extends Phaser.Scene {
       else if (fx.follow) { const e = this.entities.get(fx.follow) || this.follower(fx.follow); if (e) cam.startFollow(e, true, 1, 1); done(); }
       else if (fx.bend !== undefined) this.bend(fx.bend || 60).then(done, (err) => { console.warn('[camera] bend failed', err); done(); });
       else if (fx.tear !== undefined) this.tear(fx.tear || 6, fx.frames || 6).then(done, (err) => { console.warn('[camera] tear failed', err); done(); });
+      else if (fx.tilt !== undefined) this.tilt(fx.tilt, fx).then(done);
       else if (fx.mosaic !== undefined) this.mosaic(fx.mosaic || 10).then(done, (err) => { console.warn('[camera] mosaic failed', err); done(); });
       else done();
     });
@@ -1322,6 +1327,18 @@ export default class ExploreScene extends Phaser.Scene {
 
   /** Frames → ms at 60 fps, honouring ?fast=1. */
   frameMs(frames) { return scaleMs(Math.round((frames * 1000) / 60)); }
+
+  /** The room leans: `deg` degrees in `steps` jumps, each held. It stays there until something tilts it back. */
+  async tilt(deg, { steps = 5, ms = 900 } = {}) {
+    const cam = this.cameras.main;
+    const from = cam.rotation;
+    const to = (Number(deg) || 0) * (Math.PI / 180);
+    const n = Math.max(1, steps | 0);
+    for (let i = 1; i <= n && !this.leaving; i++) {
+      cam.setRotation(from + ((to - from) * i) / n);
+      await new Promise((resolve) => this.time.delayedCall(scaleMs(ms / n), resolve));
+    }
+  }
 
   /** Whole-pixel viewport shake. Resolves when it ends. */
   shake(ms, intensity = 0.01, px) {
