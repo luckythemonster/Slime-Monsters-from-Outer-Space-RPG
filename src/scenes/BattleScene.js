@@ -1977,17 +1977,19 @@ export default class BattleScene extends Phaser.Scene {
    * A line over an enemy's head: what it is saying (TALK reads it), its answer to a miss, or the question it asks
    * when Lucky says a name. It sits under the stage lip, clear of the list, and never off the screen.
    */
-  setBubble(v, text, { plain = false, small = false } = {}) {
+  setBubble(v, text, { plain = false, small = false, beside = false } = {}) {
     this.clearBubble(v.uid);
     // Small type (a room full of readers asking under its breath): six pixels a letter, when the sheet is in.
     const tiny = small && registerSmallType(this);
     const pitch = tiny ? smallPitch(this) : 8;
-    const cols = this.bubbles.size > 0 || this.model.targetable('enemy').filter((e) => e.talk).length > 1 ? 14 : 26;
+    // Beside: between the left wall and the enemy, under the stage bars, for a face the bubble must not cover.
+    const room = Math.round(v.root.x - v.w / 2) - 8;
+    const cols = beside ? Math.floor((room - 8) / pitch) : this.bubbles.size > 0 || this.model.targetable('enemy').filter((e) => e.talk).length > 1 ? 14 : 26;
     const lines = wrapWords(String(text), cols, 3);
     const w = Math.max(...lines.map((l) => l.length)) * pitch + 8;
     const h = lines.length * 10 + 4;
-    const y = Math.max(BUBBLE_TOP, Math.round(v.root.y - v.h - 2 - h));
-    const x = Math.max(4, Math.min(WIDTH - 4 - w, Math.round(v.root.x - w / 2)));
+    const y = beside ? BUBBLE_TOP + 8 : Math.max(BUBBLE_TOP, Math.round(v.root.y - v.h - 2 - h));
+    const x = beside ? 4 + room - w : Math.max(4, Math.min(WIDTH - 4 - w, Math.round(v.root.x - w / 2)));
     const back = this.add.rectangle(x, y, w, h, 0x10101c, 0.92).setOrigin(0, 0).setDepth(DEPTH.icons + 1).setStrokeStyle(1, plain ? 0xf8f8f8 : PALE_GREEN);
     const ink = plain ? COLORS.text : '#a8f0b8';
     const txt = tiny ? smallText(this, x + 4, y + 3, lines.join('\n'), ink).setDepth(DEPTH.icons + 2)
@@ -2004,11 +2006,12 @@ export default class BattleScene extends Phaser.Scene {
 
   clearBubbles() { for (const uid of [...this.bubbles.keys()]) this.clearBubble(uid); }
 
-  /** `bubble`: the enemy's line goes up and stays for the turn. An answer to a miss is read, then it goes. */
+  /** `bubble`: the enemy's line goes up and stays for the turn (no text takes it down). An answer to a miss is read, then it goes. */
   async showBubble(ev) {
     const v = this.actors.get(ev.who);
     if (!v) return;
-    this.setBubble(v, ev.text);
+    if (!ev.text) { this.clearBubble(ev.who); return; }
+    this.setBubble(v, ev.text, { beside: !!ev.beside });
     if (ev.answer) {
       await this.wait(readMs(ev.text, 900));
       this.clearBubble(ev.who);

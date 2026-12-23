@@ -4670,14 +4670,14 @@ group('ch5: The Audit', (check) => {
   m.act('phoenix', { cmd: 'cards', cards: ['beta_testing', 'audio_wellness', 'proactively'] });
   check(m.stageBars.left.value === 62 && !hasStatus(m.find('kevin'), 'PROCESSING') && saysOf(m).includes(`kevin: ${AUDIT_SLIPS[66]}`), 'the second one off the topic does not stop him, and at 66 he says something in his own voice');
   until(m, () => m.round >= 3);
-  check(m.stageBars.right.value === AUDIT.findings.normal, 'so he writes it down: FINDINGS 20');
+  check(m.stageBars.right.value === AUDIT.findings.normal, 'so he writes it down: FINDINGS 25');
   // A whole one: the comic's page.
   const w = audit('fit', { rng: makeRng(4) });
   const said = saysOf(w);
   check(w.result === 'win' && w.rewards.xp === 150 && !w.rewards.money, `won, 150 XP and no money (${w.result}, ${w.rewards && w.rewards.xp})`);
   check(said[said.length - 1] === "phoenix: Close the ticket, Kevin. Let's touch base offline in Q4. Pivot." && said.includes('kevin: My... my metrics?'), 'and it ends on the last line of the page');
   const l = audit('fragment', { rng: makeRng(4) });
-  check(l.result === 'lose' && l.round === 5, `fragments never stop him: FINDINGS 100 in round five (${l.result}, ${l.round})`);
+  check(l.result === 'lose' && l.round === 4, `fragments never stop him: FINDINGS 100 in round four (${l.result}, ${l.round})`);
   const cells = {};
   for (const [policy, difficulty] of [['fit', 'easy'], ['fit', 'normal'], ['fit', 'hard'], ['any', 'easy'], ['any', 'normal'], ['any', 'hard'], ['fragment', 'easy']]) {
     let wins = 0, rounds = 0, found = 0;

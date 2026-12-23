@@ -695,6 +695,10 @@ and `decide()` holds the enemy to it).
   auto-advance the panel plays `suggest()`; `__slime.cards = 'fit' | 'any' | 'fragment'` picks how.
 - **PROCESSING** costs a turn. **`"music": null`** on an encounter is a fight with no song.
 - A noise word carries `reset`, `text` and `colors` into the fight (section 4).
+- **The question.** `{ type: 'bubble', who, text, beside: true }` puts an enemy's bubble between the left wall and its body, under the
+  stage bars, so it covers neither. `text: null` takes it down.
+- **A set.** `SETS` in `src/ui/BattleBackground.js` holds painted things that stand once in front of a background's repeating tile (the
+  front door). A set goes with the room at Toon 4.
 
 ## 9. Debug API (required; tests depend on it)
 

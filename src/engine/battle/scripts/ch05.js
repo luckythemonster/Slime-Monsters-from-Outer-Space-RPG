@@ -8,7 +8,7 @@ import { TOPICS } from '../Cards.js';
 const TIP = { tip: true };
 
 /** The audit's own numbers. `findings` is what a turn of his is worth, by difficulty. */
-export const AUDIT = { script: 100, limit: 100, findings: { easy: 14, normal: 20, hard: 24 }, slips: [66, 33] };
+export const AUDIT = { script: 100, limit: 100, findings: { easy: 14, normal: 25, hard: 34 }, slips: [66, 33] };
 /** What he asks, over his head. The SETLIST says it too, beside his name. */
 export const AUDIT_ASKS = { noise: 'Vzzt. Explain the noise.', lease: 'Vzzt. Explain the lease.', metrics: 'Vzzt. Explain the metrics.' };
 export const AUDIT_LINES = [
@@ -45,7 +45,7 @@ function ch05_the_audit() {
     m.cardTopic = last;
     m.setSetlistNote({ text: `ASKS: ${TOPICS[last]}` });
     const k = kevin(m);
-    if (k) m.emit({ type: 'bubble', who: k.uid, text: AUDIT_ASKS[last], state: last });
+    if (k) m.emit({ type: 'bubble', who: k.uid, text: AUDIT_ASKS[last], state: last, beside: true });
   };
   return {
     onStart(m) {
@@ -75,7 +75,7 @@ function ch05_the_audit() {
         m.finisher.reason = null;
         m.cardTopic = null;
         m.setSetlistNote({ text: 'ASKS: NOTHING' });
-        if (k) m.inflict(k, 'PROCESSING', 1);
+        if (k) { m.emit({ type: 'bubble', who: k.uid, text: null }); m.inflict(k, 'PROCESSING', 1); }
         m.text('He looks at the clipboard. There is nothing else on it.');
         return;
       }

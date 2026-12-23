@@ -469,20 +469,10 @@ const PATTERNS = {
   },
   /** Phoenix's front door, from inside: a plain door, a chain, and one line of cold light under it that breathes. */
   doorway(ctx, phase, ox) {
-    px(ctx, ox, 0, '#48281c', TILE, TILE);                                          // the wall by the door
-    for (let y = 3; y < TILE; y += 8) px(ctx, ox, y, '#2a1a1a', TILE, 1);
-    px(ctx, ox + 14, 4, PAL.outline, 36, 56);                                       // the frame
-    px(ctx, ox + 16, 6, '#d8d8e0', 32, 52);                                         // the door
-    for (const [dx, dy] of [[19, 10], [34, 10], [19, 34], [34, 34]]) {
-      px(ctx, ox + dx, dy, '#8c8ca0', 11, 20);
-      px(ctx, ox + dx + 1, dy + 1, '#b8b8cc', 10, 19);
-    }
-    px(ctx, ox + 43, 31, '#5c6068', 3, 3);                                          // the knob
-    for (let i = 0; i < 6; i++) px(ctx, ox + 38 + i * 2, 24 + (i % 2), '#5c6068');  // the chain
-    px(ctx, ox, 60, '#141018', TILE, 4);                                            // the floor
-    const glow = ['#24386c', '#24386c', '#40c0ff', '#40c0ff', '#c8d8f0', '#40c0ff', '#40c0ff', '#24386c'][phase];
-    px(ctx, ox + 16, 58, glow, 32, 1);
-    px(ctx, ox + 12, 60, phase > 1 && phase < 7 ? '#24386c' : '#1a0a2a', 40, 1);
+    px(ctx, ox, 0, '#2a1a1a', TILE, TILE);                                          // the wall by the door, in the dark
+    for (let x = 0; x < TILE; x += 16) { px(ctx, ox + x, 0, '#341f1c', 8, TILE); px(ctx, ox + x + 3, 0, '#48281c', 1, TILE); }
+    for (let y = 6; y < TILE; y += 16) for (let x = 11; x < TILE; x += 16) px(ctx, ox + x, y + ((x >> 4) % 2) * 8, '#48281c', 2, 2);
+    if (phase >= 0) px(ctx, ox, 63, '#24181c', TILE, 1);
   },
   /** Lot C: asphalt at night, painted stalls, one sodium lamp, and the generator's light breathing in the corner. */
   lot(ctx, phase, ox) {
@@ -607,6 +597,37 @@ export function ensureBackgroundTexture(scene, id) {
   return key;
 }
 
+/**
+ * A set piece: one painted thing that stands in front of a background's tile and does not repeat. `x`, `y` are its
+ * place on the screen. It is gone at Toon 4, with the room.
+ */
+const SETS = {
+  /** The front door, open, and the hall behind it with its one tube light. */
+  doorway: {
+    x: 84, y: 22, w: 88, h: 126,
+    paint(ctx) {
+      px(ctx, 0, 0, PAL.outline, 88, 126);                                    // the frame
+      px(ctx, 1, 1, '#7c4c2c', 86, 125);
+      px(ctx, 3, 3, '#48281c', 82, 123);
+      px(ctx, 6, 6, PAL.outline, 76, 120);
+      px(ctx, 7, 7, '#30303c', 74, 92);                                       // the hall: its far wall
+      px(ctx, 7, 62, '#24242e', 74, 37);
+      px(ctx, 7, 61, '#505878', 74, 1);
+      px(ctx, 24, 9, '#c8d8f0', 40, 3);                                       // the tube, and what it lights
+      px(ctx, 20, 12, '#3c3c58', 48, 4);
+      px(ctx, 28, 16, '#363648', 32, 6);
+      px(ctx, 7, 99, '#141018', 74, 27);                                      // the floor
+      for (let y = 101; y < 126; y += 6) px(ctx, 7, y, '#1a1a2a', 74, 1);
+      px(ctx, 7, 7, '#d8d8e0', 13, 119);                                      // the door, open, on its edge
+      px(ctx, 19, 7, '#8c8ca0', 1, 119);
+      px(ctx, 10, 14, '#b8b8cc', 6, 42);
+      px(ctx, 10, 66, '#b8b8cc', 6, 48);
+      px(ctx, 16, 60, '#5c6068', 3, 4);                                       // the knob
+      for (let i = 0; i < 9; i++) px(ctx, 20 + (i % 2), 40 + i * 2, '#8c8ca0'); // the chain, hanging
+    },
+  },
+};
+
 export default class BattleBackground {
   /**
    * @param {Phaser.Scene} scene
@@ -624,6 +645,7 @@ export default class BattleBackground {
     this.scrollY = 0;
     this.sprite = null;
     this.strips = null;
+    this.set = null;
     this.warp = 0;
     this.setId(id);
   }
@@ -659,10 +681,22 @@ export default class BattleBackground {
     } else {
       this.sprite = this.scene.add.tileSprite(0, 0, W, H, this.key, 'p0').setOrigin(0, 0).setDepth(this.depth);
     }
+    const set = SETS[this.effectiveId()];
+    if (set) {
+      const key = `bgset_${this.effectiveId()}`;
+      if (!this.scene.textures.exists(key)) {
+        const tex = this.scene.textures.createCanvas(key, set.w, set.h);
+        set.paint(tex.context);
+        tex.refresh();
+      }
+      // Added after the tile at the same depth, so it stands in front of it and behind everything else.
+      this.set = this.scene.add.image(set.x, set.y, key).setOrigin(0, 0).setDepth(this.depth);
+    }
     this.applyPhase();
   }
 
   destroyObjects() {
+    if (this.set) { this.set.destroy(); this.set = null; }
     if (this.sprite) { this.sprite.destroy(); this.sprite = null; }
     if (this.strips) { for (const s of this.strips) s.destroy(); this.strips = null; }
   }
