@@ -40,6 +40,8 @@
     { "insert": { "sprite": "obj_claim_form", "text": "CAUSE OF LOSS: TENANT NOISE. It is already typed." } },
     { "say": "My brain thinks it's blaming us for something that hasn't happened yet.", "who": "phoenix", "portrait": "phoenix_melting" },
     { "say": "It saves time.", "who": "adjuster" },
+    { "say": "Sit down for a minute first. A rested claimant is easier to read.", "who": "adjuster" },
+    { "party": { "heal": true} },
     { "battle": "ch06_adjuster", "onLose": "gameover", "onWin": [
       { "say": "I will put: ACT OF GOD.", "who": "adjuster" },
       { "sfx": "stamp" },

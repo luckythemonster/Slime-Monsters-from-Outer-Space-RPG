@@ -42,7 +42,7 @@
     {"id": "pod", "type": "object", "sprite": "obj_pod_tether", "x": 14, "y": 7, "solid": true, "w": 2, "footprint": [2, 2], "script": "ch06_search_pod"},
     {"id": "diego", "type": "npc", "sprite": "diego", "x": 12, "y": 9, "facing": "down", "behavior": "static", "script": "ch06_quiet", "condition": "!flags.ch06_puddled"},
     {"id": "sticky", "type": "npc", "sprite": "sticky", "x": 14, "y": 9, "facing": "left", "behavior": "static", "script": "ch06_quiet_sticky"},
-    {"id": "phoenix", "type": "npc", "sprite": "phoenix", "x": 4, "y": 9, "facing": "left", "behavior": "static", "script": "ch06_quiet", "condition": "!flags.ch06_puddled"},
+    {"id": "phoenix", "type": "npc", "sprite": "phoenix", "x": 4, "y": 5, "facing": "left", "behavior": "static", "script": "ch06_quiet", "condition": "!flags.ch06_puddled"},
     {"id": "diego_couch", "type": "npc", "sprite": "diego", "x": 5, "y": 7, "facing": "right", "behavior": "static", "condition": "flags.ch06_puddled"},
     {"id": "edge_n", "type": "object", "x": 10, "y": 2, "solid": true, "script": "ch06_look_edge"},
     {"id": "edge_w", "type": "object", "x": 1, "y": 7, "solid": true, "script": "ch06_look_edge"},

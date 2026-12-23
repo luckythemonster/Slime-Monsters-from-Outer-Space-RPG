@@ -149,6 +149,6 @@ export default class Card {
   }
 
   debugState() {
-    return { type: 'card', state: this.state, aside: this.aside ? this.aside.text : null };
+    return { type: 'card', state: this.state, canSkip: !!this.canSkip, aside: this.aside ? this.aside.text : null };
   }
 }

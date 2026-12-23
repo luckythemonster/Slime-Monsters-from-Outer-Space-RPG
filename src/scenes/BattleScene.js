@@ -630,9 +630,11 @@ export default class BattleScene extends Phaser.Scene {
       const view = this.actors.get(c.uid);
       const cx = centers[i];
       if (!view) return;
-      view.baseX = cx; view.baseY = FEET_Y;
-      if (instant) view.root.setPosition(cx, FEET_Y);
-      else this.tweens.add({ targets: view.root, x: cx, y: FEET_Y, duration: scaleMs(150), onUpdate: () => { view.root.x = Math.round(view.root.x); } });
+      // One who is too big for the room stands lower: his head is at the band's feet and his boots are off the screen.
+      const y = FEET_Y + ((c.traits && c.traits.sink) || 0);
+      view.baseX = cx; view.baseY = y;
+      if (instant) view.root.setPosition(cx, y);
+      else this.tweens.add({ targets: view.root, x: cx, y, duration: scaleMs(150), onUpdate: () => { view.root.x = Math.round(view.root.x); } });
     });
     for (const view of this.actors.values()) if (view.c.side === 'party') this.placeActor(view);
   }
@@ -2169,8 +2171,8 @@ export default class BattleScene extends Phaser.Scene {
     // The words the band has thrown go toward him, and the amps would if they were not tied down.
     if (i >= 2) for (const w of [...this.words]) this.tweens.add({ targets: w, x: 128, y: 96, duration: scaleMs(500), onUpdate: () => { w.x = Math.round(w.x); w.y = Math.round(w.y); } });
     const x = LETTERS.x + i * LETTERS.step;
-    const has = this.textures.exists('letter_chord');
-    const o = has ? this.add.image(x, -28, 'letter_chord', { D: 0, O: 1, M: 2 }[ev.letter] ?? 1).setOrigin(0, 0)
+    const has = this.textures.exists('letter_chord_b');
+    const o = has ? this.add.image(x, -28, 'letter_chord_b', { D: 0, O: 1, M: 2 }[ev.letter] ?? 1).setOrigin(0, 0)
       : this.add.text(x, -28, ev.letter, { fontFamily: PIXEL_FONT, fontSize: '16px', color: '#c8ccd4', resolution: 1 }).setOrigin(0, 0);
     o.setDepth(DEPTH.word - 1);
     this.letters = this.letters || [];
@@ -2190,6 +2192,7 @@ export default class BattleScene extends Phaser.Scene {
     this.hud.setLegend(null);
     this.hud.setTear(2);
     this.hud.refresh();
+    this.hud.showOneLine();
     const v = this.actors.get(ev.who);
     if (v && this.anims.exists(`${v.sheet.key}_ready`)) v.sprite.play(`${v.sheet.key}_ready`);
     this.shakeFor(1, 60 * 60 * 1000);

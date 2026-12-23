@@ -64,7 +64,7 @@
     {"id": "dolly_b", "type": "enemy", "sprite": "dolly_map", "x": 14, "y": 21, "facing": "down", "encounter": "ch06_landing", "behavior": "idle", "setOnWin": "flags.cleared_ch06_landing", "condition": "!flags.cleared_ch06_landing"},
     {"id": "washer", "type": "enemy", "sprite": "washer_map", "x": 2, "y": 9, "facing": "down", "encounter": "ch06_spin_cycle", "behavior": "idle", "setOnWin": "flags.cleared_ch06_spin_cycle", "condition": "!flags.cleared_ch06_spin_cycle"},
     {"id": "sign_b", "type": "enemy", "sprite": "exit_sign_map", "x": 3, "y": 9, "facing": "down", "encounter": "ch06_spin_cycle", "behavior": "idle", "setOnWin": "flags.cleared_ch06_spin_cycle", "condition": "!flags.cleared_ch06_spin_cycle"},
-    {"id": "frame_sign", "type": "object", "sprite": "obj_frame_sign", "x": 5, "y": 1, "solid": false, "script": "ch06_look_frame"},
+    {"id": "frame_sign", "type": "object", "sprite": "obj_frame_sign_wall", "x": 5, "y": 1, "solid": false, "script": "ch06_look_frame"},
     {"id": "notice", "type": "trigger", "x": 5, "y": 2, "w": 1, "h": 4, "script": "ch06_notice", "condition": "!flags.ch06_noticeSeen"},
     {"id": "bajonka", "type": "save", "sprite": "bajonka", "x": 7, "y": 2, "facing": "down", "script": "ch06_save"},
     {"id": "adjuster", "type": "npc", "sprite": "adjuster_map", "x": 11, "y": 2, "facing": "down", "behavior": "static", "stays": true, "script": "ch06_adjuster_door", "condition": "!flags.ch06_adjusted"},

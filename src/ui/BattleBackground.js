@@ -615,7 +615,7 @@ const PLANET_R = [0, 15, 27, 43, 64, 92, 210];
 function paintPlanet(ctx, size) {
   const R = PLANET_R[size], cx = size === 6 ? 128 : 176 - size * 6, cy = size === 6 ? 130 : 52 + size * 4;
   const field = ['#3c8c40', '#3c8c40', '#1c8c48', '#3c8c40', '#c89060', '#1c8c48', '#3c8c40', '#3c8c40', '#1c8c48', '#3c8c40', '#3c5c9c'];
-  for (let y = Math.max(0, cy - R); y < Math.min(150, cy + R); y++) for (let x = Math.max(0, cx - R); x < Math.min(W, cx + R); x++) {
+  for (let y = Math.max(0, cy - R); y < Math.min(H, cy + R); y++) for (let x = Math.max(0, cx - R); x < Math.min(W, cx + R); x++) {
     const dx = (x + 0.5 - cx) / R, dy = (y + 0.5 - cy) / R, q = dx * dx + dy * dy;
     if (q > 1) continue;
     const k = 1 / (0.45 + Math.sqrt(1 - q)), n = size === 6 ? 14 : 9;
@@ -661,7 +661,7 @@ export function ensureBackgroundTexture(scene, id) {
  * place on the screen. It is gone at Toon 4, with the room.
  */
 const SETS = {
-  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`ch06_sky_${n}`, { x: 0, y: 0, w: 256, h: 150, paint: (ctx) => paintPlanet(ctx, n) }])),
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`ch06_sky_${n}`, { x: 0, y: 0, w: 256, h: H, paint: (ctx) => paintPlanet(ctx, n) }])),
   /** The front door, open, and the hall behind it with its one tube light. */
   doorway: {
     x: 84, y: 22, w: 88, h: 126,

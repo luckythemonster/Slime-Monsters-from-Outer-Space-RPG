@@ -10529,6 +10529,28 @@
       }
     ]
   },
+  "letter_chord_b": {
+    "type": "spritesheet",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 3,
+    "names": [
+      "D",
+      "O",
+      "M"
+    ],
+    "anims": [
+      {
+        "key": "letter_chord_b_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "librarian": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -23677,6 +23699,26 @@
       }
     ]
   },
+  "obj_frame_sign_wall": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_frame_sign_wall_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_fridge_door": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -24354,6 +24396,46 @@
           1
         ],
         "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_move_out": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 56,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_move_out_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_move_out_done": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 56,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_move_out_done_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
         "repeat": -1,
         "flipX": false
       }

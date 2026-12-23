@@ -86,6 +86,7 @@
   "ch06_setup": [
     { "camera": { "fade": "out", "ms": 300} },
     { "set": { "flags.ch06_rigged": true} },
+    { "party": { "heal": true} },
     { "teleport": { "map": "ch06_roof", "x": 12, "y": 15, "facing": "up", "fade": false} },
     { "sfx": "amp_drag" },
     { "wait": 300},

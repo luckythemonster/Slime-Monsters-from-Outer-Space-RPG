@@ -4585,7 +4585,7 @@
     "drops": [],
     "boss": true,
     "bar": {"id": "GRAVITY", "start": 0, "max": 100, "win": -1, "lose": null},
-    "traits": {"unmoved": "ch06_dealt", "actsLast": true},
+    "traits": {"unmoved": "ch06_dealt", "actsLast": true, "sink": 38},
     "dog": false,
     "schedule": ["ring", "o2", "o3", "o4", "o5", "m", "rest", "rest", "rest", "rest"],
     "talk": {

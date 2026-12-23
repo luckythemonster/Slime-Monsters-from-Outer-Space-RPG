@@ -26,6 +26,7 @@ import * as Pitch from '../src/engine/Networking.js';
 import { isLocked, wornBeforeVar } from '../src/engine/Party.js';
 import { SONGS, ALIASES } from '../src/audio/songs/index.js';
 import { mapMusic } from '../src/engine/Audio.js';
+import { slideAll, flipped } from '../src/engine/Lean.js';
 import { nodeState, buyNode, grid, findNode, practicing } from '../src/engine/Practice.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -1039,9 +1040,13 @@ group('nobody sees Bajonka do anything', (check) => {
     }
   };
   for (const cmds of Object.values(scripts)) collect(cmds);
+  // Lucky's amendment (docs/STORY_BIBLE.md, voice rules): she can do regular dog stuff where anybody can see it. This is
+  // the list, by the animation's name. A new one is something any dog does.
+  const DOG_STUFF = new Set(['chew']);
   const scan = (cmds, sid, dark) => {
     for (const cmd of cmds || []) {
       for (const k of ['move', 'anim', 'drop']) {
+        if (k === 'anim' && cmd.anim && DOG_STUFF.has(cmd.anim.key)) continue;
         if (cmd[k] && dogIds.has(cmd[k].who)) check(dark, `script ${sid}: ${k} on Bajonka ("${cmd[k].who}") with the lights on; wrap it in a blackout`);
       }
       const inner = dark || cmd.blackout !== undefined;
@@ -1334,14 +1339,139 @@ group('the NEXT line', (check) => {
     ['ch05_apartment', { ch05_furDone: true, ch05_hummed: true, ch05_day21: true, ch05_loophole: true, ch05_recycled: true, ch05_day29: true, ch05_plate: true }],
     ['ch05_hall', { ch05_furDone: true, ch05_hummed: true, ch05_day21: true, ch05_plate: true }],
     ['ch05_apartment', { ch05_furDone: true, ch05_loophole: true, ch05_day29: true, ch05_plate: true, ch05_filed: true, ch05_finalMinute: true }],
+    ['ch06_apartment', { ch06_leanTaught: true }],
+    ['ch06_apartment', { ch06_leanTaught: true, ch06_depositHeld: true, ch06_patched: true, ch06_scraped: true, ch06_receipt: true }],
+    ['ch06_hall', { ch06_leanTaught: true }],
+    ['ch06_hall', { ch06_leanTaught: true, ch06_depositHeld: true }],
+    ['ch06_closet', { ch06_leanTaught: true, ch06_depositHeld: true }],
+    ['ch06_stairs', { ch06_leanTaught: true }],
+    ['ch06_stairs', { ch06_leanTaught: true, cleared_ch06_landing: true }],
+    ['ch06_stairs', { ch06_leanTaught: true, cleared_ch06_landing: true, cleared_ch06_spin_cycle: true }],
+    ['ch06_stairs', { ch06_leanTaught: true, cleared_ch06_landing: true, cleared_ch06_spin_cycle: true, ch06_noticeSeen: true, ch06_adjusted: true }],
+    ['ch06_roof', { ch06_golem: true, ch06_broadcast: true }],
+    ['ch06_asteroid', { ch06_debris: true }],
   ];
   for (const [mapId, flags] of spine) {
     const e = shows(mapId, flags);
     check(!!e, `${mapId} with ${Object.keys(flags).join(', ')}: NEXT says ${e ? `"${e.hint}"` : 'nothing'}`);
   }
   check(!shows('ch05_apartment', { ch05_day29: true, ch05_plate: true, ch05_filed: true, ch05_finalMinute: true, ch05_served: true, ch05_drained: true })?.hint, 'three seconds left: NEXT is blank, and nobody has to say it');
+  check(!shows('ch06_asteroid', { ch06_debris: true, ch06_guitarLost: true })?.hint, 'after the case, nothing tells Lucky where to go');
   check(/dust cover/.test((shows('ch04_backstage', { ch04_kaboom: true }) || {}).hint || ''), 'backstage before the riser: the dust cover opens the wings, and NEXT says so');
   check(!shows('ch04_grounds', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true, ch04_finalStarted: true }), 'after the final starts, the festival says nothing');
+});
+
+// ---------------------------------------------------------------------------------------------
+// Chapter 6 (docs/chapters/CH06_DESIGN.md "Tests").
+
+group('the lean leaves a way through', (check) => {
+  // Every map that leans, in every state its loose things can be in: the player can get to every door and everything
+  // that can be read, and is never shut in. "Eventually" is a few low notes. Enemies are walked into, so they are floor.
+  const DIRS4 = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+  const FLAGS = {
+    ch06_apartment: [{}, { ch06_depositHeld: true, ch06_kicked: true }, { ch06_depositHeld: true, ch06_kicked: true, ch06_patched: true }],
+    ch06_hall: [{}], ch06_stairs: [{}, { ch06_adjusted: true, ch06_noticeSeen: true }],
+  };
+  const leaning = Object.entries(maps).filter(([id, m]) => m.lean && !/^dev/.test(id));
+  check(leaning.length === 3 && leaning.every(([id]) => FLAGS[id]), `the maps that lean: ${leaning.map(([id]) => id).join()}`);
+  for (const [id, m] of leaning) for (const extra of FLAGS[id] || []) {
+    const tag = `${id}${Object.keys(extra).length ? ` (${Object.keys(extra).join(', ')})` : ''}`;
+    const state = new GameState({ characters, items, equipment, start }, null).newGame();
+    Object.assign(state.flags, { ch6Started: true, ch06_ampsUp: true, ch06_leanTaught: true, cleared_ch06_landing: true, cleared_ch06_spin_cycle: true, ...extra });
+    check(evaluate(m.lean.condition, state), `${tag}: it leans`);
+    const width = m.layers.ground[0].length, height = m.layers.ground.length;
+    const solid = new Uint8Array(width * height);
+    for (const name of ['ground', 'deco']) (m.layers[name] || []).forEach((row, y) => [...row].forEach((ch, x) => { const t = ch !== ' ' && manifest[m.tileset].tiles[m.legend[ch]]; if (t && t.solid) solid[y * width + x] = 1; }));
+    const here = (m.entities || []).filter((e) => e.condition === undefined || evaluate(e.condition, state));
+    const box = (e) => { const [w, h] = e.footprint || [e.w || 1, 1]; const out = []; for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) out.push([e.x + i, e.y - j]); return out; };
+    const loose = here.filter((e) => e.loose), fixed = here.filter((e) => !e.loose && e.type !== 'exit' && e.type !== 'trigger' && e.type !== 'enemy' && e.solid !== false);
+    const doors = here.filter((e) => e.type === 'exit');
+    const shut = new Set(fixed.flatMap(box).map((p) => p.join()));
+    const wall = (x, y) => x < 0 || y < 0 || x >= width || y >= height || !!solid[y * width + x] || shut.has(`${x},${y}`);
+    // The two states it settles into (and the one it starts in).
+    const floors = [{ down: m.lean.start, at: loose.map((e) => ({ id: e.id, x: e.x, y: e.y, w: e.w || 1, h: 1 })) }];
+    const noDoor = (x, y) => wall(x, y) || doors.some((d) => x >= d.x && x < d.x + (d.w || 1) && y >= d.y && y < d.y + (d.h || 1));
+    for (let n = 0; n < 5; n++) {
+      const prev = floors[floors.length - 1], down = flipped(prev.down);
+      const to = slideAll(prev.at, [], down, noDoor).things;
+      floors.push({ down, at: prev.at.map((t) => ({ ...t, x: to.get(t.id).x, y: to.get(t.id).y })) });
+    }
+    const flood = (floor, seeds) => {
+      const full = new Set(floor.at.flatMap((t) => box({ ...t, footprint: null })).map((p) => p.join()));
+      const out = new Set(seeds.filter((s) => { const [x, y] = s.split(',').map(Number); return !wall(x, y) && !full.has(s); }));
+      const q = [...out];
+      while (q.length) { const [x, y] = q.pop().split(',').map(Number); for (const [dx, dy] of DIRS4) { const k = `${x + dx},${y + dy}`; if (!out.has(k) && !wall(x + dx, y + dy) && !full.has(k)) { out.add(k); q.push(k); } } }
+      return { out, full };
+    };
+    const ins = [m.spawn, ...Object.values(maps).flatMap((o) => (o.entities || []).filter((e) => e.type === 'exit' && e.to && e.to.map === id).map((e) => e.to))].filter((p) => !wall(p.x, p.y)).map((p) => `${p.x},${p.y}`); // a door you cannot have come through yet is not a way in
+    const beside = (e, set) => box(e).some(([x, y]) => set.has(`${x},${y}`) || DIRS4.some(([dx, dy]) => set.has(`${x + dx},${y + dy}`)));
+    for (const from of new Set(ins)) {
+      let at = [from];
+      const met = new Set();
+      for (const floor of floors) {
+        const { out } = flood(floor, at);
+        at = [...out];
+        for (const e of [...fixed.filter((x) => x.script), ...doors]) if (beside(e, out)) met.add(e.id);
+        for (const e of floor.at) if (beside(e, out)) met.add(e.id);
+      }
+      const missed = [...fixed.filter((e) => e.script), ...doors, ...loose].filter((e) => !met.has(e.id)).map((e) => e.id);
+      check(missed.length === 0, `${tag}: from ${from}, everything can be got to; not: ${missed.join()}`);
+    }
+    // Wherever the player is standing when the floor settles, a door is a few notes away.
+    const last = floors.length - 1;
+    for (let i = last - 1; i <= last; i++) {
+      const open = [];
+      const full = new Set(floors[i].at.flatMap((t) => box({ ...t, footprint: null })).map((p) => p.join()));
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (!wall(x, y) && !full.has(`${x},${y}`)) open.push(`${x},${y}`);
+      const reach = flood(floors[i], ins.map(String)).out;
+      const stuck = open.filter((k) => !reach.has(k)).filter((k) => { let at = [k]; for (const f of [floors[i], floors[i === last ? last - 1 : last], floors[i]]) at = [...flood(f, at).out]; return !doors.some((d) => beside(d, new Set(at))); });
+      const real = stuck.filter((k) => flood({ at: [] }, ins).out.has(k));
+      check(real.length === 0, `${tag}: nobody is shut in when it leans ${floors[i].down}: ${real.slice(0, 6).join(' ')}`);
+    }
+  }
+});
+
+group('canon (chapter 6)', (check) => {
+  const says = [];
+  const strings = [];
+  const walk = (v, where) => { if (typeof v === 'string') strings.push({ text: v, where }); else if (Array.isArray(v)) v.forEach((x) => walk(x, where)); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`); };
+  const collect = (cmds, id) => {
+    for (const cmd of cmds || []) {
+      if (cmd.say !== undefined) says.push({ who: cmd.who || 'narrator', text: cmd.say, id });
+      for (const key of ['then', 'else', 'onWin', 'onLose']) if (Array.isArray(cmd[key])) collect(cmd[key], id);
+      if (Array.isArray(cmd.choice)) for (const opt of cmd.choice) collect(opt.then, id);
+    }
+  };
+  for (const [id, cmds] of Object.entries(scripts)) if (id.startsWith('ch06_')) { collect(cmds, id); walk(cmds, id); }
+  for (const [id, m] of Object.entries(maps)) if (id.startsWith('ch06_')) walk({ name: m.name, next: m.next, entities: m.entities }, id);
+  for (const id of ['moving_dolly', 'exit_sign', 'loose_washer', 'claims_adjuster', 'kurt']) { check(!!enemies[id], `enemy ${id}`); walk(enemies[id], `enemies.${id}`); }
+  check(says.length > 90, `the sweep found the chapter: ${says.length} lines`);
+  const battle = readFileSync(path.join(ROOT, 'src', 'engine', 'battle', 'scripts', 'ch06.js'), 'utf8');
+  const has = (who, text) => says.some((l) => l.who === who && l.text === text);
+  // The comic, word for word (docs/comic-outlines/).
+  for (const [who, text] of [
+    ['diego', 'Did I do that?'],
+    ['lucky', 'God does not want an apartment in Minneapolis!'],
+    ['lucky', 'Bajonka... where is the case? Where is my guitar?'],
+    ['phoenix', 'My brain thinks the landlord is going to claim this was our fault. We are never getting that deposit back.'],
+    ['lucky', "Get the synth in the pod. We're finding Laserstein. And we're getting a new guitar."],
+  ]) check(has(who, text), `${who}: "${text}"`);
+  check(says.some((l) => l.who === 'laserstein' && l.text.startsWith('God wants the real estate cleared.')), 'laserstein: the real estate');
+  check(battle.includes('Man. Listen to that LOW END.') && battle.includes('The next snare hit is in fifteen minutes. Sticky is trying to wait.'), 'the comic, in the Duel');
+  // The sign on the other roof is read by whoever walks up to it, and nobody says what it says (Chapter 9 needs it).
+  const sign = strings.filter((x) => /vanguard records|litigation|servers/i.test(x.text));
+  check(sign.length === 1 && sign[0].where.startsWith('ch06_look_records') && !says.some((l) => /records|litigation|server/i.test(l.text)), `the records sign is one insert: ${JSON.stringify(sign)}`);
+  check(!says.some((l) => /bajonka/.test(l.who)), 'Bajonka has no line');
+  // Nobody has said how the pod was started, and nobody asks (docs/STORY_BIBLE.md, the voice rules).
+  check(!strings.some((x) => /hot-?wir/i.test(x.text)), 'nobody mentions the pod being started');
+  check(!strings.some((x) => /\bjars?\b/i.test(x.text)), 'the word is not in Chapter 6');
+  check(!says.some((l) => /ryan/i.test(l.who) || /ryan/i.test(l.text)), 'Ryan is not in Chapter 6');
+  const dashes = strings.filter((x) => x.text.includes('—') || x.text.includes('–'));
+  check(dashes.length === 0, `no em-dash in Chapter 6's text: ${JSON.stringify(dashes.slice(0, 3))}`);
+  // After ONE MORE CHORD, Lucky has nothing to say to a machine: two lines, one to a dog and one to the band.
+  const after = ['ch06_intermission', 'ch06_card', 'ch06_debris', 'ch06_quiet', 'ch06_quiet_sticky', 'ch06_look_edge', 'ch06_search_couch', 'ch06_search_synth', 'ch06_search_pod', 'ch06_ask_her', 'ch06_case', 'ch06_deposit_back', 'ch06_resolve'];
+  check(after.every((id) => scripts[id]), `the scripts after the chord exist: ${after.filter((id) => !scripts[id]).join()}`);
+  check(says.filter((l) => after.includes(l.id) && l.who === 'lucky').length === 2, 'Lucky speaks twice after the chord');
 });
 
 group('battle backgrounds', (check) => {

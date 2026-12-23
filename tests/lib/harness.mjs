@@ -303,6 +303,8 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     notes.push(`could not reach menu row ${idx} of ${JSON.stringify(m.labels)}`);
     await press('confirm');
   };
+  /** Every picture that was up, once each, in order. */
+  const inserts = [];
   /** Every dialogue page the driver dismissed: { text, who, portrait, style, map }. */
   const seen = [];
   /** Every toast seen (text only), every insert page, every caption. */
@@ -317,6 +319,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   const practiceSeen = [];
   const handleUi = async (p) => {
     const top = p.ui.top;
+    if (p.ui.insert && !inserts.includes(p.ui.insert.sprite)) inserts.push(p.ui.insert.sprite);
     if (!top) { await sleep(POLL_MS); return; }
     if (top.type === 'say') {
       if (top.state === 'complete' || top.state === 'typing') {
@@ -348,7 +351,8 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
         else cards.push({ type: 'card', map: p.snap.map, aside: top.aside || null });
         lastCard = key;
       }
-      await press('confirm');
+      // A confirm sent too early is still down when the card closes, and the next line would eat it.
+      if (top.canSkip !== false) await press('confirm');
       await sleep(40);
     } else {
       if (top.type === 'caption' && top.text) { const key = `caption|${top.text}`; if (key !== lastCard) { lastCard = key; cards.push({ type: 'caption', text: flatText(top.text), style: top.style }); } }
@@ -417,6 +421,8 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       plan = { key, ...makePlan(b) };
       battleLog.push({ id: b.id, round: b.round, actor: b.actor, cmd: plan.cmd, entry: plan.entry || null, target: plan.target || null, bail: !!(b.commands.find((c) => c.id === 'bail') || {}).disabled, word: b.word && !b.word.stage ? b.word.letters : null });
     }
+    // Chapter 6: a window with one line in it. There is nothing to plan.
+    if (m.items && m.items.length === 1 && m.items[0].id === 'finale') { await press('confirm'); return true; }
     if (m.kind === 'command') {
       // BAJONKA is not on the grid: the cancel key opens its one row, the way a player calls her.
       if (plan.cmd === 'bajonka' && b.commands.some((c) => c.id === 'bajonka' && !c.disabled)) {
@@ -594,7 +600,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   };
 
   return {
-    ev, probe, press, shot, screenshots, uiPlan, menus, seen, cards, seenLine, seenIndex, battleLog, drive, driveIdle, handleUi, walk, goTo, interact, fight, at, pos, boot, title,
+    ev, probe, press, shot, screenshots, uiPlan, menus, seen, cards, inserts, seenLine, seenIndex, battleLog, drive, driveIdle, handleUi, walk, goTo, interact, fight, at, pos, boot, title,
     set onBattleMenu(fn) { onBattleMenu = fn; },
     set onPractice(fn) { onPractice = fn; },
     /** Forget the last battle decision: the next command window is new even when it looks like the last fight's. */

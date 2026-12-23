@@ -1,6 +1,6 @@
 {
   "ch06_checklist": [
-    { "insert": { "sprite": "obj_checklist", "text": "Kevin's clipboard. On it, in Phoenix's hand: MOVE-OUT CHECKLIST. PATCH THE CRATER. SCRAPE THE SANCTUARY. FIND THE RECEIPT." } },
+    { "insert": { "sprite": "obj_move_out", "text": "Kevin's clipboard. On it, in Phoenix's hand: MOVE-OUT CHECKLIST. PATCH THE CRATER. SCRAPE THE CLOSET. FIND THE RECEIPT." } },
     { "say": "My brain thinks if we leave it nice they have to.", "who": "phoenix" },
     { "give": { "item": "tab_deposit", "toast": "Clipped to TABS: THE DEPOSIT." } },
     { "set": { "flags.ch06_depositHeld": true} },
@@ -95,7 +95,7 @@
       { "say": "My brain thinks we're getting it back.", "who": "phoenix" }
     ], "else": [
       { "if": "flags.ch06_patched && flags.ch06_scraped && flags.ch06_receipt", "then": [
-        { "insert": { "sprite": "obj_checklist", "text": "Three boxes. Three ticks. They initial it." } },
+        { "insert": { "sprite": "obj_move_out_done", "text": "Three boxes. Three ticks. They initial it." } },
         { "sfx": "scribble" },
         { "say": "My brain thinks we're getting it back.", "who": "phoenix" },
         { "emote": { "who": "phoenix", "type": "♥" } },
