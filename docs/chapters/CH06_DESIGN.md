@@ -575,7 +575,7 @@ seconds; the card; DISC 2; the look away; the cymbal in the seat belt; the depos
 4. **The evidence is only a sign.** The comic's outline says why Laserstein wants the planet gone. The brief says it
    goes unmentioned, so the player can read it and no character does.
 5. **Kurt does not speak**, and he hesitates once. Diego hears that the chord is sad.
-6. **The pod is seen before it is gone**, twice: full on the landing, empty in round 4. Nobody says who took it.
+6. **The pod is seen before it is gone**, twice: full on the roof, empty in round 4. Nobody says who took it.
 7. **"She isn't here."** The BAJONKA command is gray in the Duel. It is the plant for the pod.
 8. **The band is inside the pod** when the pan finds it, as in the comic.
 9. **The narrator says "She saved the cymbal."** and stops there.
