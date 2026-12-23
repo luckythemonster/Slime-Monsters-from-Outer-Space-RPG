@@ -18,7 +18,10 @@ gets built, what each chapter needs from the engine, and what has to be remember
   to the guitar case: the Strip, the kitchen where the player is Bajonka, the grounds, the opening round against
   the poopoopeepee man and the save after it, then the lot, the final against Alibi's band and THE FINGER, the
   night at home and the stinger. It ends on `flags.ch4Complete` and `flags.embargo`, a save, and a return to the
-  title screen. CONTINUE from that save shows the Chapter 5 card and TO BE CONTINUED.
+  title screen.
+- **Being built:** Chapter 5, "The Acoustic Embargo", from its spec, `docs/chapters/CH05_DESIGN.md`. Part one, Day
+  14, is in place: the harvest, the Cold War, the Sanctuary, the puddle run, Phoenix going Cyan and the audit. It
+  ends on `flags.ch05_midpoint`, a save, TO BE CONTINUED and the title screen. Part two is Days 21 to 30.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
@@ -84,6 +87,10 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | Vehicle travel between locations | Ch 2, the space-van | Ch 8 on: Kurt is the vehicle; Ch 9: the billboard |
 | Party members who start a fight unavailable and are rallied | Ch 2, HIDING and CONFUSED | Ch 6 REVERENT |
 | Field statuses from the map (MELTING) | Ch 2 | Ch 5 puddle form |
+| Puddle Lucky (gap tiles, [Pour], a scan that sweeps the floor) | Ch 5 | any map with a gap |
+| Actions with a price (`loud` on an option, an entity or an exit) | Ch 5 | any map with a meter |
+| Talk that does not stop the player (`chatter`, a live text box) | Ch 5, the hall | any map |
+| A hand of cards in place of the command window | Ch 5, the audit | Ch 7 Terms and Conditions |
 | A deadline on the HUD (eviction clock) | Ch 2, shown; Ch 3, live | Ch 4, Ch 5 |
 | A map-wide NOISE meter that punishes loud actions | Ch 3, the Library | Ch 5, the Panopticon; Ch 5 Osmium Dozen |
 | TALK (Diego's command; a dialogue tree as an attack) | Ch 3 | Ch 4 "Which greats?"; Ch 8 COMMUNE; gone in Ch 11 |
@@ -136,7 +143,7 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 - Win sting variants: 4/4, a one-off 13/8, a permanent 13/8 behind `flags.sting138`, a slap-to-cancel window in Chapter 5, and none after Trunk.
 - `vars.bestSwing`, written by the Riot Solo; key item 312 (DAMAGE) named from it.
 - `vars.breakups`, the game-over count; a first-line hook on load after a game over.
-- Puddle Lucky occluded from the laser grid while a text box is open.
+- Puddle Lucky under a text box: the scan does not read the floor behind a live one (Chapter 5, built).
 - An Options row, NOTARIZE, greyed.
 - The cartridge card as a debris pickup that seeds the word bank, and Trunk's immunity to one clause.
 - The last card's edit.
@@ -230,6 +237,9 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | PONCHO (WEAR) | Ch 4 | any | never needed |
 | `flags.embargo`, EMBARGO TERMS (key item), `vars.deadlineLabel` EMBARGO, DAY 1 / 30 | Ch 4, the guitar case | Ch 5 | RIFF is gray in every fight, "The contract." |
 | The word BZZZZT (`state.words`) | Ch 4, the ruling | every chapter | cancels a move an enemy has started |
+| PUDDLE, Lucky's story node | Ch 5, the hum | every chapter | a riff and a field verb |
+| `flags.cyan`; the sheets `phoenix_cyan` and `phoenix_cyan_battle` | Ch 5, the confession | Ch 5 until the embargo lifts; Ch 7 (a toggle) | Phoenix never says "my brain thinks" while it is set |
+| Noise Complaint (key item, optional), `vars.ch05_anomalies` | Ch 5, the third anomaly | PAST DUE: Ch 7, 10, 12 | $60, and it cannot be paid |
 | Phoenix's four notes | Ch 7 | Ch 12 | |
 | The zine quote | Ch 8 | Ch 9 | Phoenix hid it |
 | The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |

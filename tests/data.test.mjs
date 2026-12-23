@@ -916,6 +916,17 @@ group('chapters', (check) => {
     check((c5.words || []).includes('bzzzzt'), 'and the word BZZZZT');
     check(nextChapterEntry(c5) === 'ch05_start', 'CONTINUE on it runs ch05_start');
   }
+  // The Chapter 5 midpoint: the save the first half ends on, after the audit.
+  const mid5Path = path.join(ROOT, 'tests', 'fixtures', 'ch05_mid.json');
+  check(existsSync(mid5Path), 'tests/fixtures/ch05_mid.json exists (CH5_MID_FIXTURE_OUT=tests/fixtures/ch05_mid.json node tests/chapter5.mjs)');
+  if (existsSync(mid5Path)) {
+    const mid = readJson(mid5Path);
+    check(mid.version === SAVE_VERSION && mid.chapter === 5 && mid.flags.ch05_midpoint === true && mid.flags.ch05_audited === true && !mid.flags.ch5Complete && mid.map === 'ch05_apartment', `the midpoint is a current save in the apartment, the audit done (version ${mid.version}, chapter ${mid.chapter}, ${mid.map})`);
+    check(mid.flags.cyan === true && mid.flags.embargo === true && mid.money <= 4, `Phoenix is Cyan, the embargo is on, $${mid.money}`);
+    check(mid.party.map((m) => m.id).join() === 'lucky,phoenix,diego,sticky' && mid.party[0].nodes.includes('puddle'), 'the band of four, and Lucky owns PUDDLE');
+    check(mid.vars.deadlineLabel === 'EMBARGO' && mid.vars.deadlineValue === 'DAY 14/30', 'EMBARGO: DAY 14/30');
+    check(nextChapterEntry(mid) === null, 'CONTINUE on it resumes in the apartment');
+  }
 });
 
 group('practice', (check) => {
