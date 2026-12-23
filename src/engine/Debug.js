@@ -36,7 +36,7 @@ export function markReady(scene) {
   readyResolve();
 }
 
-const SCENE_PRIORITY = ['GameOver', 'Freefall', 'Viewport', 'Parking', 'Networking', 'Paperwork', 'Battle', 'Menu', 'Explore', 'Title', 'Boot'];
+const SCENE_PRIORITY = ['GameOver', 'Freefall', 'Viewport', 'Parking', 'Networking', 'Paperwork', 'Intermission', 'Battle', 'Menu', 'Explore', 'Title', 'Boot'];
 
 /**
  * @param {Phaser.Game} game
@@ -159,6 +159,8 @@ export function installDebug(game) {
      * lands on the crash under autoAdvance and is judged on the real clock otherwise.
      */
     beat: null,
+    /** 'off' stops the lean's clock (engine/Lean.js); a test turns the floor itself with `explore().lean.turn…`. */
+    lean: null,
     /** Resolve the parking scene at once: 'clean' | 'bumps' | 'bajonka'. null plays it (?fast=1 parks it); 'play' always plays it. */
     parking: null,
     /**
@@ -216,6 +218,7 @@ export function installDebug(game) {
         snap.entities = [...ex.entities.values()].map((e) => ({ id: e.id, type: e.type, x: e.tileX, y: e.tileY, facing: e.facing, behavior: e.behavior, visible: e.visible, w: e.w, footprint: e.footprint }));
         snap.followers = (ex.followers || []).map((f) => ({ id: f.memberId, x: f.tileX, y: f.tileY, facing: f.facing, visible: f.visible, shadowed: !!f.shadowed }));
         snap.overlay = ex.overlay ? ex.overlay.visible : null;
+        snap.lean = ex.lean ? ex.lean.debug() : null;
         snap.lights = (ex.lights || []).filter((l) => l.obj.visible).length;
         snap.hints = ex.hints ? ex.hints.debugState() : null;
         // The room's word and the deadline tag, as drawn: `{ word, lit }`, and the tag's text.

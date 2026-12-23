@@ -9,7 +9,7 @@
 // mark, BAJONKA's legend on the edge of Lucky's command window and the deadline tag on the party window's.
 import Phaser from 'phaser';
 import Window from './Window.js';
-import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, wrapWords, DEPTH as UI_DEPTH } from './theme.js';
+import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, plateName, wrapWords, DEPTH as UI_DEPTH } from './theme.js';
 import { UI_KEY } from './atlas.js';
 import { services } from '../engine/services.js';
 import { scaleMs, WIDTH } from '../config.js';
@@ -502,12 +502,14 @@ export default class BattleHUD {
       const y = L.y + i * L.gap;
       let p = this.barPlates.get(c.uid);
       if (!p) {
-        const color = c.talk ? PALE_GREEN : 0xf8f8f8;
+        // GRAVITY is the color of a boss's bar whoever talks to it: nothing moves it.
+        const talks = c.talk && !(c.traits && c.traits.unmoved);
+        const color = c.traits && c.traits.unmoved ? 0xd83030 : talks ? PALE_GREEN : 0xf8f8f8;
         const back = s.add.rectangle(L.x, y, L.w, L.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.strip);
         const frame = s.add.rectangle(L.x + 3, y + 3, L.barW, L.barH, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0xf8f8f8);
         const fill = s.add.rectangle(L.x + 4, y + 4, 0, L.barH - 2, color, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
         const num = s.add.text(L.x + L.w - 3, y + 2, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.strip + 2);
-        const label = s.add.text(L.x + 3, y + 11, String(c.bar.id).slice(0, 10), textStyle(c.talk ? '#a8f0b8' : COLORS.text)).setDepth(DEPTH.strip + 2);
+        const label = s.add.text(L.x + 3, y + 11, String(c.bar.id).slice(0, 10), textStyle(talks ? '#a8f0b8' : COLORS.text)).setDepth(DEPTH.strip + 2);
         p = { objs: [back, frame, fill, num, label], fill, num, y: -1 };
         this.barPlates.set(c.uid, p);
       }
@@ -1094,7 +1096,7 @@ export default class BattleHUD {
     }
     // The window is as wide as the name needs (never narrower than the pixel map's 128), and stops short of the meter.
     const cols = colsIn(LAYOUT.meter.x - 8 - L.x); // 15
-    const label = String(name).slice(0, cols);
+    const label = plateName(name, cols);
     const second = tag ? String(tag).slice(0, cols) : '';
     const w = Math.max(L.w, Math.max(label.length, second.length) * CHAR_W + 16);
     const h = L.h + (second ? LINE_H : 0);

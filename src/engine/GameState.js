@@ -269,6 +269,7 @@ export class GameState {
         party: (o.party || []).map((m) => m.id),
         level: lead ? lead.level : undefined,
         saveCount: o.vars ? o.vars.saveCount : undefined,
+        disc2: !!(o.flags && o.flags.disc2),
       };
     } catch { return null; }
   }

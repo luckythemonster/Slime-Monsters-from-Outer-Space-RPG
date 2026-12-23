@@ -72,7 +72,7 @@ const STATUS_SHORT = {
   DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+',
   MELTING: 'ML', HIDING: 'HD', CONFUSED: '??', TARGETED: '<>', STUNNED: 'ST', BURROWED: 'UN', HOLD_SPACE: 'HS', YIELD_UP: 'Y+',
   SHUSHED: 'SH', DRAGGING: 'DG', BRUISED: 'BZ', READING: 'RD', HECKLED: 'HK', TUNING: 'TU', HERITAGE: 'HE',
-  COATED: 'CO', STUCK: 'SK', NOTED: 'NO', OPAQUE: 'OP',
+  REVERENT: 'RV', GRINDING: 'GR', COATED: 'CO', STUCK: 'SK', NOTED: 'NO', OPAQUE: 'OP',
 };
 // The enemy's line over its head (TALK): never higher than this, so it clears the stage lip and the list above it.
 const BUBBLE_TOP = 88;
@@ -84,8 +84,10 @@ const WATCHER = { x: 16, y: FEET_Y + 2 };
 const OFF_MENU = { x: 26, y: FEET_Y - 18, top: 95 }; // `top`: a tall one stands low enough to show his head under the stage bars
 // The back wall of the room, behind the audience and centred (the Dome): it is hit, and it never steps forward.
 const BACK_WALL = { x: 128, y: FEET_Y - 14 };
+/** The chord's letters (the Sludge Duel): where the first one lands in the sky, and how far apart they are. */
+const LETTERS = { x: 104, y: 24, step: 25 };
 /** A status that puts the sprite in a held pose instead of its idle loop: the animation suffix on the sheet. */
-const STATUS_POSE = { HIDING: 'hide', BURROWED: 'burrow', OPAQUE: 'opaque' };
+const STATUS_POSE = { HIDING: 'hide', BURROWED: 'burrow', OPAQUE: 'opaque', REVERENT: 'reverent', GRINDING: 'grinding' };
 const HIT_WORDS = ['pow', 'thwap', 'bonk'];
 const T = { text: 420, textPerChar: 25, hit: 220, turn: 160, word: 520, wordHold: 700, ko: 260, status: 200, join: 400 };
 
@@ -132,6 +134,7 @@ export default class BattleScene extends Phaser.Scene {
     this.actors = new Map();
     this.words = [];
     this.shake = null;
+    this.letters = [];
     this.burst = null;
     this.inputLocked = false;
     this.lastErr = null;
@@ -304,6 +307,7 @@ export default class BattleScene extends Phaser.Scene {
     if (this.finished) return;
     const result = this.model.result || 'flee';
     const summary = applyResults(services.state, this.model);
+    if (this.encounter.endCut) { this.cutOut(result); return; }
     if (result === 'win') {
       if (this.model.flags && this.model.flags.eternityFired) await this.destruction();
       for (const v of this.actors.values()) {
@@ -323,6 +327,25 @@ export default class BattleScene extends Phaser.Scene {
       await this.wait(T.text * 2);
     }
     await this.finish(result);
+  }
+
+  /**
+   * `"endCut": true` (docs/chapters/CH06_DESIGN.md E6-7): the fight ends on a frame. The picture and every voice stop
+   * together. No sting, no window, no fade, and the black holds across the change of scene: whatever runs next lifts it.
+   */
+  cutOut(result) {
+    if (this.finished) return;
+    this.finished = true;
+    this.ui.closeAll();
+    audioCall('cutAll');
+    audioCall('setMusicThin', 0);
+    this.ui.fade('out', 0);
+    services.lastBattle = { encounterId: this.encounterId, result, noise: null, cut: true };
+    const ex = this.scene.get('Explore');
+    if (ex) { ex.musicBeforeSub = null; ex.cameras.main.fadeOut(0, 0, 0, 0); }
+    const cb = this.onDone;
+    this.scene.stop();
+    if (cb) cb(result);
   }
 
   /** @param {'win'|'lose'|'flee'} result */
@@ -921,6 +944,7 @@ export default class BattleScene extends Phaser.Scene {
       const id = await this.hud.commandMenu(cmds, selected);
       if (!id) continue;
       if (id !== 'bajonka') selected = Math.max(0, cmds.findIndex((c) => c.id === id));
+      if (id === 'finale') return { cmd: 'finale' };
       if (id === 'talk') {
         // TALK: who, then what to say. The enemy's line is over its head, the list is its handles, and the strip
         // shows what Diego would say before the player commits.
@@ -1667,6 +1691,12 @@ export default class BattleScene extends Phaser.Scene {
       case 'spawn':
         await this.showSpawn(ev);
         break;
+      case 'letter':
+        await this.showLetter(ev);
+        break;
+      case 'finale':
+        await this.showFinale(ev);
+        break;
       case 'scan':
         await this.hud.showScan(ev.info);
         break;
@@ -1815,6 +1845,15 @@ export default class BattleScene extends Phaser.Scene {
     if (!v) return;
     const x = v.root.x, top = v.root.y - v.h;
     if (ev.miss) { await spawnDamage(this, x, top, { miss: true }); return; }
+    // Below the deductible: a real 0, in white, and the model says why.
+    if (ev.zero) { this.sfx('adjuster_stamp', 'cancel', { volume: 0.5 }); await Promise.race([spawnDamage(this, x, top, { amount: 0 }), this.wait(T.hit)]); return; }
+    // The last number of Disc 1: six frames, and on the seventh there is no picture.
+    if (ev.source === 'finale') {
+      this.shakeFor(6, 2000);
+      spawnDamage(this, x, Math.max(40, top + 30), { amount: ev.amount, crit: true, big: true });
+      await this.frames(6);
+      return;
+    }
     if (ev.gray) { await Promise.race([spawnDamage(this, x, top, { amount: ev.amount, gray: true }), this.wait(T.hit)]); return; }
     if (ev.amount > 0) {
       // hit flash (tint FILL) 4 frames, then 2 frames of 2 px horizontal jitter
@@ -1823,9 +1862,10 @@ export default class BattleScene extends Phaser.Scene {
       const hurt = `${v.sheet.key}_hurt`;
       if (this.anims.exists(hurt)) { spr.play(hurt); const idle = this.restKey(v); if (idle && this.anims.exists(idle)) spr.chain(idle); }
       if (ev.crit) this.shakeFor(2, scaleMs(120));
+      if (ev.unmoved) this.shedRust(v, ev.amount);
       if (ev.scripted && ev.amount >= 999) this.shakeFor(4, scaleMs(300));
       this.hitWord(v, ev);
-      const p = spawnDamage(this, x, top, { amount: ev.amount, crit: ev.crit });
+      const p = spawnDamage(this, x, ev.unmoved ? Math.max(100, top + 24) : top, { amount: ev.amount, crit: ev.crit });
       await this.frames(4);
       if (spr && spr.clearTint) { spr.clearTint(); spr.setTintMode(Phaser.TintModes.MULTIPLY); this.restTint(v); }
       v.root.x = this.homeX(v) + 2; await this.frames(1);
@@ -2094,12 +2134,81 @@ export default class BattleScene extends Phaser.Scene {
       this.sfx('kraaang');
       this.shakeFor(3, scaleMs(500));
       await new Promise((resolve) => this.tweens.add({ targets: flash, alpha: 0, duration: scaleMs(600), onComplete: () => { flash.destroy(); resolve(); } }));
+    } else if (ev.fx === 'yacht') {
+      // Laserstein leaves: the engine lights, it is a line, and then it is nothing. On the stairs, the rack is empty.
+      const spr = this.watchers.get('yacht');
+      const rack = this.watchers.get('rack');
+      if (rack && rack.setFrame && rack.texture && rack.texture.frameTotal > 2) rack.setFrame(1);
+      if (!spr) return;
+      this.watchers.delete('yacht');
+      this.sfx('yacht_jump', 'door_whoosh');
+      if (spr.setFrame && spr.texture && spr.texture.frameTotal > 2) { spr.anims?.stop?.(); spr.setFrame(1); }
+      await this.wait(260);
+      const line = this.add.rectangle(spr.x, spr.y - 10, 24, 1, 0xf8f8f8, 1).setOrigin(0, 0.5).setDepth(DEPTH.enemy - 2);
+      spr.destroy();
+      await new Promise((resolve) => this.tweens.add({ targets: line, width: WIDTH - line.x, duration: scaleMs(120), onComplete: resolve }));
+      await this.wait(120);
+      line.destroy();
+      audioCall('setMusicThin', 1);
+      this.thinned = true;
     } else if (ev.fx === 'dust') {
       for (let i = 0; i < 14; i++) {
         const d = this.add.rectangle(16 + ((i * 53) % 224), -4, 1, 2, 0xc8ccd4, 1).setDepth(DEPTH.fx);
         this.tweens.add({ targets: d, y: 150, duration: scaleMs(700 + (i % 5) * 90), delay: scaleMs(i * 30), onComplete: () => d.destroy() });
       }
       this.shakeFor(1, scaleMs(300));
+    }
+  }
+
+  /** A letter of the chord (the Sludge Duel): it lands in the sky and stays there, and the planet is one size up. */
+  async showLetter(ev) {
+    const i = ev.i | 0;
+    const k = this.model.enemies().find((c) => c.traits && c.traits.unmoved);
+    const v = k && this.actors.get(k.uid);
+    if (v) { const down = `${v.sheet.key}_strum`; if (this.anims.exists(down)) { v.sprite.play(down); const idle = this.restKey(v); if (idle) v.sprite.chain(idle); } }
+    // The words the band has thrown go toward him, and the amps would if they were not tied down.
+    if (i >= 2) for (const w of [...this.words]) this.tweens.add({ targets: w, x: 128, y: 96, duration: scaleMs(500), onUpdate: () => { w.x = Math.round(w.x); w.y = Math.round(w.y); } });
+    const x = LETTERS.x + i * LETTERS.step;
+    const has = this.textures.exists('letter_chord');
+    const o = has ? this.add.image(x, -28, 'letter_chord', { D: 0, O: 1, M: 2 }[ev.letter] ?? 1).setOrigin(0, 0)
+      : this.add.text(x, -28, ev.letter, { fontFamily: PIXEL_FONT, fontSize: '16px', color: '#c8ccd4', resolution: 1 }).setOrigin(0, 0);
+    o.setDepth(DEPTH.word - 1);
+    this.letters = this.letters || [];
+    this.letters.push(o);
+    this.sfx('letter_land', 'doom');
+    await new Promise((resolve) => this.tweens.add({ targets: o, y: LETTERS.y, duration: scaleMs(420), ease: 'Quad.easeIn', onUpdate: () => { o.y = Math.round(o.y); }, onComplete: resolve }));
+    this.shakeFor(1 + Math.min(4, i), scaleMs(320));
+    this.bg.setId(`ch06_sky_${Math.min(6, i + 1)}`);
+    this.bg.setToonLevel(this.model.toonLevel);
+    if (i >= 4) this.hud.setTear(1);
+    await this.wait(260);
+  }
+
+  /** GRAVITY 100: the SETLIST is empty, and one member's window has one line in it. */
+  async showFinale(ev) {
+    this.hud.clearMessage();
+    this.hud.setLegend(null);
+    this.hud.setTear(2);
+    this.hud.refresh();
+    const v = this.actors.get(ev.who);
+    if (v && this.anims.exists(`${v.sheet.key}_ready`)) v.sprite.play(`${v.sheet.key}_ready`);
+    this.shakeFor(1, 60 * 60 * 1000);
+    // The roof splits behind it: two panels, a hair apart.
+    const g = this.add.graphics().setDepth(DEPTH.enemy - 3);
+    g.fillStyle(0x141018, 1);
+    for (let y = 0; y < STAGE_Y; y += 2) g.fillRect(150 + ((y * 7) % 11) - (y >> 2), y, 3, 2);
+    this.split = g;
+    await this.wait(400);
+  }
+
+  /** Rust comes off the big man in sheets, more of it for a bigger hit. */
+  shedRust(v, amount) {
+    this.sfx('rust_sheet', 'tin_clank', { volume: 0.4 });
+    const n = Math.min(10, 2 + Math.floor(amount / 50));
+    for (let i = 0; i < n; i++) {
+      const x = v.root.x - 30 + ((i * 23 + (amount | 0)) % 60), y = v.root.y - 80 + ((i * 17) % 50);
+      const r = this.add.rectangle(x, y, 3 + (i % 3) * 2, 2, i % 2 ? 0xa04820 : 0x7c4c2c, 1).setDepth(DEPTH.fx - 2);
+      this.tweens.add({ targets: r, y: FEET_Y, x: x + (i % 2 ? 5 : -5), duration: scaleMs(420 + i * 30), ease: 'Quad.easeIn', onUpdate: () => { r.x = Math.round(r.x); r.y = Math.round(r.y); }, onComplete: () => r.destroy() });
     }
   }
 

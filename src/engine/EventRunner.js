@@ -9,6 +9,7 @@ import { slotRows } from './SaveSlots.js';
 import * as Deadline from './Deadline.js';
 import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { wornBeforeVar } from './Party.js';
+import { applyCollision } from './Collision.js';
 import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 
@@ -18,7 +19,7 @@ export const COMMANDS = new Set([
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
-  'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow',
+  'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -349,6 +350,8 @@ export class EventRunner {
   }
 
   async cmd_take(arg) {
+    // {"take": {"collision": true}}: what Planet Minnesota kept (engine/Collision.js). Once, in the dark, and nothing says so.
+    if (arg.collision) { applyCollision(this.state); return; }
     // `from: "lucky"`: off the member (the turtleneck at the curtain). What they wore before goes back on, out of the bag.
     if (arg.item && arg.from) {
       const party = this.state.party;
@@ -457,6 +460,11 @@ export class EventRunner {
   }
 
   cmd_despawn(id) { this.explore.despawnEntity(id); }
+
+  /** {"lean": "turn"}: the low note now, mid-scene. Dust, two seconds, and the floor turns round (engine/Lean.js). */
+  async cmd_lean(arg) {
+    if (arg === 'turn' && this.explore.lean) await this.explore.lean.note();
+  }
 
   /** {"refresh": true}: re-evaluate the map's entity conditions now, mid-script (behind a fade, as a rule). */
   cmd_refresh() { this.explore.refreshConditions(); }

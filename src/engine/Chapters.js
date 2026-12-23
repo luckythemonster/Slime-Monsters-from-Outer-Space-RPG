@@ -15,6 +15,7 @@ export const CHAPTERS = [
   { n: 4, title: 'Battle of the Bands', completeFlag: 'ch4Complete', entry: 'ch04_start' },
   { n: 5, title: 'The Acoustic Embargo', completeFlag: 'ch5Complete', entry: 'ch05_start' },
   { n: 6, title: 'Planets Collide', completeFlag: 'ch6Complete', entry: 'ch06_start' },
+  { n: 7, title: 'The Luthier of Debris', completeFlag: 'ch7Complete', entry: 'ch07_start' },
 ];
 
 /** The chapter record for a number, or undefined. */
@@ -23,10 +24,12 @@ export function chapter(n) { return CHAPTERS.find((c) => c.n === n); }
 /**
  * The entry script to run when a save is continued, or null to resume where the save stands.
  * It is the next chapter's entry when the save's own chapter is complete and the next chapter is in the table.
- * @param {{chapter: number, flags: Record<string, any>}} state
+ * A save made inside a scene that cannot be left (the INTERMISSION, `vars.resumeAt`) goes on from the script it names.
+ * @param {{chapter: number, vars?: Record<string, any>, flags: Record<string, any>}} state
  * @returns {string|null}
  */
 export function nextChapterEntry(state) {
+  if (state.vars && typeof state.vars.resumeAt === 'string' && state.vars.resumeAt) return state.vars.resumeAt;
   const cur = chapter(state.chapter || 1);
   if (!cur || !state.flags || !state.flags[cur.completeFlag]) return null;
   const next = chapter(cur.n + 1);

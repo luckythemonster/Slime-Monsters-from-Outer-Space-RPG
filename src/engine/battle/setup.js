@@ -170,6 +170,9 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
     takeStance(seed, (data.characters || {})[seed.id], state.flags);
     if ((enc.auto || []).includes(seed.id)) { seed.auto = true; seed.controllable = false; }
     if (enc.minHp && enc.minHp[seed.id] !== undefined) seed.minHp = enc.minHp[seed.id];
+    // A riff an encounter lends for the length of the fight (HEAVIER RIFF, in the Sludge Duel): first in the list.
+    const loan = ((enc.loan || {})[seed.id] || []).filter((r) => !seed.riffs.includes(r));
+    if (loan.length) seed.riffs = [...loan, ...seed.riffs];
     // The map's field status opens every fight fought on it, and so does an encounter's own `status` table.
     const opening = [...((enc.status || {})[seed.id] || [])];
     for (const f of fields) if (f.who === seed.id) opening.push(f.id);

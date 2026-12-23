@@ -409,5 +409,8 @@
   "lint_strip": { "name": "Lint Strip", "type": "consumable", "effect": { "hush": 4 }, "price": 4, "mapUsable": true, "desc": "Puts out four letters, in a fight or in a room." },
   "formal_grievance": { "name": "Formal Grievance", "type": "key", "price": 0, "desc": "Forty pages, stapled. Subsection C is blank." },
   "packing_slip": { "name": "Packing Slip", "type": "key", "price": 0, "desc": "QTY 13. SHIPPED 12." },
-  "credit_ch05": { "name": "Credit: The Notices", "type": "key", "price": 0, "desc": "THE NOTICES. THIRTY DAYS (DEMO). BASS: DALE NIXON." }
+  "credit_ch05": { "name": "Credit: The Notices", "type": "key", "price": 0, "desc": "THE NOTICES. THIRTY DAYS (DEMO). BASS: DALE NIXON." },
+  "tab_deposit": {"name": "Tab (THE DEPOSIT)", "type": "key", "price": 0, "desc": "MOVE-OUT CHECKLIST. PATCH. SCRAPE. RECEIPT."},
+  "deposit_receipt": {"name": "Deposit Receipt", "type": "key", "price": 0, "desc": "SECURITY DEPOSIT: $900. HELD."},
+  "credit_ch06": {"name": "Credit: The Guest Book", "type": "key", "price": 0, "desc": "THE SANCTUARY. BASS: DALE NIXON. ONE SESSION. UNPAID."}
 }

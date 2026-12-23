@@ -677,7 +677,7 @@ export default class BattleBackground {
 
   /** Toon 4 is the rupture: `black_hole` (concentric purples cycling inward) whatever the fight's id. */
   effectiveId() {
-    if (this.toon >= 4 && this.id !== 'palmers_roof_peel') return 'black_hole';
+    if (this.toon >= 4 && this.id !== 'palmers_roof_peel' && !this.id.startsWith('ch06_sky')) return 'black_hole';
     return this.id;
   }
 

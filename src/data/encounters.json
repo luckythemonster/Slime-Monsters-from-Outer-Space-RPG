@@ -916,5 +916,51 @@
     "music": "band_hunger",
     "fixedMoney": 0,
     "script": "ch04_the_lot"
+  },
+  "ch06_landing": {
+    "name": "THE LANDING",
+    "enemies": ["moving_dolly", "exit_sign", "moving_dolly"],
+    "background": "stairwell",
+    "canFlee": true,
+    "fixedXp": 35,
+    "fixedMoney": 6,
+    "script": "ch06_lean"
+  },
+  "ch06_spin_cycle": {
+    "name": "SPIN CYCLE",
+    "enemies": ["loose_washer", "exit_sign"],
+    "background": "stairwell",
+    "canFlee": true,
+    "fixedXp": 35,
+    "fixedMoney": 6,
+    "script": "ch06_lean"
+  },
+  "ch06_adjuster": {
+    "name": "THE CLAIMS ADJUSTER",
+    "enemies": ["claims_adjuster"],
+    "background": "stairwell",
+    "noFlee": true,
+    "bailReason": "It has your address.",
+    "fixedXp": 170,
+    "fixedMoney": 10,
+    "script": "ch06_adjuster"
+  },
+  "ch06_sludge_duel": {
+    "name": "THE SLUDGE DUEL",
+    "enemies": ["kurt"],
+    "background": "ch06_sky_1",
+    "music": "ch06_one_chord",
+    "noFlee": true,
+    "bailReason": "To where?",
+    "noLose": true,
+    "toonStart": 25,
+    "loan": {"lucky": ["heavier_riff"]},
+    "watchers": [{"id": "yacht", "sprite": "yacht", "x": 60, "y": 60}, {"id": "rack", "sprite": "obj_pod_rack", "x": 236, "y": 150}],
+    "locks": [{"cmd": "bajonka", "reason": "She isn't here."}],
+    "noSting": true,
+    "endCut": true,
+    "fixedXp": 0,
+    "fixedMoney": 0,
+    "script": "ch06_sludge_duel"
   }
 }

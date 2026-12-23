@@ -4470,5 +4470,132 @@
     },
     "ai": [{ "do": "knock", "target": "random", "weight": 1 }],
     "drops": []
+  },
+  "moving_dolly": {
+    "name": "Moving Dolly",
+    "sprite": "moving_dolly_b",
+    "size": 32,
+    "stats": {"hp": 280, "atk": 44, "def": 14, "spd": 17},
+    "xp": 12,
+    "money": 2,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it's still trying to help somebody move.",
+    "skills": {
+      "roll": {"name": "Roll", "freq": "PHYS", "pow": 70, "text": "It rolls at {target}."},
+      "couch": {
+        "name": "Somebody Else's Couch",
+        "freq": "PHYS",
+        "pow": 100,
+        "selfStatus": {"id": "STUCK", "turns": 1},
+        "text": "Somebody else's couch. {target} is under it."
+      }
+    },
+    "ai": [{"do": "roll", "target": "random", "weight": 3}, {"do": "couch", "target": "random", "weight": 1}],
+    "drops": [{"item": "half_ounce", "chance": 0.15}],
+    "dog": false
+  },
+  "exit_sign": {
+    "name": "Exit Sign",
+    "sprite": "exit_sign_b",
+    "size": 32,
+    "stats": {"hp": 260, "atk": 42, "def": 16, "spd": 14},
+    "xp": 11,
+    "money": 2,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks that's not the exit. My brain thinks there isn't one.",
+    "skills": {
+      "this_way": {"name": "This Way", "toBottom": true, "text": "This way. {target} follows it."},
+      "flicker": {"name": "Flicker", "status": {"id": "DAZED", "turns": 1, "chance": 30}, "text": "It flickers at {target}."},
+      "buzz": {"name": "Buzz", "freq": "NOISE", "pow": 50, "target": "all", "text": "It buzzes. It has buzzed for years."}
+    },
+    "ai": [
+      {"do": "buzz", "target": "all", "weight": 3},
+      {"do": "this_way", "target": "random", "weight": 1},
+      {"do": "flicker", "target": "random", "weight": 1}
+    ],
+    "drops": [{"item": "jumper_cables", "chance": 0.1}],
+    "dog": false
+  },
+  "loose_washer": {
+    "name": "Loose Washer",
+    "sprite": "loose_washer_b",
+    "size": 48,
+    "stats": {"hp": 720, "atk": 54, "def": 24, "spd": 13},
+    "xp": 24,
+    "money": 4,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks somebody's towels are in there.",
+    "skills": {
+      "spin_cycle": {"name": "Spin Cycle", "freq": "PHYS", "pow": 45, "hits": 3, "text": "Spin cycle. {target} is in the way of it."},
+      "walk": {"name": "Walk", "target": "self", "selfStatus": {"id": "TEMPO_UP", "turns": 2}, "text": "It walks across the floor."},
+      "out_of_balance": {"name": "Out of Balance", "target": "self", "selfStatus": {"id": "BASS_UP", "turns": 3}, "text": "It is out of balance."}
+    },
+    "ai": [
+      {"do": "spin_cycle", "target": "random", "weight": 4},
+      {"if": "!has('TEMPO_UP')", "do": "walk", "target": "self", "weight": 1},
+      {"if": "!has('BASS_UP')", "do": "out_of_balance", "target": "self", "weight": 1}
+    ],
+    "drops": [{"item": "hotdish", "chance": 0.2}],
+    "dog": false
+  },
+  "claims_adjuster": {
+    "name": "CLAIMS ADJUSTER",
+    "sprite": "claims_adjuster_b",
+    "size": 48,
+    "stats": {"hp": 1150, "atk": 42, "def": 18, "spd": 9},
+    "xp": 170,
+    "money": 10,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks it already wrote the ending.",
+    "skills": {
+      "stamp": {"name": "Stamp", "freq": "PHYS", "pow": 70, "hits": 2, "text": "Stamp. Stamp. Two copies for {target}."},
+      "notice": {"name": "Notice", "target": "self", "reach": true, "fire": "act_of_god", "text": "It opens the form to ACT OF GOD."},
+      "act_of_god": {"name": "ACT OF GOD", "freq": "NOISE", "pow": 100, "target": "all", "text": "ACT OF GOD."}
+    },
+    "ai": [{"if": "!every(4)", "do": "stamp", "target": "random", "weight": 1}, {"if": "every(4)", "do": "notice", "target": "self", "weight": 1}],
+    "drops": [],
+    "boss": true,
+    "traits": {"deductible": 30},
+    "dog": "Is that a dog? Is the dog on the lease?"
+  },
+  "kurt": {
+    "name": "KURT BREEZESTEIN",
+    "sprite": "kurt_b",
+    "size": 96,
+    "stats": {"hp": 1, "atk": 38, "def": 10, "spd": 6},
+    "xp": 0,
+    "money": 0,
+    "weak": [],
+    "resist": [],
+    "scan": "My brain thinks he isn't mad at us. My brain thinks he can't see us.",
+    "skills": {
+      "ring": {"name": "D", "target": "self", "text": "The D is still ringing."},
+      "o2": {"name": "O", "freq": "NOISE", "pow": 75, "target": "all", "text": "It has an O in it now."},
+      "o3": {"name": "O", "freq": "NOISE", "pow": 100, "target": "all", "text": "Another O. It is the same chord."},
+      "o4": {"name": "O", "freq": "NOISE", "pow": 130, "target": "all", "text": "Another O. It is still the same chord."},
+      "o5": {"name": "O", "freq": "NOISE", "pow": 160, "target": "all", "text": "Another O. The roof is louder than the band."},
+      "m": {"name": "M", "target": "self", "text": "And an M."},
+      "rest": {"name": "...", "target": "self", "text": "It rings."}
+    },
+    "ai": [],
+    "drops": [],
+    "boss": true,
+    "bar": {"id": "GRAVITY", "start": 0, "max": 100, "win": -1, "lose": null},
+    "traits": {"unmoved": "ch06_dealt", "actsLast": true},
+    "dog": false,
+    "schedule": ["ring", "o2", "o3", "o4", "o5", "m", "rest", "rest", "rest", "rest"],
+    "talk": {
+      "tag": "mood",
+      "states": [
+        {
+          "id": "chord",
+          "handles": [{"id": "hey_man", "label": "HEY, MAN.", "line": "Hey, man! HEY! WHO TOLD YOU TO PLAY THIS?", "portrait": "diego_panic", "scripted": true}]
+        }
+      ]
+    }
   }
 }

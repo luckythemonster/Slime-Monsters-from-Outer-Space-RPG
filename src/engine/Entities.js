@@ -150,7 +150,9 @@ export class Entity extends Phaser.GameObjects.Sprite {
 
   /** Pixel position of the feet for a tile (centred on `w` tiles). */
   pixelFor(tx, ty) {
-    return { x: tx * TILE + (this.w * TILE) / 2, y: ty * TILE + TILE - (this.lift || 0) };
+    // On a floor that leans, anyone on their feet stands one pixel into the slope (engine/Lean.js).
+    const lean = this.scene && this.scene.lean && (this.type === 'player' || this.type === 'npc' || this.type === 'follower') ? this.scene.lean.px : 0;
+    return { x: tx * TILE + (this.w * TILE) / 2 + lean, y: ty * TILE + TILE - (this.lift || 0) };
   }
 
   /** Instant placement on a tile. */

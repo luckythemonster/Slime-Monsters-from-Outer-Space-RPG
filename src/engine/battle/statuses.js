@@ -13,6 +13,7 @@
  * @property {boolean} [sticky] survives KO and "cure everything" effects; only a cure that names it removes it
  * @property {boolean} [untargetable] the holder cannot be chosen as a target (HIDING, BURROWED)
  * @property {boolean} [skipsTurn] the holder's turn is skipped while it lasts (DAZED, STUNNED)
+ * @property {boolean} [keepsTurn] every turn of the holder's goes by unspent, and the status stays (REVERENT)
  * @property {string} [immuneAs] an immunity to this other status blocks it too (STUNNED is DAZED by another name)
  * @property {string} [skipLine] what the message strip says on the skipped turn ("{name}" is the holder)
  * @property {boolean} [keepsLock] a skipped turn that does not break a telegraphed lock (READING: the shot is only late)
@@ -33,6 +34,8 @@ export const STATUS = {
   TEMPO_DOWN: { name: 'TEMPO DOWN', turns: 3, tick: 'round', icon: 'icon_tempo_down', bad: true, cancels: 'TEMPO_UP' },
   TEMPO_UP: { name: 'TEMPO UP', turns: 3, tick: 'round', icon: 'icon_tempo_up', bad: false, cancels: 'TEMPO_DOWN' },
   BRISTLING: { name: 'BRISTLING', turns: 3, tick: 'round', icon: 'icon_bristling', bad: false, mods: { atkMult: 1.5, defMult: 0.75 } },
+  // RESOLVE (Chapter 6, Lucky's story node): the same half again, and nothing given up for it.
+  RESOLVED: { name: 'RESOLVED', turns: 3, tick: 'round', icon: 'icon_bristling', bad: false, mods: { atkMult: 1.5 } },
   SLIMED: { name: 'SLIMED', turns: 4, tick: 'round', icon: 'icon_slimed', bad: true, mods: { defAdd: -3 } },
   BAKED: { name: 'BAKED', turns: 3, tick: 'round', icon: 'icon_baked', bad: false, mods: { spdAdd: -3, defAdd: 3 } },
   ON_HOLD: { name: 'ON HOLD', turns: 2, tick: 'round', icon: 'icon_onhold', bad: false },
@@ -119,6 +122,11 @@ export const STATUS = {
   LEASING: { name: 'NOW LEASING', turns: 2, tick: 'round', icon: 'icon_leasing', bad: false, mods: { defMult: 1.5 } },
   // Chapter 5 (docs/chapters/CH05_DESIGN.md "The Audit"). Kevin was given an answer to what he asked.
   PROCESSING: { name: 'PROCESSING', turns: 1, tick: 'turn', icon: 'icon_reading', bad: true, sticky: true, skipsTurn: true, skipLine: '{name} is processing.' },
+  // Chapter 6 (docs/chapters/CH06_DESIGN.md "The Sludge Duel"). Both are pinned by the script: nothing cures them.
+  // REVERENT: Diego, listening. He can be hit and healed, and he does not act.
+  REVERENT: { name: 'REVERENT', turns: 0, tick: 'never', icon: 'icon_reverent', bad: true, sticky: true, keepsTurn: true },
+  // GRINDING: Sticky, waiting for a snare hit fifteen minutes away (the 5% is in BattleModel.endRound).
+  GRINDING: { name: 'GRINDING', turns: 0, tick: 'never', icon: 'icon_grinding', bad: true, sticky: true },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 

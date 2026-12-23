@@ -10,10 +10,10 @@ const FRAME = 1000 / 60;
  * @param {Phaser.Scene} scene
  * @param {number} x centre x (whole pixels)
  * @param {number} y top y of the digits when they start
- * @param {{amount?: number, crit?: boolean, miss?: boolean, heal?: boolean, text?: string, depth?: number}} o
+ * @param {{amount?: number, crit?: boolean, miss?: boolean, heal?: boolean, big?: boolean, text?: string, depth?: number}} o
  * @returns {Promise<void>} resolves when the digits vanish
  */
-export function spawnDamage(scene, x, y, { amount = 0, crit = false, miss = false, heal = false, gray = false, text = null, depth = UI_DEPTH.WINDOW - 10 } = {}) {
+export function spawnDamage(scene, x, y, { amount = 0, crit = false, miss = false, heal = false, gray = false, big = false, text = null, depth = UI_DEPTH.WINDOW - 10 } = {}) {
   let str = text;
   let color = COLORS.white;
   if (str === null) {
@@ -24,6 +24,7 @@ export function spawnDamage(scene, x, y, { amount = 0, crit = false, miss = fals
     else { str = String(amount); color = crit ? COLORS.yellow : COLORS.white; }
   }
   const t = scene.add.text(Math.round(x), Math.round(y), str, textStyle(color)).setOrigin(0.5, 1).setDepth(depth);
+  if (big) t.setFontSize('16px'); // the last number of a disc
   t.setShadow(1, 1, '#141018', 0, false, true);
   return new Promise((resolve) => {
     const done = () => { if (t.active) t.destroy(); resolve(); };

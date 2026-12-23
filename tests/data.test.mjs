@@ -15,7 +15,7 @@ import { GameState, SAVE_VERSION, migrateSave } from '../src/engine/GameState.js
 import { CHAPTERS, nextChapterEntry } from '../src/engine/Chapters.js';
 import { COMMANDS, EventRunner, PROMPT_COLS, isExpression, pathTo, resolveValue } from '../src/engine/EventRunner.js';
 import { services } from '../src/engine/services.js';
-import { wrapWords } from '../src/ui/theme.js';
+import { PLATE_COLS, plateName, wrapWords } from '../src/ui/theme.js';
 import { expandVars } from '../src/engine/TextVars.js';
 import { normalizeShop, stockFor, sellPrice, buyPrice } from '../src/engine/Shop.js';
 import { gearLayers, gearRoot, gearSignature } from '../src/engine/Gear.js';
@@ -460,7 +460,7 @@ group('encounters', (check) => {
       const lines = (h) => typeof h.label === 'string' && h.label.length <= 14 && typeof h.line === 'string' && wrapWords(h.line, STRIP_COLS).length <= 3;
       if (t.finish !== undefined) check(!!t.finish && typeof t.finish.id === 'string' && Number.isFinite(t.finish.at) && lines(t.finish), `enemy ${id}: talk.finish { at, id, label, line }`);
       for (const st of t.states || []) {
-        check(typeof st.id === 'string' && typeof st.says === 'string' && wrapWords(st.says, BUBBLE_COLS).length <= 3, `enemy ${id}/${st.id}: what it says fits its bubble`);
+        check(typeof st.id === 'string' && (st.says === undefined || (typeof st.says === 'string' && wrapWords(st.says, BUBBLE_COLS).length <= 3)), `enemy ${id}/${st.id}: what it says fits its bubble`);
         // A state whose handles are all the fight's script's (`scripted`) has no fit and no miss: the script answers.
         const scripted = Array.isArray(st.handles) && st.handles.length > 0 && st.handles.every((h) => h.scripted);
         if (scripted) check(st.handles.length <= 4 && !st.handles.some((h) => h.fit) && !!enc_scripted(id), `enemy ${id}/${st.id}: scripted handles, in an encounter with a script`);
@@ -849,7 +849,7 @@ group('labels', (check) => {
   const MSG_COLS = 29, MSG_ROWS = 3;   // BattleHUD message strip (hover hints and battle text)
   const HINT_COLS = 28, HINT_ROWS = 3; // ListMenu hint window at full width
   const fits = (text, cols, rows) => wrapWords(text, cols).length <= rows && !String(text).split(/\s+/).some((w) => w.length > cols);
-  for (const [id, e] of Object.entries(ENEMIES)) check((e.name || '').length <= 15, `enemy ${id}: "${e.name}" is wider than the 15-column name window`);
+  for (const [id, e] of Object.entries(ENEMIES)) check((e.name || '').length <= PLATE_COLS || (e.name.length > 0 && plateName(e.name, 99) === e.name && plateName(e.name).endsWith(` ${e.name.split(' ').slice(1).join(' ')}`)), `enemy ${id}: "${e.name}" is wider than the 15-column name window`);
   for (const [id, c] of Object.entries(CHARS)) if (c && c.name) check(c.name.length <= 7, `character ${id}: "${c.name}" is wider than the 7-column status row`);
   for (const [id, r] of Object.entries(RIFFS)) check(fits(r.desc || '', MSG_COLS, MSG_ROWS), `riff ${id}: the description does not fit the message strip`);
   for (const [id, it] of Object.entries(ITEMS)) {
