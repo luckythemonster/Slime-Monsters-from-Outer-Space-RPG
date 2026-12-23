@@ -60,6 +60,6 @@
     { "save": { "prompt": "INITIAL HERE. DAY 14 OF 30.", "pages": true } },
     { "camera": { "fade": "out", "ms": 600 } },
     { "caption": "TO BE CONTINUED.", "ms": 2200 },
-    { "title": true }
+    { "run": "ch05_sprint" }
   ]
 }

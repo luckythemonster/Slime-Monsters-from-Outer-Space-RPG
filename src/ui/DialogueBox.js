@@ -10,7 +10,8 @@
 //             name tag VANGUARD INTERCOM; `collapse: true` squashes it 56 → 0 px in 4 frames with
 //             `squelch` once the last page has been read (E10)
 //   'caption' Ryan's inverted square box at x 8..136, y 28..52, 2 lines of 14 chars, INSTANT text
-//             with one `caption_tick`; `shake: true` jitters the whole box 1 px for its duration (E11)
+//             with one `caption_tick`; `shake: true` jitters the whole box 1 px for its duration (E11).
+//             `window: "subtitle"` is the same box in the lower third, 24 characters wide (Pete, Chapter 5)
 //   'tip'     onboarding (`window: "tip"`): the flat window with a beige inner rule and beige text,
 //             no name tag, no portrait, no blips. Every tutorial and help line in Disc 1 uses it
 //             (docs/STORY_BIBLE.md, "Lucky and the fourth wall", "Onboarding")
@@ -44,6 +45,8 @@ const ARROW = { x: BOX.x + BOX.w - 16, y: BOX.y + BOX.h - 10 };
 const TAG = { x: BOX.x, h: 20, pad: PAD };
 /** Ryan's caption window (DESIGN.md E11): x 8..136, y 28..52, 2 lines of 14 chars. */
 export const CAPTION_BOX = { x: 8, y: 28, w: 128, h: 24, cols: 14, lines: 2, textX: 16, textY: 31, lineH: 10 };
+/** A subtitle: the caption window, wide and in the lower third. Somebody said it in a language the player reads. */
+export const SUBTITLE_BOX = { x: 24, y: 184, w: 208, h: 26, cols: 24, lines: 2, textX: 32, textY: 188, lineH: 10 };
 /**
  * The potatoes' balloon: at most 3 lines of 26 small characters, 8 px of green left and right of the text and
  * 6 px above and below, never narrower than 44 px, 4 px clear of the screen edge. With nobody to stand over,
@@ -212,14 +215,14 @@ function resolvePortraitId(who, portrait) {
 
 /** Which window family a say uses. */
 export function resolveStyle(who, window) {
-  if (window === 'caption' || who === 'ryan_caption') return 'caption';
+  if (window === 'caption' || window === 'subtitle' || who === 'ryan_caption') return 'caption';
   if (window === 'tip') return 'tip';
   if (window === 'whisper') return 'whisper';
   if (window === 'ff' || who === 'dad') return 'ff';
   if (window === 'flat' || window === 'window') return 'window';
   const def = speakerDef(who);
   if (def && def.window === 'ff') return 'ff';
-  if (def && def.window === 'caption') return 'caption';
+  if (def && (def.window === 'caption' || def.window === 'subtitle')) return 'caption';
   if (def && def.window === 'whisper') return 'whisper';
   return 'window';
 }
@@ -333,10 +336,11 @@ export default class DialogueBox {
       this.silent = bare || who === 'narrator' || !who;
       const body = expandVars(text, services.state);
       if (caption) {
-        this.geo = { ...CAPTION_BOX };
-        this.cols = this.small ? Math.floor((CAPTION_BOX.w - 16) / SMALL_W) : CAPTION_BOX.cols;
-        this.textX = CAPTION_BOX.textX;
-        this.pages = layoutText(body, this.cols, CAPTION_BOX.lines);
+        const box = window === 'subtitle' || (!window && def && def.window === 'subtitle') ? SUBTITLE_BOX : CAPTION_BOX;
+        this.geo = { ...box };
+        this.cols = this.small ? Math.floor((box.w - 16) / SMALL_W) : box.cols;
+        this.textX = box.textX;
+        this.pages = layoutText(body, this.cols, box.lines);
       } else if (whisper) {
         // A balloon is cut to its text: lay the text out first, then measure it.
         this.cols = this.small ? WHISPER_BOX.cols : Math.floor((WHISPER_BOX.cols * SMALL_W) / CHAR_W);

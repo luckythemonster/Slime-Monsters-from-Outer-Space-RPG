@@ -132,6 +132,15 @@ export default class MenuScene extends Phaser.Scene {
       const item = list[i];
       const members = this.state.party.members;
       const all = item.def.effect || {};
+      // The Lint Strip: letters of the room's word, not anybody's HP.
+      if (all.hush) {
+        if (!(this.state.vars.noise > 0)) { await this.ui.toast('It is quiet already.'); continue; }
+        this.state.set('vars.noise', Math.max(0, this.state.vars.noise - all.hush));
+        inv.remove(item.id, 1);
+        audioCall('sfx', 'item');
+        await this.ui.toast(`${all.hush} letters go out.`);
+        continue;
+      }
       // A loaf heals everyone 20%: no one to pick (Challah).
       if (all.hpPctAll) {
         for (const mm of members) {

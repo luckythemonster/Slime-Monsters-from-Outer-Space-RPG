@@ -346,10 +346,20 @@ group('maps', (check) => {
         if (en && typeof en === 'object' && en.condition) { try { tokenize(en.condition); } catch (err) { check(false, `map ${id}: ${hook} condition parse: ${err.message}`); } }
       }
     }
-    if (m.overlay) {
-      check(typeof m.overlay.color === 'string' && /^#?[0-9a-f]{6}$/i.test(m.overlay.color), `map ${id}: overlay color "${m.overlay.color}"`);
-      if (m.overlay.alpha !== undefined) check(m.overlay.alpha >= 0 && m.overlay.alpha <= 1, `map ${id}: overlay alpha in 0..1`);
-      if (m.overlay.condition) { try { tokenize(m.overlay.condition); } catch (err) { check(false, `map ${id}: overlay condition parse: ${err.message}`); } }
+    // `variants`: the same room on another day. A legend character draws something else, or nothing.
+    for (const [i, v] of (m.variants || []).entries()) {
+      try { tokenize(v.if); } catch (err) { check(false, `map ${id}: variants[${i}].if: ${err.message}`); }
+      for (const [ch, name] of Object.entries(v.legend || {})) {
+        check(!!m.legend[ch], `map ${id}: variants[${i}] changes "${ch}", which is in the legend`);
+        if (name !== null && tileset) check(!!tileset.tiles[name], `map ${id}: variants[${i}] "${ch}" → tile "${name}" exists`);
+      }
+    }
+    if (m.slow) { try { tokenize(m.slow); } catch (err) { check(false, `map ${id}: slow: ${err.message}`); } }
+    for (const o of m.overlay ? [].concat(m.overlay) : []) {
+      check(typeof o.color === 'string' && /^#?[0-9a-f]{6}$/i.test(o.color), `map ${id}: overlay color "${o.color}"`);
+      if (o.alpha !== undefined) check(o.alpha >= 0 && o.alpha <= 1, `map ${id}: overlay alpha in 0..1`);
+      check(o.keep === undefined || o.keep === 'player', `map ${id}: overlay keep is "player"`);
+      if (o.condition) { try { tokenize(o.condition); } catch (err) { check(false, `map ${id}: overlay condition parse: ${err.message}`); } }
     }
     for (const l of m.lights || []) {
       check(Number.isInteger(l.x) && Number.isInteger(l.y) && l.x >= 0 && l.x < w && l.y >= 0 && l.y < h, `map ${id}: light at ${l.x},${l.y} in bounds`);
@@ -503,7 +513,7 @@ group('music', (check) => {
 group('scripts', (check) => {
   const WHO_OK = new Set(['narrator', 'ryan_caption', 'player', ...Object.keys(characters.characters), ...Object.keys(npcs)]);
   const CAPTION_STYLES = new Set(['plain', 'tape', 'flyer']);
-  const SAY_WINDOWS = new Set(['ff', 'flat', 'window', 'caption', 'tip', 'whisper']);
+  const SAY_WINDOWS = new Set(['ff', 'flat', 'window', 'caption', 'subtitle', 'tip', 'whisper']);
   const tipLines = [];
   /** Every `pickup`, with the script it is in: checked against the maps after the walk. */
   const pickups = [];
@@ -544,14 +554,14 @@ group('scripts', (check) => {
       if (k === 'music' && typeof cmd.music === 'string') check(songKnown(cmd.music), `script ${sid}: music "${cmd.music}" is a song in src/audio/songs`);
       if (k === 'deadline' && cmd.deadline !== null) {
         const d = cmd.deadline;
-        check(!!d && typeof d === 'object' && (d.runOut === true || d.seconds !== undefined || typeof d.label === 'string'), `script ${sid}: deadline is null, {runOut}, {label, seconds} or {label, value}`);
+        check(!!d && typeof d === 'object' && (d.runOut === true || d.hold !== undefined || d.seconds !== undefined || typeof d.label === 'string'), `script ${sid}: deadline is null, {runOut}, {hold}, {label, seconds} or {label, value}`);
         if (d && d.seconds !== undefined) check(typeof d.label === 'string' && ((typeof d.seconds === 'number' && d.seconds > 0) || isExpression(d.seconds)), `script ${sid}: a clock needs a label and its seconds`);
         // The tag is 8 px a letter at the top right, beside a ten-letter word at the top left: nineteen fit.
         if (d && typeof d.label === 'string') check(`${d.label}: ${d.value !== undefined ? d.value : '00:00'}`.length <= 19, `script ${sid}: the deadline tag "${d.label}: ${d.value !== undefined ? d.value : '00:00'}" is 19 letters or fewer`);
       }
       if (k === 'noise') {
         const n = cmd.noise;
-        check(!!n && typeof n === 'object' && [n.letters !== undefined, n.add !== undefined, n.fade === true, Number.isInteger(n.act) && n.act > 0].filter(Boolean).length === 1, `script ${sid}: noise is {letters}, {add}, {act} or {fade}`);
+        check(!!n && typeof n === 'object' && [n.letters !== undefined, n.add !== undefined, n.fade === true, n.fall === true, Number.isInteger(n.act) && n.act > 0].filter(Boolean).length === 1, `script ${sid}: noise is {letters}, {add}, {act}, {fade} or {fall}`);
         if (n && n.letters !== undefined) check(Number.isInteger(n.letters) && n.letters >= 0, `script ${sid}: noise letters is a count`);
         if (n && n.add !== undefined) check(Number.isInteger(n.add) && n.add !== 0, `script ${sid}: noise add is a number of letters`);
       }
@@ -685,7 +695,7 @@ group('speakers', (check) => {
     check(/^[a-z0-9_]+$/.test(id), `speaker ${id}: id is snake_case`);
     check(def && typeof def.name === 'string' && def.name.length > 0, `speaker ${id}: name`);
     if (def.portrait !== undefined) check(typeof def.portrait === 'string', `speaker ${id}: portrait is a string`);
-    if (def.window !== undefined) check(['ff', 'flat', 'caption', 'whisper'].includes(def.window), `speaker ${id}: window "${def.window}" is ff|flat|caption|whisper`);
+    if (def.window !== undefined) check(['ff', 'flat', 'caption', 'subtitle', 'whisper'].includes(def.window), `speaker ${id}: window "${def.window}" is ff|flat|caption|subtitle|whisper`);
     if (def.small !== undefined) check(typeof def.small === 'boolean', `speaker ${id}: small is true or false`);
     if (def.blip !== undefined) check(typeof def.blip === 'string' || typeof def.blip === 'number', `speaker ${id}: blip`);
     if (characters.characters[id]) check(false, `speaker ${id}: shadows characters.json (use characters.json for party members)`);
@@ -1028,14 +1038,14 @@ group('nobody sees Bajonka do anything', (check) => {
     }
   };
   // The exceptions are Lucky's. The first (docs/STORY_BIBLE.md, voice rules; docs/chapters/CH04_DESIGN.md "Decided by
-  // Lucky", 1): PRINCESS BAJONKA VS. PETE. The second (docs/chapters/CH05_DESIGN.md "Decided by Lucky", 1): Chapter 5's Cold War. These scripts, and no others, may move her with the lights on.
-  const SEEN = new Set(['ch04_usurper', 'ch04_counter_offensive', 'ch04_friendly_fire', 'ch05_cold_war']);
+  // Lucky", 1): PRINCESS BAJONKA VS. PETE. The second (docs/chapters/CH05_DESIGN.md "Decided by Lucky", 1): Chapter 5's Cold War and Pete's window. These scripts, and no others, may move her with the lights on.
+  const SEEN = new Set(['ch04_usurper', 'ch04_counter_offensive', 'ch04_friendly_fire', 'ch05_cold_war', 'ch05_blind_spot']);
   for (const [sid, cmds] of Object.entries(scripts)) if (!/^dev(_|\.)/.test(scriptOwner[sid]) && !SEEN.has(sid)) scan(cmds, sid, false);
 });
 
 group('Phoenix, Cyan, never says "my brain thinks"', (check) => {
   // docs/chapters/CH05_DESIGN.md "Cyan". From the flag to the end of the script, and in every script that runs after it.
-  const AFTER = ['ch05_knock', 'ch05_audit', 'ch05_ticket_closed'];
+  const AFTER = ['ch05_knock', 'ch05_audit', 'ch05_ticket_closed', 'ch05_sprint', 'ch05_stand_up', 'ch05_file_it', 'ch05_look_phoenix21', 'ch05_bin_bottles', 'ch05_bin_paper'];
   let lines = 0;
   const say = (cmd, sid) => {
     if (cmd.say === undefined || cmd.who !== 'phoenix') return;
@@ -1275,6 +1285,7 @@ group('the NEXT line', (check) => {
     const [w, h] = size(m);
     for (const [i, e] of (m.next || []).entries()) {
       if (e.if !== undefined) { try { evaluate(e.if, state); } catch (err) { check(false, `map ${id}: next[${i}].if: ${err.message}`); } }
+      if (e.hint === null) { check(e.if !== undefined && e.at === undefined, `map ${id}: next[${i}] is silent on purpose, and says when`); continue; }
       check(typeof e.hint === 'string' && e.hint.length > 0 && lines(e.hint).length <= 2, `map ${id}: next[${i}] fits two lines ("${e.hint}")`);
       check(e.at === undefined || (Array.isArray(e.at) && e.at[0] >= 0 && e.at[0] < w && e.at[1] >= 0 && e.at[1] < h), `map ${id}: next[${i}].at is on the map`);
     }
@@ -1304,11 +1315,19 @@ group('the NEXT line', (check) => {
     ['ch05_closet', { ch05_furDone: true }],
     ['ch05_hall', { ch05_furDone: true, ch05_hummed: true, ch05_puddle: true }],
     ['ch05_apartment', { ch05_furDone: true, ch05_hummed: true, ch05_puddle: true }],
+    ['ch05_apartment', { ch05_hummed: true, ch05_day21: true, ch05_loophole: true }],
+    ['ch05_stairs', { ch05_day21: true, ch05_loophole: true }],
+    ['ch05_stairs', { ch05_day21: true, ch05_loophole: true, ch05_recycled: true }],
+    ['ch05_downstairs', { ch05_puddle: true }],
+    ['ch05_apartment', { ch05_furDone: true, ch05_hummed: true, ch05_day21: true, ch05_loophole: true, ch05_recycled: true, ch05_day29: true, ch05_plate: true }],
+    ['ch05_hall', { ch05_furDone: true, ch05_hummed: true, ch05_day21: true, ch05_plate: true }],
+    ['ch05_apartment', { ch05_furDone: true, ch05_loophole: true, ch05_day29: true, ch05_plate: true, ch05_filed: true, ch05_finalMinute: true }],
   ];
   for (const [mapId, flags] of spine) {
     const e = shows(mapId, flags);
     check(!!e, `${mapId} with ${Object.keys(flags).join(', ')}: NEXT says ${e ? `"${e.hint}"` : 'nothing'}`);
   }
+  check(!shows('ch05_apartment', { ch05_day29: true, ch05_plate: true, ch05_filed: true, ch05_finalMinute: true, ch05_served: true, ch05_drained: true })?.hint, 'three seconds left: NEXT is blank, and nobody has to say it');
   check(/dust cover/.test((shows('ch04_backstage', { ch04_kaboom: true }) || {}).hint || ''), 'backstage before the riser: the dust cover opens the wings, and NEXT says so');
   check(!shows('ch04_grounds', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true, ch04_finalStarted: true }), 'after the final starts, the festival says nothing');
 });

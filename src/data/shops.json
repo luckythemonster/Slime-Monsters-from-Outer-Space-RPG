@@ -140,5 +140,12 @@
       "rebar_corn_dog"
     ],
     "buys": false
+  },
+  "ch05_vending": {
+    "name": "THE MACHINE",
+    "keeper": "narrator",
+    "greeting": "(It does not hum. It has been asked.)",
+    "items": ["vanguard_espresso", "lint_strip", "jumper_cables", "hotdish"],
+    "buys": false
   }
 }

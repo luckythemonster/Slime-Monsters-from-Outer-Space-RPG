@@ -23,7 +23,7 @@ export function nextFor(mapDef, state) {
   for (const e of list) {
     let ok = true;
     if (e.if !== undefined) { try { ok = !!evaluate(e.if, state); } catch { ok = false; } }
-    if (ok) return e;
+    if (ok) return e.hint ? e : null; // `"hint": null` says nothing, on purpose
   }
   return null;
 }

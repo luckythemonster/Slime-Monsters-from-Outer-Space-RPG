@@ -236,6 +236,12 @@ export class AudioEngine {
     return this;
   }
 
+  /** Pull the playing song out of tune by `cents`, over `ms` ({"music": {"bend": -50}}). It ends with the song. */
+  bendMusic(cents = 0, { ms = 600 } = {}) {
+    if (this.current && this.current.seq) this.current.seq.bend(cents, ms / 1000);
+    return this;
+  }
+
   /**
    * Music that follows the room. A song may list `thin: ['lead', 'bass', …]`: the voices it gives up, in order.
    * `setMusicThin(n)` mutes the first `n` of them in whatever is playing, and in the next song too, until it is set

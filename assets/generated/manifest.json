@@ -10805,6 +10805,14 @@
     "layerOf": "lucky",
     "anims": []
   },
+  "lucky__ironed_shirt": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 18,
+    "layerOf": "lucky",
+    "anims": []
+  },
   "lucky__poncho": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -11117,6 +11125,14 @@
     "anims": []
   },
   "lucky_battle__fried_pedalboard": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 14,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__ironed_shirt": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -23760,6 +23776,14 @@
     "layerOf": "phoenix",
     "anims": []
   },
+  "phoenix__ironed_shirt": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 16,
+    "layerOf": "phoenix",
+    "anims": []
+  },
   "phoenix__poncho": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -23929,6 +23953,14 @@
     "anims": []
   },
   "phoenix_battle__fried_pedalboard": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__ironed_shirt": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,

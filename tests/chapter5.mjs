@@ -1,12 +1,18 @@
 #!/usr/bin/env node
-// Chapter 5, "The Acoustic Embargo", part one: the honest playthrough (docs/chapters/CH05_DESIGN.md "Tests").
+// Chapter 5, "The Acoustic Embargo": the honest playthrough (docs/chapters/CH05_DESIGN.md "Tests").
 // From tests/fixtures/ch05_start.json (a real end-of-Chapter-4 save) through CONTINUE on the title screen: Day 14,
 // six tufts of dog fur, the Cold War, the Sanctuary, the hum, the puddle run under the red lines, the audit fought
 // with the card hand, and the midpoint save. Every step is a key press and every map is walked. The puddle run is
 // played the way a player plays it: wait in a gap, watch the lines, go; and the last stretch under a text box.
+// Then Day 21 to Day 31: the stairs, the stand-up, the grievance, the Osmium Dozen, Pete's window, the last minute, the
+// chord by hand, and the title.
 //
 //   node tests/chapter5.mjs                     (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   CH5_MID_FIXTURE_OUT=path node tests/chapter5.mjs   also writes the midpoint save (tests/fixtures/ch05_mid.json)
+//   CH5_FROM_MID=1 node tests/chapter5.mjs      starts from tests/fixtures/ch05_mid.json (Day 21 on)
+//   CH5_FROM_MID=29 node tests/chapter5.mjs     the same save, moved on by flags to the evening of the recycling (Day 29 on)
+//   CH5_TO_MID=1 node tests/chapter5.mjs        stops at the midpoint save
+//   CH5_END_FIXTURE_OUT=path                    also writes the end-of-chapter save (tests/fixtures/ch06_start.json)
 //
 // Prints one JSON line and exits non-zero on any failure, console error included.
 
@@ -43,8 +49,12 @@ async function main() {
     if (!ok) { failures.push(`${name}${detail !== undefined ? ` (${JSON.stringify(detail)})` : ''}`); log(`FAIL ${name} ${detail !== undefined ? JSON.stringify(detail) : ''}`); }
   };
 
+  const FROM_MID = !!process.env.CH5_FROM_MID;
   const defaultPick = (labels, m) => {
     const l0 = labels[0] || '';
+    const PART2 = ['[Dry the mug]', '[Dry the plate]', '[Plug it in]', '[Do]', '[Tear one off]'];
+    if (PART2.includes(l0)) return 0;
+    if (l0 === '[No.]' || labels[1] === '[Pour]') return 1;
     if (/^PAGE 1 /.test(l0) && m) return m.selected; // CONTINUE's page list: the cursor starts on the newest page
     if (l0 === 'New Game') return labels.indexOf('Continue');
     if (/^INITIAL HERE/.test(l0)) return labels.findIndex((l) => /^PAGE 1/.test(l));
@@ -71,6 +81,21 @@ async function main() {
     { name: 'ch5_15_kevin', when: (p) => on(p, 'ch05_apartment') && talking(p, 'kevin') && !p.snap.flags.ch05_audited },
     { name: 'ch5_16_audit', when: (p) => !!(p.battle && p.battle.menu && p.battle.menu.kind === 'cards') },
     { name: 'ch5_17_closed', when: (p) => on(p, 'ch05_apartment') && talking(p, 'narrator') && p.snap.flags.ch05_audited === true },
+    { name: 'ch5_20_day21', when: (p) => on(p, 'ch05_apartment') && talking(p, 'phoenix') && p.snap.flags.ch05_day21 === true && !p.snap.flags.ch05_day29 },
+    { name: 'ch5_21_truce', when: (p) => on(p, 'ch05_apartment') && talking(p, 'narrator', 'It is a truce.') },
+    { name: 'ch5_22_stairs', when: (p) => on(p, 'ch05_stairs') && idleOnMap(p) },
+    { name: 'ch5_23_downstairs', when: (p) => on(p, 'ch05_downstairs') && talking(p, 'narrator') },
+    { name: 'ch5_24_stand_up', when: (p) => on(p, 'ch05_apartment') && talking(p, 'diego') && p.snap.flags.ch05_day29 === true && !p.snap.flags.ch05_plate },
+    { name: 'ch5_25_weapon', when: (p) => on(p, 'ch05_closet') && talking(p, 'shannon') && p.snap.flags.ch05_weapon === true },
+    { name: 'ch5_26_dozen_arrives', when: (p) => insertUp(p, p.ui && p.ui.top && p.ui.top.sprite) && p.snap.flags.ch05_dozenOn === true && !p.snap.flags.ch05_dozenDown && String(p.ui.top.text || '').includes('TEMPO') , delay: 150 },
+    { name: 'ch5_27_dozen', when: (p) => !!(p.battle && p.battle.id === 'ch05_osmium_dozen' && p.battle.menu) },
+    { name: 'ch5_28_pete', when: (p) => on(p, 'ch05_apartment') && talking(p, 'pete_sub', 'brother') },
+    { name: 'ch5_29_bark', when: (p) => on(p, 'ch05_apartment') && talking(p, 'narrator', 'That was a bark') },
+    { name: 'ch5_30_file', when: (p) => on(p, 'ch05_apartment') && talking(p, 'phoenix', 'Managerial') },
+    { name: 'ch5_31_drained', when: (p) => on(p, 'ch05_apartment') && idleOnMap(p) && p.snap.flags.ch05_drained === true },
+    { name: 'ch5_32_window', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'commandWindow' && p.ui.top.waiting) },
+    { name: 'ch5_33_quiet', when: (p) => on(p, 'ch05_apartment') && talking(p, 'lucky', 'Meeting adjourned') },
+    { name: 'ch5_34_huh', when: (p) => on(p, 'ch05_apartment') && talking(p, 'diego', 'Huh.') },
   ];
   const d = makeDriver(game, { defaultPick, makePlan: mansionPlan, wants: WANTS, notes });
   const { ev, drive, driveIdle, goTo, interact, pos, seen, seenLine, cards, press } = d;
@@ -124,7 +149,93 @@ async function main() {
     throw new Error(`${label}: scanned six times`);
   };
 
-  const fixture = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch05_start.json'), 'utf8'));
+  // ---- Days 21 to 31 ---------------------------------------------------------------------------------------------
+  const order = (list) => list.every(([w, t], i, a) => d.seenIndex(w, t) >= 0 && (i === 0 || d.seenIndex(w, t) > d.seenIndex(...a[i - 1])));
+  const captioned = (t) => cards.some((c) => c.type === 'caption' && c.text === t);
+  async function partTwo() {
+    // The silent bar is judged against the ear, and a script has none: these say every press lands, the slap too.
+    await ev(() => { window.__slime.hush = 'all'; window.__slime.slap = 'hit'; });
+    let p; let xp0;
+    if (process.env.CH5_FROM_MID !== '29') {
+    // CS5-09: Day 21.
+    p = await drive('sprint planning', (q) => q.snap.flags.ch05_catSeen === true && idleOnMap(q), { timeout: 120_000 });
+    check('9 DAY 21: the sprint, the fridge, the three verbs', captioned('DAY 21') && p.deadline === 'EMBARGO: DAY 21/30' && order([['phoenix', 'Welcome to sprint planning.'], ['diego', 'It keeps the milk honest, man.'], ['phoenix', 'Lucky. You own recycling.'], ['shannon', "It doesn't say stomping."], ['narrator', 'It is a truce.']]), { tag: p.deadline });
+    check('9 Lucky has a shape again, and the silent riffs are open', p.player.sheet !== 'lucky_puddle' && !p.snap.flags.ch05_puddle && p.snap.flags.ch05_loophole === true && p.snap.flags.embargo === true, p.player);
+    p = await interact(7, 1, 'the cat');
+    check("9 [no]: she answers to it at any volume", p.snap.flags.ch05_saidNo === true && !p.entities.some((e) => e.id === 'cat') && seenLine('narrator', 'She goes back down the hole.'), p.snap.flags.ch05_saidNo);
+    p = await interact(6, 7, 'Diego and the ironing');
+    check('9 an Ironed Shirt', has(p.snap, 'ironed_shirt') && seenLine('diego', "It's got a collar, man. It holds you."), null);
+    p = await interact(5, 5, 'the croissants');
+    check('9 two croissants', qty(p.snap, 'croissant_item') === 2, qty(p.snap, 'croissant_item'));
+    p = await interact(4, 6, 'Bajonka, Day 21');
+    check('9 TINKER, with a bread knife', p.snap.flags.ch05_tinkered === true && member(p.snap, 'diego').equip.instrument === 'red_strat_tinkered_3' && !has(p.snap, 'red_strat_tinkered_2'), member(p.snap, 'diego').equip);
+
+    // The stairs.
+    xp0 = member(p.snap, 'lucky').xp;
+    p = await goTo(12, 13, 'the front door', { until: (q) => q.snap.map === 'ch05_stairs' });
+    p = await driveIdle('the landing');
+    check('10 the stairwell, with the band behind', p.snap.map === 'ch05_stairs' && (p.followers ? p.followers.length === 3 : true), p.followers);
+    p = await interact(10, 1, 'the top flyer');
+    check('10 a tab, or the one already taken', p.snap.flags.noTabTaken === true, p.snap.flags.noTabTaken);
+    p = await goTo(12, 8, 'the first chokepoint');
+    p = await driveIdle('past the first chokepoint');
+    check('10 the first chokepoint', p.snap.flags.cleared_ch05_second_floor === true && member(p.snap, 'lucky').xp === xp0 + 65, member(p.snap, 'lucky').xp - xp0);
+    p = await goTo(4, 11, 'the downstairs door');
+    await press('up'); p = await driveIdle('facing it'); await press('confirm');
+    p = await drive('[Pour]', (q) => q.snap.map === 'ch05_downstairs' && idleOnMap(q), { timeout: 60_000 });
+    check('10 under the door', p.snap.map === 'ch05_downstairs', pos(p));
+    p = await goTo(7, 5, 'the hole'); p = await driveIdle('that is your kitchen');
+    check('10 downstairs: that is your kitchen', p.snap.flags.ch05_downstairs === true && seenLine('narrator', 'That is your kitchen.'), pos(p));
+    p = await goTo(7, 13, 'out', { until: (q) => q.snap.map === 'ch05_stairs' }); p = await driveIdle('back on the stairs');
+    if (p.snap.flags.ch05_puddle) { await press('confirm'); p = await driveIdle('Lucky stands up'); }
+    check('10 and stands up again', !p.snap.flags.ch05_puddle, pos(p));
+    p = await goTo(3, 18, 'the second chokepoint'); p = await driveIdle('past the second chokepoint');
+    check('10 the second chokepoint', p.snap.flags.cleared_ch05_recycling === true && member(p.snap, 'lucky').xp === xp0 + 130, member(p.snap, 'lucky').xp - xp0);
+    levels.stairs = member(p.snap, 'lucky').level;
+    p = await interact(8, 21, 'BOTTLES');
+    check('10 twenty espresso cups', p.snap.flags.ch05_recycled === true, null);
+    p = await interact(9, 21, 'PAPER');
+    check('10 LINER NOTES', has(p.snap, 'credit_ch05') && has(p.snap, 'credit_ch04') && seenLine('phoenix', 'Dale Nixon is an optimal resource.'), null);
+    p = await interact(0, 24, 'DO NOT');
+    check('10 the Boiler', p.snap.flags.ch05_boilerDone === true && seenLine('narrator', 'A tenant somewhere begins to cry.') && member(p.snap, 'lucky').xp === xp0 + 175, member(p.snap, 'lucky').xp - xp0);
+
+    // CS5-10: Day 29.
+    p = await goTo(7, 1, 'home', { until: (q) => q.snap.map === 'ch05_apartment' });
+    } else xp0 = fixture.party.find((m) => m.id === 'lucky').xp - 175;
+    p = await drive('the stand-up', (q) => q.snap.flags.ch05_plate === true && idleOnMap(q), { timeout: 120_000 });
+    check('11 Day 29', captioned('Day 29 of the Acoustic Embargo.') && captioned('We survived the audit. We did not survive Phoenix.') && p.deadline === 'EMBARGO: DAY 29/30' && order([['phoenix', 'Good morning, team.'], ['diego', "I've bandwidth-optimized the drying rack, Phoenix."], ['phoenix', 'Excellent metric, Diego.'], ['phoenix', 'Lucky. Your scrubbing metrics are hostile.'], ['lucky', 'Synergy. Right.'], ['phoenix', 'Shattering inventory is a sub-optimal workflow, Lucky.'], ['diego', 'I can leverage the sweeping synergies to cover the breakage, boss.'], ['phoenix', "Touch base with me when it's done, Diego."]]), { tag: p.deadline });
+
+    // CS5-11, CS5-12 and the grievance.
+    p = await goTo(0, 11, 'the hall', { until: (q) => q.snap.map === 'ch05_hall' }); p = await driveIdle('the hall, Day 29');
+    p = await goTo(2, 3, 'the closet', { until: (q) => q.snap.map === 'ch05_closet' });
+    p = await drive('paperwork -> the Dozen -> Pete -> the last minute', (q) => q.snap.flags.ch05_finalMinute === true && idleOnMap(q), { timeout: 400_000 });
+    check('12 you use paperwork', order([['shannon', "I was wondering when you'd reach your breaking point."], ['shannon', "But you can't hit them with a guitar."], ['shannon', 'When I was in the Galactic Navy'], ['shannon', 'If you want to kill a middle manager...'], ['shannon', '...You use paperwork.'], ['shannon', "It's airtight."]]) && captioned('Time to file.') && has(p.snap, 'formal_grievance'), null);
+    check('13 the Osmium Dozen, and QTY 13', p.snap.flags.ch05_dozenDown === true && has(p.snap, 'packing_slip') && member(p.snap, 'lucky').xp === xp0 + 335, member(p.snap, 'lucky').xp - xp0);
+    check('14 Pete', p.snap.flags.peteGone === true && order([['pete_sub', 'You thought you were the only operator in this sector.'], ['pete_sub', "This wasn't about the music. This was about Laserstein's mansion."], ['pete_sub', 'You blew the dome. You took my brother.'], ['pete_sub', 'I took your peace.'], ['narrator', 'Nobody heard it.'], ['diego', 'Excellent airflow on the window, Bajonka. Very synergistic.']]), seen.slice(-8));
+
+    // CS5-15: the last minute.
+    check('15 the clock runs, and NEXT says so', /^EMBARGO: 00:00:4\d$/.test(p.deadline || ''), p.deadline);
+    const near = await goTo(12, 7, 'to Phoenix');
+    check('15 the walk is short enough', near.snap.flags.ch05_finalMinute === true, near.deadline);
+    p = near.snap.flags.ch05_served ? await driveIdle('File it.') : await interact(12, 6, 'File it.');
+    check('15 void', p.snap.flags.ch05_drained === true && p.deadline === 'EMBARGO: 00:00:03' && order([['phoenix', 'Lucky. Unscheduled deliverables are a violation of our core workflow.'], ['phoenix', 'Managerial overreach...'], ['phoenix', 'Ah. You failed to notarize subsection C. This grievance is algorithmically void.']]) && !has(p.snap, 'formal_grievance'), p.deadline);
+    p = await goTo(3, 7, 'the case'); await press('up'); await driveIdle('facing the case'); await press('confirm');
+    p = await drive('the chord -> Day 31 -> the title', (q) => q.scene === 'Title', { timeout: 200_000 });
+    check('15 no song before the chord but the slapped sting, and the band plays after it', (await songs()).filter((s) => s && s !== 'title').join() === 'win_sting_open,band_monsters', await songs());
+    check('16 my brain thinks...', order([['phoenix', 'My brain thinks...'], ['lucky', "Meeting adjourned, boss. We've got a rehearsal."], ['narrator', 'The window is billed to the unit.'], ['diego', 'Huh.']]) && captioned('END OF ARC 2, PART 2.') && captioned('DAY 31'), seen.slice(-6));
+    const end = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
+    levels.end = (end.party.find((m) => m.id === 'lucky') || {}).level;
+    check('END four dollars, the embargo off, nobody cyan, the word learned', end.flags.ch5Complete === true && end.money === 4 && !end.flags.embargo && !end.flags.cyan && end.words.includes('krrrraaannnggggg') && !end.inventory.some((e) => e.id === 'embargo_terms') && end.vars.deadlineLabel === undefined, { money: end.money, words: end.words, tag: end.vars.deadlineLabel });
+    check('END nobody says the word', seen.filter((l) => /\bjar\b/i.test(l.text)).length === 0, null);
+    if (process.env.CH5_END_FIXTURE_OUT) { writeFileSync(process.env.CH5_END_FIXTURE_OUT, `${JSON.stringify(end, null, 2)}\n`); notes.push(`wrote ${process.env.CH5_END_FIXTURE_OUT}`); }
+    return p;
+  }
+
+  const fixture = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', FROM_MID ? 'ch05_mid.json' : 'ch05_start.json'), 'utf8'));
+  if (process.env.CH5_FROM_MID === '29') {
+    Object.assign(fixture.flags, { ch05_day21: true, ch05_loophole: true, ch05_catUp: true, ch05_catSeen: true, ch05_recycled: true, ch05_puddle: false });
+    Object.assign(fixture.vars, { fieldSheet_lucky: 'lucky_rage', fieldSheet_phoenix: 'phoenix_cyan' });
+  }
 
   try {
     // ==== boot: the end-of-Chapter-4 save is on page 1 ========================================================
@@ -140,15 +251,17 @@ async function main() {
       const play = audio.playMusic.bind(audio);
       audio.playMusic = (id, ...rest) => { window.__songs.push(id); return play(id, ...rest); };
     });
-    check('S0 title up with the Chapter 4 save on page 1', p.scene === 'Title' && (await ev(() => window.__slime.state.hasSave(1))) === true, p.scene);
+    check(`S0 title up with the ${FROM_MID ? 'midpoint' : 'Chapter 4'} save on page 1`, p.scene === 'Title' && (await ev(() => window.__slime.state.hasSave(1))) === true, p.scene);
 
+    let x = null;
+    if (!FROM_MID) {
     // ==== CS5-01: day 14 ======================================================================================
     p = await driveIdle('CONTINUE -> ch05_start');
     check('1 CONTINUE runs ch05_start: chapter 5, in the apartment', p.snap.chapter === 5 && p.snap.map === 'ch05_apartment' && p.snap.flags.ch5Started === true, { chapter: p.snap.chapter, map: p.snap.map });
     check('1 the card, then Day 14, halfway home', cards.some((c) => c.type === 'card') && ['Day 14 of the Acoustic Embargo.', 'Halfway home.'].every((t) => cards.some((c) => c.type === 'caption' && c.text === t)), cards.filter((c) => c.type === 'caption').map((c) => c.text));
     check('1 the comic, in order', [['diego', 'The paradigm of data entry is truly a blessing, Lucky.'], ['diego', 'Also, the dental plan covers psychic extractions. Very chill.'], ['lucky', 'Just gotta keep the hands busy. Idle hands play power chords. Power chords equal homelessness. Keep the hands busy.'], ['diego', 'Sticky says the yeast is screaming, but in a good way.'], ['lucky', 'I am so happy for you guys. I truly am.'], ['lucky', 'suffocating in a beige, synergistic void.'], ['diego', "See? Synergy. We're synergizing."], ['lucky', "I'm going to eat this toaster."], ['lucky', 'Fourteen.'], ['phoenix', "My brain thinks that's worse."]].every(([w, t], i, a) => d.seenIndex(w, t) >= 0 && (i === 0 || d.seenIndex(w, t) > d.seenIndex(...a[i - 1]))), seen.slice(0, 20));
     check('1 the tag, the broke band, and the challah', p.deadline === 'EMBARGO: DAY 14/30' && p.snap.money === fixture.money && qty(p.snap, 'challah') === (fixture.inventory.find((e) => e.id === 'challah') || { qty: 0 }).qty + 1 && party(p.snap) === 'lucky,phoenix,diego,sticky', { tag: p.deadline, money: p.snap.money });
-    let x = await rs();
+    x = await rs();
     check('1 the room is listening, and the game says so', x.word !== null && (await toasts()).some((t) => t.startsWith('The room is listening.')), { word: x.word });
     levels.start = member(p.snap, 'lucky').level;
 
@@ -217,7 +330,7 @@ async function main() {
     await dash('RR', 'to the rug');
 
     // ==== CS5-05 to CS5-08 ====================================================================================
-    p = await drive('the confession -> the math -> cyan -> the audit -> the midpoint save -> the title', (q) => q.scene === 'Title', { predFirst: false, timeout: 400_000 });
+    p = await drive('the confession -> the math -> cyan -> the audit -> the midpoint save', (q) => q.snap.flags.ch05_midpoint === true && cards.some((c) => c.text === 'TO BE CONTINUED.'), { predFirst: false, timeout: 400_000 });
     check('6 "My brain thinks you hummed."', [['phoenix', 'My brain thinks you hummed.'], ['lucky', 'I am a failure. I am a loud, useless void.'], ['lucky', 'And I am just a puddle of contraband audio!'], ['phoenix', 'my brain thinks I am absolutely done with this.'], ['phoenix', "My brain thinks you don't understand the gravity of this hum, Lucky."], ['phoenix', 'we instantly owe exactly 142,876.43 credits!'], ['phoenix', 'MY BRAIN THINKS WE ARE FINANCIALLY LIQUIDATED!'], ['diego', 'You look like expensive mouthwash.'], ['phoenix', 'I am optimized.'], ['lucky', "Phoenix... you didn't say 'my brain thinks'..."], ['phoenix', 'I am operating on absolute certainty.']].every(([w, t]) => seenLine(w, t)), seen.slice(-30));
     const cyanAt = d.seenIndex('phoenix', 'I am optimized.');
     check('6 and Phoenix never says it again', seen.slice(cyanAt).every((l) => l.who !== 'phoenix' || !/my brain thinks/i.test(l.text)), null);
@@ -232,6 +345,8 @@ async function main() {
     check('MID Phoenix is still Cyan, Lucky is still a puddle, and owns it', mid.flags.cyan === true && mid.flags.ch05_puddle === true && mid.party.find((m) => m.id === 'lucky').nodes.includes('puddle'), mid.party.map((m) => m.nodes));
     check('MID nobody says the word', seen.filter((l) => /\bjar\b/i.test(l.text)).length === 0, null);
     if (process.env.CH5_MID_FIXTURE_OUT) { writeFileSync(process.env.CH5_MID_FIXTURE_OUT, `${JSON.stringify(mid, null, 2)}\n`); notes.push(`wrote ${process.env.CH5_MID_FIXTURE_OUT}`); }
+    }
+    if (!process.env.CH5_TO_MID) p = await partTwo();
     await sleep(100);
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

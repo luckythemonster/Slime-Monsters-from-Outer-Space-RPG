@@ -65,6 +65,14 @@ export function start(state, { label = null, seconds = 0, long, hold, floor, onF
   if (state.vars.deadlineLeft <= 0) state.vars.deadlineOut = true;
 }
 
+/** `{"deadline": {"hold": true}}`: what the clock says stays on it, and the floor comes off. */
+export function hold(state, how = true) {
+  if (!isLive(state)) return;
+  if (how) state.vars.deadlineHold = how; else delete state.vars.deadlineHold;
+  delete state.vars.deadlineFloor;
+  delete state.vars.deadlineOnFloor;
+}
+
 /** Stop counting and leave a label behind (EVICTION: FINALIZED). */
 export function stop(state, { label = null, value = undefined } = {}) {
   for (const k of ['deadlineLeft', 'deadlineLong', 'deadlineHold', 'deadlineFloor', 'deadlineOnFloor']) delete state.vars[k];

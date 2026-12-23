@@ -378,6 +378,17 @@ export class Sequencer {
     return this._nextStep;
   }
 
+  /** Pull everything played from now on `cents` out of tune, reached over `seconds`. Drums stay where they are. */
+  bend(cents, seconds = 0.6) {
+    const from = this.ctx.currentTime;
+    this._bend = { from, base: this._bendAt(from), to: Number(cents) || 0, over: Math.max(0.01, seconds) };
+  }
+
+  _bendAt(t) {
+    const b = this._bend;
+    return b ? b.base + (b.to - b.base) * Math.max(0, Math.min(1, (t - b.from) / b.over)) : 0;
+  }
+
   _scheduleStep(songStep, when) {
     const c = this.compiled;
     for (const ch of c.channels) {
@@ -395,7 +406,7 @@ export class Sequencer {
           wave: ch.wave, duty: ch.cfg.duty, freq: ev.freq, when, duration: gate, volume: vol,
           env: ch.env, slideFrom: ev.slideFrom || undefined,
           slideTime: ch.cfg.slideTime ?? Math.min(0.08, c.stepDur * 0.9),
-          vibrato: ch.cfg.vibrato, detune: ch.cfg.detune,
+          vibrato: ch.cfg.vibrato, detune: (ch.cfg.detune || 0) + this._bendAt(when),
         });
       }
     }

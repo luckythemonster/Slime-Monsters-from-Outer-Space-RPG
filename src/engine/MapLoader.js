@@ -18,10 +18,21 @@ import { TILE, DEPTH } from '../config.js';
 export function resolveTile(mapDef, tileset, ch) {
   if (ch === ' ') return null;
   const name = mapDef.legend[ch];
+  if (name === null) return null; // a variant took it away
   if (!name) throw new Error(`map ${mapDef.id}: legend has no entry for "${ch}"`);
   const tile = tileset.tiles[name];
   if (!tile) throw new Error(`map ${mapDef.id}: tile "${name}" not in tileset "${mapDef.tileset}"`);
   return { index: tile.index, solid: !!tile.solid };
+}
+
+/**
+ * The map as it stands today. `"variants": [{ "if": condition, "legend": { "~": null, ".": "wood_floor_clean" } }]`
+ * redraws a room's tiles without a second map: every variant whose condition holds lays its legend over the map's, and
+ * a null takes that tile away. Read when the map loads (docs/ARCHITECTURE.md section 4).
+ */
+export function mapToday(mapDef, holds) {
+  const on = (mapDef.variants || []).filter((v) => holds(v.if));
+  return on.length ? { ...mapDef, legend: Object.assign({}, mapDef.legend, ...on.map((v) => v.legend)) } : mapDef;
 }
 
 /** Map dimensions from the ground layer. */

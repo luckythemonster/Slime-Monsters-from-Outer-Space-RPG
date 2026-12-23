@@ -232,7 +232,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 85, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 86, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -4832,6 +4832,87 @@ group('ch5: The Osmium Dozen', (check) => {
   check(a.winPct >= 98 && a.bars <= 9, `85% never loses (${a.winPct}%, ${a.bars} bars)`);
   check(b.winPct >= 96, `70% with LISTEN (${b.winPct}%)`);
   check(c.winPct >= 85 && d.winPct >= 55 && d.winPct <= 90, `60% ${c.winPct}, 50% ${d.winPct}`);
+});
+
+// The stairs, without BAJONKA. `careful`: the memo, STOMP or SMOTHER, and TUNE when three letters are lit.
+const PANOPTICON = { word: 'PANOPTICON', decay: 2, reset: 5, colors: 'signal' };
+const STAIRS = { embargo: true, ch05_loophole: true, cyan: true };
+function ch5Quiet({ careful = true, rng = makeRng(1) } = {}) {
+  return (m, me) => {
+    const foes = m.targetable('enemy');
+    if (!foes.length) return { cmd: 'tune' };
+    const lowest = foes.slice().sort((a, c) => a.hp - c.hp)[0];
+    const riff = (id) => m.riffMenu(me.uid).find((e) => e.id === id && !e.disabled);
+    const weakest = m.living('party').slice().sort((a, c) => a.hp / a.maxHp - c.hp / c.maxHp)[0];
+    if (me.id === 'diego' && weakest.hp / weakest.maxHp < 0.45 && riff('positive_vibration')) return { cmd: 'riff', riff: 'positive_vibration', target: weakest.uid };
+    if (careful) {
+      for (const id of ['stomp', 'smother']) if (riff(id)) return { cmd: 'riff', riff: id, target: lowest.uid, taps: gridTaps(rng, 0.6) };
+      if (m.noise.letters >= 3 && me.id !== 'phoenix') return { cmd: 'tune' };
+    }
+    return { cmd: 'strum', target: lowest.uid };
+  };
+}
+
+group('ch5: the stairs, by the rules', (check) => {
+  const at = (letters, flags = STAIRS) => {
+    const m = ch5Battle('ch05_second_floor', { state: ch5State({ flags }), rng: calmRng, noise: { ...PANOPTICON, letters } }); m.start();
+    return m;
+  };
+  const reading = (letters) => {
+    const m = at(letters); const from = m.events.length;
+    m.act(m.enemies()[0].uid, { cmd: 'skill', skill: 'reading', target: [m.find('diego').uid] });
+    return hitsOf(m, from)[0].amount;
+  };
+  const [none, four, nine] = [0, 4, 9].map(reading);
+  check(none < four && four < nine, `Reading: ${none} in the quiet, ${four} at four letters, ${nine} at nine`);
+  check(toastsOf(at(0)).some((t) => /every letter that is lit/.test(t)), 'the first stairs fight says the rule');
+  // The Lint Strip: four letters, the whole room's, and nothing to do in the quiet.
+  const m = at(6); m.inventory.push({ id: 'lint_strip', qty: 2 });
+  until(m, () => true);
+  const who = m.living('party')[0];
+  const before = m.noise.letters;
+  check(m.act(who.uid, { cmd: 'item', item: 'lint_strip', target: who.uid }) && m.noise.letters === before - 4, `the Lint Strip puts out four (${before} to ${m.noise.letters})`);
+  // The word: everybody hit, everybody's AMP back.
+  const st = ch5State({ flags: { embargo: false, cyan: false } }); st.words.push('krrrraaannnggggg'); st.meter = 100;
+  const k = ch5Battle('ch05_second_floor', { state: st, rng: calmRng, noise: null }); k.start(); until(k, () => true);
+  for (const c of k.party()) c.amp = 0;
+  const from = k.events.length;
+  check(k.act(k.living('party')[0].uid, { cmd: 'noise', word: 'krrrraaannnggggg' }) && new Set(hitsOf(k, from).map((h) => h.target)).size === 3, 'KRRRRAAANNNGGGGG hits all three');
+  check(k.party().every((c) => c.amp === c.maxAmp), "and the band's AMP refills");
+  // The Boiler: the tenth letter is the vent, not a Shush, and the word drops to three.
+  const b = ch5Battle('ch05_boiler', { state: ch5State({ flags: STAIRS }), rng: makeRng(3), noise: { ...PANOPTICON, letters: 9 } }); b.start(); until(b, () => true);
+  const vents = b.events.length;
+  b.act(b.living('party')[0].uid, { cmd: 'strum', target: b.enemies()[0].uid });
+  const hit = new Set(hitsOf(b, vents).map((h) => h.target));
+  check(b.party().every((c) => hit.has(c.uid)) && b.noise.letters === 3 && b.noise.shushes === 0, `it vents on everybody, and three stay lit (${b.noise.letters}, ${b.noise.shushes})`);
+});
+
+group('ch5: the stairs and the Boiler', (check) => {
+  const RUNS = Number(process.env.MC_RUNS || 200);
+  const cell = (name, id, { careful = true, nodes = [] } = {}) => {
+    let wins = 0, rounds = 0, cost = 0, shushes = 0;
+    for (let i = 0; i < RUNS; i++) {
+      const st = ch5State({ flags: STAIRS });
+      st.party.get('sticky').nodes = [...new Set([...(st.party.get('sticky').nodes || []), ...nodes])];
+      const pool0 = st.party.members.reduce((n, mm) => n + mm.hp, 0);
+      const m = ch5Battle(id, { state: st, rng: makeRng(5000 + i), noise: PANOPTICON });
+      run4(m, ch5Quiet({ careful, rng: makeRng(9000 + i) }));
+      if (m.result !== 'win') continue;
+      wins++; rounds += m.round; shushes += m.noise.shushes;
+      cost += ((pool0 - m.party().reduce((n, c) => n + (c.ko ? 0 : c.hp), 0)) * 100) / pool0;
+    }
+    const out = { cell: name, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, hpCostPct: wins ? Math.round(cost / wins) : null, shushes: wins ? +(shushes / wins).toFixed(1) : null };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch5', ...out })}\n`);
+    return out;
+  };
+  for (const id of ['ch05_second_floor', 'ch05_recycling', 'ch05_boiler']) {
+    const quiet = cell(`${id}: quiet`, id), loud = cell(`${id}: STRUM only`, id, { careful: false });
+    const kit = cell(`${id}: quiet, with the silent kit`, id, { nodes: ['stomp', 'smother'] });
+    if (id === 'ch05_boiler') check(loud.hpCostPct >= quiet.hpCostPct + 5, `the Boiler: loud is quick and it hurts (${loud.hpCostPct}% against ${quiet.hpCostPct}%)`);
+    else check(quiet.avgRound <= 5 && kit.avgRound <= 4.5 && [quiet, loud, kit].every((c) => c.hpCostPct >= 9 && c.hpCostPct <= 25), `${id}: ${quiet.avgRound} rounds, ${quiet.hpCostPct}% of the pool`);
+    check(kit.hpCostPct < quiet.hpCostPct, `${id}: STOMP and SMOTHER were made for this (${kit.hpCostPct}% against ${quiet.hpCostPct}%)`);
+    check(quiet.winPct >= 98 && loud.winPct >= 95, `${id}: won (${quiet.winPct}%, ${loud.winPct}%)`);
+  }
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);

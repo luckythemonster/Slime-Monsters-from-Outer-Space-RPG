@@ -1,0 +1,45 @@
+{
+  "ch05_closet_enter": [
+    { "if": "flags.ch05_plate && !flags.ch05_weapon", "then": [
+      { "run": "ch05_weapon" }
+    ], "else": [
+      { "if": "flags.ch05_filed && !flags.ch05_dozenDown", "then": [{ "run": "ch05_mail_slot" }] }
+    ] }
+  ],
+
+  "ch05_weapon": [
+    { "set": { "flags.ch05_weapon": true } },
+    { "wait": 300 },
+    { "say": "I was wondering when you'd reach your breaking point. The 6:00 AM stand-ups are a violation of the Geneva Conventions.", "who": "shannon", "portrait": "shannon_notes" },
+    { "move": { "who": "player", "to": { "x": 7, "y": 8, "first": "y" } } },
+    { "face": { "who": "player", "dir": "right" } },
+    { "sprite": { "who": "player", "sheet": "lucky_rage" } },
+    { "say": "Lucky points at the door.", "who": "narrator" },
+    { "say": "Lucky points at their own throat.", "who": "narrator" },
+    { "say": "Lucky strangles somebody who is not there.", "who": "narrator" },
+    { "sprite": { "who": "player", "sheet": "lucky_rage" } },
+    { "say": "I agree. But you can't hit them with a guitar. The Panopticon will flag the impact noise. We need an alternative weapon.", "who": "shannon", "portrait": "shannon_notes" },
+    { "say": "When I was in the Galactic Navy, I didn't get my commanding officer fired by punching him. I got him fired because he didn't properly file a Form 104-B for hazardous waste disposal.", "who": "shannon", "portrait": "shannon_notes" },
+    { "insert": { "sprite": "obj_ledger", "text": "VANGUARD HUMAN RESOURCES: BY-LAWS & MANAGERIAL OVERSIGHT (VOLUME IV)" } },
+    { "say": "If you want to kill a middle manager...", "who": "shannon", "portrait": "shannon_notes" },
+    { "word": { "word": "thud", "text": "THUD", "x": 7, "y": 8, "ms": 700, "sfx": "thud", "shake": 200 } },
+    { "say": "...You use paperwork.", "who": "shannon", "portrait": "shannon_notes" },
+    { "scene": "paperwork" },
+    { "run": "ch05_time_to_file" }
+  ],
+
+  "ch05_time_to_file": [
+    { "insert": { "sprite": "obj_contract", "text": "FORMAL GRIEVANCE: MANAGERIAL OVERREACH & SYNERGY ABUSE. SUBMITTED BY: LUCKY." } },
+    { "give": { "item": "formal_grievance", "toast": "Got the Formal Grievance. Forty pages, stapled." } },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_rage" } },
+    { "sprite": { "who": "player", "sheet": "lucky_rage" } },
+    { "say": "It's airtight. Cites three separate violations of localized workflow mandates. It will legally strip Phoenix of their clipboard.", "who": "shannon", "portrait": "shannon_notes" },
+    { "face": { "who": "player", "dir": "left" } },
+    { "wait": 700 },
+    { "caption": "Time to file.", "ms": 1800 },
+    { "set": { "flags.ch05_filed": true } },
+    { "party": { "heal": true } },
+    { "save": { "auto": true } },
+    { "run": "ch05_mail_slot" }
+  ]
+}

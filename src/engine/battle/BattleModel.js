@@ -770,6 +770,7 @@ export class BattleModel {
     const it = (this.data.items || {})[itemId];
     if (!it || !it.effect) return [];
     if (it.effect.revive) return this.fallen();
+    if (it.effect.hush) return this.noise && this.noise.letters > 0 ? this.living('party') : [];
     if (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll) return this.living('party');
     return this.living('party');
   }
@@ -798,7 +799,7 @@ export class BattleModel {
     }
     if (cmd === 'item') {
       const it = (this.data.items || {})[entryId];
-      const mode = it && it.effect && (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll) ? 'party' : 'ally';
+      const mode = it && it.effect && (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll || it.effect.hush) ? 'party' : 'ally';
       return { mode, targets: this.itemTargets(entryId).map((t) => t.uid) };
     }
     const move = this.moveFor(c, entryId);
@@ -1532,6 +1533,8 @@ export class BattleModel {
     // BZZZZT: what the target announced is cancelled.
     if (n.cancel) for (const t of targets) this.cancelAnnounced(t, actor);
     if (n.uiTear) this.emit({ type: 'uiTear', level: n.uiTear });
+    // KRRRRAAANNNGGGGG: everybody's AMP is back where it belongs.
+    if (n.bandAmp) for (const m of this.living('party')) this.changeAmp(m, n.bandAmp === 'max' ? m.maxAmp : n.bandAmp);
     return true;
   }
 
@@ -1550,7 +1553,7 @@ export class BattleModel {
     if (!it || !it.effect || !entry || entry.qty <= 0) { this.warn(`item: cannot use ${a.item}`); return false; }
     const eff = it.effect;
     let targets;
-    if (eff.ampAll || eff.statusAll || eff.hpPctAll) targets = this.living('party');
+    if (eff.ampAll || eff.statusAll || eff.hpPctAll || eff.hush) targets = this.living('party');
     else if (eff.revive) targets = this.resolveItemTarget(a.target, this.fallen());
     else targets = this.resolveItemTarget(a.target, this.living('party'));
     if (!targets.length) return false;
@@ -1561,6 +1564,8 @@ export class BattleModel {
     if (!kept) { entry.qty -= 1; this.itemsUsed.push(a.item); }
     this.emit({ type: 'sfx', name: 'item' });
     this.text(`${actor.name} uses ${it.name}.`);
+    // The Lint Strip: letters go out, in a room with a word.
+    if (eff.hush && this.noise) this.addNoise(-eff.hush, 'item');
     if (kept) this.text(`A baker's dozen. The ${it.name} is still there.`);
     for (const t of targets) {
       if (eff.revive && t.ko) this.revive(t, Math.floor((t.maxHp * eff.revive) / 100));
@@ -1833,7 +1838,9 @@ export class BattleModel {
     this.dodgeQueue = move.dodge ? { list: [].concat(a.dodges || []), i: 0 } : null;
     // Pack Hunt: it hits harder for every other one of its kind still standing.
     const kin = move.powPerKin ? this.living(actor.side).filter((c) => c !== actor && c.id === actor.id).length : 0;
-    this.applyMove(actor, kin ? { ...move, pow: (move.pow || 0) + move.powPerKin * kin } : move, targets, 'skill');
+    // Reading: it hits harder for every letter of the room's word that is lit.
+    const lit = move.powPerLetter && this.noise ? this.noise.letters : 0;
+    this.applyMove(actor, kin || lit ? { ...move, pow: (move.pow || 0) + (move.powPerKin || 0) * kin + (move.powPerLetter || 0) * lit } : move, targets, 'skill');
     this.dodgeQueue = null;
     // A move that works on its own bar (the Great Tuber's Spiral: it talks itself back up). A held bar does not rise.
     if (move.bar && actor.bar) this.changeBar(actor, move.bar, { source: move.id || 'skill' });

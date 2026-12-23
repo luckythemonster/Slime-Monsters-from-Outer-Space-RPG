@@ -51,6 +51,7 @@ export const DIRS = ['up', 'down', 'left', 'right'];
 export const SPEED = {
   walk: 7,
   run: 11,
+  slow: 3.5, // half a walk (a map's `slow`)
   puddle: 5.25, // three quarters of a walk (engine/Puddle.js)
 };
 

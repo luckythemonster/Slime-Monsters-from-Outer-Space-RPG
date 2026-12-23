@@ -53,6 +53,7 @@
   "credits": [
     { "chapter": 1, "item": "credit_ch01", "text": "CEDAR AVENUE, VOL. 4. TRACK 9. BASS: DALE NIXON." },
     { "chapter": 2, "item": "credit_ch02", "text": "CROP ROTATION / (SIDE B IS BLANK). BASS (D. NIXON)." },
-    { "chapter": 3, "item": "credit_ch03", "text": "GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON." }, { "chapter": 4, "item": "credit_ch04", "text": "THE ROOT CANALS, WITHDREW. BASS: DALE NIXON." }
+    { "chapter": 3, "item": "credit_ch03", "text": "GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON." }, { "chapter": 4, "item": "credit_ch04", "text": "THE ROOT CANALS, WITHDREW. BASS: DALE NIXON." },
+    { "chapter": 5, "item": "credit_ch05", "text": "THE NOTICES. THIRTY DAYS (DEMO). BASS: DALE NIXON." }
   ]
 }

@@ -4388,5 +4388,87 @@
     "ai": [{ "do": "note", "target": "self", "weight": 1 }],
     "drops": [],
     "dog": "Is that a... I am not cleared to ask that."
+  },
+  "decibel_meter": {
+    "name": "Decibel Meter",
+    "sprite": "drone_b",
+    "size": 32,
+    "stats": { "hp": 240, "atk": 32, "def": 12, "spd": 15 },
+    "xp": 20,
+    "money": 2,
+    "weak": ["PHYS"],
+    "resist": ["NOISE"],
+    "scan": null,
+    "skills": {
+      "reading": { "name": "Reading", "freq": "NOISE", "pow": 40, "powPerLetter": 20, "text": "The Decibel Meter takes a reading of {target}." },
+      "calibrate": { "name": "Calibrate", "target": "self", "loud": 1, "text": "The Decibel Meter calibrates. Beep." }
+    },
+    "ai": [
+      { "do": "reading", "target": "random", "weight": 3 },
+      { "do": "calibrate", "target": "self", "weight": 1 }
+    ],
+    "drops": [{ "item": "lint_strip", "chance": 12 }]
+  },
+  "smart_lock": {
+    "name": "Smart Lock",
+    "sprite": "smart_pane_b",
+    "size": 32,
+    "armored": true,
+    "stats": { "hp": 300, "atk": 34, "def": 22, "spd": 8 },
+    "xp": 25,
+    "money": 4,
+    "weak": [],
+    "resist": [],
+    "scan": null,
+    "skills": {
+      "latch": { "name": "Latch", "freq": "PHYS", "pow": 90, "text": "Latch. {target} is in it." },
+      "deadbolt": { "name": "Deadbolt", "status": { "id": "STUCK", "turns": 1 }, "text": "Deadbolt. {target} does not have the app." }
+    },
+    "ai": [
+      { "do": "latch", "target": "random", "weight": 3 },
+      { "do": "deadbolt", "target": "random", "weight": 1 }
+    ],
+    "drops": []
+  },
+  "suggestion_box": {
+    "name": "Suggestion Box",
+    "sprite": "slush_pile_b",
+    "size": 32,
+    "stats": { "hp": 320, "atk": 34, "def": 12, "spd": 12 },
+    "xp": 25,
+    "money": 4,
+    "weak": [],
+    "resist": [],
+    "scan": null,
+    "skills": {
+      "less": { "name": "Have You Considered Less?", "status": { "id": "HECKLED", "turns": 2 }, "text": "\"Have you considered less?\" {target} considers it." },
+      "anonymous": { "name": "Anonymous", "target": "ally", "heal": 50, "text": "Anonymous. Somebody over there is doing great work." },
+      "slot": { "name": "Slot", "freq": "PHYS", "pow": 90, "text": "The Suggestion Box puts {target} in the slot." }
+    },
+    "ai": [
+      { "do": "slot", "target": "random", "weight": 3 },
+      { "do": "less", "target": "random", "weight": 2 },
+      { "if": "allies >= 1 && round >= 2", "do": "anonymous", "target": "ally", "weight": 2 }
+    ],
+    "drops": [],
+    "dog": "Is that a dog? Would you say you are satisfied with the dog?"
+  },
+  "boiler": {
+    "name": "THE BOILER",
+    "sprite": "toll_booth_b",
+    "size": 64,
+    "stats": { "hp": 900, "atk": 36, "def": 18, "spd": 4 },
+    "xp": 45,
+    "money": 12,
+    "weak": [],
+    "resist": ["NOISE"],
+    "scan": null,
+    "skills": {
+      "one_note": { "name": "One Note", "target": "self", "loud": 2, "text": "One note. It has been this note since the building went up." },
+      "vent": { "name": "Vent", "freq": "NOISE", "pow": 120, "target": "all", "text": "The Boiler vents. All of it. On everybody." },
+      "knock": { "name": "Knock", "freq": "PHYS", "pow": 100, "text": "A pipe knocks {target}." }
+    },
+    "ai": [{ "do": "knock", "target": "random", "weight": 1 }],
+    "drops": []
   }
 }

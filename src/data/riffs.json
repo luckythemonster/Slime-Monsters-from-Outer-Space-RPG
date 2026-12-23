@@ -693,6 +693,19 @@
     "desc": "All. Ignores DEF. You bristle.",
     "toonCost": 75
   },
+  "krrrraaannnggggg": {
+    "name": "KRRRRAAANNNGGGGG",
+    "kind": "noise",
+    "level": 3,
+    "collected": true,
+    "freq": "NOISE",
+    "pow": 240,
+    "target": "allEnemies",
+    "bandAmp": "max",
+    "word": "krrrraaannnggggg",
+    "desc": "All. The band's AMP refills.",
+    "toonCost": 75
+  },
   "doom": {
     "name": "DOOM",
     "kind": "noise",
