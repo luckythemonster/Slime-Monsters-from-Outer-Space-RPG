@@ -1,0 +1,123 @@
+// Chapter 5's scripted battles (docs/chapters/CH05_DESIGN.md "Battles"), keyed by encounter `script`.
+// Same shape as ch01.js to ch04.js: each entry is a factory returning a fresh hooks object. Pure module: no Phaser.
+//
+//   ch05_the_audit     INTERN UNIT 74-B (KEVIN): answer the question in a complete sentence. Nobody has HP
+import { TOPICS } from '../Cards.js';
+
+/** Tutorial and help toasts are onboarding: beige (docs/STORY_BIBLE.md, "Lucky and the fourth wall"). */
+const TIP = { tip: true };
+
+/** The audit's own numbers. `findings` is what a turn of his is worth, by difficulty. */
+export const AUDIT = { script: 100, limit: 100, findings: { easy: 14, normal: 25, hard: 34 }, slips: [66, 33] };
+/** What he asks, over his head. The SETLIST says it too, beside his name. */
+export const AUDIT_ASKS = { noise: 'Vzzt. Explain the noise.', lease: 'Vzzt. Explain the lease.', metrics: 'Vzzt. Explain the metrics.' };
+export const AUDIT_LINES = [
+  { text: 'Vzzt... Processing bandwidth?' },
+  { text: 'Vzzt. Please rephrase in the form of a deliverable.' },
+  { text: 'My form does not have a box for that.' },
+  { text: 'I have to put something in the box.', small: true },
+];
+/** The person under the voice, twice. */
+export const AUDIT_SLIPS = { 66: 'Is that bread?', 33: "I'm not supposed to use the elevator." };
+
+/**
+ * `ch05_the_audit`: Phoenix, alone and cyan, against a form. SCRIPT is how much of the robot voice Kevin has left.
+ * FINDINGS is the band's: every turn he gets to write something down adds to it, and at 100 the lease is void. A
+ * sentence takes its weight off SCRIPT. One that answers what he asked is half again, and he is PROCESSING. The first
+ * sentence of the fight always does that. At SCRIPT 0 there is one card left, and it is his name.
+ */
+function ch05_the_audit() {
+  let script = AUDIT.script;
+  let findings = 0;
+  let sentences = 0;
+  let wrote = 0;
+  let last = null;
+  let over = false;
+  const slipped = new Set();
+  const kevin = (m) => m.enemies().find((c) => c.id === 'kevin');
+  const bars = (m) => {
+    m.setStageBar('left', { label: 'SCRIPT', value: script, max: AUDIT.script, color: 'white' });
+    m.setStageBar('right', { label: 'FINDINGS', value: findings, max: AUDIT.limit, color: 'orange' });
+  };
+  const ask = (m) => {
+    const topics = Object.keys(TOPICS).filter((t) => t !== last);
+    last = m.rng.pick(topics);
+    m.cardTopic = last;
+    m.setSetlistNote({ text: `ASKS: ${TOPICS[last]}` });
+    const k = kevin(m);
+    if (k) m.emit({ type: 'bubble', who: k.uid, text: AUDIT_ASKS[last], state: last, beside: true });
+  };
+  return {
+    onStart(m) {
+      m.finisher = { id: 'kevin', label: 'KEVIN', ready: false, reason: 'He still has a script.' };
+      bars(m);
+      m.toast('He asks. Answer in a complete sentence: one opener, one subject, one closer.', TIP);
+      m.toast('A subject about what he asked is worth more, and he loses his turn.', TIP);
+    },
+    onRound(m) {
+      if (script > 0) ask(m);
+      else { m.cardTopic = null; m.setSetlistNote({ text: 'ASKS: NOTHING' }); }
+    },
+    onCards(m, actor, said) {
+      if (over) return;
+      const k = kevin(m);
+      const before = script;
+      script = Math.max(0, script - said.value);
+      bars(m);
+      const stun = said.sentence && (said.match || sentences === 0);
+      if (said.sentence) sentences += 1;
+      if (!said.sentence) m.text('That is not a sentence. He waits for the rest of it.');
+      else if (said.match) m.text('That is what he asked.');
+      else if (said.heard.length) m.text('He has heard that word.');
+      if (script <= 0) {
+        // Nothing left to read from. He does not write anything down again.
+        m.finisher.ready = true;
+        m.finisher.reason = null;
+        m.cardTopic = null;
+        m.setSetlistNote({ text: 'ASKS: NOTHING' });
+        if (k) { m.emit({ type: 'bubble', who: k.uid, text: null }); m.inflict(k, 'PROCESSING', 1); }
+        m.text('He looks at the clipboard. There is nothing else on it.');
+        return;
+      }
+      for (const at of AUDIT.slips) {
+        if (before > at && script <= at && !slipped.has(at)) {
+          slipped.add(at);
+          if (k) m.emit({ type: 'anim', who: k.uid, key: 'slip' });
+          m.say('kevin', AUDIT_SLIPS[at], { portrait: 'kevin_person', small: true, slip: true });
+          break;
+        }
+      }
+      if (stun && k) m.inflict(k, 'PROCESSING', 1);
+    },
+    onAction(m, actor, a) {
+      if (over || actor.id !== 'kevin' || a.cmd !== 'skill') return;
+      const line = AUDIT_LINES[wrote % AUDIT_LINES.length];
+      wrote += 1;
+      m.say('kevin', line.text, line.small ? { small: true } : {});
+      findings = Math.min(AUDIT.limit, findings + (AUDIT.findings[m.difficulty] ?? AUDIT.findings.normal));
+      bars(m);
+      if (findings >= AUDIT.limit) { over = true; m.text('FINDINGS: 100. The lease is void.'); m.finish('lose'); }
+    },
+    // The comic's page 19. Phoenix does not raise their voice.
+    onFinisher(m) {
+      over = true;
+      const cyan = { portrait: 'phoenix_cyan' };
+      m.say('phoenix', 'Negative, Intern Unit. You have misread the localized paradigm. There was no anomaly.', cyan);
+      m.say('phoenix', 'We were proactively beta-testing a disruptive audio-wellness initiative to maximize tenant-retention bandwidth.', cyan);
+      m.say('kevin', 'Vzzt... Processing bandwidth?');
+      m.say('phoenix', 'Exactly. We are synergizing our holistic silence deliverables to align with Vanguard core competencies. Writing us up would negatively impact your quarterly synergy metrics, Kevin.', cyan);
+      const k = kevin(m);
+      if (k) m.emit({ type: 'anim', who: k.uid, key: 'drop' });
+      m.emit({ type: 'sfx', name: 'pen_drop' });
+      m.say('kevin', 'My... my metrics?', { portrait: 'kevin_person', small: true });
+      if (k) m.emit({ type: 'anim', who: k.uid, key: 'hand' });
+      m.say('phoenix', 'Close the ticket, Kevin. Let\'s touch base offline in Q4. Pivot.', cyan);
+      m.finish('win');
+    },
+    /** What the tests read. */
+    debug: () => ({ script, findings, sentences, wrote, topic: last }),
+  };
+}
+
+export const CH05_SCRIPTS = { ch05_the_audit };
+export default CH05_SCRIPTS;

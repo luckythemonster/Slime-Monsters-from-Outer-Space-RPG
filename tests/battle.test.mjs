@@ -18,6 +18,8 @@ import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
 import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engine/battle/scripts/ch03.js';
 import { ANNOUNCEMENTS, THE_LIST, bannerFor } from '../src/engine/battle/scripts/ch04.js';
+import { AUDIT, AUDIT_SLIPS } from '../src/engine/battle/scripts/ch05.js';
+import { CardHand, DECK, HAND, PARTS, TOPICS, suggest } from '../src/engine/battle/Cards.js';
 import { partySeed, levelStats, buildBattle, applyResults, benchFlag, isBenched, fieldStatuses, fieldStatusVar, fieldSheetVar } from '../src/engine/battle/setup.js';
 import { GameState } from '../src/engine/GameState.js';
 import { Settings } from '../src/engine/Settings.js';
@@ -230,7 +232,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 83, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 85, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -4570,6 +4572,173 @@ group('ch4: the final and the lot, by hand', (check) => {
     run4(w, ch4Policy({ rng: makeRng(5) }));
     check(w.result === 'win' && !w.flags.ch04_lotDry && w.rewards.xp === 40, `played, the band wins before the fuel runs out, for 40 XP (round ${w.round})`);
   }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Chapter 5
+const CH5_START = readJson(path.join(ROOT, 'tests', 'fixtures', 'ch05_start.json'));
+function ch5State({ flags = {} } = {}) {
+  const gs = new GameState({ characters, items, equipment, start }, null).newGame();
+  gs.fromJSON(JSON.parse(JSON.stringify(CH5_START)));
+  gs.party.healAll();
+  Object.assign(gs.flags, flags);
+  return gs;
+}
+const ch5Battle = (encounterId, { state = ch5State({ flags: { cyan: true } }), rng = makeRng(7), difficulty, noise = null } = {}) => buildBattle({ state, data, encounterId, rng, difficulty, ...(noise ? { noise } : {}) });
+
+group('ch5: the card hand', (check) => {
+  check(DECK.length === 18 && PARTS.every((p) => DECK.filter((c) => c.part === p).length === 6), 'eighteen cards, six of each part');
+  check(Object.keys(TOPICS).every((t) => DECK.filter((c) => c.topic === t).length === 2) && DECK.every((c) => c.weight >= 5 && c.weight <= 7), 'two subjects to a topic, weights 5 to 7');
+  const h = new CardHand(makeRng(3));
+  const set = (...ids) => { h.hand = ids.map((id) => DECK.find((c) => c.id === id)); };
+  check(h.hand.length === HAND.size && h.draw.length === 13, 'five in the hand, thirteen left');
+  set('synergizing', 'silence', 'at_scale', 'proactively', 'pivoting');
+  let r = h.read(['at_scale', 'synergizing', 'silence'], 'lease');
+  check(r.sentence && !r.match && r.value === 17 && r.cards.map((c) => c.part).join() === 'opener,subject,closer', `a sentence is its weight, in order (${r.value})`);
+  r = h.read(['at_scale', 'synergizing', 'silence'], 'noise');
+  check(r.match && r.value === 26, `on the topic it is half again (${r.value})`);
+  r = h.read(['synergizing', 'silence'], 'noise');
+  check(!r.sentence && !r.match && r.value === 6, `two cards are a fragment, worth half (${r.value})`);
+  check(h.sayReason([]) === 'Pick your words.' && h.sayReason(['synergizing', 'pivoting']) === 'One of each kind.' && h.sayReason(['leveraging']) === 'Not in the hand.' && !h.sayReason(['pivoting']), 'what cannot be said, and why');
+  check(h.play(['synergizing', 'silence', 'at_scale'], 'noise').match && h.hand.length === 5 && h.heard.size === 3 && !h.has('silence'), 'said: heard, gone, and the hand fills up');
+  set('synergizing', 'silence', 'per_my_last');
+  r = h.read(['synergizing', 'silence', 'per_my_last'], 'noise');
+  check(!r.match && r.heard.length === 2 && r.value === Math.round(3.5 + 2.5 + 7), `a word he has heard is half, and a heard subject answers nothing (${r.value})`);
+  // CIRCLE BACK: free, once a round, two at most, and it finds the missing part.
+  const g = new CardHand(makeRng(5));
+  for (let seed_ = 1; seed_ <= 60; seed_++) {
+    const c = new CardHand(makeRng(seed_));
+    const missing = c.missing();
+    const spare = c.hand.filter((x) => c.hand.filter((y) => y.part === x.part).length > 1).slice(0, 2).map((x) => x.id);
+    if (!missing.length || spare.length < missing.length) continue;
+    if (!c.circleBack(spare) || c.missing().some((p) => missing.includes(p)) || c.hand.length !== 5) { check(false, `CIRCLE BACK finds the missing part (seed ${seed_})`); break; }
+  }
+  const ids = g.hand.map((c) => c.id);
+  check(!!g.circleReason([]) && g.circleReason(ids.slice(0, 3)) === 'Two at most.' && g.circleBack(ids.slice(0, 2)) && g.circleReason(ids.slice(2, 3)) === 'Once a round.', 'two at most, once a round');
+  g.newRound();
+  check(!g.circleReason([g.hand[0].id]), 'and good again the next round');
+  // The deck never runs dry: thirty sentences on, every card is in exactly one place.
+  const long = new CardHand(makeRng(9));
+  for (let i = 0; i < 40; i++) long.play([long.hand[0].id]);
+  check(long.hand.length === 5 && long.hand.length + long.draw.length + long.discard.length === 18, 'a played card comes round again');
+});
+
+/** Let the enemies play until a member of the band is choosing and `pred` holds. False when the fight ended first. */
+function until(m, pred) {
+  for (let i = 0; i < 200 && !m.ended; i++) {
+    const t = m.advance();
+    if (!t) return false;
+    if (t.needsInput && pred()) return true;
+    if (!t.needsInput && t.actor) m.act(t.actor.uid, m.decide(t.actor));
+    else if (t.needsInput) m.act(t.actor.uid, { cmd: 'tune' });
+  }
+  return false;
+}
+
+/** Play the audit by a policy from Cards.js. */
+function audit(policy, { rng, difficulty } = {}) {
+  const m = ch5Battle('ch05_the_audit', { rng, difficulty });
+  m.start();
+  let guard = 0;
+  while (!m.ended && guard++ < 400) {
+    if (!until(m, () => true)) break;
+    if (m.finisher.ready) { m.act('phoenix', { cmd: 'cards', finisher: true }); continue; }
+    let s = suggest(m.cards, m.cardTopic, policy);
+    if (s.circle) { m.circleBack(s.circle); s = suggest(m.cards, m.cardTopic, policy); }
+    m.act('phoenix', { cmd: 'cards', cards: s.play });
+  }
+  return m;
+}
+
+group('ch5: The Audit', (check) => {
+  const m = ch5Battle('ch05_the_audit'); m.start(); until(m, () => true);
+  check(m.party().length === 1 && m.find('phoenix') && m.noFlee, 'Phoenix alone, no BAIL');
+  check(m.commands('phoenix').map((c) => c.id).join() === 'cards', `the window is the hand (${JSON.stringify(m.commands('phoenix'))})`);
+  check(m.stageBars.left.label === 'SCRIPT' && m.stageBars.left.value === 100 && m.stageBars.right.label === 'FINDINGS' && m.stageBars.right.value === 0, 'SCRIPT 100, FINDINGS 0');
+  check(Object.keys(TOPICS).includes(m.cardTopic) && m.setlistNote && m.setlistNote.text === `ASKS: ${TOPICS[m.cardTopic]}`, 'he asks before anybody acts, and the SETLIST says what');
+  check(m.finisher.ready === false && m.finisher.reason === 'He still has a script.', 'KEVIN is gray from the first round');
+  // The first sentence stuns, on the topic or off it.
+  const hand = (...ids) => { m.cards.hand = ids.map((id) => DECK.find((c) => c.id === id)); };
+  m.cardTopic = 'lease';
+  hand('synergizing', 'silence', 'at_scale', 'pivoting', 'proactively');
+  m.act('phoenix', { cmd: 'cards', cards: ['synergizing', 'silence', 'at_scale'] });
+  check(m.stageBars.left.value === 83 && hasStatus(m.find('kevin'), 'PROCESSING'), `the first sentence takes 17 and he is PROCESSING (${m.stageBars.left.value})`);
+  until(m, () => m.round >= 2);
+  check(m.stageBars.right.value === 0, 'and writes nothing');
+  m.cardTopic = 'lease';
+  hand('beta_testing', 'audio_wellness', 'proactively', 'pivoting', 'end_of_day');
+  m.act('phoenix', { cmd: 'cards', cards: ['beta_testing', 'audio_wellness', 'proactively'] });
+  check(m.stageBars.left.value === 62 && !hasStatus(m.find('kevin'), 'PROCESSING') && saysOf(m).includes(`kevin: ${AUDIT_SLIPS[66]}`), 'the second one off the topic does not stop him, and at 66 he says something in his own voice');
+  until(m, () => m.round >= 3);
+  check(m.stageBars.right.value === AUDIT.findings.normal, 'so he writes it down: FINDINGS 25');
+  // A whole one: the comic's page.
+  const w = audit('fit', { rng: makeRng(4) });
+  const said = saysOf(w);
+  check(w.result === 'win' && w.rewards.xp === 150 && !w.rewards.money, `won, 150 XP and no money (${w.result}, ${w.rewards && w.rewards.xp})`);
+  check(said[said.length - 1] === "phoenix: Close the ticket, Kevin. Let's touch base offline in Q4. Pivot." && said.includes('kevin: My... my metrics?'), 'and it ends on the last line of the page');
+  const l = audit('fragment', { rng: makeRng(4) });
+  check(l.result === 'lose' && l.round === 4, `fragments never stop him: FINDINGS 100 in round four (${l.result}, ${l.round})`);
+  const cells = {};
+  for (const [policy, difficulty] of [['fit', 'easy'], ['fit', 'normal'], ['fit', 'hard'], ['any', 'easy'], ['any', 'normal'], ['any', 'hard'], ['fragment', 'easy']]) {
+    let wins = 0, rounds = 0, found = 0;
+    const N = 400;
+    for (let i = 0; i < N; i++) { const b = audit(policy, { rng: makeRng(5000 + i), difficulty }); if (b.result === 'win') { wins++; rounds += b.round; found += b.stageBars.right.value; } }
+    cells[`${policy}/${difficulty}`] = wins / N;
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch5', cell: `the audit: ${policy}, ${difficulty}`, runs: N, winPct: Math.round((wins * 100) / N), avgRound: wins ? +(rounds / wins).toFixed(1) : null, findings: wins ? Math.round(found / wins) : null })}\n`);
+  }
+  check(cells['fit/easy'] >= 0.97 && cells['fit/normal'] >= 0.88 && cells['fit/hard'] >= 0.8, 'a player who answers the question wins nearly always');
+  check(cells['any/normal'] >= 0.75 && cells['any/easy'] >= 0.95, 'one who only makes sentences usually does');
+  check(cells['fragment/easy'] === 0, 'one who only plays fragments never does');
+});
+
+group('ch5: Cyan', (check) => {
+  const plain = ch5Battle('ch04_scooters', { state: ch5State({ flags: { embargo: false } }) }); plain.start();
+  const m = ch5Battle('ch04_scooters', { state: ch5State({ flags: { cyan: true, embargo: false } }) }); m.start();
+  const p = m.find('phoenix'), q = plain.find('phoenix');
+  check(p.stance === 'cyan' && !q.stance, 'the flag puts Phoenix in the stance, and nothing else does');
+  // The same strum, with the same dice.
+  const hit = (b) => { b.rng = calmRng; const e = b.living('enemy')[0]; e.hp = e.maxHp = 9999; const c = b.find('phoenix'); b.act(c.uid, { cmd: 'strum', target: e.uid }); return 9999 - e.hp; };
+  const a = hit(plain), b = hit(m);
+  check(Math.abs(b / a - 1.25) < 0.05, `a quarter more damage (${a} -> ${b})`);
+  const closed = m.riffMenu('phoenix').filter((r) => riffs[r.id] && riffs[r.id].branch === 'brain');
+  check(closed.length > 0 && closed.every((r) => r.disabled && r.reason === 'Not required at this time.'), `the BRAIN riffs are closed, with a reason (${closed.map((r) => r.id).join()})`);
+  check(m.riffMenu('phoenix').some((r) => r.id === 'action_item' && !r.disabled) && !plain.riffMenu('phoenix').some((r) => r.id === 'action_item'), 'Action Item is only there in Cyan');
+  for (const who of ['phoenix', 'lucky', 'diego']) {
+    const syncs = m.syncMenu(who).filter((s) => who === 'phoenix' || s.partner === 'phoenix');
+    check(syncs.every((s) => s.disabled && s.reason === 'Not required at this time.'), `no Syncs with Phoenix from ${who}'s side: ${JSON.stringify(syncs.map((s) => s.reason))}`);
+  }
+  check(m.toonBeige() === true && plain.toonBeige() === false, 'the TOON label is beige');
+  const before = m.meter; m.addToon(20, { source: 'phoenix' });
+  check(m.meter - before <= 20, 'a gain never grows');
+});
+
+group('ch5: the anomaly word, in a fight', (check) => {
+  const rec = { word: 'PANOPTICON', decay: 2, counter: null, letters: 9, reset: 5, text: 'ANOMALY', colors: 'signal' };
+  const m = ch5Battle('ch04_scooters', { state: ch5State(), noise: rec }); m.start();
+  until(m, () => true);
+  check(m.noise && m.noise.letters === 9 && m.noise.colors === 'signal', 'the fight opens with the map\'s letters and its inks');
+  const e = m.living('enemy')[0];
+  let guard = 0;
+  while (!m.events.some((x) => x.type === 'shush') && guard++ < 8 && !m.ended) { m.act(m.current.uid, { cmd: 'strum', target: e.uid }); until(m, () => true); }
+  const ev = m.events.find((x) => x.type === 'shush');
+  check(!!ev && (ev.text || ev.word) === 'ANOMALY', `full, it reads ANOMALY (${JSON.stringify(ev)})`);
+  check(m.noise.letters >= 3 && m.noise.letters <= 6, `and five stay lit (${m.noise.letters})`);
+});
+
+group('ch5: PUDDLE, the riff', (check) => {
+  const s = ch5State({ flags: { embargo: false } }); s.party.get('lucky').nodes = ['puddle'];
+  const m = ch5Battle('ch04_scooters', { state: s }); m.start();
+  until(m, () => m.current.id === 'lucky');
+  const lucky = m.find('lucky');
+  const row = m.riffMenu('lucky').find((r) => r.id === 'puddle');
+  check(!!row && !row.disabled && row.cost === 0, `it is on the list, free: ${JSON.stringify(row)}`);
+  applyStatus(lucky, 'SLIMED', 3);
+  m.act('lucky', { cmd: 'riff', riff: 'puddle' });
+  check(!hasStatus(lucky, 'SLIMED') && hasStatus(lucky, 'POURED'), `every status comes off, and Lucky is on the floor: ${lucky.status.map((x) => x.id)}`);
+  const hp = lucky.hp;
+  until(m, () => m.current.id === 'lucky');
+  check(lucky.hp === hp && !hasStatus(lucky, 'POURED'), 'nothing touched them, and they stand up on their turn');
+  check(m.riffMenu('lucky').find((r) => r.id === 'puddle').disabled === true, 'once a fight');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);

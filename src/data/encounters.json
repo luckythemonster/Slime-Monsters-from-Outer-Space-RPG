@@ -127,6 +127,23 @@
     "canFlee": true,
     "script": null
   },
+  "ch05_the_audit": {
+    "name": "THE AUDIT",
+    "enemies": ["kevin"],
+    "only": ["phoenix"],
+    "cards": true,
+    "background": "doorway",
+    "noFlee": true,
+    "bailReason": "It is your door.",
+    "music": null,
+    "countIn": "none",
+    "noSting": true,
+    "bajonka": false,
+    "toonStart": 25,
+    "fixedXp": 150,
+    "fixedMoney": 0,
+    "script": "ch05_the_audit"
+  },
   "dev_quiet_fish": {
     "name": "Dev Fish",
     "enemies": [

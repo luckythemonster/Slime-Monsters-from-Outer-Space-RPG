@@ -24,6 +24,7 @@ import { BeatClock, TIMED_BARS, TIMING_WINDOWS } from '../engine/battle/BeatCloc
 import { BAJONKA_LINES, GRID_WORDS, LOUD_CMDS } from '../engine/battle/BattleModel.js';
 import * as Deadline from '../engine/Deadline.js';
 import { dressedSheet } from '../engine/Gear.js';
+import { PART_COLORS } from '../ui/CardPanel.js';
 import BattleHUD, { PALE_GREEN, wordPlate } from '../ui/BattleHUD.js';
 import BattleBackground from '../ui/BattleBackground.js';
 import { spawnDamage } from '../ui/DamageText.js';
@@ -227,6 +228,7 @@ export default class BattleScene extends Phaser.Scene {
    */
   songId() {
     if (this.encounter && this.encounter.music) return this.encounter.music;
+    if (this.encounter && this.encounter.music === null) return null; // a fight with no song at all
     return this.gridOnStage() ? 'battle_138' : 'battle';
   }
 
@@ -361,7 +363,8 @@ export default class BattleScene extends Phaser.Scene {
     const a = services.audio;
     const want = this.songId();
     const same = a && typeof a.resolveSongId === 'function' && a.currentMusic && a.currentMusic === a.resolveSongId(want);
-    if (!(this.encounter.musicContinue && same)) this.playMusic(want);
+    if (want === null) audioCall('stopMusic', { fade: 0.2 });
+    else if (!(this.encounter.musicContinue && same)) this.playMusic(want);
   }
 
   makeNoiseTexture() {
@@ -628,8 +631,22 @@ export default class BattleScene extends Phaser.Scene {
     }
   }
 
+  /** The hand in place of the command window. CIRCLE BACK is free: the panel comes back with the new cards. */
+  async chooseCards() {
+    const m = this.model;
+    for (;;) {
+      if (this.finished || m.ended) return { cmd: 'tune' };
+      const pick = await this.hud.cardMenu();
+      if (!pick) return { cmd: 'tune' };
+      if (pick.finisher) return { cmd: 'cards', finisher: true };
+      if (pick.cards) return { cmd: 'cards', cards: pick.cards };
+      if (pick.circle && m.circleBack(pick.circle)) this.sfx('page_turn', 'cursor');
+    }
+  }
+
   async chooseActionLoop(actor) {
     const m = this.model;
+    if (m.cards) return this.chooseCards();
     let selected = 0;
     let tries = 0;
     for (;;) {
@@ -1420,6 +1437,9 @@ export default class BattleScene extends Phaser.Scene {
       case 'shush':
         await this.showShush(ev);
         break;
+      case 'cards':
+        await this.showCards(ev);
+        break;
       case 'bubble':
         await this.showBubble(ev);
         break;
@@ -1902,6 +1922,31 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   /**
+   * Cards said out loud: each leaves the speaker's mouth as an object, crosses the stage and hangs in the doorway, one
+   * under another. They stay there until the next thing is said.
+   */
+  async showCards(ev) {
+    this.hud.clearMessage();
+    const v = this.actors.get(ev.who);
+    for (const o of this.saidWords || []) this.tweens.add({ targets: o, y: o.y + 40, alpha: 0, duration: scaleMs(220), onComplete: () => o.destroy() });
+    this.saidWords = [];
+    const words = ev.finisher ? [{ text: ev.finisher, part: 'subject' }] : ev.cards;
+    let y = 30;
+    for (const w of words) {
+      const label = this.add.text(0, 0, w.text, textStyle('#141018'));
+      const back = this.add.rectangle(-3, -3, label.width + 6, 13, PART_COLORS[w.part], 1).setOrigin(0, 0).setStrokeStyle(1, 0x141018);
+      const box = this.add.container(v ? Math.round(v.root.x) : 200, v ? Math.round(v.root.y - 24) : 120, [back, label]).setDepth(DEPTH.fx - 1);
+      this.saidWords.push(box);
+      this.sfx('letter_on', 'cursor');
+      const x = Math.max(8, Math.round(4 + (WIDTH - label.width) / 2) - 8);
+      await new Promise((resolve) => this.tweens.add({ targets: box, x, y, duration: scaleMs(240), ease: 'Cubic.easeOut', onUpdate: () => { box.x = Math.round(box.x); box.y = Math.round(box.y); }, onComplete: resolve }));
+      if (!ev.finisher) this.shakeFor(1, scaleMs(60));
+      y += 14;
+    }
+    await this.wait(ev.sentence ? 420 : 260);
+  }
+
+  /**
    * The Shush: the room's word fills the screen and everything shakes. `word_shh` when the art is in (`long` is the
    * comic's twelve letters, at the end of the set, running off the edge of the screen), big type otherwise.
    */
@@ -1932,17 +1977,19 @@ export default class BattleScene extends Phaser.Scene {
    * A line over an enemy's head: what it is saying (TALK reads it), its answer to a miss, or the question it asks
    * when Lucky says a name. It sits under the stage lip, clear of the list, and never off the screen.
    */
-  setBubble(v, text, { plain = false, small = false } = {}) {
+  setBubble(v, text, { plain = false, small = false, beside = false } = {}) {
     this.clearBubble(v.uid);
     // Small type (a room full of readers asking under its breath): six pixels a letter, when the sheet is in.
     const tiny = small && registerSmallType(this);
     const pitch = tiny ? smallPitch(this) : 8;
-    const cols = this.bubbles.size > 0 || this.model.targetable('enemy').filter((e) => e.talk).length > 1 ? 14 : 26;
+    // Beside: between the left wall and the enemy, under the stage bars, for a face the bubble must not cover.
+    const room = Math.round(v.root.x - v.w / 2) - 8;
+    const cols = beside ? Math.floor((room - 8) / pitch) : this.bubbles.size > 0 || this.model.targetable('enemy').filter((e) => e.talk).length > 1 ? 14 : 26;
     const lines = wrapWords(String(text), cols, 3);
     const w = Math.max(...lines.map((l) => l.length)) * pitch + 8;
     const h = lines.length * 10 + 4;
-    const y = Math.max(BUBBLE_TOP, Math.round(v.root.y - v.h - 2 - h));
-    const x = Math.max(4, Math.min(WIDTH - 4 - w, Math.round(v.root.x - w / 2)));
+    const y = beside ? BUBBLE_TOP + 8 : Math.max(BUBBLE_TOP, Math.round(v.root.y - v.h - 2 - h));
+    const x = beside ? 4 + room - w : Math.max(4, Math.min(WIDTH - 4 - w, Math.round(v.root.x - w / 2)));
     const back = this.add.rectangle(x, y, w, h, 0x10101c, 0.92).setOrigin(0, 0).setDepth(DEPTH.icons + 1).setStrokeStyle(1, plain ? 0xf8f8f8 : PALE_GREEN);
     const ink = plain ? COLORS.text : '#a8f0b8';
     const txt = tiny ? smallText(this, x + 4, y + 3, lines.join('\n'), ink).setDepth(DEPTH.icons + 2)
@@ -1959,11 +2006,12 @@ export default class BattleScene extends Phaser.Scene {
 
   clearBubbles() { for (const uid of [...this.bubbles.keys()]) this.clearBubble(uid); }
 
-  /** `bubble`: the enemy's line goes up and stays for the turn. An answer to a miss is read, then it goes. */
+  /** `bubble`: the enemy's line goes up and stays for the turn (no text takes it down). An answer to a miss is read, then it goes. */
   async showBubble(ev) {
     const v = this.actors.get(ev.who);
     if (!v) return;
-    this.setBubble(v, ev.text);
+    if (!ev.text) { this.clearBubble(ev.who); return; }
+    this.setBubble(v, ev.text, { beside: !!ev.beside });
     if (ev.answer) {
       await this.wait(readMs(ev.text, 900));
       this.clearBubble(ev.who);

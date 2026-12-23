@@ -1,0 +1,99 @@
+{
+  "ch05_save": [
+    { "say": "She holds out the clipboard without looking away from him.", "who": "narrator" },
+    { "save": { "prompt": "INITIAL HERE. SHE IS BUSY.", "pages": true } }
+  ],
+
+  "ch05_look_diego": [
+    { "say": "I'm on break, man. They have those now.", "who": "diego" }
+  ],
+
+  "ch05_look_sticky": [
+    { "sfx": "whir_138" },
+    { "say": "WHIR-CLANK.", "who": "sticky" }
+  ],
+
+  "ch05_look_phoenix": [
+    { "say": "My brain thinks sixteen more days. My brain thinks in hours.", "who": "phoenix", "portrait": "phoenix_tired" }
+  ],
+
+  "ch05_look_shannon": [
+    { "say": "Don't look at me. I'm resting. It's the first quiet I've had since the Navy.", "who": "shannon" }
+  ],
+
+  "ch05_look_pete": [
+    { "if": "flags.ch05_coldWar", "then": [
+      { "say": "Pete has not opened the folder. Pete is sitting very near the folder.", "who": "narrator" }
+    ], "else": [
+      { "say": "Pete. He looks at the wall. It might be the wall.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch05_look_coupon": [
+    { "insert": { "sprite": "obj_voucher", "text": "RENT VOUCHER: VALID. ACOUSTIC ANOMALIES: 0. DAY 14 / 30." } }
+  ],
+
+  "ch05_look_mic": [
+    { "say": "It is green. It has never been off.", "who": "narrator" }
+  ],
+
+  "ch05_look_amp": [
+    { "say": "Diego's amp. A shirt is on it. The shirt has a crease.", "who": "narrator" }
+  ],
+
+  "ch05_look_case": [
+    { "say": "Two latches. Lucky knows what they sound like.", "who": "narrator" }
+  ],
+
+  "ch05_look_toaster": [
+    { "say": "Most of a toaster. Fourteen scratches on the side.", "who": "narrator" }
+  ],
+
+  "ch05_look_crater": [
+    { "say": "The crater. Somebody has swept around it.", "who": "narrator" }
+  ],
+
+  "ch05_look_dossier": [
+    { "insert": { "sprite": "obj_dossier", "text": "CLASSIFIED DOSSIER: SLEEPER AGENT P.E.T.E. Nobody has filed it." } }
+  ],
+
+  "ch05_look_bathroom": [
+    { "say": "Occupied. It has been occupied since Tuesday.", "who": "narrator" }
+  ],
+
+  "ch05_look_front_door": [
+    { "say": "The front door. The hall is the other way.", "who": "narrator" }
+  ],
+
+  "ch05_look_radiator": [
+    { "say": "The radiator. There is a gap under it.", "who": "narrator" }
+  ],
+
+  "ch05_look_rack": [
+    { "say": "Shoes. Nobody has needed the loud ones for two weeks.", "who": "narrator" }
+  ],
+
+  "ch05_look_phone": [
+    { "say": "A phone table. No phone. There is a gap under it.", "who": "narrator" }
+  ],
+
+  "ch05_look_closet": [
+    { "if": "flags.ch05_furDone", "then": [
+      { "say": "The Sanctuary.", "who": "narrator" }
+    ], "else": [
+      { "say": "It needs six tufts. I have {var:ch05_fur}.", "who": "lucky", "portrait": "lucky_rage", "small": true }
+    ] }
+  ],
+
+  "ch05_look_bulb": [
+    { "say": "One bulb. It does not buzz. Lucky checked.", "who": "narrator" }
+  ],
+
+  "ch05_look_cartons": [
+    { "say": "Egg cartons. Two couch cushions that Phoenix has not noticed yet.", "who": "narrator" }
+  ],
+
+  "ch05_look_fur": [
+    { "say": "Dog fur, held up with something pink. It has dried.", "who": "narrator" }
+  ]
+}

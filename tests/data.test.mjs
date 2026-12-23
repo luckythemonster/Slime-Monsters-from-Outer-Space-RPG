@@ -285,6 +285,7 @@ group('gear', (check) => {
 
   check(gearRoot(manifest, 'lucky_rage') === 'lucky' && gearRoot(manifest, 'lucky') === 'lucky', 'a mood variant wears its base sheet\'s gear');
   check(JSON.stringify(gearLayers(manifest, 'lucky_rage', { wear: 'slime_sunglasses' })) === '["lucky__slime_sunglasses"]', 'lucky_rage + sunglasses → lucky__slime_sunglasses');
+  check(gearRoot(manifest, 'phoenix_cyan') === 'phoenix' && gearRoot(manifest, 'phoenix_cyan_battle') === 'phoenix_battle', 'a sheet that says `wears` wears that sheet\'s gear');
   check(JSON.stringify(gearLayers(manifest, 'phoenix_battle', { instrument: 'pbass_copy', rig: 'fried_pedalboard', wear: 'denim_vest', sticker: 'band_sticker' }))
     === '["phoenix_battle__denim_vest","phoenix_battle__fried_pedalboard","phoenix_battle__pbass_copy"]', 'draw order: wear, rig, instrument');
   check(gearLayers(manifest, 'lucky', { instrument: 'thrift_telecaster' }).length === 0, 'no guitar on the map sprite');
@@ -550,7 +551,7 @@ group('scripts', (check) => {
       }
       if (k === 'noise') {
         const n = cmd.noise;
-        check(!!n && typeof n === 'object' && [n.letters !== undefined, n.add !== undefined, n.fade === true].filter(Boolean).length === 1, `script ${sid}: noise is {letters}, {add} or {fade}`);
+        check(!!n && typeof n === 'object' && [n.letters !== undefined, n.add !== undefined, n.fade === true, Number.isInteger(n.act) && n.act > 0].filter(Boolean).length === 1, `script ${sid}: noise is {letters}, {add}, {act} or {fade}`);
         if (n && n.letters !== undefined) check(Number.isInteger(n.letters) && n.letters >= 0, `script ${sid}: noise letters is a count`);
         if (n && n.add !== undefined) check(Number.isInteger(n.add) && n.add !== 0, `script ${sid}: noise add is a number of letters`);
       }
@@ -915,6 +916,17 @@ group('chapters', (check) => {
     check((c5.words || []).includes('bzzzzt'), 'and the word BZZZZT');
     check(nextChapterEntry(c5) === 'ch05_start', 'CONTINUE on it runs ch05_start');
   }
+  // The Chapter 5 midpoint: the save the first half ends on, after the audit.
+  const mid5Path = path.join(ROOT, 'tests', 'fixtures', 'ch05_mid.json');
+  check(existsSync(mid5Path), 'tests/fixtures/ch05_mid.json exists (CH5_MID_FIXTURE_OUT=tests/fixtures/ch05_mid.json node tests/chapter5.mjs)');
+  if (existsSync(mid5Path)) {
+    const mid = readJson(mid5Path);
+    check(mid.version === SAVE_VERSION && mid.chapter === 5 && mid.flags.ch05_midpoint === true && mid.flags.ch05_audited === true && !mid.flags.ch5Complete && mid.map === 'ch05_apartment', `the midpoint is a current save in the apartment, the audit done (version ${mid.version}, chapter ${mid.chapter}, ${mid.map})`);
+    check(mid.flags.cyan === true && mid.flags.embargo === true && mid.money <= 4, `Phoenix is Cyan, the embargo is on, $${mid.money}`);
+    check(mid.party.map((m) => m.id).join() === 'lucky,phoenix,diego,sticky' && mid.party[0].nodes.includes('puddle'), 'the band of four, and Lucky owns PUDDLE');
+    check(mid.vars.deadlineLabel === 'EMBARGO' && mid.vars.deadlineValue === 'DAY 14/30', 'EMBARGO: DAY 14/30');
+    check(nextChapterEntry(mid) === null, 'CONTINUE on it resumes in the apartment');
+  }
 });
 
 group('practice', (check) => {
@@ -932,7 +944,7 @@ group('practice', (check) => {
       check(typeof b.kit === 'string' && b.kit.length > 0, `${who}/${b.id}: tier 0 names its kit`);
       check(b.nodes.filter((n) => n.tier === 1).length === practice.nodesPerTier[1], `${who}/${b.id}: two tier 1 nodes`);
       for (const n of b.nodes) {
-        count += 1;
+        if (n.story) check(n.tier === 0, `${n.id}: a story node sits beside the kit`); else count += 1;
         check(!seen.has(n.id), `node id "${n.id}" is used once`);
         seen.add(n.id);
         check(practice.tiers.some((t) => t.tier === n.tier), `${n.id}: tier ${n.tier} exists`);
@@ -982,6 +994,12 @@ group('practice', (check) => {
   check(nodeState(practice, p4, 'sub_drop', 4).state === 'open' && nodeState(practice, p4, 'sub_drop', 4).cost === 2 && nodeState(practice, p4, 'officially', 4).state === 'locked', 'with one, it is open at two jammies, and the other branch is still shut');
   check(buyNode(practice, p4, 'sub_drop', 4).ok === true && p4.chops === 2 && buyNode(practice, p4, 'security_deposit', 4).ok === true && p4.chops === 0, 'four jammies buy both');
   check(g.rows.every((r) => r.cells[2].length === 1 && r.cells[2][0].kind === 'closed'), 'a closed branch is one padlock a row');
+  // The story node (Chapter 5): given, never bought, and nothing on the page until it is.
+  const poured = { id: 'lucky', chops: 9, nodes: [] };
+  const tier0 = () => grid(practice, poured, 5).rows[0].cells[2].map((c) => `${c.kind}:${c.id || ''}:${c.state}`).join();
+  check(tier0() === 'kit::owned' && buyNode(practice, poured, 'puddle', 5).ok === false, `PUDDLE is not for sale: ${tier0()}`);
+  poured.nodes.push('puddle');
+  check(tier0() === 'kit::owned,node:puddle:owned', `once the story has given it, it is beside the kit: ${tier0()}`);
   check(practicing(practice, [{ id: 'lucky' }, { id: 'warner' }]).map((m) => m.id).join() === 'lucky', 'Warner has no tree');
 });
 
@@ -1009,10 +1027,28 @@ group('nobody sees Bajonka do anything', (check) => {
       if (Array.isArray(cmd.choice)) for (const opt of cmd.choice) scan(opt.then, sid, dark);
     }
   };
-  // The one exception, and it is Lucky's (docs/STORY_BIBLE.md, voice rules; docs/chapters/CH04_DESIGN.md "Decided by
-  // Lucky", 1): PRINCESS BAJONKA VS. PETE. These three scripts, and no others, may move her with the lights on.
-  const SEEN = new Set(['ch04_usurper', 'ch04_counter_offensive', 'ch04_friendly_fire']);
+  // The exceptions are Lucky's. The first (docs/STORY_BIBLE.md, voice rules; docs/chapters/CH04_DESIGN.md "Decided by
+  // Lucky", 1): PRINCESS BAJONKA VS. PETE. The second (docs/chapters/CH05_DESIGN.md "Decided by Lucky", 1): Chapter 5's Cold War. These scripts, and no others, may move her with the lights on.
+  const SEEN = new Set(['ch04_usurper', 'ch04_counter_offensive', 'ch04_friendly_fire', 'ch05_cold_war']);
   for (const [sid, cmds] of Object.entries(scripts)) if (!/^dev(_|\.)/.test(scriptOwner[sid]) && !SEEN.has(sid)) scan(cmds, sid, false);
+});
+
+group('Phoenix, Cyan, never says "my brain thinks"', (check) => {
+  // docs/chapters/CH05_DESIGN.md "Cyan". From the flag to the end of the script, and in every script that runs after it.
+  const AFTER = ['ch05_knock', 'ch05_audit', 'ch05_ticket_closed'];
+  let lines = 0;
+  const say = (cmd, sid) => {
+    if (cmd.say === undefined || cmd.who !== 'phoenix') return;
+    lines += 1;
+    check(cmd.portrait === 'phoenix_cyan', `script ${sid}: a line of Phoenix's while Cyan has the Cyan portrait ("${cmd.say}")`);
+    check(!/my brain thinks/i.test(cmd.say), `script ${sid}: "${cmd.say}"`);
+  };
+  const math = scripts.ch05_math || [];
+  const from = math.findIndex((c) => c.set && c.set['flags.cyan'] === true);
+  check(from > 0, 'ch05_math turns Phoenix');
+  for (const c of math.slice(from)) say(c, 'ch05_math');
+  for (const sid of AFTER) for (const c of scripts[sid] || []) say(c, sid);
+  check(lines >= 4, `and there are lines to read (${lines})`);
 });
 
 group('solo', (check) => {
@@ -1261,6 +1297,13 @@ group('the NEXT line', (check) => {
     ['ch04_main_stage', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true }],
     ['ch04_grounds', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true }],
     ['ch04_backstage', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true }],
+    ['ch05_apartment', { ch05_harvest: true }],
+    ['ch05_apartment', { ch05_furDone: true }],
+    ['ch05_hall', {}],
+    ['ch05_hall', { ch05_furDone: true }],
+    ['ch05_closet', { ch05_furDone: true }],
+    ['ch05_hall', { ch05_furDone: true, ch05_hummed: true, ch05_puddle: true }],
+    ['ch05_apartment', { ch05_furDone: true, ch05_hummed: true, ch05_puddle: true }],
   ];
   for (const [mapId, flags] of spine) {
     const e = shows(mapId, flags);

@@ -18,6 +18,7 @@
 import { makeRng } from './rng.js';
 import * as F from './formulas.js';
 import { STATUS, applyStatus, removeStatus, clearStatuses, hasStatus, hasFlag, tickRound, statusMods, buffs, statusId, damageTakenMult, pinnedReason } from './statuses.js';
+import { CardHand } from './Cards.js';
 import * as AI from './BattleAI.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficultyOf, scaleEnemyHp } from './difficulty.js';
 
@@ -32,6 +33,8 @@ export const EVENT_TYPES = [
   'grid', 'crack', 'stageBar',
   // Chapter 4: a volley of word objects with a dodge each; a schedule four ahead, the X lamps on the judges' table.
   'volley', 'schedule', 'strike',
+  // Chapter 5: cards said out loud.
+  'cards',
 ];
 
 export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
@@ -104,6 +107,8 @@ function makeNoise(noise, encounter) {
   return {
     word, max, decay: noise.decay ?? 2, counter: noise.counter || null,
     letters: Math.max(0, Math.min(max - 1, noise.letters | 0)),
+    /** The letters still lit after a Shush, what fills the screen for one, and the word's inks (engine/Noise.js). */
+    reset: Math.max(0, Math.min(max - 1, noise.reset | 0)), text: noise.text || null, colors: noise.colors || null,
     stage: encounter.noise === 'stage', shushes: 0, pending: false,
   };
 }
@@ -190,6 +195,11 @@ export class BattleModel {
     this.judge = encounter.judge || null;
     /** Damage done this fight, by the uid of whoever did it (CALIBRATED aims at the most). */
     this.dmgBy = {};
+    /** A hand of cards in place of the command window (CH05_DESIGN.md "The Audit"; Cards.js), or null. */
+    this.cards = encounter.cards ? new CardHand(rng, typeof encounter.cards === 'object' ? encounter.cards : {}) : null;
+    /** What was asked this round (a card topic), and the card a script holds back: `{ id, label, ready, reason }`. */
+    this.cardTopic = null;
+    this.finisher = null;
     /** The room's word (the noise meter), or null. */
     this.noise = makeNoise(noise, encounter);
     /** Extra AMP every riff costs a member this round, by id (the Library set: Lucky's +0, +1, +2, +3). */
@@ -234,6 +244,8 @@ export class BattleModel {
       moodLock: seed.moodLock || null,
       status, ko: (seed.hp ?? 1) <= 0 || status.some((s) => s.id === 'KO'), fled: false, offPanel: false,
       acted: false, tuning: false, usedRows: new Set(), hit100: !!seed.hit100, noCrit: !!seed.noCrit,
+      /** A stance (setup.js `stanceOf`): its name, the damage it adds, what it closes, and what it does to Toon. */
+      stance: seed.stance || null, dmgPct: seed.dmgPct || 0, locks: [...(seed.locks || [])], halvesToon: !!seed.halvesToon, beige: !!seed.beige,
       onHit: seed.onHit || null, toonPerAction: seed.toonPerAction || 0, selfOutOfTune: seed.selfOutOfTune || 0,
       present: true, guest: !!seed.guest, autoAi: seed.autoAi || null,
       /** PRACTICE: the nodes owned, the once-a-fight riffs spent, Walking Line's streak, Sustain's echo. */
@@ -313,6 +325,8 @@ export class BattleModel {
   drummer() { return this.living('party').find((c) => c.traits && c.traits.drummer) || null; }
   party() { return this.combatants.filter((c) => c.side === 'party' && c.present); }
   enemies() { return this.combatants.filter((c) => c.side === 'enemy' && c.present); }
+  /** True while the TOON label is beige: Brian is on stage, or somebody is in a stance that has no use for it. */
+  toonBeige() { return this.hasBrian() || this.party().some((c) => c.beige); }
   hasBrian() { return this.combatants.some((c) => c.side === 'party' && c.present && c.traits && c.traits.marketAlignment); }
   warn(msg) { this.warnings.push(msg); }
 
@@ -385,6 +399,7 @@ export class BattleModel {
       return !!cmd && l.cmd === cmd;
     };
     for (const l of this.locks) if (hit(l)) return l.reason || 'Not now.';
+    for (const l of c.locks || []) if (hit(l)) return l.reason || 'Not now.'; // a stance (CYAN)
     for (const st of c.status || []) for (const l of (STATUS[st.id] && STATUS[st.id].locks) || []) if (hit(l)) return l.reason || STATUS[st.id].name;
     for (const g of this.equipped(c)) for (const l of g.locks || []) if (hit(l)) return l.reason || 'Not now.';
     return null;
@@ -478,6 +493,7 @@ export class BattleModel {
   /** Command window entries with disabled reasons. */
   commands(uid) {
     const c = this.find(uid);
+    if (this.cards) return [{ id: 'cards', label: 'CARDS', disabled: false }];
     const deaf = hasStatus(c, 'DEAF');
     const items = this.usableItems();
     const list = [
@@ -500,6 +516,47 @@ export class BattleModel {
       for (const e of list) if (!this.allowedCommands.includes(e.id) && !e.disabled) { e.disabled = true; e.reason = 'Not yet.'; }
     }
     return list;
+  }
+
+  /** The card panel: the hand with what each card is worth now, and why each button is shut (or null). */
+  cardMenu(picked = []) {
+    const h = this.cards;
+    if (!h) return null;
+    const only = !!(this.finisher && this.finisher.ready);
+    return {
+      cards: h.hand.map((c) => ({ ...c, heard: h.heard.has(c.id), worth: h.weightOf(c), fits: !!c.topic && c.topic === this.cardTopic })),
+      said: h.read(picked, this.cardTopic),
+      say: only ? 'There is only one thing left to say.' : h.sayReason(picked),
+      circle: only ? 'There is only one thing left to say.' : h.circleReason(picked),
+      finisher: this.finisher ? { ...this.finisher } : null,
+    };
+  }
+
+  /** CIRCLE BACK: free, once a round, and the turn goes on. True when it happened. */
+  circleBack(ids) {
+    if (!this.cards || (this.finisher && this.finisher.ready)) return false;
+    const ok = this.cards.circleBack(ids);
+    if (ok) this.log.push({ round: this.round, circleBack: [...ids] });
+    return ok;
+  }
+
+  /** Say the cards (`cards`: ids), or play the one the script held back (`finisher: true`). The script decides what it does. */
+  doCards(actor, a) {
+    if (!this.cards) return false;
+    if (this.finisher && this.finisher.ready) {
+      if (!a.finisher) { this.text('There is only one thing left to say.'); return false; }
+      this.emit({ type: 'cards', who: actor.uid, finisher: this.finisher.label, cards: [], sentence: true, match: false });
+      this.hook('onFinisher', actor);
+      return true;
+    }
+    if (a.finisher) { this.text((this.finisher && this.finisher.reason) || 'Not yet.'); return false; }
+    const why = this.cards.sayReason(a.cards || []);
+    if (why) { this.text(why); return false; }
+    const said = this.cards.play(a.cards, this.cardTopic);
+    this.emit({ type: 'anim', who: actor.uid, key: 'riff' });
+    this.emit({ type: 'cards', who: actor.uid, cards: said.cards.map((c) => ({ id: c.id, part: c.part, text: c.text })), sentence: said.sentence, match: said.match, heard: said.heard, value: said.value });
+    this.hook('onCards', actor, said);
+    return true;
   }
 
   /** Scripts restrict the command window (tutorial round 1); pass null to lift it. */
@@ -564,6 +621,7 @@ export class BattleModel {
     else if (!partner || !partner.present) reason = `needs ${pname}`;
     else if (!this.isAlive(partner)) reason = `${pname} is down`;
     else if (this.noSyncReason(partner)) reason = this.noSyncReason(partner);
+    else if ((partner.locks || []).some((l) => l.cmd === 'sync' || l.riff === id)) reason = partner.locks.find((l) => l.cmd === 'sync' || l.riff === id).reason; // their stance refuses it too
     else if (dry) reason = `${dry.name} is dry.`;
     else if ((c.level || 1) < (s.level || 1) || (partner.level || 1) < (s.level || 1)) reason = `both need L${s.level}`;
     else if (hasStatus(c, 'DEAF') || hasStatus(partner, 'DEAF')) reason = 'DEAF';
@@ -741,6 +799,7 @@ export class BattleModel {
     for (const c of this.combatants) c.acted = false;
     this.riffedThisRound = new Set();
     this.usedThisRound = new Set();
+    if (this.cards) this.cards.newRound();
     this.order = this.rollOrder();
     this.turnIndex = -1;
     this.current = null;
@@ -883,6 +942,7 @@ export class BattleModel {
       }
       this.current = actor;
       this.emit({ type: 'turn', who: actor.uid });
+      if (removeStatus(actor, 'POURED')) this.emit({ type: 'status', target: actor.uid, status: 'POURED', on: false });
       this.hook('onTurnStart', actor);
       if (this.ended) return null;
       if (actor.acted || !this.isAlive(actor)) continue; // a hook may consume the turn
@@ -989,6 +1049,7 @@ export class BattleModel {
       case 'tune': ok = this.doTune(actor); break;
       case 'bail': ok = this.doBail(actor); break;
       case 'talk': ok = this.doTalk(actor, a); break;
+      case 'cards': ok = this.doCards(actor, a); break;
       case 'bajonka': ok = this.doBajonka(actor, a); break;
       case 'skill': ok = this.doSkill(actor, a); break;
       case 'flee': this.leave(actor, 'flee'); break;
@@ -1087,11 +1148,11 @@ export class BattleModel {
     if (!z) return false;
     z.pending = false;
     z.shushes += 1;
-    this.emit({ type: 'shush', word: z.word, n: z.shushes, scripted });
+    this.emit({ type: 'shush', word: z.text || z.word, n: z.shushes, scripted });
     for (const c of this.living('party')) this.inflict(c, 'SHUSHED', 2);
     this.setMeter(this.meter - SHUSH_TOON, { source: 'shush' });
     for (const e of this.living('enemy')) if (e.traits && e.traits.loud) this.inflict(e, 'DAZED', 1);
-    if (z.letters !== 0) { z.letters = 0; this.emit({ type: 'noise', letters: 0, delta: -z.max, max: z.max, source: 'shush' }); }
+    if (z.letters !== z.reset) { const was = z.letters; z.letters = z.reset; this.emit({ type: 'noise', letters: z.reset, delta: z.reset ? z.reset - was : -z.max, max: z.max, source: 'shush' }); }
     if (z.counter) this.vars[z.counter] = (this.vars[z.counter] || 0) + 1;
     this.hook('onShush', z.shushes);
     return true;
@@ -1225,6 +1286,7 @@ export class BattleModel {
       // Tupperware: every status comes off, MELTING included. A lock on Phoenix is the drone's, and stays.
       for (const id of clearStatuses(actor)) this.emit({ type: 'status', target: actor.uid, status: id, on: false });
       if (removeStatus(actor, 'MELTING')) this.emit({ type: 'status', target: actor.uid, status: 'MELTING', on: false });
+      if (r.selfStatus) this.inflict(actor, r.selfStatus.id, r.selfStatus.turns); // what the riff itself puts on stays (Puddle)
       this.updateMood(actor);
     }
     if (r.selfTuning) actor.tuning = true;
@@ -2098,6 +2160,15 @@ export class BattleModel {
     }
     // Rhythm Guitar: Lucky's GUITAR riffs, while Diego stands.
     if (isParty && move.branch === 'guitar' && source === 'riff' && this.living('party').some((c) => c !== actor && this.hasNode(c, 'rhythm_guitar'))) extraMult *= RHYTHM_GUITAR_MULT;
+    // A puddle: whatever takes in the whole band goes over it. (Nothing can pick it out.)
+    if (hasStatus(target, 'POURED') && actor.side !== target.side) {
+      this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source });
+      this.emit({ type: 'sfx', name: 'miss' });
+      this.text(`${target.name} is a puddle.`);
+      this.actionStats.misses += 1;
+      if (move.dodge && this.dodgeQueue && target.side === 'party') this.dodgeQueue.i += 1;
+      return { hit: false, crit: false, dmg: 0, ko: false };
+    }
     // Flying Squirrel: flat on the floor, the next PHYS hit goes over. That spends it.
     if (hasStatus(target, 'FLAT') && [].concat(move.freq || actor.freq || 'PHYS').includes('PHYS')) {
       removeStatus(target, 'FLAT');
@@ -2172,7 +2243,7 @@ export class BattleModel {
     // DIFFICULTY: an enemy's attack on the band is scaled (EASY 70%, HARD 120%).
     if (actor.side === 'enemy' && target.side === 'party') extraMult *= difficultyOf(this.difficulty).enemyDmg / 100;
     // A sticker that makes the wearer hit harder (DISQUALIFIED: EXCESSIVE TONNAGE).
-    const dmgPct = isParty ? gear.reduce((n, g) => n + (g.damagePct || 0), 0) : 0;
+    const dmgPct = isParty ? gear.reduce((n, g) => n + (g.damagePct || 0), actor.dmgPct || 0) : 0;
     if (dmgPct) extraMult *= 1 + dmgPct / 100;
     let fm = F.freqMult(freq, target.side === 'enemy' ? target : {});
     if (target.side === 'enemy' && hasStatus(target, 'SLIMED') && [].concat(freq).some((f) => f === 'LOW' || f === 'HIGH')) fm *= 1.25;
@@ -2395,7 +2466,7 @@ export class BattleModel {
   /** Add Toon points (party-only fills). Brian halves; player cap 99. */
   addToon(points, source = '') {
     if (points <= 0 || this.meter >= this.meterCap) return 0;
-    const gain = F.toonGain(points, { halved: this.hasBrian() || this.party().some((c) => hasFlag(c, 'halvesToon')) });
+    const gain = F.toonGain(points, { halved: this.hasBrian() || this.party().some((c) => c.halvesToon || hasFlag(c, 'halvesToon')) });
     if (gain <= 0) return 0;
     this.setMeter(this.meter + gain, { source });
     return gain;

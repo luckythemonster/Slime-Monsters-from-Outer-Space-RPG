@@ -229,9 +229,16 @@ export class EventRunner {
    * `{var:…}` is expanded here so wrapping sees the final text.
    */
   async cmd_say(text, cmd) {
+    // `"live": true`: a box that types, holds and closes by itself, and takes no key (UIScene.live).
+    if (cmd.live) await this.ui.live(this.sayOpts(text, cmd));
+    else await this.ui.say(this.sayOpts(text, cmd));
+  }
+
+  /** What the UI needs to show a line. */
+  sayOpts(text, cmd) {
     const who = cmd.who || 'narrator';
     const def = this.speaker(who);
-    await this.ui.say({
+    return {
       text: this.text(text),
       who,
       name: cmd.name || (def ? def.name : undefined),
@@ -242,7 +249,7 @@ export class EventRunner {
       shake: !!cmd.shake,
       small: !!(cmd.small ?? (def ? def.small : false)),
       at: cmd.at ? this.anchorOf(cmd.at) : undefined,
-    });
+    };
   }
 
   /** The top-centre of an entity's sprite in screen pixels (`{ x, y, h }`), or undefined when it is not on the map. */
@@ -259,14 +266,17 @@ export class EventRunner {
   /**
    * {"choice": [{"text", "then", "disabled": true, "hint": "...", "if": "<condition>"}]}. A `disabled` option is drawn
    * gray and cannot be chosen; its `hint` shows under the menu ([Read it], on the clipboard). An option whose `if`
-   * is false is left out.
+   * is false is left out. `"loud": n` is what the option costs in letters while the room is listening (engine/Noise.js):
+   * the price is drawn beside it, and the letters light before its `then` runs.
    */
   async cmd_choice(all, cmd, ctx) {
     const options = all.filter((o) => o.if === undefined || evaluate(o.if, this.state));
-    const rich = options.some((o) => o.disabled || o.hint);
-    const rows = options.map((o) => (rich ? { label: this.text(o.text), disabled: !!o.disabled, hint: o.hint ? this.text(o.hint) : undefined } : this.text(o.text)));
+    const listening = typeof this.explore.noiseRec === 'function' && !!this.explore.noiseRec();
+    const rich = options.some((o) => o.disabled || o.hint || (listening && o.loud));
+    const rows = options.map((o) => (rich ? { label: this.text(o.text), disabled: !!o.disabled, hint: o.hint ? this.text(o.hint) : undefined, loud: listening ? o.loud : undefined } : this.text(o.text)));
     const idx = await this.ui.choice(rows, { cancelIndex: cmd.cancelIndex ?? -1 });
     const opt = options[idx];
+    if (opt && opt.loud && listening) await this.explore.loudAct(opt.loud);
     if (opt && opt.then) return this.exec(opt.then, ctx);
     return undefined;
   }
@@ -324,6 +334,11 @@ export class EventRunner {
       const n = Math.max(0, Math.round(Number(resolveValue(arg.chops, this.state))) || 0);
       for (const id of [].concat(arg.who || [])) { const m = this.state.party.get(id); if (m) m.chops = (m.chops || 0) + n; }
       if (n > 0 && arg.toast !== false) await this.toast(arg.toast || `JAMMY +${n}.`);
+    }
+    // {"give": {"node": "puddle", "who": "lucky"}}: a story node, learned without a chop and without a toast.
+    if (arg.node) for (const id of [].concat(arg.who || [])) {
+      const m = this.state.party.get(id);
+      if (m && !(m.nodes = m.nodes || []).includes(arg.node)) m.nodes.push(arg.node);
     }
     // {"give": {"word": "squelch"}}: a NOISE word collected from a set piece (GameState.words).
     if (arg.word && !this.state.words.includes(arg.word)) {
@@ -689,7 +704,9 @@ export class EventRunner {
    * lights one (a negative number puts some out) and stops one short of a Shush: a script does not call her.
    * {"noise": {"fade": true}} puts them all out.
    */
-  cmd_noise(arg) {
+  async cmd_noise(arg) {
+    // {"noise": {"act": 4}}: something loud was done. It can fill the word, and the script waits for that to be over.
+    if (arg && arg.act) { if (typeof this.explore.loudAct === 'function') await this.explore.loudAct(arg.act); return; }
     if (typeof this.explore.scriptNoise === 'function') this.explore.scriptNoise(arg && typeof arg === 'object' ? arg : {});
   }
 

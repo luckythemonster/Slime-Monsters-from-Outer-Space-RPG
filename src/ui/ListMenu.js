@@ -12,6 +12,8 @@ const TEXT_DY = 2; // glyph tops sit 2 px below each 12 px row's top
 const HINT_H = 24;
 const HINT_MAX_ROWS = 3; // 84 characters at full width: the longest item description is 62
 const AUTO_MS = 60;
+/** The price pips: 3x6 px each, 5 px apart, 8 px clear of the longest label. */
+export const PIP = { w: 3, h: 6, pitch: 5, gap: 8, color: 0x39ff8a };
 
 export default class ListMenu {
   /**
@@ -24,7 +26,7 @@ export default class ListMenu {
     this.items = (items || []).map((it) =>
       typeof it === 'string' || typeof it === 'number'
         ? { label: String(it), disabled: false, hint: null }
-        : { label: String(it?.label ?? it?.text ?? ''), disabled: !!it?.disabled, hint: it?.hint ? String(it.hint) : null },
+        : { label: String(it?.label ?? it?.text ?? ''), disabled: !!it?.disabled, hint: it?.hint ? String(it.hint) : null, loud: Math.max(0, it?.loud | 0) },
     );
     if (this.items.length === 0) this.items.push({ label: '', disabled: false, hint: null });
     this.cols = Math.max(1, (opts.columns | 0) || 1);
@@ -33,7 +35,10 @@ export default class ListMenu {
     this.cancelIndex = Number.isInteger(opts.cancelIndex) ? opts.cancelIndex : -1;
     this.depth = opts.depth ?? DEPTH.MENU;
     const maxLen = Math.max(1, ...this.items.map((i) => i.label.length));
-    this.cellW = CURSOR_W + maxLen * CHAR_W;
+    // What an option costs in letters (`loud`), drawn as lit pips in a column of their own.
+    this.maxLen = maxLen;
+    this.maxLoud = Math.max(0, ...this.items.map((i) => i.loud || 0));
+    this.cellW = CURSOR_W + maxLen * CHAR_W + (this.maxLoud ? PIP.gap + this.maxLoud * PIP.pitch - 1 : 0);
     this.w = Math.max(16, Math.round(opts.width ?? PAD * 2 + this.cols * this.cellW + (this.cols - 1) * COL_GAP));
     this.h = PAD * 2 + this.rows * LINE_H - 2;
     if (Number.isFinite(opts.x)) this.x = Math.round(opts.x);
@@ -51,6 +56,7 @@ export default class ListMenu {
     this.hintText = null;
     this.cursor = null;
     this.labels = [];
+    this.pips = [];
     this._resolve = null;
     this._auto = null;
   }
@@ -87,6 +93,10 @@ export default class ListMenu {
       const ly = this.y + PAD + r * LINE_H + TEXT_DY;
       return ui.add.text(lx, ly, it.label, textStyle(it.disabled ? COLORS.disabled : COLORS.text)).setDepth(this.depth + 2);
     });
+    this.pips = this.items.flatMap((it, i) => Array.from({ length: it.loud || 0 }, (_, k) => {
+      const l = this.labels[i];
+      return ui.add.rectangle(l.x + this.maxLen * CHAR_W + PIP.gap + k * PIP.pitch, l.y + 1, PIP.w, PIP.h, PIP.color, 1).setOrigin(0, 0).setDepth(this.depth + 2);
+    }));
     this.cursor = ui.add.image(0, 0, UI_KEY, 'cursor').setOrigin(0, 0).setDepth(this.depth + 3);
     if (this.hasHints) {
       // The hint window is at least as wide as the menu, grows to fit the longest hint and is
@@ -191,7 +201,9 @@ export default class ListMenu {
       this._auto = null;
     }
     for (const l of this.labels) l.destroy();
+    for (const p of this.pips) p.destroy();
     this.labels = [];
+    this.pips = [];
     this.cursor?.destroy();
     this.cursor = null;
     this.hintText?.destroy();
@@ -217,6 +229,6 @@ export default class ListMenu {
   }
 
   debugState() {
-    return { type: 'menu', state: this.state, selected: this.selected, items: this.items.length, labels: this.items.map((i) => i.label), x: this.x, y: this.y, w: this.w, h: this.h };
+    return { type: 'menu', state: this.state, selected: this.selected, items: this.items.length, labels: this.items.map((i) => i.label), loud: this.items.map((i) => i.loud || 0), x: this.x, y: this.y, w: this.w, h: this.h };
   }
 }

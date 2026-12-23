@@ -1,0 +1,41 @@
+{
+  "id": "ch05_closet",
+  "name": "The Sanctuary",
+  "tileset": "interiors",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "doorway",
+  "onFirstEnter": "ch05_sanctuary",
+  "followers": false,
+  "encounters": {"rate": 0, "pool": []},
+  "legend": {"D": "dark", "T": "sanctuary_top", "#": "sanctuary_wall", "f": "sanctuary_fur", "w": "sanctuary_side", "c": "sanctuary_cushion", "C": "sanctuary_cushion_b", ".": "wood_floor_dark", "_": "sanctuary_base"},
+  "layers": {
+    "ground": [
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDTTTTTDDDDDD",
+      "DDDDD#f##fDDDDDD",
+      "DDDDD##f##DDDDDD",
+      "DDDDDw...wDDDDDD",
+      "DDDDDc...CDDDDDD",
+      "DDDDD_____DDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD"
+    ]
+  },
+  "spawn": {"x": 7, "y": 8, "facing": "down"},
+  "beams": {"condition": "flags.ch05_grid", "lines": [{"axis": "y", "from": 1, "to": 9, "span": [0, 15], "period": 7000}, {"axis": "y", "from": 3, "to": 11, "span": [0, 15], "period": 7000}, {"axis": "y", "from": 5, "to": 13, "span": [0, 15], "period": 7000}], "say": "UNCLASSIFIED LIQUID."},
+  "next": [
+    {"if": "!flags.ch05_hummed", "hint": "Fix the toaster. Face it and press confirm."}
+  ],
+  "entities": [
+    {"id": "bulb", "type": "object", "sprite": "obj_bulb", "x": 7, "y": 7, "solid": true, "script": "ch05_look_bulb"},
+    {"id": "cartons", "type": "object", "x": 6, "y": 8, "solid": true, "script": "ch05_look_cartons"},
+    {"id": "fur", "type": "object", "x": 8, "y": 8, "solid": true, "script": "ch05_look_fur"},
+    {"id": "toaster", "type": "object", "x": 7, "y": 9, "solid": true, "script": "ch05_toaster", "condition": "!flags.ch05_hummed"}
+  ]
+}

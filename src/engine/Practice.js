@@ -12,6 +12,8 @@
 // A node with `riff` teaches that riff (riffs.json carries the same id in its `node` field). A node with
 // `passive` is always on, and BattleModel knows it by name (PASSIVES). A branch with `closed` is not written yet.
 // A branch with `opens` is closed until the story sets that flag (Diego's TALK column, from CS3-11).
+// A node with `story: true` sits on tier 0 and cannot be bought: a script gives it (`{"give": {"node": "puddle"}}`),
+// and the page shows it beside the kit from then on.
 
 /** What the player reads for a number of skill points: "1 jammy", "2 jammies". */
 export const jammies = (n) => `${n} ${n === 1 ? 'jammy' : 'jammies'}`;
@@ -65,7 +67,7 @@ export function nodeState(practice, member, nodeId, chapter, flags = null) {
   const owned = member.nodes || [];
   const chops = member.chops || 0;
   if (owned.includes(nodeId)) return { state: 'owned', cost: tier.cost, affordable: true, reason: 'Learned.' };
-  if (branchClosed(branch, flags)) return { state: 'locked', cost: tier.cost, affordable: false, reason: 'Not yet.' };
+  if (node.story || branchClosed(branch, flags)) return { state: 'locked', cost: tier.cost, affordable: false, reason: 'Not yet.' };
   if (chapter < tier.opens) return { state: 'locked', cost: tier.cost, affordable: false, reason: `Opens in Chapter ${tier.opens}.` };
   // One node owned in the tier below, on the same branch. Tier 0 is the kit everybody starts with.
   if (node.tier > 1 && !(branch.nodes || []).some((n) => n.tier === node.tier - 1 && owned.includes(n.id))) {
@@ -101,8 +103,13 @@ export function grid(practice, member, chapter, flags = null) {
   for (const t of (practice && practice.tiers) || []) {
     const cells = branches.map((branch) => {
       if (branchClosed(branch, flags)) return [{ kind: 'closed', state: 'locked', name: branch.name, help: 'Not yet.' }];
-      if (t.tier === 0) return [{ kind: 'kit', state: 'owned', name: `${branch.name} kit`, help: branch.kit || '' }];
-      const nodes = (branch.nodes || []).filter((n) => n.tier === t.tier);
+      const nodes = (branch.nodes || []).filter((n) => n.tier === t.tier && !n.story);
+      if (t.tier === 0) {
+        // The kit, and beside it what the story has taught them. Until it has, there is nothing to see.
+        const taught = (branch.nodes || []).filter((n) => n.story && (member.nodes || []).includes(n.id));
+        return [{ kind: 'kit', state: 'owned', name: `${branch.name} kit`, help: branch.kit || '' },
+          ...taught.map((n) => ({ kind: 'node', id: n.id, name: n.name, help: n.help || '', ...nodeState(practice, member, n.id, chapter, flags) }))];
+      }
       if (nodes.length) {
         return nodes.map((n) => {
           const st = nodeState(practice, member, n.id, chapter, flags);

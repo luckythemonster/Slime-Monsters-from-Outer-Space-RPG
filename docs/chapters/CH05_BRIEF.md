@@ -5,7 +5,7 @@ Everything story for Chapter 5 lives here: the beats, the build plan, the sidequ
 ## Story
 
 Issues 5 and 6 merged: a chapter with no music. **Locations:** the apartment as workplace; the dog-hair broom closet. ~1.5 h.
-**Party:** Lucky (RIFF locked, puddle form), Phoenix (→ Cyan), Diego, Sticky. Bajonka vs. Pete; Shannon in the closet. Every action has a decibel cost against a PANOPTICON meter.
+**Party:** Lucky (RIFF locked, puddle form), Phoenix (→ Cyan), Diego, Sticky. Bajonka vs. Pete; Shannon in the closet. Every action has a decibel cost against a PANOPTICON meter. When all ten letters light, the room reviews an ANOMALY, finds no music in it, and lets it go. The third one brings a Noise Complaint under the door. Only a note of music brings an audit.
 
 **Beats**
 1. Day 14. Diego irons a Vanguard shirt: "The dental plan covers psychic extractions. Very chill." Sticky braids challah in 13/8. Lucky vibrates at Mach 2 over a toaster: "Idle hands play power chords. Power chords equal homelessness." / "I'm going to eat this toaster."
@@ -20,7 +20,7 @@ Issues 5 and 6 merged: a chapter with no music. **Locations:** the apartment as 
 10. 00:00:45. THWUMP. "Ah. You failed to notarize subsection C. This grievance is algorithmically void." 00:00:01. Ka-clunk. EMBARGO LIFTED. KRRRRAAANNNGGGGG!!!!! — RIFF returns.
 11. Cyan flickers. "My brain thinks..." Phoenix stops and looks at their hands. "Meeting adjourned, boss. We've got a rehearsal."
 
-**Boss 1 — INTERN UNIT 74-B (KEVIN), "The Audit."** Phoenix solo, Cyan only. A jargon duel: buzzwords are cards; three chained into a sentence stuns; his real name is the finisher: "Close the ticket, Kevin. Let's touch base offline in Q4. Pivot."
+**Boss 1 — INTERN UNIT 74-B (KEVIN), "The Audit."** Phoenix solo, Cyan only. A jargon duel: buzzwords are cards; an opener, a subject and a closer make a sentence, and a sentence about what he asked stuns. Kevin has no HP. He has a SCRIPT, and it runs out. When he gets a turn he writes something down, and at 100 FINDINGS the lease is void and it is a game over. His real name is the finisher: "Close the ticket, Kevin. Let's touch base offline in Q4. Pivot."
 
 **Boss 2 — THE OSMIUM DOZEN, "13/8 Assassin."** Sticky solo, silent, no music: stomp, smother (Fwump), rip. A NOISE bar replaces HP and must stay at zero.
 

@@ -7,11 +7,13 @@
 //           tile instead.
 //   bubble  whatever the player is facing that CONFIRM would open (an object, a person, Bajonka) gets a small
 //           speech bubble over it, looked at or not.
+//   price   in a room that is listening (Noise.js), what the faced thing or door costs, in lit pips over it.
 // Both hide whenever the player is not in control: a cutscene, a window, a fade, a battle.
 import { TILE, DEPTH } from '../config.js';
 import { services } from './services.js';
 import { DELTA } from './Entities.js';
 import { Breath, canBreathe } from './BreathFilter.js';
+import { PIP } from '../ui/ListMenu.js';
 
 const UI_KEY = 'ui';
 const GLINT_PERIOD_MS = 2200;
@@ -53,6 +55,8 @@ export default class InteractHints {
     this.breathOk = canBreathe(scene);
     this.bubble = null;
     this.target = null;
+    this.pips = [];
+    this.price = 0;
   }
 
   get ready() {
@@ -79,6 +83,28 @@ export default class InteractHints {
       return isInteractable(e) ? e : null; // the first entity on the tile is the one interact() answers
     }
     return null;
+  }
+
+  /** What using the faced thing costs in letters, and where to write it: `{ n, x, y }`, or null. */
+  priceOf(e) {
+    const scene = this.scene;
+    const p = scene.player;
+    if (!p || p.moving || typeof scene.noiseRec !== 'function' || !scene.noiseRec()) return null;
+    if (e && e.def.loud) return { n: e.def.loud, x: Math.round(e.x), y: Math.round(e.y - this.heightOf(e) - 14) };
+    const [dx, dy] = DELTA[p.facing];
+    const tx = p.tileX + dx, ty = p.tileY + dy;
+    const z = scene.zones.find((o) => o.type === 'exit' && o.loud && tx >= o.x && tx < o.x + (o.w || 1) && ty >= o.y && ty < o.y + (o.h || 1));
+    return z ? { n: z.loud, x: tx * TILE + TILE / 2, y: ty * TILE - 2 } : null;
+  }
+
+  drawPrice(at) {
+    const n = at ? at.n : 0;
+    if (n !== this.pips.length) {
+      for (const r of this.pips) r.destroy();
+      this.pips = Array.from({ length: n }, () => this.scene.add.rectangle(0, 0, PIP.w, PIP.h, PIP.color, 1).setOrigin(0, 0).setStrokeStyle(1, 0x141018).setDepth(DEPTH.OVER + 2));
+    }
+    this.price = n;
+    this.pips.forEach((r, i) => r.setPosition(at.x - Math.floor((n * PIP.pitch - 2) / 2) + i * PIP.pitch, at.y));
   }
 
   /** True when this object's tell is the breath rather than the twinkle. */
@@ -172,6 +198,7 @@ export default class InteractHints {
     }
     // Bubble: over whatever CONFIRM would open.
     this.target = active ? this.facing() : null;
+    this.drawPrice(active ? this.priceOf(this.target) : null);
     if (!this.target) { if (this.bubble) this.bubble.setVisible(false); return; }
     if (!this.bubble) this.bubble = scene.add.image(0, 0, UI_KEY, BUBBLE_FRAME).setOrigin(0.5, 1).setDepth(DEPTH.OVER + 2);
     const e = this.target;
@@ -182,6 +209,7 @@ export default class InteractHints {
   /** What the tests read: the bubble's target, every object that still twinkles, and every one that breathes. */
   debugState() {
     return {
+      price: this.price,
       talk: this.target && this.bubble && this.bubble.visible ? this.target.id : null,
       glints: [...this.glints.keys()].sort(),
       breathing: [...this.breaths.entries()].filter(([, b]) => b.exhaleAt === undefined).map(([id]) => id).sort(),
@@ -193,6 +221,8 @@ export default class InteractHints {
     for (const id of [...this.glints.keys()]) this.dropGlint(id);
     for (const id of [...this.breaths.keys()]) this.dropBreath(id);
     if (this.bubble) { this.bubble.destroy(); this.bubble = null; }
+    for (const r of this.pips) r.destroy();
+    this.pips = [];
     this.target = null;
   }
 }

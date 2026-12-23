@@ -16,6 +16,8 @@ import { scaleMs, WIDTH } from '../config.js';
 import { STATUS } from '../engine/battle/statuses.js';
 import { jammies } from '../engine/Practice.js';
 import { smallText, hasSmallType, SMALL_W } from './SmallType.js';
+import CardPanel from './CardPanel.js';
+import { WORD_INK, letterInk } from '../engine/Noise.js';
 
 /** The cancel key as the player sees it: X on the keys, B on a pad. */
 export function cancelKeyLabel() { return services.input && services.input.lastDevice === 'pad' ? 'B' : 'X'; }
@@ -64,7 +66,6 @@ export function wordPlate(noise) {
   const L = LAYOUT.word;
   return { x: L.x - L.pad - 1, y: L.y - L.pad, w: (noise ? noise.max : 10) * CHAR_W + 2 * L.pad + 2, h: L.h };
 }
-const WORD_COLORS = { dark: '#5c6068', lit: COLORS.text, last: COLORS.red };
 // `stepOff`: an unlit step on the lamp in thirteen, gray so it shows on the dark strip.
 const LAMP_COLORS = { off: 0x30303c, stepOff: 0x5c6068, on: 0xf8f8f8, crash: 0xf8d820, crashOff: 0x7c4c2c, groove: 0x39ff8a, accent: 0xe88830, landed: 0x39ff8a, missed: 0x6c2828 };
 const STAGE_BAR_COLORS = { white: 0xf8f8f8, orange: 0xe88830, pink: 0xff5fd2, green: 0x39ff8a, yellow: 0xf8d820 };
@@ -430,7 +431,7 @@ export default class BattleHUD {
     const L = LAYOUT.word;
     const plate = wordPlate(z);
     const back = s.add.rectangle(plate.x, plate.y, plate.w, plate.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.strip).setStrokeStyle(1, 0x5c6068);
-    const letters = [...String(z.word)].slice(0, z.max).map((ch, i) => s.add.text(L.x + i * CHAR_W, L.y, ch, textStyle(WORD_COLORS.dark)).setDepth(DEPTH.strip));
+    const letters = [...String(z.word)].slice(0, z.max).map((ch, i) => s.add.text(L.x + i * CHAR_W, L.y, ch, textStyle(WORD_INK.dark)).setDepth(DEPTH.strip));
     this.word = { back, letters, lit: -1, slip: null };
     if (z.stage) {
       const S = LAYOUT.slip;
@@ -448,7 +449,8 @@ export default class BattleHUD {
     const w = this.word;
     if (!w) return;
     w.lit = Math.max(0, Math.min(w.letters.length, n | 0));
-    w.letters.forEach((t, i) => t.setColor(i < w.lit ? (i === w.letters.length - 1 ? WORD_COLORS.last : WORD_COLORS.lit) : WORD_COLORS.dark));
+    const colors = this.model.noise ? this.model.noise.colors : null;
+    w.letters.forEach((t, i) => t.setColor(letterInk(i, w.lit, w.letters.length, colors)));
   }
 
   /** The slip comes off (the end of the set): it drops off the bottom of the screen, a row at a time. */
@@ -982,7 +984,7 @@ export default class BattleHUD {
   setActive(uid) { this.activeUid = uid; this.refreshStatus(); }
 
   refresh() {
-    this.setMeter(this.model.meter, this.model.toonLevel, { beige: this.model.hasBrian() });
+    this.setMeter(this.model.meter, this.model.toonLevel, { beige: this.model.toonBeige() });
     this.setSetlist(this.model.getTurnOrder(), this.model.current ? this.model.current.uid : null);
     this.refreshStatus();
     this.refreshBars();
@@ -1135,6 +1137,13 @@ export default class BattleHUD {
     const idx = await menu.open();
     this.clearMessage();
     return idx < 0 ? null : entries[idx];
+  }
+
+  /** The hand (ui/CardPanel.js). Resolves `{ cards }`, `{ circle }`, `{ finisher: true }` or null when it is torn down. */
+  async cardMenu() {
+    const panel = new CardPanel(this, this.model, DEPTH.menu);
+    this.activeMenu = panel;
+    return panel.open();
   }
 
   /** Target picker over sprites; resolves a uid or null. */

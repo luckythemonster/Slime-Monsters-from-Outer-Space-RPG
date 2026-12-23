@@ -226,6 +226,8 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
   WRESTLE input on the beat: land it for the bonus, miss it and the riff picks its own target.
 - **CYAN** is a stance. Damage +25%, hit 100%, crit 0, Toon gains halved, BRAIN locked, no Sync but Fine Print. It is Brian's
   $2,000 pedalboard wearing Phoenix's face, and the TOON label turns the same beige.
+- **PUDDLE** (Lucky's SLIME, Ch 5) is a riff and a field verb. In a fight: 0 AMP, once a fight, silent. Lucky sheds
+  every status and cannot be hit until their next turn. On the map: face a gap and pour into it.
 - **FOUR NOTES** (Ch 7) takes four turns. Each note is a small band-wide buff that stacks. It has no fifth note
   and no finish for all of Disc 2. It finishes on a bass in Chapter 12.
 - **COWARD, SIR** (Ch 9): the tic aimed outward. One enemy's next attack is halved and has to target Phoenix.

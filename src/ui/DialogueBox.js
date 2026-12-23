@@ -51,6 +51,9 @@ export const CAPTION_BOX = { x: 8, y: 28, w: 128, h: 24, cols: 14, lines: 2, tex
  */
 export const WHISPER_BOX = { cols: 26, lines: 3, padX: 8, padY: 6, minW: 44, bottom: 212, margin: 4, gap: 3 };
 const AUTO_ADVANCE_MS = 60;
+/** How long a live box holds a finished page: this long, or this much a character. */
+const LIVE_HOLD_MS = 1200;
+const LIVE_CHAR_MS = 40;
 const BLINK_MS = 260;
 const SHAKE_MS = 50;
 const COLLAPSE_HOLD_MS = 350;
@@ -297,11 +300,12 @@ export default class DialogueBox {
    * Show the box; resolves when the last page is dismissed.
    * @param {{text?: string, who?: string, portrait?: string, name?: string, window?: string, blip?: string|number, collapse?: boolean, shake?: boolean, small?: boolean, at?: {x: number, y: number, h?: number}}} opts
    */
-  show({ text = '', who = null, portrait = null, name = null, window = null, blip = null, collapse = false, shake = false, small = false, at = null } = {}) {
+  show({ text = '', who = null, portrait = null, name = null, window = null, blip = null, collapse = false, shake = false, small = false, at = null, live = false } = {}) {
     return new Promise((resolve) => {
       this._resolve = resolve;
       this.style = resolveStyle(who, window);
       this.who = who;
+      this.live = !!live; // UIScene.live: it turns its own pages and closes itself
       const caption = this.style === 'caption';
       const tip = this.style === 'tip';
       const whisper = this.style === 'whisper';
@@ -520,6 +524,16 @@ export default class DialogueBox {
       this._collapseTimer = this.ui.time.delayedCall(PARAMS.fast || this.ui.textInstant ? 40 : scaleMs(COLLAPSE_HOLD_MS), () => {
         this._collapseTimer = null;
         if (this.state === 'complete') this._close();
+      });
+      return;
+    }
+    if (this.live) {
+      const n = this.runs.reduce((sum, r) => sum + r.text.length, 0);
+      this._hideArrow();
+      this._auto = this.ui.time.delayedCall(Math.max(LIVE_HOLD_MS, n * LIVE_CHAR_MS), () => {
+        this._auto = null;
+        if (this.state !== 'complete') return;
+        if (last) this._close(); else this._typePage(this.pageIndex + 1);
       });
       return;
     }

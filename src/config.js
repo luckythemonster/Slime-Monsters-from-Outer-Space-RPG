@@ -51,6 +51,7 @@ export const DIRS = ['up', 'down', 'left', 'right'];
 export const SPEED = {
   walk: 7,
   run: 11,
+  puddle: 5.25, // three quarters of a walk (engine/Puddle.js)
 };
 
 /** Milliseconds per tile step for a named speed. */

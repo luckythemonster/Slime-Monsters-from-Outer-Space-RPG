@@ -625,7 +625,7 @@ The one rule: **answer the question in a complete sentence.**
 - **A word he has heard** is worth half and cannot stun him. There are six of each. It is a fight about vocabulary.
 - **CIRCLE BACK**, once a round, free: swap up to two cards. The draw always includes a missing part if the deck has
   one.
-- **His turn**, if he gets it: he writes something down. FINDINGS +20 (14 on EASY, 24 on HARD). Lines, all *(new)*
+- **His turn**, if he gets it: he writes something down. FINDINGS +25 (14 on EASY, 34 on HARD). Lines, all *(new)*
   after the first: "Vzzt... Processing bandwidth?" / "Vzzt. Please rephrase in the form of a deliverable." / "My form
   does not have a box for that." / (small) "I have to put something in the box."
 - **The slips.** At 66 and 33 he says something in his own voice, small: "Is that bread?" / "I'm not supposed to use
@@ -639,10 +639,10 @@ The one rule: **answer the question in a complete sentence.**
   metrics?" One cyan hand on his shoulder. "Close the ticket, Kevin. Let's touch base offline in Q4. Pivot." -> `win`.
 - **Loss.** FINDINGS 100. `onLose: gameover`. The retry is the autosave at the door.
 - Reward: 150 XP to the whole band, $0.
-- **Modeled.** A player who answers the question wins in about five rounds with FINDINGS near 35. One who only makes
-  sentences wins in about five with FINDINGS near 50. Both lose about one time in twelve on NORMAL, on bad draws, and
-  almost never on EASY. The model does not have the guaranteed part in CIRCLE BACK, which should bring that down. The
-  build measures it again. One who only plays fragments always loses, in round five.
+- **Modeled** (400 fights a cell). A player who answers the question wins in about five and a half rounds with FINDINGS
+  near 20: every time on EASY, 96 in 100 on NORMAL, 89 on HARD. One who only makes sentences wins in about six with
+  FINDINGS near 47: every time on EASY, 84 in 100 on NORMAL, 66 on HARD. One who only plays fragments always loses, in
+  round four on NORMAL.
 
 ### `ch05_osmium_dozen` BOSS 2: THE OSMIUM DOZEN, "13/8 Assassin"
 

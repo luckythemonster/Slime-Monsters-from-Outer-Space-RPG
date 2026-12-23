@@ -93,6 +93,7 @@ class Sheet:
         self.variants = []              # [{name, from, swap{char:rgba}, line}]
         self.layer_of = None            # gear layer: the sheet this one is drawn over
         self.layer_line = 0
+        self.wears = None               # another sheet, frame for frame the same, whose gear layers fit this one
         self.pieces = OrderedDict()     # gear layer: name -> cell (a small drawing)
         self.places = []                # gear layer: [{frames, piece, at, line}]
         self.frame_count = None         # gear layer: the base sheet's frame count (set by build)
@@ -185,6 +186,9 @@ class Sheet:
                 self.layer_line = ln
                 if not NAME_RE.match(self.layer_of):
                     self.err(ln, 'bad layer base %r (want a sheet name)' % self.layer_of)
+            elif key == 'wears' and self.kind == 'spritesheet':
+                self.wears = val.split('#')[0].strip()
+                self.wears_line = ln
             elif key == 'place' and self.kind == 'spritesheet':
                 self.add_place(stripped, ln)
             else:
@@ -613,6 +617,11 @@ def build(root, check_only=False, preview=False, quiet=False):
             errors.append('%s:1: sheet name %r already used by %s' % (s.rel, s.name, by_name[s.name].rel))
         else:
             by_name[s.name] = s
+    for s in sheets:
+        if s.wears:
+            base = by_name.get(s.wears)
+            if base is None or base.frame_size != s.frame_size or len(base.cells) != len(s.cells):
+                errors.append('%s:%d: `wears: %s` needs a sheet with the same frames' % (s.rel, s.wears_line, s.wears))
     # gear layers follow their base sheet: same frame size, same frame count
     for s in sheets:
         if s.layer_of is None or s.kind != 'spritesheet':
@@ -750,9 +759,12 @@ def spritesheet_entry(sheet, key_prefix):
                             ('frameHeight', sheet.frame_size[1]), ('frames', sheet.frame_count),
                             ('layerOf', sheet.layer_of), ('anims', [])])
     names = [(c.get('label') or '').strip() or 'frame%d' % i for i, c in enumerate(sheet.cells)]
-    return OrderedDict([('type', 'spritesheet'), ('frameWidth', sheet.frame_size[0]),
-                        ('frameHeight', sheet.frame_size[1]), ('frames', len(sheet.cells)),
-                        ('names', names), ('anims', anims)])
+    entry = OrderedDict([('type', 'spritesheet'), ('frameWidth', sheet.frame_size[0]),
+                         ('frameHeight', sheet.frame_size[1]), ('frames', len(sheet.cells)),
+                         ('names', names), ('anims', anims)])
+    if sheet.wears:
+        entry['wears'] = sheet.wears
+    return entry
 
 
 def main(argv=None):

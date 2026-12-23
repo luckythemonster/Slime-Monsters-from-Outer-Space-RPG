@@ -2,6 +2,7 @@
 // from docs/ARCHITECTURE.md section 12.2. It registers itself as `services.ui` in create().
 //
 //   ui.say({ text, who, portrait, name })   -> Promise<void>
+//   ui.live(sayOpts) -> Promise<void>   a dialogue box that closes itself and does not stop the player
 //   ui.choice(options, { cancelIndex = -1, x, y }) -> Promise<number>
 //   ui.menu(items, { x, y, width, columns = 1, cancelable = true, selected = 0 }) -> Promise<number>
 //   ui.caption(text, ms = 1500, { style: 'plain'|'tape'|'flyer' }) / ui.toast(text, ms = 1200, { tip }) -> Promise<void>
@@ -33,6 +34,8 @@ import GridDrill from '../ui/GridDrill.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
 import { runPractice } from '../ui/Practice.js';
 import Window from '../ui/Window.js';
+import { smallText, SMALL_W } from '../ui/SmallType.js';
+import { PUDDLE_SHEET } from '../engine/Puddle.js';
 import { expandVars } from '../engine/TextVars.js';
 import { DEPTH, KEY_ACTIONS, SCREEN_W, SCREEN_H, CHAR_W, COLORS, textStyle } from '../ui/theme.js';
 
@@ -52,6 +55,9 @@ export default class UIScene extends Phaser.Scene {
     this._toasts = Promise.resolve();
     this._toast = null;
     this._status = null; // { win, text }
+    this._live = null; // the box that does not stop the player
+    this._liveNote = null;
+    this._liveMark = null;
     this._word = null; // the word filling the screen, if any
     this.lastWord = null; // the last one shown (tests)
     this._held = new Set(); // physical keys held (confirm/cancel need a key-up between presses)
@@ -115,6 +121,7 @@ export default class UIScene extends Phaser.Scene {
   /** Run one modal widget after any previous one has finished; returns its result. */
   _runModal(widget, start) {
     const run = async () => {
+      this.closeLive(); // nobody talks over a window
       this._open.add(widget);
       this._pushInput(widget);
       try {
@@ -135,6 +142,60 @@ export default class UIScene extends Phaser.Scene {
   say(opts = {}) {
     const box = new DialogueBox(this);
     return this._runModal(box, () => box.show(opts));
+  }
+
+  /**
+   * A line somebody says while the player keeps moving (docs/chapters/CH05_DESIGN.md "Under the text box"): the
+   * ordinary box, which turns its own pages and closes itself. It takes no key and nothing waits for it. A window that
+   * opens closes it.
+   */
+  live(opts = {}) {
+    this.closeLive();
+    const box = new DialogueBox(this);
+    this._live = box;
+    return box.show({ ...opts, live: true }).then(() => { if (this._live === box) { this._live = null; this.liveMark(null); } });
+  }
+
+  /** True while a live box is up: the floor under it is covered. */
+  isLive() { return !!this._live && this._live.state !== 'closed' && this._live.state !== 'idle'; }
+
+  /** Who is talking in it. */
+  liveWho() { return this.isLive() ? this._live.who : null; }
+
+  closeLive() {
+    const box = this._live;
+    this._live = null;
+    if (box) box.forceClose();
+    this.liveMark(null);
+    if (this._liveNote) { this._liveNote.destroy(); this._liveNote = null; }
+  }
+
+  /** The faint shape of somebody under the box, at a screen position (their feet), or null for nobody. */
+  liveMark(at) {
+    let m = this._liveMark;
+    if (!at) { if (m) m.setVisible(false); return; }
+    if (!m) {
+      m = this.textures.exists(PUDDLE_SHEET) ? this.add.image(0, 0, PUDDLE_SHEET, 0).setOrigin(0.5, 1) : this.add.ellipse(0, 0, 14, 6, 0xff5fd2).setOrigin(0.5, 1);
+      this._liveMark = m.setAlpha(0.4).setDepth(DEPTH.DIALOGUE + 5);
+    }
+    m.setPosition(at.x, at.y).setVisible(true);
+  }
+
+  /** A small line on a dark plate, over the box's top right corner. */
+  liveNote(text, ms = 1600) {
+    const old = this._liveNote;
+    if (old) old.destroy();
+    const line = expandVars(String(text), services.state);
+    const w = line.length * SMALL_W;
+    const x = SCREEN_W - 12 - w;
+    const parts = [
+      this.add.rectangle(x - 4, 146, w + 8, 12, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.DIALOGUE + 5),
+      smallText(this, x, 148, line, COLORS.text).setDepth(DEPTH.DIALOGUE + 6),
+    ];
+    const t = { destroy: () => { for (const o of parts) o.destroy(); } };
+    this._liveNote = t;
+    this.lastNote = line;
+    this.time.delayedCall(ms, () => { if (this._liveNote === t) { t.destroy(); this._liveNote = null; } });
   }
 
   /** Choice list (string[]); resolves the index, or cancelIndex on cancel (only when >= 0). */
@@ -368,6 +429,7 @@ export default class UIScene extends Phaser.Scene {
     for (const w of Array.from(this._open)) w.forceClose();
     this._open.clear();
     this._stack.length = 0;
+    this.closeLive();
     if (this._toast) this._toast.forceClose();
     this._toast = null;
     this.status(null);
@@ -384,6 +446,8 @@ export default class UIScene extends Phaser.Scene {
       top: top && typeof top.debugState === 'function' ? top.debugState() : null,
       fadeAlpha: this._fadeRect ? this._fadeRect.alpha : 0,
       flashAlpha: this._flashRect ? this._flashRect.alpha : 0,
+      live: this._live ? this._live.debugState() : null,
+      lastNote: this.lastNote || null,
       toast: !!this._toast,
       toastTip: !!(this._toast && this._toast.tip),
       word: this._word ? { ...this._word } : null,

@@ -11,7 +11,11 @@
 //     "hold": { "at": 9, "condition": "…" } while this holds the word shows `at` letters and nothing moves them
 //     "creak": ["floor_creak"],             tile names that light a letter when the player steps on one
 //     "onShush": "ch03_shush",              a script to run after a Shush on the field (optional)
-//     "thin": 3                             the map's song loses a voice for every `thin` letters lit (optional)
+//     "thin": 3,                            the map's song loses a voice for every `thin` letters lit (optional)
+//     "reset": 5,                           the letters still lit after the last one (default 0)
+//     "text": "ANOMALY",                    what fills the screen when the word is full (default: the word)
+//     "line": "ANOMALY REVIEWED.",          a line printed under it on the field (optional)
+//     "colors": "signal"                    green, amber from the seventh, red at the last (default: white, then red)
 //   }
 //
 // It is one meter on the field and in battle: a fight opens with the letters the map had lit and hands back what
@@ -21,6 +25,9 @@
 // An entity may be loud: `"noise": { "radius": 3, "every": 1000 }` lights a letter every `every` ms while the
 // player is within `radius` tiles (the Squeaky Cart, the Shelver). `"creak": true` on an entity makes its tile
 // a creaky board (the one Alibi's case cracked).
+//
+// Some things cost what they cost (CH05_DESIGN.md "The meter"): `"loud": n` on an option of a `choice`, on an entity
+// with a script or on an exit lights `n` letters when it is used. The price is drawn beside it as lit pips.
 
 /** The field's own numbers. Times are play time in milliseconds. */
 export const FIELD = Object.freeze({
@@ -54,7 +61,22 @@ export function noiseRecord(mapDef, state, evaluate) {
   return {
     word, max: word.length, decay: n.decay ?? 2, counter: n.counter || null, hold,
     creak: Array.isArray(n.creak) ? n.creak : [], onShush: n.onShush || null, thin: n.thin > 0 ? n.thin : 0,
+    reset: Math.max(0, Math.min(word.length - 1, n.reset | 0)), text: n.text ? String(n.text) : word, line: n.line ? String(n.line) : null,
+    colors: n.colors === 'signal' ? 'signal' : null,
   };
+}
+
+/** The inks of a word: unlit, lit and the last letter. `signal` is a level meter's: green, amber, red. */
+export const WORD_INK = Object.freeze({ dark: '#5c6068', lit: '#ffffff', last: '#ff5a5a', green: '#39ff8a', amber: '#e88830' });
+/** The first letter of a `signal` word that is amber. */
+export const SIGNAL_AMBER = 6;
+
+/** The ink of letter `i` of `max` with `lit` letters on. */
+export function letterInk(i, lit, max, colors = null) {
+  if (i >= lit) return WORD_INK.dark;
+  if (i === max - 1) return WORD_INK.last;
+  if (colors === 'signal') return i >= SIGNAL_AMBER ? WORD_INK.amber : WORD_INK.green;
+  return WORD_INK.lit;
 }
 
 /** The letters lit on the field right now. */
