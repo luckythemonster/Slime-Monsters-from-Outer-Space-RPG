@@ -1,4 +1,5 @@
 {
   "kevin": { "name": "Intern Unit 74-B (Kevin)", "portrait": "kevin", "blip": "A4" },
-  "ceiling": { "name": "THE CEILING", "window": "ff", "blip": "A3" }
+  "ceiling": { "name": "THE CEILING", "window": "ff", "blip": "A3" },
+  "pete_sub": { "name": "Pete", "window": "subtitle" }
 }

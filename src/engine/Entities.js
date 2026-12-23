@@ -144,7 +144,7 @@ export class Entity extends Phaser.GameObjects.Sprite {
   /** Y-sorted depth strictly between DECO and OVER (the player wins ties). */
   updateDepth() {
     if (this.floor) { this.setDepth(DEPTH.DECO + 0.4); this._placeEmote(); return; }
-    this.setDepth(DEPTH.ENTITY + (this.y + (this.lift || 0) + (this.lift ? 1 : 0)) / 1024 + (this.type === 'player' ? 0.0005 : 0));
+    this.setDepth(DEPTH.ENTITY + (this.y + (this.lift || 0) + (this.lift ? 1 : 0)) / 1024 + (this.type === 'player' ? 0.0005 : 0) + (this.type === 'player' && this.scene.keepPlayer ? DEPTH.OVERLAY : 0));
     this._placeEmote();
   }
 

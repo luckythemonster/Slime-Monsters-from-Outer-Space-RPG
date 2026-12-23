@@ -19,6 +19,7 @@ import { makeRng } from './rng.js';
 import * as F from './formulas.js';
 import { STATUS, applyStatus, removeStatus, clearStatuses, hasStatus, hasFlag, tickRound, statusMods, buffs, statusId, damageTakenMult, pinnedReason } from './statuses.js';
 import { CardHand } from './Cards.js';
+import { HushBar, HUSH } from './Hush.js';
 import * as AI from './BattleAI.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficultyOf, scaleEnemyHp } from './difficulty.js';
 
@@ -33,8 +34,8 @@ export const EVENT_TYPES = [
   'grid', 'crack', 'stageBar',
   // Chapter 4: a volley of word objects with a dodge each; a schedule four ahead, the X lamps on the judges' table.
   'volley', 'schedule', 'strike',
-  // Chapter 5: cards said out loud.
-  'cards',
+  // Chapter 5: cards said out loud; the silent bar (a hit, a miss, a wave, the last one).
+  'cards', 'hush',
 ];
 
 export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
@@ -88,6 +89,7 @@ export const DAMPENED_LINES = {
 /** BAJONKA's lines. The question is the comic's; the rest are the spec's. */
 export const BAJONKA_LINES = {
   call: 'Lucky says her name.',
+  mouthed: 'Lucky mouths her name.',
   question: 'Hey... is that a dog?',
   stacked: '{name} is stacked. Like cordwood.',
   served: '{name} has been served. It reads.',
@@ -98,6 +100,15 @@ export const BAJONKA_LINES = {
   page: 'One page.',
   hint: 'The lights go out. One of them is gone.',
 };
+
+/**
+ * True when a riff makes a sound by its own row: it has a frequency or a loudness, and it is not marked silent. The
+ * gear does not come into it: a felt pick opens nothing in the contract (CH05_DESIGN.md "The contract, read closely").
+ */
+export function riffSounds(r) {
+  if (!r || r.silent) return false;
+  return r.loud !== undefined ? r.loud > 0 : !!r.freq;
+}
 
 /** The room's word as the model keeps it, or null on a map with none (the encounter's `"noise": "stage"` covers it). */
 function makeNoise(noise, encounter) {
@@ -202,6 +213,11 @@ export class BattleModel {
     this.finisher = null;
     /** The room's word (the noise meter), or null. */
     this.noise = makeNoise(noise, encounter);
+    /** The embargo (CH05_DESIGN.md E5-8): nobody plays an instrument, says a name out loud, or hears a song. */
+    this.quiet = !!(flags && flags.embargo);
+    /** The silent bar (Hush.js) in place of the command window, or null. It needs a word to light. */
+    this.hush = encounter.hush ? new HushBar(rng, { ...(typeof encounter.hush === 'object' ? encounter.hush : {}), easy: this.difficulty === 'easy' }) : null;
+    if (this.hush && !this.noise) this.noise = makeNoise({ word: 'PANOPTICON', decay: 0, colors: 'signal' }, encounter);
     /** Extra AMP every riff costs a member this round, by id (the Library set: Lucky's +0, +1, +2, +3). */
     this.surcharge = {};
     /** What the action being resolved did: hits that landed and hits that missed (scripts read it in onAction). */
@@ -224,6 +240,7 @@ export class BattleModel {
     // Enemy entries are ids; `encounter.overrides[i]` (parallel array) and `encounter.scan` tweak them.
     const list = enemies || encounter.enemies || [];
     list.forEach((e, i) => this.combatants.push(this.makeEnemyCombatant(e, i, { scan: encounter.scan, ...((encounter.overrides || [])[i] || {}) })));
+    if (this.hush) this.hush.nextWave(this.hushMachines().map((c) => c.uid));
   }
 
   // ---- construction -------------------------------------------------------------------------
@@ -245,6 +262,7 @@ export class BattleModel {
       status, ko: (seed.hp ?? 1) <= 0 || status.some((s) => s.id === 'KO'), fled: false, offPanel: false,
       acted: false, tuning: false, usedRows: new Set(), hit100: !!seed.hit100, noCrit: !!seed.noCrit,
       /** A stance (setup.js `stanceOf`): its name, the damage it adds, what it closes, and what it does to Toon. */
+      quietStrum: seed.quietStrum || null,
       stance: seed.stance || null, dmgPct: seed.dmgPct || 0, locks: [...(seed.locks || [])], halvesToon: !!seed.halvesToon, beige: !!seed.beige,
       onHit: seed.onHit || null, toonPerAction: seed.toonPerAction || 0, selfOutOfTune: seed.selfOutOfTune || 0,
       present: true, guest: !!seed.guest, autoAi: seed.autoAi || null,
@@ -395,7 +413,8 @@ export class BattleModel {
       if (l.who && l.who !== c.id) return false;
       // A riff is closed by its own lock, by its branch's, by a lock on RIFF itself, and a Sync by a lock on Syncs.
       // `freq: true` closes everything that makes a sound: each riff and Sync with a frequency (SMALL PLATES).
-      if (r) return (!!l.riff && l.riff === riff) || (!!l.branch && l.branch === r.branch) || l.cmd === 'riff' || (l.cmd === 'sync' && r.kind === 'sync') || (l.freq === true && !!r.freq);
+      // `sound: true` reads the riff's own row closer: one marked silent stays open (the contract, once it is read).
+      if (r) return (!!l.riff && l.riff === riff) || (!!l.branch && l.branch === r.branch) || l.cmd === 'riff' || (l.cmd === 'sync' && r.kind === 'sync') || (l.freq === true && !!r.freq) || (l.sound === true && riffSounds(r));
       return !!cmd && l.cmd === cmd;
     };
     for (const l of this.locks) if (hit(l)) return l.reason || 'Not now.';
@@ -494,10 +513,18 @@ export class BattleModel {
   commands(uid) {
     const c = this.find(uid);
     if (this.cards) return [{ id: 'cards', label: 'CARDS', disabled: false }];
+    if (this.hush) {
+      if (this.hush.phase !== 'bar') return [{ id: 'still', label: 'STILL', disabled: false }];
+      const lit = this.noise ? this.noise.letters : 0;
+      return [
+        { id: 'hush', label: 'HUSH', disabled: false, desc: 'The next bar.' },
+        { id: 'listen', label: 'LISTEN', disabled: lit === 0, reason: 'It is quiet.', desc: `${HUSH.listen} letters go out. One of them twitches.` },
+      ];
+    }
     const deaf = hasStatus(c, 'DEAF');
     const items = this.usableItems();
     const list = [
-      { id: 'strum', label: 'STRUM', disabled: this.targetable('enemy').length === 0, reason: 'Nothing to hit.' },
+      { id: 'strum', label: this.quiet && c.quietStrum ? c.quietStrum.label : 'STRUM', disabled: this.targetable('enemy').length === 0, reason: 'Nothing to hit.' },
       { id: 'riff', label: 'RIFF', disabled: deaf || this.knownRiffs(c).length + this.syncMenu(uid).length === 0, reason: deaf ? 'DEAF' : 'no riffs yet' },
       { id: 'noise', label: 'NOISE', disabled: !!c.traits.noNoise || deaf || this.toonLevel < 1, reason: c.traits.noNoise || (deaf ? 'DEAF' : 'needs Toon 1') },
       { id: 'item', label: 'ITEM', disabled: items.length === 0, reason: 'no items' },
@@ -556,6 +583,70 @@ export class BattleModel {
     this.emit({ type: 'anim', who: actor.uid, key: 'riff' });
     this.emit({ type: 'cards', who: actor.uid, cards: said.cards.map((c) => ({ id: c.id, part: c.part, text: c.text })), sentence: said.sentence, match: said.match, heard: said.heard, value: said.value });
     this.hook('onCards', actor, said);
+    return true;
+  }
+
+  // ---- the silent bar (docs/chapters/CH05_DESIGN.md "THE OSMIUM DOZEN"; Hush.js) --------------------------------
+
+  /** The machines on the floor, in order. */
+  hushMachines() { return this.enemies().filter((c) => c.traits && c.traits.machine); }
+
+  /**
+   * One accent, answered: the scene calls this as the bar plays, with the hand pressed in time or null. Its events are
+   * drained and drawn while the bar goes on. `act({ cmd: 'hush', hands: [...] })` answers whatever is left.
+   */
+  hushPress(i, dir) {
+    const h = this.hush;
+    if (!h || h.phase !== 'bar' || this.ended) return null;
+    const r = h.press(i, dir);
+    if (!r) return null;
+    this.emit({ type: 'hush', kind: r.hit ? 'hit' : 'miss', who: r.uid, dir: r.dir, down: r.down, i });
+    if (r.letter) this.addNoise(r.letter, 'machine');
+    return r;
+  }
+
+  /** What is left of the bar, and what the bar was worth. */
+  doHush(actor, a) {
+    const h = this.hush;
+    if (!h || h.phase !== 'bar') return false;
+    const hands = a.hands || [];
+    for (let i = 0; i < h.prompts.length && !this.ended; i++) this.hushPress(i, hands[i] || null);
+    if (this.ended) return true;
+    const r = h.endBar();
+    if (r.clean) this.addNoise(-HUSH.clean, 'clean');
+    this.emit({ type: 'hush', kind: 'bar', clean: r.clean, last: r.last });
+    if (r.last) this.hook('onHushLast');
+    else if (r.waveDone) {
+      h.nextWave(h.machines.map((m) => m.uid));
+      this.emit({ type: 'hush', kind: 'wave', n: h.wave });
+      this.hook('onHushWave', h.wave);
+    }
+    return true;
+  }
+
+  doListen(actor) {
+    const h = this.hush;
+    if (!h || h.phase !== 'bar' || !this.noise || this.noise.letters === 0) return false;
+    this.addNoise(-HUSH.listen, 'listen');
+    this.emit({ type: 'hush', kind: 'listen', who: h.listen(), by: actor.uid });
+    return true;
+  }
+
+  /** The last of it: a letter goes out by itself, or a press lights one. True while something is still lit. */
+  hushStill(press = false) {
+    if (!this.hush || this.hush.phase !== 'still' || this.ended) return false;
+    this.addNoise(press ? 1 : -1, press ? 'moved' : 'still');
+    return !this.ended && this.noise.letters > 0;
+  }
+
+  doStill(actor, a) {
+    const h = this.hush;
+    if (!h || h.phase !== 'still') return false;
+    for (let i = 0; i < (a.presses || 0) && !this.ended; i++) this.hushStill(true);
+    if (this.ended) return true;
+    this.addNoise(-this.noise.letters, 'still');
+    h.phase = 'done';
+    this.finish('win');
     return true;
   }
 
@@ -679,6 +770,7 @@ export class BattleModel {
     const it = (this.data.items || {})[itemId];
     if (!it || !it.effect) return [];
     if (it.effect.revive) return this.fallen();
+    if (it.effect.hush) return this.noise && this.noise.letters > 0 ? this.living('party') : [];
     if (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll) return this.living('party');
     return this.living('party');
   }
@@ -707,7 +799,7 @@ export class BattleModel {
     }
     if (cmd === 'item') {
       const it = (this.data.items || {})[entryId];
-      const mode = it && it.effect && (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll) ? 'party' : 'ally';
+      const mode = it && it.effect && (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll || it.effect.hush) ? 'party' : 'ally';
       return { mode, targets: this.itemTargets(entryId).map((t) => t.uid) };
     }
     const move = this.moveFor(c, entryId);
@@ -783,7 +875,7 @@ export class BattleModel {
 
   rollOrder() {
     const roster = (c) => (c.side === 'party' ? ROSTER_ORDER.indexOf(c.id) : 100 + c.slot);
-    const rolled = this.living().map((c) => ({ c, init: F.initiative(this.eff(c).spd, this.rng.int(0, 3)) }));
+    const rolled = this.living().filter((c) => !(c.traits && c.traits.noTurn)).map((c) => ({ c, init: F.initiative(this.eff(c).spd, this.rng.int(0, 3)) }));
     rolled.sort((a, b) => (b.init - a.init) || ((a.c.side === 'party' ? 0 : 1) - (b.c.side === 'party' ? 0 : 1)) || (roster(a.c) - roster(b.c)));
     // Touched from behind: the enemy gets round 1 first (DESIGN "Exploration & interaction").
     if (this.ambush && this.round === 1) rolled.sort((a, b) => (a.c.side === 'enemy' ? 0 : 1) - (b.c.side === 'enemy' ? 0 : 1));
@@ -873,7 +965,7 @@ export class BattleModel {
     this.ringRepeats();
     if (this.ended) return;
     // The end of every round puts letters out (the map's `decay`).
-    if (this.noise) this.addNoise(-this.noise.decay, 'decay');
+    if (this.noise && !this.hush) this.addNoise(-this.noise.decay, 'decay');
     this.emit({ type: 'roundEnd', n: this.round });
     this.hook('onRoundEnd', this.round);
   }
@@ -1051,6 +1143,9 @@ export class BattleModel {
       case 'talk': ok = this.doTalk(actor, a); break;
       case 'cards': ok = this.doCards(actor, a); break;
       case 'bajonka': ok = this.doBajonka(actor, a); break;
+      case 'hush': ok = this.doHush(actor, a); break;
+      case 'listen': ok = this.doListen(actor); break;
+      case 'still': ok = this.doStill(actor, a); break;
       case 'skill': ok = this.doSkill(actor, a); break;
       case 'flee': this.leave(actor, 'flee'); break;
       case 'wait': this.text(a.line ? a.line.replace('{name}', actor.name) : `${actor.name} waits.`); break;
@@ -1105,7 +1200,7 @@ export class BattleModel {
     const party = actor.side === 'party';
     let n = 0;
     if (a.cmd === 'tune') return -1;
-    if (a.cmd === 'strum') n = 1;
+    if (a.cmd === 'strum') n = this.quiet && actor.quietStrum ? (actor.quietStrum.loud ?? 1) : 1;
     else if (a.cmd === 'sync') n = 4;
     else if (a.cmd === 'noise') { const w = this.moveFor(actor, a.word); n = Math.min(z.max, WORD_LOUD[Math.max(1, Math.min(3, (w && w.level) || 1))]); }
     else if (a.cmd === 'riff' || a.cmd === 'skill') {
@@ -1134,7 +1229,11 @@ export class BattleModel {
     z.letters = Math.max(0, Math.min(z.max, z.letters + Math.trunc(n)));
     if (z.letters === before) return 0;
     this.emit({ type: 'noise', letters: z.letters, delta: z.letters - before, max: z.max, source });
-    if (z.letters >= z.max) z.pending = true;
+    if (z.letters >= z.max) {
+      // In the silent bar there is no setback to have: the tenth letter is the whole building hearing it.
+      if (this.hush) { this.finish('lose'); return z.letters - before; }
+      z.pending = true;
+    }
     this.hook('onNoise', z.letters, z.letters - before);
     return z.letters - before;
   }
@@ -1191,7 +1290,7 @@ export class BattleModel {
   doStrum(actor, a) {
     const targets = this.resolveSingle(actor, a.target, 'enemy');
     if (!targets.length) return false;
-    this.emit({ type: 'anim', who: actor.uid, key: 'attack' });
+    this.emit({ type: 'anim', who: actor.uid, key: 'attack', ...(this.quiet && actor.quietStrum ? { alt: actor.quietStrum.anim } : {}) });
     // SHUSHED: she is looking right at you. A STRUM does half.
     const move = { id: 'strum', name: 'STRUM', kind: 'strum', freq: actor.freq, pow: hasStatus(actor, 'SHUSHED') ? 50 : 100 };
     const res = this.applyMove(actor, move, targets, 'strum');
@@ -1434,6 +1533,8 @@ export class BattleModel {
     // BZZZZT: what the target announced is cancelled.
     if (n.cancel) for (const t of targets) this.cancelAnnounced(t, actor);
     if (n.uiTear) this.emit({ type: 'uiTear', level: n.uiTear });
+    // KRRRRAAANNNGGGGG: everybody's AMP is back where it belongs.
+    if (n.bandAmp) for (const m of this.living('party')) this.changeAmp(m, n.bandAmp === 'max' ? m.maxAmp : n.bandAmp);
     return true;
   }
 
@@ -1452,7 +1553,7 @@ export class BattleModel {
     if (!it || !it.effect || !entry || entry.qty <= 0) { this.warn(`item: cannot use ${a.item}`); return false; }
     const eff = it.effect;
     let targets;
-    if (eff.ampAll || eff.statusAll || eff.hpPctAll) targets = this.living('party');
+    if (eff.ampAll || eff.statusAll || eff.hpPctAll || eff.hush) targets = this.living('party');
     else if (eff.revive) targets = this.resolveItemTarget(a.target, this.fallen());
     else targets = this.resolveItemTarget(a.target, this.living('party'));
     if (!targets.length) return false;
@@ -1463,6 +1564,8 @@ export class BattleModel {
     if (!kept) { entry.qty -= 1; this.itemsUsed.push(a.item); }
     this.emit({ type: 'sfx', name: 'item' });
     this.text(`${actor.name} uses ${it.name}.`);
+    // The Lint Strip: letters go out, in a room with a word.
+    if (eff.hush && this.noise) this.addNoise(-eff.hush, 'item');
     if (kept) this.text(`A baker's dozen. The ${it.name} is still there.`);
     for (const t of targets) {
       if (eff.revive && t.ko) this.revive(t, Math.floor((t.maxHp * eff.revive) / 100));
@@ -1648,7 +1751,7 @@ export class BattleModel {
     if (f.gray) { this.text(f.gray); return false; }
     const def = t.data || {};
     const fill = (line) => String(line).replace('{name}', t.name);
-    this.text(BAJONKA_LINES.call);
+    this.text(this.quiet ? BAJONKA_LINES.mouthed : BAJONKA_LINES.call);
     // A target with a voice asks. One with none (`"dog": false`) looks at the wings and gets the "?".
     const question = def.dog === false ? null : (def.dog || BAJONKA_LINES.question);
     // A room full of readers asks in small type (`dogSmall`: THE READING ROOM).
@@ -1735,7 +1838,9 @@ export class BattleModel {
     this.dodgeQueue = move.dodge ? { list: [].concat(a.dodges || []), i: 0 } : null;
     // Pack Hunt: it hits harder for every other one of its kind still standing.
     const kin = move.powPerKin ? this.living(actor.side).filter((c) => c !== actor && c.id === actor.id).length : 0;
-    this.applyMove(actor, kin ? { ...move, pow: (move.pow || 0) + move.powPerKin * kin } : move, targets, 'skill');
+    // Reading: it hits harder for every letter of the room's word that is lit.
+    const lit = move.powPerLetter && this.noise ? this.noise.letters : 0;
+    this.applyMove(actor, kin || lit ? { ...move, pow: (move.pow || 0) + (move.powPerKin || 0) * kin + (move.powPerLetter || 0) * lit } : move, targets, 'skill');
     this.dodgeQueue = null;
     // A move that works on its own bar (the Great Tuber's Spiral: it talks itself back up). A held bar does not rise.
     if (move.bar && actor.bar) this.changeBar(actor, move.bar, { source: move.id || 'skill' });

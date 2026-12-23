@@ -403,5 +403,11 @@
     "type": "key",
     "price": 0,
     "desc": "Greg asked. Two flat waters. No rush."
-  }
+  },
+  "vanguard_espresso": { "name": "Vanguard Espresso", "type": "consumable", "effect": { "amp": 8 }, "price": 3, "desc": "Heals 8 AMP. Lucky has had twenty." },
+  "croissant_item": { "name": "Croissant", "type": "consumable", "effect": { "revive": 30 }, "price": 0, "sell": 0, "desc": "Revive at 30% HP. It does not make a sound." },
+  "lint_strip": { "name": "Lint Strip", "type": "consumable", "effect": { "hush": 4 }, "price": 4, "mapUsable": true, "desc": "Puts out four letters, in a fight or in a room." },
+  "formal_grievance": { "name": "Formal Grievance", "type": "key", "price": 0, "desc": "Forty pages, stapled. Subsection C is blank." },
+  "packing_slip": { "name": "Packing Slip", "type": "key", "price": 0, "desc": "QTY 13. SHIPPED 12." },
+  "credit_ch05": { "name": "Credit: The Notices", "type": "key", "price": 0, "desc": "THE NOTICES. THIRTY DAYS (DEMO). BASS: DALE NIXON." }
 }

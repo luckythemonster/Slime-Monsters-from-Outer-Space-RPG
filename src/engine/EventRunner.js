@@ -541,6 +541,7 @@ export class EventRunner {
 
   /**
    * {"music": "id"} / {"music": null} / {"music": {"volume": 0.3}} (duck the playing song; 1 restores it).
+   * {"music": {"bend": -50, "ms": 900}} pulls the playing song that many cents out of tune, over that long.
    * `"cut": true` beside it stops (or starts) with no fade: {"music": null, "cut": true} is every voice gone at
    * once, with no tail. Silence is scored (docs/chapters/CH03_DESIGN.md "Audio").
    */
@@ -550,6 +551,7 @@ export class EventRunner {
     const cut = !!(cmd && cmd.cut);
     if (id && typeof id === 'object') {
       if (id.volume !== undefined && typeof a.setMusicLevel === 'function') a.setMusicLevel(Number(id.volume), { ramp: id.ramp ?? 0.3 });
+      if (id.bend !== undefined && typeof a.bendMusic === 'function') a.bendMusic(Number(id.bend) || 0, { ms: id.ms ?? 600 });
       if (id.id !== undefined) this.cmd_music(id.id, { cut: cut || !!id.cut });
       return;
     }
@@ -660,27 +662,32 @@ export class EventRunner {
    * {"deadline": {"label": "EVICTION", "seconds": 1200}} starts the clock on the deadline tag (engine/Deadline.js).
    * {"deadline": {"runOut": true}} spins whatever is left down to 0:00 in two seconds, ticking. If nothing is left,
    * nothing moves. {"deadline": {"label": "EVICTION", "value": "FINALIZED"}} stops the clock on a word, and
-   * {"deadline": null} takes the tag away.
+   * {"deadline": null} takes the tag away. `"long": true` reads 00:00:45; `"hold": "box"` stops the clock while a window is
+   * open, and `"hold": true` until the next command; `"floor": 20, "onFloor": "script"` stops it there and runs that.
+   * {"deadline": {"runOut": true, "to": 15}} spins it down to fifteen and holds it there.
+   * {"deadline": {"hold": true}} by itself holds a running clock at what it says.
    */
   async cmd_deadline(arg) {
     const ex = this.explore;
     const vars = this.state.vars;
     const redraw = () => { if (typeof ex.refreshDeadline === 'function') ex.refreshDeadline(); };
     if (!arg || typeof arg !== 'object') {
-      for (const k of ['deadlineLabel', 'deadlineValue', 'deadlineLeft', 'deadlineOut']) delete vars[k];
+      for (const k of Deadline.KEYS) delete vars[k];
       redraw();
       return;
     }
+    if (arg.hold !== undefined && arg.seconds === undefined && !arg.label) { Deadline.hold(this.state, arg.hold); redraw(); return; }
     if (arg.runOut) {
       if (!Deadline.isLive(this.state)) return;
       const from = vars.deadlineLeft;
-      if (from > 0) {
+      const to = Math.max(0, Number(arg.to) || 0); // `"to": 15` spins it down that far and holds it there
+      if (from > to) {
         const hold = typeof ex.holdClock === 'function';
         if (hold) ex.holdClock(true);
         try {
           const steps = 24;
           for (let i = 1; i <= steps && !this.destroyed; i++) {
-            vars.deadlineLeft = Math.max(0, from * (1 - i / steps));
+            vars.deadlineLeft = from + (to - from) * (i / steps);
             redraw();
             if (i % 2 === 1) this.sfx('tick');
             await this.delay(Math.round(2000 / steps));
@@ -689,12 +696,13 @@ export class EventRunner {
           if (hold) ex.holdClock(false);
         }
       }
+      if (to > 0) { vars.deadlineLeft = Math.min(from, to); Deadline.hold(this.state); redraw(); return; }
       vars.deadlineLeft = 0;
       vars.deadlineOut = true;
       redraw();
       return;
     }
-    if (arg.seconds !== undefined) Deadline.start(this.state, { label: arg.label, seconds: Number(resolveValue(arg.seconds, this.state)) || 0 });
+    if (arg.seconds !== undefined) Deadline.start(this.state, { label: arg.label, seconds: Number(resolveValue(arg.seconds, this.state)) || 0, long: arg.long, hold: arg.hold, floor: arg.floor, onFloor: arg.onFloor });
     else Deadline.stop(this.state, { label: arg.label, value: arg.value !== undefined ? this.text(String(arg.value)) : undefined });
     redraw();
   }
@@ -854,6 +862,8 @@ export class EventRunner {
   /**
    * {"commandWindow": {"who": "lucky", "lock": "riff", "reason": "The contract."}}: the battle command window over the
    * map (CS4-19). The cursor goes to `lock`, it grays over 600 ms, and the reason prints under it. It takes no input.
+   * With `"unlock": true` it opens gray, the reason is struck through and the command comes back; with `"wait": true` the
+   * window stays until the player presses that command, for as long as it takes (CS5-15).
    */
   async cmd_commandWindow(arg) {
     if (typeof this.ui.commandWindow === 'function') await this.ui.commandWindow({ ...(arg || {}) });

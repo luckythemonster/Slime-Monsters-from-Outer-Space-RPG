@@ -19,9 +19,12 @@ gets built, what each chapter needs from the engine, and what has to be remember
   the poopoopeepee man and the save after it, then the lot, the final against Alibi's band and THE FINGER, the
   night at home and the stinger. It ends on `flags.ch4Complete` and `flags.embargo`, a save, and a return to the
   title screen.
-- **Being built:** Chapter 5, "The Acoustic Embargo", from its spec, `docs/chapters/CH05_DESIGN.md`. Part one, Day
-  14, is in place: the harvest, the Cold War, the Sanctuary, the puddle run, Phoenix going Cyan and the audit. It
-  ends on `flags.ch05_midpoint`, a save, TO BE CONTINUED and the title screen. Part two is Days 21 to 30.
+- **Shipped:** Chapter 5, "The Acoustic Embargo", from its spec, `docs/chapters/CH05_DESIGN.md`. Day 14 to Day 31: the
+  harvest, the Cold War, the Sanctuary, the puddle run, Phoenix going Cyan, the audit and the save after it, then
+  sprint planning, the stairs, the stand-up, the grievance, the Osmium Dozen, Pete at the window, the last minute and
+  the chord. It ends on `flags.ch5Complete`, a save, and a return to the title screen, with the room leaning. RIFF is
+  back.
+- **Next:** Chapter 6, "Planets Collide". CONTINUE on a finished Chapter 5 shows its card and TO BE CONTINUED.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
@@ -35,7 +38,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 | 2 | Gig in the Potato Belt | Issue 1 | 1.5 h | Lucky, Phoenix, Diego, Warner | Riot Drones, "The Riot Solo" | M |
 | 3 | The Merch Table Incident / Eat the Rich | Issues 2 and 3 | 2 h | + Sticky, minus Warner | The Great Tuber; the Reinforced Dome | XL |
 | 4 | Battle of the Bands | Issue 4 + new | 1.75 h | Lucky, Phoenix, Diego, Sticky; Bajonka playable | The poopoopeepee man; Alibi's band, then the Judges' Table | L |
-| 5 | The Acoustic Embargo | Issues 5 and 6 | 1.5 h | same; Phoenix solo; Sticky solo | Kevin (The Audit); the Osmium Dozen | XL |
+| 5 | The Acoustic Embargo | Issues 5 and 6 | 1.5 h | same; Phoenix solo; Sticky solo | Kevin (The Audit); the Osmium Dozen | shipped |
 | 6 | Planets Collide | Planets Collide | 1 h | Lucky, Phoenix, Diego, Sticky | Kurt (unwinnable) | M |
 | 7 | The Luthier of Debris | Grand Finale + new | 1.5 h | Lucky with no guitar; Shannon guest | Repo-Mech and Salvage Swarm | L |
 | 8 | The Golem's Grief | new | 1.5 h | Diego leads | Sludge Duel II | M |
@@ -91,6 +94,10 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | Actions with a price (`loud` on an option, an entity or an exit) | Ch 5 | any map with a meter |
 | Talk that does not stop the player (`chatter`, a live text box) | Ch 5, the hall | any map |
 | A hand of cards in place of the command window | Ch 5, the audit | Ch 7 Terms and Conditions |
+| A rhythm fight with no sound (the silent bar: an arrow under each accent, a word in place of HP) | Ch 5, the Osmium Dozen | Ch 9 (count-in), Ch 11 (STICKY-R) |
+| A form filled in by hand, with one part in the real Options menu | Ch 5, the grievance | Ch 7 Terms and Conditions |
+| One command that comes back inside a scene (`commandWindow` with `unlock`) | Ch 5, the chord | Ch 7, no guitar |
+| A room that leans (`camera.tilt`) | Ch 5, Day 31 | Ch 6 |
 | A deadline on the HUD (eviction clock) | Ch 2, shown; Ch 3, live | Ch 4, Ch 5 |
 | A map-wide NOISE meter that punishes loud actions | Ch 3, the Library | Ch 5, the Panopticon; Ch 5 Osmium Dozen |
 | TALK (Diego's command; a dialogue tree as an attack) | Ch 3 | Ch 4 "Which greats?"; Ch 8 COMMUNE; gone in Ch 11 |
@@ -144,7 +151,7 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 - `vars.bestSwing`, written by the Riot Solo; key item 312 (DAMAGE) named from it.
 - `vars.breakups`, the game-over count; a first-line hook on load after a game over.
 - Puddle Lucky under a text box: the scan does not read the floor behind a live one (Chapter 5, built).
-- An Options row, NOTARIZE, greyed.
+- An Options row, NOTARIZE, greyed, there only while the grievance is open (Chapter 5, built).
 - The cartridge card as a debris pickup that seeds the word bank, and Trunk's immunity to one clause.
 - The last card's edit.
 
@@ -226,7 +233,7 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | The Red Strat at ATK +9, `flags.ch03_tinkered` | Ch 3, TINKER at a save point | every chapter; TINKER comes back once a chapter | |
 | THE TRUNK FUND (key item) | Ch 3, the hors d'oeuvres table | Ch 11 and Ch 12 (Trunk) | a seed; nothing reads it before then |
 | `flags.shannonRescued`; Shannon and Pete in the apartment | Ch 3, the vacuum and the stinger | Ch 4 opens there; Shannon is an NPC through Ch 8 | |
-| `flags.ch03_mopSeen` | Ch 3, the vacuum | Ch 5 (Pete's brother) | |
+| `flags.ch03_mopSeen` | Ch 3, the vacuum | Pete's brother; the flashback in Ch 5 plays either way | |
 | `flags.rentPaid`, Rent Receipt (key item), `vars.deadlineLabel` RENT DUE, `vars.deadlineValue` 30 DAYS | Ch 3, rent | Ch 4 (EVICTION IN 24 HOURS) | broke: $4 at most |
 | `flags.ch03_saidSynergy`, `vars.ch03_roi` | Ch 3, the hall; the networking scene | optional lines later | |
 | `flags.ch03_smallPlatesDone`, the tabs held | Ch 3, SMALL PLATES; the boards | the TABS page | optional |
@@ -240,6 +247,17 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | PUDDLE, Lucky's story node | Ch 5, the hum | every chapter | a riff and a field verb |
 | `flags.cyan`; the sheets `phoenix_cyan` and `phoenix_cyan_battle` | Ch 5, the confession | Ch 5 until the embargo lifts; Ch 7 (a toggle) | Phoenix never says "my brain thinks" while it is set |
 | Noise Complaint (key item, optional), `vars.ch05_anomalies` | Ch 5, the third anomaly | PAST DUE: Ch 7, 10, 12 | $60, and it cannot be paid |
+| `flags.embargo` false, EMBARGO TERMS gone | Ch 5, the chord | every chapter | RIFF is open again |
+| The word KRRRRAAANNNGGGGG (`state.words`) | Ch 5, the chord | every chapter | hits everybody, and the band's AMP refills |
+| Packing slip (key item): QTY 13, SHIPPED 12 | Ch 5, after the Dozen | Ch 10; Ch 11 STICKY-R | nobody says anything about it |
+| `flags.ch05_readPrecedent` | Ch 5, the grievance | Ch 11: Sledge | VANGUARD v. THE FOURTH STATE |
+| `flags.peteGone` | Ch 5, the window | Ch 11: the kennels | his grudge goes with him |
+| `flags.ch05_saidNo`, `flags.ch05_downstairs` | Ch 5, the shelf; under the downstairs door | Ch 7, 9 and 10: the cat | optional |
+| LINER NOTES credit `credit_ch05` | Ch 5, the PAPER bin | Ch 12 | optional; the bin also holds Chapter 4's if it was missed |
+| `flags.ch05_slapped` | Ch 5, the win sting | Ch 10: the sting in thirteen for good | |
+| Ironed Shirt (WEAR) | Ch 5, Diego | survives the collision if worn | optional |
+| Kevin's clipboard; the Sanctuary | Ch 5 | Ch 6: THE DEPOSIT; the guest book | |
+| $4; the apartment, tilted | Ch 5, Day 31 | Ch 6 opens on it | |
 | Phoenix's four notes | Ch 7 | Ch 12 | |
 | The zine quote | Ch 8 | Ch 9 | Phoenix hid it |
 | The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |

@@ -48,7 +48,7 @@ costs 90, level 38 to 39 costs 540). Extend it from 20 entries to 50. Nothing in
 | 2 | 7 | 10 | 304 | 210 | 90 | 11 |
 | 3 | 10 | 13 | 420 | 290 | 130 | 15 |
 | 4 | 13 | 16 | 555 | 390 | 170 | 18 |
-| 5 | 16 | 18 | 445 | 310 | 130 | 20 |
+| 5 | 16 | 18 | 440 | 310 | 130 | 20 |
 | 6 | 18 | 19 | 245 | 170 | 70 | 21 |
 | 7 | 19 | 22 | 825 | 580 | 250 | 25 |
 | 8 | 22 | 25 | 960 | 670 | 290 | 28 |
@@ -164,7 +164,7 @@ bought, spent with Toon. Chapter 4 is the thin one, which is why tier 2 opens th
 | 2 | GUITAR SWING (crits on the crash) | | joins with STRAT and VIBES | | the BAJONKA summon at the dock; word: SQUELCH; tier 1 opens |
 | 3 | SPLATTER (coat an ally so they can Sync) | | TALK | joins with 13/8 and ADHESIVE; TINKER | word: WHACK; Syncs with Diego and Sticky |
 | 4 | | | | | word: BZZZZT; tier 2 opens; Bajonka playable |
-| 5 | PUDDLE | CYAN (forced) | | the silent kit: stomp, smother, rip | word: KRRRRAAANNNGGGGG, when the embargo lifts |
+| 5 | PUDDLE | CYAN (forced), with ACTION ITEM | | the silent kit: stomp, smother, rip | word: KRRRRAAANNNGGGGG, when the embargo lifts |
 | 6 | RESOLVE | | | | ONE MORE CHORD, once. Then the collision |
 | 7 | TERMS & CONDITIONS and Breath; the hubcap guitar | FOUR NOTES; Cyan becomes a toggle; SYNTH opens | | WELD: the forge | READ; tier 3 opens |
 | 8 | SLOW BEAT | DRONE | COMMUNE | REST (not playing, as a move) | Kurt is the vehicle |
@@ -227,7 +227,10 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 - **CYAN** is a stance. Damage +25%, hit 100%, crit 0, Toon gains halved, BRAIN locked, no Sync but Fine Print. It is Brian's
   $2,000 pedalboard wearing Phoenix's face, and the TOON label turns the same beige.
 - **PUDDLE** (Lucky's SLIME, Ch 5) is a riff and a field verb. In a fight: 0 AMP, once a fight, silent. Lucky sheds
-  every status and cannot be hit until their next turn. On the map: face a gap and pour into it.
+  every status and is POURED: nothing can hit them until their next turn. On the map: face a gap and [Pour]. A puddle
+  goes under what a person cannot, has no hands and does not run, and [Confirm] stands Lucky up again.
+- **ACTION ITEM** (Phoenix, while Cyan) is one riff on loan with the stance: 4 AMP, silent, one ally NOTED for three
+  rounds, ATK x1.2. It goes when Cyan goes.
 - **FOUR NOTES** (Ch 7) takes four turns. Each note is a small band-wide buff that stacks. It has no fifth note
   and no finish for all of Disc 2. It finishes on a bass in Chapter 12.
 - **COWARD, SIR** (Ch 9): the tic aimed outward. One enemy's next attack is halved and has to target Phoenix.
@@ -371,8 +374,10 @@ works from the pause menu too, and an HP item will not touch someone who is down
   affords one of them. The slice's weed-or-bass choice, every chapter.
 - An instrument on budget is about 35% of its player's base ATK: +9 at level 10, +13 at level 16, +15 at
   level 19. WEAR is about 30% of base DEF.
-- Diego's red Strat is never replaced. Sticky tinkers with it. Sticky's sticks are glued on and that slot is
-  locked.
+- **Chapter 5 has no step.** The only shop for a month is a vending machine. The one new WEAR is Diego's Ironed Shirt, and the
+  Boiler's 45 XP is the only fight off the path.
+- Diego's red Strat is never replaced. Sticky tinkers with it once a chapter: ATK +9 in Chapter 3, +11 in
+  Chapter 4, +12 in Chapter 5. Sticky's sticks are glued on and that slot is locked.
 - Every chapter still ends broke. Gear is the one thing that carries over, and then the collision takes it.
 
 **What the collision takes.** Lucky's instrument, Phoenix's instrument, every RIG, everything not being worn,

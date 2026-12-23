@@ -295,6 +295,224 @@ async function main() {
       check('F and the page plays to its last line', saidLine("Close the ticket, Kevin. Let's touch base offline in Q4. Pivot."), seen.slice(-4));
     });
 
+    /** Take the embargo's settings for a section, and put the player's back after. */
+    const setting = (k, v) => ev(([key, val]) => { const st = window.__slime.services.settings; const was = st.values[key]; st.values[key] = val; return was; }, [k, v]);
+
+    await section('G', 'the silent bar', async () => {
+      await fresh({ 'flags.embargo': true });
+      await setting('timing', 'normal');
+      await ev(() => { window.__slime.state.party.add('sticky'); window.__slime.startBattle('ch05_osmium_dozen'); return true; });
+      const hush = () => ev(() => {
+        const b = window.__slime.services.battle;
+        if (!b || !b.model || !b.model.hush) return null;
+        const m = b.model;
+        const menu = b.hud.activeMenu;
+        return { menu: menu && menu.items ? menu.items.map((i) => i.label) : null, letters: m.noise.letters, wave: m.hush.wave, left: m.hush.left, phase: m.hush.phase, bars: m.hush.bars, prompts: m.hush.prompts.map((p) => ({ dir: p.dir, done: p.done })), playing: !!b.hushing, still: !!b.still, result: m.result, slapping: !!b.slapping, slapped: b.slapped ?? null };
+      });
+      const when = async (label, pred, timeout = 20000) => { const t0 = Date.now(); let x; while (Date.now() - t0 < timeout) { x = await hush(); if (x && pred(x)) return x; await sleep(10); } throw new Error(`timeout: ${label} ${JSON.stringify(x)}`); };
+      let x = await when('G the menu', (y) => y.menu && y.menu.includes('HUSH'));
+      check('G two things to do between bars', x.menu.join() === 'HUSH,LISTEN', x.menu);
+      check('G and no song', (await extra()).b.music === null);
+      await sleep(400);
+      await shot('g_menu');
+      // A finger that presses each hand on its accent, and gets `wrong` of them wrong.
+      const finger = (wrong) => ev((bad) => new Promise((resolve) => {
+        const b = window.__slime.services.battle;
+        const sent = new Set();
+        const h = b.model.hush;
+        const prompts = h.prompts;
+        const step = () => {
+          const g = b.hushing;
+          if (g && h.prompts === prompts) {
+            const info = b.clock.read();
+            const acc = b.clock.gridAccents(info);
+            const rel = (info.bar - g.bar) * info.barMs + info.inBar;
+            prompts.forEach((p, i) => {
+              if (sent.has(i) || rel < acc.at[p.accent] - 20) return;
+              sent.add(i);
+              const other = { left: 'up', up: 'right', right: 'left' }[p.dir];
+              window.__slime.services.input.simulate(bad.includes(i) ? other : p.dir);
+            });
+          }
+          if (prompts.every((p) => p.done !== null) || b.model.ended) { resolve(prompts.map((p) => p.done)); } else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }), wrong);
+      await press('confirm');
+      x = await when('G the bar', (y) => y.playing);
+      await shot('g_bar');
+      let done = await finger([1]);
+      check('G three stopped, one got out', done.join() === 'true,false,true,true', done);
+      x = await when('G between', (y) => y.menu && y.menu.includes('HUSH') && !y.playing && y.bars === 1);
+      check('G it lit one letter, and it is back in the next bar', x.letters === 1 && x.left === 1 && x.prompts.length === 1, x);
+      await press('confirm');
+      await when('G the second bar', (y) => y.playing);
+      done = await finger([]);
+      x = await when('G the second wave', (y) => y.menu && y.menu.includes('HUSH') && !y.playing && y.wave === 1);
+      check('G clean, and four more', x.letters === 0 && x.left === 8, x);
+      // Nobody presses anything.
+      await press('confirm');
+      x = await when('G nothing pressed', (y) => y.menu && y.menu.includes('HUSH') && y.bars === 3);
+      check('G nothing pressed lights five', x.letters === 5 && x.left === 8, x);
+      await press('down');
+      await sleep(100);
+      await shot('g_listen');
+      await press('confirm');
+      x = await when('G LISTEN', (y) => y.menu && y.letters === 2);
+      check('G LISTEN puts out three, and one wants another', x.left === 9, x);
+      // To the last one, then the letters go out by themselves.
+      await ev(() => { const m = window.__slime.services.battle.model; m.hush.wave = 2; m.hush.machines.forEach((k, i) => { k.left = i ? 0 : 1; k.need = 1; }); m.hush.deal(); m.noise.letters = 9; window.__slime.hush = 'all'; window.__slime.slap = null; return true; });
+      await press('confirm');
+      x = await when('G still', (y) => y.still);
+      check('G clean puts out three, and the rest go by themselves', x.letters <= 6 && x.phase === 'still' && !x.result, x);
+      const n = (await hush()).letters;
+      await press('left');
+      await sleep(60);
+      x = await hush();
+      check('G moving lights one', x.letters >= n, { n, now: x.letters });
+      x = await when('G dark', (y) => y.result === 'win');
+      check('G it is over when it is dark', x.letters === 0, x);
+      // The gap.
+      await when('G the gap', (y) => y.slapping);
+      await shot('g_slap');
+      await press('confirm');
+      await when('G slapped', (y) => y.slapped === true);
+      await shot('g_slapped');
+      await d.driveIdle('G after');
+      const y = await extra();
+      check('G SQUELCH, and the A never plays', y.flags.ch05_slapped === true && saidLine("I've wanted to skip that since the van."), seen);
+      await ev(() => { window.__slime.hush = 'all'; return true; });
+    });
+
+    await section('H', 'the sting, not slapped', async () => {
+      await fresh({ 'flags.embargo': true });
+      await setting('timing', 'normal');
+      await ev(() => { window.__slime.state.party.add('sticky'); window.__slime.hush = 'all'; window.__slime.slap = null; window.__asked = []; const a = window.__slime.services.audio; const p = a.playMusic; a.playMusic = function (id, ...r) { window.__asked.push(id); return p.call(this, id, ...r); }; window.__slime.startBattle('ch05_osmium_dozen'); return true; });
+      await until('H the fight', (y) => y.scene === 'Battle');
+      await d.driveIdle('H the Dozen, and nobody slaps it');
+      const x = await extra();
+      const asked = await ev(() => { delete window.__slime.services.audio.playMusic; return window.__asked.filter((s) => /sting|battle/.test(s)); });
+      check('H the last chord plays, once, and the fight stays won', asked.join() === 'win_sting_open,win_sting_last' && !x.flags.ch05_slapped && x.scene === 'Explore', asked);
+      check('H and Lucky says it anyway', saidLine("I've wanted to skip that since the van."), seen);
+    });
+
+    await section('I', 'the grievance, and the row in Options', async () => {
+      await fresh({ 'flags.embargo': true, 'flags.ch04_linerNotes': true });
+      await ev(() => { window.__slime.paperwork = 'play'; window.__slime.runScript('dev5_paperwork'); return true; });
+      const pw = () => ev(() => { const s = window.__slime.game.scene.getScene('Paperwork'); return s && s.scene.isActive() ? s.debugState() : null; });
+      const when = async (label, pred, timeout = 15000) => {
+        const t0 = Date.now(); let x;
+        while (Date.now() - t0 < timeout) {
+          x = await pw();
+          if (pred(x)) return x;
+          const p = await probe();
+          if (p.ui.top && p.ui.top.type === 'say') await d.handleUi(p);
+          await sleep(15);
+        }
+        throw new Error(`timeout: ${label} ${JSON.stringify(x)}`);
+      };
+      const ready = (part) => (x) => x && x.part === part && x.waiting;
+      let x = await when('I the form', ready('A'));
+      await shot('i_form');
+      const go = async (k, part) => { await press(k); return when(`I ${k}`, ready(part)); };
+      x = await go('confirm', 'A');
+      check('I a wrong by-law costs an answer', saidLine("That's for boats.") && x.filled.length === 0, seen);
+      x = await go('confirm', 'A');
+      check('I after two she turns the page', x.page === 4, x);
+      x = await go('confirm', 'A');
+      check('I 804-A', x.filled.join() === '804-A', x);
+      for (const page of [1, 7]) {
+        while ((await pw()).page !== page) await go('right', 'A');
+        await press('confirm');
+        await sleep(60);
+      }
+      x = await when('I the drawer', ready('B'));
+      check('I three lines, three by-laws', x.filled.join() === '804-A,611-C,212-F', x);
+      await go('confirm', 'B');
+      check('I two are about parking', saidLine("That's parking."), seen.slice(-3));
+      await go('down', 'B');
+      await shot('i_drawer');
+      await press('confirm');
+      x = await when('I the pages', (y) => y && y.holding);
+      check('I the precedent', saidLine('VANGUARD v. THE FOURTH STATE. CHARGE: INDECENT VOLUME. SENTENCE: RENEWABLE.') && saidLine('The only act that ever got a longer embargo than you.') && saidLine('They were on the board.'), seen.slice(-4));
+      await shot('i_pages');
+      for (let i = 1; i <= 5; i++) {
+        await ev(() => window.__slime.services.input.hold('confirm', 1100));
+        x = await when(`I stamp ${i}`, (y) => y && y.stamped >= i);
+      }
+      x = await when('I the tray', ready('C'));
+      check('I it is in the other menu', saidLine("Notary stamp. It's in the other menu."), seen.slice(-2));
+      await shot('i_tray');
+      await press('menu');
+      let p = null;
+      for (let i = 0; i < 100 && !(p && menu(p)); i++) { p = await probe(); await sleep(20); }
+      check('I Options has a new row', menu(p) && menu(p).labels.includes('NOTARIZE'), menu(p) && menu(p).labels);
+      for (let i = 0; i < 5; i++) await press('down');
+      await sleep(60);
+      p = await probe();
+      const on = menu(p);
+      await shot('i_notarize');
+      check('I the cursor stops on it', on && on.labels[on.selected] === 'NOTARIZE' && (await extra()).flags.ch05_sawNotarize === true, on && on.selected);
+      await press('confirm');
+      await sleep(80);
+      p = await probe();
+      check('I and nothing happens', menu(p) && menu(p).labels[menu(p).selected] === 'NOTARIZE', menu(p) && menu(p).selected);
+      await press('cancel');
+      await when('I back on the form', ready('C'));
+      await go('confirm', 'C');
+      check('I it did receive it', saidLine('We did receive it.'), seen.slice(-1));
+      await press('up');
+      await when('I [File it]', (y) => y && y.waiting && y.sel === 4);
+      await press('confirm');
+      await d.driveIdle('I filed');
+      x = await extra();
+      const tail = seen.slice(-4).map((l) => l.text).join(' / ');
+      check('I the exchange, and it is filed', tail === "That's a lie. / Bureaucracy is a setting. / Then turn it off. / It's greyed out." && x.flags.dev5_filed === true && x.flags.ch05_readPrecedent === true, tail);
+      // And by itself.
+      await fresh({ 'flags.embargo': true });
+      await ev(() => { window.__slime.paperwork = null; window.__slime.runScript('dev5_paperwork'); return true; });
+      await d.drive('I it fills itself in', (q) => q.scene === 'Explore' && q.idle && q.snap.flags && q.snap.flags.dev5_filed === true);
+      check('I ?fast=1 fills it in, and nothing is missed', saidLine('The only act that ever got a longer embargo than you.') && saidLine("It's greyed out."), seen);
+    });
+
+    await section('J', 'the command that comes back', async () => {
+      await fresh();
+      await ev(() => { window.__slime.runScript('dev5_unlock'); return true; });
+      let x = await until('J gray', (y) => y.ui.top && y.ui.top.type === 'commandWindow' && y.ui.top.locked === 'riff');
+      await sleep(150);
+      await shot('j_gray');
+      x = await until('J it waits', (y) => y.ui.top && y.ui.top.waiting);
+      await shot('j_back');
+      await press('left');
+      await sleep(40);
+      x = await extra();
+      const off = x.ui.top.at;
+      await press('confirm');
+      await sleep(80);
+      x = await extra();
+      check('J only RIFF answers', off !== 'riff' && x.ui.top && x.ui.top.waiting && !x.flags.dev5_riffed, { off, top: x.ui.top });
+      await press('right');
+      await press('confirm');
+      x = await until('J RIFF', (y) => y.flags.dev5_riffed === true);
+      check('J and it goes on', true);
+    });
+
+    await section('K', 'the long clock, and the room leaning', async () => {
+      await fresh();
+      await ev(() => { window.__slime.runScript('dev5_clock'); return true; });
+      let x = await until('K it runs', (y) => y.vars.deadlineLeft < 21.5);
+      await shot('k_clock');
+      x = await until('K the floor', (y) => y.flags.dev5_floored === true);
+      check('K it stops at its floor and says so', x.vars.deadlineLeft === 20, x.vars.deadlineLeft);
+      await ev(() => { window.__slime.runScript('dev5_tilt'); return true; });
+      await until('K tilted', (y) => y.flags.dev5_tilted === true);
+      const r = await ev(() => window.__slime.explore().cameras.main.rotation);
+      await shot('k_tilt');
+      check('K forty-five degrees', Math.abs(r - Math.PI / 4) < 1e-6, r);
+      await until('K upright', (y) => y.flags.dev5_upright === true);
+      check('K and back', (await ev(() => window.__slime.explore().cameras.main.rotation)) === 0);
+    });
+
     const last = await extra();
     check('no errors in the game\'s own log', last.errors === 0, last.errors);
   } catch (err) {

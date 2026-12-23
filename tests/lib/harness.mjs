@@ -333,6 +333,9 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
         if (key !== lastCard) { lastCard = key; cards.push({ type: 'insert', sprite: top.sprite, page: top.page, lines: top.lines || [], map: p.snap.map }); }
         await press('confirm');
       } else await sleep(20);
+    } else if (top.type === 'commandWindow' && top.waiting) {
+      await press('confirm'); // Chapter 5: the command that came back
+      await sleep(40);
     } else if (top.type === 'practice') {
       // The PRACTICE page: the test's brain names one key at a time; with no brain the page is closed.
       if (top.state === 'open') { practiceSeen.push({ member: top.member, chops: top.chops, cell: top.cell, rows: top.rows, branches: top.branches, help: top.help }); await press(onPractice ? onPractice(top, p) : 'cancel'); }
@@ -432,6 +435,8 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       await navGrid(idx);
       return true;
     }
+    // The silent bar has its own two commands, in one column. What a bar is worth is `__slime.hush`.
+    if (m.kind === 'list' && m.items[0] && m.items[0].id === 'hush') { await navBattleList(plan.cmd === 'listen' && !m.items[1].disabled ? 1 : 0); return true; }
     if (m.kind === 'list') {
       const idx = m.items.findIndex((it) => it.id === plan.entry);
       if (idx < 0 || m.items[idx].disabled) { plan = { key, cmd: 'strum', target: plan.target }; await press('cancel'); return true; }
@@ -589,7 +594,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   };
 
   return {
-    ev, probe, press, shot, screenshots, uiPlan, menus, seen, cards, seenLine, seenIndex, battleLog, drive, driveIdle, walk, goTo, interact, fight, at, pos, boot, title,
+    ev, probe, press, shot, screenshots, uiPlan, menus, seen, cards, seenLine, seenIndex, battleLog, drive, driveIdle, handleUi, walk, goTo, interact, fight, at, pos, boot, title,
     set onBattleMenu(fn) { onBattleMenu = fn; },
     set onPractice(fn) { onPractice = fn; },
     /** Forget the last battle decision: the next command window is new even when it looks like the last fight's. */

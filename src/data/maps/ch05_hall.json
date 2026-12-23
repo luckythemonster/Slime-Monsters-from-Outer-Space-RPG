@@ -53,6 +53,7 @@
   ],
   "next": [
     {"if": "flags.ch05_puddle && !flags.ch05_confessed", "hint": "Home. Gap to gap. Then wait for the talking.", "at": [15, 10]},
+    {"if": "flags.ch05_plate && !flags.ch05_filed", "hint": "The closet.", "at": [2, 3]},
     {"if": "flags.ch05_furDone", "hint": "The closet.", "at": [2, 3]},
     {"hint": "Back for the rest of the fur.", "at": [15, 10]}
   ],
@@ -60,9 +61,9 @@
     {"id": "radiator", "type": "object", "x": 5, "y": 4, "solid": true, "script": "ch05_look_radiator"},
     {"id": "rack", "type": "object", "sprite": "obj_shoe_rack", "x": 9, "y": 4, "solid": true, "script": "ch05_look_rack"},
     {"id": "phone_table", "type": "object", "x": 12, "y": 8, "solid": true, "script": "ch05_look_phone"},
-    {"id": "closet_door", "type": "object", "sprite": "obj_closet_door", "x": 2, "y": 3, "solid": true, "script": "ch05_look_closet", "condition": "!flags.ch05_furDone || flags.ch05_hummed"},
-    {"id": "to_closet", "type": "exit", "x": 2, "y": 3, "w": 1, "h": 1, "to": {"map": "ch05_closet", "x": 7, "y": 8, "facing": "down"}, "condition": "flags.ch05_furDone && !flags.ch05_hummed"},
-    {"id": "to_apartment", "type": "exit", "x": 15, "y": 10, "w": 1, "h": 1, "to": {"map": "ch05_apartment", "x": 1, "y": 11, "facing": "right"}, "condition": "!flags.ch05_hummed"},
+    {"id": "closet_door", "type": "object", "sprite": "obj_closet_door", "x": 2, "y": 3, "solid": true, "script": "ch05_look_closet", "condition": "(!flags.ch05_furDone || flags.ch05_hummed) && !(flags.ch05_plate && !flags.ch05_filed)"},
+    {"id": "to_closet", "type": "exit", "x": 2, "y": 3, "w": 1, "h": 1, "to": {"map": "ch05_closet", "x": 7, "y": 8, "facing": "down"}, "condition": "(flags.ch05_furDone && !flags.ch05_hummed) || (flags.ch05_plate && !flags.ch05_filed)"},
+    {"id": "to_apartment", "type": "exit", "x": 15, "y": 10, "w": 1, "h": 1, "to": {"map": "ch05_apartment", "x": 1, "y": 11, "facing": "right"}, "condition": "(!flags.ch05_hummed) || (flags.ch05_plate && !flags.ch05_filed)"},
     {"id": "home", "type": "exit", "x": 15, "y": 10, "w": 1, "h": 1, "to": {"map": "ch05_apartment", "x": 0, "y": 11, "facing": "right"}, "condition": "flags.ch05_puddle && !flags.ch05_confessed"}
   ]
 }

@@ -1,0 +1,60 @@
+{
+  "id": "ch05_downstairs",
+  "name": "Downstairs",
+  "tileset": "interiors",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "stairwell",
+  "onEnter": "ch05_downstairs_enter",
+  "followers": false,
+  "encounters": {"rate": 0, "pool": []},
+  "legend": {"T": "wall_plaster_top", "#": "wall_plaster", "f": "flyer_wall_no", "d": "doorway", ".": "wood_floor", "r": "rug", "[": "couch_l", "]": "couch_r", "=": "table", "S": "shelf", "W": "window_night"},
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTT",
+      "#ffffffff##W#SS#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#......rr......#",
+      "#......rr......#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
+      "TTTTTTTdTTTTTTTT"
+    ],
+    "deco": [
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "            []  ",
+      "                ",
+      "  =             ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ]
+  },
+  "spawn": {"x": 7, "y": 12, "facing": "up"},
+  "next": [
+    {"if": "flags.ch05_downstairs", "hint": "Out the way Lucky came in.", "at": [7, 13]},
+    {"hint": "Somebody lives here. Look."}
+  ],
+  "entities": [
+    {"id": "flyers", "type": "object", "x": 4, "y": 1, "solid": true, "script": "ch05_down_flyers"},
+    {"id": "flyers_b", "type": "object", "x": 6, "y": 1, "solid": true, "script": "ch05_down_flyers"},
+    {"id": "flyers_c", "type": "object", "x": 2, "y": 1, "solid": true, "script": "ch05_down_flyers"},
+    {"id": "bowl", "type": "object", "sprite": "obj_no_bowl", "x": 10, "y": 4, "solid": true, "puddle": true, "script": "ch05_down_bowl"},
+    {"id": "hole", "type": "object", "sprite": "obj_ceiling_hole", "x": 7, "y": 5, "solid": false, "floor": true},
+    {"id": "hole_look", "type": "trigger", "x": 7, "y": 5, "once": false, "script": "ch05_down_hole", "condition": "!flags.ch05_downstairs"},
+    {"id": "out", "type": "exit", "x": 7, "y": 13, "w": 1, "h": 1, "to": {"map": "ch05_stairs", "x": 4, "y": 11, "facing": "down"}}
+  ]
+}

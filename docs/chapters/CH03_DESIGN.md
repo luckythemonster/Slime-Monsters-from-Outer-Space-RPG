@@ -272,15 +272,15 @@ THE SYNERGY TRIAD. LOAD-IN: THEY ARE ALREADY HERE. THEY ARE ALWAYS ALREADY HERE.
 ### `ch03_gala` 32x22
 Blinding white, glass, and nothing else. A small circular stage in the middle. The hors d'oeuvres table on the
 east side, with appetizers that float. A bar that pours one thing, and it glows green. The dome door at the
-north, closed: "DINING HALL. SEATING AT THE CHEF'S PLEASURE." A mop leans on the wall beside it. The mop is
+north, closed: "DINING HALL. SEATING AT THE CHEF'S PLEASURE." A dog with a coat like a mop sits by the wall beside it. It is
 wearing a security vest and a lanyard. Toon 0: the palette is white, gray, black and one green.
 **The guests.** Ten tech-bros and aristocrats in black turtlenecks, each with a green drink and one line. They
 all look like they are hosting a keynote. Samples, all *(new)*: "I don't eat. I iterate." / "We're pre-revenue
 and post-shame." / "I own the air rights to this conversation." / "My therapist is a dashboard." / "I have
 three passports and none of them are mine."
 **Interactables.** All *(new)*. The bar: one Green Drink, once: "It tastes like a notification." The stage,
-after the keynote: "The headset is still warm." The mop: "A mop. It has a lanyard. The lanyard says SECURITY.
-The mop does not blink. Mops do not blink." The hors d'oeuvres table: CS3-27, and Tray 6 if the tab was taken.
+after the keynote: "The headset is still warm." The dog: "A dog in a vest. It has a lanyard. The lanyard says
+SECURITY. The dog does not blink. Dogs blink." The hors d'oeuvres table: CS3-27, and Tray 6 if the tab was taken.
 **No fights here.** A fight on the gala floor would blow the cover, so there are no enemies on this map. SMALL
 PLATES is the exception because nobody raises their voice in it.
 
@@ -847,7 +847,7 @@ player knows whether that is true.
 2. `camera pan` through the curtain. The glass table. Eight guests. The dome and the stars. Laserstein beside
    a serving cart. He whips off the silver cover: `sfx cloche`.
 3. Shannon Crackers, horizontal over a glowing blue laser rotisserie. A battered leather jacket. Sensible
-   shoes. Arms crossed as far as the restraints allow. Under the cart, in the shadow: a mop.
+   shoes. Arms crossed as far as the restraints allow. Under the cart, in the shadow: a dog that could pass for a mop.
 4. `say laserstein` "I present to you... the ultimate disruptive protein. A high-ranking officer of the
    Eclipse of Liberation, marinated in her own defiance."
 5. Behind the curtain: `say lucky portrait:lucky_collar` "That's Professor Crackers." *(new)* /
@@ -894,16 +894,16 @@ The fight ends on Lucky's chord, and its last event is this.
    was." *(new)* The stars come up on the van's side door, jammed open against the breach, airlock light
    green. Bajonka is sitting in the doorway.
 5. Everyone kicks for the door. Phoenix has the briefcase. Diego has the amp by its strap. Shannon has the
-   mop by its handle. `sfx gasp` as each one crosses, and with the first gasp the sound comes back.
+   dog under one arm. `sfx gasp` as each one crosses, and with the first gasp the sound comes back.
 6. Through the rear window: a yacht unfolds from the side of the mansion and jumps. `camera flash`.
    `say narrator` "A yacht leaves. It does not look back." *(new)*
-7. Past the window, slowly: a second mop, in a security vest, tumbling, lanyard trailing. The camera holds on
+7. Past the window, slowly: a second dog like him, in a security vest, tumbling, lanyard trailing. The camera holds on
    it for two seconds. Nobody in the van is looking that way. `set flags.ch03_mopSeen`.
 8. `set flags.domeDown, flags.shannonRescued`. -> CS3-34.
 
 ### CS3-34 `ch03_rent` Toon 1
 1. The van, headed home. `music four_dollars`. Shannon is in the passenger seat with her shoes on the dash.
-   The mop is on the floor between the seats.
+   The dog is on the floor between the seats.
 2. `say shannon` "Notes. Lucky: you found it at the end. Diego: lovely stillness. Phoenix: breathe. The robot:
    I have no notes. I do not know what that was." *(new)* / `say sticky` "CLANK."
 3. Phoenix opens the briefcase and holds the phone over it. **`insert` with the phone frame**: "THE TOWERS,
@@ -923,7 +923,7 @@ The fight ends on Lucky's chord, and its last event is this.
 2. `say shannon` "I'll take the chair. I have been horizontal all day." *(new)* / `say phoenix` "My brain
    thinks she lives here now." *(new)* / `say lucky` "For how long?" *(new)* / `say shannon` "Until the
    Eclipse files my extraction paperwork. So. A while." *(new)*
-3. Beside the armchair, where there was nothing: a mop. `say shannon` "This is Pete. He sat under that
+3. Beside the armchair, where there was nothing: a dog. `say shannon` "This is Pete. He sat under that
    rotisserie all night. He never left my side." *(new)* / `say diego portrait:diego_peace` "Good dog, man."
    *(new)* / `say narrator` "Pete has a lanyard. Nobody reads the lanyard." *(new)*
 4. `blackout`. In the dark: `say narrator` "Bajonka's eyes narrow." *(new, brief)* The lights come up. Bajonka
@@ -931,7 +931,7 @@ The fight ends on Lucky's chord, and its last event is this.
 5. `set flags.ch3Complete`. `camera fade out`. `caption "NEXT: BATTLE OF THE BANDS"`.
 6. `save { prompt: "INITIAL HERE TO END CHAPTER 3", pages: true }`: the last initial keeps the agreement's page count true. `title`.
 
-Pete was posted under the cart to guard the main course. Shannon thinks he stayed out of loyalty. Both mops
+Pete was posted under the cart to guard the main course. Shannon thinks he stayed out of loyalty. Both dogs
 were on the staff board in the service corridor: SECURITY, TWO UNITS, MOP CLASS. One of them is still out
 there.
 
@@ -2272,7 +2272,8 @@ any of the rest.
 23. **"From Wisconsin" is Planet Wisconsin**, and one of the Synergy Triad was at Palmer's.
 24. **The vacuum.** Escape bubbles, Sticky pulling the rotisserie apart, and the van's side door arriving in a
     blackout.
-25. **Pete is the mop under the cart.** The mop in the vest is a second one, and the staff board lists two.
+25. **Pete is the dog under the cart.** The dog in the vest is a second one, his brother, and the staff board lists two:
+    MOP CLASS.
 26. **The fees.** $211, $300, $89 and $40, so the landlord takes $2,752. Autopay then leaves $4. RENT DUE: 30
     DAYS is a label and not a clock.
 

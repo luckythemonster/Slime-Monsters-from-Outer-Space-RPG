@@ -34,6 +34,7 @@
         "wear": null,
         "sticker": null
       },
+      "quietStrum": { "label": "LINT ROLL", "loud": 1, "anim": "lint" },
       "freq": "HIGH",
       "voice": "NOISE",
       "earnsChops": true,
@@ -98,6 +99,7 @@
           ]
         }
       },
+      "quietStrum": { "label": "MEMO", "loud": 0, "anim": "memo" },
       "freq": "LOW",
       "earnsChops": true,
       "riffs": [
@@ -322,6 +324,7 @@
         "wear": null,
         "sticker": null
       },
+      "quietStrum": { "label": "SPONGE", "loud": 1, "anim": "sponge" },
       "freq": "HIGH",
       "earnsChops": true,
       "riffs": [
@@ -412,6 +415,7 @@
         "wear": null,
         "sticker": null
       },
+      "quietStrum": { "label": "SPATULA", "loud": 1, "anim": "spatula" },
       "freq": "PHYS",
       "earnsChops": true,
       "riffs": [

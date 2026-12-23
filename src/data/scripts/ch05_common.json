@@ -1,5 +1,16 @@
 {
   "ch05_save": [
+    { "if": "flags.ch05_finalMinute && !flags.ch05_day31", "then": [
+      { "say": "She has one paw on the clipboard. Not now.", "who": "narrator" },
+      { "end": true }
+    ] },
+    { "if": "flags.ch05_day21 && !flags.ch05_tinkered", "then": [
+      { "say": "Sticky takes the Strat. He does it with a bread knife. Nobody hears it.", "who": "narrator" },
+      { "say": "It's even quieter now, man. It's like holding a photograph.", "who": "diego", "portrait": "diego_peace" },
+      { "give": { "item": "red_strat_tinkered_3", "toast": "TINKER: the Red Strat reads ATK +12.", "equip": "diego" } },
+      { "take": { "item": "red_strat_tinkered_2" } },
+      { "set": { "flags.ch05_tinkered": true } }
+    ] },
     { "say": "She holds out the clipboard without looking away from him.", "who": "narrator" },
     { "save": { "prompt": "INITIAL HERE. SHE IS BUSY.", "pages": true } }
   ],
@@ -18,19 +29,43 @@
   ],
 
   "ch05_look_shannon": [
-    { "say": "Don't look at me. I'm resting. It's the first quiet I've had since the Navy.", "who": "shannon" }
+    { "if": "flags.ch05_day21", "then": [
+      { "say": "It doesn't say stomping. I checked it twice.", "who": "shannon" }
+    ], "else": [
+      { "say": "Don't look at me. I'm resting. It's the first quiet I've had since the Navy.", "who": "shannon" }
+    ] }
   ],
 
   "ch05_look_pete": [
-    { "if": "flags.ch05_coldWar", "then": [
-      { "say": "Pete has not opened the folder. Pete is sitting very near the folder.", "who": "narrator" }
+    { "if": "flags.ch05_day29", "then": [
+      { "say": "Pete is looking at the window.", "who": "narrator" }
     ], "else": [
-      { "say": "Pete. He looks at the wall. It might be the wall.", "who": "narrator" }
+      { "if": "flags.ch05_catUp && !flags.ch05_saidNo", "then": [
+        { "say": "Pete is looking at the shelf. It is a truce.", "who": "narrator" }
+      ], "else": [
+        { "if": "flags.ch05_coldWar", "then": [
+          { "say": "Pete has not opened the folder. Pete is sitting very near the folder.", "who": "narrator" }
+        ], "else": [
+          { "say": "Pete. He looks at the wall. It might be the wall.", "who": "narrator" }
+        ] }
+      ] }
     ] }
   ],
 
   "ch05_look_coupon": [
-    { "insert": { "sprite": "obj_voucher", "text": "RENT VOUCHER: VALID. ACOUSTIC ANOMALIES: 0. DAY 14 / 30." } }
+    { "if": "flags.ch05_lifted", "then": [
+      { "say": "The coupon. It is just paper now.", "who": "narrator" }
+    ], "else": [
+      { "if": "flags.ch05_day29", "then": [
+        { "insert": { "sprite": "obj_voucher", "text": "RENT VOUCHER: VALID. DAY 29 / 30." } }
+      ], "else": [
+        { "if": "flags.ch05_day21", "then": [
+          { "insert": { "sprite": "obj_voucher", "text": "RENT VOUCHER: VALID. DAY 21 / 30." } }
+        ], "else": [
+          { "insert": { "sprite": "obj_voucher", "text": "RENT VOUCHER: VALID. ACOUSTIC ANOMALIES: 0. DAY 14 / 30." } }
+        ] }
+      ] }
+    ] }
   ],
 
   "ch05_look_mic": [
@@ -50,7 +85,11 @@
   ],
 
   "ch05_look_crater": [
-    { "say": "The crater. Somebody has swept around it.", "who": "narrator" }
+    { "if": "flags.ch05_day29", "then": [
+      { "say": "The crater. It shines.", "who": "narrator" }
+    ], "else": [
+      { "say": "The crater. Somebody has swept around it.", "who": "narrator" }
+    ] }
   ],
 
   "ch05_look_dossier": [
@@ -62,7 +101,11 @@
   ],
 
   "ch05_look_front_door": [
-    { "say": "The front door. The hall is the other way.", "who": "narrator" }
+    { "if": "flags.ch05_plate", "then": [
+      { "say": "The front door. Somebody has mopped it.", "who": "narrator" }
+    ], "else": [
+      { "say": "The front door. The hall is the other way.", "who": "narrator" }
+    ] }
   ],
 
   "ch05_look_radiator": [
@@ -95,5 +138,47 @@
 
   "ch05_look_fur": [
     { "say": "Dog fur, held up with something pink. It has dried.", "who": "narrator" }
+  ],
+
+  "ch05_look_hall_door": [
+    { "say": "The hall. The closet is down there. Not yet.", "who": "narrator" }
+  ],
+
+  "ch05_look_kanban": [
+    { "insert": { "sprite": "obj_kanban", "text": "TO DO: RECYCLING (LUCKY). DOING: BREAD (STICKY). DONE: EVERYTHING ELSE (PHOENIX)." } }
+  ],
+
+  "ch05_look_shelf": [
+    { "say": "A shelf. Some hair on it, not the usual hair.", "who": "narrator" }
+  ],
+
+  "ch05_look_window": [
+    { "say": "A window, with no window in it.", "who": "narrator" }
+  ],
+
+  "ch05_look_phoenix21": [
+    { "say": "Your velocity is visible to stakeholders, Lucky.", "who": "phoenix", "portrait": "phoenix_cyan" }
+  ],
+
+  "ch05_look_sticky21": [
+    { "sfx": "whir_138" },
+    { "say": "Bread. It is in the DOING column.", "who": "narrator" }
+  ],
+
+  "ch05_look_diego21": [
+    { "if": "flags.ch05_gotShirt", "then": [
+      { "say": "Medium starch, man. It's a commitment.", "who": "diego" }
+    ], "else": [
+      { "say": "It's got a collar, man. It holds you.", "who": "diego" },
+      { "give": { "item": "ironed_shirt", "toast": "Got an Ironed Shirt. WEAR it from the menu." } },
+      { "set": { "flags.ch05_gotShirt": true } }
+    ] }
+  ],
+
+  "ch05_croissants": [
+    { "say": "Two croissants on a napkin. Nobody saw an oven.", "who": "narrator" },
+    { "give": { "item": "croissant_item", "qty": 2 } },
+    { "set": { "flags.ch05_croissants": true } },
+    { "refresh": true }
   ]
 }

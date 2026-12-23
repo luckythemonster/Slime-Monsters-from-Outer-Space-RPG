@@ -5,7 +5,7 @@
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { TILE, DEPTH, PIXEL_FONT, PARAMS, FADE_MS, WIDTH, HEIGHT, scaleMs } from '../config.js';
-import { buildMap, isSolidAt, tileNamesAt } from '../engine/MapLoader.js';
+import { buildMap, isSolidAt, mapToday, tileNamesAt } from '../engine/MapLoader.js';
 import { Entity, DELTA, PATH_DIR } from '../engine/Entities.js';
 import { dressedSheet, gearRoot, gearSignature } from '../engine/Gear.js';
 import { EventRunner, SAVE_PROMPT, pathTo } from '../engine/EventRunner.js';
@@ -211,8 +211,9 @@ export default class ExploreScene extends Phaser.Scene {
 
   /** Synchronously replace the current map (no fade). */
   loadMap(mapId, x, y, facing) {
-    const def = this.gameData.maps[mapId];
+    let def = this.gameData.maps[mapId];
     if (!def) throw new Error(`ExploreScene: unknown map "${mapId}"`);
+    def = mapToday(def, (c) => evaluate(c, this.state));
     this.clearMap();
     this.mapId = mapId;
     this.mapDef = def;
@@ -357,7 +358,8 @@ export default class ExploreScene extends Phaser.Scene {
   tickDeadline(delta) {
     if (!Deadline.isLive(this.state)) return;
     if (this.clockHolds === 0) {
-      const r = Deadline.tick(this.state, delta);
+      const r = Deadline.tick(this.state, delta, { busy: !!(services.ui && services.ui.isBusy()) });
+      if (r && typeof r.floor === 'string') this.floorScript = r.floor;
       if (r && r.out) audioCall('sfx', 'phone_buzz');
       else if (r && r.second) audioCall('sfx', 'tick', { volume: 0.5 });
     }
@@ -502,7 +504,8 @@ export default class ExploreScene extends Phaser.Scene {
    * `{"noise": …}` from a script: `letters` sets them, `add` lights some (or puts some out) and stops one short of
    * a Shush, `fade` puts them all out.
    */
-  scriptNoise({ letters, add, fade } = {}) {
+  scriptNoise({ letters, add, fade, fall } = {}) {
+    if (fall) { this.dropWord(); return; }
     const rec = this.noiseRec();
     const max = rec ? rec.max : 10;
     if (letters !== undefined) setLetters(this.state, letters, max);
@@ -743,6 +746,7 @@ export default class ExploreScene extends Phaser.Scene {
   /** CONFIRM facing a gap, with the verb. Something to look at there asks which. True when it answered. */
   pourInto(tx, ty) {
     if (!canPour(this.state) || this.solo || !isGap(this.mapDef, tx, ty)) return false;
+    if (this.mapDef.slow && evaluate(this.mapDef.slow, this.state)) return false; // the last walk is on two feet
     const pour = () => { this.setPuddle(true); return this.player.step(this.player.facing, 'puddle'); };
     const e = [...this.entities.values()].find((o) => o !== this.player && o.type !== 'follower' && o.def.script && o.occupies(tx, ty));
     if (!e) { pour(); return true; }
@@ -864,8 +868,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (!def.overlay && !(def.lights && def.lights.length)) return;
     const w = this.built.width * TILE, h = this.built.height * TILE;
     if (def.overlay) {
-      this.overlay = this.add.rectangle(0, 0, w, h, hexToInt(def.overlay.color), def.overlay.alpha ?? 0.45)
-        .setOrigin(0, 0).setDepth(DEPTH.OVERLAY).setVisible(false);
+      this.overlay = this.add.rectangle(0, 0, w, h, 0, 0.45).setOrigin(0, 0).setDepth(DEPTH.OVERLAY).setVisible(false);
     }
     for (const l of def.lights || []) {
       const key = l.sprite && this.textures.exists(l.sprite) ? l.sprite : this.ensureLightTexture();
@@ -889,8 +892,14 @@ export default class ExploreScene extends Phaser.Scene {
   refreshOverlay() {
     const def = this.mapDef;
     if (!def) return;
-    const night = !!def.overlay && evaluate(def.overlay.condition, this.state);
-    if (this.overlay) this.overlay.setVisible(night);
+    // A list of overlays: the first that holds. `keep: "player"` leaves the leader out of it, in their own color.
+    const tint = def.overlay ? [].concat(def.overlay).find((o) => evaluate(o.condition, this.state)) : null;
+    const night = !!tint;
+    if (this.overlay) {
+      this.overlay.setVisible(night);
+      if (tint) this.overlay.setFillStyle(hexToInt(tint.color), tint.alpha ?? 0.45);
+    }
+    this.keepPlayer = !!tint && tint.keep === 'player';
     for (const l of this.lights) {
       const cond = l.def.condition !== undefined ? evaluate(l.def.condition, this.state) : (def.overlay ? night : true);
       l.obj.setVisible(cond);
@@ -917,6 +926,8 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.chatter) this.chatter.update(delta, inControl);
     this.updateUnderBox(inControl);
     if (this.beams) this.beams.update(delta, inControl);
+    // A clock that has reached its floor runs its script, once the player is standing on a tile.
+    if (this.floorScript && inControl && !this.inputLocked && !this.player.moving) { const id = this.floorScript; this.floorScript = null; this.runner.run(id); return; }
     const frozen = this.inputLocked;
     if (!frozen) for (const e of this.entities.values()) if (e !== this.player) e.updateBehavior(time);
     if (this.solo && (this.inputLocked || (this.runner && this.runner.running) || (services.ui && services.ui.isBusy()))) { this.solo.update(time, true); return; }
@@ -935,7 +946,7 @@ export default class ExploreScene extends Phaser.Scene {
     }
     const dir = this.queuedDir || input.heldDirection();
     this.queuedDir = null;
-    if (dir) this.player.step(dir, isPuddle(this.state) ? 'puddle' : input.isDown('run') ? 'run' : 'walk', { ghost: false });
+    if (dir) this.player.step(dir, isPuddle(this.state) ? 'puddle' : this.mapDef.slow && evaluate(this.mapDef.slow, this.state) ? 'slow' : input.isDown('run') ? 'run' : 'walk', { ghost: false });
   }
 
   /**
@@ -1277,7 +1288,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     services.ui.closeAll();
-    for (const k of ['Battle', 'Menu', 'Freefall', 'Viewport', 'Parking', 'Networking']) {
+    for (const k of ['Battle', 'Menu', 'Freefall', 'Viewport', 'Parking', 'Networking', 'Paperwork']) {
       if (this.scene.isActive(k) || this.scene.isPaused(k) || this.scene.isSleeping(k)) this.scene.stop(k);
     }
     this.scene.start(key, data);
@@ -1296,6 +1307,7 @@ export default class ExploreScene extends Phaser.Scene {
    *   flash ms color / fade in|out ms / pan {x,y,ms} / follow id
    *   bend N        screen-border bulge: 28 TileSprite strips of a frozen snapshot for N frames
    *   tear px frames  panel tear: halves offset ±px with a 2 px gap, snap back with a 4 px shake
+   *   tilt N steps ms  the room leans N degrees, in steps (0 stands it up again)
    *   mosaic N      pixelate 1→16→1 over 2N frames (fade when filters are unavailable)
    */
   camera(fx) {
@@ -1315,6 +1327,7 @@ export default class ExploreScene extends Phaser.Scene {
       else if (fx.follow) { const e = this.entities.get(fx.follow) || this.follower(fx.follow); if (e) cam.startFollow(e, true, 1, 1); done(); }
       else if (fx.bend !== undefined) this.bend(fx.bend || 60).then(done, (err) => { console.warn('[camera] bend failed', err); done(); });
       else if (fx.tear !== undefined) this.tear(fx.tear || 6, fx.frames || 6).then(done, (err) => { console.warn('[camera] tear failed', err); done(); });
+      else if (fx.tilt !== undefined) this.tilt(fx.tilt, fx).then(done);
       else if (fx.mosaic !== undefined) this.mosaic(fx.mosaic || 10).then(done, (err) => { console.warn('[camera] mosaic failed', err); done(); });
       else done();
     });
@@ -1322,6 +1335,34 @@ export default class ExploreScene extends Phaser.Scene {
 
   /** Frames → ms at 60 fps, honouring ?fast=1. */
   frameMs(frames) { return scaleMs(Math.round((frames * 1000) / 60)); }
+
+  /** The room leans: `deg` degrees in `steps` jumps, each held. It stays there until something tilts it back. */
+  async tilt(deg, { steps = 5, ms = 900 } = {}) {
+    const cam = this.cameras.main;
+    const from = cam.rotation;
+    const to = (Number(deg) || 0) * (Math.PI / 180);
+    const n = Math.max(1, steps | 0);
+    for (let i = 1; i <= n && !this.leaving; i++) {
+      cam.setRotation(from + ((to - from) * i) / n);
+      await new Promise((resolve) => this.time.delayedCall(scaleMs(ms / n), resolve));
+    }
+  }
+
+  /** The word lights all at once and comes off the screen a letter at a time, as objects. The room stops listening to it. */
+  dropWord() {
+    const hud = this.noiseHud;
+    setLetters(this.state, 0);
+    this.noiseHud = null;
+    if (!hud) return;
+    hud.back.destroy();
+    hud.letters.forEach((t, i) => {
+      t.setColor(letterInk(hud.letters.length - 1, hud.letters.length, hud.letters.length, 'signal'));
+      this.tweens.add({
+        targets: t, y: HEIGHT + 12, x: t.x + ((i * 7) % 5 - 2) * 6, ease: 'Quad.easeIn', duration: scaleMs(700), delay: scaleMs(200 + ((i * 3) % 10) * 60),
+        onUpdate: () => { t.x = Math.round(t.x); t.y = Math.round(t.y); }, onComplete: () => t.destroy(),
+      });
+    });
+  }
 
   /** Whole-pixel viewport shake. Resolves when it ends. */
   shake(ms, intensity = 0.01, px) {

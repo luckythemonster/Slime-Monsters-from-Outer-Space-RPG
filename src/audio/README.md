@@ -148,6 +148,7 @@ object under several ids. `audio.playMusic('hub')` plays `west_bank`, `hasSong('
 | `rhythm_achieved` | THE ETERNITY | 60, 7/8 (7×2) | 3 | 21.0 | **no** | `eternity` | Doom half-time: tri E2→D2→C2 slide falls, two 50 % drones ±4 cents, open hat every beat, kick+crash on 1. |
 | `plaster_dust` | Rubble | 70, 4/4 | 7 | 24.0 | yes | `rubble` | Triangle alone: the `pocket` riff (R1 R2 R1 R2) in quarter notes. |
 | `win_sting` | Victory | 240, 4/4 | 2 | 2.0 | **no** | `victory` | D, E, A stabs on three pulses + crash. |
+| `win_sting_open`, `win_sting_last` | The sting in two halves, so somebody can slap it (Chapter 5) | 240, 4/4 | 1 | 1.0 | **no** | | `win_sting`'s D and E, then its A and crash. One file, `win_sting_slap.js`. |
 | `level_up` | Level up | 160, 4/4 | 1 | 1.5 | **no** | — | C5→C7 arpeggio with an echo, crash on the top. |
 | `game_over` | Game over | 50, 5/4 | 1 | 6.0 | **no** | `gameover` | The dental_plan jingle in C minor at half speed. |
 

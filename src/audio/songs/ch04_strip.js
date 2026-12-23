@@ -19,7 +19,7 @@ export default {
   channels: {
     bass: {
       wave: 'triangle', volume: 0.42,
-      env: { attack: 0.003, decay: 0.08, sustain: 0.3, release: 0.05 },
+      env: { attack: 0.003, decay: 0.08, sustain: 0.3, release: 0.1 },
       patterns: {
         E: 'E2 . E2 E3 . E2 . E2 | F2 . E2 . E3 . D3 .',
         F: 'F2 . F2 F3 . F2 . F2 | G#2 . F2 . F3 . E3 .',

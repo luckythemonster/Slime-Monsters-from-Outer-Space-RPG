@@ -43,5 +43,7 @@
   "poncho": { "name": "PONCHO", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": { "def": 3 }, "price": 0, "desc": "Taken from the front row. It was never needed. DEF +3." },
   "sticker_tonnage": { "name": "EXCESSIVE TONNAGE", "slot": "sticker", "bonus": { "spd": -2 }, "damagePct": 15, "price": 0, "desc": "DISQUALIFIED: EXCESSIVE TONNAGE. Damage +15%, SPD -2." },
   "sticker_lot_c": { "name": "LOT C", "slot": "sticker", "bonus": {}, "toonStart": 10, "price": 0, "desc": "Nobody scored it. The wearer starts every fight with +10 Toon." },
-  "sticker_greats": { "name": "ONE OF THE GREATS", "slot": "sticker", "bonus": {}, "lateMs": 60, "price": 0, "desc": "All seven names. The wearer's timed riffs also land up to 60 ms late." }
+  "sticker_greats": { "name": "ONE OF THE GREATS", "slot": "sticker", "bonus": {}, "lateMs": 60, "price": 0, "desc": "All seven names. The wearer's timed riffs also land up to 60 ms late." },
+  "ironed_shirt": { "name": "Ironed Shirt", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": { "def": 8 }, "price": 0, "desc": "It has a crease. It means it. DEF +8." },
+  "red_strat_tinkered_3": { "name": "Red Strat, tinkered quietly", "slot": "instrument", "who": ["diego"], "freq": "HIGH", "bonus": { "atk": 12 }, "locked": true, "price": 0, "desc": "Red. His. Done with a bread knife. ATK +12, HIGH." }
 }

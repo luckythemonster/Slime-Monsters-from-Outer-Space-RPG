@@ -67,11 +67,8 @@
   ],
 
   "ch05_apartment_enter": [
-    { "if": "flags.ch05_midpoint", "then": [
-      { "camera": { "fade": "out", "ms": 10 } },
-      { "caption": "TO BE CONTINUED.", "ms": 1800 },
-      { "title": true }
-    ] },
+    { "if": "flags.ch05_midpoint && !flags.ch05_day21", "then": [{ "run": "ch05_sprint" }] },
+    { "if": "flags.ch05_recycled && !flags.ch05_day29", "then": [{ "run": "ch05_stand_up" }] },
     { "if": "flags.ch05_atDoor && !flags.ch05_audited", "then": [{ "run": "ch05_audit" }] }
   ],
 

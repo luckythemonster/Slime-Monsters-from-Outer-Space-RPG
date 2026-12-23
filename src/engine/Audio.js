@@ -23,6 +23,13 @@ export function isAudioEngine(audio) {
 }
 
 /**
+ * A scene that is played in silence (the Osmium Dozen) shuts every sound effect while it is up, the menus' included.
+ * A sound that is meant to get out passes `{ loud: true }`.
+ */
+let hushed = false;
+export function hushSfx(on) { hushed = !!on; }
+
+/**
  * Call `services.audio[method](...args)` if available; logs (warn) and returns null on failure.
  * @param {string} method
  * @param {...any} args
@@ -30,6 +37,7 @@ export function isAudioEngine(audio) {
 export function audioCall(method, ...args) {
   const a = services.audio;
   if (!a || typeof a[method] !== 'function') return null;
+  if (hushed && method === 'sfx' && !(args[1] && args[1].loud)) return null;
   try {
     return a[method](...args);
   } catch (err) {

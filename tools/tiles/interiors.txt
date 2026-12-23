@@ -1891,3 +1891,60 @@ solid: false
 .......kk.......
 .......kk.......
 .......kk.......
+
+tile stair_steps:
+solid: false
+LLLLLLLLLLLLLLLL
+mmmdmmmmmmmmmmmm
+dddddddddddddddd
+ssssssssssssssss
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmdmmmm
+dddddddddddddddd
+ssssssssssssssss
+LLLLLLLLLLLLLLLL
+mmmmmmdmmmmmmmmm
+dddddddddddddddd
+ssssssssssssssss
+LLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmdmm
+dddddddddddddddd
+ssssssssssssssss
+
+tile flyer_wall_no:
+solid: true
+cccccccccccccccc
+cciwwwwrwwwwccic
+cccwwkwwwkwLmccc
+cccwwkkkkkwLmccc
+cicwwkmmmkwLmccc
+cccwwkgmgkwLmccc
+cccwwkmmmkwLmccc
+cccwwkkkkkwLmccc
+cccwwwwwwwwLmccc
+cccwkkkkkkkLmcic
+cccwwwwwwwwLmccc
+cicwwdddddwLmccc
+cccwwwwwwwwLmccc
+ccccmmmmmmmmmccc
+cccccccccccccccc
+cccicccccccccccc
+
+tile wood_floor_clean:
+solid: false
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+hhhhhHhhhhhhhhhh
+hhhhtithhhhhhhhh
+hhhhhHhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+hhhhhhhhhhhhhHhh
+hhhhhhhhhhhhhHhh
+hhhhhhhhhhhhhHhh
+HHHHHHHHHHHHHHHH
+hhhhhhhhhHhhhhhh
+hhhhhhhhhHhhhhhh
+hhhhhhhhhHhhhhhh
+HHHHHHHHHHHHHHHH

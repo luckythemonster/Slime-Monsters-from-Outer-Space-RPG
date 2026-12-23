@@ -1,0 +1,100 @@
+{
+  "ch05_flyer_top": [
+    { "say": "LOST: CAT. ANSWERS TO 'NO.' There are eleven of them on this landing.", "who": "narrator" },
+    { "if": "flags.noTabTaken", "then": [
+      { "say": "(One tab is gone.)", "who": "narrator" }
+    ], "else": [
+      { "choice": [{ "text": "[Tear one off]", "then": [{ "sfx": "tear" }, { "give": { "item": "no_tab", "qty": 1 } }, { "set": { "flags.noTabTaken": true } }] }, { "text": "[Leave it]" }], "cancelIndex": 1 }
+    ] }
+  ],
+
+  "ch05_flyer_mid": [
+    { "say": "STILL LOST. STILL 'NO.'", "who": "narrator" }
+  ],
+
+  "ch05_flyer_low": [
+    { "say": "The oldest one. The ink has run.\nIF FOUND, DO NOT TELL HER I ASKED.", "who": "narrator" }
+  ],
+
+  "ch05_down_door": [
+    { "say": "The door downstairs. There is a gap under it, and a light on.", "who": "narrator" }
+  ],
+
+  "ch05_vending": [
+    { "if": "!flags.ch05_vended", "then": [
+      { "say": "A vending machine. The hum has been removed for your comfort.", "who": "narrator" },
+      { "set": { "flags.ch05_vended": true } }
+    ] },
+    { "shop": "ch05_vending" }
+  ],
+
+  "ch05_bin_bottles": [
+    { "if": "!flags.ch05_recycled", "then": [
+      { "say": "Twenty espresso cups. They go in one at a time, because of the clinking.", "who": "narrator" },
+      { "sfx": "glass_tap" },
+      { "wait": 300 },
+      { "sfx": "glass_tap" },
+      { "say": "Ticket closed. Let us return upstairs and celebrate asynchronously.", "who": "phoenix", "portrait": "phoenix_cyan" },
+      { "set": { "flags.ch05_recycled": true } },
+      { "refresh": true },
+      { "end": true }
+    ] },
+    { "say": "BOTTLES. They are lying down, so as not to fall.", "who": "narrator" }
+  ],
+
+  "ch05_bin_paper": [
+    { "if": "!flags.ch05_recycled", "then": [{ "say": "PAPER. The cups are not paper. Somebody waxed them.", "who": "narrator" }, { "end": true }] },
+    { "if": "!flags.ch05_linerNotes", "then": [
+      { "say": "Under the paper: a demo. No case.", "who": "narrator" },
+      { "say": "THE NOTICES. THIRTY DAYS (DEMO).\nBASS: DALE NIXON.", "who": "narrator" },
+      { "give": { "item": "credit_ch05" } },
+      { "set": { "flags.ch05_linerNotes": true } },
+      { "if": "!inventory.has('credit_ch04')", "then": [
+        { "say": "And a bracket, printed, folded in four. THE ROOT CANALS, WITHDREW. BASS: DALE NIXON.", "who": "narrator" },
+        { "give": { "item": "credit_ch04" } }
+      ] },
+      { "say": "Dale Nixon is an optimal resource.", "who": "phoenix", "portrait": "phoenix_cyan" }
+    ], "else": [
+      { "say": "PAPER. Mostly notices about the paper.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch05_bin_feelings": [
+    { "say": "FEELINGS. It is empty. It has been emptied.", "who": "narrator" }
+  ],
+
+  "ch05_washer": [
+    { "say": "A washing machine. It is on. It is being very brave about it.", "who": "narrator" }
+  ],
+
+  "ch05_street_door": [
+    { "say": "\"Residents are asked to thrive indoors.\"", "who": "narrator" }
+  ],
+
+  "ch05_boiler_door": [
+    { "if": "flags.ch05_boilerDone", "then": [
+      { "say": "DO NOT. It is quiet in there.", "who": "narrator" }
+    ], "else": [
+      { "say": "DO NOT. That is all it says. Something behind it is humming one note.", "who": "narrator" },
+      { "choice": [{ "text": "[Do]", "then": [{ "battle": "ch05_boiler", "onWin": [{ "set": { "flags.ch05_boilerDone": true } }, { "say": "It is quiet. A tenant somewhere begins to cry.", "who": "narrator" }, { "give": { "chops": 1, "who": ["lucky", "phoenix", "diego", "sticky"] } }] }] }, { "text": "[Do not]" }], "cancelIndex": 1 }
+    ] }
+  ],
+
+  "ch05_downstairs_enter": [
+    { "if": "!flags.ch05_downIn", "then": [{ "set": { "flags.ch05_downIn": true } }, { "wait": 700 }, { "emote": { "who": "player", "type": "…" } }] }
+  ],
+
+  "ch05_down_bowl": [
+    { "say": "NO, it says. It is full.", "who": "narrator" }
+  ],
+
+  "ch05_down_flyers": [
+    { "say": "Flyers. A wall of them, not posted yet.", "who": "narrator" }
+  ],
+
+  "ch05_down_hole": [
+    { "say": "A hole in the ceiling. Look up.", "who": "narrator" },
+    { "say": "That is your kitchen.", "who": "narrator" },
+    { "set": { "flags.ch05_downstairs": true } }
+  ]
+}

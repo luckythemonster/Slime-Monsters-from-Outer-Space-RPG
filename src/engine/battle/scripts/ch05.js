@@ -119,5 +119,87 @@ function ch05_the_audit() {
   };
 }
 
-export const CH05_SCRIPTS = { ch05_the_audit };
+/**
+ * THE OSMIUM DOZEN (docs/chapters/CH05_DESIGN.md, BOSS 2). The rules are the model's (Hush.js); this is what is said.
+ * Nobody talks. The tips say what the hands do, once each.
+ */
+function ch05_osmium_dozen() {
+  return {
+    onStart(m) {
+      m.toast('There is nothing to hear. The lamp is the beat. Every arrow is a machine about to sound.', TIP);
+      m.toast('LEFT stomps a closed one. UP smothers an open one. RIGHT rips the wires.', TIP);
+      m.toast('Late, early or wrong lights a letter. Ten letters and the building hears it.', TIP);
+    },
+    onHushWave(m, n) {
+      m.toast(n === 1 ? 'Four more. These take two each.' : 'The last four. Three each.', TIP);
+    },
+    onHushLast(m) {
+      m.toast('Do not move.', TIP);
+    },
+  };
+}
+
+/** `ch05_second_floor`: two Decibel Meters and a Smart Lock. What a lit letter costs, said once. */
+function ch05_second_floor() {
+  return {
+    onStart(m) {
+      m.text('The second floor. Two meters and a lock. They were installed for your comfort.');
+      m.toast('A Decibel Meter hits harder for every letter that is lit. Quiet starves it.', TIP);
+      const sticky = m.find('sticky');
+      const kit = sticky ? m.riffMenu(sticky.uid).filter((r) => r.id === 'stomp' || r.id === 'smother').map((r) => r.id.toUpperCase()) : [];
+      m.toast(`${kit.length ? `${kit.join(' and ')} light nothing` : "Phoenix's MEMO lights nothing"}. TUNE puts a letter out.`, TIP);
+    },
+  };
+}
+
+/** `ch05_recycling`: a Suggestion Box between two Decibel Meters. */
+function ch05_recycling() {
+  return { onStart(m) { m.text('A Suggestion Box. It has been full since the building went up.'); } };
+}
+
+/** What the Boiler's word drops to when it vents. */
+export const BOILER_REST = 3;
+
+/**
+ * `ch05_boiler`: one enemy, one note. It lights two letters at the end of every round. The tenth letter is not a Shush in
+ * here: it is the vent, on everyone, and the word drops to three.
+ */
+function ch05_boiler() {
+  let full = false;
+  let venting = false;
+  return {
+    onStart(m) {
+      m.text('It has been humming one note since the building went up. Nobody ever audited it.');
+      m.toast('The Boiler lights two letters a round. When the word is full, it vents. TUNE puts letters out.', TIP);
+    },
+    onRoundEnd(m) {
+      const b = m.living('enemy')[0];
+      if (!b || !m.noise) return;
+      m.text('One note.');
+      m.emit({ type: 'sfx', name: 'amp_hum' });
+      // The round's end puts the map's `decay` out: this is on top of that, so the note really is two a round.
+      m.addNoise(2 + (m.noise.decay || 0), 'boiler');
+      if (full) vent(m, b);
+    },
+    onNoise(m, letters) {
+      if (letters < m.noise.max) return;
+      m.noise.pending = false;
+      full = true;
+    },
+    onAction(m) {
+      const b = m.living('enemy')[0];
+      if (full && b) vent(m, b);
+    },
+  };
+  function vent(m, b) {
+    if (venting) return;
+    venting = true;
+    full = false;
+    m.addNoise(BOILER_REST - m.noise.letters, 'vent');
+    m.act(b.uid, { cmd: 'skill', skill: 'vent' });
+    venting = false;
+  }
+}
+
+export const CH05_SCRIPTS = { ch05_the_audit, ch05_second_floor, ch05_recycling, ch05_boiler, ch05_osmium_dozen };
 export default CH05_SCRIPTS;
