@@ -10,6 +10,7 @@ import { EQUIP_SLOTS, isLocked } from '../engine/Party.js';
 import { riffs as RIFFS } from '../engine/battle/data.js';
 import { isBenched } from '../engine/battle/setup.js';
 import { BENCH_NOTE, benchNoteVar } from '../engine/EventRunner.js';
+import { isEmptied, EMPTIED, EMPTIED_HINT } from '../engine/Collision.js';
 import { tabsPage } from '../engine/Tabs.js';
 import { runOptions } from '../ui/Options.js';
 
@@ -207,9 +208,10 @@ export default class MenuScene extends Phaser.Scene {
       const slotItems = EQUIP_SLOTS.map((slot) => {
         const id = m.equip[slot];
         const def = id ? eq[id] : null;
-        const label = slotRow(SLOT_LABEL[slot], nameOf(id));
+        const lost = isEmptied(this.state, m, slot);
+        const label = slotRow(SLOT_LABEL[slot], lost ? EMPTIED : nameOf(id));
         const cut = label.endsWith('…');
-        return { label, hint: def ? `${cut ? `${def.name}. ` : ''}${def.desc || ''}` : 'Nothing on.' };
+        return { label, hint: def ? `${cut ? `${def.name}. ` : ''}${def.desc || ''}` : lost ? EMPTIED_HINT : 'Nothing on.' };
       });
       const si = await this.ui.menu(slotItems, { x: 128, y: 108, cancelable: true });
       if (this.closed || si < 0) continue;

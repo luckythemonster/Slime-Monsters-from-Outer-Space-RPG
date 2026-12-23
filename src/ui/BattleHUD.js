@@ -9,7 +9,7 @@
 // mark, BAJONKA's legend on the edge of Lucky's command window and the deadline tag on the party window's.
 import Phaser from 'phaser';
 import Window from './Window.js';
-import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, wrapWords, DEPTH as UI_DEPTH } from './theme.js';
+import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, plateName, wrapWords, DEPTH as UI_DEPTH } from './theme.js';
 import { UI_KEY } from './atlas.js';
 import { services } from '../engine/services.js';
 import { scaleMs, WIDTH } from '../config.js';
@@ -502,12 +502,14 @@ export default class BattleHUD {
       const y = L.y + i * L.gap;
       let p = this.barPlates.get(c.uid);
       if (!p) {
-        const color = c.talk ? PALE_GREEN : 0xf8f8f8;
+        // GRAVITY is the color of a boss's bar whoever talks to it: nothing moves it.
+        const talks = c.talk && !(c.traits && c.traits.unmoved);
+        const color = c.traits && c.traits.unmoved ? 0xd83030 : talks ? PALE_GREEN : 0xf8f8f8;
         const back = s.add.rectangle(L.x, y, L.w, L.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.strip);
         const frame = s.add.rectangle(L.x + 3, y + 3, L.barW, L.barH, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0xf8f8f8);
         const fill = s.add.rectangle(L.x + 4, y + 4, 0, L.barH - 2, color, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
         const num = s.add.text(L.x + L.w - 3, y + 2, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.strip + 2);
-        const label = s.add.text(L.x + 3, y + 11, String(c.bar.id).slice(0, 10), textStyle(c.talk ? '#a8f0b8' : COLORS.text)).setDepth(DEPTH.strip + 2);
+        const label = s.add.text(L.x + 3, y + 11, String(c.bar.id).slice(0, 10), textStyle(talks ? '#a8f0b8' : COLORS.text)).setDepth(DEPTH.strip + 2);
         p = { objs: [back, frame, fill, num, label], fill, num, y: -1 };
         this.barPlates.set(c.uid, p);
       }
@@ -945,7 +947,10 @@ export default class BattleHUD {
   setSchedule(who, moves) {
     const s = this.scene;
     this.schedules = this.schedules || new Map();
-    if (moves && moves.length) this.schedules.set(who, moves); else this.schedules.delete(who);
+    const of = this.model.find(who);
+    // One whose bar is the clock has no list: the chord is written behind the band, a letter at a time (Chapter 6).
+    const listed = !(of && of.traits && of.traits.unmoved);
+    if (listed && moves && moves.length) this.schedules.set(who, moves); else this.schedules.delete(who);
     for (const o of this.scheduleObjs || []) o.destroy();
     this.scheduleObjs = [];
     const first = [...this.schedules.entries()].find(([uid]) => { const c = this.model.find(uid); return c && this.model.isAlive(c); });
@@ -1030,7 +1035,7 @@ export default class BattleHUD {
   refreshStatus() {
     const members = this.model.party().slice(0, 4);
     this.statusRows.forEach((row, i) => {
-      const c = members[i];
+      const c = this.oneLine ? null : members[i];
       if (row.icon) { row.icon.destroy(); row.icon = null; }
       if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); if (row.hpSmall) row.hpSmall.setText('').setVisible(false); return; }
       const color = c.ko ? COLORS.disabled : (c.uid === this.activeUid ? COLORS.yellow : (c.hp * 4 < c.maxHp ? COLORS.pink : COLORS.text));
@@ -1054,6 +1059,14 @@ export default class BattleHUD {
       else if (st) row.icon = this.scene.add.text(LAYOUT.status.iconX, row.y, st === 'TUNING' ? 'T' : st[0], textStyle(COLORS.yellow)).setDepth(DEPTH.text);
       else if (c.uid === this.activeUid && hasFrame(this.scene, 'cursor')) row.icon = this.scene.add.image(LAYOUT.status.iconX, row.y, UI_KEY, 'cursor').setOrigin(0, 0).setDepth(DEPTH.text);
     });
+  }
+
+  /** The end of the Sludge Duel: one window the width of the screen, one line in it, and nobody's HP. */
+  showOneLine() {
+    this.oneLine = true;
+    this.statusWin.setVisible(false);
+    this.commandWin.setSize(LAYOUT.status.x + LAYOUT.status.w - LAYOUT.command.x, LAYOUT.command.h);
+    this.refreshStatus();
   }
 
   /** ui atlas frame for a status id (the status table names it), or null. */
@@ -1094,7 +1107,7 @@ export default class BattleHUD {
     }
     // The window is as wide as the name needs (never narrower than the pixel map's 128), and stops short of the meter.
     const cols = colsIn(LAYOUT.meter.x - 8 - L.x); // 15
-    const label = String(name).slice(0, cols);
+    const label = plateName(name, cols);
     const second = tag ? String(tag).slice(0, cols) : '';
     const w = Math.max(L.w, Math.max(label.length, second.length) * CHAR_W + 16);
     const h = L.h + (second ? LINE_H : 0);
@@ -1147,7 +1160,7 @@ export default class BattleHUD {
     const legend = commands.find((c) => c.legend) || null;
     let viaCancel = null;
     const menu = new CursorMenu(this, {
-      x: L.x, y: L.y, w: L.w, h: L.h, items, cols: short ? 1 : 2, rows: 3, selected: Math.max(0, order.indexOf(selected)), cancelable: false, win: this.commandWin,
+      x: L.x, y: L.y, w: this.oneLine ? this.commandWin.fullW : L.w, h: L.h, items, cols: short ? 1 : 2, rows: 3, selected: Math.max(0, order.indexOf(selected)), cancelable: false, win: this.commandWin,
       rowH: L.rowH, colW: short ? null : L.colW, textDy: 0, // rows y 168 / 184 / 200, cursor columns x 16 / 64
       onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else if (short && it.desc) this.showMessage(it.desc); else this.clearMessage(); },
       onCancel: legend ? (m) => {

@@ -66,6 +66,10 @@ import ch04_main_stage from './ch04_main_stage.js';
 import ch04_quantized from './ch04_quantized.js';
 import band_monsters_138 from './band_monsters_138.js';
 import ch04_lot from './ch04_lot.js';
+// Chapter 6: Kurt tuning, Kurt playing, and what the synth plays after
+import ch06_tuning from './ch06_tuning.js';
+import ch06_one_chord from './ch06_one_chord.js';
+import ch06_resolve from './ch06_resolve.js';
 
 export const SONGS = Object.freeze({
   title, snow, battle,
@@ -78,6 +82,7 @@ export const SONGS = Object.freeze({
   ch03_dock, ch03_library, ch03_stacks, ch03_rat_fight, ch03_alibi_set, ch03_great_tuber,
   ch03_yachts, ch03_service, ch03_keynote, ch03_sticky_case, battle_138, win_sting_138, win_sting_open, win_sting_last, band_eclipse_of_liberation_138,
   ch04_strip, ch04_bajonka, ch04_backstage, ch04_bring_it_back, ch04_main_stage, ch04_quantized, band_monsters_138, ch04_lot,
+  ch06_tuning, ch06_one_chord, ch06_resolve,
 });
 
 export const ALIASES = Object.freeze({

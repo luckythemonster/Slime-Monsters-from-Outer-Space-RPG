@@ -957,3 +957,25 @@ kayyayak
 kaaaaaak
 kkkkkkkk
 .k....k.
+
+# REVERENT: two hands, together.
+region icon_reverent:
+...kk...
+..kLLk..
+..kLLk..
+.kLkkLk.
+.kLkkLk.
+kLLkkLLk
+kjjkkjjk
+.kk..kk.
+
+# GRINDING: a gear, and what comes off it.
+region icon_grinding:
+..kk..y.
+.kmmk.oy
+kmLLmky.
+kLkkLk..
+kLkkLk.y
+kmLLmko.
+.kmmk..y
+..kk..o.

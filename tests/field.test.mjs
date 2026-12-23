@@ -15,6 +15,10 @@ import { beamAt, beamHits } from '../src/engine/Beams.js';
 import { Chatter, current } from '../src/engine/Chatter.js';
 import { PUDDLE_FLAG, canPour, isGap, isPuddle } from '../src/engine/Puddle.js';
 import { stepMs } from '../src/config.js';
+import { LEAN_PERIOD, WALK_DOWN, flipped, leanStepMs, makeClock, slideAll, tickClock } from '../src/engine/Lean.js';
+import { EMPTIED, applyCollision, isEmptied } from '../src/engine/Collision.js';
+import { slotRows } from '../src/engine/SaveSlots.js';
+import { services } from '../src/engine/services.js';
 import { VIOLATIONS, PAGES, CASES, STAMPS, PAGES_PER_STAMP, COUNTS, stampPage } from '../src/engine/Paperwork.js';
 import { optionRows } from '../src/ui/Options.js';
 import { evaluate } from '../src/engine/Conditions.js';
@@ -314,6 +318,89 @@ group('the grievance: the by-laws and the row in Options', (check) => {
   const settings = { values: { timing: 'normal', difficulty: 'normal', music: 5, sfx: 5, textSpeed: 'normal' } };
   const has = (st) => optionRows(settings, st).some((r) => r.label === 'NOTARIZE');
   check(!has(null) && !has(state()) && !has(state({}, { ch05_grievance: true })) && has(state({}, { ch05_grievance: true, embargo: true })), 'the row is there while the form is, and not after the embargo');
+});
+
+group('the lean: the clock and the walk', (check) => {
+  const c = makeClock({ start: 'right' });
+  const seen = [];
+  for (let ms = 0; ms < LEAN_PERIOD * 2 + 500; ms += 100) { const ev = tickClock(c, 100); if (ev) seen.push(`${ev}@${ms + 100}:${c.down}`); }
+  check(seen.join() === 'warn@10000:right,flip@12000:left,warn@22000:left,flip@24000:right', `a warning, then the turn: ${seen.join()}`);
+  const stalled = makeClock();
+  tickClock(stalled, 60000);
+  check(stalled.ms === 100, 'a stalled tab does not turn the floor');
+  const walk = stepMs('walk');
+  check(leanStepMs('walk', 'left', 'left') === Math.round(walk / WALK_DOWN) && leanStepMs('walk', 'right', 'left') === Math.round(walk * 1.5) && leanStepMs('walk', 'up', 'left') === walk, 'half again as fast down, two thirds up, and across is across');
+  check(['left', 'right', 'up', 'down'].every((d) => flipped(flipped(d)) === d && flipped(d) !== d), 'the other way is the other way');
+});
+
+group('the lean: what slides', (check) => {
+  const room = (w) => (x, y) => x < 1 || x > w || y < 1 || y > 5;
+  let r = slideAll([{ id: 'a', x: 1, y: 2 }, { id: 'b', x: 3, y: 2 }, { id: 'c', x: 2, y: 4 }], [], 'right', room(8));
+  check(r.things.get('b').x === 8 && r.things.get('a').x === 7 && r.things.get('c').x === 8, 'to the wall, and against each other');
+  r = slideAll([{ id: 'w', x: 1, y: 3, w: 2, h: 2 }], [], 'right', (x, y) => room(8)(x, y) || (x === 6 && y === 2));
+  check(r.things.get('w').x === 4, `a wide thing stops for anything in either of its rows: ${r.things.get('w').x}`);
+  r = slideAll([{ id: 'a', x: 1, y: 2 }], [{ id: 'player', x: 4, y: 2 }], 'right', room(8));
+  check(r.people.get('player').x === 8 && r.things.get('a').x === 7, 'a person in the way goes ahead of it, and it stops against them');
+  r = slideAll([{ id: 'a', x: 1, y: 2 }], [{ id: 'player', x: 4, y: 3 }], 'right', room(8));
+  check(r.people.get('player').n === 0, 'nobody else is moved');
+  r = slideAll([{ id: 'a', x: 8, y: 2 }], [{ id: 'player', x: 3, y: 2 }, { id: 'npc', x: 2, y: 2 }], 'left', room(8));
+  check(r.people.get('npc').x === 1 && r.people.get('player').x === 2 && r.things.get('a').x === 3, `two people in the way: ${JSON.stringify([...r.people])}`);
+  const there = slideAll([{ id: 'a', x: 8, y: 2 }], [], 'left', room(8)).things.get('a');
+  check(there.x === 1 && slideAll([{ id: 'a', x: there.x, y: 2 }], [], 'right', room(8)).things.get('a').x === 8, 'there and back');
+});
+
+group('what the collision takes', (check) => {
+  const s = state();
+  const save = JSON.parse(readFileSync(path.join(DATA, '..', '..', 'tests', 'fixtures', 'ch06_start.json'), 'utf8'));
+  s.fromJSON(save);
+  const eq = gameData.equipment;
+  s.party.equip('lucky', 'red_strat'); // not theirs, and nothing here reads whose hand it is in
+  s.party.equip('lucky', 'thrift_telecaster');
+  s.party.equip('lucky', 'sticker_slime');
+  s.party.equip('diego', 'smoker_cab');
+  s.party.equip('sticky', 'band_sticker');
+  s.party.equip('lucky', 'slime_sunglasses');
+  s.inventory.remove('slime_sunglasses', 1);
+  for (const id of ['denim_vest', 'pbass_copy', 'brians_strat', 'pedalboard_2000', 'pizza_slice']) s.inventory.add(id, 1);
+  const before = s.party.toJSON();
+  const gone = applyCollision(s);
+  const on = (id) => s.party.get(id).equip;
+  check(on('lucky').instrument === null && isEmptied(s, s.party.get('lucky'), 'instrument') && EMPTIED === '—', "Lucky's slot is empty, and it says so with the long dash");
+  check(on('phoenix').instrument === 'synth' && !isEmptied(s, s.party.get('phoenix'), 'instrument'), 'Phoenix has the synth');
+  check(on('diego').instrument === before[2].equip.instrument && on('sticky').instrument === before[3].equip.instrument, "Diego's Strat and Sticky's sticks stay");
+  check(on('diego').rig === null && isEmptied(s, s.party.get('diego'), 'rig'), 'every rig goes');
+  check(on('lucky').wear === 'slime_sunglasses' && on('phoenix').wear === 'black_turtleneck' && on('diego').wear === 'black_turtleneck', 'what somebody has on stays on');
+  check(on('lucky').sticker === null && s.inventory.has('sticker_slime') && on('sticky').sticker === 'band_sticker', 'a sticker on a lost instrument is back on the sheet; the others stay where they are');
+  const left = s.inventory.toJSON().map((e) => e.id);
+  check(!left.some((id) => eq[id] && ['wear', 'rig'].includes(eq[id].slot)), `no wear and no rig in the bag: ${left.filter((id) => eq[id]).join()}`);
+  check(!left.includes('pbass_copy') && left.includes('brians_strat') === !(eq.brians_strat.who || []).some((w) => ['lucky', 'phoenix'].includes(w)), 'their spare instruments go too');
+  check(!left.includes('folding_table') && gone.includes('folding_table'), 'the Folding Table goes');
+  const keys = save.inventory.map((e) => e.id).filter((id) => !eq[id] && id !== 'folding_table');
+  check(keys.every((id) => left.includes(id)) && left.includes('pizza_slice') && left.includes('pothole_invoice'), 'every other key item and everything to eat stays');
+  check(s.money === save.money && s.party.get('lucky').chops === 11 && s.party.get('lucky').nodes.join() === 'long_leg,puddle' && s.words.length === save.words.length, 'the money is not this scene, and nobody forgets anything');
+  check(s.party.members.every((m) => m.hp <= s.party.stats(m.id).maxHp && m.amp <= s.party.stats(m.id).maxAmp), 'nobody has more than they can hold');
+  check(applyCollision(s).filter((id) => id !== 'synth').length === 0 && on('phoenix').instrument === 'synth', 'and twice takes nothing more');
+  const bare = state();
+  bare.inventory.fromJSON([]);
+  applyCollision(bare);
+  check(bare.party.get('lucky').equip.instrument === null, 'an empty bag is no trouble');
+});
+
+group('DISC 2 on a save row', (check) => {
+  const mem = new Map();
+  const storage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  const s = new GameState(gameData, storage).newGame();
+  services.data = { ...gameData, maps: { m: { name: 'An asteroid' } } };
+  s.map = 'm'; s.chapter = 6;
+  s.save(1);
+  s.flags.disc2 = true;
+  s.save(2);
+  const rows = slotRows(s);
+  check(/^PAGE 1 {2}CH6 /.test(rows[0].label) && /^DISC 2 {2}CH6 /.test(rows[1].label), `${rows[0].label} | ${rows[1].label}`);
+  check(rows[0].label.length === rows[1].label.length && rows[0].label.slice(6) === rows[1].label.slice(6), 'the same six columns');
+  check(/^An asteroid/.test(rows[0].hint) && /^PAGE 2: An asteroid/.test(rows[1].hint), `the hint keeps the page: ${rows[1].hint}`);
+  check(/^PAGE 3/.test(rows[2].label), 'an unsigned page is on neither disc');
+  services.data = null;
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

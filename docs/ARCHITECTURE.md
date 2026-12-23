@@ -37,6 +37,7 @@ src/
     FreefallScene.js        special full-screen cutscene (Planet California → Minneapolis)
     ViewportScene.js        special full-screen cutscene: the pod bay viewport, Planet California turning, narrated
     ParkingScene.js         the parking minigame, two variants: the van and the combine (section 5.1, `scene`)
+    IntermissionScene.js    the end of Disc 1: ten seconds, the cartridge card, the save row typed over (section 8.6)
     GameOverScene.js        the game-over jingle and screen; confirm returns to Title
   engine/
     services.js             the shared service registry (section 12.1)
@@ -49,6 +50,8 @@ src/
     TextVars.js             `{var:name}` text markup, shared by the dialogue box, the runner and the data tests
     MapLoader.js            map JSON (section 4) → Phaser tilemap layers + entity objects
     Entities.js             Player / NPC / MapEnemy sprite classes (grid-aware movement)
+    Lean.js                 a floor that leans: the clock, what slides where, walking speed (section 4). The rules are pure
+    Collision.js            what the collision takes, once (section 5.1, `take`). Pure
     Gear.js                 gear layers: what a party member has equipped, drawn on their sprite (section 3.1)
     Input.js                unified keyboard + gamepad → logical actions
     Audio.js                a silent shim with the AudioEngine method names, and a guarded call
@@ -125,7 +128,7 @@ tests/
   extensions.mjs            the engine and UI extensions, on the dev maps
   content_a.mjs  content_b.mjs  content_c.mjs    Chapter 1 walkthroughs, by section
   chapter1.mjs  chapter1_wrong.mjs               Chapter 1: the honest playthrough and its wrong-path twin
-  chapter2.mjs  chapter2_wrong.mjs               Chapter 2: the same pair
+  chapter2.mjs  chapter2_wrong.mjs               Chapter 2: the same pair. Chapters 3 to 6 have it too, with a chapterN_engine.mjs
   battle.mjs                real battles through the command windows
   audio.mjs                 the audio engine (`audio-harness.html`)
   ui.mjs                    the UI service, with real key events (`ui-harness.html`)
@@ -308,6 +311,8 @@ Rules:
 - `"puddle": { "low": [[4, 6]] }` lists the map's gaps, tiles only a puddle can be on, solid or not (`src/engine/Puddle.js`). While `flags.ch05_puddle` is set the leader is a puddle: `lucky_puddle`, three quarters of a walk, no run, no followers, no meter, and confirm says "No hands." except on an entity with `"puddle": true`. With the `puddle` node Lucky pours into a faced gap and stands up again on open floor.
 - `"beams": { "condition", "lines": [{ "axis": "x", "from", "to", "span", "period", "phase" }], "start", "say", "counter" }` is the scan (`src/engine/Beams.js`): lines that sweep the floor and put a puddle back under the last gap it was in. A gap hides it, and so does an open live text box, over screen rows 10 to 13.
 - `"chatter": [{ "condition", "gap", "loop", "lines": [{ "who", "text" }] }]` is talk that does not stop the player (`src/engine/Chatter.js`): the first set whose condition holds is said, a box at a time. `"underBox": [{ "flag", "text" }]` is what is said, once each, when a puddle is under one of those boxes; with `"who"` it waits for that speaker, and `"script"` runs a script in place of the note.
+- `"lean": { "condition", "start": "right", "period": 12000, "warn": 2000 }` is a floor that leans (`src/engine/Lean.js`). `start` is the downhill side on arrival. Every `period` ms of play it turns round, `warn` ms after a low note and falling dust; the clock holds while a window or a script is open. Walking downhill takes two thirds of the time, uphill half again as long. An entity with `"loose": true` slides until something stops it, pushing the player and solid NPCs ahead of it, and `"onSlide"` names a script to run once it has moved. `"stays": true` on an NPC means nothing pushes it. `tests/data.test.mjs` proves that every map's route is open in one lean or the other. `__slime.lean = 'off'` stops the clock.
+- `"drift": 3` on an entity sends it across the map at that many px a second (negative goes left), coming round again.
 - `"winSting": "quiet"` plays the four-chord win sting at a third of the volume on every fight started on the map (the Library).
 - `"next": [{ "if": "flags.ch04_midpoint && !flags.ch04_sawJudges", "hint": "Main Stage: the door top right.", "at": [30, 2] }, ...]` is the NEXT line (`src/engine/NextLine.js`): the first entry whose `if` holds is shown at the foot of the screen as NEXT: and its hint, and a yellow arrow bobs over `at`. It shows only while the player is in control and not while a `solo` is on. A hint fits two lines of 30 columns with NEXT: in front of it; `tests/data.test.mjs` checks that and that Chapter 4's route says something at every step. `"hint": null` says nothing on purpose.
 - `"variants": [{ "if": "flags.ch05_day29", "legend": { "~": null, ".": "wood_floor_clean" } }]` is the same room on another day: while `if` holds when the map loads, those legend characters draw another tile, or nothing (`mapToday` in `MapLoader.js`).
@@ -377,6 +382,18 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"practice": true}` | Open the PRACTICE page (the first chop does, once). |
 | `{"drill": {"text": "Sticky counts THREE, THREE, THREE, TWO, TWO."}}` | The thirteen-step drill (`src/ui/GridDrill.js`): the lamp over a tip box, on the playing song's clock when it is in thirteen. A confirm near an accent lights its pip; nothing is scored. A confirm after one full bar closes it. Skipped under `?fast=1` and on auto-advance (`__slime.drill = 'play'` opens it anyway, and it closes itself on auto-advance). |
 | `{"title": true}` / `{"title": {"fade": 1000}}` | Chapter end: fade to black (default 1000 ms, honours `?fast=1`), close every widget, stop Explore and its sub-scenes and start Title with CONTINUE enabled — the page the preceding `save` initialed is the most recent save, so it is what CONTINUE loads, or where its page list puts the cursor when more than one page is initialed (`src/engine/SaveSlots.js` builds the rows for both menus). Ends the script. |
+
+Chapter 6 adds these.
+
+| Command | Meaning |
+|---|---|
+| `{"lean": "turn"}` / `{"lean": "settle"}` | On a map that leans: the low note and the turn, now. / Something has just come loose and goes to the bottom of the floor as it is. |
+| `{"sprite": {"who": "player", "sheet": "lucky_resolve", "wipe": 5, "ms": 900}}` | `wipe` brings the new sheet up over the old one from the feet, in that many steps. |
+| `{"insert": {"equip": ["phoenix", "lucky"]}}` | The EQUIP page as an insert: each name and what is in their INSTRUMENT slot. |
+| `{"take": {"collision": true}}` | What the collision takes (`docs/PROGRESSION.md`), once. An emptied slot sets `vars.emptied_<id>_<slot>` and reads a long dash until something goes in it. |
+| `{"caption": "END OF DISC 1.", "style": "corner"}` | A caption in the bottom right corner, with the picture still up. |
+| `{"card": {"tilt": 4}}` | The title hangs crooked by that many degrees. The letters stay upright and step down the slope. |
+| `{"scene": "intermission", "data": {"from": "card"}}` | The end of Disc 1 (section 8.6). `from: "card"` skips the dark. |
 
 ### 5.2 Script hooks
 
@@ -460,7 +477,10 @@ SFX are code recipes (`sfx.js`): `cursor, confirm, cancel, text_blip, hit, crit,
 level_up, item, door, sneeze, feedback, drum_hit, cymbal, ko, flee, save`. Chapter 2 adds `thruster, door_soft, toll_chime,
 bonk_hull, validate, squelch_big, fuzz_click, lock_on, zap, roof_boom, rifle_clatter, clipboard_slap, phone_buzz, crash_big`.
 Chapter 3 adds `shush, letter_on, squeak, tick, stamp, whisper, page_turn, tick_138, table_clack, stool_scrape,
-tin_clank, scribble, book_slide`. Every recipe lasts 3 seconds or less.
+tin_clank, scribble, book_slide`. Chapter 6 adds `lean_low, lean_slide, cups, letter_land, rust_sheet, sticky_spark,
+yacht_jump, pod_air, adjuster_stamp, cloth_pat`. Every recipe lasts 3 seconds or less.
+
+`audio.cutAll()` stops every voice at once, tails included.
 
 **Thirteen.** A song may set `beatsPerBar: 13` with `stepsPerBeat: 2` and `accents: [1, 4, 7, 10, 12]`, 1-based steps that
 must start on 1 (`validateSong` refuses anything else). `beatInfo()` then carries `accents`. `BeatClock.gridAccents(info)`
@@ -728,6 +748,31 @@ and `decide()` holds the enemy to it).
   stops on, which sets `flags.ch05_sawNotarize`. Under `?fast=1` it fills itself in; `__slime.paperwork = 'play'` leaves
   it to the keys.
 
+### 8.6 Chapter 6 in the model
+
+- **The lean in a fight.** `m.setLean('party' | 'enemy' | null)`: PHYS thrown downhill does 1.5 times, uphill two thirds,
+  and the slip beside the SETLIST says whose round it is. NOISE does not care. The stairs' script turns it every round.
+- **The deductible.** `traits.deductible: 30` comes off the front of every hit by a combatant. A hit under it prints 0.
+  `m.setDeductible(target, n)` raises it and writes the slip.
+- **Unmoved.** `traits.unmoved: "ch06_dealt"` prints every hit at its real value and takes nothing. The total is
+  `m.dealt` and the save var the trait names. `traits.sink: 38` stands a sprite that many px lower. The bar is the
+  enemy's own and only its script moves it (`changeBar` with `force`).
+- **REVERENT** and **GRINDING** are pinned by a script (`m.pin`, `m.unpin`) and nothing cures them. A status with
+  `keepsTurn` lets every turn go by and calls `onSkip(m, actor, id)`. GRINDING takes 5% of max HP at the end of a round
+  with no grid riff from its holder, and never the last point. **RESOLVED** is BRISTLING's ATK with DEF left alone.
+- **A loan.** `"loan": {"lucky": ["heavier_riff"]}` on an encounter puts a riff at the top of that member's list for the
+  fight. `ramp: {"add": 80, "keep": true}` adds for every use this fight, in a row or not, with no ceiling.
+- **The last command.** `m.setFinale({ who, id, label, move })` empties the SETLIST and leaves one line in one member's
+  window, over the full width. Pressing it plays `move` and calls `onFinale(m, actor, dealt)`. `noLose` with an `onWipe`
+  hook is a fight that a fallen band still sees the end of.
+- **The cut.** `"endCut": true` on an encounter: the fight ends on a frame. The picture and every voice stop together,
+  with no sting, no rewards window and no fade, and the black holds until a script lifts it.
+- **The end of Disc 1.** The script applies the collision, sets `flags.disc2` and `vars.resumeAt`, and autosaves before
+  `IntermissionScene` opens, so quitting in the dark loses nothing. CONTINUE runs the script `vars.resumeAt` names
+  (`nextChapterEntry`), and that script clears it. While `flags.disc2` is set `slotRows` writes DISC 2 where PAGE n was
+  and moves the page number to the hint.
+- Tests can stop the lean (`__slime.lean = 'off'`), and `__slime.beat`, `.grid` and `.seed` work as before.
+
 ## 9. Debug API (required; tests depend on it)
 
 Installed by `src/engine/Debug.js` on `window.__slime`:
@@ -769,6 +814,7 @@ window.__slime = {
   drill: null,                  // 'play' opens the drill even under ?fast=1 and auto-advance
   networking: null,             // 'sincere' | 'jargon' resolves the networking scene at once; null plays it (?fast=1 makes the
                                 // pitch itself); 'play' always plays it
+  lean: null,                   // 'off' stops the clock of a floor that leans
   seed: null,                   // a number fixes every fight's dice (engine/battle/rng.js); null rolls on the clock
   deadline(seconds),            // the deadline tag { text, live, urgent, out, left }, or null; a number puts that many seconds on it
   settings,                     // services.settings: Options values and the game-over count (smfos.settings, smfos.meta)

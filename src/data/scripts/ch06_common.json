@@ -1,0 +1,104 @@
+{
+  "ch06_save": [
+    { "if": "flags.ch06_noticeSeen", "then": [
+      { "say": "She got here first. She has the clipboard.", "who": "narrator" }
+    ], "else": [
+      { "say": "Bajonka. She is by the sofa. Neither of them has moved.", "who": "narrator" }
+    ] },
+    { "save": { "prompt": "INITIAL HERE. HOLD ON.", "pages": true} }
+  ],
+
+  "ch06_look_coupon": [
+    { "say": "The coupon. It is dark. The screw is still there.", "who": "narrator" }
+  ],
+
+  "ch06_look_shelf": [
+    { "say": "The shelf. Nobody is on it.", "who": "narrator" }
+  ],
+
+  "ch06_look_window": [
+    { "insert": { "sprite": "obj_window_planet", "text": "The sky. It has a planet in it. You can see roads." } }
+  ],
+
+  "ch06_look_fridge": [
+    { "say": "The fridge. It is open. Everything in it is on one shelf.", "who": "narrator" },
+    { "say": "My brain thinks it was one shelf before.", "who": "phoenix" }
+  ],
+
+  "ch06_look_crater": [
+    { "if": "flags.ch06_depositHeld", "then": [
+      { "say": "The crater. It is on the list.", "who": "narrator" }
+    ], "else": [
+      { "say": "The crater. It has been mopped.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch06_look_patch": [
+    { "say": "It fits. It is a refrigerator door. It fits.", "who": "narrator" }
+  ],
+
+  "ch06_look_loose": [
+    { "say": "A coffee table. It has made up its mind for now.", "who": "narrator" }
+  ],
+
+  "ch06_look_cups": [
+    { "say": "Twenty cups in one bag. That was the plan for if anything happened.", "who": "narrator" }
+  ],
+
+  "ch06_look_toaster": [
+    { "say": "Most of a toaster. It knows the room better than anybody.", "who": "narrator" }
+  ],
+
+  "ch06_look_amp": [
+    { "say": "They have never wanted to go to rehearsal this much.", "who": "narrator" }
+  ],
+
+  "ch06_look_bathroom": [
+    { "say": "Occupied. The sign has slid to the other side.", "who": "narrator" }
+  ],
+
+  "ch06_look_notice": [
+    { "insert": { "sprite": "obj_evac_notice", "text": "ALL RESIDENTS WERE EVACUATED ON DAY 28. IF YOU ARE READING THIS, YOU ARE IN ARREARS." } },
+    { "say": "My brain thinks they knocked. My brain thinks we were being quiet.", "who": "phoenix" }
+  ],
+
+  "ch06_look_diego": [
+    { "say": "It's a really big instrument, man. I think it's him.", "who": "diego" }
+  ],
+
+  "ch06_look_sticky": [
+    { "if": "flags.ch06_kicked && !flags.ch06_patched", "then": [
+      { "say": "WHIRR.", "who": "sticky" }
+    ], "else": [
+      { "say": "WHIR-CLANK.", "who": "sticky" },
+      { "say": "He is holding on to the floor by being Sticky.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch06_look_radiator": [
+    { "say": "The radiator. It is bolted down. It is the only one.", "who": "narrator" }
+  ],
+
+  "ch06_look_rack": [
+    { "say": "Other people's shoes, going back and forth.", "who": "narrator" }
+  ],
+
+  "ch06_look_phone": [
+    { "say": "A phone table. No phone. It is nailed to the floor, so somebody knew.", "who": "narrator" }
+  ],
+
+  "ch06_look_shannon": [
+    { "if": "flags.ch06_depositHeld && !flags.ch06_receipt", "then": [
+      { "say": "Is there a receipt?", "who": "phoenix" },
+      { "say": "I've been sitting on something since I moved in.", "who": "shannon" },
+      { "sfx": "chair" },
+      { "say": "She lifts up an inch. She does not get up.", "who": "narrator" },
+      { "give": { "item": "deposit_receipt", "toast": "Got the Deposit Receipt." } },
+      { "insert": { "sprite": "obj_deposit_receipt", "text": "SECURITY DEPOSIT: $900. HELD." } },
+      { "set": { "flags.ch06_receipt": true} },
+      { "run": "ch06_deposit_count" }
+    ], "else": [
+      { "say": "I'm going to make a call. I need a radio with a door on it.", "who": "shannon" }
+    ] }
+  ]
+}

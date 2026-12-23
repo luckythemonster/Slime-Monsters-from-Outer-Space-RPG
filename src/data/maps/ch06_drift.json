@@ -1,0 +1,37 @@
+{
+  "id": "ch06_drift",
+  "name": "Where Minnesota was",
+  "tileset": "space",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "space",
+  "followers": false,
+  "encounters": {"rate": 0, "pool": []},
+  "legend": {".": "void", "a": "stars_a", "b": "stars_b", "c": "stars_c", "r": "asteroid_ground", "R": "asteroid_ground_b", "e": "asteroid_edge"},
+  "layers": {
+    "ground": [
+      "a..c....b....a..c....b....a..c....b....a",
+      "....c.b.a........c.b.a........c.b.a.....",
+      ".c........a.b.c........a.b.c........a.b.",
+      "..c..a....b....c..a....b....c..a....b...",
+      "....a..b..c......a..b..c......a..b..c...",
+      "..b...c....a...b...c....a...b...c....a..",
+      ".....b.....ca.....b.....ca.....b.....ca.",
+      "cba..........cba..........cba..........c",
+      "........................................",
+      "...abc..........abc..........abc........",
+      "b.....ac.....b.....ac.....b.....ac.....b",
+      "...b...a....c...b...a....c...b...a....c.",
+      ".a......c..b..a......c..b..a......c..b..",
+      "a..c....b....a..c....b....a..c....b....a"
+    ]
+  },
+  "spawn": {"x": 0, "y": 0, "facing": "down"},
+  "entities": [
+    {"id": "rock_a", "type": "object", "sprite": "obj_space_rock", "x": 8, "y": 6, "solid": false, "drift": 2},
+    {"id": "rock_b", "type": "object", "sprite": "obj_space_rock", "x": 14, "y": 9, "solid": false, "drift": 3, "pose": "b"},
+    {"id": "lamp", "type": "object", "sprite": "obj_space_lamp", "x": 20, "y": 8, "solid": false, "drift": 1},
+    {"id": "billboard", "type": "object", "sprite": "obj_space_billboard", "x": 26, "y": 7, "solid": false, "w": 4, "drift": 2},
+    {"id": "rock_c", "type": "object", "sprite": "obj_space_rock_lane", "x": 35, "y": 6, "solid": false, "drift": 3}
+  ]
+}

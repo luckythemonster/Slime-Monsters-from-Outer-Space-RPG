@@ -21,13 +21,14 @@ export default class Card {
    * `aside` is a line somebody says to the card while it is up ({"who": "Lucky", "text": "Pick one.", "at": 1400}):
    * it shows in a strip at the bottom and nothing answers it. The card still leaves when it is done (CS3-02).
    * @param {{lines?: string[], sub?: string, pattern?: 'space'|'linoleum', sprite?: string, ms?: number, skipAfter?: number,
-   *          aside?: {who?: string, text: string, at?: number}}} opts
+   *          tilt?: number, aside?: {who?: string, text: string, at?: number}}} opts
+   * `tilt` hangs the title crooked, in degrees: letters stay upright and step down the slope a pixel at a time (CS6-02).
    */
-  show({ lines = [], sub = '', pattern = 'space', sprite = null, ms = 3600, skipAfter = 1200, aside = null } = {}) {
+  show({ lines = [], sub = '', pattern = 'space', sprite = null, ms = 3600, skipAfter = 1200, tilt = 0, aside = null } = {}) {
     return new Promise((resolve) => {
       this._resolve = resolve;
       this.state = 'open';
-      this.build({ lines, sub, pattern, sprite });
+      this.build({ lines, sub, pattern, sprite, tilt });
       const ui = this.ui;
       const hold = ui.textInstant ? Math.min(ms, 120) : ms;
       this._timer = ui.time.delayedCall(hold, () => this._close());
@@ -47,7 +48,7 @@ export default class Card {
     this.aside = { who, text };
   }
 
-  build({ lines, sub, pattern, sprite }) {
+  build({ lines, sub, pattern, sprite, tilt = 0 }) {
     const ui = this.ui;
     const d = DEPTH.CAPTION ?? DEPTH.DIALOGUE;
     const add = (o) => { this.objects.push(o); return o; };
@@ -84,7 +85,16 @@ export default class Card {
       if (sub) add(ui.add.rectangle(0, 144, SCREEN_W, 28, 0x141018, 0.88).setOrigin(0, 0).setDepth(d + 2));
     }
     const style = (color, size = 8) => ({ fontFamily: PIXEL_FONT, fontSize: `${size}px`, color, resolution: 1, align: 'center' });
+    const slope = Math.tan((tilt * Math.PI) / 180);
     lines.forEach((line, i) => {
+      if (slope) {
+        [...line].forEach((ch, c) => {
+          const x = SCREEN_W / 2 - line.length * 4 + c * 8;
+          const t = add(ui.add.text(x, 52 + i * 14 + Math.round((x + 4 - SCREEN_W / 2) * slope), ch, style('#ff5fd2')).setOrigin(0, 0).setDepth(d + 3));
+          t.setShadow(1, 1, '#141018', 0, false, true);
+        });
+        return;
+      }
       const t = add(ui.add.text(SCREEN_W / 2, 52 + i * 14, line, style('#ff5fd2')).setOrigin(0.5, 0).setDepth(d + 3));
       t.setShadow(1, 1, '#141018', 0, false, true);
     });
@@ -139,6 +149,6 @@ export default class Card {
   }
 
   debugState() {
-    return { type: 'card', state: this.state, aside: this.aside ? this.aside.text : null };
+    return { type: 'card', state: this.state, canSkip: !!this.canSkip, aside: this.aside ? this.aside.text : null };
   }
 }

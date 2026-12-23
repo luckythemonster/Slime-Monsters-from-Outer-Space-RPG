@@ -1,0 +1,63 @@
+{
+  "id": "ch06_roof",
+  "name": "The roof",
+  "tileset": "minneapolis",
+  "music": [
+    {"if": "flags.ch06_broadcast && !flags.ch06_onRoof", "id": "ch03_yachts"},
+    {"id": null}
+  ],
+  "ambient": "wind",
+  "battleBackground": "ch06_sky_1",
+  "onFirstEnter": "ch06_golem",
+  "onEnter": "ch06_roof_enter",
+  "encounters": {"rate": 0, "pool": []},
+  "legend": {"s": "roof_sky", "n": "roof_sky_b", "t": "tower_top", "w": "tower_a", "W": "tower_b", "P": "parapet", ".": "snow", "_": "snow_dirty", "B": "brick_wall_top", "g": "grate"},
+  "layers": {
+    "ground": [
+      "nssssssssssnssssssssssns",
+      "ssssnssssssssssnssssssss",
+      "ssssssssnssssssssssnssss",
+      "snssssssssssnssssssssssn",
+      "sssssnssssssssssnsssssss",
+      "sssssssssnssssssssssnsss",
+      "ssnssssssssssnttttttssss",
+      "ssssssnssssssswWwWwWssss",
+      "ssssssssssnsssWwWwWwsnss",
+      "sssnsssssssssswWwWwWssss",
+      "PPPPPPPPPPPPPPPPPPPPPPPP",
+      "P........._............P",
+      "P..........._..........P",
+      "P_............_........P",
+      "P.._............_......P",
+      "P...._............_....P",
+      "P......_............_..P",
+      "BBBBgBBBBBBBBBBBBBBBBBBB"
+    ]
+  },
+  "spawn": {"x": 4, "y": 16, "facing": "up"},
+  "next": [
+    {"if": "flags.ch06_broadcast && !flags.ch06_rigged", "hint": "Set up by the water tank.", "at": [11, 13]}
+  ],
+  "entities": [
+    {"id": "planet", "type": "object", "sprite": "planet_two", "x": 9, "y": 5, "solid": false, "w": 4, "floor": true},
+    {"id": "kurt", "type": "npc", "sprite": "kurt_tower", "x": 15, "y": 5, "facing": "down", "behavior": "static", "w": 4, "ghost": true},
+    {"id": "records_sign", "type": "object", "sprite": "obj_records_sign", "x": 15, "y": 8, "solid": false, "w": 4},
+    {"id": "yacht", "type": "object", "sprite": "yacht", "x": 5, "y": 8, "solid": false, "w": 5, "condition": "flags.ch06_broadcast"},
+    {"id": "letter_d", "type": "object", "sprite": "letter_chord", "x": 11, "y": 2, "solid": false, "w": 2, "condition": "flags.ch06_golem"},
+    {"id": "tank", "type": "object", "sprite": "obj_water_tank", "x": 11, "y": 13, "solid": true, "w": 2, "script": "ch06_tank"},
+    {"id": "handler_a", "type": "object", "sprite": "obj_air_handler", "x": 16, "y": 14, "solid": true, "w": 2, "script": "ch06_look_handler"},
+    {"id": "handler_b", "type": "object", "sprite": "obj_air_handler", "x": 19, "y": 12, "solid": true, "w": 2, "script": "ch06_look_handler"},
+    {"id": "rack", "type": "object", "sprite": "obj_pod_rack", "x": 6, "y": 16, "solid": true, "w": 2, "script": "ch06_look_rack_pod"},
+    {"id": "parapet_sign", "type": "object", "x": 17, "y": 10, "solid": true, "script": "ch06_look_records"},
+    {"id": "parapet_sign_b", "type": "object", "x": 16, "y": 10, "solid": true, "script": "ch06_look_records"},
+    {"id": "parapet_planet", "type": "object", "x": 10, "y": 10, "solid": true, "script": "ch06_look_planet"},
+    {"id": "parapet_planet_b", "type": "object", "x": 11, "y": 10, "solid": true, "script": "ch06_look_planet"},
+    {"id": "amp_a", "type": "object", "sprite": "amp_float", "x": 10, "y": 14, "solid": false, "condition": "flags.ch06_rigged"},
+    {"id": "amp_b", "type": "object", "sprite": "amp_float", "x": 14, "y": 14, "solid": false, "condition": "flags.ch06_rigged"},
+    {"id": "amp_c", "type": "object", "sprite": "amp_float", "x": 9, "y": 15, "solid": false, "condition": "flags.ch06_rigged"},
+    {"id": "diego", "type": "npc", "sprite": "diego", "x": 14, "y": 15, "facing": "up", "behavior": "static", "condition": "flags.ch06_rigged"},
+    {"id": "phoenix", "type": "npc", "sprite": "phoenix", "x": 10, "y": 15, "facing": "up", "behavior": "static", "condition": "flags.ch06_rigged"},
+    {"id": "sticky", "type": "npc", "sprite": "sticky", "x": 9, "y": 16, "facing": "up", "behavior": "static", "condition": "flags.ch06_rigged"},
+    {"id": "to_stairs", "type": "exit", "x": 4, "y": 17, "w": 1, "h": 1, "to": {"map": "ch06_stairs", "x": 11, "y": 2, "facing": "down"}, "condition": "!flags.ch06_rigged"}
+  ]
+}

@@ -1,6 +1,6 @@
 # Slime Monsters from Outer Space: the RPG
 
-You are building a 12-chapter SNES-style JRPG with Lucky. Chapters 1 and 2 are shipped on `main`. The job now is
+You are building a 12-chapter SNES-style JRPG with Lucky. Chapters 1 to 6, all of Disc 1, are shipped on `main`. The job now is
 the rest of the game, one chapter at a time. Lucky calls you Clode.
 
 ## Read these first, in this order
@@ -23,7 +23,7 @@ Then, as needed: `docs/PROGRESSION.md` (levels, skill trees and equipment for th
 ```
 npm install
 npm run dev                 # play at http://localhost:5173 (?fast=1 skips fades, ?debug=1 adds the debug menu on ` or F9)
-npm test                    # everything; about 35 minutes
+npm test                    # everything; more than an hour
 npm test -- --chapter 2     # the fast tests, the build, and one chapter's suites
 node tests/data.test.mjs    # fast: every id in every data file resolves
 node tests/battle.test.mjs  # fast: the battle model and every scripted battle
@@ -144,7 +144,6 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   trench fights had left Diego and Warner down, and the duster caught the band on the ramp before it reached the
   save point. The fights use an unseeded RNG. If it recurs, seed the trench fights or have the test heal before
   the ramp. Do not delete the check.
-- `tests/chapter3.mjs` missed one line once, "the parenthetical is a threat" on the dock, with four suites running at
-  once, then passed on the rerun. The line opens 300 ms after the title card closes, and the driver is still pressing
-  confirm to skip the card, so a slow page may eat the line. If it recurs, make the driver wait for the card to close.
-  Do not delete the check.
+- The driver in `tests/lib/harness.mjs` presses confirm on a title card only once the card can be skipped. It used to press
+  blind and now and then ate the first line after the card (`tests/chapter3.mjs`, "the parenthetical is a threat"). If a
+  first line goes missing again it is something new.

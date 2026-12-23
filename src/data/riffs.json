@@ -1222,5 +1222,29 @@
     },
     "anim": "riff",
     "desc": "The next hit on one ally is absorbed."
+  },
+  "heavier_riff": {
+    "name": "HEAVIER RIFF",
+    "kind": "riff",
+    "who": "lucky",
+    "level": 1,
+    "loan": true,
+    "amp": 4,
+    "freq": "HIGH",
+    "pow": 200,
+    "target": "enemy",
+    "ramp": {"add": 80, "keep": true},
+    "desc": "Single. Heavier every time."
+  },
+  "resolve": {
+    "name": "Resolve",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "resolve",
+    "branch": "slime",
+    "amp": 4,
+    "target": "self",
+    "selfStatus": {"id": "RESOLVED", "turns": 3},
+    "desc": "ATK up 3. DEF stays where it is."
   }
 }

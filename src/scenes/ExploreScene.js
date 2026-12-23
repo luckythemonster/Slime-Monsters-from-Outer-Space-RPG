@@ -17,6 +17,7 @@ import { audioCall, mapMusic, mapMusicVolume } from '../engine/Audio.js';
 import InteractHints from '../engine/InteractHints.js';
 import { NextLine } from '../engine/NextLine.js';
 import { Solo, soloActive } from '../engine/Solo.js';
+import { LeanField, leanStepMs } from '../engine/Lean.js';
 import { BeamField } from '../engine/Beams.js';
 import { Chatter, current as currentChatter } from '../engine/Chatter.js';
 import { GapGlints, PUDDLE_FLAG, PUDDLE_SHEET, canPour, isGap, isPuddle } from '../engine/Puddle.js';
@@ -96,6 +97,8 @@ export default class ExploreScene extends Phaser.Scene {
     /** The scan (engine/Beams.js) and the talk that does not stop the player (engine/Chatter.js), or null. */
     this.beams = null;
     this.chatter = null;
+    /** The lean (engine/Lean.js), or null. */
+    this.lean = null;
   }
 
   get state() { return services.state; }
@@ -179,6 +182,8 @@ export default class ExploreScene extends Phaser.Scene {
     this.noiseHud = null;
     this.beams = null;
     this.chatter = null;
+    if (this.lean) this.lean.gone = true;
+    this.lean = null;
     this.gapGlints.imgs = [];
     this.fx = { shake: null, objects: [] };
     if (this.textures.exists(SNAP_KEY)) this.textures.remove(SNAP_KEY);
@@ -193,6 +198,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.nextLine) this.nextLine.destroy();
     this.gapGlints.destroy();
     if (this.beams) { this.beams.destroy(); this.beams = null; }
+    if (this.lean) { this.lean.destroy(); this.lean = null; }
     this.chatter = null;
     if (services.ui && services.ui.closeLive) services.ui.closeLive();
     for (const e of this.entities.values()) e.destroy();
@@ -645,6 +651,7 @@ export default class ExploreScene extends Phaser.Scene {
     }
     this.refreshOverlay();
     this.refreshPuddle();
+    this.refreshLean();
     this.refreshFollowers();
     this.refreshDeadline();
     this.refreshNoise();
@@ -722,6 +729,15 @@ export default class ExploreScene extends Phaser.Scene {
         hush: () => services.ui.closeLive(),
       });
     }
+  }
+
+  /** The floor leans while the map says so (engine/Lean.js). What has just come loose starts where the rest of it is. */
+  refreshLean() {
+    const def = this.mapDef.lean;
+    const on = !!def && (!def.condition || evaluate(def.condition, this.state));
+    if (on && !this.lean) this.lean = new LeanField(this, def);
+    else if (on) this.lean.adopt();
+    else if (this.lean) { this.lean.destroy(); this.lean = null; }
   }
 
   /** Pour, or stand up. */
@@ -926,6 +942,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.chatter) this.chatter.update(delta, inControl);
     this.updateUnderBox(inControl);
     if (this.beams) this.beams.update(delta, inControl);
+    if (this.lean) this.lean.update(delta, inControl);
     // A clock that has reached its floor runs its script, once the player is standing on a tile.
     if (this.floorScript && inControl && !this.inputLocked && !this.player.moving) { const id = this.floorScript; this.floorScript = null; this.runner.run(id); return; }
     const frozen = this.inputLocked;
@@ -946,7 +963,9 @@ export default class ExploreScene extends Phaser.Scene {
     }
     const dir = this.queuedDir || input.heldDirection();
     this.queuedDir = null;
-    if (dir) this.player.step(dir, isPuddle(this.state) ? 'puddle' : this.mapDef.slow && evaluate(this.mapDef.slow, this.state) ? 'slow' : input.isDown('run') ? 'run' : 'walk', { ghost: false });
+    if (!dir) return;
+    const speed = isPuddle(this.state) ? 'puddle' : this.mapDef.slow && evaluate(this.mapDef.slow, this.state) ? 'slow' : input.isDown('run') ? 'run' : 'walk';
+    this.player.step(dir, this.lean ? leanStepMs(speed, dir, this.lean.down) : speed, { ghost: false });
   }
 
   /**
@@ -1288,7 +1307,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     services.ui.closeAll();
-    for (const k of ['Battle', 'Menu', 'Freefall', 'Viewport', 'Parking', 'Networking', 'Paperwork']) {
+    for (const k of ['Battle', 'Menu', 'Freefall', 'Viewport', 'Parking', 'Networking', 'Paperwork', 'Intermission']) {
       if (this.scene.isActive(k) || this.scene.isPaused(k) || this.scene.isSleeping(k)) this.scene.stop(k);
     }
     this.scene.start(key, data);

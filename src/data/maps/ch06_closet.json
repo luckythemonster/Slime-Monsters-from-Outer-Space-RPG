@@ -1,0 +1,51 @@
+{
+  "id": "ch06_closet",
+  "name": "The Sanctuary",
+  "tileset": "interiors",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "doorway",
+  "followers": false,
+  "encounters": {"rate": 0, "pool": []},
+  "legend": {"D": "dark", "T": "sanctuary_top", "#": "sanctuary_wall", "f": "sanctuary_fur", "w": "sanctuary_side", "c": "sanctuary_cushion", "C": "sanctuary_cushion_b", ".": "wood_floor_dark", "_": "sanctuary_base", "d": "doorway"},
+  "layers": {
+    "ground": [
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDTTTTTDDDDDD",
+      "DDDDD#f##fDDDDDD",
+      "DDDDD##f##DDDDDD",
+      "DDDDDw...wDDDDDD",
+      "DDDDDc...CDDDDDD",
+      "DDDDD__d__DDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD"
+    ]
+  },
+  "variants": [
+    {"if": "flags.ch06_scraped", "legend": {"T": "wall_plaster_top", "#": "wall_plaster", "f": "wall_plaster", "w": "wall_plaster", "c": "wall_plaster", "C": "wall_plaster", "_": "wall_plaster_top"}}
+  ],
+  "spawn": {"x": 7, "y": 8, "facing": "up"},
+  "next": [
+    {"if": "flags.ch06_depositHeld && !flags.ch06_scraped", "hint": "Scrape the walls. Five spots."}
+  ],
+  "entities": [
+    {"id": "fur_0", "type": "object", "sprite": "obj_fur_patch", "x": 6, "y": 6, "solid": true, "script": "ch06_scrape", "condition": "flags.ch06_depositHeld && !flags.ch06_scraped && !flags.ch06_got_fur_0"},
+    {"id": "fur_1", "type": "object", "sprite": "obj_fur_patch", "x": 7, "y": 6, "solid": true, "script": "ch06_scrape", "condition": "flags.ch06_depositHeld && !flags.ch06_scraped && !flags.ch06_got_fur_1"},
+    {"id": "fur_2", "type": "object", "sprite": "obj_fur_patch", "x": 8, "y": 6, "solid": true, "script": "ch06_scrape", "condition": "flags.ch06_depositHeld && !flags.ch06_scraped && !flags.ch06_got_fur_2"},
+    {"id": "fur_3", "type": "object", "sprite": "obj_fur_patch", "x": 5, "y": 7, "solid": true, "script": "ch06_scrape", "condition": "flags.ch06_depositHeld && !flags.ch06_scraped && !flags.ch06_got_fur_3"},
+    {"id": "fur_4", "type": "object", "sprite": "obj_fur_patch", "x": 9, "y": 7, "solid": true, "script": "ch06_scrape", "condition": "flags.ch06_depositHeld && !flags.ch06_scraped && !flags.ch06_got_fur_4"},
+    {"id": "wall_0", "type": "object", "x": 6, "y": 6, "solid": true, "script": "ch06_look_fur", "condition": "!flags.ch06_depositHeld && !flags.ch06_scraped"},
+    {"id": "wall_1", "type": "object", "x": 7, "y": 6, "solid": true, "script": "ch06_look_fur", "condition": "!flags.ch06_depositHeld && !flags.ch06_scraped"},
+    {"id": "wall_2", "type": "object", "x": 8, "y": 6, "solid": true, "script": "ch06_look_fur", "condition": "!flags.ch06_depositHeld && !flags.ch06_scraped"},
+    {"id": "wall_3", "type": "object", "x": 5, "y": 7, "solid": true, "script": "ch06_look_fur", "condition": "!flags.ch06_depositHeld && !flags.ch06_scraped"},
+    {"id": "wall_4", "type": "object", "x": 9, "y": 7, "solid": true, "script": "ch06_look_fur", "condition": "!flags.ch06_depositHeld && !flags.ch06_scraped"},
+    {"id": "bucket", "type": "object", "sprite": "obj_bucket", "x": 6, "y": 8, "solid": true, "script": "ch06_look_bucket"},
+    {"id": "guest_book", "type": "object", "sprite": "obj_guest_book_wall", "x": 8, "y": 8, "solid": true, "script": "ch06_guest_book"},
+    {"id": "to_hall", "type": "exit", "x": 7, "y": 9, "w": 1, "h": 1, "to": {"map": "ch06_hall", "x": 2, "y": 4, "facing": "down"}}
+  ]
+}

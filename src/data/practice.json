@@ -122,6 +122,14 @@
             "help": "Free, once a fight. Sheds every status, and nothing hits Lucky until their next turn. On the map: pour into a gap."
           },
           {
+            "id": "resolve",
+            "tier": 0,
+            "story": true,
+            "name": "Resolve",
+            "riff": "resolve",
+            "help": "4 AMP. ATK up half again for 3 rounds. Not rage: DEF stays where it is."
+          },
+          {
             "id": "long_leg",
             "tier": 1,
             "name": "Long Leg",

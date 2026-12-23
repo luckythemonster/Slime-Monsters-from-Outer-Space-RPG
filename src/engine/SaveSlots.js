@@ -23,10 +23,13 @@ export function slotRows(state, { disableEmpty = false } = {}) {
     const lv = peek.level;
     const map = (data.maps && data.maps[peek.map] && data.maps[peek.map].name) || peek.map || '?';
     const names = (peek.party || []).map((id) => (chars[id] ? chars[id].name : id)).join(' ');
-    const full = `${map} - ${names}`;
+    // From the end of Chapter 6 a page is on DISC 2 (docs/chapters/CH06_DESIGN.md E6-9): the same six columns, and the
+    // page's number moves down to the hint.
+    const at = peek.disc2 ? `PAGE ${slot}: ${map}` : map;
+    const full = `${at} - ${names}`;
     rows.push({
-      label: `PAGE ${slot}  CH${peek.chapter || 1} ${time}${lv ? ` LV${lv}` : ''}`,
-      hint: wrapWords(full, HINT_COLS).length <= 2 ? full : map, // longer than the two hint rows: the map name alone
+      label: `${peek.disc2 ? 'DISC 2' : `PAGE ${slot}`}  CH${peek.chapter || 1} ${time}${lv ? ` LV${lv}` : ''}`,
+      hint: wrapWords(full, HINT_COLS).length <= 2 ? full : at, // longer than the two hint rows: the map name alone
     });
   }
   return rows;

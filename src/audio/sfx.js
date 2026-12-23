@@ -1219,7 +1219,84 @@ SFX.krrrraaannnggggg = function krrrraaannnggggg(s, { when, volume, pitch, dest 
   return 3;
 };
 
-/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's. */
+/** WOMMM: one low note through the floor, and the building going with it. */
+SFX.lean_low = function lean_low(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sawtooth', freq: 73.42 * pitch, slideFrom: 69.3 * pitch, slideTime: 0.6, when, duration: 1.5, volume: 0.22 * volume, env: E(0.12, 0.4, 0.7, 0.5), vibrato: { rate: 3, depth: 18 }, dest });
+  s.tone({ wave: 'triangle', freq: 73.42 * pitch, slideFrom: 65 * pitch, slideTime: 0.5, when, duration: 1.5, volume: 0.6 * volume, env: E(0.08, 0.4, 0.7, 0.5), dest });
+  s.noise({ when: when + 0.1, duration: 0.8, volume: 0.05 * volume, filter: { type: 'bandpass', freq: 900, Q: 3 }, env: E(0.2, 0.2, 0.5, 0.3), dest });
+  return 2.1;
+};
+
+/** Everything in the room that is not nailed down, crossing it. */
+SFX.lean_slide = function lean_slide(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.5, volume: 0.3 * volume, filter: { type: 'bandpass', freq: 380, freqTo: 700, sweep: 0.5, Q: 1.4 }, env: E(0.03, 0.2, 0.7, 0.08), dest });
+  for (const [dt, v] of [[0.44, 1], [0.52, 0.6], [0.63, 0.35]]) {
+    s.tone({ wave: 'triangle', freq: 95 * pitch, freqTo: 55 * pitch, when: when + dt, duration: 0.09, volume: 0.5 * v * volume, env: E(0.001, 0.06, 0.2, 0.03), dest });
+    s.noise({ when: when + dt, duration: 0.03, volume: 0.25 * v * volume, filter: { type: 'bandpass', freq: 1900, Q: 2 }, dest });
+  }
+  return 0.8;
+};
+
+/** Twenty cups in one bag. */
+SFX.cups = function cups(s, { when, volume, pitch, dest }) {
+  [0, 0.06, 0.1, 0.19, 0.24, 0.36, 0.41, 0.55].forEach((dt, i) => s.tone({ wave: 'triangle', freq: (1100 + ((i * 337) % 700)) * pitch, when: when + dt, duration: 0.05, volume: 0.17 * volume * (1 - i * 0.08), env: E(0.001, 0.04, 0.1, 0.03), dest }));
+  return 0.7;
+};
+
+/** A letter of the chord, landing in the sky. Iron, the size of a bus. */
+SFX.letter_land = function letter_land(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 36.7 * pitch, slideFrom: 150 * pitch, slideTime: 0.09, when, duration: 1.2, volume: 0.9 * volume, env: E(0.001, 0.5, 0.35, 0.4), dest });
+  for (const f of [73.42, 110, 146.83]) s.tone({ wave: 'sawtooth', freq: f * pitch, when, duration: 1.3, volume: 0.1 * volume, env: E(0.005, 0.7, 0.3, 0.4), dest });
+  s.noise({ when, duration: 0.3, volume: 0.5 * volume, filter: { type: 'lowpass', freq: 900 }, env: E(0.001, 0.2, 0.2, 0.08), dest });
+  s.tone({ wave: 'square', freq: 311 * pitch, when, duration: 0.35, volume: 0.06 * volume, env: E(0.001, 0.25, 0.1, 0.08), dest });
+  return 1.8;
+};
+
+/** Rust, coming off in a sheet and hitting the roof. */
+SFX.rust_sheet = function rust_sheet(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.3, volume: 0.22 * volume, filter: { type: 'bandpass', freq: 3200, freqTo: 1400, sweep: 0.3, Q: 2 }, env: E(0.004, 0.15, 0.5, 0.06), dest });
+  for (const [dt, f] of [[0.26, 830], [0.31, 1240], [0.38, 710]]) s.tone({ wave: 'square', freq: f * pitch, when: when + dt, duration: 0.05, volume: 0.07 * volume, env: E(0.001, 0.04, 0.1, 0.02), dest });
+  return 0.46;
+};
+
+/** Sticky, grinding: a bearing with no oil, and what it throws. */
+SFX.sticky_spark = function sticky_spark(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sawtooth', freq: 210 * pitch, freqTo: 330 * pitch, when, duration: 0.32, volume: 0.1 * volume, env: E(0.01, 0.1, 0.7, 0.05), vibrato: { rate: 26, depth: 90 }, dest });
+  for (const dt of [0.02, 0.09, 0.13, 0.22, 0.3]) s.noise({ when: when + dt, duration: 0.025, volume: 0.3 * volume, filter: { type: 'highpass', freq: 4200 }, dest });
+  return 0.4;
+};
+
+/** The yacht: it is a yacht, it is a line, it is nothing. */
+SFX.yacht_jump = function yacht_jump(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sine', freq: 180 * pitch, freqTo: 1900 * pitch, when, duration: 0.7, volume: 0.22 * volume, env: E(0.1, 0.2, 0.8, 0.04), dest });
+  s.noise({ when, duration: 0.7, volume: 0.12 * volume, filter: { type: 'bandpass', freq: 500, freqTo: 5200, sweep: 0.7, Q: 2 }, env: E(0.2, 0.1, 0.9, 0.03), dest });
+  s.tone({ wave: 'sine', freq: 3520 * pitch, when: when + 0.74, duration: 0.3, volume: 0.1 * volume, env: E(0.001, 0.2, 0.1, 0.08), dest });
+  return 1.12;
+};
+
+/** The pod door: a seal letting go, and the air with it. The first sound in thirty seconds. */
+SFX.pod_air = function pod_air(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 120 * pitch, freqTo: 80 * pitch, when, duration: 0.08, volume: 0.35 * volume, env: E(0.001, 0.05, 0.2, 0.02), dest });
+  s.noise({ when: when + 0.06, duration: 1, volume: 0.2 * volume, filter: { type: 'bandpass', freq: 2600, freqTo: 700, sweep: 1, Q: 1 }, env: E(0.02, 0.4, 0.5, 0.35), dest });
+  return 1.45;
+};
+
+/** The Adjuster's stamp on a hit too small to mention: rubber, ink, DENIED. */
+SFX.adjuster_stamp = function adjuster_stamp(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 160 * pitch, freqTo: 70 * pitch, when, duration: 0.09, volume: 0.7 * volume, env: E(0.001, 0.06, 0.2, 0.03), dest });
+  s.noise({ when, duration: 0.04, volume: 0.35 * volume, filter: { type: 'lowpass', freq: 1500 }, dest });
+  s.noise({ when: when + 0.12, duration: 0.06, volume: 0.08 * volume, filter: { type: 'bandpass', freq: 2400, Q: 3 }, dest });
+  return 0.2;
+};
+
+/** A cloth on a cushion. */
+SFX.cloth_pat = function cloth_pat(s, { when, volume, dest }) {
+  s.noise({ when, duration: 0.09, volume: 0.22 * volume, filter: { type: 'lowpass', freq: 900 }, env: E(0.008, 0.05, 0.3, 0.03), dest });
+  s.noise({ when: when + 0.13, duration: 0.2, volume: 0.07 * volume, filter: { type: 'bandpass', freq: 1900, Q: 1 }, env: E(0.05, 0.08, 0.5, 0.06), dest });
+  return 0.38;
+};
+
+/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
   'level_up', 'item', 'door', 'sneeze', 'feedback', 'drum_hit', 'cymbal', 'ko', 'flee', 'save',
@@ -1238,6 +1315,7 @@ export const SFX_NAMES = Object.freeze([
   'buzzer', 'glass_tap', 'latch', 'snore', 'generator', 'generator_die', 'ice',
   'iron_hiss', 'whir_138', 'tape_peel', 'hum_two_notes', 'grid_scan', 'glass_break', 'pen_drop', 'osmium_kick',
   'mail_slot', 'glass_cutter', 'grapple', 'kaclunk', 'krrrraaannnggggg',
+  'lean_low', 'lean_slide', 'cups', 'letter_land', 'rust_sheet', 'sticky_spark', 'yacht_jump', 'pod_air', 'adjuster_stamp', 'cloth_pat',
 ]);
 
 export default SFX;

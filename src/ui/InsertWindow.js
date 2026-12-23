@@ -45,7 +45,7 @@ export default class InsertWindow {
    * @param {{sprite?: string, frame?: number|string, text?: string, who?: string, bare?: boolean, slip?: string,
    *          pages?: string[][], screen?: {x: number, y: number, w: number, h: number}, color?: string}} opts
    */
-  show({ sprite, frame = 0, text = null, who = 'narrator', bare = false, pages = null, screen = null, color = null, slip = null } = {}) {
+  show({ sprite, frame = 0, text = null, who = 'narrator', bare = false, pages = null, screen = null, color = null, slip = null, rows = null } = {}) {
     return new Promise((resolve) => {
       this._resolve = resolve;
       this.state = 'opening';
@@ -61,7 +61,7 @@ export default class InsertWindow {
       this.screen = screen;
       this.color = color;
       this.lines = [];
-      if (this.bare) this._openBare(); else this._open();
+      if (Array.isArray(rows)) this._openRows(rows); else if (this.bare) this._openBare(); else this._open();
     });
   }
 
@@ -121,6 +121,21 @@ export default class InsertWindow {
     this.state = 'open';
     this._showPage();
     if (ui.autoAdvance) this._autoPage();
+  }
+
+  /** Rows of a menu page with no cursor on them (Chapter 6: the EQUIP page, and what is not on it). `head` rows are names. */
+  async _openRows(rows) {
+    const ui = this.ui;
+    const cols = Math.max(12, ...rows.map((r) => String(r.text).length));
+    const w = cols * 8 + 24, h = rows.length * 12 + 16;
+    const x = Math.round((SCREEN_W - w) / 2), y = Math.round(84 - h / 2);
+    this.sprite = null;
+    this.win = new Window(ui, x, y, w, h, { depth: DEPTH.DIALOGUE });
+    await this.win.open(ui.textInstant);
+    if (this.state !== 'opening') return;
+    rows.forEach((r, i) => this.lines.push(ui.add.text(x + 12, y + 10 + i * 12, String(r.text), textStyle(r.head ? COLORS.pink : COLORS.text)).setDepth(DEPTH.DIALOGUE + 2)));
+    this.state = 'open';
+    if (ui.autoAdvance) this._auto = ui.time.delayedCall(60, () => { this._auto = null; if (this.state === 'open') this._close(); });
   }
 
   _showPage() {

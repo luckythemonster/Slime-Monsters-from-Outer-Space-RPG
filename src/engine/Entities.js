@@ -150,7 +150,9 @@ export class Entity extends Phaser.GameObjects.Sprite {
 
   /** Pixel position of the feet for a tile (centred on `w` tiles). */
   pixelFor(tx, ty) {
-    return { x: tx * TILE + (this.w * TILE) / 2, y: ty * TILE + TILE - (this.lift || 0) };
+    // On a floor that leans, anyone on their feet stands one pixel into the slope (engine/Lean.js).
+    const lean = this.scene && this.scene.lean && (this.type === 'player' || this.type === 'npc' || this.type === 'follower') ? this.scene.lean.px : 0;
+    return { x: tx * TILE + (this.w * TILE) / 2 + lean, y: ty * TILE + TILE - (this.lift || 0) };
   }
 
   /** Instant placement on a tile. */
@@ -224,6 +226,17 @@ export class Entity extends Phaser.GameObjects.Sprite {
     super.preUpdate(time, delta);
     if (this.idlePending && !this.moving) this.playIdle();
     if (this.gearStale) this.refreshGear();
+    if (this.def.drift && !this.moving) this.driftBy(delta);
+  }
+
+  /** `"drift": 3`: something in space, going by at that many px a second and coming round again. Whole pixels. */
+  driftBy(delta) {
+    const built = this.scene.built;
+    if (!built) return;
+    const wide = built.width * TILE + this.width * 2;
+    this.drifted = (this.drifted || 0) + (this.def.drift * Math.min(100, delta)) / 1000;
+    const x = this.pixelFor(this.tileX, this.tileY).x + this.drifted + this.width;
+    this.x = Math.round(((x % wide) + wide) % wide - this.width);
   }
 
   // ---- facing / sheet --------------------------------------------------------------------------
@@ -252,6 +265,22 @@ export class Entity extends Phaser.GameObjects.Sprite {
     this.setVisible(true);
     this.setTile(this.tileX, this.tileY);
     this.playIdle();
+  }
+
+  /** The new sheet comes up over the old one from the feet, a band at a time (Lucky's color coming back, CS6-10). */
+  async wipeSheet(sheet, { steps = 5, ms = 900 } = {}) {
+    const scene = this.scene;
+    const key = ensureSheet(scene, this.dress(sheet), { w: this.w * TILE });
+    const over = scene.add.sprite(this.x, this.y, key, this.frame ? this.frame.name : 0).setOrigin(0.5, 1).setFlipX(this.flipX).setDepth(this.depth + 0.0002);
+    const h = over.height;
+    for (let i = 1; i <= steps; i++) {
+      const top = Math.round(h - (h * i) / steps);
+      over.setCrop(0, top, over.width, h - top);
+      await this.pause(scaleMs(ms / steps));
+      if (!this.scene || !this.active) return;
+    }
+    over.destroy();
+    this.setSheet(sheet);
   }
 
   /** `sheet` with this entity's gear layers on it, when it stands for a party member (engine/Gear.js). */

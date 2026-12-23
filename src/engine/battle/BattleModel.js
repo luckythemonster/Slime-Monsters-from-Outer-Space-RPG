@@ -36,7 +36,15 @@ export const EVENT_TYPES = [
   'volley', 'schedule', 'strike',
   // Chapter 5: cards said out loud; the silent bar (a hit, a miss, a wave, the last one).
   'cards', 'hush',
+  // Chapter 6: the letters of the chord in the sky; the last command in the window.
+  'letter', 'finale',
 ];
+/** A lean in a fight (docs/chapters/CH06_DESIGN.md E6-2): what PHYS does thrown downhill and thrown uphill. */
+export const LEAN_DOWN = 1.5;
+export const LEAN_UP = 2 / 3;
+export const LEAN_NOTES = { party: 'DOWNHILL: YOU', enemy: 'DOWNHILL: THEM' };
+/** GRINDING: the share of max HP that comes off at the end of a round with no thirteen in it. */
+export const GRINDING_PCT = 5;
 
 export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
 /** Commands a member can have besides the six: TALK takes BAIL's place in Diego's window, BAJONKA is Lucky's legend. */
@@ -227,6 +235,12 @@ export class BattleModel {
     /** Script-imposed command whitelist (tutorial round 1); null = everything. @type {string[]|null} */
     this.allowedCommands = null;
     this.hpBelowFired = new Set();
+    /** Which side PHYS is thrown downhill by this round ('party' | 'enemy'), or null on a level floor (`setLean`). */
+    this.lean = null;
+    /** Everything printed over an `unmoved` target's head this fight. */
+    this.dealt = 0;
+    /** The last command of a fight (`setFinale`): `{ who, id, label, desc, move }`. Nothing else can be chosen. */
+    this.finale = null;
     this.toonFired = 0;
     this.itemsUsed = [];
     this.inventory = (inventory || []).map((e) => ({ id: e.id, qty: e.qty }));
@@ -267,7 +281,7 @@ export class BattleModel {
       onHit: seed.onHit || null, toonPerAction: seed.toonPerAction || 0, selfOutOfTune: seed.selfOutOfTune || 0,
       present: true, guest: !!seed.guest, autoAi: seed.autoAi || null,
       /** PRACTICE: the nodes owned, the once-a-fight riffs spent, Walking Line's streak, Sustain's echo. */
-      nodes: [...(seed.nodes || [])], usedOnce: new Set(), lastRiff: null, rampN: 0, echo: null,
+      nodes: [...(seed.nodes || [])], usedOnce: new Set(), lastRiff: null, rampN: 0, rampUses: {}, echo: null,
     };
     if (c.ko) { c.hp = 0; c.status = c.status.filter((s) => s.id !== 'KO'); }
     if (c.form && c.forms && c.forms[c.form]) { c.sprite = c.forms[c.form].sheet || c.sprite; c.size = c.forms[c.form].size || c.size; }
@@ -320,6 +334,8 @@ export class BattleModel {
       cut: null,
       /** Cracks Sticky has set in something rated for four-four (`traits.dampened`), five at most. */
       cracks: 0,
+      /** What comes off the front of every hit on it (the Claims Adjuster). A script may raise it (`setDeductible`). */
+      deductible: (def.traits && def.traits.deductible) | 0,
     };
   }
 
@@ -512,6 +528,7 @@ export class BattleModel {
   /** Command window entries with disabled reasons. */
   commands(uid) {
     const c = this.find(uid);
+    if (this.finale) return [{ id: 'finale', label: this.finale.label, disabled: false, desc: this.finale.desc || '' }];
     if (this.cards) return [{ id: 'cards', label: 'CARDS', disabled: false }];
     if (this.hush) {
       if (this.hush.phase !== 'bar') return [{ id: 'still', label: 'STILL', disabled: false }];
@@ -712,6 +729,7 @@ export class BattleModel {
     else if (!partner || !partner.present) reason = `needs ${pname}`;
     else if (!this.isAlive(partner)) reason = `${pname} is down`;
     else if (this.noSyncReason(partner)) reason = this.noSyncReason(partner);
+    else if (hasFlag(partner, 'keepsTurn')) reason = `${pname} is listening.`;
     else if ((partner.locks || []).some((l) => l.cmd === 'sync' || l.riff === id)) reason = partner.locks.find((l) => l.cmd === 'sync' || l.riff === id).reason; // their stance refuses it too
     else if (dry) reason = `${dry.name} is dry.`;
     else if ((c.level || 1) < (s.level || 1) || (partner.level || 1) < (s.level || 1)) reason = `both need L${s.level}`;
@@ -951,9 +969,16 @@ export class BattleModel {
         this.emit({ type: 'damage', target: c.uid, amount: drip, crit: false, miss: false, source: 'status', status: 'MELTING', scripted: true });
         this.updateMood(c);
       }
+      // GRINDING: he is trying to play something his arms cannot count. A bar of thirteen stops it for the round.
+      if (hasStatus(c, 'GRINDING') && this.isAlive(c) && c.hp > 1 && c.gridRound !== this.round) {
+        const spark = Math.min(c.hp - 1, Math.max(1, Math.floor((c.maxHp * GRINDING_PCT) / 100)));
+        c.hp -= spark;
+        this.emit({ type: 'sfx', name: 'sticky_spark' });
+        this.emit({ type: 'damage', target: c.uid, amount: spark, crit: false, miss: false, source: 'status', status: 'GRINDING', scripted: true });
+      }
       for (const id of tickRound(c)) {
         this.emit({ type: 'status', target: c.uid, status: id, on: false });
-        if (id === 'BRISTLING') this.updateMood(c);
+        if (id === 'BRISTLING' || id === 'RESOLVED') this.updateMood(c);
       }
       if (c.bar && c.bar.held > 0) c.bar.held -= 1;
       // Compound: an enemy with the trait is `compound` percent more of a problem for every round it has stood.
@@ -979,6 +1004,12 @@ export class BattleModel {
       if (this.ended) return null;
       // A script asked the player something: nothing moves until the scene answers it (see prompt()).
       if (this.pendingPrompt) return { actor: null, needsInput: false, prompt: this.pendingPrompt };
+      // The last command: whoever it belongs to has the window until they press it. There is no order to be in.
+      if (this.finale) {
+        const last = this.find(this.finale.who);
+        this.current = last;
+        return { actor: last, needsInput: true };
+      }
       if (this.extraTurn) {
         // Long Leg does not end the turn: the same member chooses again.
         const again = this.find(this.extraTurn);
@@ -992,6 +1023,7 @@ export class BattleModel {
       if (this.turnIndex >= this.order.length) {
         this.endRound();
         if (this.ended) return null;
+        if (this.finale) continue; // the script has emptied the SETLIST: there is no next round
         this.beginRound();
         if (this.ended) return null;
         continue;
@@ -1020,6 +1052,16 @@ export class BattleModel {
         this.text(actor.traits.confusedLine || `${actor.name} has lost the one.`);
         actor.acted = true;
         this.hook('onSkip', actor, 'CONFUSED');
+        if (this.ended) return null;
+        continue;
+      }
+      // REVERENT: the turn comes and goes, and the status stays. What they say about it is the script's.
+      const kept = (actor.status || []).find((s) => STATUS[s.id] && STATUS[s.id].keepsTurn);
+      if (kept) {
+        this.emit({ type: 'turn', who: actor.uid });
+        this.emit({ type: 'skip', who: actor.uid, reason: kept.id });
+        actor.acted = true;
+        this.hook('onSkip', actor, kept.id);
         if (this.ended) return null;
         continue;
       }
@@ -1142,6 +1184,7 @@ export class BattleModel {
       case 'bail': ok = this.doBail(actor); break;
       case 'talk': ok = this.doTalk(actor, a); break;
       case 'cards': ok = this.doCards(actor, a); break;
+      case 'finale': ok = this.doFinale(actor); break;
       case 'bajonka': ok = this.doBajonka(actor, a); break;
       case 'hush': ok = this.doHush(actor, a); break;
       case 'listen': ok = this.doListen(actor); break;
@@ -1361,8 +1404,13 @@ export class BattleModel {
     if (r.swapOrder) this.swapOrder(a.swap[0], a.swap[1]);
     if (r.bandBonus && !this.noBandBonus && [...this.riffedThisRound].some((uid) => uid !== actor.uid)) move = { ...r, pow: Math.floor((r.pow * (100 + r.bandBonus)) / 100) };
     // Walking Line: each use in a row adds to the POW, up to `ramp.max` times.
-    if (r.ramp) {
-      const n = actor.lastRiff === r.id ? Math.min(r.ramp.max, actor.rampN + 1) : 0;
+    if (r.ramp && r.ramp.keep) {
+      // HEAVIER RIFF: every use this fight adds, in a row or not, and there is no ceiling.
+      const used = actor.rampUses[r.id] || 0;
+      actor.rampUses[r.id] = used + 1;
+      if (used > 0) move = { ...move, pow: move.pow + r.ramp.add * Math.min(r.ramp.max ?? Infinity, used) };
+    } else if (r.ramp) {
+      const n = actor.lastRiff === r.id ? Math.min(r.ramp.max ?? Infinity, actor.rampN + 1) : 0;
       actor.rampN = n;
       if (n > 0) move = { ...move, pow: move.pow + r.ramp.add * n };
     }
@@ -1419,7 +1467,7 @@ export class BattleModel {
     if (!s || s.kind !== 'sync') { this.warn(`sync: unknown ${a.sync}`); return false; }
     const partnerId = a.partner || (s.sync || s.pair || []).find((p) => p !== actor.id);
     const partner = this.find(partnerId);
-    if (!partner || !this.isAlive(partner) || partner.acted || hasStatus(partner, 'DEAF') || hasStatus(actor, 'DEAF')) return false;
+    if (!partner || !this.isAlive(partner) || partner.acted || hasFlag(partner, 'keepsTurn') || hasStatus(partner, 'DEAF') || hasStatus(actor, 'DEAF')) return false;
     if (!s.aiOnly && (actor.amp < (s.amp || 0) || partner.amp < (s.amp || 0))) return false;
     // Only slime can Sync: a Sync with parts is refused while either partner is dry, with the line that says so.
     if (s.parts && actor.side === 'party' && !a.scripted) {
@@ -1456,6 +1504,7 @@ export class BattleModel {
    */
   playGrid(actor, move, targets, taps, source = 'riff') {
     const land = this.normalizeTaps(taps);
+    actor.gridRound = this.round;
     const lean = this.hasNode(actor, 'lean_into_it');
     const res = { hits: 0, crits: 0, kos: 0, best: 0, landed: land.filter(Boolean).length };
     const hitMove = { ...move, alwaysHit: true, hits: 1, grid: false };
@@ -1505,6 +1554,45 @@ export class BattleModel {
   setSetlistNote(note) {
     this.setlistNote = note ? { text: String(note.text || ''), struck: !!note.struck } : null;
     this.emit({ type: 'setlist', order: this.getTurnOrder(), note: this.setlistNote });
+  }
+
+  /** Which side the floor leans for this round, or null. The slip beside the SETLIST says whose round it is. */
+  setLean(side) {
+    this.lean = side === 'party' || side === 'enemy' ? side : null;
+    this.setSetlistNote(this.lean ? { text: LEAN_NOTES[this.lean] } : null);
+  }
+
+  /** What comes off the front of every hit on this target from now on. The slip says the number. */
+  setDeductible(target, n) {
+    if (!target) return;
+    target.deductible = Math.max(0, Math.floor(n));
+    this.setSetlistNote(target.deductible ? { text: `DEDUCTIBLE: ${target.deductible}` } : null);
+  }
+
+  /**
+   * The end of a fight that has one: no SETLIST, and one member's window with one line in it. `move` is a riff row the
+   * model plays when it is pressed; the script's `onFinale(m, actor, dealt)` decides what that means.
+   */
+  setFinale({ who = 'lucky', id = 'finale', label, desc = '', move } = {}) {
+    const c = this.find(who);
+    if (!c || !label) { this.warn(`finale: nobody to play "${label}"`); return false; }
+    this.finale = { who: c.uid, id, label, desc, move };
+    this.order = [];
+    this.emit({ type: 'setlist', order: [] });
+    this.emit({ type: 'finale', who: c.uid, label });
+    return true;
+  }
+
+  doFinale(actor) {
+    const f = this.finale;
+    if (!f || f.who !== actor.uid) return false;
+    this.finale = null;
+    const before = this.dealt;
+    this.emit({ type: 'anim', who: actor.uid, key: 'finale' });
+    const targets = this.targetable('enemy').slice(0, 1);
+    const res = this.applyMove(actor, { id: f.id, name: f.label, kind: 'riff', alwaysHit: true, ...f.move }, targets, 'finale');
+    this.hook('onFinale', actor, this.dealt - before || res.best);
+    return true;
   }
 
   /** Put up, move or take down one of the two bars on the lip of the stage (`side`: 'left' | 'right'). */
@@ -1623,6 +1711,13 @@ export class BattleModel {
     if (!entry) return false;
     entry.pinned = reason || true;
     this.emit({ type: 'status', target: target.uid, status: sid, on: true });
+    return true;
+  }
+
+  /** Take a pinned status off again: only the script that put it there does. */
+  unpin(target, id) {
+    if (!target || !removeStatus(target, id, { force: true })) return false;
+    this.emit({ type: 'status', target: target.uid, status: id, on: false });
     return true;
   }
 
@@ -1842,6 +1937,8 @@ export class BattleModel {
     const lit = move.powPerLetter && this.noise ? this.noise.letters : 0;
     this.applyMove(actor, kin || lit ? { ...move, pow: (move.pow || 0) + (move.powPerKin || 0) * kin + (move.powPerLetter || 0) * lit } : move, targets, 'skill');
     this.dodgeQueue = null;
+    // An enemy can send somebody to the bottom of the SETLIST too (the Exit Sign's This Way).
+    if (move.toBottom) for (const t of targets) this.toBottom(t);
     // A move that works on its own bar (the Great Tuber's Spiral: it talks itself back up). A held bar does not rise.
     if (move.bar && actor.bar) this.changeBar(actor, move.bar, { source: move.id || 'skill' });
     for (const id of move.clearSelf || []) if (removeStatus(actor, id)) this.emit({ type: 'status', target: actor.uid, status: id, on: false });
@@ -2320,6 +2417,7 @@ export class BattleModel {
     const freq = move.freq || actor.freq || 'PHYS';
     this.actionStats.hits += 1;
     // A bar in place of HP: nothing does damage. The hit is handed to the script, which decides what it means.
+    const unmoved = !!(target.traits && target.traits.unmoved);
     if (target.noHp && target.traits && target.traits.noHealth) {
       // No health: the number it would have done is shown, in gray, and goes nowhere. The HUD never fakes one.
       const would = F.damage({ atk: ea.atk, def: et.def, pow: move.pow || 100, variance: this.rng.int(0, 20), freqMult: 1, toon: this.toonLevel, isParty, crit, tuning: false, ignoreDef: !!move.ignoreDef, extraMult });
@@ -2329,12 +2427,14 @@ export class BattleModel {
       this.hook('onBarHit', target, { by: actor, move, source, crit, would });
       return { hit: true, crit, dmg: 0, ko: false };
     }
-    if (target.noHp) {
+    if (target.noHp && !unmoved) {
       this.emit({ type: 'damage', target: target.uid, amount: 0, crit, miss: false, freq, source, by: actor.uid, bar: true });
       this.emit({ type: 'sfx', name: 'hit' });
       this.hook('onBarHit', target, { by: actor, move, source, crit });
       return { hit: true, crit, dmg: 0, ko: false };
     }
+    // A floor that leans: what is thrown down it lands harder, and what is thrown up it does not. Sound does not care.
+    if (this.lean && [].concat(freq).includes('PHYS')) extraMult *= actor.side === this.lean ? LEAN_DOWN : LEAN_UP;
     // DRAGGING: playing heavy. A LOW hit lands a tenth harder.
     if (hasStatus(actor, 'DRAGGING') && [].concat(freq).includes('LOW')) extraMult *= DRAGGING_LOW_MULT;
     // Odd Accent: half again against a shield or a DEF buff, and anything rated for four-four counts as a shield.
@@ -2425,8 +2525,29 @@ export class BattleModel {
 
   /** Apply damage with minHp / invincibility floors, mood swaps, KO and onHpBelow. Returns true on KO. */
   damage(target, amount, { crit = false, freq = null, source = 'skill', by = null, scripted = false, armored = false, timing = null, grid = null } = {}) {
+    // Unmoved (Kurt Breezestein): the number is the real one, it is printed like any other and kept in the save var the
+    // trait names. It takes nothing off, and his bar is not about it.
+    if (target && target.traits && target.traits.unmoved && this.isAlive(target)) {
+      const real = Math.max(0, Math.floor(amount));
+      this.dealt += real;
+      if (typeof target.traits.unmoved === 'string') this.vars[target.traits.unmoved] = this.dealt;
+      if (by) this.dmgBy[by] = (this.dmgBy[by] || 0) + real;
+      this.emit({ type: 'damage', target: target.uid, amount: real, crit, miss: false, freq, source, by, scripted, armored, timing, grid, unmoved: true });
+      this.hook('onUnmoved', target, real);
+      return false;
+    }
     if (!target || !this.isAlive(target) || target.noHp) return false;
     let dmg = Math.max(0, Math.floor(amount));
+    // The deductible: the first of every hit is not covered. One that does not reach it does nothing, and says 0.
+    if (target.deductible > 0 && by) {
+      dmg = Math.max(0, dmg - target.deductible);
+      if (dmg === 0) {
+        this.emit({ type: 'damage', target: target.uid, amount: 0, zero: true, crit, miss: false, freq, source, by, scripted, armored, timing, grid });
+        if (!this.actionStats.deductibleSaid) { this.actionStats.deductibleSaid = true; this.text('Below the deductible.'); }
+        this.hook('onDeductible', target);
+        return false;
+      }
+    }
     const floor = target.minHp || (target.side === 'party' && this.invincible ? 1 : 0);
     if (floor > 0) dmg = Math.min(dmg, Math.max(0, target.hp - floor));
     // Lands On Its Feet: once a fight, a killing hit leaves its owner at 1 HP.
@@ -2548,7 +2669,7 @@ export class BattleModel {
     if (ok) {
       this.emit({ type: 'status', target: target.uid, status: sid, on: true });
       if (line) this.text(line);
-      if (sid === 'BRISTLING') this.updateMood(target);
+      if (sid === 'BRISTLING' || sid === 'RESOLVED') this.updateMood(target);
       if (STATUS[sid].skipsTurn && !STATUS[sid].keepsLock && target.lock) this.breakLock(target);
       if (STATUS[sid].halvesToon || sid === 'BRUISED') this.updateMood(target);
     }
@@ -2560,7 +2681,7 @@ export class BattleModel {
     if (!c || !c.moodSheets) return;
     let mood = 'calm';
     if (c.ko || hasStatus(c, 'BRUISED')) mood = 'bruised';
-    else if (hasStatus(c, 'BRISTLING') || this.flags.luckyRageLocked || c.moodLock === 'rage') mood = 'rage';
+    else if (hasStatus(c, 'BRISTLING') || hasStatus(c, 'RESOLVED') || this.flags.luckyRageLocked || c.moodLock === 'rage') mood = 'rage';
     else if (c.hp * 4 < c.maxHp || c.moodLock === 'deflated') mood = 'deflated';
     if (c.mood !== mood) {
       c.mood = mood;

@@ -1,0 +1,8 @@
+{
+  "ch07_start": [
+    { "camera": { "fade": "out", "ms": 300 } },
+    { "caption": "CHAPTER 7\nTHE LUTHIER\nOF DEBRIS", "ms": 2400, "style": "flyer" },
+    { "caption": "TO BE CONTINUED", "ms": 1800 },
+    { "title": true }
+  ]
+}

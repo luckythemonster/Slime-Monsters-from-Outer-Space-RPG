@@ -1,0 +1,52 @@
+{
+  "id": "ch06_asteroid",
+  "name": "An asteroid",
+  "tileset": "space",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "space",
+  "followers": false,
+  "encounters": {"rate": 0, "pool": []},
+  "legend": {".": "void", "a": "stars_a", "b": "stars_b", "c": "stars_c", "r": "asteroid_ground", "R": "asteroid_ground_b", "e": "asteroid_edge"},
+  "layers": {
+    "ground": [
+      "a..c....b....a..c...",
+      "....c.b.a........c.b",
+      ".c........a.b.c.....",
+      "..c..rrrRrrrrRrc..a.",
+      "...rRrrrrRrrrrRrra..",
+      "..rrrRrrrrRrrrrRrr.c",
+      "..rrrrRrrrrRrrrrRrb.",
+      "cbRrrrrRrrrrRrrrrR..",
+      "..rRrrrrRrrrrRrrrr..",
+      "..rrRrrrrRrrrrRrrrc.",
+      "b.errRrrrrRrrrrRre.a",
+      "...eerRrrrrRrrree...",
+      ".a...eeeeeeeeee.....",
+      "a..c....b....a..c..."
+    ]
+  },
+  "spawn": {"x": 12, "y": 8, "facing": "down"},
+  "next": [
+    {"if": "!flags.ch06_debris || flags.ch06_guitarLost", "hint": null},
+    {"if": "vars.ch06_looked >= 3", "hint": "Ask her.", "at": [8, 7]},
+    {"hint": "Find the case."}
+  ],
+  "entities": [
+    {"id": "drift_a", "type": "object", "sprite": "obj_space_rock", "x": 3, "y": 1, "solid": false, "floor": true, "drift": 3},
+    {"id": "drift_b", "type": "object", "sprite": "obj_space_rock_lane", "x": 14, "y": 0, "solid": false, "floor": true, "drift": 2},
+    {"id": "drift_c", "type": "object", "sprite": "obj_space_rock", "x": 9, "y": 13, "solid": false, "floor": true, "drift": -2, "pose": "b"},
+    {"id": "couch", "type": "object", "sprite": "obj_couch", "x": 6, "y": 7, "solid": true, "w": 2, "script": "ch06_search_couch"},
+    {"id": "bajonka", "type": "npc", "sprite": "bajonka_bone", "x": 8, "y": 7, "facing": "down", "behavior": "static", "script": "ch06_ask_her"},
+    {"id": "synth", "type": "object", "sprite": "obj_synth", "x": 10, "y": 5, "solid": true, "w": 2, "script": "ch06_search_synth"},
+    {"id": "pod", "type": "object", "sprite": "obj_pod_tether", "x": 14, "y": 7, "solid": true, "w": 2, "footprint": [2, 2], "script": "ch06_search_pod"},
+    {"id": "diego", "type": "npc", "sprite": "diego", "x": 12, "y": 9, "facing": "down", "behavior": "static", "script": "ch06_quiet", "condition": "!flags.ch06_puddled"},
+    {"id": "sticky", "type": "npc", "sprite": "sticky", "x": 14, "y": 9, "facing": "left", "behavior": "static", "script": "ch06_quiet_sticky"},
+    {"id": "phoenix", "type": "npc", "sprite": "phoenix", "x": 4, "y": 5, "facing": "left", "behavior": "static", "script": "ch06_quiet", "condition": "!flags.ch06_puddled"},
+    {"id": "diego_couch", "type": "npc", "sprite": "diego", "x": 5, "y": 7, "facing": "right", "behavior": "static", "condition": "flags.ch06_puddled"},
+    {"id": "edge_n", "type": "object", "x": 10, "y": 2, "solid": true, "script": "ch06_look_edge"},
+    {"id": "edge_w", "type": "object", "x": 1, "y": 7, "solid": true, "script": "ch06_look_edge"},
+    {"id": "edge_e", "type": "object", "x": 18, "y": 7, "solid": true, "script": "ch06_look_edge"},
+    {"id": "edge_s", "type": "object", "x": 10, "y": 12, "solid": true, "script": "ch06_look_edge"}
+  ]
+}

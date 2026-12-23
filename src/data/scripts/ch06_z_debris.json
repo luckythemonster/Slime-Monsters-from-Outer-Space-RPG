@@ -1,0 +1,185 @@
+{
+  "ch06_intermission": [
+    { "camera": { "fade": "out", "ms": 1} },
+    { "music": null, "cut": true},
+    { "take": { "collision": true} },
+    { "set": { "flags.ch06_collided": true, "flags.disc2": true, "vars.ch06_vanMoney": "money", "vars.resumeAt": "ch06_card" } },
+    { "deadline": null},
+    { "teleport": { "map": "ch06_asteroid", "x": 12, "y": 8, "facing": "down", "fade": false} },
+    { "save": { "auto": true} },
+    { "scene": "intermission" },
+    { "run": "ch06_debris" }
+  ],
+
+  "ch06_card": [
+    { "camera": { "fade": "out", "ms": 1} },
+    { "music": null, "cut": true},
+    { "scene": "intermission", "data": { "from": "card" } },
+    { "run": "ch06_debris" }
+  ],
+
+  "ch06_debris": [
+    { "camera": { "fade": "out", "ms": 1} },
+    { "set": { "vars.resumeAt": null, "vars.ch06_looked": 0} },
+    { "teleport": { "map": "ch06_drift", "x": 0, "y": 0, "facing": "down", "fade": false} },
+    { "setEntity": { "id": "player", "visible": false} },
+    { "camera": { "fade": "in", "ms": 900} },
+    { "camera": { "pan": { "x": 512, "y": 112, "ms": 6000} } },
+    { "camera": { "fade": "out", "ms": 600} },
+    { "teleport": { "map": "ch06_asteroid", "x": 12, "y": 8, "facing": "down", "fade": false} },
+    { "setEntity": { "id": "player", "x": 14, "y": 8, "visible": false} },
+    { "camera": { "pan": { "x": 160, "y": 112, "ms": 1} } },
+    { "camera": { "fade": "in", "ms": 700} },
+    { "wait": 2000},
+    { "sfx": "pod_air" },
+    { "setEntity": { "id": "player", "visible": true} },
+    { "move": { "who": "player", "to": { "x": 12, "y": 8, "first": "x" } } },
+    { "spawn": { "id": "out_phoenix", "sprite": "phoenix", "x": 14, "y": 8, "facing": "down", "ghost": true} },
+    { "move": { "who": "out_phoenix", "path": "DLLLLLLLLLLUUUU", "wait": false} },
+    { "wait": 500},
+    { "spawn": { "id": "out_sticky", "sprite": "sticky", "x": 15, "y": 8, "facing": "down", "ghost": true} },
+    { "move": { "who": "out_sticky", "to": { "x": 14, "y": 9, "first": "y" }, "wait": false} },
+    { "wait": 700},
+    { "spawn": { "id": "out_diego", "sprite": "diego", "x": 14, "y": 8, "facing": "down", "ghost": true} },
+    { "anim": { "who": "out_diego", "key": "panic", "wait": false} },
+    { "wait": 900},
+    { "move": { "who": "out_diego", "to": { "x": 12, "y": 9, "first": "y" } } },
+    { "face": { "who": "out_diego", "dir": "down" } },
+    { "wait": 1400},
+    { "despawn": "out_phoenix" },
+    { "despawn": "out_sticky" },
+    { "despawn": "out_diego" },
+    { "set": { "flags.ch06_debris": true} },
+    { "refresh": true},
+    { "camera": { "follow": "player" } }
+  ],
+
+  "ch06_quiet": [
+    { "emote": { "who": "player", "type": "…" } }
+  ],
+
+  "ch06_quiet_sticky": [
+    { "emote": { "who": "sticky", "type": "…" } }
+  ],
+
+  "ch06_look_edge": [
+    { "say": "That way was home. That way was also home.", "who": "narrator" }
+  ],
+
+  "ch06_search_couch": [
+    { "say": "Crumbs. A remote. It is not under here.", "who": "narrator" },
+    { "if": "!flags.ch06_did_couch", "then": [
+      { "inc": { "vars.ch06_looked": 1} },
+      { "set": { "flags.ch06_did_couch": true} }
+    ] }
+  ],
+
+  "ch06_search_synth": [
+    { "say": "The synth's own cable, coiled. Somebody coiled it. It is not back here.", "who": "narrator" },
+    { "if": "!flags.ch06_did_synth", "then": [
+      { "inc": { "vars.ch06_looked": 1} },
+      { "set": { "flags.ch06_did_synth": true} }
+    ] }
+  ],
+
+  "ch06_search_pod": [
+    { "say": "A flare. A blanket. A lease. It is not in here.", "who": "narrator" },
+    { "if": "!flags.ch06_did_pod", "then": [
+      { "inc": { "vars.ch06_looked": 1} },
+      { "set": { "flags.ch06_did_pod": true} }
+    ] }
+  ],
+
+  "ch06_ask_her": [
+    { "if": "vars.ch06_looked >= 3", "then": [
+      { "run": "ch06_case" }
+    ], "else": [
+      { "say": "She is chewing. There are still places to look.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch06_case": [
+    { "say": "Bajonka... where is the case? Where is my guitar?", "who": "lucky", "portrait": "lucky_deflated" },
+    { "setEntity": { "id": "bajonka", "sprite": "bajonka" } },
+    { "wait": 700},
+    { "face": { "who": "bajonka", "away": "player" } },
+    { "wait": 2500},
+    { "sprite": { "who": "player", "sheet": "lucky_deflated" } },
+    { "wait": 900},
+    { "sprite": { "who": "player", "sheet": "lucky_pale" } },
+    { "wait": 900},
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_pale" } },
+    { "camera": { "pan": { "x": 240, "y": 96, "ms": 1400} } },
+    { "insert": { "sprite": "obj_cymbal_belt" } },
+    { "wait": 900},
+    { "say": "She saved the cymbal.", "who": "narrator" },
+    { "if": "inventory.has('little_guy')", "then": [
+      { "insert": { "sprite": "obj_cup_holder_guy", "text": "Little Guy is in the cup holder." } }
+    ] },
+    { "insert": { "sprite": "obj_shannon_pod" } },
+    { "say": "...no, the whole planet. Yes. I'll hold.", "who": "shannon", "small": true},
+    { "set": { "flags.ch06_guitarLost": true} },
+    { "camera": { "pan": { "x": 96, "y": 112, "ms": 1200} } },
+    { "run": "ch06_deposit_back" }
+  ],
+
+  "ch06_deposit_back": [
+    { "face": { "who": "phoenix", "dir": "left" } },
+    { "sfx": "squeak" },
+    { "wait": 700},
+    { "say": "My brain thinks the landlord is going to claim this was our fault. We are never getting that deposit back.", "who": "phoenix", "portrait": "phoenix_tired" },
+    { "if": "flags.ch06_depositDone", "then": [
+      { "say": "My brain thinks I scraped the closet.", "who": "phoenix", "portrait": "phoenix_droop" }
+    ] },
+    { "moneyTick": { "to": 0, "label": "PLANET" } },
+    { "if": "vars.ch06_vanMoney > 0", "then": [
+      { "say": "The {var:ch06_vanMoney} dollars were in the van.", "who": "narrator" }
+    ] },
+    { "sprite": { "who": "phoenix", "sheet": "phoenix_melt" } },
+    { "wait": 600},
+    { "camera": { "fade": "out", "ms": 500} },
+    { "set": { "flags.ch06_puddled": true} },
+    { "refresh": true},
+    { "spawn": { "id": "puddle", "type": "object", "sprite": "phoenix_puddle", "x": 7, "y": 7, "solid": false, "lift": 7} },
+    { "sfx": "squelch" },
+    { "wait": 400},
+    { "camera": { "fade": "in", "ms": 500} },
+    { "wait": 600},
+    { "sfx": "cloth_pat" },
+    { "wait": 500},
+    { "sfx": "cloth_pat" },
+    { "say": "WHIRR.", "who": "sticky" },
+    { "say": "It does not get to the clank.", "who": "narrator" },
+    { "run": "ch06_resolve" }
+  ],
+
+  "ch06_resolve": [
+    { "camera": { "pan": { "x": 160, "y": 112, "ms": 900} } },
+    { "face": { "who": "player", "dir": "down" } },
+    { "wait": 2000},
+    { "insert": { "equip": ["lucky"]} },
+    { "face": { "who": "player", "dir": "left" } },
+    { "wait": 1800},
+    { "face": { "who": "player", "dir": "down" } },
+    { "sprite": { "who": "player", "sheet": "lucky_resolve", "wipe": 5, "ms": 2000} },
+    { "fieldStatus": { "who": "lucky", "sheet": "lucky_resolve" } },
+    { "give": { "node": "resolve", "who": "lucky" } },
+    { "music": "ch06_resolve" },
+    { "wait": 1200},
+    { "move": { "who": "player", "to": { "x": 10, "y": 3, "first": "x" } } },
+    { "anim": { "who": "player", "key": "channel", "wait": false} },
+    { "wait": 900},
+    { "say": "Get the synth in the pod. We're finding Laserstein. And we're getting a new guitar.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "wait": 1800},
+    { "move": { "who": "diego_couch", "path": "D" } },
+    { "face": { "who": "diego_couch", "dir": "up" } },
+    { "anim": { "who": "puddle", "key": "eye", "wait": false} },
+    { "wait": 900},
+    { "caption": "END OF DISC 1.", "ms": 2600, "style": "corner" },
+    { "insert": { "equip": ["phoenix", "lucky"]} },
+    { "wait": 600},
+    { "set": { "flags.ch6Complete": true} },
+    { "save": { "prompt": "INITIAL HERE TO END DISC 1", "pages": true} },
+    { "title": true}
+  ]
+}

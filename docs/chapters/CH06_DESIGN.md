@@ -72,6 +72,7 @@ path.
 
 | id | Name | W x H | Tileset | Exits | Save |
 |---|---|---|---|---|---|
+| `ch06_drift` | Space, for the pan in CS6-07 | 40x14 | `space` | none | no |
 | `ch06_apartment` | Phoenix's apartment (a copy) | 16x14 | `interiors` | W -> hall; S -> stairs | by the sofa |
 | `ch06_hall` | The hallway | 16x14 | `interiors` | E -> apartment; W -> closet | no |
 | `ch06_closet` | The Sanctuary | 16x14 | `interiors` | E -> hall | no |
@@ -84,10 +85,11 @@ path.
   cups in one bag. The three amps are on the ceiling at the end of their cables. The window shows the sky, and the sky
   has a planet in it.
 - **`ch06_stairs`** goes up from the band's landing: two flights, a landing between them, a top landing. Other people's
-  furniture has come out of other people's doors. The building is empty (CS6-01 says why). At the top: a save point, an
-  evacuation notice, the pod rack and the roof door.
+  furniture has come out of other people's doors. The building is empty (CS6-01 says why). At the top: a save point, a
+  framed sign and the roof door.
 - **`ch06_roof`** is snow, a parapet, two air handlers and a water tank. The north half of the screen is sky: the tower
-  across the street, with Kurt on it, the yacht, and the planet behind both. The planet is one sprite with six sizes.
+  across the street, with Kurt on it, the yacht, and the planet behind both. The planet is one
+  sprite with six sizes. The pod rack is beside the stairs.
 - **`ch06_asteroid`** is a bare rock in black, bigger than one screen by four tiles. The couch, the synth, the pod on a
   tether. Rocks drift past very slowly. One of them has a piece of a lane stripe on it.
 
@@ -144,8 +146,7 @@ stuff and nothing else (Lucky's answers, 1).
 14. The amps come along the ceiling on their cables, like balloons. `camera tilt` 0. `say phoenix` "My brain thinks
     we're used to it." *(new)*
 15. `tip` "The low note changes which way is down. Loose things slide. If something is in the way, wait." *(new)* `set
-    flags.ch06_leanTaught`. `music` `ch06_one_chord`, only its lowest
-    layer. Control. NEXT: "Take it to the roof. The stairs."
+    flags.ch06_leanTaught`. `music` `ch06_tuning`. Control. NEXT: "Take it to the roof. The stairs."
 
 What can be looked at in the room: the amps ("They have never wanted to go to rehearsal this much." *(new)*); the
 coupon, dark; the fridge, open, everything in it on one shelf; the window; and a paper that has come out from under the
@@ -162,7 +163,8 @@ sofa. The sofa has not moved.
 3. `insert` `obj_claim_form`: "CAUSE OF LOSS:" and, already typed, "TENANT NOISE." *(new)*
 4. `say phoenix portrait:phoenix_melting` "My brain thinks it's blaming us for something that hasn't happened yet."
    *(new)* `say adjuster` "It saves time." *(new)*
-5. `battle ch06_adjuster`. Won: `say adjuster` "I will put: ACT OF GOD." *(new)* It folds up. `set
+5. `say adjuster` "Sit down for a minute first. A rested claimant is easier to read." *(new)* `party heal`.
+6. `battle ch06_adjuster`. Won: `say adjuster` "I will put: ACT OF GOD." *(new)* It folds up. `set
    flags.ch06_adjusted`. The roof door is open. `deadline` value NEAR.
 
 ### CS6-03 `ch06_golem` (`ch06_roof.onFirstEnter`) Toon 2
@@ -201,7 +203,8 @@ flags.ch06_sawRack`). `say phoenix` "My brain thinks that isn't us." *(new)* NEX
 2. `say sticky` WHIRRR. CLANK. He looks at Kurt. He looks at his sticks.
 3. `say lucky portrait:lucky_rage` "He's got one chord. We've got four people. We push back." *(new)*
 4. Lucky counts it in: "One, two, three, four!" Kurt has not moved. It is a very long time until his one.
-5. `save auto`. `set flags.ch06_onRoof`. `battle ch06_sludge_duel`.
+5. The band is healed while the screen is dark, so the Duel is always fought from full. `save auto`. `set
+   flags.ch06_onRoof`. `battle ch06_sludge_duel`.
 
 ### CS6-06 `ch06_intermission` no Toon
 
@@ -299,12 +302,12 @@ Lucky's decision (`docs/PROGRESSION.md`, Decisions 2), applied once, in the dark
 
 ## Battles
 
-Numbers are starting points. The Adjuster and the Duel were run as rules-only models for this spec, 4,000 fights a
-case, on the shipped damage formulas, with a level 18 band in its starting instruments and no worn DEF. The two stairs
-fights are simulated in the build, to the usual 15 to 30% of the party's HP pool.
+The modeled figures are 200 seeded fights a case on the shipped `BattleModel`, with the band of the Chapter 6 start
+save: level 18, starting instruments.
 
 **The stairs.** `ch06_landing` (two Moving Dollies and an Exit Sign) and `ch06_spin_cycle` (a Loose Washer and an Exit
-Sign). 35 XP and $6 each. The first one teaches the lean in a fight: `tip` "Downhill hits harder. The slip says whose
+Sign). 35 XP and $6 each. On NORMAL the first costs 30% of the party's HP to a band that only STRUMs and 17% to one
+that spends AMP. The second costs 32 and 13%. The first one teaches the lean in a fight: `tip` "Downhill hits harder. The slip says whose
 round it is." *(new)*
 
 ### `ch06_adjuster` THE CLAIMS ADJUSTER
@@ -320,10 +323,9 @@ end of every round and stops at 60.
 - Its turn is two Stamps (PHYS 70 each). Every fourth round it announces ACT OF GOD (NOISE 100, everyone), and BZZZZT
   cancels it: "Not covered." *(new)*
 - It is the opposite of the next fight, on purpose. Here the size of a number is all that matters.
-- **Modeled.** A player who spends AMP on single hits wins in three and a half rounds and loses a quarter of the band's
-  HP on NORMAL (every time on EASY and NORMAL, 94 in 100 on HARD). One who only STRUMs wins four in five on NORMAL and
-  one in four on HARD. One who also leans on the grid wins three in five on NORMAL. The build raises that floor: from
-  the fifth round Phoenix says "My brain thinks one big one." *(new)*
+- From the fifth round Phoenix says "My brain thinks one big one." *(new)*
+- **Modeled,** wins in 100 on EASY / NORMAL / HARD. A player who spends AMP on single hits: 100 / 100 / 100. One who only
+  STRUMs: 100 / 92 / 61. One who leans on the grid: 100 / 79 / 45. The band sits down first, so it always starts full.
 
 ### `ch06_sludge_duel` BOSS: KURT BREEZESTEIN, "The Sludge Duel"
 
@@ -352,10 +354,10 @@ DOOOO, and an M.
 | Round | GRAVITY | His turn | What happens |
 |---|---|---|---|
 | 1 | 12 | the D is still ringing: nothing lands | Diego is REVERENT. The three lines about the bar |
-| 2 | 26 | O (NOISE 40, everyone) | the planet moves one size up. Sticky starts to spark |
-| 3 | 42 | O (50) | the amps pull at their cables. `word`s slide toward him |
-| 4 | 60 | O (60) | **Laserstein leaves.** Diego comes back |
-| 5 | 80 | O (70) | the planet is most of the sky. The HUD's frame bends |
+| 2 | 26 | O (NOISE 75, everyone) | the planet moves one size up. Sticky starts to spark |
+| 3 | 42 | O (100) | the amps pull at their cables. `word`s slide toward him |
+| 4 | 60 | O (130) | **Laserstein leaves.** Diego comes back |
+| 5 | 80 | O (160) | the planet is most of the sky. The HUD's frame bends |
 | 6 | 100 | M | the planet is the sky. ONE MORE CHORD |
 
 - **The label.** Start of round 1. `say lucky` "That's not a health bar." `say phoenix portrait:phoenix_deadpan` "My
@@ -383,18 +385,18 @@ DOOOO, and an M.
   eyes open. POW 1000. The number is real and it is about 850. It is on screen for six frames, it goes in
   `vars.ch06_lastChord`, and on the seventh there is no picture and no sound.
 - Reward: nothing. No sting, no rewards window, no XP.
-- **Modeled.** A band that only hits him reaches the last chord with 46% of its HP on EASY, 25% on NORMAL and 16% on
-  HARD, having done about 2,500 damage. One that heals reaches it with 74, 58 and 47%. Nobody was wiped in any run. It
-  is meant to look like a fight that can be won.
+- **Modeled,** the band's HP at the last chord on EASY / NORMAL / HARD. One that only hits him: 40 / 52 / 58% lost. One that
+  heals: 25 / 34 / 41% lost. Three bands in 200 were wiped on HARD, and they saw the same ending. It is meant to look like
+  a fight that can be won.
 
 ## Party and progression
 
 | Where | XP | Running | Level |
 |---|---|---|---|
-| start, critical path | | 1,886 | 18 |
-| the stairs, two fights | 70 | 1,956 | 18 |
-| the Adjuster | 170 | 2,126 | 19 (at 2,090) |
-| the Duel | 0 | 2,126 | 19 |
+| start, critical path | | 1,971 | 18 |
+| the stairs, two fights | 70 | 2,041 | 18 |
+| the Adjuster | 170 | 2,211 | 19 (at 2,090) |
+| the Duel | 0 | 2,211 | 19 |
 
 240, against PROGRESSION's 245. There is no optional fight and no jammy here: the ten jammy fights are in the other
 chapters. No tier opens. The verb the chapter gives is **RESOLVE**, Lucky's story node: a riff, 4 AMP, BRISTLING for
@@ -406,11 +408,11 @@ Stats are HP / ATK / DEF / SPD.
 
 | id | Name | Size | Stats | Moves |
 |---|---|---|---|---|
-| `moving_dolly` | Moving Dolly | 32 | 260 / 36 / 12 / 17 | Roll (PHYS 70); Somebody Else's Couch (PHYS 100, then it misses a turn) |
-| `exit_sign` | Exit Sign | 32 | 240 / 34 / 14 / 14 | This Way (one member to the bottom of the SETLIST); Flicker (30% DAZED); Buzz (NOISE 50, everyone) |
-| `loose_washer` | Loose Washer | 48 | 460 / 40 / 24 / 5 | Spin Cycle (PHYS 45, three hits); Walk (moves up the SETLIST); Out of Balance (ATK up) |
-| `claims_adjuster` | CLAIMS ADJUSTER | 48 | 800 / 36 / 18 / 9 | Stamp; Act of God |
-| `kurt` | KURT BREEZESTEIN | 96 | bar: GRAVITY; 38 ATK, 10 DEF | the chord. `boss`, `actsLast` |
+| `moving_dolly` | Moving Dolly | 32 | 280 / 44 / 14 / 17 | Roll (PHYS 70); Somebody Else's Couch (PHYS 100, then it misses a turn) |
+| `exit_sign` | Exit Sign | 32 | 260 / 42 / 16 / 14 | This Way (one member to the bottom of the SETLIST); Flicker (30% DAZED); Buzz (NOISE 50, everyone) |
+| `loose_washer` | Loose Washer | 48 | 720 / 54 / 24 / 13 | Spin Cycle (PHYS 45, three hits); Walk (moves up the SETLIST); Out of Balance (ATK up) |
+| `claims_adjuster` | CLAIMS ADJUSTER | 48 | 1150 / 42 / 18 / 9 | Stamp; Act of God |
+| `kurt` | KURT BREEZESTEIN | 96 | bar: GRAVITY; 38 ATK, 10 DEF | the chord. `boss`, `actsLast`. He stands lower than the rest, with Lucky at his hand |
 
 Scan lines, all *(new)*: "My brain thinks it's still trying to help somebody move." / "My brain thinks that's not the
 exit. My brain thinks there isn't one." / "My brain thinks somebody's towels are in there." / "My brain thinks it
@@ -457,12 +459,12 @@ the game talking to the player with nobody in the room.
 
 ## Audio
 
-- **`ch06_one_chord`**: the chapter's song. One chord at 13 beats a minute, in layers: the low note indoors, the whole
-  thing on the roof. It is the first song in the game where a bar lasts longer than a turn.
+- **`ch06_tuning`**: the low note alone, indoors, very quiet.
+- **`ch06_one_chord`**: the chapter's song, on the roof. One chord at 13 beats a minute. It is the first song in the game where a bar lasts longer than a turn.
 - **`ch06_resolve`**: two low notes and then the title melody's first bar, at half speed, on the synth. It plays once.
 - `ch03_yachts` for the broadcast. `battle` for the stairs and the Adjuster.
-- New SFX: `lean_low`, `lean_slide`, `letter_land`, `rust_sheet`, `sticky_spark`, `yacht_jump`, `heavier`,
-  `last_chord_cut`, `pod_air`, `adjuster_stamp`.
+- New SFX: `lean_low`, `lean_slide`, `letter_land`, `rust_sheet`, `sticky_spark`, `yacht_jump`, `pod_air`,
+  `adjuster_stamp`, `cups`, `cloth_pat`.
 - **Silence is scored.** From the cut to the pod door opening there is no sound at all, about thirty seconds.
 
 ## Content inventory
@@ -477,7 +479,7 @@ the game talking to the player with nobody in the room.
   and empty, the pod, the couch, the synth, the cymbal in a seat belt, the cup holder, the checklist, the guest book,
   the cartridge card front, edge and back.
 - **Words:** the six letters of DOOOOM as separate objects.
-- **Data:** six maps, about six script files, `npcs/ch06.json`, four encounters, five enemies, `scripts/ch06.js`.
+- **Data:** seven maps, about six script files, `npcs/ch06.json`, four encounters, five enemies, `scripts/ch06.js`.
   Battle backgrounds: `ch06_sky` in six sizes. The `space` tileset gets asteroid ground.
 - Kurt matches `kurt_map`, which is already drawn: rusted iron, cable beard, furnace-slit eyes, girder guitar. An
   original design, not a likeness of anyone. Lucky has three eyes in every new drawing.
@@ -504,13 +506,13 @@ E6-9. Nothing here changes the save format. The save stays `version: 2`.
 
 - **Fast.** `data.test`: ids resolve; the comic's lines are present and exact; every `next` step says something; no
   script says what the records sign says; Bajonka has no line, and no move or anim outside a `blackout` except a short
-  list of regular dog anims (the chew is the first; the group in `data.test` learns the list); Lucky says
+  list of regular dog anims (the chew, which is her idle on the couch; the group in `data.test` holds the list); Lucky says
   nothing to the machinery after ONE MORE CHORD; every loose thing leaves a route open in one lean or the other.
   `battle.test`: GRAVITY reads 12, 26, 42, 60, 80, 100 whatever the player does, with every riff, word and item in the
   game tried on it; the sum of the printed numbers is `vars.ch06_dealt`; an early wipe reaches the same end; the
   deductible; REVERENT and what does not cure it. `field.test`: the lean's clock; what the collision takes from a full
   bag, an empty one and a sticker on a lost instrument.
-- **`tests/chapter6_engine.mjs`**, a dev room: the lean with a box open, the one-line window, the cut to black (no
+- **`tests/chapter6_engine.mjs`**, on the chapter's own maps: the lean with a box open, the one-line window, the cut to black (no
   voice is sounding on the next frame), ten seconds with every key pressed, a reload in the middle of the ten, the save
   row.
 - **`tests/chapter6.mjs`**, honest: `ch06_start.json` to the title with every canon line in order. The intermission is
@@ -573,7 +575,7 @@ seconds; the card; DISC 2; the look away; the cymbal in the seat belt; the depos
 4. **The evidence is only a sign.** The comic's outline says why Laserstein wants the planet gone. The brief says it
    goes unmentioned, so the player can read it and no character does.
 5. **Kurt does not speak**, and he hesitates once. Diego hears that the chord is sad.
-6. **The pod is seen before it is gone**, twice: full on the landing, empty in round 4. Nobody says who took it.
+6. **The pod is seen before it is gone**, twice: full on the roof, empty in round 4. Nobody says who took it.
 7. **"She isn't here."** The BAJONKA command is gray in the Duel. It is the plant for the pod.
 8. **The band is inside the pod** when the pan finds it, as in the comic.
 9. **The narrator says "She saved the cymbal."** and stops there.

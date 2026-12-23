@@ -141,3 +141,12 @@ export function moodColor() {
   if (flags.luckyRageLocked) return COLORS.moodMagenta;
   return null;
 }
+
+/** The most columns the name plate has before it meets the meter. */
+export const PLATE_COLS = 15;
+/** A name too long for the plate gives up its first word before its last one (K. BREEZESTEIN). */
+export function plateName(name, cols = PLATE_COLS) {
+  const full = String(name);
+  if (full.length <= cols || !full.includes(' ')) return full.slice(0, cols);
+  return `${full[0]}. ${full.split(' ').slice(1).join(' ')}`.slice(0, cols);
+}

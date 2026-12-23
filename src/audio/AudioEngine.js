@@ -201,6 +201,15 @@ export class AudioEngine {
     return this;
   }
 
+  /** Every sound at once, music and effects, tails and all: the picture is gone and so is this (an `endCut` fight). */
+  cutAll() {
+    this._stopCurrent(0);
+    for (const seq of [...this._fading]) { try { seq._finish(); } catch (_) { /* already gone */ } }
+    this._fading.clear();
+    this.synth.stopAll(this.context.currentTime, 0.004);
+    return this;
+  }
+
   _stopCurrent(fade) {
     const cur = this.current;
     if (!cur) return;

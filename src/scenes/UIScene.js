@@ -444,6 +444,8 @@ export default class UIScene extends Phaser.Scene {
       open: this._open.size,
       kinds: [...this._open].map((w) => (typeof w.debugState === 'function' ? w.debugState().type : null)),
       top: top && typeof top.debugState === 'function' ? top.debugState() : null,
+      // The picture that is up, whether or not its words are the window on top of it.
+      insert: [...this._open].map((w) => (typeof w.debugState === 'function' ? w.debugState() : null)).find((x) => x && x.type === 'insert' && x.sprite) || null,
       fadeAlpha: this._fadeRect ? this._fadeRect.alpha : 0,
       flashAlpha: this._flashRect ? this._flashRect.alpha : 0,
       live: this._live ? this._live.debugState() : null,
