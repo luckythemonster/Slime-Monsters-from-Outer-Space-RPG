@@ -378,6 +378,14 @@ export default class ListMenu {
     this.hintWin = null;
   }
 
+  /** Change the value of one row where it stands: a kept list whose numbers move under the list it opened. */
+  setValue(id, value) {
+    const it = this.items.find((x) => x.id === id);
+    if (!it || !this.win) return;
+    it.value = String(value);
+    this._drawRows();
+  }
+
   /** Take a kept list off the screen. */
   release() {
     this._destroyContents();

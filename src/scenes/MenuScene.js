@@ -258,6 +258,9 @@ export default class MenuScene extends Phaser.Scene {
       const i = await this.list('target', rows, 2, { x: 72, width: 168, y: 34, title: item.def.name.slice(0, 19), note });
       if (this.closed || i < 0) return '';
       note = this.useOn(item, members[i], spend);
+      // The bag behind the band counts down too.
+      const bag = this.ui.kept('pause.items');
+      if (bag && inv.has(item.id)) bag.setValue(item.id, `x${inv.count(item.id)}`);
     }
     this.release('target');
     return note;

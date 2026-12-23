@@ -232,6 +232,9 @@ export default class UIScene extends Phaser.Scene {
     this._kept.set(key, widget);
   }
 
+  /** The widget kept under a key, or null. */
+  kept(key) { return this._kept.get(key) || null; }
+
   /** Let go of one kept widget, or of every one when no key is given. */
   releaseKept(key) {
     const keys = key === undefined ? [...this._kept.keys()] : [key];

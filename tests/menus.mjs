@@ -113,6 +113,8 @@ async function main() {
     p = await to('Phoenix');
     const t0 = Date.now();
     p = await key('KeyZ');
+    const behind = await page.evaluate(() => window.__slime.services.ui.kept('pause.items').debugState().labels.find((l) => l.startsWith('Pizza Slice')));
+    check('B and the bag behind it counts down', behind === 'Pizza Slice x1', behind);
     check('B using one: still on Phoenix, the note says so, no toast to sit through', p.on.startsWith('Phoenix') && /^Phoenix: \+\d+ HP/.test(p.hint) && !p.toast && p.inv.pizza_slice === 1 && Date.now() - t0 < 1000, p);
     await shot('menus_target');
     p = await key('KeyZ');
