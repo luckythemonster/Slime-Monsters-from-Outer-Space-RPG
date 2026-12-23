@@ -885,7 +885,7 @@ async function main() {
       await driveIdle('H again');
       await sleep(300);
       x = await extra();
-      check('H with nothing new it is the plain toast', x.toasts.includes('Saved to PAGE 1. Bajonka sneezes.') && x.vars.contractPages === 6, { toasts: x.toasts, pages: x.vars.contractPages });
+      check('H with nothing new it is the plain toast', x.toasts.includes('Saved to PAGE 2. Bajonka sneezes.') && x.vars.contractPages === 6, { toasts: x.toasts, pages: x.vars.contractPages });
     });
 
     // ---- I: TALK ---------------------------------------------------------------------------------------
@@ -1029,7 +1029,7 @@ async function main() {
       await driveIdle('J initialed');
       await sleep(300);
       let x = await extra();
-      check('J the page is initialed', !x.flags.bajonkaPageDue && x.toasts.some((t) => t.includes('And the new one.')), { due: x.flags.bajonkaPageDue, toasts: x.toasts });
+      check('J the page is initialed', !x.flags.bajonkaPageDue && x.toasts.some((t) => t.includes('You initial the new page too.')), { due: x.flags.bajonkaPageDue, toasts: x.toasts });
       await ev(() => { window.__slime.noise = null; return true; });
       const n0 = said.length;
       await startFight('dev_quiet_stack');
