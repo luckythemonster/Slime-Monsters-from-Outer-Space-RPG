@@ -88,7 +88,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - **Bajonka never speaks as a dog and is never explained.** She speaks only as a human, for one night, in
   Chapter 10. She is seen at work in the kitchen in Chapter 4, where the player is her, and in two scenes in
   Chapter 5, the Cold War and Pete's window (`ch05_cold_war`, `ch05_blind_spot`). Those are Lucky's exceptions. She
-  does not speak there either.
+  does not speak there either. Everywhere else she can do regular dog stuff on screen (chew a bone, look away), and
+  anything a dog would not do happens in a `blackout`.
 - **Ryan never comes back.** After Chapter 1 he has no lines and one caption, from behind a fence.
 - **The old band has no names.** A returning bandmate was cut from the game. Do not write one, name one, or
   add a second band on Planet California. `docs/design-proposals/` still names him in old text. That text is

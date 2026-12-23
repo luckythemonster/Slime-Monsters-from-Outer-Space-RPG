@@ -114,8 +114,8 @@ The chapter's one field rule. Kurt is tuning. He turns a peg every twelve second
 ## Cutscenes
 
 Format: numbered steps, EventRunner commands in short form. `say X` is `{"say": ..., "who": X}`. Portraits are named
-where they are not the default. `tip` is the beige onboarding window. Bajonka is never seen doing anything (Questions,
-1).
+where they are not the default. `tip` is the beige onboarding window. Bajonka is seen doing regular dog
+stuff and nothing else (Lucky's answers, 1).
 
 ### CS6-01 `ch06_start` (chapter entry) Toon 1
 
@@ -131,7 +131,7 @@ where they are not the default. `tip` is the beige onboarding window. Bajonka is
 6. `camera pan` to the window. `insert` `obj_window_planet`: the sky over Minneapolis, with a second planet in it.
 7. `say lucky` "What is that?" *(new)*
 8. `say phoenix portrait:phoenix_tired` "My brain thinks that's Wisconsin. My brain has seen the pan." *(new)* (the
-   cake pan at the Library; Questions, 2)
+   cake pan at the Library; Lucky's answers, 2)
 9. `say diego` "It's closer than usual, man." *(new)* `deadline` label PLANET, value FAR.
 10. The first note. Dust, the low end, the flip. The coffee table goes back the way it came. `sfx` everything in every
     cupboard in the building.
@@ -221,7 +221,7 @@ flags.ch06_sawRack`). `say phoenix` "My brain thinks that isn't us." *(new)* NEX
 
 1. Black, and then stars. A pan across space, six seconds, no sound: a rock, a rock, a street light still on, half of a
    billboard (NOW LEA), a rock. No van.
-2. An asteroid. The apartment couch. Phoenix's synth, on its stand. Bajonka on the cushions, with a bone. A pod on a
+2. An asteroid. The apartment couch. Phoenix's synth, on its stand. Bajonka on the cushions, chewing a bone. A pod on a
    tether, its door open, a wire hanging out of the dash. `wait 2000`.
 3. The band comes out of the pod one at a time. Diego last, folded in half. They breathe. `sfx` that, and it is the
    first sound since the chord.
@@ -503,7 +503,8 @@ E6-9. Nothing here changes the save format. The save stays `version: 2`.
 ## Tests
 
 - **Fast.** `data.test`: ids resolve; the comic's lines are present and exact; every `next` step says something; no
-  script says what the records sign says; Bajonka has no line and no move or anim outside a `blackout`; Lucky says
+  script says what the records sign says; Bajonka has no line, and no move or anim outside a `blackout` except a short
+  list of regular dog anims (the chew is the first; the group in `data.test` learns the list); Lucky says
   nothing to the machinery after ONE MORE CHORD; every loose thing leaves a route open in one lean or the other.
   `battle.test`: GRAVITY reads 12, 26, 42, 60, 80, 100 whatever the player does, with every riff, word and item in the
   game tried on it; the sum of the printed numbers is `vars.ch06_dealt`; an early wipe reaches the same end; the
@@ -551,21 +552,13 @@ Art and sound. (5) The proof, `ch07_start.json`, Chapter 7's stub, the bible and
 **Never cut:** the bar's label and its six numbers; HEAVIER RIFF; REVERENT; Laserstein leaving; ONE MORE CHORD; ten
 seconds; the card; DISC 2; the look away; the cymbal in the seat belt; the deposit line; Lucky's last line; the dash.
 
-## Questions for Lucky
+## Lucky's answers
 
-Each has a default. The build uses the default unless Lucky says otherwise.
-
-1. **Bajonka on the couch.** The comic has her chewing a bone when the pan finds her, and looking away when Lucky asks.
-   Your rule is that nobody sees her do anything. *Default:* both stay, as things she is and not things she does: a
-   pose, and one turn of the head. The hotwiring is never shown. *Alternative:* she is sitting still and already facing
-   away. *What changes:* one sprite and one beat.
-2. **The second planet has a name.** *Default:* it is Planet Wisconsin, by one line of Phoenix's about the Library's
-   cake pan. *Alternative:* nobody knows what it is. *What changes:* one line, and whether Chapter 8, which puts
-   Minnesota back, owes Wisconsin anything.
-3. **The stairs.** The brief goes straight from the apartment to the roof. *Default:* a stairwell between them, with
-   two ordinary fights and the Claims Adjuster, about 14 minutes on the critical path. It is where the chapter's one
-   level comes from. *Alternative:* no stairs, no fights but the Duel, a chapter of about half an hour, and the level
-   moves to Chapter 7.
+1. **Bajonka on the couch.** She can do regular dog stuff where the player can see it. She chews the bone, she stops
+   chewing, and she looks away. The hotwiring is not regular dog stuff, so nobody sees it and nobody mentions it.
+2. **The second planet is Planet Wisconsin**, by one line of Phoenix's about the Library's cake pan.
+3. **The stairs are on the critical path**, with two ordinary fights and the Claims Adjuster, about 14 minutes. They
+   are where the chapter's one level comes from.
 
 ## Calls made in this spec
 
@@ -610,7 +603,7 @@ Each has a default. The build uses the default unless Lucky says otherwise.
 
 ## Bible and roadmap changes the build makes
 
-This pull request changes no story. The build's pull request carries these.
+The rule about what Bajonka can be seen doing is already in the bible. The build's pull request carries these.
 
 - **Roadmap:** Chapter 6's status; systems rows for the lean, the deductible, honest numbers beside a bar and the disc
   flip; the ledger rows below.
