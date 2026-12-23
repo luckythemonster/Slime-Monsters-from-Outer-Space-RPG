@@ -1,0 +1,61 @@
+{
+  "id": "ch06_hall",
+  "name": "The hallway",
+  "tileset": "interiors",
+  "music": [
+    {"if": "flags.ch06_leanTaught", "id": "ch06_tuning"},
+    {"id": null}
+  ],
+  "ambient": null,
+  "battleBackground": "doorway",
+  "followers": false,
+  "encounters": {"rate": 0, "pool": []},
+  "legend": {"T": "wall_plaster_top", "#": "wall_plaster", "D": "dark", "d": "doorway", "o": "doorway", ".": "hallway_floor", "R": "radiator", "=": "table"},
+  "layers": {
+    "ground": [
+      "DDDDDDDDDDDDDDDD",
+      "DDDDDDDDDDDDDDDD",
+      "TTTTTTTTTTTTTTDD",
+      "##d###########DD",
+      "#............#DD",
+      "#............#DD",
+      "TTTTTTTTTTT..#DD",
+      "###########..#DD",
+      "DDDDDDDDDD#..TTT",
+      "DDDDDDDDDD#..###",
+      "DDDDDDDDDD#....o",
+      "DDDDDDDDDD#....#",
+      "DDDDDDDDDDTTTTTT",
+      "DDDDDDDDDD######"
+    ],
+    "deco": [
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "     R          ",
+      "                ",
+      "                ",
+      "                ",
+      "            =   ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ]
+  },
+  "spawn": {"x": 14, "y": 10, "facing": "left"},
+  "lean": {"condition": "flags.ch6Started && !flags.ch06_onRoof", "start": "right", "period": 12000, "warn": 2000},
+  "next": [
+    {"if": "flags.ch06_depositHeld && !flags.ch06_scraped", "hint": "The closet, end of the hall.", "at": [2, 3]},
+    {"hint": "Back. The stairs go up.", "at": [15, 10]}
+  ],
+  "entities": [
+    {"id": "radiator", "type": "object", "x": 5, "y": 4, "solid": true, "script": "ch06_look_radiator"},
+    {"id": "rack", "type": "object", "sprite": "obj_shoe_rack", "x": 12, "y": 4, "solid": true, "loose": true, "script": "ch06_look_rack"},
+    {"id": "phone_table", "type": "object", "x": 12, "y": 8, "solid": true, "script": "ch06_look_phone"},
+    {"id": "to_closet", "type": "exit", "x": 2, "y": 3, "w": 1, "h": 1, "to": {"map": "ch06_closet", "x": 7, "y": 8, "facing": "up"}},
+    {"id": "to_apartment", "type": "exit", "x": 15, "y": 10, "w": 1, "h": 1, "to": {"map": "ch06_apartment", "x": 1, "y": 11, "facing": "right"}}
+  ]
+}

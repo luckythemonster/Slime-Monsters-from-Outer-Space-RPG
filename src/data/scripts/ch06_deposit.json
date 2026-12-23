@@ -1,0 +1,113 @@
+{
+  "ch06_checklist": [
+    { "insert": { "sprite": "obj_checklist", "text": "Kevin's clipboard. On it, in Phoenix's hand: MOVE-OUT CHECKLIST. PATCH THE CRATER. SCRAPE THE SANCTUARY. FIND THE RECEIPT." } },
+    { "say": "My brain thinks if we leave it nice they have to.", "who": "phoenix" },
+    { "give": { "item": "tab_deposit", "toast": "Clipped to TABS: THE DEPOSIT." } },
+    { "set": { "flags.ch06_depositHeld": true} },
+    { "toast": "You can do this first, or not at all. The planet will wait.", "tip": true}
+  ],
+
+  "ch06_deposit_count": [
+    { "if": "flags.ch06_patched && flags.ch06_scraped && flags.ch06_receipt", "then": [
+      { "toast": "THE DEPOSIT: every box. Tell Phoenix." }
+    ] }
+  ],
+
+  "ch06_look_kanban": [
+    { "if": "flags.ch06_kicked", "then": [
+      { "say": "It wants to go the other way. Give it a minute.", "who": "narrator" }
+    ], "else": [
+      { "if": "flags.ch06_depositHeld", "then": [
+        { "say": "The kanban. It is a refrigerator door. It has been a board for ten days.", "who": "narrator" },
+        { "choice": [
+          { "text": "[Kick it loose]", "then": [
+            { "sfx": "thud" },
+            { "set": { "flags.ch06_kicked": true} },
+            { "refresh": true},
+            { "wait": 300},
+            { "lean": "settle" },
+            { "if": "!flags.ch06_patched", "then": [
+              { "toast": "At the next low note, it goes.", "tip": true}
+            ] }
+          ] },
+          { "text": "[Leave it]", "then": [] }
+        ], "cancelIndex": 1 }
+      ], "else": [
+        { "say": "The kanban. DONE has one thing in it: BE QUIET.", "who": "narrator" }
+      ] }
+    ] }
+  ],
+
+  "ch06_door_lies": [
+    { "sfx": "thud" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "set": { "flags.ch06_patched": true} },
+    { "refresh": true},
+    { "camera": { "shake": 200, "intensity": 0.01} },
+    { "say": "It fits. It is a refrigerator door. It fits.", "who": "narrator" },
+    { "run": "ch06_deposit_count" }
+  ],
+
+  "ch06_look_fur": [
+    { "say": "Dog fur, a month old, and something pink that has dried. It is very quiet here.", "who": "narrator" }
+  ],
+
+  "ch06_scrape": [
+    { "sfx": "tape_peel" },
+    { "pickup": { "prefix": "fur_", "inc": "vars.ch06_fur", "flag": "ch06_got_", "sfx": "tape_peel" } },
+    { "if": "vars.ch06_fur >= 5", "then": [
+      { "camera": { "fade": "out", "ms": 250} },
+      { "sfx": "tear" },
+      { "set": { "flags.ch06_scraped": true} },
+      { "teleport": { "map": "ch06_closet", "x": 7, "y": 8, "facing": "down", "fade": false} },
+      { "camera": { "fade": "in", "ms": 400} },
+      { "insert": { "sprite": "obj_fur_shell", "text": "It comes off in one piece and keeps the shape of the room." } },
+      { "say": "Lucky holds it for a second.", "who": "narrator" },
+      { "run": "ch06_deposit_count" }
+    ], "else": [
+      { "toast": "The Sanctuary: {var:ch06_fur} of 5." }
+    ] }
+  ],
+
+  "ch06_look_bucket": [
+    { "if": "!inventory.has('credit_ch05')", "then": [
+      { "say": "The bucket. There is a tape under it. The label says THIRTY DAYS (DEMO).", "who": "narrator" },
+      { "give": { "item": "credit_ch05", "toast": "LINER NOTES: Chapter 5." } }
+    ], "else": [
+      { "say": "A bucket. The hum is not in it any more.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch06_guest_book": [
+    { "if": "flags.ch06_linerNotes", "then": [
+      { "say": "The guest book. Two names. One of them paid.", "who": "narrator" }
+    ], "else": [
+      { "insert": { "sprite": "obj_guest_book", "text": "LUCKY. DAY 9. NICE AND QUIET. HATED IT." } },
+      { "say": "Under it, in somebody else's hand: BASS: DALE NIXON. ONE SESSION. UNPAID.", "who": "narrator" },
+      { "say": "My brain thinks there was only room for one.", "who": "phoenix" },
+      { "give": { "item": "credit_ch06", "toast": "LINER NOTES: Chapter 6." } },
+      { "set": { "flags.ch06_linerNotes": true} }
+    ] }
+  ],
+
+  "ch06_look_phoenix": [
+    { "if": "flags.ch06_depositDone", "then": [
+      { "say": "My brain thinks we're getting it back.", "who": "phoenix" }
+    ], "else": [
+      { "if": "flags.ch06_patched && flags.ch06_scraped && flags.ch06_receipt", "then": [
+        { "insert": { "sprite": "obj_checklist", "text": "Three boxes. Three ticks. They initial it." } },
+        { "sfx": "scribble" },
+        { "say": "My brain thinks we're getting it back.", "who": "phoenix" },
+        { "emote": { "who": "phoenix", "type": "♥" } },
+        { "set": { "flags.ch06_depositDone": true} },
+        { "toast": "THE DEPOSIT is done. It pays when they get it." }
+      ], "else": [
+        { "if": "flags.ch06_depositHeld", "then": [
+          { "say": "My brain thinks the crater. The closet. The receipt. My brain thinks they have to.", "who": "phoenix" }
+        ], "else": [
+          { "say": "My brain thinks the floor is going to want to talk about this.", "who": "phoenix", "portrait": "phoenix_tired" }
+        ] }
+      ] }
+    ] }
+  ]
+}

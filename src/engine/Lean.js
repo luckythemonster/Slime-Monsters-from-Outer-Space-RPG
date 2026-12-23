@@ -185,12 +185,14 @@ export class LeanField {
     await this.turn({ scripts: false });
   }
 
-  /** The floor has turned: everything loose goes. */
-  async turn({ scripts = true } = {}) {
+  /** Something has come loose on a floor that is already leaning. */
+  settle() { return this.turn({ note: false }); }
+
+  /** The floor has turned: everything loose goes. `note` false: it has not turned, and what is loose goes anyway. */
+  async turn({ scripts = true, note = true } = {}) {
     const scene = this.scene;
     this.busy = true;
-    this.flips += 1;
-    this.womm();
+    if (note) { this.flips += 1; this.womm(); }
     scene.lockInput(true);
     const ran = [];
     try {

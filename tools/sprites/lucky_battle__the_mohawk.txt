@@ -21,7 +21,7 @@ piece flat: 13x3
 kgGggggGggglk
 .kkkkkkkkkkk.
 
-place: frames: 0 2 3 4 5 6 9 10 11 13  piece: crest  at: 9,0
+place: frames: 0 2 3 4 5 6 9 10 11 13 14 15  piece: crest  at: 9,0
 place: frames: 1 12                    piece: crest  at: 9,1
 place: frames: 7                       piece: crest  at: 11,1
 place: frames: 8                       piece: flat   at: 9,23

@@ -9,7 +9,7 @@ import { slotRows } from './SaveSlots.js';
 import * as Deadline from './Deadline.js';
 import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { wornBeforeVar } from './Party.js';
-import { applyCollision } from './Collision.js';
+import { EMPTIED, applyCollision, isEmptied } from './Collision.js';
 import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 
@@ -461,15 +461,25 @@ export class EventRunner {
 
   cmd_despawn(id) { this.explore.despawnEntity(id); }
 
-  /** {"lean": "turn"}: the low note now, mid-scene. Dust, two seconds, and the floor turns round (engine/Lean.js). */
+  /**
+   * {"lean": "turn"}: the low note now, mid-scene. Dust, two seconds, and the floor turns round (engine/Lean.js).
+   * {"lean": "settle"}: something has just come loose, and it goes to the bottom of the floor as it is.
+   */
   async cmd_lean(arg) {
-    if (arg === 'turn' && this.explore.lean) await this.explore.lean.note();
+    const lean = this.explore.lean;
+    if (arg === 'turn' && lean) await lean.note();
+    if (arg === 'settle' && lean) await lean.settle();
   }
 
   /** {"refresh": true}: re-evaluate the map's entity conditions now, mid-script (behind a fade, as a rule). */
   cmd_refresh() { this.explore.refreshConditions(); }
 
-  cmd_sprite(arg) { this.entity(arg.who).setSheet(arg.sheet || arg.sprite); }
+  /** {"sprite": {"who", "sheet", "wipe": 5, "ms": 900}}: `wipe` brings the new sheet up from the feet, in that many steps. */
+  async cmd_sprite(arg) {
+    const e = this.entity(arg.who);
+    if (arg.wipe) await e.wipeSheet(arg.sheet || arg.sprite, { steps: arg.wipe, ms: arg.ms });
+    else e.setSheet(arg.sheet || arg.sprite);
+  }
 
   async cmd_anim(arg) {
     // A short name (`gear_up`) is an animation of whatever sheet the entity is drawn from right now. Solo's player
@@ -543,6 +553,15 @@ export class EventRunner {
   async cmd_insert(arg) {
     const opts = typeof arg === 'string' ? { sprite: arg } : { ...arg };
     if (opts.text !== undefined) opts.text = this.text(opts.text);
+    // {"insert": {"equip": ["phoenix", "lucky"]}}: the EQUIP page, what each of them is holding (engine/Collision.js).
+    if (Array.isArray(opts.equip)) {
+      opts.rows = opts.equip.flatMap((id) => {
+        const m = this.state.party.get(id);
+        const held = m && m.equip ? m.equip.instrument : null;
+        const name = held ? ((services.data.equipment || {})[held] || { name: held }).name : isEmptied(this.state, m, 'instrument') ? EMPTIED : '-';
+        return [{ text: ((this.characters[id] || {}).name || id).toUpperCase(), head: true }, { text: `INSTRUMENT: ${name.toUpperCase()}` }];
+      });
+    }
     if (typeof this.ui.insert === 'function') await this.ui.insert(opts);
     else if (opts.text) await this.ui.say({ text: opts.text, who: 'narrator' });
   }

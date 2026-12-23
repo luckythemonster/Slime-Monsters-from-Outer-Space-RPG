@@ -1,0 +1,54 @@
+{
+  "ch06_look_sofa": [
+    { "say": "Somebody else's sofa. It came out of somebody else's door. Wait, and it goes.", "who": "narrator" }
+  ],
+
+  "ch06_look_washer": [
+    { "say": "A washing machine. It is not one of the loose ones. It is only loose.", "who": "narrator" }
+  ],
+
+  "ch06_look_poster": [
+    { "say": "A show. It was going to be tonight.", "who": "narrator" }
+  ],
+
+  "ch06_look_flyer": [
+    { "say": "NO FLYERS. It has slid down over a flyer.", "who": "narrator" }
+  ],
+
+  "ch06_look_frame": [
+    { "insert": { "sprite": "obj_frame_sign", "text": "IN AN EMERGENCY, LEAVE YOUR BELONGINGS. THE BUILDING WILL KEEP THEM." } }
+  ],
+
+  "ch06_notice": [
+    { "face": { "who": "player", "dir": "up" } },
+    { "insert": { "sprite": "obj_frame_sign", "text": "IN AN EMERGENCY, LEAVE YOUR BELONGINGS. THE BUILDING WILL KEEP THEM." } },
+    { "say": "My brain thinks we should wear anything we like.", "who": "phoenix", "portrait": "phoenix_tired" },
+    { "set": { "flags.ch06_noticeSeen": true} }
+  ],
+
+  "ch06_adjuster_door": [
+    { "if": "!flags.ch06_noticeSeen", "then": [
+      { "run": "ch06_notice" }
+    ] },
+    { "face": { "who": "adjuster", "dir": "down" } },
+    { "sfx": "whir_138" },
+    { "say": "A tripod with a lens, a rubber stamp on an arm and a lanyard. It is measuring the door.", "who": "narrator" },
+    { "say": "Good evening. I am here about the loss.", "who": "adjuster" },
+    { "say": "What loss?", "who": "lucky" },
+    { "say": "It looks at its watch. It has a watch.", "who": "narrator" },
+    { "say": "I am early.", "who": "adjuster" },
+    { "insert": { "sprite": "obj_claim_form", "text": "CAUSE OF LOSS: TENANT NOISE. It is already typed." } },
+    { "say": "My brain thinks it's blaming us for something that hasn't happened yet.", "who": "phoenix", "portrait": "phoenix_melting" },
+    { "say": "It saves time.", "who": "adjuster" },
+    { "battle": "ch06_adjuster", "onLose": "gameover", "onWin": [
+      { "say": "I will put: ACT OF GOD.", "who": "adjuster" },
+      { "sfx": "stamp" },
+      { "camera": { "fade": "out", "ms": 250} },
+      { "set": { "flags.ch06_adjusted": true} },
+      { "refresh": true},
+      { "camera": { "fade": "in", "ms": 300} },
+      { "say": "It folds up. The roof door is open.", "who": "narrator" },
+      { "deadline": { "label": "PLANET", "value": "NEAR" } }
+    ] }
+  ]
+}

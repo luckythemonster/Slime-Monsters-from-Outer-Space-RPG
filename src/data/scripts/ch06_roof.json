@@ -1,0 +1,117 @@
+{
+  "ch06_roof_enter": [
+    { "if": "flags.ch06_onRoof && !flags.ch06_collided", "then": [
+      { "run": "ch06_duel" }
+    ] }
+  ],
+
+  "ch06_golem": [
+    { "camera": { "fade": "in", "ms": 300} },
+    { "move": { "who": "player", "to": { "x": 4, "y": 13, "first": "y" }, "band": true} },
+    { "say": "The amps come out after them, on their cables. The snow is falling up.", "who": "narrator" },
+    { "face": { "who": "player", "dir": "up" } },
+    { "camera": { "pan": { "x": 272, "y": 48, "ms": 2600} } },
+    { "anim": { "who": "kurt", "key": "up", "wait": false} },
+    { "wait": 2500},
+    { "anim": { "who": "kurt", "key": "down", "wait": false} },
+    { "camera": { "bend": 60} },
+    { "sfx": "letter_land" },
+    { "set": { "flags.ch06_golem": true} },
+    { "refresh": true},
+    { "camera": { "shake": 700, "intensity": 0.02} },
+    { "wait": 1200},
+    { "say": "That's Kurt Breezestein, man. They disqualified him for tonnage.", "who": "diego" },
+    { "say": "My brain thinks that was one letter.", "who": "phoenix", "portrait": "phoenix_melting" },
+    { "run": "ch06_broadcast" }
+  ],
+
+  "ch06_broadcast": [
+    { "spawn": { "id": "yacht_in", "type": "object", "sprite": "yacht", "x": 5, "y": 1, "w": 5, "solid": false} },
+    { "camera": { "pan": { "x": 128, "y": 112, "ms": 900} } },
+    { "music": "ch03_yachts" },
+    { "music": { "volume": 0.35} },
+    { "move": { "who": "yacht_in", "to": { "x": 5, "y": 8, "first": "y" }, "speed": 260} },
+    { "say": "Good evening, leaseholders. Please remain where you are.", "who": "laserstein" },
+    { "say": "I have reviewed the inhabitants. They are corrupt. It gives me no pleasure. It gives me some.", "who": "laserstein" },
+    { "say": "God wants the real estate cleared. He was very specific about the parcels.", "who": "laserstein" },
+    { "say": "God does not want an apartment in Minneapolis!", "who": "lucky", "portrait": "lucky_rage" },
+    { "camera": { "pan": { "x": 272, "y": 48, "ms": 2600} } },
+    { "say": "Again, Kurt. From the top. He loves this one.", "who": "laserstein" },
+    { "anim": { "who": "kurt", "key": "look", "wait": false} },
+    { "wait": 1400},
+    { "anim": { "who": "kurt", "key": "up", "wait": false} },
+    { "wait": 700},
+    { "despawn": "yacht_in" },
+    { "set": { "flags.ch06_broadcast": true} },
+    { "refresh": true},
+    { "camera": { "pan": { "x": 128, "y": 176, "ms": 900} } },
+    { "camera": { "follow": "player" } }
+  ],
+
+  "ch06_look_records": [
+    { "insert": { "sprite": "obj_records_sign", "text": "VANGUARD RECORDS. SERVERS 1 TO 6. LITIGATION HOLD: LASERSTEIN. DO NOT DESTROY." } },
+    { "set": { "flags.ch06_sawRecords": true} }
+  ],
+
+  "ch06_look_planet": [
+    { "insert": { "sprite": "obj_window_planet", "text": "Wisconsin. It is still coming. You can see a barn." } }
+  ],
+
+  "ch06_look_handler": [
+    { "say": "An air handler. It is not handling it.", "who": "narrator" }
+  ],
+
+  "ch06_look_rack_pod": [
+    { "insert": { "sprite": "obj_pod_rack", "text": "VANGUARD EMERGENCY ESCAPE POD. LEASEHOLDERS IN GOOD STANDING. There is one pod in it." } },
+    { "if": "!flags.ch06_sawRack", "then": [
+      { "say": "My brain thinks that isn't us.", "who": "phoenix" }
+    ] },
+    { "set": { "flags.ch06_sawRack": true} }
+  ],
+
+  "ch06_tank": [
+    { "if": "flags.ch06_rigged", "then": [
+      { "say": "The water tank. It is an amp stand now.", "who": "narrator" }
+    ], "else": [
+      { "say": "The water tank. It is the heaviest thing up here that is not playing.", "who": "narrator" },
+      { "choice": [
+        { "text": "[Set up]", "then": [
+          { "run": "ch06_setup" }
+        ] },
+        { "text": "[Not yet]", "then": [] }
+      ], "cancelIndex": 1 }
+    ] }
+  ],
+
+  "ch06_setup": [
+    { "camera": { "fade": "out", "ms": 300} },
+    { "set": { "flags.ch06_rigged": true} },
+    { "teleport": { "map": "ch06_roof", "x": 12, "y": 15, "facing": "up", "fade": false} },
+    { "sfx": "amp_drag" },
+    { "wait": 300},
+    { "camera": { "fade": "in", "ms": 400} },
+    { "say": "One amp is tied to the water tank. One is tied to the air handler. One is tied to Sticky.", "who": "narrator" },
+    { "word": { "word": "ka_clunk", "x": 12, "y": 13, "ms": 600} },
+    { "say": "WHIRRR. CLANK.", "who": "sticky" },
+    { "say": "He looks at Kurt. He looks at his sticks.", "who": "narrator" },
+    { "say": "He's got one chord. We've got four people. We push back.", "who": "lucky", "portrait": "lucky_rage" },
+    { "anim": { "who": "player", "key": "stomp", "wait": false} },
+    { "say": "One, two, three, four!", "who": "lucky", "portrait": "lucky_rage" },
+    { "camera": { "pan": { "x": 256, "y": 64, "ms": 700} } },
+    { "wait": 1500},
+    { "say": "Kurt has not moved. It is a very long time until his one.", "who": "narrator" },
+    { "set": { "flags.ch06_onRoof": true} },
+    { "camera": { "follow": "player" } },
+    { "save": { "auto": true} },
+    { "run": "ch06_duel" }
+  ],
+
+  "ch06_duel": [
+    { "music": null},
+    { "battle": "ch06_sludge_duel", "onWin": [
+      { "run": "ch06_intermission" }
+    ], "onLose": [
+      { "run": "ch06_intermission" }
+    ] }
+  ]
+}

@@ -34,6 +34,18 @@ function px(ctx, x, y, color, w = 1, h = 1) {
   ctx.fillRect(x, y, w, h);
 }
 
+/** The sky over the roof (CS6-05): stars, snow going the wrong way, and more green light in it the closer the planet is. */
+function roofSky(ctx, phase, ox, size) {
+  px(ctx, ox, 0, size >= 5 ? '#142050' : '#1c0c2c', TILE, TILE);
+  const r = prng(606);
+  for (let i = 0; i < 16; i++) px(ctx, ox + Math.floor(r() * TILE), Math.floor(r() * TILE), i % 4 ? '#6c7890' : '#c8ccd4');
+  if (size >= 4) for (let i = 0; i < 40 * (size - 3); i++) px(ctx, ox + Math.floor(r() * TILE), Math.floor(r() * TILE), '#1c4c48');
+  for (let i = 0; i < 9; i++) {
+    const x = Math.floor(r() * TILE), y = Math.floor(r() * TILE), v = 1 + (i % 2);
+    px(ctx, ox + x, (y - phase * 8 * v + TILE * 4) % TILE, '#e8f0ff', 1, 1 + (size > 3 ? 1 : 0));
+  }
+}
+
 /** Pattern painters: (ctx, phase, originX) draw one 64×64 tile at originX. */
 const PATTERNS = {
   street(ctx, phase, ox) {
@@ -507,6 +519,13 @@ const PATTERNS = {
     px(ctx, ox + 7, 49, '#a84838', 10, 6);
     px(ctx, ox + 8, 50, glow, 2, 2);
   },
+  /** The Sludge Duel's sky, in six sizes: the snow falls up, and the planet in SETS below is one size closer each time. */
+  ch06_sky_1(ctx, phase, ox) { roofSky(ctx, phase, ox, 1); },
+  ch06_sky_2(ctx, phase, ox) { roofSky(ctx, phase, ox, 2); },
+  ch06_sky_3(ctx, phase, ox) { roofSky(ctx, phase, ox, 3); },
+  ch06_sky_4(ctx, phase, ox) { roofSky(ctx, phase, ox, 4); },
+  ch06_sky_5(ctx, phase, ox) { roofSky(ctx, phase, ox, 5); },
+  ch06_sky_6(ctx, phase, ox) { roofSky(ctx, phase, ox, 6); },
   /** The mansion's back of house: white panels, the gray SERVICE stripe at shoulder height, a gleam walking along it. */
   mansion_service(ctx, phase, ox) {
     px(ctx, ox, 0, '#e8e8f0', TILE, TILE);
@@ -586,10 +605,36 @@ function domeCrack(ctx, ox, phase, n) {
 }
 
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, doorway: 4, stairwell: 2, main_stage: 8, lot: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, doorway: 4, stairwell: 2, ch06_sky_1: 6, ch06_sky_2: 6, ch06_sky_3: 6, ch06_sky_4: 8, ch06_sky_5: 8, ch06_sky_6: 10, main_stage: 8, lot: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 export const BACKGROUND_ALIASES = ALIASES;
+
+/** The planet, by its size: fields, lakes and section lines, lit from the top left. At six it is the sky. */
+const PLANET_R = [0, 15, 27, 43, 64, 92, 210];
+function paintPlanet(ctx, size) {
+  const R = PLANET_R[size], cx = size === 6 ? 128 : 176 - size * 6, cy = size === 6 ? 130 : 52 + size * 4;
+  const field = ['#3c8c40', '#3c8c40', '#1c8c48', '#3c8c40', '#c89060', '#1c8c48', '#3c8c40', '#3c8c40', '#1c8c48', '#3c8c40', '#3c5c9c'];
+  for (let y = Math.max(0, cy - R); y < Math.min(150, cy + R); y++) for (let x = Math.max(0, cx - R); x < Math.min(W, cx + R); x++) {
+    const dx = (x + 0.5 - cx) / R, dy = (y + 0.5 - cy) / R, q = dx * dx + dy * dy;
+    if (q > 1) continue;
+    const k = 1 / (0.45 + Math.sqrt(1 - q)), n = size === 6 ? 14 : 9;
+    const u = dx * k * n + 40, v = dy * k * n + 40, a = Math.floor(u), b = Math.floor(v);
+    let c = field[(a * 73 + b * 151 + a * b * 7) % 11];
+    const road = Math.min(0.3, 8 / R);
+    if (size > 1 && ((u - a < road && a % 2 === 0) || (v - b < road && b % 2 === 0))) c = '#f0dcb0';
+    const lit = -dx * 0.6 - dy * 0.7;
+    if (lit < -0.45) c = c === '#f0dcb0' ? '#c89060' : c === '#3c5c9c' ? '#24386c' : '#1c5c3c';
+    if (lit < -0.72) c = '#142050';
+    if (q > 1 - 3 / R) c = lit > 0.3 ? '#40e0f0' : lit > -0.3 ? '#3c5c9c' : '#24386c';
+    px(ctx, x, y, c);
+  }
+  if (size >= 4) {                                                             // a barn. You can see it now
+    const s = size - 3, bx = size === 6 ? 196 : cx + 26, by = size === 6 ? 96 : cy + 8;
+    px(ctx, bx, by, '#141018', 4 * s + 2, 3 * s + 2); px(ctx, bx + 1, by + 1, '#d83030', 4 * s, 3 * s); px(ctx, bx, by - s, '#f8f8f8', 4 * s + 2, s);
+    px(ctx, bx + 1 + s, by + 1 + s, '#f8f8f8', 2 * s, 2 * s);
+  }
+}
 
 /** Paint one phase of a background into a 2D context at x `ox` (the 64x64 tile; for previews and tests). */
 export function paintBackground(ctx, id, phase = 0, ox = 0) {
@@ -616,6 +661,7 @@ export function ensureBackgroundTexture(scene, id) {
  * place on the screen. It is gone at Toon 4, with the room.
  */
 const SETS = {
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`ch06_sky_${n}`, { x: 0, y: 0, w: 256, h: 150, paint: (ctx) => paintPlanet(ctx, n) }])),
   /** The front door, open, and the hall behind it with its one tube light. */
   doorway: {
     x: 84, y: 22, w: 88, h: 126,

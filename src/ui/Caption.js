@@ -4,6 +4,7 @@
 //          over its corners (atlas `tape` frames when present, drawn otherwise), slapped on with
 //          `thud` and a 1 px shake; text #141018
 //   flyer  the same white card, centred, no tape, letter-spaced text
+//   corner 8 px white text in the bottom right corner, with the picture still up (END OF DISC 1.)
 import { DEPTH, SCREEN_W, SCREEN_H, COLORS, LINE_H, FONT_SIZE, CHAR_W, textStyle, sfx } from './theme.js';
 import { UI_KEY } from './atlas.js';
 
@@ -15,7 +16,7 @@ const SLAP_DELAY_MS = 90;
 const SLAP_SHAKE_MS = 120;
 const FLYER_SPACING = 2; // extra px between glyphs → 10 px pitch
 
-export const CAPTION_STYLES = ['plain', 'tape', 'flyer'];
+export const CAPTION_STYLES = ['plain', 'tape', 'flyer', 'corner'];
 
 export default class Caption {
   constructor(ui) {
@@ -36,7 +37,7 @@ export default class Caption {
   /**
    * @param {string} text
    * @param {number} ms hold time
-   * @param {{style?: 'plain'|'tape'|'flyer'}} [opts]
+   * @param {{style?: 'plain'|'tape'|'flyer'|'corner'}} [opts]
    */
   show(text, ms = 1500, { style = 'plain' } = {}) {
     return new Promise((resolve) => {
@@ -47,7 +48,8 @@ export default class Caption {
       const instant = ui.textInstant;
       this.captionText = String(text ?? '');
       const lines = this.captionText.split('\n');
-      this.rect = ui.add.rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000000, 1).setOrigin(0, 0).setDepth(DEPTH.CAPTION);
+      const corner = this.style === 'corner';
+      if (!corner) this.rect = ui.add.rectangle(0, 0, SCREEN_W, SCREEN_H, 0x000000, 1).setOrigin(0, 0).setDepth(DEPTH.CAPTION);
       const hold = instant ? INSTANT_HOLD_MS : Math.max(0, ms | 0);
       const fade = instant ? 0 : FADE_MS;
       const startHold = () => {
@@ -56,12 +58,16 @@ export default class Caption {
           this._close(fade);
         });
       };
-      if (this.style === 'plain') {
+      if (this.style === 'plain' || corner) {
         this.text = ui.add.text(0, 0, lines, textStyle(COLORS.text, { align: 'center', lineSpacing: LINE_H - FONT_SIZE - 2 })).setDepth(DEPTH.CAPTION + 1);
         this.text.setPosition(Math.round((SCREEN_W - this.text.width) / 2), Math.round((SCREEN_H - this.text.height) / 2));
-        const targets = [this.rect, this.text];
+        if (corner) {
+          this.text.setPosition(SCREEN_W - 8 - Math.round(this.text.width), SCREEN_H - 16);
+          this.text.setShadow(1, 1, '#141018', 0, false, true);
+        }
+        const targets = [this.rect, this.text].filter(Boolean);
         if (fade > 0) {
-          this.rect.setAlpha(0);
+          if (this.rect) this.rect.setAlpha(0);
           this.text.setAlpha(0);
           this._tween = ui.tweens.add({ targets, alpha: 1, duration: fade, onComplete: () => { this._tween = null; startHold(); } });
         } else {

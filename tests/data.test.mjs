@@ -512,7 +512,7 @@ group('music', (check) => {
 // ---------------------------------------------------------------------------------------------
 group('scripts', (check) => {
   const WHO_OK = new Set(['narrator', 'ryan_caption', 'player', ...Object.keys(characters.characters), ...Object.keys(npcs)]);
-  const CAPTION_STYLES = new Set(['plain', 'tape', 'flyer']);
+  const CAPTION_STYLES = new Set(['plain', 'tape', 'flyer', 'corner']);
   const SAY_WINDOWS = new Set(['ff', 'flat', 'window', 'caption', 'subtitle', 'tip', 'whisper']);
   const tipLines = [];
   /** Every `pickup`, with the script it is in: checked against the maps after the walk. */
@@ -596,11 +596,12 @@ group('scripts', (check) => {
         if (manifest && cmd.drop.sheet) check(!!manifest[cmd.drop.sheet], `script ${sid}: drop sheet "${cmd.drop.sheet}" in manifest`);
         if (manifest && cmd.drop.sheet && cmd.drop.anim) check(((manifest[cmd.drop.sheet] || {}).anims || []).some((a) => a.key === cmd.drop.anim), `script ${sid}: drop anim "${cmd.drop.anim}" belongs to sheet "${cmd.drop.sheet}"`);
       }
-      if (k === 'scene') check(['freefall', 'viewport', 'parking', 'networking', 'paperwork'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
+      if (k === 'scene') check(['freefall', 'viewport', 'parking', 'networking', 'paperwork', 'intermission'].includes(cmd.scene), `script ${sid}: scene "${cmd.scene}"`);
       if (k === 'caption' && cmd.style !== undefined) check(CAPTION_STYLES.has(cmd.style), `script ${sid}: caption style "${cmd.style}"`);
       if (k === 'insert') {
         const ins = typeof cmd.insert === 'string' ? { sprite: cmd.insert } : cmd.insert;
-        check(ins && (typeof ins.sprite === 'string' || typeof ins.slip === 'string'), `script ${sid}: insert needs a sprite or a slip`);
+        check(ins && (typeof ins.sprite === 'string' || typeof ins.slip === 'string' || Array.isArray(ins.equip)), `script ${sid}: insert needs a sprite, a slip or the equip rows`);
+        if (ins && ins.equip !== undefined) check(Array.isArray(ins.equip) && ins.equip.every((w) => !!characters.characters[w]), `script ${sid}: insert equip names band members`);
         if (ins && ins.slip !== undefined) check(typeof ins.slip === 'string' && ins.sprite === undefined && wrapWords(ins.slip, slipCols).length <= 6, `script ${sid}: a slip is text alone, six rows of ${slipCols} at most`);
         if (ins && ins.sprite && manifest && !manifest[ins.sprite]) process.stderr.write(`[data] note: script ${sid}: insert sprite "${ins.sprite}" not in manifest yet (placeholder will show)\n`);
       }
@@ -631,7 +632,7 @@ group('scripts', (check) => {
   }
   // Captions have no wrap: each '\n'-separated line must fit its card (tape: 30 + 8n + 16 + the 6 px tape
   // overhang <= 256 -> 25 cols; flyer: 10 px pitch inside a 248 px card -> 23; plain: 8n <= 256 -> 32).
-  const CAPTION_COLS = { tape: 25, flyer: 23, plain: 32 };
+  const CAPTION_COLS = { tape: 25, flyer: 23, plain: 32, corner: 30 };
   const captions = (cmds, sid) => {
     for (const cmd of cmds || []) {
       if (cmd.caption !== undefined) {

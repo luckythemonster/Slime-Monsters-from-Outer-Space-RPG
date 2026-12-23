@@ -1258,3 +1258,60 @@ ssssssssssssssss
 sssesssssssssLLL
 sssssssssssssLww
 sssssssssdsssLwd
+
+tile asteroid_ground:
+solid: false
+hhhhhhhhhthhhhhh
+hhhhhhhhhHHhhhhh
+hhthhhhhhhhhhhhh
+hhHHhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhthhhhhhhh
+hhhhhhhHHhhhhthh
+hhhhhhhhhhhhhHHh
+hhhhhhhhhhhhhhhh
+hhhhhthhhhhhhhhh
+hhhhhHHhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hthhhhhhhhhthhhh
+hHHhhhhhhhhHHhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+tile asteroid_ground_b:
+solid: false
+hhhhhhhhhthhhhhh
+hhhhhhhhhHHhhhhh
+hhthhhhhhhhhhhhh
+hhHHhhhhhhhhhhhh
+hhhhhhhHHhhhhhhh
+hhhhHHHHHHHHhhhh
+hhhHHHHHHHHHHthh
+hhhHHHHHHHHHHHHh
+hhhHHHHHHHHHHhhh
+hhhHHHHHHHHHHhhh
+hhhhtHHHHHHthhhh
+hhhhhtttttthhhhh
+hthhhhhhhhhthhhh
+hHHhhhhhhhhHHhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+tile asteroid_edge:
+solid: true
+hhhhhhhhhhhhhhhh
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHkHHkHHkHHkHHHH
+HHkHHkHHkHHkHHHH
+HHkHHkHHkHHkHHHH
+HHkHHkHHkHHkHHkk
+HHkHHkekeHHkHHke
+ekeHHkeeeHHkHHke
+eeeHHkeeeHHkekee
+eeeHHkeeeHHkeeee
+eeeekeeeeHHkeeee
+eeeeeweeeekeeeee
+eeeeeeeeeeeeeeee

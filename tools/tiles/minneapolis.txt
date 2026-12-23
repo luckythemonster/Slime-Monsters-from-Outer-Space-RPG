@@ -1655,3 +1655,116 @@ BkaaaaaaaaaaaakB
 BkkkkkkkkkkkkkkB
 BBBBBBBBBBBBBBBB
 
+tile roof_sky:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeSeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeueee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile roof_sky_b:
+solid: true
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeueeeeeeeeeeNee
+euwueeeeeeeeeeee
+eeueeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeSeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeueeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile tower_top:
+solid: true
+nnnnnnnnnnnnnnnn
+NNNNNNNNNNNNNNNN
+dddddddddddddddd
+dddddddddddddddd
+dddddddddddddddd
+kkkkkkkkkkkkkkkk
+aJJJaayyyaaJJJaa
+aJJJaayyyaaJJJaa
+aJJJaayyyaaJJJaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aJJJaaJJJaayyyaa
+aJJJaaJJJaayyyaa
+aJJJaaJJJaayyyaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+
+tile tower_a:
+solid: true
+aaaaaaaaaaaaaaaa
+ayyyaaJJJaaJJJaa
+ayyyaaJJJaaJJJaa
+ayyyaaJJJaaJJJaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aJJJaayyyaaJJJaa
+aJJJaayyyaaJJJaa
+aJJJaayyyaaJJJaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aJJJaaJJJaayyyaa
+aJJJaaJJJaayyyaa
+aJJJaaJJJaayyyaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+
+tile tower_b:
+solid: true
+aaaaaaaaaaaaaaaa
+aJJJaayyyaaJJJaa
+aJJJaayyyaaJJJaa
+aJJJaayyyaaJJJaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aJJJaaJJJaayyyaa
+aJJJaaJJJaayyyaa
+aJJJaaJJJaayyyaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aJJJaaJJJaaJJJaa
+aJJJaaJJJaaJJJaa
+aJJJaaJJJaaJJJaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+
+tile parapet:
+solid: true
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnNnnnnnnnnnnn
+nnnnnnnnnnnNnnnn
+nnnnnnnnnnnnnnnn
+SSSSSSSSSSSSSSSS
+kkkkkkkkkkkkkkkk
+llbBllllllbBllll
+bbbBbbbbbbbBbbbb
+bbbBbbbbbbbBbbbb
+BBBBBBBBBBBBBBBB
+llllllbBllllllbB
+bbbbbbbBbbbbbbbB
+bbbbbbbBbbbbbbbB
+BBBBBBBBBBBBBBBB
+llbBllllllbBllll

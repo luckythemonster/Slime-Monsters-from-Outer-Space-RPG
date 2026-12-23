@@ -1,0 +1,81 @@
+{
+  "id": "ch06_apartment",
+  "name": "Phoenix's apartment",
+  "tileset": "interiors",
+  "music": [
+    {"if": "flags.ch06_leanTaught", "id": "ch06_tuning"},
+    {"id": null}
+  ],
+  "ambient": null,
+  "battleBackground": "doorway",
+  "followers": false,
+  "encounters": {"rate": 0, "pool": []},
+  "legend": {"T": "wall_plaster_top", "#": "wall_plaster", "D": "dark", "d": "doorway", "a": "wall_poster_a", "b": "wall_poster_b", "W": "window_night", "B": "bathroom_door", "o": "doorway", ".": "wood_floor_clean", "r": "rug", "m": "carpet_stained", "l": "linoleum", "[": "couch_l", "]": "couch_r", "F": "fridge", "K": "counter", "k": "counter_corner", "R": "radiator", "S": "shelf"},
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTT",
+      "#B#aW###bSSSSSS#",
+      "#.......KlFllll#",
+      "#.......Kllllll#",
+      "#.......Kllllll#",
+      "#.......kKKllKK#",
+      "#..............#",
+      "#mmm...rr......#",
+      "#mmm...rr......#",
+      "#..............#",
+      "#..............#",
+      "o..............#",
+      "#..............#",
+      "TTTTTTTTTTTTdTTT"
+    ],
+    "deco": [
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "   []         R ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
+    ]
+  },
+  "spawn": {"x": 8, "y": 9, "facing": "down"},
+  "lean": {"condition": "flags.ch6Started && !flags.ch06_onRoof", "start": "right", "period": 12000, "warn": 2000},
+  "next": [
+    {"if": "!flags.ch06_leanTaught", "hint": null},
+    {"if": "flags.ch06_patched && flags.ch06_scraped && flags.ch06_receipt && !flags.ch06_depositDone", "hint": "Every box is ticked. Tell Phoenix.", "at": [8, 6]},
+    {"hint": "Take it to the roof. The stairs.", "at": [12, 13]}
+  ],
+  "entities": [
+    {"id": "coupon", "type": "object", "sprite": "obj_voucher_wall_off", "x": 6, "y": 1, "solid": false, "script": "ch06_look_coupon"},
+    {"id": "shelf", "type": "object", "sprite": "obj_wall_shelf", "x": 7, "y": 1, "solid": false, "script": "ch06_look_shelf"},
+    {"id": "window", "type": "object", "sprite": "obj_window_planet_wall", "x": 4, "y": 1, "solid": false, "script": "ch06_look_window"},
+    {"id": "fridge", "type": "object", "x": 10, "y": 2, "solid": true, "script": "ch06_look_fridge"},
+    {"id": "crater", "type": "object", "sprite": "obj_crater", "x": 11, "y": 3, "solid": false, "floor": true, "script": "ch06_look_crater", "condition": "!flags.ch06_patched"},
+    {"id": "patch", "type": "object", "sprite": "obj_fridge_door", "x": 11, "y": 3, "solid": false, "floor": true, "script": "ch06_look_patch", "condition": "flags.ch06_patched"},
+    {"id": "kanban", "type": "object", "sprite": "obj_kanban_door", "x": 9, "y": 3, "solid": true, "script": "ch06_look_kanban", "condition": "!flags.ch06_kicked"},
+    {"id": "kanban_loose", "type": "object", "sprite": "obj_kanban_door", "x": 9, "y": 3, "solid": true, "loose": true, "onSlide": "ch06_door_lies", "script": "ch06_look_kanban", "condition": "flags.ch06_kicked && !flags.ch06_patched"},
+    {"id": "checklist", "type": "object", "sprite": "obj_checklist", "x": 9, "y": 5, "solid": true, "lift": 5, "script": "ch06_checklist", "condition": "!flags.ch06_depositHeld"},
+    {"id": "table", "type": "object", "sprite": "obj_coffee_table", "x": 13, "y": 10, "solid": true, "w": 2, "loose": true, "script": "ch06_look_loose"},
+    {"id": "cups", "type": "object", "sprite": "obj_cup_bag", "x": 14, "y": 9, "solid": true, "loose": true, "script": "ch06_look_cups"},
+    {"id": "toaster", "type": "object", "sprite": "obj_toaster", "x": 14, "y": 8, "solid": true, "loose": true, "script": "ch06_look_toaster"},
+    {"id": "paper", "type": "object", "sprite": "obj_notice_floor", "x": 11, "y": 12, "solid": false, "floor": true, "script": "ch06_look_notice"},
+    {"id": "amp_a", "type": "object", "sprite": "amp_float", "x": 5, "y": 7, "solid": false, "script": "ch06_look_amp", "condition": "flags.ch06_ampsUp"},
+    {"id": "amp_b", "type": "object", "sprite": "amp_float", "x": 7, "y": 8, "solid": false, "script": "ch06_look_amp", "condition": "flags.ch06_ampsUp"},
+    {"id": "amp_c", "type": "object", "sprite": "amp_float", "x": 9, "y": 7, "solid": false, "script": "ch06_look_amp", "condition": "flags.ch06_ampsUp"},
+    {"id": "diego", "type": "npc", "sprite": "diego", "x": 10, "y": 8, "facing": "left", "behavior": "static", "script": "ch06_look_diego"},
+    {"id": "sticky", "type": "npc", "sprite": "sticky", "x": 12, "y": 3, "facing": "left", "behavior": "static", "stays": true, "script": "ch06_look_sticky"},
+    {"id": "phoenix", "type": "npc", "sprite": "phoenix", "x": 8, "y": 6, "facing": "down", "behavior": "static", "stays": true, "script": "ch06_look_phoenix"},
+    {"id": "shannon", "type": "npc", "sprite": "shannon_chair", "x": 2, "y": 8, "facing": "right", "behavior": "static", "stays": true, "script": "ch06_look_shannon"},
+    {"id": "bajonka", "type": "save", "sprite": "bajonka", "x": 4, "y": 6, "facing": "right", "script": "ch06_save"},
+    {"id": "bathroom", "type": "object", "x": 1, "y": 1, "solid": true, "script": "ch06_look_bathroom"},
+    {"id": "to_stairs", "type": "exit", "x": 12, "y": 13, "w": 1, "h": 1, "to": {"map": "ch06_stairs", "x": 4, "y": 29, "facing": "up"}, "condition": "flags.ch06_leanTaught"},
+    {"id": "to_hall", "type": "exit", "x": 0, "y": 11, "w": 1, "h": 1, "to": {"map": "ch06_hall", "x": 14, "y": 10, "facing": "left"}, "condition": "flags.ch06_leanTaught"}
+  ]
+}
