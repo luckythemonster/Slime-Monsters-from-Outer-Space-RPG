@@ -114,6 +114,14 @@
         "kit": "Pseudopod Slap. Bristle. Crits slime.",
         "nodes": [
           {
+            "id": "puddle",
+            "tier": 0,
+            "story": true,
+            "name": "Puddle",
+            "riff": "puddle",
+            "help": "Free, once a fight. Sheds every status, and nothing hits Lucky until their next turn. On the map: pour into a gap."
+          },
+          {
             "id": "long_leg",
             "tier": 1,
             "name": "Long Leg",

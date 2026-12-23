@@ -62,6 +62,8 @@ export const STATUS = {
   TAPED: { name: 'TAPED', turns: 0, tick: 'never', icon: 'icon_hold_space', bad: false },
   // Flying Squirrel: flattened. The next PHYS hit on the holder misses, and that spends it.
   FLAT: { name: 'FLAT', turns: 0, tick: 'never', icon: 'icon_hiding', bad: false },
+  // Lucky, poured out on the floor (docs/chapters/CH05_DESIGN.md): nothing hits a puddle until its next turn.
+  POURED: { name: 'POURED', turns: 1, tick: 'turn', icon: 'icon_hiding', bad: false, untargetable: true },
   // The Lighter: the first time the holder drops this fight, the room calls them back up (BattleModel.handleZero).
   ENCORE: { name: 'ENCORE', turns: 0, tick: 'never', icon: 'icon_encore', bad: false },
   // Chapter 3 (docs/chapters/CH03_DESIGN.md "Statuses").

@@ -119,6 +119,23 @@
     "toon": 5,
     "desc": "Scan an enemy. +5 Toon."
   },
+  "puddle": {
+    "name": "Puddle",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "puddle",
+    "branch": "slime",
+    "amp": 0,
+    "target": "self",
+    "shed": true,
+    "selfStatus": {
+      "id": "POURED",
+      "turns": 1
+    },
+    "once": "fight",
+    "silent": true,
+    "desc": "Free. Sheds statuses. Cannot be hit. Once a fight."
+  },
   "action_item": {
     "name": "Action Item",
     "kind": "riff",

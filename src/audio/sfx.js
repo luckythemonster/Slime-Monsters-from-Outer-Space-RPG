@@ -1103,7 +1103,63 @@ SFX.ice = function ice(s, { when, volume, pitch, dest }) {
   return 0.28;
 };
 
-/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's. */
+/** An iron on a shirt: a small breath of steam. Chapter 5 opens on it, so the player knows the speakers work. */
+SFX.iron_hiss = function iron_hiss(s, { when, volume, dest }) {
+  s.noise({ when, duration: 0.55, volume: 0.14 * volume, filter: { type: 'highpass', freq: 3800 }, env: E(0.05, 0.2, 0.5, 0.25), dest });
+  return 0.6;
+};
+
+/** Sticky, kneading: whir-clank, whir-clank, squeak, on the 3 3 3 2 2 at 138. */
+SFX.whir_138 = function whir_138(s, { when, volume, pitch, dest }) {
+  const step = 60 / 138 / 2;
+  let at = 0;
+  [3, 3, 3, 2, 2].forEach((n, i) => {
+    const t = when + at * step;
+    if (i < 4) {
+      s.tone({ wave: 'sawtooth', freq: 110 * pitch, freqTo: 180 * pitch, when: t, duration: 0.12, volume: 0.07 * volume, env: E(0.02, 0.05, 0.6, 0.04), dest });
+      s.noise({ when: t + 0.13, duration: 0.05, volume: 0.16 * volume, filter: { type: 'bandpass', freq: 2100, Q: 4 }, env: E(0.001, 0.03, 0.2, 0.02), dest });
+    } else s.tone({ wave: 'sine', freq: 1700 * pitch, freqTo: 2300 * pitch, when: t, duration: 0.09, volume: 0.1 * volume, env: E(0.005, 0.04, 0.5, 0.03), dest });
+    at += n;
+  });
+  return at * step;
+};
+
+/** A strip off the lint roller: a short dry rip that climbs. */
+SFX.tape_peel = function tape_peel(s, { when, volume, dest }) {
+  s.noise({ when, duration: 0.28, volume: 0.24 * volume, filter: { type: 'bandpass', freq: 1200, freqTo: 4200, sweep: 0.28, Q: 1.5 }, env: E(0.005, 0.1, 0.7, 0.05), dest });
+  return 0.3;
+};
+
+/** Hmm-hmm. Two notes in Lucky's voice, the first two of the chapter. */
+SFX.hum_two_notes = function hum_two_notes(s, { when, volume, pitch, dest }) {
+  for (const [dt, f, len] of [[0, 293.66, 0.42], [0.5, 369.99, 0.75]]) {
+    s.tone({ wave: 'triangle', freq: f * pitch, when: when + dt, duration: len, volume: 0.24 * volume, env: E(0.06, 0.1, 0.8, 0.15), vibrato: { rate: 5, depth: 12 }, dest });
+    s.tone({ wave: 'sine', freq: f * 2 * pitch, when: when + dt, duration: len, volume: 0.05 * volume, env: E(0.06, 0.1, 0.7, 0.15), dest });
+  }
+  return 1.3;
+};
+
+/** The red grid coming on: a thin falling line, and the hum it leaves. */
+SFX.grid_scan = function grid_scan(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'square', freq: 1760 * pitch, freqTo: 440 * pitch, when, duration: 0.5, volume: 0.07 * volume, env: E(0.01, 0.2, 0.5, 0.1), dest });
+  s.tone({ wave: 'sawtooth', freq: 98 * pitch, when: when + 0.35, duration: 0.7, volume: 0.08 * volume, env: E(0.1, 0.2, 0.7, 0.3), dest });
+  return 1.1;
+};
+
+/** A pair of glasses on a wooden floor. Once. */
+SFX.glass_break = function glass_break(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.12, volume: 0.3 * volume, filter: { type: 'highpass', freq: 3000 }, env: E(0.001, 0.06, 0.3, 0.04), dest });
+  for (const [dt, f] of [[0, 2637], [0.05, 3520], [0.11, 2093], [0.19, 4186]]) s.tone({ wave: 'sine', freq: f * pitch, when: when + dt, duration: 0.14, volume: 0.11 * volume, env: E(0.001, 0.08, 0.2, 0.05), dest });
+  return 0.4;
+};
+
+/** A pen, dropped. It bounces. */
+SFX.pen_drop = function pen_drop(s, { when, volume, pitch, dest }) {
+  for (const [dt, v] of [[0, 1], [0.13, 0.6], [0.21, 0.35], [0.26, 0.2]]) s.tone({ wave: 'square', freq: 1400 * pitch, freqTo: 900 * pitch, when: when + dt, duration: 0.03, volume: 0.12 * volume * v, env: E(0.001, 0.015, 0.2, 0.01), dest });
+  return 0.32;
+};
+
+/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
   'level_up', 'item', 'door', 'sneeze', 'feedback', 'drum_hit', 'cymbal', 'ko', 'flee', 'save',
@@ -1120,6 +1176,7 @@ export const SFX_NAMES = Object.freeze([
   'crack_small', 'crack_big', 'gasp',
   'bark_wall', 'wire_strip', 'laser_arm', 'kaboom', 'cough', 'fist_bump', 'amp_drag', 'breath_big', 'syllable_whiff',
   'buzzer', 'glass_tap', 'latch', 'snore', 'generator', 'generator_die', 'ice',
+  'iron_hiss', 'whir_138', 'tape_peel', 'hum_two_notes', 'grid_scan', 'glass_break', 'pen_drop',
 ]);
 
 export default SFX;

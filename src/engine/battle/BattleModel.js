@@ -942,6 +942,7 @@ export class BattleModel {
       }
       this.current = actor;
       this.emit({ type: 'turn', who: actor.uid });
+      if (removeStatus(actor, 'POURED')) this.emit({ type: 'status', target: actor.uid, status: 'POURED', on: false });
       this.hook('onTurnStart', actor);
       if (this.ended) return null;
       if (actor.acted || !this.isAlive(actor)) continue; // a hook may consume the turn
@@ -1285,6 +1286,7 @@ export class BattleModel {
       // Tupperware: every status comes off, MELTING included. A lock on Phoenix is the drone's, and stays.
       for (const id of clearStatuses(actor)) this.emit({ type: 'status', target: actor.uid, status: id, on: false });
       if (removeStatus(actor, 'MELTING')) this.emit({ type: 'status', target: actor.uid, status: 'MELTING', on: false });
+      if (r.selfStatus) this.inflict(actor, r.selfStatus.id, r.selfStatus.turns); // what the riff itself puts on stays (Puddle)
       this.updateMood(actor);
     }
     if (r.selfTuning) actor.tuning = true;
@@ -2158,6 +2160,15 @@ export class BattleModel {
     }
     // Rhythm Guitar: Lucky's GUITAR riffs, while Diego stands.
     if (isParty && move.branch === 'guitar' && source === 'riff' && this.living('party').some((c) => c !== actor && this.hasNode(c, 'rhythm_guitar'))) extraMult *= RHYTHM_GUITAR_MULT;
+    // A puddle: whatever takes in the whole band goes over it. (Nothing can pick it out.)
+    if (hasStatus(target, 'POURED') && actor.side !== target.side) {
+      this.emit({ type: 'damage', target: target.uid, amount: 0, miss: true, crit: false, source });
+      this.emit({ type: 'sfx', name: 'miss' });
+      this.text(`${target.name} is a puddle.`);
+      this.actionStats.misses += 1;
+      if (move.dodge && this.dodgeQueue && target.side === 'party') this.dodgeQueue.i += 1;
+      return { hit: false, crit: false, dmg: 0, ko: false };
+    }
     // Flying Squirrel: flat on the floor, the next PHYS hit goes over. That spends it.
     if (hasStatus(target, 'FLAT') && [].concat(move.freq || actor.freq || 'PHYS').includes('PHYS')) {
       removeStatus(target, 'FLAT');

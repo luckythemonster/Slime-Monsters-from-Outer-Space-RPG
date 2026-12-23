@@ -232,7 +232,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 84, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 85, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -4723,6 +4723,22 @@ group('ch5: the anomaly word, in a fight', (check) => {
   const ev = m.events.find((x) => x.type === 'shush');
   check(!!ev && (ev.text || ev.word) === 'ANOMALY', `full, it reads ANOMALY (${JSON.stringify(ev)})`);
   check(m.noise.letters >= 3 && m.noise.letters <= 6, `and five stay lit (${m.noise.letters})`);
+});
+
+group('ch5: PUDDLE, the riff', (check) => {
+  const s = ch5State({ flags: { embargo: false } }); s.party.get('lucky').nodes = ['puddle'];
+  const m = ch5Battle('ch04_scooters', { state: s }); m.start();
+  until(m, () => m.current.id === 'lucky');
+  const lucky = m.find('lucky');
+  const row = m.riffMenu('lucky').find((r) => r.id === 'puddle');
+  check(!!row && !row.disabled && row.cost === 0, `it is on the list, free: ${JSON.stringify(row)}`);
+  applyStatus(lucky, 'SLIMED', 3);
+  m.act('lucky', { cmd: 'riff', riff: 'puddle' });
+  check(!hasStatus(lucky, 'SLIMED') && hasStatus(lucky, 'POURED'), `every status comes off, and Lucky is on the floor: ${lucky.status.map((x) => x.id)}`);
+  const hp = lucky.hp;
+  until(m, () => m.current.id === 'lucky');
+  check(lucky.hp === hp && !hasStatus(lucky, 'POURED'), 'nothing touched them, and they stand up on their turn');
+  check(m.riffMenu('lucky').find((r) => r.id === 'puddle').disabled === true, 'once a fight');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);

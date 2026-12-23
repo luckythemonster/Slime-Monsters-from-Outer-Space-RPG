@@ -129,7 +129,11 @@ export default class ExploreScene extends Phaser.Scene {
       this.debugText = this.add.text(2, 2, '', { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#39ff8a', resolution: 1 })
         .setScrollFactor(0).setDepth(DEPTH.OVER + 50);
     }
+    // A chapter that opens in silence (`{"music": null}` before its first map) never hears the old chapter's last one.
+    const opening = (d.chapterEntry && data.scripts[d.chapterEntry]) || [];
+    this.unheard = opening.slice(0, Math.max(0, opening.findIndex((c) => c.teleport))).some((c) => c.music === null);
     this.loadMap(d.map || st.map, d.x ?? st.x, d.y ?? st.y, d.facing || st.facing);
+    this.unheard = false;
     this.transitioning = true; // the fade-in is not play time: no steps, triggers, menu or encounters on a black screen
     // A continued save whose chapter is complete (TitleScene, Chapters.js) starts on the next chapter's entry script,
     // under a black camera: the old chapter's last map is loaded but never shown, and its enter hooks do not run.
@@ -245,7 +249,7 @@ export default class ExploreScene extends Phaser.Scene {
     cam.startFollow(this.player, true, 1, 1);
     this.state.setPosition(mapId, this.player.tileX, this.player.tileY, this.player.facing);
     this.queuedDir = null;
-    const song = mapMusic(def, this.state);
+    const song = this.unheard ? null : mapMusic(def, this.state);
     if (song) audioCall('playMusic', song, { fade: 0.5, volume: mapMusicVolume(def) });
     else audioCall('stopMusic', { fade: 0.5 });
     this.startAmbient(def.ambient);
@@ -1218,8 +1222,9 @@ export default class ExploreScene extends Phaser.Scene {
     const encounter = this.gameData.encounters[encounterId];
     if (!encounter) { console.error(`[explore] unknown encounter "${encounterId}"`); return 'win'; }
     services.ui.closeAll();
-    // A puddle cannot fight. With the verb Lucky stands up first.
-    if (isPuddle(this.state) && canPour(this.state) && !this.inGap()) this.setPuddle(false);
+    // A puddle cannot fight. With the verb Lucky stands up first, if it is their fight.
+    const inIt = !encounter.only || encounter.only.includes((this.state.party.members[0] || {}).id);
+    if (inIt && isPuddle(this.state) && canPour(this.state) && !this.inGap()) this.setPuddle(false);
     audioCall('sfx', 'kraaang');
     await services.ui.fade('out', scaleMs(200));
     // It is one meter on the field and in battle: the fight opens with the letters the map had lit…

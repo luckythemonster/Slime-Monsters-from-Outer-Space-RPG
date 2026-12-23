@@ -195,6 +195,12 @@
     "price": 0,
     "desc": "FINAL NOTICE. PAST DUE: $2,112. It cannot be paid from here."
   },
+  "noise_complaint": {
+    "name": "Noise Complaint",
+    "type": "key",
+    "price": 0,
+    "desc": "$60. Payable to the building. The building is the Vanguard."
+  },
   "damage_number": {
     "name": "{var:bestSwing} (DAMAGE)",
     "type": "key",

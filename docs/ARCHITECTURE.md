@@ -351,7 +351,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"run": "otherScriptId"}` | Call another script (returns when done). |
 | `{"label": "x"}` / `{"goto": "x"}` | Local jumps within the same script. |
 | `{"end": true}` | Stop the script early. |
-| `{"setEntity": {"id": "cop_a", "behavior": "idle"}}` | Tweak a live entity. |
+| `{"setEntity": {"id": "cop_a", "behavior": "idle"}}` | Tweak a live entity. `"visible": false` on `player` cuts away to a room nobody is standing in (CS5-04). |
 | `{"gameover": "text"}` | Straight to Game Over. |
 | `{"card": {"lines": ["CHAPTER 2", "GIG IN THE POTATO BELT"], "sub": "…", "pattern": "space", "sprite": "van_map", "ms": 3600, "skipAfter": 1200}}` | A title card with a background and a sprite crossing it. Modal like `caption`. |
 | `{"insert": {"sprite": "obj_flyer", "frame": 0, "text": "GIG TONIGHT…"}}` | The insert window: a centred 128×72 window showing the sprite. With `text` a narrator line opens under it and confirm closes both; without, confirm closes the window. The string form `{"insert": "obj_flyer"}` is the sprite alone. |
@@ -422,7 +422,7 @@ Equipment slots are `instrument`, `rig` (the amp, the pedals), `wear` and `stick
 
 ### 6.2 Chapters
 
-`src/engine/Chapters.js` is the one table of chapters: number, title, `completeFlag`, `entry` script. A chapter ends by setting its complete flag, saving, and running `{"title": true}`. When CONTINUE loads a save whose chapter is complete, `TitleScene` asks `nextChapterEntry(state)` and starts Explore with that script as `chapterEntry`: the camera stays black, the old map's enter hooks do not run, and the entry script owns the hand-off (the card, the first map, `state.chapter`). Start data is one-shot: Explore clears it in `init`, because Phaser would hand the same object back on the next start. The table ends one chapter past the last one built. That chapter's entry (`ch04_start`) shows the chapter card and TO BE CONTINUED and returns to the title; the save is untouched.
+`src/engine/Chapters.js` is the one table of chapters: number, title, `completeFlag`, `entry` script. A chapter ends by setting its complete flag, saving, and running `{"title": true}`. When CONTINUE loads a save whose chapter is complete, `TitleScene` asks `nextChapterEntry(state)` and starts Explore with that script as `chapterEntry`: the camera stays black, the old map's enter hooks do not run, and the entry script owns the hand-off (the card, the first map, `state.chapter`). An entry script with `{"music": null}` before its first `teleport` opens in silence: the old map's song is never started. Start data is one-shot: Explore clears it in `init`, because Phaser would hand the same object back on the next start. The table ends one chapter past the last one built. That chapter's entry (`ch04_start`) shows the chapter card and TO BE CONTINUED and returns to the title; the save is untouched.
 
 From Chapter 2 on, maps, scripts, NPC files, encounters, battle-script keys and songs carry the chapter prefix (`ch02_`, `ch03_`, ...). Chapter 1's data keeps `ep0_`.
 
@@ -548,9 +548,10 @@ After a fight a member who is down stays down (HP 0, `status: ['KO']`) until a r
 
 `src/data/practice.json` holds the trees; `src/engine/Practice.js` holds the page's rules (`nodeState`, `buyNode`, `grid`). A member's
 owned nodes ride in the save (`nodes`) and reach the fight through `partySeed`. A riff with `"node": "<node id>"` is known when its member
-owns that node. Riff fields the tier 1 nodes use: `scatter` (N hits on random enemies), `selfTuning`, `freeNextRiff` (the next riff anyone
+owns that node. A node with `"story": true` sits on tier 0, cannot be bought, and is drawn beside the kit once a script has given it
+(`{"give": {"node": "puddle"}}`). Riff fields the tier 1 nodes use: `scatter` (N hits on random enemies), `selfTuning`, `freeNextRiff` (the next riff anyone
 in the band plays costs no AMP), `notSelf`, `keepTurn` (the riff does not end the turn: `advance()` hands the same member back),
-`once: "round" | "fight"`, `ramp: { add, max }` (POW grows with each use in a row), `shed` (every status off, MELTING included), `echo` (it
+`once: "round" | "fight"`, `ramp: { add, max }` (POW grows with each use in a row), `shed` (every status off, MELTING included, except the riff's own `selfStatus`), `echo` (it
 hits again at the top of the next round, free). The passives are named in `PASSIVES`: `lock_in` (+30% when the last combatant to act was
 the drummer) and `second_opinion` (`model.planFor(enemy)` decides the enemy's next move now, emits `{ type: 'plan', who, move, targets }`,
 and `decide()` holds the enemy to it).
