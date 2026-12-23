@@ -148,3 +148,6 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - The driver in `tests/lib/harness.mjs` presses confirm on a title card only once the card can be skipped. It used to press
   blind and now and then ate the first line after the card (`tests/chapter3.mjs`, "the parenthetical is a threat"). If a
   first line goes missing again it is something new.
+- `tests/chapter3.mjs` lost the Dome once ("game over: the main course -> the inner truth -> the Dome..."), then
+  passed on the rerun. The boss fight uses an unseeded RNG, and the machine was running four suites at once. If it
+  recurs, seed the fight. Do not delete the check.
