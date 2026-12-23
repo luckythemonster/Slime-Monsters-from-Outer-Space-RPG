@@ -1211,8 +1211,9 @@ anims `alibi_wipe`, `alibi_stand`), `ppp_man`, `earl_man` (with `earl_coil`), `s
 `lucky_case_close`, `phoenix_puddle` (with the eye frame), `diego_amp` (the gait), `bajonka_ops` (16x16, about
 forty frames: the sequence, under Solo), `bajonka_fridge` (the night save point, sitting).
 
-The poopoopeepee man is an original design and not a likeness of anyone: a big man in a cape made of a
-shower curtain, boxing boots, and a bow tie on no shirt. Earl is the same face in a work shirt. The session
+The poopoopeepee man is an original design and not a likeness of anyone: a big bald man with a
+handlebar moustache, in a sequined coat, boxing boots, a bow tie on no shirt, and a leather jock strap worn over
+his trunks *(canon, Lucky)*. Earl is his brother in a flat cap and a work shirt. The session
 players wear clean button-downs and look like they are from a different game. Chapter 10 needs all three
 sheets. The Tall Guitarist, the Scout and Salamander are the comic's characters, drawn as types, and none of
 them carries anyone's real name.

@@ -11,7 +11,7 @@ The design spec, as built, is `docs/chapters/CH02_DESIGN.md`.
 
 **Beats**
 0. *The morning after.* THE NEXT MORNING. "It's two in the afternoon." / "My brain thinks that's morning for a band." Lucky slept in the bin, and the bin is still magenta. Phoenix says, once, what it thinks of the line Lucky chose when Ryan quit. "...I know." The color goes down on its own. *(new)*
-1. The tall stranger at the door with the cop's mohawk: "Man, I think this is yours? Also I play guitar. The vibes last night were heavy." *(new)* **Diego joins**, replacing Brian (Tweak 2). His portrait is cropped at the bridge of the nose: he is too tall for the box. "Can somebody fix his picture?" / "It's okay, man. I'm used to doorways." It is never fixed. *(new)*
+1. The stranger at the door with the cop's mohawk: "Man, I think this is yours? Also I play guitar. The vibes last night were heavy." *(new)* **Diego joins**, replacing Brian (Tweak 2). His portrait is cropped at the bridge of the nose, because somebody hung it wrong. "Can somebody fix his picture?" / "It's okay, man. It's fixed on the inside." It is never fixed. *(new)*
 2. A Duluth kid with a stick bag: "Is this the band from the... the wave? Sorry, I had midterms." *(new)* Warner — the signal worked, a year late. (Tweak 4.) "You cool with playing fast?" / "Sure. Yes. Until finals." He said "until." Everyone heard it. *(new)*
 3. The van in space (Toon 2): "My brain thinks if I have to manually parallel park this thing in zero gravity, I am going to walk into the sun." Parking minigame. Before it, a toll plaza: six dollars at the staffed lane, or the lane that is one van wide, minus a mirror. "And don't clip the toll booth, I don't want to know who Bajonka stole this van from." If the band clips it and wins: "...I said DON'T clip it." / "My brain thinks I didn't." / "Then who did?" *(new)*
 4. *The name.* Warner, carefully: "So, uh. Ryan—" Magenta. "We don't say his name." / "Cool. Cool cool cool." *(new)* Whatever Duluth is saying stays in Duluth; it surfaces in Chapter 8 and lands in Chapter 9. *(canon, Lucky: the lie moved out of this chapter)*
@@ -86,7 +86,7 @@ Scene ids are proposals. Lines in quotes are canon unless marked *(new)* in the 
 
 | # | Scene | Where | What happens | Toon |
 |---|---|---|---|---|
-| 1 | The door | apartment (reuse) | Diego, very tall, with the cop's mohawk: "Man, I think this is yours? Also I play guitar. The vibes last night were heavy." Diego joins. | 0 |
+| 1 | The door | apartment (reuse) | Diego, with the cop's mohawk: "Man, I think this is yours? Also I play guitar. The vibes last night were heavy." Diego joins. | 0 |
 | 2 | The other door | apartment | Warner, stick bag: "Is this the band from the... the wave? Sorry, I had midterms." The signal worked, a year late. Warner joins. | 0 |
 | 3 | The van | the curb, then space | The first look at the van Bajonka stole. Rust, welded thrusters, duct tape on the mirror. Title card. | 2 |
 | 4 | Driving | space lanes | Phoenix drives. "Take the next orbital exit, Phoenix. And don't clip the toll booth, I don't want to know who Bajonka stole this van from." Diego: "Man, the stars out here are heavy." | 1 |
@@ -240,7 +240,7 @@ The second and last parking: the van, then a combine. The spec is in
 ## Fourth wall
 
 - **THE NEXT MORNING.** Lucky: "It's two in the afternoon." Phoenix: "My brain thinks that's morning for a band."
-- **Diego's portrait.** The first time the party menu shows four, Diego's head is cropped by the frame. Lucky: "Can somebody fix his picture?" Diego: "It's okay, man. I'm used to doorways." It is never fixed.
+- **Diego's portrait.** The first time the party menu shows four, Diego's head is cropped by the frame. Lucky: "Can somebody fix his picture?" Diego: "It's okay, man. It's fixed on the inside." It is never fixed.
 - **The win sting.** First fight with four. The sting plays (D, E, A: four, five, one, in 4/4). Lucky: "Four, five, one. Every time we win." Diego: "It's a happy progression, man." Lucky: "In four-four."
 - **The Toll Booth.** The brief says Lucky says not to clip it, so clip it. If the player does: Lucky: "I said don't clip it." Phoenix: "My brain thinks I didn't." Lucky: "Then who did?" Nobody answers. Lucky does not look at the camera. This is rule 1's closest call in Disc 1, on purpose.
 - **Parking.** After the third failed attempt the SKIP prompt appears. Lucky: "Parking gets a skip button?" It is said once a game (`flags.parkSkipSeen`): a band that heard it in orbit does not hear it again at the combine, or at the golem in Chapter 9.

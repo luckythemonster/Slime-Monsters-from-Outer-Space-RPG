@@ -9,6 +9,6 @@
   "screenwriter": { "name": "Screenwriter", "blip": "C5" },
   "poet": { "name": "Poet", "blip": "E5" },
   "intern": { "name": "Internship Kid", "blip": "G5" },
-  "stranger_tall": { "name": "Tall Stranger", "blip": "G3" },
+  "stranger_tall": { "name": "Stranger", "blip": "G3" },
   "smoker": { "name": "Smoker", "blip": "C4" }
 }

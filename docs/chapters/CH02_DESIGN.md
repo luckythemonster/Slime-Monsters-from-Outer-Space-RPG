@@ -273,7 +273,7 @@ Why the lock lifts there: sleep did not do it. Being remembered accurately did. 
 free, because it has to arrive twice as an event (scenes 6 and 13) and it cannot arrive if it never left.
 
 ### CS2-02 `ch02_door_diego` Toon 0
-1. `move player` to the door; the door opens on a man who fills the frame (`diego`, 16x32). He is holding a
+1. `move player` to the door; the door opens on a man in a long coat (`diego`). He is holding a
    glued mohawk.
 2. `say diego` "Man, I think this is yours? Also I play guitar. The vibes last night were heavy." *(new, bible)*
 3. `say lucky` "That is a cop's hair." *(new)* / `say diego` "Whoa. Then it's nobody's. That's heavy too."
@@ -905,7 +905,7 @@ with `"musicContinue": true` keeps the playing song if it is already that song. 
 ## Content inventory
 
 ### Overworld sprites (16x24 unless noted)
-`diego` (16x32, from `stranger_tall`: full walk in four directions, `peace`, `crawl`, `potato`), `warner` (walk
+`diego` (from `stranger_tall`: full walk in four directions, `peace`, `crawl`, `potato`), `warner` (walk
 frames added to the existing sheet, `stick_toss`), `phoenix_melt` (the walk set, drooping), `van_map` (32x24,
 four directions, thruster flicker), `bajonka_snare`, `bajonka_sleep`, `npc_farmer_tiller`, `npc_farmer_weld`,
 `npc_farmer_auger`, `npc_farmer_sprayer` (two palette variants each), `npc_croprot_rake`, `npc_croprot_drum`,
@@ -942,9 +942,9 @@ variants, `sprinkler_b`, `gnat_b`, `seed_drill_b`, `duster_b`, `hose_b`, `scarec
   tag.
 
 Every sheet stays inside the shared 32-color palette and 16 colors. Every design is original. Diego has brown
-skin and long white hair under the gray beanie *(canon, Lucky)*, and the tall stranger in Chapter 1 is drawn the
+skin and long white hair under the gray beanie *(canon, Lucky)*, and the stranger in Chapter 1 is drawn the
 same way. Warner has shaggy red hair and a beard *(canon, Lucky)*, on the map, behind the kit and in his
-portraits. Every Diego portrait is cropped at the bridge of the nose: he is too tall for the box.
+portraits. Every Diego portrait is cropped at the bridge of the nose: somebody hung it wrong, and it is never fixed.
 
 ### Data files
 Maps: nine new files and one edited (`apartment`). Scripts: `ch02_a_morning.json`, `ch02_b_road.json`,

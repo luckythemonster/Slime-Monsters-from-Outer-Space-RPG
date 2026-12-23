@@ -23,7 +23,7 @@
     { "party": { "add": "diego", "levelFrom": "lucky", "toast": "Diego joined." } },
     { "set": { "flags.diegoJoined": true } },
     { "say": "Can somebody fix his picture?", "who": "lucky" },
-    { "say": "It's okay, man. I'm used to doorways.", "who": "diego" },
+    { "say": "It's okay, man. It's fixed on the inside.", "who": "diego" },
     { "move": { "who": "player", "path": "L" } },
     { "move": { "who": "diego", "path": "U" } },
     { "face": { "who": "player", "dir": "right" } },
