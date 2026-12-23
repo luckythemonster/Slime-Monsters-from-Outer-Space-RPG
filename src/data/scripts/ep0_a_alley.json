@@ -393,24 +393,60 @@
         }
       ]
     },
-    {
-      "face": {
-        "who": "phoenix",
-        "toward": "player"
-      }
-    },
-    {
-      "say": "Come on. I've got a bin you can sleep in.",
-      "who": "phoenix"
-    },
-    {
-      "music": "pothole"
-    },
-    {
-      "save": {
-        "auto": true
-      }
-    }
+    { "refresh": true },
+    { "sfx": "sneeze" },
+    { "emote": { "who": "player", "type": "!" } },
+    { "move": { "who": "player", "path": "RRRRRRRRUUUR", "band": true } },
+    { "run": "ep0_alley_manager" },
+    { "say": "Come on. I've got a bin you can sleep in.", "who": "phoenix" },
+    { "music": "pothole" },
+    { "save": { "auto": true } }
+  ],
+  "ep0_alley_manager": [
+    { "face": { "who": "player", "toward": "bajonka_cameo" } },
+    { "say": "A dog. She has been there the whole time.", "who": "narrator" },
+    { "emote": { "who": "bajonka_cameo", "type": "♥" } },
+    { "say": "Lucky pets her.", "who": "narrator" },
+    { "say": "Hey, sweet girl!", "who": "lucky" },
+    { "face": { "who": "phoenix", "toward": "player" } },
+    { "say": "You know this dog.", "who": "phoenix" },
+    { "face": { "who": "player", "toward": "phoenix" } },
+    { "say": "That's Bajonka. She's my dog. As much as she's anybody's.", "who": "lucky" },
+    { "say": "I got her off Fuck It Island.", "who": "lucky" },
+    { "say": "My brain thinks she was here before you landed.", "who": "phoenix" },
+    { "say": "She does that. She's our manager.", "who": "lucky" },
+    { "say": "We've been a band for four minutes.", "who": "phoenix" },
+    { "say": "So she's late.", "who": "lucky" },
+    { "blackout": { "ms": 300, "hold": 400 }, "then": [
+      { "sfx": "sneeze" },
+      { "anim": { "who": "bajonka_cameo", "key": "bajonka_clipboard_sit", "wait": false } },
+      { "wait": 300 }
+    ] },
+    { "say": "There is a clipboard now. Nobody saw a clipboard arrive.", "who": "narrator" },
+    { "say": "You initial a page, and that's where we are.", "who": "lucky" },
+    { "say": "If it all goes to hell, we pick up from the last one.", "who": "lucky" },
+    { "say": "That's not what contracts do.", "who": "phoenix" },
+    { "say": "Hers do.", "who": "lucky" },
+    { "say": "TIP: Bajonka is how you save. Pick a PAGE.", "who": "narrator", "window": "tip" },
+    { "say": "TIP: If a game is already on that PAGE, it gets written over.", "who": "narrator", "window": "tip" },
+    { "set": { "flags.bajonkaSeen": true, "flags.bajonkaMet": true } },
+    { "face": { "who": "player", "toward": "bajonka_cameo" } },
+    { "save": { "prompt": "INITIAL HERE TO ACKNOWLEDGE DOG" } },
+    { "if": "vars.saveCount", "then": [
+      { "say": "TIP: The game also saves itself to your PAGE. It says so when it does.", "who": "narrator", "window": "tip" }
+    ], "else": [
+      { "say": "TIP: No PAGE? The game saves itself to an unsigned one. It says so when it does.", "who": "narrator", "window": "tip" }
+    ] },
+    { "say": "What does she manage?", "who": "phoenix" },
+    { "face": { "who": "player", "toward": "phoenix" } },
+    { "say": "Contracts. Keys. Problems.", "who": "lucky" },
+    { "say": "Somebody gives us trouble, I call her name.", "who": "lucky" },
+    { "say": "Lights go out. Lights come on. One less somebody.", "who": "lucky" },
+    { "say": "There was a drone. Just now.", "who": "phoenix" },
+    { "say": "That part takes paperwork. She hasn't drawn it up yet.", "who": "lucky" },
+    { "face": { "who": "bajonka_cameo", "dir": "right" } },
+    { "say": "Bajonka looks at a wall.", "who": "narrator" },
+    { "say": "TIP: BAJONKA is a battle command. It is not in Lucky's window yet.", "who": "narrator", "window": "tip" }
   ],
   "ep0_alley_phoenix": [
     {
@@ -506,45 +542,24 @@
     }
   ],
   "ep0_alley_crate": [
-    {
-      "if": "flags.droneDefeated",
-      "then": [
-        {
-          "if": "!flags.bajonkaSeen",
-          "then": [
-            {
-              "say": "A dog. She has been there the whole time.",
-              "who": "narrator"
-            }
-          ]
-        },
-        {
-          "face": { "who": "player", "toward": "bajonka_cameo" }
-        },
-        {
-          "emote": { "who": "bajonka_cameo", "type": "♥" }
-        },
-        {
-          "say": "Lucky pets her.",
-          "who": "narrator"
-        },
-        {
-          "say": "Hey, sweet girl!",
-          "who": "lucky"
-        },
-        {
-          "set": {
-            "flags.bajonkaSeen": true
-          }
-        }
-      ],
-      "else": [
-        {
-          "say": "A milk crate. Empty. It has the posture of something waiting for a dog.",
-          "who": "narrator"
-        }
-      ]
-    }
+    { "if": "!flags.droneDefeated", "then": [
+      { "say": "A milk crate. Empty. It has the posture of something waiting for a dog.", "who": "narrator" }
+    ], "else": [
+      { "if": "!flags.bajonkaMet", "then": [
+        { "run": "ep0_alley_manager" }
+      ], "else": [
+        { "face": { "who": "player", "toward": "bajonka_cameo" } },
+        { "emote": { "who": "bajonka_cameo", "type": "♥" } },
+        { "say": "Lucky pets her.", "who": "narrator" },
+        { "say": "Hey, sweet girl!", "who": "lucky" },
+        { "run": "ep0_clipboard" }
+      ] }
+    ] }
+  ],
+  "ep0_clipboard": [
+    { "sfx": "sneeze" },
+    { "say": "Bajonka holds out the clipboard.", "who": "narrator" },
+    { "save": true }
   ],
   "ep0_alley_door": [
     {

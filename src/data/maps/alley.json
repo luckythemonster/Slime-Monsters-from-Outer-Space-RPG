@@ -79,7 +79,7 @@
     { "id": "drone_wreck", "type": "object", "sprite": "obj_drone_wreck", "x": 14, "y": 8, "script": "ep0_alley_wreck",
       "solid": true, "condition": "flags.droneDefeated" },
     { "id": "crate", "type": "object", "sprite": "obj_milk_crate", "x": 19, "y": 6, "script": "ep0_alley_crate", "solid": true },
-    { "id": "bajonka_cameo", "type": "object", "sprite": "bajonka", "x": 19, "y": 6, "facing": "down", "script": "ep0_alley_crate",
+    { "id": "bajonka_cameo", "type": "save", "sprite": "bajonka", "x": 19, "y": 6, "facing": "down", "script": "ep0_alley_crate",
       "solid": true, "condition": "flags.droneDefeated" },
     { "id": "steel_door", "type": "object", "x": 18, "y": 4, "script": "ep0_alley_door", "solid": true },
     { "id": "kitchen_window", "type": "object", "x": 16, "y": 4, "script": "ep0_alley_window", "solid": true },

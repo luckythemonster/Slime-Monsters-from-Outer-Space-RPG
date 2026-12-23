@@ -1134,6 +1134,34 @@ async function main() {
       choice.quit = 1;
     });
 
+    // ==== S15: a New Game beside old ones never writes over a page nobody picked ==============================
+    await section('S15 old pages', async () => {
+      const OLD = JSON.stringify({ version: 2, chapter: 5, map: 'apartment', x: 3, y: 7, facing: 'down', flags: { oldGame: true }, vars: {}, money: 1, party: [{ id: 'lucky', level: 9 }], roster: ['lucky'], inventory: [], savedAt: '2020-01-01T00:00:00.000Z' });
+      const fill = (taken) => ev(({ old, pages }) => { for (const n of [1, 2, 3]) { if (pages.includes(n)) window.localStorage.setItem(`smfos.save.${n}`, old); else window.localStorage.removeItem(`smfos.save.${n}`); } }, { old: OLD, pages: taken });
+      const raw = (n) => ev((k) => window.localStorage.getItem(`smfos.save.${k}`), n);
+      const meet = async (label) => {
+        await setup({ flags: SPINE_HUB, party: ['phoenix'], map: 'alley', x: 18, y: 6, facing: 'right' });
+        await ev(() => { const ui = window.__slime.services.ui; if (!ui.__toasts) { ui.__toasts = []; const t = ui.toast.bind(ui); ui.toast = (text, ...a) => { ui.__toasts.push(text); return t(text, ...a); }; } ui.__toasts.length = 0; });
+        const { p } = await interact(label);
+        await runScript('ep0_week_autosave');
+        await driveIdle(`${label}: an autosave`);
+        return { p, toasts: await ev(() => window.__slime.services.ui.__toasts.slice()) };
+      };
+      await fill([1]);
+      choice.clipboard = 'decline';
+      let r = await meet('the introduction, declined');
+      await check('an old save that never met her gets the introduction at the crate', r.p.snap.flags.bajonkaMet === true, r.p.snap.flags);
+      await check('declined: the autosave takes the first unsigned page and says so; the old game on PAGE 1 is untouched', (await raw(1)) === OLD && !!(await raw(2)) && !(await raw(3)) && r.toasts.includes('Saved to PAGE 2.'), r.toasts);
+      await fill([1, 2, 3]);
+      r = await meet('every page taken, declined');
+      await check('every page taken and none picked: nothing is written, and it says so', (await raw(1)) === OLD && (await raw(2)) === OLD && (await raw(3)) === OLD && r.toasts.some((t) => /^Not saved\./.test(t)), r.toasts);
+      choice.clipboard = 3;
+      r = await meet('every page taken, PAGE 3 picked');
+      await check('PAGE 3 picked: the save and the autosave go there and nowhere else', (await raw(1)) === OLD && (await raw(2)) === OLD && (await raw(3)) !== OLD && r.toasts.join('|') === 'Saved to PAGE 3. Bajonka sneezes.|Saved to PAGE 3.', r.toasts);
+      choice.clipboard = 'decline';
+      await fill([]);
+    });
+
     // ==== S8: saves at every Bajonka and after every autosave =================================================
     await section('S8 saves', async () => {
       await ev(() => { for (const n of [1, 2, 3]) window.__slime.state.deleteSave(n); });

@@ -878,14 +878,14 @@ async function main() {
       await sleep(300);
       x = await extra();
       check('H the second visit does not say it again', !d.seen.slice(n0).some((l) => l.text.includes('new page on top')), d.seen.slice(n0));
-      check('H the toast counts the new page', x.toasts.includes('You initial page 1. And the new one. Bajonka sneezes.'), x.toasts);
+      check('H the toast counts the new page', x.toasts.includes('Saved to PAGE 1. You initial the new page too. Bajonka sneezes.'), x.toasts);
       check('H the page is initialed', !x.flags.bajonkaPageDue && x.vars.contractPages === 5, { due: x.flags.bajonkaPageDue, pages: x.vars.contractPages });
       d.uiPlan.push({ match: (l) => /^INITIAL HERE/.test(l[0]), pick: (l) => l.findIndex((s) => /^PAGE 2/.test(s)) });
       await press('confirm');
       await driveIdle('H again');
       await sleep(300);
       x = await extra();
-      check('H with nothing new it is the plain toast', x.toasts.includes('You initial page 2. Bajonka sneezes.') && x.vars.contractPages === 6, { toasts: x.toasts, pages: x.vars.contractPages });
+      check('H with nothing new it is the plain toast', x.toasts.includes('Saved to PAGE 2. Bajonka sneezes.') && x.vars.contractPages === 6, { toasts: x.toasts, pages: x.vars.contractPages });
     });
 
     // ---- I: TALK ---------------------------------------------------------------------------------------
@@ -1029,7 +1029,7 @@ async function main() {
       await driveIdle('J initialed');
       await sleep(300);
       let x = await extra();
-      check('J the page is initialed', !x.flags.bajonkaPageDue && x.toasts.some((t) => t.includes('And the new one.')), { due: x.flags.bajonkaPageDue, toasts: x.toasts });
+      check('J the page is initialed', !x.flags.bajonkaPageDue && x.toasts.some((t) => t.includes('You initial the new page too.')), { due: x.flags.bajonkaPageDue, toasts: x.toasts });
       await ev(() => { window.__slime.noise = null; return true; });
       const n0 = said.length;
       await startFight('dev_quiet_stack');

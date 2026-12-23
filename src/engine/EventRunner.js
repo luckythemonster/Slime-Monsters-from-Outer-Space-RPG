@@ -5,7 +5,7 @@ import { services } from './services.js';
 import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
 import { runShop } from './Shop.js';
-import { slotRows } from './SaveSlots.js';
+import { firstUnsigned, slotRows } from './SaveSlots.js';
 import * as Deadline from './Deadline.js';
 import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { wornBeforeVar } from './Party.js';
@@ -112,8 +112,6 @@ export class EventRunner {
     this.shops = shops || (services.data && services.data.shops) || {};
     this.depth = 0;
     this.destroyed = false;
-    /** Save slot used by autosaves; `?slot=N` overrides, the last manual page otherwise. */
-    this.saveSlot = PARAMS.slot || 1;
   }
 
   get ui() { return services.ui; }
@@ -801,17 +799,22 @@ export class EventRunner {
 
   // ---- saving (E13) -----------------------------------------------------------------------------
 
-  /** The slot autosaves go to: `?slot=N`, else the last page initialed, else page 1. */
+  /**
+   * The slot this game saves to: `?slot=N`, else the page it was loaded from or last saved to, else the first unsigned
+   * page. 0 when there is none of those: a game nobody has initialed never takes a page another game is on.
+   */
   activeSlot() {
-    return PARAMS.slot || this.state.slot || this.saveSlot || 1;
+    return PARAMS.slot || this.state.slot || firstUnsigned(this.state);
   }
 
-  /** Silent autosave to the active slot ({"save": {"auto": true}}). Does not bump saveCount. */
+  /** Autosave to the active slot ({"save": {"auto": true}}). Does not bump saveCount. Says where it went, and does not wait. */
   autosave() {
     const slot = this.activeSlot();
+    if (!slot) { this.toast('Not saved. Every page is taken. Find the dog.'); return 0; }
     try {
       this.state.save(slot);
       this.state.set('vars.lastAutosave', this.state.map);
+      this.toast(`Saved to PAGE ${slot}.`);
       return slot;
     } catch (err) {
       console.warn('[script] autosave failed', err);
@@ -824,7 +827,7 @@ export class EventRunner {
 
   /**
    * {"save": true} / {"save": {"prompt": "INITIAL HERE TO…"}} → the clipboard prompt; {"save": {"auto": true}}
-   * → silent autosave. A manual save bumps vars.saveCount, restores AMP and plays `save`. With no `prompt` it is
+   * → an autosave, with a toast that names the page. A manual save bumps vars.saveCount, restores AMP and plays `save`. With no `prompt` it is
    * the save point's own (`prompt` on the entity whose script this is), then the default.
    * `"pages": true` keeps the Band Agreement's page count true (`vars.contractPages`: three, one for every page
    * initialed and one for every page BAJONKA added). A save that is initialed signs BAJONKA's new page too when
@@ -844,7 +847,7 @@ export class EventRunner {
     if (hold) this.explore.holdClock(true);
     let idx;
     try {
-      idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: first - 1 + Math.min(SAVE_SLOTS, this.activeSlot()) });
+      idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: first - 1 + Math.min(SAVE_SLOTS, this.activeSlot() || 1) });
     } finally {
       if (hold) this.explore.holdClock(false);
     }
@@ -859,9 +862,8 @@ export class EventRunner {
     if (newPage) this.state.set('flags.bajonkaPageDue', false);
     if (opts.pages) this.state.set('vars.contractPages', 3 + count + (Number(this.state.vars.bajonkaPages) || 0));
     this.state.save(slot);
-    this.saveSlot = slot;
     this.sfx('save');
-    await this.toast(newPage ? `You initial page ${count}. And the new one. Bajonka sneezes.` : `You initial page ${count}. Bajonka sneezes.`);
+    await this.toast(newPage ? `Saved to PAGE ${slot}. You initial the new page too. Bajonka sneezes.` : `Saved to PAGE ${slot}. Bajonka sneezes.`);
   }
 
   async cmd_shop(shopId) {

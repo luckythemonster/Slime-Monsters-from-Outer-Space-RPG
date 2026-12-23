@@ -192,7 +192,7 @@ async function main() {
     check('sunglasses on Lucky from the landing, not in the bag', s.party.find((m) => m.id === 'lucky').equip.wear === 'slime_sunglasses' && !has(s, 'slime_sunglasses'), { party: s.party, inventory: s.inventory });
     check('CS-04 flags: metPhoenix, droneDefeated, phoenixJoined', s.flags.metPhoenix === true && s.flags.droneDefeated === true && s.flags.phoenixJoined === true, s.flags);
     check('Phoenix in the party', (s.party || []).some((m) => m.id === 'phoenix'), (s.party || []).map((m) => m.id));
-    check('Lucky stepped out of the crater to (9,9)', s.x === 9 && s.y === 9, { x: s.x, y: s.y });
+    check('Lucky walked over to the dog: (18,6)', s.x === 18 && s.y === 6, { x: s.x, y: s.y });
     const ents = (s.entities || []).map((e) => e.id);
     check('crater, tipped dumpsters, drone wreck, Bajonka cameo present', ['crater', 'dumpster_3', 'dumpster_4', 'drone_wreck', 'bajonka_cameo'].every((id) => ents.includes(id)), ents);
     check('drone and CRASH word despawned; Phoenix NPC replaced by follower', !ents.includes('drone') && !ents.includes('crash_fx') && (s.entities || []).some((e) => e.id === 'phoenix' && e.type === 'follower'), ents);
@@ -201,7 +201,7 @@ async function main() {
     await shot('content_a_alley');
 
     // alley interactables
-    await step('up'); await step('confirm'); // crater from (9,9) facing up
+    await warp('alley', 9, 9, 'up'); await step('confirm'); // crater from (9,9) facing up
     s = await snap();
     check('crater line read', s.flags.craterRead === true, s.flags);
     await warp('alley', 11, 6, 'up'); await step('confirm');

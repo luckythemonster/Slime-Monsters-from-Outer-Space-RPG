@@ -91,6 +91,8 @@
     { "say": "A clipboard. A pen. The pen has been chewed by something with a legal background.", "who": "narrator" }
   ],
   "npc_cs_bajonka_clip": [
-    { "say": "A dog with a clipboard. She has not noticed you. She has noticed you.", "who": "narrator" }
+    { "say": "Bajonka, with the clipboard. She has not noticed you. She has noticed you.", "who": "narrator" },
+    { "say": "The top page is for a drummer. The one under it is yours.", "who": "narrator" },
+    { "save": true }
   ]
 }
