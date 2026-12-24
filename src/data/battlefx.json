@@ -1,0 +1,1728 @@
+{
+  "shared": {
+    "spark": [
+      {"do": "burst", "color": ["white", "yellow"], "n": 6, "speed": 50, "ms": 180, "gravity": 0}
+    ],
+    "bonk": [
+      {"do": "ring", "color": "white", "r0": 2, "r1": 12, "ms": 160, "with": true},
+      {"do": "burst", "art": "star_small", "n": 4, "speed": 60, "ms": 240}
+    ],
+    "peck": [
+      {"do": "lunge", "ms": 120, "arc": 6, "then": [{"do": "burst", "color": ["white", "cream"], "n": 5, "speed": 45, "ms": 140, "gravity": 0}], "back": 110}
+    ],
+    "ram": [
+      {"do": "burst", "at": "actor", "color": ["light", "gray"], "n": 6, "speed": 30, "ms": 260, "with": true},
+      {"do": "lunge", "wind": 90, "ms": 130, "arc": 0, "then": [{"do": "shake", "px": 2, "ms": 120, "with": true}, {"do": "ring", "color": "white", "r0": 4, "r1": 18, "ms": 140}], "back": 170}
+    ],
+    "swarm": [
+      {"do": "body", "move": "shake", "px": 2, "ms": 160, "n": 3},
+      {"do": "lunge", "ms": 90, "arc": 10, "then": [{"do": "burst", "color": ["white", "yellow"], "n": 4, "speed": 40, "ms": 90, "gravity": 0}], "back": 120}
+    ]
+  },
+  "strum": {
+    "default": [
+      {"do": "throw", "art": "note", "arc": 10, "ms": 230},
+      {"do": "ring", "color": "white", "r0": 2, "r1": 12, "ms": 120}
+    ],
+    "quiet": [],
+    "lucky": [
+      {"do": "ring", "at": "actor", "color": "pink", "r0": 4, "r1": 14, "ms": 180, "with": true},
+      {"do": "waves", "color": ["pink", "green"], "n": 2, "ms": 230, "gap": 60, "r1": 14}
+    ],
+    "phoenix": [
+      {"do": "body", "move": "sink", "px": 2, "ms": 200, "with": true},
+      {"do": "waves", "shape": "low", "color": ["denim", "cyan"], "n": 2, "ms": 270, "gap": 80, "r1": 16}
+    ],
+    "brian": [
+      {"do": "beam", "color": ["cyan", "white"], "w": 1, "ms": 200},
+      {"do": "ring", "color": "cyan", "r0": 2, "r1": 10, "ms": 110}
+    ],
+    "ryan": [
+      {"do": "throw", "art": "stick", "arc": 24, "spin": 2, "ms": 260},
+      {"do": "ring", "color": "white", "r0": 2, "r1": 12, "ms": 110}
+    ],
+    "diego": [
+      {"do": "body", "move": "lean", "px": 3, "ms": 240, "with": true},
+      {"do": "throw", "art": "note", "arc": 18, "ms": 260, "trail": "yellow"},
+      {"do": "burst", "color": ["yellow", "orange"], "n": 6, "speed": 45, "ms": 130, "gravity": 0}
+    ],
+    "warner": [
+      {"do": "throw", "art": "stick", "n": 2, "gap": 70, "arc": 16, "spin": 2, "ms": 220},
+      {"do": "ring", "color": "light", "r0": 2, "r1": 12, "ms": 110}
+    ],
+    "sticky": [
+      {"do": "body", "move": "shake", "px": 1, "n": 3, "ms": 220, "with": true},
+      {"do": "throw", "art": "stick", "arc": 20, "spin": 2, "ms": 200},
+      {"do": "ring", "color": "light", "r0": 2, "r1": 14, "ms": 130, "with": true},
+      {"do": "burst", "color": ["light", "yellow"], "n": 6, "speed": 45, "ms": 150}
+    ]
+  },
+  "band": {
+    "default": "strum.default",
+    "power_chord": [
+      {"do": "sfx", "name": "power_chord", "volume": 0.4, "with": true},
+      {"do": "body", "move": "hop", "px": 8, "ms": 200, "with": true},
+      {"do": "gather", "color": ["pink", "yellow"], "n": 10, "ms": 180},
+      {"do": "screen", "color": "pink", "alpha": 0.2, "ms": 200, "with": true},
+      {"do": "waves", "color": ["pink", "yellow", "white"], "n": 3, "ms": 240, "gap": 50, "r0": 8, "r1": 26, "w": 3},
+      {"do": "burst", "color": ["pink", "yellow", "white"], "n": 12, "speed": 80, "ms": 220}
+    ],
+    "feedback_squeal": [
+      {"do": "sfx", "name": "feedback", "volume": 0.35, "with": true},
+      {"do": "body", "move": "lean", "px": 5, "ms": 520, "with": true},
+      {"do": "waves", "shape": "zig", "color": ["white", "green"], "n": 3, "ms": 320, "gap": 80, "r1": 20},
+      {"do": "orbit", "color": "green", "n": 4, "size": 2, "rx": 12, "ms": 240}
+    ],
+    "pseudopod_slap": [
+      {"do": "sfx", "name": "squelch", "volume": 0.5, "with": true},
+      {"do": "arm", "color": "pink", "shine": "pinkLight", "w": 5, "bow": 26, "ms": 440, "then": [{"do": "shake", "px": 2, "ms": 120, "with": true}, {"do": "burst", "art": "pink_slime", "n": 4, "speed": 60, "ms": 260, "with": true}, {"do": "ring", "color": "pink", "r0": 4, "r1": 20, "ms": 180}]}
+    ],
+    "headache": [
+      {"do": "tint", "who": "actor", "color": "red", "n": 3, "ms": 360, "with": true},
+      {"do": "body", "move": "shake", "px": 1, "ms": 360, "n": 5, "with": true},
+      {"do": "ring", "at": "actor", "color": ["red", "pink"], "n": 3, "r0": 4, "r1": 30, "ms": 260, "gap": 60},
+      {"do": "orbit", "at": "target", "art": "dizzy", "n": 2, "rx": 12, "ms": 340}
+    ],
+    "bristle": [
+      {"do": "body", "move": "sink", "px": 3, "ms": 120},
+      {"do": "sfx", "name": "crack", "volume": 0.3, "with": true},
+      {"do": "body", "move": "hop", "px": 4, "ms": 160, "with": true},
+      {"do": "ring", "color": "green", "r0": 8, "r1": 22, "ms": 260, "dash": true, "with": true},
+      {"do": "burst", "color": ["green", "pink", "white"], "n": 16, "size": 4, "speed": 95, "ms": 280, "gravity": 0}
+    ],
+    "guitar_swing": [
+      {"do": "lunge", "wind": 100, "ms": 150, "arc": 20, "key": "swing", "then": [{"do": "shake", "px": 3, "ms": 140, "with": true}, {"do": "slash", "color": ["white", "pink"], "len": 36, "ms": 170, "with": true}, {"do": "burst", "art": "star", "n": 4, "speed": 70, "ms": 200}], "back": 160}
+    ],
+    "puddle": [
+      {"do": "body", "move": "sink", "px": 8, "ms": 120},
+      {"do": "guise", "sheet": "lucky_puddle", "frames": [0, 1, 0, 1], "ms": 440},
+      {"do": "burst", "color": ["pink", "pinkLight"], "n": 8, "speed": 40, "ms": 180, "dy": 10}
+    ],
+    "play_fast": [
+      {"do": "body", "move": "shake", "px": 1, "ms": 150, "n": 4, "with": true},
+      {"do": "throw", "art": ["note", "notes"], "color": "pink", "n": 3, "gap": 35, "arc": 6, "ms": 150, "trail": "pink"}
+    ],
+    "palm_mute": [
+      {"do": "body", "move": "sink", "px": 2, "ms": 200, "with": true},
+      {"do": "throw", "color": ["dark", "pink"], "size": 7, "n": 4, "gap": 55, "spread": 3, "ms": 170},
+      {"do": "ring", "color": "gray", "r0": 12, "r1": 2, "w": 3, "ms": 130}
+    ],
+    "this_ones_called": [
+      {"do": "prop", "at": "actor", "art": "obj_mic_stand", "dx": -14, "dy": 4, "ms": 420, "with": true},
+      {"do": "text", "at": "actor", "text": "THIS ONE'S CALLED", "color": "yellow", "dy": -22, "ms": 460}
+    ],
+    "banter": [
+      {"do": "body", "move": "hop", "px": 3, "n": 2, "ms": 320, "with": true},
+      {"do": "prop", "at": "actor", "art": "bubble_loud", "dx": -14, "dy": -16, "ms": 220},
+      {"do": "body", "who": "target", "move": "back", "px": 4, "ms": 260, "with": true},
+      {"do": "text", "text": "HA HA", "color": ["yellow"], "ms": 300}
+    ],
+    "long_leg": [
+      {"do": "body", "move": "sink", "px": 3, "ms": 460, "with": true},
+      {"do": "arm", "color": "pink", "shine": "pinkLight", "w": 4, "bow": 0, "art": "boot", "ms": 440, "then": [{"do": "sfx", "name": "pedal_stomp", "volume": 0.5, "with": true}, {"do": "burst", "color": ["cyan", "white"], "n": 8, "speed": 50, "ms": 180}]}
+    ],
+    "flying_squirrel": [
+      {"do": "body", "move": "hop", "px": 22, "ms": 300},
+      {"do": "burst", "color": ["light", "pink"], "n": 8, "speed": 50, "ms": 240, "dy": 12, "with": true},
+      {"do": "body", "move": "flat", "ms": 320}
+    ],
+    "loud_not_right": [
+      {"do": "sfx", "name": "feedback", "volume": 0.4, "with": true},
+      {"do": "gather", "color": ["red", "yellow"], "n": 12, "r": 36, "ms": 220},
+      {"do": "shake", "px": 3, "ms": 240, "with": true},
+      {"do": "body", "move": "back", "px": 10, "ms": 280, "with": true},
+      {"do": "beam", "color": ["yellow", "white", "red"], "w": 6, "ms": 240},
+      {"do": "burst", "color": ["red", "yellow", "white"], "n": 16, "speed": 90, "ms": 240}
+    ],
+    "drop_tune": [
+      {"do": "text", "at": "actor", "text": "DROP", "color": "denim", "rise": -10, "dy": -20, "ms": 180},
+      {"do": "screen", "color": "night", "alpha": 0.4, "ms": 420, "with": true},
+      {"do": "waves", "shape": "low", "color": "denim", "n": 2, "ms": 320, "r1": 26, "with": true},
+      {"do": "waves", "color": "yellow", "n": 2, "ms": 280, "r1": 18},
+      {"do": "drop", "art": "obj_cab_4x10", "ms": 180, "hold": 110, "squash": true}
+    ],
+    "inner_truth": [
+      {"do": "screen", "color": "night", "alpha": 0.5, "ms": 620, "hold": true, "with": true},
+      {"do": "column", "at": "actor", "color": "pink", "core": "white", "w": 24, "ms": 260},
+      {"do": "throw", "art": "eye", "n": 3, "gap": 60, "ms": 220, "spread": 8, "trail": "pink"},
+      {"do": "ring", "color": ["pink", "green", "cyan"], "n": 3, "r0": 2, "r1": 26, "gap": 40, "ms": 180}
+    ],
+    "hum": [
+      {"do": "body", "move": "shake", "px": 1, "n": 6, "ms": 420, "with": true},
+      {"do": "waves", "shape": "flat", "color": ["green", "greenDark"], "n": 3, "ms": 320, "gap": 60, "w": 1, "r1": 24}
+    ],
+    "mach_2": [
+      {"do": "sfx", "name": "fall_whistle", "volume": 0.25, "with": true},
+      {"do": "body", "move": "lean", "px": -4, "ms": 100},
+      {"do": "sweep", "color": "pink", "core": "white", "of": "stage", "n": 2, "ms": 200, "with": true},
+      {"do": "body", "move": "blink", "n": 5, "ms": 260},
+      {"do": "burst", "color": ["pink", "white"], "n": 10, "speed": 80, "ms": 200, "gravity": 0}
+    ],
+    "biomass": [
+      {"do": "sfx", "name": "squelch", "volume": 0.4, "with": true},
+      {"do": "gather", "art": "pink_slime", "n": 8, "r": 34, "ms": 320},
+      {"do": "body", "move": "hop", "px": 4, "n": 2, "ms": 260, "with": true},
+      {"do": "rise", "art": "plus", "n": 4, "ms": 320, "gap": 30}
+    ],
+    "resolve": [
+      {"do": "gather", "color": ["green", "white"], "n": 10, "ms": 200},
+      {"do": "column", "color": "green", "w": 26, "ms": 340, "with": true},
+      {"do": "rise", "art": "up", "n": 3, "ms": 340}
+    ],
+    "heavier_riff": [
+      {"do": "body", "move": "hop", "px": 10, "ms": 220, "with": true},
+      {"do": "gather", "color": ["red", "orange"], "n": 12, "ms": 200},
+      {"do": "screen", "color": "red", "alpha": 0.25, "ms": 220, "with": true},
+      {"do": "waves", "color": ["red", "orange"], "n": 3, "gap": 40, "ms": 230, "r1": 24, "w": 3, "with": true},
+      {"do": "drop", "art": "obj_cab_4x10", "ms": 230, "hold": 140, "px": 5, "squash": true}
+    ],
+    "splatter": [
+      {"do": "throw", "art": "pink_slime", "n": 4, "gap": 35, "arc": 20, "ms": 240, "spread": 8, "pop": "pink"},
+      {"do": "tint", "color": "pink", "n": 2, "ms": 200, "with": true},
+      {"do": "burst", "color": ["pink", "pinkLight"], "n": 8, "speed": 40, "ms": 200}
+    ],
+    "root_note": [
+      {"do": "body", "move": "sink", "px": 3, "ms": 220, "with": true},
+      {"do": "throw", "art": "bass_note", "arc": 0, "ms": 260, "trail": "denim"},
+      {"do": "ring", "color": "denim", "r0": 4, "r1": 22, "w": 3, "ms": 180, "flat": true}
+    ],
+    "my_brain_thinks": [
+      {"do": "prop", "at": "actor", "art": "question", "dy": -24, "ms": 160},
+      {"do": "prop", "at": "target", "art": "magnifier", "wag": 3, "ms": 380, "with": true},
+      {"do": "sweep", "color": "cyan", "level": true, "ms": 380, "w": 1}
+    ],
+    "action_item": [
+      {"do": "prop", "at": "actor", "art": "clipboard", "dx": -14, "tap": 2, "ms": 180},
+      {"do": "throw", "art": "page", "spin": 1, "arc": 16, "ms": 240},
+      {"do": "rise", "art": "up", "n": 2, "ms": 280}
+    ],
+    "deadpan": [
+      {"do": "wait", "ms": 160},
+      {"do": "sweep", "color": "gray", "core": "light", "of": "stage", "ms": 260},
+      {"do": "prop", "at": "target", "art": "shield", "ms": 220}
+    ],
+    "drone_note": [
+      {"do": "sfx", "name": "amp_hum", "volume": 0.4, "with": true},
+      {"do": "screen", "color": "denim", "alpha": 0.2, "ms": 520, "hold": true, "with": true},
+      {"do": "waves", "shape": "low", "color": ["denim", "night", "denim"], "n": 3, "ms": 420, "gap": 90, "r1": 30}
+    ],
+    "rent_is_due": [
+      {"do": "prop", "at": "actor", "art": "paper", "dx": -12, "tap": 2, "ms": 180},
+      {"do": "sfx", "name": "adjuster_stamp", "volume": 0.4, "with": true},
+      {"do": "text", "text": "DUE", "color": "red", "ms": 360, "with": true},
+      {"do": "drop", "art": "stamp", "scale": 2, "ms": 170, "hold": 140, "px": 3, "squash": true}
+    ],
+    "walking_line": [
+      {"do": "body", "move": "hop", "px": 3, "n": 4, "ms": 400, "with": true},
+      {"do": "throw", "art": "bass_note", "n": 4, "gap": 60, "arc": 8, "ms": 220, "spread": 4}
+    ],
+    "in_the_tupperware": [
+      {"do": "body", "move": "sink", "px": 4, "ms": 80},
+      {"do": "guise", "sheet": "phoenix_puddle", "ms": 140},
+      {"do": "prop", "at": "actor", "art": "tupper_box", "dy": 8, "ms": 320, "with": true},
+      {"do": "prop", "at": "actor", "art": "tupper_lid", "dy": -2, "enter": "top", "ms": 280},
+      {"do": "rise", "art": "plus", "n": 3, "ms": 280, "gap": 30}
+    ],
+    "sub_drop": [
+      {"do": "sfx", "name": "fall_whistle", "volume": 0.3, "with": true},
+      {"do": "body", "move": "hop", "px": 16, "ms": 260},
+      {"do": "shake", "px": 4, "ms": 360, "with": true},
+      {"do": "ring", "at": "actor", "color": ["denim", "cyan"], "n": 2, "r0": 6, "r1": 60, "flat": true, "ms": 300, "dy": 12, "with": true},
+      {"do": "bars", "at": "target", "color": ["night", "denim", "cyan"], "height": 34, "ms": 340}
+    ],
+    "security_deposit": [
+      {"do": "throw", "art": "dollar", "n": 5, "gap": 45, "arc": 22, "ms": 260, "spread": 8, "spin": 1},
+      {"do": "drop", "art": "paper", "ms": 140, "hold": 100, "dust": 0, "px": 2}
+    ],
+    "time_signature_change": [
+      {"do": "text", "at": "actor", "text": "4/4", "color": "light", "dy": -20, "ms": 200},
+      {"do": "body", "move": "spin", "n": 2, "ms": 300, "with": true},
+      {"do": "orbit", "art": ["note", "metronome"], "n": 4, "rx": 20, "ms": 360, "with": true},
+      {"do": "text", "at": "actor", "text": "7/8", "color": "yellow", "dy": -20, "ms": 320}
+    ],
+    "officially": [
+      {"do": "prop", "at": "actor", "art": "gavel", "dx": -12, "tap": 2, "ms": 220},
+      {"do": "sfx", "name": "table_clack", "volume": 0.5, "with": true},
+      {"do": "ring", "at": "stage", "color": "white", "r0": 10, "r1": 130, "ms": 380, "w": 3, "with": true},
+      {"do": "sweep", "of": "stage", "color": "white", "ms": 340, "with": true},
+      {"do": "sweep", "of": "crowd", "color": "white", "ms": 340}
+    ],
+    "sterile_chord": [
+      {"do": "prop", "at": "actor", "art": "metronome", "dx": -14, "ms": 120},
+      {"do": "beam", "color": "cyan", "w": 2, "edge": "white", "ms": 220},
+      {"do": "ring", "color": ["cyan", "white"], "n": 2, "r0": 12, "r1": 2, "ms": 140, "gap": 50}
+    ],
+    "turn_the_bass_down": [
+      {"do": "prop", "at": "actor", "art": "up", "dy": -22, "ms": 360, "with": true},
+      {"do": "bars", "at": "actor", "color": ["cyan", "white"], "n": 5, "height": 20, "ms": 360}
+    ],
+    "tube_screamer": [
+      {"do": "sfx", "name": "pedal_stomp", "volume": 0.5, "with": true},
+      {"do": "burst", "at": "actor", "color": ["green", "greenDark"], "n": 8, "speed": 40, "ms": 160},
+      {"do": "screen", "color": "green", "alpha": 0.18, "ms": 240, "with": true},
+      {"do": "waves", "shape": "zig", "color": ["green", "white", "green"], "n": 4, "gap": 40, "ms": 230, "w": 3, "r1": 18}
+    ],
+    "normal_music": [
+      {"do": "screen", "color": "cream", "alpha": 0.4, "ms": 520, "hold": true, "with": true},
+      {"do": "rise", "art": "note", "n": 4, "gap": 70, "ms": 380, "sway": 2, "height": 18}
+    ],
+    "heavy": [
+      {"do": "body", "move": "sink", "px": 5, "ms": 320, "with": true},
+      {"do": "gather", "color": ["brown", "orange"], "n": 8, "ms": 160},
+      {"do": "drop", "art": "rock", "scale": 2, "ms": 220, "hold": 140, "px": 4, "squash": true, "dust": ["brown", "orange"]}
+    ],
+    "nice_phrasing": [
+      {"do": "body", "move": "lean", "px": 5, "ms": 420, "with": true},
+      {"do": "throw", "art": ["note", "notes", "note"], "n": 3, "gap": 70, "wave": 8, "ms": 300, "trail": "yellow"},
+      {"do": "burst", "art": "star_small", "n": 5, "speed": 55, "ms": 180}
+    ],
+    "positive_vibration": [
+      {"do": "ring", "at": "actor", "color": ["green", "yellow", "red"], "n": 3, "r0": 4, "r1": 24, "gap": 60, "ms": 260, "with": true},
+      {"do": "throw", "art": "heart", "n": 2, "gap": 90, "wave": 6, "ms": 300},
+      {"do": "rise", "art": "plus", "n": 3, "ms": 280, "gap": 30}
+    ],
+    "hold_space": [
+      {"do": "waves", "color": "cyan", "shape": "flat", "n": 1, "ms": 160},
+      {"do": "prop", "at": "target", "art": "shield", "dy": -24, "ms": 360, "with": true},
+      {"do": "ring", "color": "cyan", "r0": 8, "r1": 22, "ms": 360, "w": 2, "n": 2, "gap": 120, "dash": true}
+    ],
+    "pit_rule": [
+      {"do": "arm", "color": "denim", "w": 4, "ms": 420, "bow": -8, "then": [{"do": "burst", "color": ["yellow", "white"], "n": 8, "speed": 45, "ms": 240, "with": true}, {"do": "rise", "art": "up", "n": 2, "ms": 260}]},
+      {"do": "text", "text": "UP!", "color": "yellow", "ms": 240}
+    ],
+    "sustain": [
+      {"do": "throw", "art": "note", "ms": 260, "arc": 4, "trail": "yellow"},
+      {"do": "ring", "color": ["yellow", "cream", "orange"], "n": 4, "r0": 3, "r1": 22, "gap": 70, "ms": 260, "w": 1}
+    ],
+    "bend": [
+      {"do": "body", "move": "back", "px": 5, "ms": 360, "with": true},
+      {"do": "arm", "color": "yellow", "w": 1, "bow": 40, "ms": 340, "art": "note", "then": [{"do": "orbit", "art": "question", "n": 2, "ms": 240}]}
+    ],
+    "grounding": [
+      {"do": "sfx", "name": "thud", "volume": 0.4, "with": true},
+      {"do": "body", "move": "sink", "px": 3, "ms": 140},
+      {"do": "ring", "at": "party", "color": ["green", "brown"], "n": 2, "r0": 4, "r1": 20, "flat": true, "dy": 14, "ms": 300, "w": 3},
+      {"do": "rise", "at": "party", "art": "sprout", "n": 2, "height": 14, "ms": 320}
+    ],
+    "raw_potato": [
+      {"do": "prop", "at": "actor", "art": "potato", "dx": -10, "dy": -4, "tap": 3, "ms": 340},
+      {"do": "burst", "color": ["cream", "brown"], "n": 6, "speed": 35, "ms": 200, "with": true},
+      {"do": "rise", "art": "plus", "n": 3, "ms": 280, "gap": 30}
+    ],
+    "complex_starch": [
+      {"do": "prop", "at": "actor", "art": "potato", "dx": -12, "wag": 2, "ms": 260},
+      {"do": "throw", "art": "bubble", "ms": 240, "arc": 6},
+      {"do": "prop", "at": "target", "art": "question", "dy": -24, "ms": 260}
+    ],
+    "no_solo": [
+      {"do": "body", "who": "party", "move": "hop", "px": 5, "n": 2, "ms": 380, "gap": 50, "with": true},
+      {"do": "waves", "from": "actor", "color": ["yellow", "pink", "cyan"], "n": 3, "gap": 60, "ms": 280, "r1": 20},
+      {"do": "burst", "at": "target", "color": ["yellow", "white"], "n": 8, "speed": 60, "ms": 180}
+    ],
+    "heavy_aura": [
+      {"do": "ring", "at": "actor", "color": "pinkDark", "r0": 4, "r1": 20, "ms": 160},
+      {"do": "tint", "color": "pinkDark", "n": 2, "ms": 420, "with": true},
+      {"do": "rise", "color": ["pinkDark", "night"], "size": 4, "n": 8, "down": true, "height": 34, "gap": 30, "ms": 320}
+    ],
+    "brothers": [
+      {"do": "throw", "from": "actor", "to": "party", "art": "heart", "arc": 14, "gap": 50, "ms": 240},
+      {"do": "body", "who": "party", "move": "hop", "px": 6, "ms": 240, "gap": 50, "with": true},
+      {"do": "rise", "at": "party", "art": "up", "n": 1, "ms": 300}
+    ],
+    "sorry_about_your_divorce": [
+      {"do": "throw", "art": "wine", "arc": 20, "ms": 260, "with": true},
+      {"do": "wait", "ms": 240},
+      {"do": "prop", "at": "target", "art": "heart_broken", "dy": -22, "ms": 300, "enter": "below"},
+      {"do": "rise", "at": "target", "art": "drop", "n": 4, "down": true, "height": 22, "gap": 30, "ms": 240}
+    ],
+    "math_test": [
+      {"do": "drop", "art": "test_f", "scale": 2, "ms": 240, "hold": 260, "px": 0, "dust": 0},
+      {"do": "orbit", "text": ["X", "+", "7", "8"], "color": ["red", "white", "cyan", "yellow"], "n": 4, "rx": 18, "ms": 320}
+    ],
+    "crash": [
+      {"do": "ring", "at": "actor", "color": "yellow", "r0": 4, "r1": 22, "ms": 200, "with": true},
+      {"do": "throw", "art": "vinyl", "spin": 2, "arc": 12, "ms": 210},
+      {"do": "shake", "px": 2, "ms": 120, "with": true},
+      {"do": "ring", "color": ["yellow", "white"], "n": 2, "gap": 40, "r0": 2, "r1": 24, "ms": 180}
+    ],
+    "crash_all": [
+      {"do": "shake", "px": 2, "ms": 240, "with": true},
+      {"do": "ring", "at": "actor", "color": ["yellow", "white", "yellow"], "n": 3, "gap": 50, "r0": 6, "r1": 70, "ms": 300},
+      {"do": "burst", "at": "target", "art": "star_small", "n": 4, "speed": 50, "ms": 180}
+    ],
+    "blast_beat": [
+      {"do": "body", "move": "shake", "px": 1, "n": 8, "ms": 420, "with": true},
+      {"do": "throw", "color": ["white", "yellow"], "size": 3, "n": 5, "gap": 18, "ms": 170, "spread": 14}
+    ],
+    "fill": [
+      {"do": "body", "move": "shake", "px": 1, "n": 5, "ms": 300, "with": true},
+      {"do": "throw", "art": "stick", "n": 3, "gap": 60, "spin": 2, "arc": 18, "ms": 200}
+    ],
+    "tinny_ride": [
+      {"do": "ring", "at": "actor", "color": "light", "n": 4, "gap": 50, "r0": 3, "r1": 16, "w": 1, "ms": 160},
+      {"do": "waves", "shape": "zig", "color": "light", "n": 2, "w": 1, "ms": 220, "r1": 10}
+    ],
+    "seven_eight": [
+      {"do": "text", "at": "actor", "text": "7/8", "color": "yellow", "dy": -18, "ms": 460, "with": true},
+      {"do": "throw", "art": ["note", "stick"], "n": 2, "gap": 45, "spin": 1, "arc": 12, "ms": 240},
+      {"do": "bars", "ms": 220, "height": 20}
+    ],
+    "kick": [
+      {"do": "body", "move": "hop", "px": 4, "ms": 140, "with": true},
+      {"do": "ring", "at": "actor", "color": "white", "r0": 4, "r1": 20, "ms": 140},
+      {"do": "throw", "art": "boot", "scale": 2, "ms": 170, "ease": "in"},
+      {"do": "shake", "px": 3, "ms": 140, "with": true},
+      {"do": "burst", "art": "star", "n": 3, "speed": 60, "ms": 180}
+    ],
+    "thirteen_eight": [
+      {"do": "body", "move": "hop", "px": 4, "ms": 240, "with": true},
+      {"do": "text", "at": "actor", "text": "13/8", "color": "yellow", "dx": -34, "dy": 4, "ms": 280}
+    ],
+    "down_the_stairs": [
+      {"do": "throw", "art": ["box", "chair", "boot", "metronome", "stick"], "arc": 18, "spin": 2, "ms": 170, "pop": "light"}
+    ],
+    "schluck": [
+      {"do": "sfx", "name": "squelch", "volume": 0.5, "with": true},
+      {"do": "body", "move": "lift", "px": 8, "ms": 140},
+      {"do": "arm", "color": "light", "shine": "white", "w": 5, "bow": 6, "ms": 400, "then": [{"do": "prop", "at": "target", "art": "word_schluck", "dy": -14, "ms": 260, "with": true}, {"do": "burst", "color": ["cream", "white"], "size": 4, "n": 9, "speed": 45, "ms": 260}]}
+    ],
+    "odd_accent": [
+      {"do": "body", "move": "hop", "px": 4, "ms": 110},
+      {"do": "wait", "ms": 90},
+      {"do": "shake", "px": 2, "ms": 120, "with": true},
+      {"do": "throw", "art": "wrench", "spin": 3, "arc": 20, "ms": 230},
+      {"do": "slash", "color": ["white", "yellow"], "n": 3, "gap": 30, "len": 22, "ms": 140}
+    ],
+    "croissant": [
+      {"do": "prop", "at": "actor", "art": "croissant", "dx": -12, "ms": 120},
+      {"do": "throw", "art": "croissant", "arc": 26, "spin": 1, "ms": 280, "trail": "cream"},
+      {"do": "rise", "art": ["plus", "star_small"], "n": 4, "gap": 30, "ms": 280}
+    ],
+    "custodial_unit": [
+      {"do": "throw", "art": "mop", "arc": 8, "ms": 180},
+      {"do": "prop", "at": "target", "art": "mop", "wag": 4, "dy": 6, "ms": 320},
+      {"do": "rise", "color": ["white", "cyan"], "size": 3, "n": 6, "gap": 25, "ms": 260}
+    ],
+    "polyrhythm": [
+      {"do": "ring", "color": "pink", "n": 3, "gap": 100, "r0": 4, "r1": 20, "ms": 200, "with": true},
+      {"do": "ring", "color": "cyan", "n": 4, "gap": 75, "r0": 20, "r1": 4, "ms": 200}
+    ],
+    "smother": [
+      {"do": "lunge", "ms": 200, "arc": 26, "key": "smother", "hold": 140, "then": [{"do": "tint", "color": "gray", "n": 2, "ms": 260, "with": true}, {"do": "rise", "at": "target", "art": "bubble", "n": 2, "ms": 220, "height": 14}], "back": 170}
+    ],
+    "stomp": [
+      {"do": "lunge", "ms": 240, "arc": 40, "key": "stomp", "then": [{"do": "shake", "px": 4, "ms": 200, "with": true}, {"do": "ring", "color": "white", "r0": 6, "r1": 36, "flat": true, "dy": 10, "ms": 220, "w": 3, "with": true}, {"do": "burst", "color": ["light", "brown"], "n": 10, "speed": 60, "ms": 220}], "back": 190}
+    ],
+    "duct_tape": [
+      {"do": "throw", "art": "tape_roll", "spin": 3, "arc": 10, "ms": 200},
+      {"do": "sfx", "name": "tear", "volume": 0.4, "with": true},
+      {"do": "wrap", "color": ["light", "gray"], "n": 5, "ms": 440}
+    ],
+    "shared_aura": [
+      {"do": "column", "at": "pair", "color": "pink", "core": "white", "w": 26, "ms": 520, "with": true},
+      {"do": "ring", "at": "pair", "color": ["pink", "cyan"], "n": 3, "gap": 80, "r0": 4, "r1": 26, "ms": 320},
+      {"do": "beam", "from": "actor", "at": "partner", "color": ["pink", "green", "cyan"], "w": 2, "ms": 320, "with": true},
+      {"do": "rise", "at": "pair", "art": "heart", "n": 4, "gap": 40, "ms": 380}
+    ],
+    "low_end_theory": [
+      {"do": "screen", "color": "denim", "alpha": 0.3, "ms": 700, "hold": true, "with": true},
+      {"do": "gather", "at": "pair", "color": ["denim", "pink"], "n": 10, "ms": 220},
+      {"do": "waves", "from": "partner", "shape": "low", "color": "denim", "n": 3, "ms": 380, "r1": 28, "w": 3, "with": true},
+      {"do": "waves", "from": "actor", "color": "pink", "n": 3, "ms": 320, "r1": 20},
+      {"do": "bars", "color": ["denim", "pink", "yellow"], "height": 30, "ms": 280}
+    ],
+    "wall_of_sound": [
+      {"do": "sfx", "name": "feedback", "volume": 0.4, "with": true},
+      {"do": "gather", "at": "pair", "color": ["white", "pink", "cyan"], "n": 12, "r": 40, "ms": 260},
+      {"do": "shake", "px": 3, "ms": 520, "with": true},
+      {"do": "sweep", "of": "crowd", "level": true, "color": "pink", "core": "white", "w": 8, "n": 3, "gap": 110, "ms": 360, "with": true},
+      {"do": "bars", "at": "crowd", "n": 20, "height": 56, "color": ["pink", "yellow", "white"], "ms": 620}
+    ],
+    "pocket": [
+      {"do": "body", "who": "pair", "move": "hop", "px": 5, "n": 3, "ms": 480, "with": true},
+      {"do": "ring", "at": "pair", "color": ["yellow", "pink"], "n": 3, "gap": 100, "r0": 4, "r1": 28, "ms": 260},
+      {"do": "burst", "at": "target", "color": ["yellow", "pink"], "n": 8, "speed": 60, "ms": 220}
+    ],
+    "no_guitar_solo": [
+      {"do": "body", "who": "pair", "move": "hop", "px": 10, "ms": 260, "with": true},
+      {"do": "waves", "from": "partner", "color": ["yellow", "orange"], "n": 4, "gap": 60, "ms": 280, "r1": 22, "with": true},
+      {"do": "waves", "from": "actor", "color": ["pink", "green"], "n": 4, "gap": 60, "ms": 280, "r1": 22},
+      {"do": "screen", "color": "yellow", "alpha": 0.25, "ms": 240, "with": true},
+      {"do": "burst", "at": "target", "art": "star", "n": 5, "speed": 80, "ms": 280}
+    ],
+    "math_rock": [
+      {"do": "orbit", "at": "pair", "text": ["3", "3", "3", "2", "2"], "color": ["pink", "cyan", "yellow", "green", "white"], "n": 5, "rx": 20, "ms": 440}
+    ],
+    "rhythm_section": [
+      {"do": "ring", "at": "pair", "color": ["denim", "pink"], "n": 2, "gap": 80, "r0": 20, "r1": 4, "ms": 200},
+      {"do": "throw", "from": "partner", "art": "stick", "spin": 2, "arc": 20, "ms": 240, "with": true},
+      {"do": "throw", "from": "actor", "art": "bass_note", "arc": -10, "ms": 240},
+      {"do": "shake", "px": 4, "ms": 220, "with": true},
+      {"do": "ring", "color": ["white", "denim"], "n": 2, "gap": 50, "r0": 4, "r1": 34, "w": 3, "ms": 240, "with": true},
+      {"do": "drop", "art": "slab", "scale": 2, "ms": 130, "hold": 100, "squash": true}
+    ],
+    "low_end_man": [
+      {"do": "ring", "at": "party", "color": "cyan", "n": 2, "r0": 8, "r1": 20, "dash": true, "ms": 420, "gap": 100, "with": true},
+      {"do": "waves", "shape": "low", "color": ["denim", "night"], "n": 3, "gap": 90, "ms": 420, "r1": 30, "w": 3},
+      {"do": "rise", "at": "target", "art": "down", "n": 2, "down": true, "height": 20, "ms": 300}
+    ],
+    "pop": [
+      {"do": "ring", "color": "white", "r0": 20, "r1": 2, "ms": 120},
+      {"do": "burst", "color": ["pink", "yellow", "cyan", "white"], "n": 14, "size": 3, "speed": 90, "ms": 260}
+    ],
+    "squelch": [
+      {"do": "throw", "sky": true, "art": "pink_slime", "n": 5, "gap": 40, "ms": 240, "spread": 10, "pop": "pink"},
+      {"do": "tint", "color": "green", "n": 2, "ms": 260, "with": true},
+      {"do": "rise", "color": ["pink", "green"], "size": 3, "n": 8, "down": true, "height": 30, "gap": 20, "ms": 280}
+    ],
+    "kraaang": [
+      {"do": "shake", "px": 3, "ms": 360, "with": true},
+      {"do": "sweep", "of": "crowd", "color": "white", "n": 2, "gap": 80, "ms": 280, "with": true},
+      {"do": "ring", "at": "crowd", "color": ["white", "pink"], "n": 3, "gap": 60, "r0": 10, "r1": 110, "ms": 340, "w": 3}
+    ],
+    "krathoom": [
+      {"do": "screen", "color": "brick", "alpha": 0.45, "ms": 560, "with": true},
+      {"do": "shake", "px": 5, "ms": 520, "with": true},
+      {"do": "beam", "from": "stage", "jag": 10, "color": ["yellow", "white"], "w": 3, "ms": 260},
+      {"do": "burst", "at": "target", "art": ["rock", "flame", "rock"], "n": 6, "speed": 90, "ms": 360}
+    ],
+    "krrrraaannnggggg": [
+      {"do": "screen", "color": "pink", "alpha": 0.4, "ms": 700, "hold": true, "with": true},
+      {"do": "shake", "px": 4, "ms": 620, "with": true},
+      {"do": "waves", "from": "stage", "shape": "zig", "color": ["pink", "yellow", "cyan", "white"], "n": 5, "gap": 70, "ms": 360, "r1": 40, "w": 3, "with": true},
+      {"do": "column", "at": "party", "color": "yellow", "ms": 520, "w": 24},
+      {"do": "rise", "at": "party", "art": "bolt", "n": 2, "gap": 60, "ms": 300}
+    ],
+    "doom": [
+      {"do": "screen", "color": "night", "alpha": 0.5, "ms": 900, "hold": true, "with": true},
+      {"do": "gather", "at": "crowd", "color": ["pinkDark", "white"], "n": 24, "r": 110, "ms": 420},
+      {"do": "shake", "px": 6, "ms": 420, "with": true},
+      {"do": "ring", "at": "crowd", "color": ["pinkDark", "white", "pinkDark"], "n": 3, "gap": 60, "r0": 4, "r1": 140, "w": 4, "ms": 360}
+    ],
+    "crack": [
+      {"do": "shake", "px": 4, "ms": 260, "with": true},
+      {"do": "beam", "from": "stage", "at": "crowd", "jag": 14, "color": "white", "w": 2, "ms": 300}
+    ],
+    "thud": [
+      {"do": "shake", "px": 5, "ms": 260, "with": true},
+      {"do": "ring", "at": "crowd", "color": "light", "r0": 20, "r1": 120, "flat": true, "w": 4, "ms": 300}
+    ],
+    "whack": [
+      {"do": "drop", "art": "box", "scale": 2, "ms": 150, "hold": 60, "px": 4, "squash": true},
+      {"do": "body", "who": "target", "move": "back", "px": 10, "ms": 260, "with": true},
+      {"do": "orbit", "art": "dizzy", "n": 3, "rx": 16, "ms": 360}
+    ],
+    "bzzzzt": [
+      {"do": "beam", "from": "stage", "jag": 8, "color": ["yellow", "white"], "w": 2, "ms": 240},
+      {"do": "body", "who": "target", "move": "shake", "px": 2, "n": 5, "ms": 260, "with": true},
+      {"do": "static", "color": ["yellow", "white", "outline"], "ms": 260},
+      {"do": "prop", "at": "target", "art": "cross", "dy": -22, "flash": 2, "ms": 240}
+    ]
+  },
+  "accents": [
+    [
+      {"do": "throw", "art": "wrench", "spin": 1, "arc": 6, "ms": 90},
+      {"do": "ring", "color": "yellow", "r0": 2, "r1": 14, "ms": 100, "with": true}
+    ],
+    [
+      {"do": "throw", "color": "cream", "size": 6, "arc": 12, "ms": 90, "pop": "cream"}
+    ],
+    [
+      {"do": "shake", "px": 2, "ms": 80, "with": true},
+      {"do": "ring", "color": "white", "r0": 16, "r1": 2, "ms": 100}
+    ],
+    [
+      {"do": "throw", "art": "gear", "spin": 2, "arc": -8, "ms": 100},
+      {"do": "orbit", "color": "cyan", "n": 4, "rx": 12, "ms": 120, "with": true}
+    ],
+    [
+      {"do": "shake", "px": 3, "ms": 120, "with": true},
+      {"do": "throw", "art": "vinyl", "spin": 1, "arc": 18, "ms": 110},
+      {"do": "burst", "color": ["yellow", "white"], "n": 10, "speed": 90, "ms": 140}
+    ]
+  ],
+  "items": {
+    "pizza_slice": [
+      {"do": "throw", "art": "pizza", "arc": 18, "ms": 230},
+      {"do": "burst", "color": ["yellow", "red", "cream"], "n": 7, "speed": 35, "ms": 200},
+      {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+    ],
+    "coffee": [
+      {"do": "throw", "art": "coffee", "arc": 18, "ms": 230},
+      {"do": "rise", "art": "puff", "n": 3, "gap": 50, "ms": 300},
+      {"do": "rise", "art": "bolt", "n": 2, "gap": 50, "ms": 240}
+    ],
+    "hand_warmer": [
+      {"do": "throw", "art": "hand_warmer", "arc": 18, "ms": 230},
+      {"do": "tint", "color": "orange", "n": 2, "ms": 360, "with": true},
+      {"do": "rise", "art": "flame2", "n": 3, "gap": 50, "ms": 300}
+    ],
+    "hotdish": [
+      {"do": "throw", "art": "hotdish", "arc": 18, "ms": 230},
+      {"do": "rise", "art": "puff", "n": 4, "gap": 40, "ms": 260},
+      {"do": "column", "color": "orange", "ms": 340, "with": true},
+      {"do": "rise", "art": "plus", "n": 4, "gap": 30, "ms": 300}
+    ],
+    "jumper_cables": [
+      {"do": "beam", "jag": 6, "color": ["yellow", "white", "cyan"], "w": 2, "ms": 200},
+      {"do": "sfx", "name": "sparks", "volume": 0.5, "with": true},
+      {"do": "prop", "at": "target", "art": "cables", "dy": -18, "ms": 300, "with": true},
+      {"do": "beam", "jag": 9, "color": ["yellow", "white"], "w": 2, "ms": 200},
+      {"do": "burst", "art": "bolt", "n": 4, "speed": 55, "ms": 240}
+    ],
+    "lighter": [
+      {"do": "throw", "art": "lighter", "arc": 18, "ms": 230},
+      {"do": "screen", "color": "orange", "alpha": 0.2, "ms": 460, "hold": true, "with": true},
+      {"do": "prop", "at": "target", "art": "lighter", "dy": -22, "wag": 2, "ms": 300},
+      {"do": "rise", "art": "flame", "n": 2, "gap": 80, "dy": -18, "ms": 260, "height": 12}
+    ],
+    "half_ounce": [
+      {"do": "prop", "at": "actor", "art": "half_ounce", "dx": -12, "ms": 180},
+      {"do": "screen", "color": "green", "alpha": 0.2, "ms": 620, "hold": true, "with": true},
+      {"do": "rise", "at": "party", "art": ["puff", "leaf"], "n": 4, "gap": 60, "sway": 4, "ms": 520}
+    ],
+    "zine": [
+      {"do": "throw", "art": "zine", "arc": 18, "ms": 230},
+      {"do": "prop", "at": "target", "art": "page", "dx": 6, "tap": 3, "ms": 280},
+      {"do": "rise", "art": "note", "n": 2, "ms": 260}
+    ],
+    "mixtape": [
+      {"do": "throw", "art": "mixtape", "arc": 18, "ms": 230},
+      {"do": "prop", "at": "target", "art": "mixtape", "dy": -22, "wag": 3, "ms": 260},
+      {"do": "orbit", "art": ["note", "bolt"], "n": 4, "rx": 16, "ms": 360}
+    ],
+    "tupperware": [
+      {"do": "throw", "art": "tupper_box", "arc": 18, "ms": 230},
+      {"do": "prop", "at": "target", "art": "tupper_lid", "enter": "top", "ms": 160},
+      {"do": "ring", "color": "cyan", "r0": 18, "r1": 6, "ms": 220, "with": true},
+      {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+    ],
+    "rebar_corn_dog": [
+      {"do": "throw", "art": "corn_dog", "arc": 18, "ms": 230},
+      {"do": "sfx", "name": "tin_clank", "volume": 0.5, "with": true},
+      {"do": "burst", "color": ["gray", "yellow", "orange"], "n": 8, "speed": 45, "ms": 220},
+      {"do": "rise", "art": "plus", "n": 4, "gap": 30, "ms": 300}
+    ],
+    "felt_pick": [
+      {"do": "throw", "art": "felt_pick", "arc": 18, "ms": 230},
+      {"do": "prop", "at": "target", "art": "felt_pick", "dx": -10, "wag": 3, "ms": 260},
+      {"do": "ring", "color": "gray", "r0": 16, "r1": 4, "dash": true, "ms": 220}
+    ],
+    "challah": [
+      {"do": "prop", "at": "actor", "art": "challah", "dy": -22, "ms": 220},
+      {"do": "throw", "to": "party", "art": "challah", "arc": 16, "gap": 50, "ms": 260},
+      {"do": "rise", "at": "party", "art": "plus", "n": 2, "gap": 50, "ms": 300}
+    ],
+    "green_drink": [
+      {"do": "throw", "art": "green_drink", "arc": 18, "ms": 230},
+      {"do": "tint", "color": "green", "n": 2, "ms": 300, "with": true},
+      {"do": "rise", "art": ["up", "bolt"], "n": 4, "gap": 40, "ms": 300}
+    ],
+    "water": [
+      {"do": "throw", "art": "water", "arc": 18, "ms": 230},
+      {"do": "burst", "art": "drop", "n": 5, "speed": 45, "ms": 240},
+      {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+    ],
+    "sparkling_water": [
+      {"do": "throw", "art": "sparkling", "arc": 18, "ms": 230},
+      {"do": "rise", "color": ["white", "cyan"], "size": 2, "n": 12, "gap": 18, "ms": 320},
+      {"do": "rise", "art": ["plus", "bolt"], "n": 3, "gap": 30, "ms": 280}
+    ],
+    "quantum_brisket": [
+      {"do": "throw", "art": "brisket", "arc": 18, "ms": 230},
+      {"do": "body", "who": "target", "move": "blink", "n": 3, "ms": 200},
+      {"do": "ring", "color": ["cyan", "pinkDark"], "n": 2, "r0": 4, "r1": 22, "dash": true, "ms": 280, "with": true},
+      {"do": "rise", "art": "plus", "n": 5, "gap": 30, "ms": 300}
+    ],
+    "vanguard_espresso": [
+      {"do": "throw", "art": "espresso", "arc": 18, "ms": 230},
+      {"do": "body", "who": "target", "move": "shake", "px": 1, "n": 5, "ms": 280, "with": true},
+      {"do": "rise", "art": "bolt", "n": 3, "gap": 40, "ms": 280}
+    ],
+    "croissant_item": [
+      {"do": "throw", "art": "croissant", "arc": 18, "ms": 230},
+      {"do": "burst", "color": ["cream", "orange", "brown"], "n": 7, "speed": 35, "ms": 200},
+      {"do": "column", "color": "yellow", "ms": 300, "with": true},
+      {"do": "rise", "art": "star_small", "n": 4, "gap": 30, "ms": 300}
+    ],
+    "lint_strip": [
+      {"do": "prop", "at": "actor", "art": "fx_quiet:0", "dx": -12, "wag": 4, "ms": 320},
+      {"do": "gather", "at": "actor", "color": ["gray", "light"], "n": 10, "ms": 260}
+    ]
+  },
+  "cmd": {
+    "tune": [
+      {"do": "body", "move": "hop", "px": 2, "n": 2, "ms": 300, "with": true},
+      {"do": "ring", "at": "actor", "color": "cyan", "r0": 16, "r1": 4, "n": 2, "gap": 100, "w": 1, "ms": 200, "with": true},
+      {"do": "rise", "at": "actor", "art": "note", "n": 3, "gap": 60, "sway": 2, "ms": 300}
+    ],
+    "bail": [
+      {"do": "body", "who": "party", "move": "dash", "dir": 1, "px": 230, "ms": 480, "gap": 30, "stay": true, "with": true},
+      {"do": "burst", "at": "party", "art": "puff", "n": 3, "speed": 30, "ms": 320, "gravity": 0, "dy": 12}
+    ],
+    "bail_fail": [
+      {"do": "body", "who": "party", "move": "dash", "dir": 1, "px": 12, "ms": 180, "gap": 20, "with": true},
+      {"do": "wait", "ms": 180},
+      {"do": "burst", "at": "party", "art": "drop", "n": 2, "speed": 40, "ms": 260, "dy": -10}
+    ],
+    "talk": [
+      {"do": "body", "move": "lean", "px": 3, "ms": 300, "with": true},
+      {"do": "throw", "art": "bubble", "arc": 8, "ms": 260}
+    ],
+    "listen": [
+      {"do": "waves", "from": "target", "at": "actor", "shape": "flat", "color": "cyan", "w": 1, "n": 2, "ms": 260}
+    ]
+  },
+  "impact": {
+    "HIGH": [
+      {"do": "ring", "color": "yellow", "r0": 2, "r1": 14, "ms": 140, "with": true},
+      {"do": "burst", "color": ["yellow", "white"], "n": 7, "size": 2, "speed": 75, "ms": 200, "gravity": 0}
+    ],
+    "LOW": [
+      {"do": "ring", "color": "denim", "r0": 4, "r1": 20, "flat": true, "w": 3, "dy": 8, "ms": 200, "with": true},
+      {"do": "burst", "color": ["denim", "cyan"], "n": 6, "size": 3, "speed": 45, "ms": 220}
+    ],
+    "NOISE": [
+      {"do": "static", "color": ["white", "yellow", "outline"], "n": 22, "ms": 160},
+      {"do": "burst", "color": "white", "n": 5, "speed": 60, "ms": 140, "gravity": 0}
+    ],
+    "PHYS": [
+      {"do": "slash", "color": "white", "len": 20, "ms": 120, "with": true},
+      {"do": "burst", "color": ["white", "orange"], "n": 6, "size": 3, "speed": 65, "ms": 200}
+    ],
+    "crit": [
+      {"do": "ring", "color": ["white", "red"], "n": 2, "gap": 40, "r0": 4, "r1": 28, "w": 3, "ms": 180, "with": true},
+      {"do": "burst", "art": "star", "n": 5, "speed": 85, "ms": 280}
+    ],
+    "miss": [
+      {"do": "body", "who": "target", "move": "back", "px": 8, "ms": 260, "with": true},
+      {"do": "burst", "color": "light", "n": 4, "speed": 25, "ms": 200, "dy": 12, "gravity": 0}
+    ],
+    "heal": [
+      {"do": "ring", "color": "green", "r0": 16, "r1": 4, "ms": 220, "with": true},
+      {"do": "rise", "color": ["green", "white"], "size": 3, "n": 6, "gap": 25, "ms": 320}
+    ],
+    "amp": [
+      {"do": "rise", "art": "bolt", "n": 2, "gap": 60, "ms": 280, "height": 18}
+    ]
+  },
+  "status": {
+    "DAZED": [
+      {"do": "orbit", "art": "dizzy", "n": 2, "rx": 12, "ms": 420}
+    ],
+    "STUNNED": [
+      {"do": "static", "color": ["yellow", "white"], "n": 24, "ms": 300}
+    ],
+    "DEAF": [
+      {"do": "ring", "color": "gray", "r0": 16, "r1": 3, "n": 2, "gap": 90, "ms": 220},
+      {"do": "prop", "at": "target", "art": "cross", "dy": -20, "flash": 2, "ms": 200}
+    ],
+    "OUT_OF_TUNE": [
+      {"do": "rise", "art": "note", "n": 3, "down": true, "height": 24, "sway": 4, "gap": 50, "ms": 340}
+    ],
+    "TEMPO_DOWN": [
+      {"do": "rise", "art": "down", "n": 2, "down": true, "height": 20, "gap": 80, "ms": 340}
+    ],
+    "TEMPO_UP": [
+      {"do": "rise", "art": "up", "n": 2, "height": 22, "gap": 60, "ms": 300}
+    ],
+    "BRISTLING": [
+      {"do": "burst", "color": ["green", "white"], "n": 10, "size": 3, "speed": 50, "ms": 260, "gravity": 0}
+    ],
+    "RESOLVED": [
+      {"do": "column", "color": "green", "ms": 320, "w": 22}
+    ],
+    "SLIMED": [
+      {"do": "rise", "art": "slime", "n": 3, "down": true, "height": 26, "gap": 50, "ms": 320}
+    ],
+    "BAKED": [
+      {"do": "rise", "art": "puff", "n": 3, "sway": 4, "gap": 70, "ms": 440}
+    ],
+    "ON_HOLD": [
+      {"do": "prop", "at": "target", "art": "phone", "dy": -20, "wag": 3, "ms": 320}
+    ],
+    "DEADPAN": [
+      {"do": "prop", "at": "target", "art": "shield", "ms": 240}
+    ],
+    "BASS_DOWN": [
+      {"do": "bars", "color": ["denim", "night"], "n": 4, "height": 16, "ms": 300},
+      {"do": "rise", "art": "down", "n": 1, "down": true, "ms": 260}
+    ],
+    "BASS_UP": [
+      {"do": "bars", "color": ["denim", "cyan"], "n": 5, "height": 26, "ms": 340}
+    ],
+    "MELTING": [
+      {"do": "rise", "art": "drop", "n": 4, "down": true, "height": 30, "gap": 40, "ms": 300}
+    ],
+    "HIDING": [
+      {"do": "burst", "art": "puff", "n": 3, "speed": 25, "ms": 300, "gravity": 0}
+    ],
+    "CONFUSED": [
+      {"do": "orbit", "art": "question", "n": 2, "ms": 420}
+    ],
+    "TARGETED": [
+      {"do": "ring", "color": "red", "r0": 26, "r1": 8, "dash": true, "ms": 280}
+    ],
+    "BURROWED": [
+      {"do": "burst", "color": ["brown", "cream"], "n": 8, "speed": 45, "ms": 280, "dy": 12}
+    ],
+    "HOLD_SPACE": [
+      {"do": "ring", "color": "cyan", "r0": 10, "r1": 20, "dash": true, "n": 2, "gap": 100, "ms": 300}
+    ],
+    "YIELD_UP": [
+      {"do": "rise", "art": "sprout", "n": 2, "height": 16, "gap": 70, "ms": 340}
+    ],
+    "HECKLED": [
+      {"do": "prop", "at": "target", "art": "bubble_loud", "dx": 10, "dy": -20, "flash": 2, "ms": 300}
+    ],
+    "HEAVY_AURA": [
+      {"do": "rise", "color": "pinkDark", "size": 4, "n": 6, "down": true, "height": 30, "gap": 30, "ms": 320}
+    ],
+    "TAPED": [
+      {"do": "wrap", "color": ["light", "gray"], "n": 3, "ms": 320}
+    ],
+    "FLAT": [
+      {"do": "ring", "color": "light", "r0": 6, "r1": 22, "flat": true, "dy": 14, "ms": 260}
+    ],
+    "POURED": [
+      {"do": "burst", "color": ["pink", "pinkLight"], "n": 8, "speed": 35, "ms": 260, "dy": 10}
+    ],
+    "ENCORE": [
+      {"do": "rise", "art": "flame", "n": 2, "dy": -14, "height": 10, "gap": 80, "ms": 340}
+    ],
+    "SHUSHED": [
+      {"do": "prop", "at": "target", "art": "word_shh", "dy": -22, "ms": 320}
+    ],
+    "DRAGGING": [
+      {"do": "rise", "art": "down", "n": 1, "down": true, "ms": 320}
+    ],
+    "BRUISED": [
+      {"do": "tint", "color": "pinkDark", "n": 2, "ms": 300}
+    ],
+    "HERITAGE": [
+      {"do": "orbit", "art": "seed", "n": 3, "ms": 400}
+    ],
+    "READING": [
+      {"do": "prop", "at": "target", "art": "page", "dx": -8, "tap": 2, "ms": 340}
+    ],
+    "COATED": [
+      {"do": "burst", "color": ["pink", "pinkLight"], "n": 8, "speed": 35, "ms": 260}
+    ],
+    "STUCK": [
+      {"do": "rise", "color": ["cream", "white"], "size": 4, "n": 5, "dy": 14, "height": 8, "gap": 40, "ms": 320}
+    ],
+    "NOTED": [
+      {"do": "prop", "at": "target", "art": "clipboard", "dy": -20, "ms": 320}
+    ],
+    "PAIRED": [
+      {"do": "rise", "art": "wine", "n": 1, "ms": 340}
+    ],
+    "OPAQUE": [
+      {"do": "static", "color": ["light", "white"], "n": 30, "ms": 260}
+    ],
+    "WRONG_COLOR": [
+      {"do": "prop", "at": "target", "art": "wristband", "dy": -20, "flash": 3, "ms": 340}
+    ],
+    "UNPLUGGED": [
+      {"do": "prop", "at": "target", "art": "cables", "dy": -20, "flash": 2, "ms": 340}
+    ],
+    "ON_HIS_BACK": [
+      {"do": "burst", "color": ["light", "gray"], "n": 8, "speed": 40, "ms": 260, "dy": 12}
+    ],
+    "CALIBRATED": [
+      {"do": "ring", "color": "cyan", "r0": 22, "r1": 6, "w": 1, "n": 2, "gap": 80, "ms": 240}
+    ],
+    "SAGGING": [
+      {"do": "rise", "art": "puff", "n": 3, "gap": 60, "ms": 320}
+    ],
+    "LEASING": [
+      {"do": "prop", "at": "target", "art": "dollar", "dy": -10, "flash": 2, "ms": 320}
+    ],
+    "PROCESSING": [
+      {"do": "orbit", "color": ["cyan", "white"], "n": 6, "size": 3, "rx": 12, "ms": 420}
+    ],
+    "REVERENT": [
+      {"do": "column", "color": "cream", "ms": 360, "w": 24}
+    ],
+    "GRINDING": [
+      {"do": "burst", "color": ["yellow", "orange"], "n": 8, "speed": 55, "ms": 260}
+    ]
+  },
+  "foes": {
+    "default": "shared.spark",
+    "drone": {
+      "taser_prod": [
+        {"do": "lunge", "ms": 130, "arc": 0, "then": [{"do": "static", "color": ["yellow", "white", "cyan"], "n": 26, "ms": 160}], "back": 130}
+      ],
+      "retrieval_beam": [
+        {"do": "body", "move": "lift", "px": 4, "ms": 420, "with": true},
+        {"do": "column", "color": "cyan", "w": 26, "ms": 240},
+        {"do": "ring", "color": "cyan", "n": 3, "gap": 60, "r0": 16, "r1": 4, "flat": true, "ms": 200}
+      ]
+    },
+    "slush": {
+      "splash": [
+        {"do": "throw", "art": "flake", "color": "snow", "n": 3, "gap": 40, "arc": 24, "ms": 240, "pop": "snow"},
+        {"do": "burst", "color": ["snow", "white", "gray"], "n": 8, "speed": 50, "ms": 180}
+      ],
+      "freeze": [
+        {"do": "screen", "color": "snow", "alpha": 0.35, "ms": 480, "hold": true, "with": true},
+        {"do": "sweep", "color": "snow", "core": "white", "of": "stage", "w": 10, "ms": 300},
+        {"do": "rise", "art": "flake", "n": 3, "down": true, "height": 30, "gap": 30, "ms": 300}
+      ]
+    },
+    "goose": {
+      "hiss": [
+        {"do": "body", "move": "lean", "px": 6, "ms": 320, "with": true},
+        {"do": "waves", "shape": "zig", "color": ["cream", "white"], "n": 3, "gap": 50, "w": 1, "ms": 240, "r1": 12}
+      ],
+      "peck": [
+        {"do": "lunge", "ms": 110, "arc": 8, "then": [{"do": "burst", "art": "feather", "n": 3, "speed": 40, "ms": 200, "gravity": 30}], "back": 120}
+      ]
+    },
+    "scooter": {
+      "zip": [
+        {"do": "body", "move": "shake", "px": 1, "n": 4, "ms": 120},
+        {"do": "lunge", "ms": 90, "arc": 0, "then": [{"do": "slash", "color": "green", "level": true, "ms": 110}], "back": 140},
+        {"do": "burst", "at": "actor", "color": ["light", "gray"], "n": 5, "speed": 25, "ms": 160}
+      ],
+      "swarm": "shared.swarm"
+    },
+    "analyst": {
+      "pick_a_demographic": [
+        {"do": "orbit", "text": ["18-24", "25-34", "35+"], "color": ["cyan", "yellow", "pink"], "n": 3, "rx": 26, "ry": 8, "ms": 420},
+        {"do": "ring", "color": "red", "r0": 20, "r1": 6, "ms": 180}
+      ],
+      "dental_plan": [
+        {"do": "prop", "at": "actor", "art": "clipboard", "dx": -12, "ms": 160},
+        {"do": "burst", "at": "actor", "art": "star_small", "n": 4, "speed": 35, "ms": 280, "dy": -8},
+        {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+      ],
+      "onboarding": [
+        {"do": "prop", "at": "actor", "art": "page", "dx": 10, "ms": 120},
+        {"do": "throw", "art": "page", "n": 2, "gap": 40, "spin": 1, "arc": 20, "ms": 260}
+      ]
+    },
+    "billboard": {
+      "slogan": [
+        {"do": "tint", "who": "actor", "color": "yellow", "n": 3, "ms": 360, "with": true},
+        {"do": "column", "at": "target", "color": "yellow", "w": 22, "ms": 320},
+        {"do": "text", "at": "actor", "text": "WORK IS LOVE", "color": "yellow", "ms": 300}
+      ],
+      "glitch": [
+        {"do": "body", "move": "shake", "px": 2, "n": 6, "ms": 360, "with": true},
+        {"do": "static", "at": "actor", "color": ["cyan", "pink", "white"], "n": 50, "ms": 360}
+      ]
+    },
+    "whrnnng": {
+      "sustain": [
+        {"do": "body", "move": "shake", "px": 1, "n": 8, "ms": 480, "with": true},
+        {"do": "waves", "shape": "zig", "color": ["green", "white"], "n": 5, "gap": 60, "ms": 300, "r1": 20}
+      ]
+    },
+    "thud_thud": {
+      "downbeat": [
+        {"do": "body", "move": "hop", "px": 10, "ms": 200},
+        {"do": "shake", "px": 3, "ms": 140, "with": true},
+        {"do": "ring", "at": "actor", "color": "white", "r0": 6, "r1": 40, "flat": true, "dy": 14, "w": 3, "ms": 200},
+        {"do": "burst", "color": "white", "n": 6, "speed": 50, "ms": 130}
+      ],
+      "double": [
+        {"do": "body", "move": "hop", "px": 8, "n": 2, "ms": 300},
+        {"do": "shake", "px": 2, "ms": 200, "with": true},
+        {"do": "ring", "at": "target", "color": ["white", "light"], "n": 2, "gap": 110, "r0": 4, "r1": 22, "flat": true, "w": 3, "ms": 160}
+      ]
+    },
+    "chorus": {
+      "hook": [
+        {"do": "arm", "color": "pinkLight", "w": 2, "art": "hook", "ms": 380, "then": [{"do": "burst", "color": "white", "n": 5, "speed": 40, "ms": 120}]}
+      ],
+      "earworm": [
+        {"do": "body", "move": "hop", "px": 3, "n": 3, "ms": 360, "with": true},
+        {"do": "throw", "art": ["note", "notes"], "n": 3, "gap": 60, "wave": 6, "ms": 280},
+        {"do": "orbit", "art": "note", "n": 3, "ms": 300}
+      ]
+    },
+    "cop": {
+      "baton": [
+        {"do": "lunge", "wind": 80, "ms": 140, "arc": 10, "then": [{"do": "prop", "at": "target", "art": "baton", "dx": 8, "inMs": 10, "ms": 100, "with": true}, {"do": "slash", "color": "light", "len": 26, "ms": 130}], "back": 140}
+      ],
+      "pepper_spray": [
+        {"do": "prop", "at": "actor", "art": "spray", "dx": 10, "ms": 100},
+        {"do": "throw", "color": ["orange", "red", "cream"], "size": 3, "n": 6, "gap": 10, "ms": 240, "spread": 12},
+        {"do": "rise", "art": "puff", "n": 2, "gap": 30, "ms": 240}
+      ],
+      "hello_fellow_kids": [
+        {"do": "body", "move": "spin", "n": 2, "ms": 420, "with": true},
+        {"do": "prop", "at": "actor", "art": "vinyl", "dy": -20, "wag": 3, "ms": 380},
+        {"do": "text", "at": "actor", "text": "FELLOW KIDS", "color": "yellow", "ms": 300}
+      ]
+    },
+    "backup_cop": {
+      "baton": "foes.cop.baton",
+      "cuff": [
+        {"do": "throw", "art": "cuffs", "arc": 14, "spin": 1, "ms": 230},
+        {"do": "sfx", "name": "tin_clank", "volume": 0.5, "with": true},
+        {"do": "wrap", "color": "light", "n": 2, "ms": 260}
+      ]
+    },
+    "folded_arms": {
+      "phone": [
+        {"do": "prop", "at": "actor", "art": "phone", "dx": 8, "tap": 2, "ms": 280},
+        {"do": "waves", "shape": "flat", "color": "cyan", "n": 2, "w": 1, "ms": 240}
+      ],
+      "yawn": [
+        {"do": "body", "move": "back", "px": 3, "ms": 460, "with": true},
+        {"do": "throw", "art": "zed", "n": 3, "gap": 70, "wave": 5, "ms": 360}
+      ]
+    },
+    "fare": {
+      "proof_of_payment": [
+        {"do": "prop", "at": "actor", "art": "exclaim", "dy": -24, "ms": 140},
+        {"do": "ring", "color": "red", "r0": 22, "r1": 6, "ms": 260, "with": true},
+        {"do": "throw", "from": "target", "to": "actor", "art": "ticket", "arc": 14, "ms": 280}
+      ],
+      "citation": [
+        {"do": "prop", "at": "actor", "art": "paper", "dx": 10, "tap": 3, "ms": 200},
+        {"do": "throw", "art": "ticket", "spin": 2, "arc": 8, "ms": 180},
+        {"do": "slash", "color": "white", "level": true, "ms": 120}
+      ],
+      "validate": [
+        {"do": "sfx", "name": "adjuster_stamp", "volume": 0.4, "with": true},
+        {"do": "drop", "at": "actor", "art": "stamp", "px": 0, "ms": 160, "hold": 80},
+        {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+      ]
+    },
+    "unattended_bag": {
+      "record": [
+        {"do": "prop", "at": "actor", "art": "mixtape", "dy": -20, "ms": 120},
+        {"do": "ring", "at": "actor", "color": "red", "n": 3, "gap": 110, "r0": 2, "r1": 8, "dy": -20, "ms": 140}
+      ],
+      "upload": [
+        {"do": "gather", "at": "actor", "color": "cyan", "n": 10, "ms": 200},
+        {"do": "beam", "color": ["cyan", "white"], "w": 2, "blink": true, "ms": 320},
+        {"do": "static", "color": ["cyan", "white"], "n": 18, "ms": 160}
+      ]
+    },
+    "pigeon": {
+      "peck": "shared.peck",
+      "coo": [
+        {"do": "body", "move": "hop", "px": 2, "n": 3, "ms": 360, "with": true},
+        {"do": "waves", "shape": "low", "color": ["light", "gray"], "n": 2, "ms": 300, "r1": 10}
+      ]
+    },
+    "fare_senior": {
+      "proof_of_payment": "foes.fare.proof_of_payment",
+      "citation": "foes.fare.citation",
+      "validate": "foes.fare.validate",
+      "escalate": [
+        {"do": "body", "move": "lift", "px": 8, "ms": 260},
+        {"do": "screen", "color": "red", "alpha": 0.2, "ms": 300, "with": true},
+        {"do": "rise", "at": "target", "art": "exclaim", "n": 1, "ms": 320},
+        {"do": "throw", "art": "ticket", "arc": 20, "spin": 1, "ms": 220}
+      ]
+    },
+    "fare_trainee": {
+      "shadowing": [
+        {"do": "prop", "at": "actor", "art": "clipboard", "dx": 10, "tap": 4, "ms": 420}
+      ],
+      "citation": [
+        {"do": "prop", "at": "actor", "art": "paper", "dx": 10, "tap": 6, "ms": 420},
+        {"do": "throw", "art": "ticket", "arc": 26, "ms": 300}
+      ]
+    },
+    "all_hands": {
+      "see_my_screen": [
+        {"do": "prop", "at": "actor", "art": "obj_monitor", "dy": -24, "flash": 2, "ms": 260},
+        {"do": "static", "color": ["cyan", "white", "gray"], "n": 30, "ms": 260}
+      ],
+      "on_mute": [
+        {"do": "prop", "at": "target", "art": "megaphone", "ms": 160},
+        {"do": "prop", "at": "target", "art": "cross", "flash": 2, "ms": 260}
+      ],
+      "circle_back": [
+        {"do": "throw", "art": "bubble", "arc": 30, "ms": 240},
+        {"do": "throw", "from": "target", "to": "actor", "art": "bubble", "arc": -20, "ms": 200},
+        {"do": "throw", "art": "bubble", "arc": 30, "ms": 200}
+      ]
+    },
+    "completist": {
+      "well_actually": [
+        {"do": "prop", "at": "actor", "art": "monocle", "dx": 2, "dy": -10, "ms": 160},
+        {"do": "prop", "at": "actor", "art": "bubble", "dx": 12, "dy": -18, "ms": 120},
+        {"do": "throw", "text": "WELL,", "color": "cream", "ms": 300, "arc": 6}
+      ],
+      "deep_cut": [
+        {"do": "throw", "art": "vinyl", "spin": 4, "arc": 6, "ms": 230},
+        {"do": "slash", "color": "white", "len": 34, "ms": 160}
+      ],
+      "original_pressing": [
+        {"do": "column", "at": "actor", "color": "yellow", "ms": 460, "with": true},
+        {"do": "prop", "at": "actor", "art": "vinyl", "dy": -22, "turn": 2, "ms": 380}
+      ]
+    },
+    "sprinkler": {
+      "spray": [
+        {"do": "body", "move": "spin", "n": 2, "ms": 160},
+        {"do": "throw", "art": "drop", "n": 4, "gap": 35, "arc": 20, "ms": 230, "pop": "cyan"}
+      ],
+      "mist": [
+        {"do": "sweep", "color": "snow", "core": "cyan", "w": 16, "ms": 420},
+        {"do": "rise", "art": "drop", "n": 2, "down": true, "height": 20, "ms": 260}
+      ]
+    },
+    "scarecrow": {
+      "loitering_notice": [
+        {"do": "body", "move": "shake", "px": 1, "n": 4, "ms": 220, "with": true},
+        {"do": "prop", "at": "actor", "art": "paper", "dx": 10, "tap": 3, "ms": 220},
+        {"do": "drop", "art": "page", "px": 0, "dust": 0, "ms": 180, "hold": 200}
+      ],
+      "yield_review": [
+        {"do": "prop", "at": "actor", "art": "clipboard", "dx": 10, "tap": 2, "ms": 220},
+        {"do": "rise", "at": "foes", "art": "sprout", "n": 2, "height": 16, "ms": 340}
+      ],
+      "stare": [
+        {"do": "prop", "at": "actor", "art": "eye", "dy": -16, "ms": 220},
+        {"do": "beam", "color": "white", "w": 1, "ms": 240},
+        {"do": "ring", "color": "white", "r0": 18, "r1": 4, "ms": 180}
+      ]
+    },
+    "gnat": {
+      "bite": [
+        {"do": "body", "move": "shake", "px": 3, "n": 3, "ms": 140},
+        {"do": "lunge", "ms": 130, "arc": -12, "then": [{"do": "burst", "color": ["green", "white"], "n": 4, "speed": 30, "ms": 110}], "back": 130}
+      ],
+      "swarm": [
+        {"do": "throw", "color": ["green", "yellow"], "size": 2, "n": 5, "gap": 14, "wave": 7, "ms": 300, "spread": 12},
+        {"do": "burst", "color": "green", "n": 5, "speed": 35, "ms": 140}
+      ]
+    },
+    "seed_drill": {
+      "burrow": [
+        {"do": "shake", "px": 1, "ms": 360, "with": true},
+        {"do": "body", "move": "sink", "px": 14, "ms": 280},
+        {"do": "burst", "at": "actor", "color": ["brown", "cream"], "n": 12, "speed": 55, "ms": 280, "dy": 10}
+      ],
+      "erupt": [
+        {"do": "shake", "px": 4, "ms": 300, "with": true},
+        {"do": "burst", "color": ["brown", "brick", "cream"], "n": 14, "size": 4, "speed": 80, "ms": 280, "dy": 12},
+        {"do": "rise", "at": "target", "art": "rock", "n": 2, "ms": 200}
+      ],
+      "drill": [
+        {"do": "body", "move": "shake", "px": 1, "n": 8, "ms": 440, "with": true},
+        {"do": "lunge", "ms": 140, "arc": 0, "then": [{"do": "burst", "color": ["yellow", "orange"], "n": 8, "speed": 60, "ms": 160}], "hold": 60, "back": 140}
+      ]
+    },
+    "duster": {
+      "dust": [
+        {"do": "body", "move": "dash", "dir": 1, "px": 30, "ms": 140},
+        {"do": "sweep", "color": "cream", "core": "yellow", "w": 18, "ms": 360},
+        {"do": "rise", "art": "puff", "n": 2, "down": true, "height": 22, "ms": 240}
+      ],
+      "strafe": [
+        {"do": "body", "move": "lift", "px": 10, "ms": 160},
+        {"do": "throw", "color": ["yellow", "white"], "size": 3, "n": 5, "gap": 30, "ms": 130, "spread": 10}
+      ]
+    },
+    "thresher": {
+      "thresh": [
+        {"do": "body", "move": "shake", "px": 2, "n": 6, "ms": 380, "with": true},
+        {"do": "slash", "color": ["light", "white"], "n": 3, "gap": 60, "len": 34, "ms": 160}
+      ],
+      "jam": [
+        {"do": "body", "move": "shake", "px": 2, "n": 5, "ms": 300, "with": true},
+        {"do": "burst", "at": "actor", "art": "gear", "n": 3, "speed": 50, "ms": 280},
+        {"do": "rise", "at": "actor", "art": "puff", "n": 3, "ms": 260}
+      ]
+    },
+    "hose": {
+      "whip": [
+        {"do": "arm", "color": "green", "w": 4, "bow": 34, "ms": 360, "then": [{"do": "burst", "art": "drop", "n": 3, "speed": 45, "ms": 200}]}
+      ],
+      "soak": [
+        {"do": "body", "move": "shake", "px": 2, "n": 6, "ms": 420, "with": true},
+        {"do": "beam", "color": ["cyan", "white"], "w": 5, "edge": "denim", "ms": 300},
+        {"do": "burst", "art": "drop", "n": 5, "speed": 55, "ms": 240}
+      ]
+    },
+    "toll_booth": {
+      "gate_arm": [
+        {"do": "sfx", "name": "gears", "volume": 0.4, "with": true},
+        {"do": "arm", "color": "yellow", "w": 5, "shine": "outline", "bow": 0, "ms": 360, "then": [{"do": "shake", "px": 3, "ms": 100}]}
+      ],
+      "exact_change": [
+        {"do": "throw", "from": "target", "to": "actor", "art": "coin", "n": 3, "gap": 60, "arc": 20, "ms": 260},
+        {"do": "ring", "color": "yellow", "r0": 16, "r1": 3, "ms": 160}
+      ],
+      "lane_closed": [
+        {"do": "drop", "art": "exclaim", "px": 2, "ms": 200, "hold": 140},
+        {"do": "wrap", "color": ["orange", "white"], "n": 3, "ms": 280}
+      ],
+      "out_of_order": [
+        {"do": "body", "move": "shake", "px": 1, "n": 4, "ms": 360, "with": true},
+        {"do": "static", "at": "actor", "n": 30, "ms": 200},
+        {"do": "prop", "at": "actor", "art": "cross", "dy": -20, "flash": 2, "ms": 240}
+      ]
+    },
+    "the_pit": {
+      "stage_dive": [
+        {"do": "body", "move": "sink", "px": 5, "ms": 120},
+        {"do": "lunge", "ms": 240, "arc": 44, "then": [{"do": "shake", "px": 4, "ms": 180, "with": true}, {"do": "burst", "art": ["star", "puff"], "n": 6, "speed": 60, "ms": 240}], "back": 200}
+      ]
+    },
+    "riot_drone": {
+      "lock_on": [
+        {"do": "beam", "color": "red", "w": 1, "edge": "red", "blink": true, "ms": 260},
+        {"do": "ring", "color": "red", "r0": 30, "r1": 8, "n": 2, "gap": 80, "ms": 220, "dash": true}
+      ],
+      "zap": [
+        {"do": "gather", "at": "actor", "color": ["yellow", "white"], "n": 8, "ms": 140},
+        {"do": "beam", "jag": 9, "color": ["yellow", "white"], "w": 3, "ms": 240},
+        {"do": "static", "color": ["yellow", "white"], "n": 30, "ms": 180}
+      ],
+      "bump": "shared.ram",
+      "descend": [
+        {"do": "body", "move": "lift", "px": 8, "ms": 300},
+        {"do": "shake", "px": 2, "ms": 240, "with": true},
+        {"do": "throw", "sky": true, "to": "actor", "art": "rock", "n": 3, "gap": 50, "ms": 240, "spread": 20}
+      ]
+    },
+    "silverfish": {
+      "nibble": [
+        {"do": "lunge", "ms": 130, "arc": -6, "then": [{"do": "burst", "color": ["light", "white"], "n": 4, "speed": 30, "ms": 90, "gravity": 0}, {"do": "burst", "color": "cream", "n": 4, "speed": 30, "ms": 90}], "back": 120}
+      ],
+      "skitter": [
+        {"do": "body", "move": "shake", "px": 4, "n": 4, "ms": 200},
+        {"do": "lunge", "ms": 80, "arc": 0, "then": [{"do": "burst", "color": "light", "n": 3, "speed": 35, "ms": 70}], "back": 110}
+      ]
+    },
+    "squeaky_cart": {
+      "squeak": [
+        {"do": "body", "move": "shake", "px": 1, "n": 4, "ms": 320, "with": true},
+        {"do": "prop", "at": "actor", "art": "word_squeak", "dy": -26, "ms": 300, "with": true},
+        {"do": "waves", "shape": "zig", "color": "white", "w": 1, "n": 3, "gap": 60, "ms": 240, "r1": 10}
+      ],
+      "run_over": "shared.ram"
+    },
+    "late_fee": {
+      "fine": [
+        {"do": "drop", "art": "ticket", "px": 1, "ms": 180, "hold": 80},
+        {"do": "throw", "from": "target", "to": "actor", "art": "coin", "n": 2, "gap": 60, "arc": 18, "ms": 240}
+      ],
+      "final_notice": [
+        {"do": "prop", "at": "actor", "art": "paper", "dy": -20, "flash": 3, "ms": 300},
+        {"do": "ring", "color": "red", "r0": 26, "r1": 8, "dash": true, "ms": 240}
+      ],
+      "final_notice_due": [
+        {"do": "screen", "color": "red", "alpha": 0.25, "ms": 260, "with": true},
+        {"do": "drop", "art": "stamp", "scale": 2, "px": 4, "ms": 150, "hold": 140, "squash": true},
+        {"do": "text", "text": "PAST DUE", "color": "red", "ms": 260}
+      ]
+    },
+    "card_catalog": {
+      "cross_reference": [
+        {"do": "body", "move": "shake", "px": 1, "n": 4, "ms": 260, "with": true},
+        {"do": "throw", "art": "page", "n": 3, "gap": 30, "spin": 3, "ms": 220, "spread": 8},
+        {"do": "slash", "color": "cream", "level": true, "ms": 110}
+      ],
+      "see_also": [
+        {"do": "body", "move": "lean", "px": 5, "ms": 220},
+        {"do": "throw", "from": "actor", "to": "foes", "art": "page", "n": 1, "arc": 18, "ms": 260}
+      ]
+    },
+    "heirloom_tomato": {
+      "seeds": [
+        {"do": "body", "move": "sink", "px": 4, "ms": 140},
+        {"do": "throw", "art": "seed", "n": 4, "gap": 30, "arc": 14, "ms": 210, "pop": "red", "popN": 3}
+      ],
+      "heritage": [
+        {"do": "column", "at": "actor", "color": "orange", "ms": 480, "with": true},
+        {"do": "orbit", "at": "actor", "art": ["leaf", "seed"], "n": 4, "ms": 440}
+      ]
+    },
+    "reading_room": {
+      "page_turn": [
+        {"do": "prop", "at": "actor", "art": "page", "dy": -14, "tap": 2, "ms": 260},
+        {"do": "sweep", "color": "cream", "core": "white", "w": 6, "ms": 260}
+      ],
+      "shuffle": [
+        {"do": "body", "who": "foes", "move": "shake", "px": 2, "n": 3, "ms": 360, "gap": 60, "with": true},
+        {"do": "throw", "art": "chair", "n": 1, "arc": 10, "ms": 300}
+      ]
+    },
+    "great_tuber": {
+      "spiral": [
+        {"do": "body", "move": "spin", "n": 3, "ms": 460, "with": true},
+        {"do": "orbit", "at": "actor", "art": "potato", "n": 4, "rx": 26, "turns": 2, "ms": 460},
+        {"do": "text", "at": "actor", "text": "I AM GREAT", "color": "yellow", "ms": 260}
+      ]
+    },
+    "floor_unit": {
+      "bump": "shared.ram",
+      "follow_the_line": [
+        {"do": "sweep", "color": "cyan", "core": "white", "level": false, "w": 3, "ms": 220},
+        {"do": "lunge", "ms": 100, "arc": 0, "then": [{"do": "ring", "color": "cyan", "r0": 4, "r1": 14, "ms": 80}], "back": 130}
+      ],
+      "return_to_dock": [
+        {"do": "prop", "at": "actor", "art": "question", "dy": -20, "ms": 220},
+        {"do": "body", "move": "shake", "px": 2, "n": 3, "ms": 200},
+        {"do": "ring", "at": "actor", "color": "cyan", "r0": 16, "r1": 2, "ms": 200}
+      ]
+    },
+    "sommelier_drone": {
+      "pour": [
+        {"do": "throw", "art": "wine", "arc": 16, "ms": 240},
+        {"do": "rise", "art": "drop", "n": 3, "down": true, "height": 20, "gap": 30, "ms": 200},
+        {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+      ],
+      "pairing": [
+        {"do": "throw", "art": ["wine", "fork"], "n": 2, "gap": 80, "arc": 18, "ms": 240},
+        {"do": "rise", "art": "up", "n": 2, "ms": 280}
+      ],
+      "notes_of_oak": [
+        {"do": "prop", "at": "actor", "art": "wine", "dx": 10, "wag": 2, "ms": 200},
+        {"do": "throw", "art": ["leaf", "note"], "n": 3, "gap": 50, "wave": 7, "ms": 300}
+      ]
+    },
+    "smart_pane": {
+      "glare": [
+        {"do": "slash", "at": "actor", "color": "white", "len": 34, "ms": 140},
+        {"do": "beam", "color": "white", "w": 4, "edge": "snow", "ms": 240},
+        {"do": "screen", "color": "white", "alpha": 0.25, "ms": 200}
+      ],
+      "opaque": [
+        {"do": "static", "at": "actor", "color": ["light", "white", "gray"], "n": 60, "ms": 360},
+        {"do": "ring", "at": "actor", "color": "light", "r0": 24, "r1": 8, "ms": 180}
+      ]
+    },
+    "ice_sculpture": {
+      "cold_shoulder": [
+        {"do": "body", "move": "back", "px": 5, "ms": 460, "with": true},
+        {"do": "waves", "shape": "flat", "color": ["snow", "white"], "n": 2, "ms": 240, "r1": 14},
+        {"do": "rise", "art": "flake", "n": 3, "down": true, "height": 24, "gap": 40, "ms": 260}
+      ],
+      "calve": [
+        {"do": "sfx", "name": "crack", "volume": 0.4, "with": true},
+        {"do": "slash", "at": "actor", "color": "white", "len": 44, "ms": 160},
+        {"do": "throw", "art": "ice", "spin": 1, "arc": 30, "n": 2, "gap": 50, "ms": 240, "pop": "snow"},
+        {"do": "shake", "px": 3, "ms": 100}
+      ]
+    },
+    "thought_leader": {
+      "keynote": [
+        {"do": "body", "move": "lean", "px": 4, "ms": 480, "with": true},
+        {"do": "column", "at": "actor", "color": "white", "w": 30, "ms": 240},
+        {"do": "waves", "color": ["cyan", "white"], "n": 3, "gap": 60, "ms": 280, "r1": 22}
+      ],
+      "pivot": [
+        {"do": "body", "move": "spin", "n": 1, "ms": 200},
+        {"do": "orbit", "at": "actor", "art": "up", "n": 3, "ms": 300}
+      ],
+      "circle_back": [
+        {"do": "orbit", "at": "actor", "art": "bubble", "n": 1, "rx": 24, "ry": 10, "ms": 440}
+      ],
+      "ask_me_anything": [
+        {"do": "prop", "at": "actor", "art": "question", "dy": -24, "ms": 260},
+        {"do": "throw", "art": "bubble", "n": 3, "gap": 60, "arc": 10, "ms": 240}
+      ]
+    },
+    "canape_beet": {
+      "critique": [
+        {"do": "prop", "at": "actor", "art": "monocle", "dy": -14, "ms": 180},
+        {"do": "throw", "art": "fork", "point": true, "ms": 200},
+        {"do": "burst", "color": "cream", "n": 5, "speed": 35, "ms": 120}
+      ],
+      "pairing_note": [
+        {"do": "body", "move": "shake", "px": 1, "n": 4, "ms": 220, "with": true},
+        {"do": "prop", "at": "actor", "art": "paper", "dx": 10, "tap": 3, "ms": 220},
+        {"do": "throw", "art": "page", "arc": 12, "ms": 240},
+        {"do": "rise", "at": "target", "art": "down", "n": 1, "down": true, "ms": 260}
+      ],
+      "plating": [
+        {"do": "body", "move": "spin", "n": 3, "ms": 400, "with": true},
+        {"do": "orbit", "at": "actor", "art": ["pea", "leaf", "fork"], "n": 3, "ms": 400}
+      ]
+    },
+    "canape_radish": {
+      "critique": "foes.canape_beet.critique",
+      "pairing_note": "foes.canape_beet.pairing_note",
+      "plating": "foes.canape_beet.plating"
+    },
+    "canape_pea": {
+      "critique": "foes.canape_beet.critique",
+      "pairing_note": "foes.canape_beet.pairing_note",
+      "plating": "foes.canape_beet.plating"
+    },
+    "laser_emitter": {
+      "baste": [
+        {"do": "gather", "at": "actor", "color": "red", "n": 6, "ms": 160},
+        {"do": "beam", "color": ["red", "white"], "w": 3, "edge": "brick", "ms": 260},
+        {"do": "rise", "art": "puff", "n": 2, "ms": 220}
+      ]
+    },
+    "truffle": {
+      "umami": [
+        {"do": "ring", "at": "actor", "color": "brown", "r0": 4, "r1": 22, "n": 2, "ms": 200},
+        {"do": "throw", "art": "puff", "n": 3, "gap": 50, "wave": 6, "ms": 320}
+      ],
+      "demand_the_ambassador": [
+        {"do": "body", "move": "hop", "px": 5, "n": 3, "ms": 420, "with": true},
+        {"do": "prop", "at": "actor", "art": "bubble_loud", "dx": 10, "dy": -20, "ms": 300},
+        {"do": "prop", "at": "actor", "art": "question", "dy": -22, "ms": 240}
+      ]
+    },
+    "laserstein": {
+      "sweep": [
+        {"do": "gather", "at": "actor", "color": ["red", "orange"], "n": 12, "ms": 200},
+        {"do": "screen", "color": "red", "alpha": 0.25, "ms": 440, "with": true},
+        {"do": "sweep", "of": "stage", "color": "red", "core": "white", "n": 2, "gap": 120, "w": 3, "ms": 320},
+        {"do": "rise", "at": "target", "art": "flame2", "n": 2, "ms": 240}
+      ]
+    },
+    "feral_scooter": {
+      "ram": "shared.ram",
+      "pack_hunt": [
+        {"do": "body", "who": "foes", "move": "lean", "px": 5, "ms": 300, "gap": 40, "with": true},
+        {"do": "lunge", "ms": 120, "arc": 0, "wind": 80, "then": [{"do": "slash", "color": ["white", "yellow"], "n": 2, "gap": 50, "ms": 120}], "back": 140}
+      ],
+      "idle_beep": [
+        {"do": "ring", "at": "actor", "color": "green", "n": 2, "gap": 160, "r0": 2, "r1": 12, "w": 1, "ms": 180},
+        {"do": "text", "at": "actor", "text": "beep", "color": "green", "ms": 280}
+      ]
+    },
+    "brand_ambassador": {
+      "free_sample": [
+        {"do": "throw", "art": "sparkling", "arc": 20, "ms": 260},
+        {"do": "rise", "color": ["cyan", "white"], "size": 2, "n": 8, "gap": 20, "ms": 240},
+        {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+      ],
+      "synergize": [
+        {"do": "beam", "color": ["cyan", "pink"], "w": 2, "ms": 260},
+        {"do": "ring", "color": ["cyan", "pink"], "n": 2, "gap": 60, "r0": 16, "r1": 4, "ms": 200},
+        {"do": "rise", "art": "up", "n": 2, "ms": 240}
+      ],
+      "lanyard_whip": [
+        {"do": "arm", "color": "cyan", "w": 2, "bow": 30, "art": "wristband", "ms": 340, "then": [{"do": "slash", "color": "cyan", "ms": 120}]}
+      ]
+    },
+    "wristband_checker": {
+      "scan_band": [
+        {"do": "beam", "color": "red", "edge": "red", "w": 1, "ms": 220},
+        {"do": "sweep", "of": "stage", "level": true, "color": "red", "w": 1, "ms": 260},
+        {"do": "prop", "at": "target", "art": "exclaim", "dy": -22, "flash": 2, "ms": 180}
+      ],
+      "deny": [
+        {"do": "prop", "at": "target", "art": "cross", "inMs": 40, "ms": 160},
+        {"do": "lunge", "ms": 130, "arc": 8, "then": [{"do": "shake", "px": 3, "ms": 100}], "back": 140}
+      ],
+      "wrong_color": [
+        {"do": "throw", "art": "wristband", "spin": 2, "arc": 16, "ms": 230},
+        {"do": "tint", "color": "orange", "n": 3, "ms": 300}
+      ]
+    },
+    "hype_drone": {
+      "sponsored_message": [
+        {"do": "prop", "at": "actor", "art": "megaphone", "dx": 12, "wag": 3, "ms": 200},
+        {"do": "waves", "color": ["yellow", "pink"], "n": 3, "gap": 60, "ms": 260, "r1": 20},
+        {"do": "rise", "at": "target", "art": "dollar", "n": 1, "ms": 220}
+      ],
+      "drop_the_beat": [
+        {"do": "body", "move": "lift", "px": 8, "ms": 180},
+        {"do": "drop", "art": "notes", "px": 4, "ms": 170, "hold": 60, "squash": true},
+        {"do": "ring", "color": ["pink", "cyan"], "n": 2, "gap": 50, "r0": 4, "r1": 28, "flat": true, "ms": 200}
+      ]
+    },
+    "ad_blimp": {
+      "now_leasing": [
+        {"do": "body", "move": "lean", "px": 4, "ms": 480, "with": true},
+        {"do": "text", "at": "actor", "text": "NOW LEASING", "color": "yellow", "ms": 420, "dy": -22},
+        {"do": "ring", "at": "actor", "color": "yellow", "r0": 10, "r1": 30, "dash": true, "ms": 200}
+      ],
+      "limited_time": [
+        {"do": "body", "move": "lean", "px": 4, "ms": 480, "with": true},
+        {"do": "text", "at": "actor", "text": "LIMITED TIME", "color": "orange", "ms": 420, "dy": -22},
+        {"do": "rise", "at": "actor", "art": "up", "n": 2, "ms": 260}
+      ],
+      "act_now": [
+        {"do": "body", "move": "lean", "px": 4, "ms": 480, "with": true},
+        {"do": "text", "at": "actor", "text": "ACT NOW", "color": "red", "ms": 420, "dy": -22},
+        {"do": "waves", "color": ["red", "yellow"], "n": 3, "gap": 50, "ms": 240, "r1": 24}
+      ],
+      "drift": [
+        {"do": "lunge", "ms": 420, "arc": 8, "then": [{"do": "ring", "color": "light", "r0": 4, "r1": 20, "ms": 140}], "back": 260}
+      ]
+    },
+    "the_line": {
+      "shuffle_forward": [
+        {"do": "body", "move": "shake", "px": 2, "n": 4, "ms": 260},
+        {"do": "throw", "art": "boot", "n": 2, "gap": 45, "arc": 8, "ms": 200}
+      ],
+      "hold_my_spot": [
+        {"do": "drop", "at": "actor", "art": "chair", "px": 1, "ms": 200, "hold": 220},
+        {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+      ],
+      "sigh": [
+        {"do": "body", "move": "sink", "px": 4, "ms": 480, "with": true},
+        {"do": "sweep", "color": "gray", "core": "light", "w": 10, "ms": 320},
+        {"do": "rise", "at": "target", "art": "puff", "n": 2, "down": true, "ms": 240}
+      ]
+    },
+    "alibi_boss": {
+      "quantized_strike": [
+        {"do": "ring", "at": "actor", "color": "white", "r0": 14, "r1": 4, "w": 1, "ms": 100},
+        {"do": "slash", "color": ["white", "cyan"], "len": 36, "n": 1, "ms": 150},
+        {"do": "shake", "px": 2, "ms": 80}
+      ],
+      "pressure": [
+        {"do": "screen", "color": "night", "alpha": 0.45, "ms": 560, "hold": true, "with": true},
+        {"do": "ring", "at": "stage", "color": ["white", "cyan", "white"], "n": 3, "gap": 90, "r0": 110, "r1": 10, "ms": 320},
+        {"do": "body", "who": "target", "move": "sink", "px": 4, "ms": 180}
+      ],
+      "calibrate": [
+        {"do": "prop", "at": "actor", "art": "metronome", "dy": -28, "wag": 3, "ms": 300},
+        {"do": "ring", "at": "actor", "color": "cyan", "n": 2, "gap": 80, "r0": 28, "r1": 8, "w": 1, "ms": 220}
+      ]
+    },
+    "salamander": {
+      "fill": [
+        {"do": "burst", "color": ["orange", "yellow"], "n": 6, "speed": 55, "ms": 160, "with": true},
+        {"do": "ring", "color": "orange", "r0": 2, "r1": 14, "ms": 140}
+      ],
+      "cable_wrap": [
+        {"do": "arm", "color": "shadow", "w": 2, "shine": "gray", "bow": 28, "ms": 320},
+        {"do": "wrap", "color": "dark", "n": 3, "w": 2, "ms": 280}
+      ]
+    },
+    "tall_guitarist": {
+      "sip": [
+        {"do": "prop", "at": "actor", "art": "wine", "dx": 10, "dy": -16, "tap": 1, "ms": 260},
+        {"do": "column", "at": "actor", "color": "green", "w": 20, "ms": 340, "with": true},
+        {"do": "rise", "at": "actor", "art": "bubble", "n": 1, "ms": 260}
+      ],
+      "watch": [
+        {"do": "prop", "at": "actor", "art": "metronome", "dx": 10, "dy": -10, "wag": 4, "ms": 320},
+        {"do": "ring", "color": "gray", "n": 2, "gap": 80, "r0": 22, "r1": 6, "dash": true, "ms": 240}
+      ],
+      "reach_out": [
+        {"do": "body", "move": "lean", "px": 6, "ms": 280},
+        {"do": "prop", "at": "actor", "art": "exclaim", "dy": -34, "flash": 2, "ms": 260}
+      ],
+      "button": [
+        {"do": "shake", "px": 3, "ms": 260, "with": true},
+        {"do": "screen", "color": "red", "alpha": 0.3, "ms": 260, "with": true},
+        {"do": "prop", "at": "actor", "art": "word_bzzzzt", "dy": -34, "ms": 280},
+        {"do": "static", "at": "party", "color": ["red", "white"], "n": 24, "ms": 200}
+      ]
+    },
+    "sponsor": {
+      "whisper": [
+        {"do": "body", "move": "lean", "px": 3, "ms": 460, "with": true},
+        {"do": "text", "at": "actor", "text": "psst", "color": "light", "ms": 280},
+        {"do": "orbit", "at": "actor", "art": "dollar", "n": 2, "ms": 280}
+      ],
+      "cufflinks": [
+        {"do": "prop", "at": "actor", "art": "star_small", "dx": 8, "dy": 4, "flash": 2, "ms": 300},
+        {"do": "burst", "at": "actor", "color": ["white", "yellow"], "n": 6, "speed": 35, "ms": 200, "dx": 8, "dy": 4, "gravity": 0}
+      ]
+    },
+    "parking_enforcement": {
+      "citation": [
+        {"do": "prop", "at": "actor", "art": "paper", "dx": 10, "tap": 3, "ms": 200},
+        {"do": "throw", "art": "ticket", "spin": 2, "arc": 8, "ms": 180},
+        {"do": "throw", "from": "target", "to": "actor", "art": "dollar", "n": 3, "gap": 50, "arc": 20, "ms": 230}
+      ],
+      "boot": [
+        {"do": "drop", "art": "boot", "scale": 2, "px": 3, "ms": 220, "hold": 200, "dy": 8},
+        {"do": "ring", "color": "yellow", "r0": 18, "r1": 8, "flat": true, "dy": 12, "ms": 180}
+      ]
+    },
+    "tow_drone": {
+      "hook": [
+        {"do": "arm", "color": "gray", "w": 2, "art": "hook", "bow": 10, "ms": 420, "then": [{"do": "body", "who": "target", "move": "lift", "px": 8, "ms": 180}]}
+      ],
+      "beep": [
+        {"do": "tint", "who": "actor", "color": "orange", "n": 3, "ms": 460, "with": true},
+        {"do": "waves", "color": ["orange", "yellow", "orange"], "n": 3, "gap": 130, "ms": 240, "r1": 18},
+        {"do": "text", "at": "actor", "text": "BEEP", "color": "orange", "ms": 200}
+      ]
+    },
+    "osmium_machine": {
+      "sound": [
+        {"do": "body", "move": "sink", "px": 2, "ms": 120},
+        {"do": "ring", "at": "actor", "color": "gray", "r0": 4, "r1": 22, "flat": true, "dy": 10, "w": 3, "ms": 240}
+      ]
+    },
+    "kevin": {
+      "note": [
+        {"do": "prop", "at": "actor", "art": "clipboard", "dx": 10, "tap": 4, "ms": 440}
+      ]
+    },
+    "decibel_meter": {
+      "reading": [
+        {"do": "bars", "at": "actor", "n": 6, "height": 22, "ms": 280},
+        {"do": "ring", "color": ["green", "yellow", "red"], "n": 3, "gap": 50, "r0": 20, "r1": 6, "w": 1, "ms": 200}
+      ],
+      "calibrate": [
+        {"do": "bars", "at": "actor", "color": "cyan", "n": 6, "height": 12, "ms": 260},
+        {"do": "text", "at": "actor", "text": "beep", "color": "cyan", "ms": 240}
+      ]
+    },
+    "smart_lock": {
+      "latch": [
+        {"do": "lunge", "ms": 130, "arc": 6, "then": [{"do": "wrap", "color": "light", "n": 2, "ms": 160}], "back": 140}
+      ],
+      "deadbolt": [
+        {"do": "ring", "color": "cyan", "r0": 24, "r1": 10, "ms": 180},
+        {"do": "wrap", "color": ["gray", "light"], "n": 4, "w": 4, "ms": 320},
+        {"do": "prop", "at": "target", "art": "phone", "dy": -20, "flash": 2, "ms": 200}
+      ]
+    },
+    "suggestion_box": {
+      "less": [
+        {"do": "body", "move": "hop", "px": 3, "ms": 160},
+        {"do": "throw", "art": "page", "arc": 22, "ms": 260},
+        {"do": "text", "text": "LESS?", "color": "cream", "ms": 320}
+      ],
+      "anonymous": [
+        {"do": "throw", "art": "paper", "arc": 22, "ms": 260},
+        {"do": "burst", "art": "star_small", "n": 5, "speed": 35, "ms": 220},
+        {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+      ],
+      "slot": [
+        {"do": "gather", "at": "target", "art": "paper", "n": 4, "r": 26, "ms": 220},
+        {"do": "body", "who": "target", "move": "sink", "px": 8, "ms": 200},
+        {"do": "burst", "color": "cream", "n": 6, "speed": 40, "ms": 140}
+      ]
+    },
+    "boiler": {
+      "one_note": [
+        {"do": "body", "move": "shake", "px": 1, "n": 8, "ms": 500, "with": true},
+        {"do": "waves", "from": "actor", "at": "stage", "shape": "flat", "color": "orange", "w": 2, "n": 2, "gap": 180, "ms": 300, "r1": 60}
+      ],
+      "vent": [
+        {"do": "body", "move": "shake", "px": 2, "n": 5, "ms": 420, "with": true},
+        {"do": "sweep", "of": "stage", "color": "light", "core": "white", "w": 22, "ms": 460, "with": true},
+        {"do": "throw", "art": "puff", "n": 3, "gap": 30, "ms": 320, "spread": 16}
+      ],
+      "knock": [
+        {"do": "body", "move": "shake", "px": 2, "n": 2, "ms": 140},
+        {"do": "arm", "color": "brick", "w": 5, "bow": 0, "ms": 300, "then": [{"do": "burst", "art": "star_small", "n": 4, "speed": 50, "ms": 160}]}
+      ]
+    },
+    "moving_dolly": {
+      "roll": [
+        {"do": "body", "move": "lean", "px": -6, "ms": 140},
+        {"do": "lunge", "ms": 200, "arc": 0, "then": [{"do": "burst", "color": ["light", "brown"], "n": 6, "speed": 45, "ms": 140}], "back": 200}
+      ],
+      "couch": [
+        {"do": "drop", "art": "obj_couch", "px": 4, "ms": 280, "hold": 220, "squash": true}
+      ]
+    },
+    "exit_sign": {
+      "this_way": [
+        {"do": "tint", "who": "actor", "color": "green", "n": 2, "ms": 360, "with": true},
+        {"do": "prop", "at": "actor", "art": "exit", "dy": -20, "ms": 160},
+        {"do": "body", "who": "target", "move": "dash", "dir": 1, "px": 14, "ms": 240}
+      ],
+      "flicker": [
+        {"do": "body", "move": "blink", "n": 4, "ms": 280},
+        {"do": "column", "at": "target", "color": "green", "w": 20, "ms": 200}
+      ],
+      "buzz": [
+        {"do": "tint", "who": "actor", "color": "green", "n": 5, "ms": 460, "with": true},
+        {"do": "waves", "shape": "zig", "color": "green", "w": 1, "n": 4, "gap": 60, "ms": 260, "r1": 16}
+      ]
+    },
+    "loose_washer": {
+      "spin_cycle": [
+        {"do": "body", "move": "spin", "n": 5, "ms": 420, "with": true},
+        {"do": "orbit", "at": "target", "art": ["drop", "bubble"], "n": 4, "rx": 18, "turns": 2, "ms": 400}
+      ],
+      "walk": [
+        {"do": "body", "move": "hop", "px": 4, "n": 4, "ms": 420},
+        {"do": "burst", "at": "actor", "art": "drop", "n": 3, "speed": 35, "ms": 180}
+      ],
+      "out_of_balance": [
+        {"do": "shake", "px": 2, "ms": 400, "with": true},
+        {"do": "body", "move": "shake", "px": 5, "n": 4, "ms": 440}
+      ]
+    },
+    "claims_adjuster": {
+      "stamp": [
+        {"do": "sfx", "name": "adjuster_stamp", "volume": 0.5, "with": true},
+        {"do": "drop", "art": "stamp", "px": 2, "ms": 130, "hold": 60},
+        {"do": "drop", "art": "stamp", "px": 2, "ms": 110, "hold": 60, "dx": 6}
+      ],
+      "notice": [
+        {"do": "prop", "at": "actor", "art": "paper", "dx": 12, "tap": 2, "ms": 260},
+        {"do": "ring", "at": "stage", "color": "yellow", "r0": 90, "r1": 20, "dash": true, "ms": 260}
+      ],
+      "act_of_god": [
+        {"do": "screen", "color": "night", "alpha": 0.5, "ms": 700, "hold": true, "with": true},
+        {"do": "shake", "px": 4, "ms": 600, "with": true},
+        {"do": "beam", "from": "actor", "jag": 12, "color": ["yellow", "white"], "w": 3, "ms": 240},
+        {"do": "column", "at": "target", "color": "yellow", "w": 30, "ms": 300}
+      ]
+    },
+    "kurt": {
+      "ring": [
+        {"do": "ring", "at": "actor", "color": "yellow", "n": 2, "gap": 160, "r0": 8, "r1": 44, "ms": 320}
+      ],
+      "o2": [
+        {"do": "screen", "color": "orange", "alpha": 0.22, "ms": 420, "hold": true, "with": true},
+        {"do": "shake", "px": 2, "ms": 360, "with": true},
+        {"do": "ring", "at": "actor", "color": ["yellow", "orange", "white"], "n": 2, "gap": 70, "r0": 8, "r1": 100, "w": 3, "ms": 340}
+      ],
+      "o3": [
+        {"do": "screen", "color": "orange", "alpha": 0.27, "ms": 420, "hold": true, "with": true},
+        {"do": "shake", "px": 3, "ms": 360, "with": true},
+        {"do": "ring", "at": "actor", "color": ["yellow", "orange", "white"], "n": 3, "gap": 70, "r0": 8, "r1": 110, "w": 3, "ms": 340}
+      ],
+      "o4": [
+        {"do": "screen", "color": "red", "alpha": 0.32, "ms": 420, "hold": true, "with": true},
+        {"do": "shake", "px": 4, "ms": 360, "with": true},
+        {"do": "ring", "at": "actor", "color": ["yellow", "red", "white"], "n": 4, "gap": 70, "r0": 8, "r1": 120, "w": 4, "ms": 340}
+      ],
+      "o5": [
+        {"do": "screen", "color": "red", "alpha": 0.37, "ms": 420, "hold": true, "with": true},
+        {"do": "shake", "px": 5, "ms": 360, "with": true},
+        {"do": "ring", "at": "actor", "color": ["yellow", "red", "white"], "n": 5, "gap": 70, "r0": 8, "r1": 130, "w": 4, "ms": 340}
+      ],
+      "m": [
+        {"do": "shake", "px": 3, "ms": 460, "with": true},
+        {"do": "bars", "at": "stage", "n": 22, "height": 44, "color": ["red", "orange", "yellow"], "ms": 480}
+      ],
+      "rest": [
+        {"do": "ring", "at": "actor", "color": "light", "r0": 8, "r1": 60, "w": 1, "ms": 460}
+      ]
+    },
+    "dev_thrower": {
+      "lob": "shared.spark"
+    },
+    "dev_quant": {
+      "tick": "shared.bonk",
+      "drop": "shared.bonk",
+      "reach_out": "foes.tall_guitarist.reach_out",
+      "button": "foes.tall_guitarist.button"
+    },
+    "dev_cop": {
+      "baton": "foes.cop.baton"
+    },
+    "dev_fish": {
+      "poke": "shared.peck"
+    },
+    "dev_pane": {
+      "poke": "shared.peck"
+    },
+    "dev_cart": {
+      "squeak": "foes.squeaky_cart.squeak"
+    },
+    "dev_catalog": {
+      "poke": "shared.peck"
+    },
+    "dev_tomato": {
+      "poke": "shared.peck"
+    }
+  },
+  "own": {"note": "Staged by the scene in its own way: no recipe on purpose.", "foes": ["ppp_man.chorus_1", "ppp_man.chorus_2", "ppp_man.chorus_3", "dev_scat.chorus"]}
+}

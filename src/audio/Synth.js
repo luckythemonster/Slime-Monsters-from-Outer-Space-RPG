@@ -223,6 +223,8 @@ function makeHandle(ctx, sources, nodes, gainParam, end) {
   const handle = {
     end,
     done: false,
+    /** When a stop() has it silent, in context time; null while nobody has stopped it. `done` comes a moment later. */
+    silentAt: null,
     /** User hook, called once the voice has ended (after internal cleanup). */
     onended: null,
     _enders: [],
@@ -235,6 +237,7 @@ function makeHandle(ctx, sources, nodes, gainParam, end) {
         gainParam.linearRampToValueAtTime(0, t + fade);
       } catch (_) { /* param already finished */ }
       const stopAt = Math.min(t + fade + 0.005, end + 0.01);
+      handle.silentAt = stopAt;
       for (const s of sources) {
         if (!s) continue;
         try { s.stop(stopAt); } catch (_) { /* already stopped */ }

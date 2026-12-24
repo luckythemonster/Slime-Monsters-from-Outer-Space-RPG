@@ -67,11 +67,12 @@ src/
       BattleModel.js        PURE rules: turn order, damage, riffs, items, meter, status. No Phaser.
       BattleAI.js           enemy and AUTO-ally decisions from each combatant's `ai` rows
       BeatClock.js          the beat clock and the timing judge (section 8.1)
+      fx.js                 which animation an action plays (section 8.7). Pure
       formulas.js           damage, hit and crit math; every random number is passed in
       statuses.js           status effects and their durations
       rng.js                seeded RNG (mulberry32)
       setup.js              GameState ⇄ model: `buildBattle`, `applyResults`
-      data.js               the battle data bundle for the browser (the registry plus riffs and shops)
+      data.js               the battle data bundle for the browser (the registry plus riffs and shops), and the animations
       scripts/              scripted mid-battle events keyed by encounter `script` (hooks into the model):
         index.js            merges the chapters' tables into BATTLE_SCRIPTS; a duplicate key throws
         ch01.js             one module per chapter (ch02.js, ...). Chapter 1 keeps its ep0_ keys
@@ -92,6 +93,7 @@ src/
     PracticePanel.js        draws the PRACTICE grid
     BattleHUD.js
     BattleBackground.js     generated battle backdrops
+    BattleFx.js             plays the battle animations (section 8.7)
     DamageText.js           battle damage digits
   audio/
     AudioEngine.js          owns AudioContext (from Phaser's sound manager), master gain, SFX, music switching
@@ -101,6 +103,7 @@ src/
     sfx.js                  named SFX recipes
   data/
     characters.json  riffs.json  items.json  equipment.json  enemies.json  encounters.json
+    battlefx.json           the battle animations (section 8.7)
     shops.json  practice.json  start.json (where a new game begins and what it holds)
     maps/<mapId>.json
     scripts/<file>.json     several scripts to a file (section 5)
@@ -126,6 +129,7 @@ tests/
   smoke.mjs                 builds, boots the built game headless, zero errors
   foundations.mjs           an old save through CONTINUE, the chapter hand-off, the seeded starts
   gear.mjs                  equipment is drawn on the map and battle sprites (section 3.1)
+  battlefx.mjs              every battle animation plays, ends and cleans up (section 8.7)
   explore.mjs               walking, collision, dialogue, exits, saves
   extensions.mjs            the engine and UI extensions, on the dev maps
   content_a.mjs  content_b.mjs  content_c.mjs    Chapter 1 walkthroughs, by section
@@ -776,6 +780,36 @@ and `decide()` holds the enemy to it).
   and moves the page number to the hint.
 - Tests can stop the lean (`__slime.lean = 'off'`), and `__slime.beat`, `.grid` and `.seed` work as before.
 
+### 8.7 Battle animations
+
+Every action in a fight has its own picture: each member's STRUM, every riff, Sync and NOISE word, every item, TUNE, TALK
+and BAIL, every enemy skill, every status, and the spark of a hit. They are data, `src/data/battlefx.json`.
+
+- **The event.** `m.fx(actor, kind, id, targets, extra)` emits `{ type: 'fx', who, kind, id, targets, quiet }` after an action is
+  named and before its numbers. `kind` is `strum`, `move`, `item`, `cmd` or `accent` (one of a grid's five, by `i`). A Sync adds
+  `partner`. The event changes nothing in the fight and draws no dice, so seeded battles come out the same.
+- **The recipe.** `recipeFor` in `src/engine/battle/fx.js` finds it: `strum.<member>`, `band.<riff>`, `items.<item>`, `cmd.<command>`,
+  `accents[i]`, `foes.<enemy>.<skill>`. A recipe is a list of steps, or a string that names another recipe (`"foes.cop.baton"`).
+  `shared` holds the pieces several use. `own.foes` lists the skills a scene stages itself.
+- **The player.** `BattleFx.play(ev)` (`src/ui/BattleFx.js`) runs the steps in order and the numbers wait for it. `"with": true` lets the
+  next step start at once. When a recipe ends, everything it drew is gone and every sprite is on its mark. One that is not done after
+  3.2 seconds is cleared. `spark(kind, id, view)` is for the small ones nobody waits for (`impact`, `status`).
+- **Where.** `at` (or `who`, `from`, `to`) is `actor`, `target`, `partner`, `pair`, `party`, `foes`, `crowd` or `stage`. A step with no place
+  happens on the targets. Nothing is drawn on the command windows, and letters stay under the room's word.
+- **What.** `art` is a frame of `fx_marks`, `fx_items`, `fx_props` or `fx_quiet` by its title, or any sheet as `sheet:frame`. `text` is a few
+  letters. With neither, it is a square of `color` (`INK`, the palette by name). A list takes turns.
+
+| Steps | What they do |
+|---|---|
+| `run`, `wait`, `sfx` | A `shared` recipe in place (`fx`), a pause, a sound (silent in a quiet fight) |
+| `pose`, `body`, `lunge`, `guise`, `tint` | The sprite: one of its own animations; `move` hop, shake, spin, sink, lift, lean, back, dash, flat or blink; a run at the target and back with `then` on contact; another sheet for a moment; a flash of color |
+| `throw`, `drop`, `prop`, `orbit`, `rise`, `burst`, `gather` | Things: across, from above, held in place, round a head, floating up (or `down`), out of a point, into one |
+| `waves`, `beam`, `ring`, `slash`, `arm`, `bars`, `static`, `wrap`, `column` | Drawn shapes: sound (`shape` arc, zig, low or flat), a line (`jag` for lightning), a circle, a cut, a reach, a spectrum, snow, bands, a shaft of light |
+| `sweep`, `screen`, `shake`, `text` | The room: a bar across one side, a color over it (never more than half), a jolt, letters off somebody |
+
+A new riff, item, status or enemy skill needs a recipe: `tests/data.test.mjs` fails without one, and checks every step, frame, color and
+sound. `tests/battlefx.mjs` plays them all. To watch one, open the debug menu in a fight: ANIMATIONS (section 9.1).
+
 ## 9. Debug API (required; tests depend on it)
 
 Installed by `src/engine/Debug.js` on `window.__slime`:
@@ -843,7 +877,7 @@ menu and the tests reach the game the same way. Nothing it sets is saved: a relo
 |---|---|
 | Title | CHAPTER, the toggles |
 | Map (no cutscene running) | CHAPTER, WARP, PARTY, ITEMS, MONEY, SAVE, CLOCK +5:00 (only while a deadline is live), the toggles |
-| Fight | WIN NOW, HEAL BAND, the toggles. The fight holds still while the menu is up. |
+| Fight | WIN NOW, HEAL BAND, ANIMATIONS, the toggles. The fight holds still while the menu is up. |
 
 - **CHAPTER** lists CH 1 START (a new game) and one row per seeded save in `tests/fixtures/`: `chNN_start.json` loads through the same
   door CONTINUE uses (the chapter's entry script runs), `chNN_mid.json` resumes where it stands. A new fixture shows up by itself. The
@@ -857,6 +891,8 @@ menu and the tests reach the game the same way. Nothing it sets is saved: a relo
   items and each gear slot. **MONEY** adds $100 or $1000, or empties the wallet. **SAVE** writes any page.
 - **WIN NOW** ends the fight in a win through `model.finish('win')`: rewards and XP are paid, but the fight script's own win lines and
   flags do not run. **HEAL BAND** fills HP and AMP and gets the KOed up.
+- **ANIMATIONS** lists every move by whose it is: each member, SYNCS, NOISE, ITEMS, COMMANDS and the enemies in this fight. Picking one, or
+  ALL OF THEM, closes the menu and plays it by name. Nothing happens in the fight (section 8.7).
 - Toggles: **GOD MODE** (`model.invincible`: the band never drops under 1 HP), **AUTO-WIN** (every fight is won as it opens, same caveat
   as WIN NOW), **NO SHHH** (`noise = 'off'`), **TEXT FAST** (`textInstant`).
 

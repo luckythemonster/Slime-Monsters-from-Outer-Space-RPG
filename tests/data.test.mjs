@@ -23,6 +23,8 @@ import { PASSIVES } from '../src/engine/battle/BattleModel.js';
 import { STATUS } from '../src/engine/battle/statuses.js';
 import { tabsPage } from '../src/engine/Tabs.js';
 import * as Pitch from '../src/engine/Networking.js';
+import { FX_STEPS, bandActions, followAlias, foeActions, recipeFor } from '../src/engine/battle/fx.js';
+import { SFX_NAMES } from '../src/audio/sfx.js';
 import { isLocked, wornBeforeVar } from '../src/engine/Party.js';
 import { SONGS, ALIASES } from '../src/audio/songs/index.js';
 import { mapMusic } from '../src/engine/Audio.js';
@@ -1505,6 +1507,67 @@ group('battle backgrounds', (check) => {
     check(known(e.background), `${id}: background "${e.background}" is a pattern`);
     check(!!e.script, `${id}: only a set piece (an encounter with a script) names its own background; the map decides the rest`);
   }
+});
+
+// Every action in a fight has its own picture (ARCHITECTURE.md section 8.7): a new riff, item, status or enemy skill
+// without a recipe fails here.
+group('battle animations', (check) => {
+  const fx = readJson(path.join(DATA, 'battlefx.json'));
+  const riffs = readJson(path.join(DATA, 'riffs.json'));
+  const player = readFileSync(path.join(ROOT, 'src', 'ui', 'BattleFx.js'), 'utf8');
+  const inks = new Set([...player.slice(player.indexOf('export const INK'), player.indexOf('};')).matchAll(/([a-zA-Z]+): 0x/g)].map((m) => m[1]));
+  const sheets = [...player.match(/FX_SHEETS = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const frames = new Set(sheets.flatMap((s) => (manifest && manifest[s] && manifest[s].names) || []));
+  check(inks.size > 15 && frames.size > 30, `read the player's colors and frames: ${inks.size}, ${frames.size}`);
+  for (const s of FX_STEPS) check(new RegExp(`^  (?:async )?do_${s}\\(`, 'm').test(player), `the player has the step "${s}"`);
+
+  // Whose move it is, and that it does not fall through to a default.
+  const own = new Set(fx.own.foes);
+  const rows = bandActions({ characters: characters.characters, riffs, items });
+  check(rows.length > 100, `the band's actions: ${rows.length}`);
+  for (const r of rows) {
+    const table = { strum: fx.strum, move: fx.band, item: fx.items, cmd: fx.cmd }[r.kind];
+    const steps = table[r.id] === undefined ? null : recipeFor(fx, r, { id: r.who, side: 'party' });
+    check(steps && steps.length > 0, `${r.kind}.${r.id} (${r.label}) has an animation`);
+  }
+  for (const [id, def] of Object.entries(enemies)) for (const r of foeActions(id, def)) {
+    const key = `${id}.${r.id}`;
+    if (own.has(key)) continue;
+    const steps = (fx.foes[id] || {})[r.id] === undefined ? null : recipeFor(fx, r, { id, side: 'enemy' });
+    check(steps && steps.length > 0, `${key} (${r.label}) has an animation`);
+  }
+  for (const id of Object.keys(STATUS)) if (id !== 'KO') check((followAlias(fx, fx.status[id]) || []).length > 0, `status ${id} has a mark`);
+  for (const id of ['HIGH', 'LOW', 'NOISE', 'PHYS', 'crit', 'miss', 'heal', 'amp']) check((followAlias(fx, fx.impact[id]) || []).length > 0, `impact ${id}`);
+  check(fx.accents.length === 5, 'one accent for each of the five');
+  check(recipeFor(fx, { kind: 'strum', quiet: true }, { id: 'lucky', side: 'party' }).length === 0, 'a quiet strum draws nothing');
+
+  // And nothing is left over for an action that is not in the game any more.
+  for (const id of Object.keys(fx.band)) if (id !== 'default') check(!!riffs[id], `band.${id} is a riff`);
+  for (const id of Object.keys(fx.items)) check(!!items[id], `items.${id} is an item`);
+  for (const id of Object.keys(fx.status)) check(!!STATUS[id], `status.${id} is a status`);
+  for (const [id, t] of Object.entries(fx.foes)) if (id !== 'default') for (const s of Object.keys(t)) check(!!(enemies[id] && (enemies[id].skills || {})[s]), `foes.${id}.${s} is a skill`);
+  for (const key of own) { const [id, s] = key.split('.'); check(!!(enemies[id] && enemies[id].skills[s]), `own ${key} is a skill`); }
+
+  // Every step, wherever it is.
+  const list = (v) => (Array.isArray(v) ? v : [v]);
+  const walk = (steps, where) => {
+    if (typeof steps === 'string') { check(!!followAlias(fx, steps), `${where}: "${steps}" is a recipe`); return; }
+    for (const s of steps) {
+      check(FX_STEPS.includes(s.do), `${where}: step "${s.do}"`);
+      if (s.do === 'run') check(!!followAlias(fx, `shared.${s.fx}`), `${where}: shared.${s.fx}`);
+      if (s.do === 'sfx') check(SFX_NAMES.includes(s.name), `${where}: sfx "${s.name}"`);
+      for (const k of ['color', 'edge', 'core', 'trail', 'pop']) if (s[k] !== undefined && typeof s[k] !== 'boolean') for (const c of list(s[k])) check(inks.has(c) || frames.has(c), `${where}: ${k} "${c}"`);
+      if (s.art !== undefined) for (const a of list(s.art)) {
+        const [sheet, frame] = a.split(':');
+        check(frames.has(a) || !!(manifest && manifest[sheet] && (Number(frame) || 0) < (manifest[sheet].frames || 1)), `${where}: art "${a}"`);
+      }
+      if (s.then) walk(s.then, `${where}.then`);
+      check(!(s.ms > 1500), `${where}: ${s.do} takes ${s.ms} ms`);
+    }
+  };
+  for (const t of ['shared', 'strum', 'band', 'items', 'cmd', 'impact', 'status']) for (const [id, r] of Object.entries(fx[t])) walk(r, `${t}.${id}`);
+  fx.accents.forEach((r, i) => walk(r, `accents.${i}`));
+  for (const [id, t] of Object.entries(fx.foes)) if (Array.isArray(t) || typeof t === 'string') walk(t, `foes.${id}`); else for (const [s, r] of Object.entries(t)) walk(r, `foes.${id}.${s}`);
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'data.test', ok: failures === 0, checks: total, failures })}\n`);
