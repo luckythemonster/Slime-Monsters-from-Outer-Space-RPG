@@ -114,6 +114,19 @@ enemy and not in the party. Each round one of her plays her string, and the port
 - **BUSINESS** (D): one bandmate gets their AMP cost back.
 - **SCREAM** (G): one hit on everybody across the stage.
 
+**The special move: QUIET, LOUD.** *(canon, Lucky: she turns into a pixie; the rest is proposal)* It comes once,
+after all four strings have been played, and it pays off "Two of me were."
+
+1. **Quiet.** SUNNY and SCREAM shrink into two pixies, a few pixels tall, with wings, the same big boots and basses
+   longer than they are. COOL and BUSINESS keep the low end going. The music ducks to one bass line, the text
+   prints small, and for one round nobody on either side does any damage. The pixies fly over the crowd and leave a
+   trail of dust on everybody.
+2. **Loud.** On the next downbeat everything comes back at once. The dust goes off: one hit on everybody across the
+   stage, the biggest in the fight. SCREAM is full size again before the word lands.
+3. SUNNY is still a pixie. She has not noticed. BUSINESS: "She does that." *(new)*
+
+The pixies are original designs. Nothing on screen connects them to a band.
+
 **The song.** *(canon, Lucky)* She knows the band already. They are the ones who won the rent coupon the night
 Alibi got the buzzer.
 
