@@ -43,9 +43,9 @@ Everything story for Chapter 4 lives here: the beats, the build plan, the sidequ
   before any plant is.
 - **Ends:** RIFF greys out. DAY 1 / 30.
 
-- **Who wrote it:** Cool Thing, the Tall Guitarist's ex-wife, wrote the lyrics and sold them to Alibi *(canon,
+- **Who wrote it:** Kool Thing, the Tall Guitarist's ex-wife, wrote the lyrics and sold them to Alibi *(canon,
   Lucky)*. Nothing in this chapter says so. Alibi's "The lyrics were engineered" is true, and he does not say by
-  whom. It comes out in Chapter 9 ("Cool Thing").
+  whom. It comes out in Chapter 9 ("Kool Thing").
 
 ## Sidequests
 

@@ -49,7 +49,7 @@ Everything story for Chapter 9 lives here: the beats, the build plan, the sidequ
 
 | Ch | Sidequest | What you do | Pays |
 |---|---|---|---|
-| 9 | THE BASEMENT CIRCUIT | Three house shows, each with a house rule: shoes off, done by ten, the landlord is upstairs. Nobody remembers the old band. By the third basement somebody remembers this one: Cool Thing, who is the landlord upstairs *(canon, Lucky)*. See "Cool Thing" below. It sits before UNIT 3 and does not soften it. | the chop fight; crowd |
+| 9 | THE BASEMENT CIRCUIT | Three house shows, each with a house rule: shoes off, done by ten, the landlord is upstairs. Nobody remembers the old band. By the third basement somebody remembers this one: Kool Thing, who is the landlord upstairs *(canon, Lucky)*. See "Kool Thing" below. It sits before UNIT 3 and does not soften it. | the chop fight; crowd |
 
 **ANSWERS TO 'NO.'** The cat's stop in this chapter. The thread is in the bible, "Sidequests".
 
@@ -57,9 +57,9 @@ Everything story for Chapter 9 lives here: the beats, the build plan, the sidequ
 |---|---|---|
 | 9 | under LUCKY: COME HOME | See below. |
 
-**LINER NOTES.** This chapter's BASS: DALE NIXON credit, proposed: the third basement's handwritten flyer, in Cool Thing's handwriting. The thread is in the bible, "Sidequests".
+**LINER NOTES.** This chapter's BASS: DALE NIXON credit, proposed: the third basement's handwritten flyer, in Kool Thing's handwriting. The thread is in the bible, "Sidequests".
 
-### Cool Thing
+### Kool Thing
 
 Status: who she is, her name, what she is, the four moods, the mess, that she wrote Alibi's song, the quadruple
 booking and what she tells Phoenix are *(canon, Lucky)*. Staging, mechanics and the wording of every line are
@@ -95,12 +95,12 @@ bands went home. She paid them for it.
 3. Phoenix works it out first and says it once:
 
 > Phoenix: "My brain thinks you're a thing."
-> Cool Thing: "A cool one."
+> Kool Thing: "A cool one."
 
 *(canon, Lucky: "she's a thing. a cool one.")* Phoenix gets one more guess, and then nobody asks again:
 
 > Phoenix: "My brain thinks you might be a pixie."
-> Cool Thing: "Two of me were."
+> Kool Thing: "Two of me were."
 
 *(new; the pixie is Lucky's)* It is a word for a small magic person. Nothing on screen says it is also a band. The same goes for the jaw box
 and the pretender below.
@@ -144,11 +144,11 @@ The pixies are original designs. Nothing on screen connects them to a band.
 **The song.** *(canon, Lucky)* She knows the band already. They are the ones who won the rent coupon the night
 Alibi got the buzzer.
 
-> Cool Thing: "You cost me a customer. The jumpsuit."
+> Kool Thing: "You cost me a customer. The jumpsuit."
 > Lucky: "You sold him a song about yourself?"
-> Cool Thing: "I sold him a song about *her*. The power was off."
+> Kool Thing: "I sold him a song about *her*. The power was off."
 > Lucky: "The power's off now."
-> Cool Thing: "I've never done anything annually."
+> Kool Thing: "I've never done anything annually."
 
 *(new)* ANNUALLY is one of the three words the player could read on the lyric in Chapter 4. Nobody tells the Tall
 Guitarist or Alibi.
@@ -156,14 +156,14 @@ Guitarist or Alibi.
 **The marriage.** Two lines, and no more. "He married one of me." She does not say which one. "He wanted a longer
 outro." *(new)* Everything about it is invented. Nothing comes from a real person's life.
 
-**What Phoenix gets.** Phoenix has had no bass since the collision, and has Cyan on a toggle. Cool Thing is the only
+**What Phoenix gets.** Phoenix has had no bass since the collision, and has Cyan on a toggle. Kool Thing is the only
 person in the game who can answer the question that comes with it.
 
-> Cool Thing: "Where's your bass?"
+> Kool Thing: "Where's your bass?"
 > Phoenix: "My brain thinks it was in the van."
-> Cool Thing: "I didn't ask your brain."
+> Kool Thing: "I didn't ask your brain."
 > Phoenix: "Which one is you?"
-> Cool Thing: "Whoever's holding the bass."
+> Kool Thing: "Whoever's holding the bass."
 
 *(new)* Phoenix is not holding one. She sees that and does not offer hers. The next bass Phoenix holds is Greg's, in
 Chapter 12, and this scene must not take that from him.
@@ -179,7 +179,7 @@ gone by the stinger, when the counter drops to $0.
 - It sits before UNIT 3 and does not soften it. She remembers this band. She has never heard of Lucky's old one.
 - Nothing required depends on her. A band that skips the circuit never learns who wrote the song.
 - She stays distinct from Sledge, who teaches Lucky to break things on purpose, and from Shannon, who is blonde and
-  always smoking. Cool Thing is neither.
+  always smoking. Kool Thing is neither.
 
 ### Under the billboard
 
