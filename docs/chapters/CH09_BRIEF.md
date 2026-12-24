@@ -49,7 +49,7 @@ Everything story for Chapter 9 lives here: the beats, the build plan, the sidequ
 
 | Ch | Sidequest | What you do | Pays |
 |---|---|---|---|
-| 9 | THE BASEMENT CIRCUIT | Three house shows, each with a house rule: shoes off, done by ten, the landlord is upstairs. Nobody remembers the old band. By the third basement somebody remembers this one. It sits before UNIT 3 and does not soften it. | the chop fight; crowd |
+| 9 | THE BASEMENT CIRCUIT | Three house shows, each with a house rule: shoes off, done by ten, the landlord is upstairs. Nobody remembers the old band. By the third basement somebody remembers this one: Cool Thing, who is the landlord upstairs *(canon, Lucky)*. See "Cool Thing" below. It sits before UNIT 3 and does not soften it. | the chop fight; crowd |
 
 **ANSWERS TO 'NO.'** The cat's stop in this chapter. The thread is in the bible, "Sidequests".
 
@@ -57,7 +57,102 @@ Everything story for Chapter 9 lives here: the beats, the build plan, the sidequ
 |---|---|---|
 | 9 | under LUCKY: COME HOME | See below. |
 
-**LINER NOTES.** This chapter's BASS: DALE NIXON credit, proposed: a basement's handwritten flyer. The thread is in the bible, "Sidequests".
+**LINER NOTES.** This chapter's BASS: DALE NIXON credit, proposed: the third basement's handwritten flyer, in Cool Thing's handwriting. The thread is in the bible, "Sidequests".
+
+### Cool Thing
+
+Status: who she is, her name, what she is, the four moods, the mess, that she wrote Alibi's song, the quadruple
+booking and what she tells Phoenix are *(canon, Lucky)*. Staging, mechanics and the wording of every line are
+proposal.
+
+**One line.** The ex-wife from Chapter 4's song finally gets a scene, and there are four of her in it.
+
+**Who she is.** A bassist, a label, and the landlord upstairs. She is a shapeshifter. She has four moods, and each
+one has its own portrait:
+
+| Mood | What she is like | What she promised |
+|---|---|---|
+| COOL | One flat sentence, and the room rearranges itself | That nobody would have to go on first |
+| SUNNY | A huge laugh. Delighted by everyone. Plays the simplest part in the song, and it is the one you go home humming | Everybody the headline slot, because they were all so nice |
+| BUSINESS | The label: mailorder, ledgers, splits | Four contracts, all signed, all the same night |
+| SCREAM | It arrives in the middle of a sweet sentence, and then the sentence finishes | The neighbors that it would be a quiet one |
+
+The boots and the low-slung bass never change, so the player always knows her. The house rule in the first
+basement is shoes off. Nobody has ever got the boots off her.
+
+**The mess.** The four of her do not check with each other. Bands get paid, on time, in cash, which nobody in this
+game has ever seen. Nothing else gets paid. The seventy thousand credits a month from Chapter 4 are gone by the
+fourth, and the lights in the house are off. The Tall Guitarist pays so that he does not have to think about her.
+He has been paying for every record he still likes.
+
+**The quest: four headliners.** The third basement has one flyer on the door with four bands on it, all in the top
+slot. The house is dark. Each of her is in a different room and each one booked somebody else. The other three
+bands went home. She paid them for it.
+
+1. Lucky complains about her to her. "Yeah. She does that." *(new)* All four say it.
+2. Find each of her and settle what she promised. They are never on screen together until the set. A door shuts
+   upstairs and a different one opens.
+3. Phoenix works it out first and says it once:
+
+> Phoenix: "My brain thinks you're a thing."
+> Cool Thing: "A cool one."
+
+*(canon, Lucky: "she's a thing. a cool one.")* Phoenix gets one more guess, and then nobody asks again:
+
+> Phoenix: "My brain thinks you might be a pixie."
+> Cool Thing: "Two of me were."
+
+*(new; the pixie is Lucky's)* It is a word for a small magic person. Nothing on screen says it is also a band.
+
+4. All four sign the same setlist. The set is the band and four of her, one string each.
+
+**The set.** This is the sidequest's one fight that pays a chop: a crowd fight, like Zerkel Pit. She is not an
+enemy and not in the party. Each round one of her plays her string, and the portrait says which is next:
+
+- **COOL** (E): an enemy's announced move does not happen.
+- **SUNNY** (A): CROWD goes up.
+- **BUSINESS** (D): one bandmate gets their AMP cost back.
+- **SCREAM** (G): one hit on everybody across the stage.
+
+**The song.** *(canon, Lucky)* She knows the band already. They are the ones who won the rent coupon the night
+Alibi got the buzzer.
+
+> Cool Thing: "You cost me a customer. The jumpsuit."
+> Lucky: "You sold him a song about yourself?"
+> Cool Thing: "I sold him a song about *her*. The power was off."
+> Lucky: "The power's off now."
+> Cool Thing: "I've never done anything annually."
+
+*(new)* ANNUALLY is one of the three words the player could read on the lyric in Chapter 4. Nobody tells the Tall
+Guitarist or Alibi.
+
+**The marriage.** Two lines, and no more. "He married one of me." She does not say which one. "He wanted a longer
+outro." *(new)* Everything about it is invented. Nothing comes from a real person's life.
+
+**What Phoenix gets.** Phoenix has had no bass since the collision, and has Cyan on a toggle. Cool Thing is the only
+person in the game who can answer the question that comes with it.
+
+> Cool Thing: "Where's your bass?"
+> Phoenix: "My brain thinks it was in the van."
+> Cool Thing: "I didn't ask your brain."
+> Phoenix: "Which one is you?"
+> Cool Thing: "Whoever's holding the bass."
+
+*(new)* Phoenix is not holding one. She sees that and does not offer hers. The next bass Phoenix holds is Greg's, in
+Chapter 12, and this scene must not take that from him.
+
+**The flyer.** It carries this chapter's LINER NOTES credit, BASS: DALE NIXON. Phoenix asks who she made the checks
+out to. "Cash." *(new)* She does not say more, and the reveal stays in Chapter 12.
+
+**Pays.** The chop fight, crowd, and the band's cut on time: eleven dollars, counted out by BUSINESS. *(new)* It is
+gone by the stinger, when the counter drops to $0.
+
+**Rules.**
+
+- It sits before UNIT 3 and does not soften it. She remembers this band. She has never heard of Lucky's old one.
+- Nothing required depends on her. A band that skips the circuit never learns who wrote the song.
+- She stays distinct from Sledge, who teaches Lucky to break things on purpose, and from Shannon, who is blonde and
+  always smoking. Cool Thing is neither.
 
 ### Under the billboard
 
