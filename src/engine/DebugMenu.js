@@ -5,7 +5,8 @@
 //   On the title or the map:  CHAPTER (jump to a chapter's start), WARP (any map, at its spawn), PARTY (heal, level
 //                             up, add or remove a member), ITEMS (any item or piece of gear), MONEY, SAVE (any page),
 //                             and the toggles below.
-//   In a fight:               WIN NOW, HEAL BAND, and the toggles. The fight holds still while the menu is up.
+//   In a fight:               WIN NOW, HEAL BAND, ANIMATIONS (watch any move), and the toggles. The fight holds still while
+//                             the menu is up.
 //   Toggles:                  GOD MODE (the band never drops under 1 HP), AUTO-WIN (every fight is won as it opens),
 //                             NO SHHH (the room's word never lights), TEXT FAST (every line prints at once).
 //
@@ -276,7 +277,21 @@ export function installDebugMenu(game, api) {
     return [
       { label: 'WIN NOW', hint: 'The fight ends in a win. Skips fight scripts.', run: () => { winBattle(b); return 'close'; } },
       { label: 'HEAL BAND', hint: 'Full HP and AMP. The KOed get up.', run: () => { healBattle(b); say('Healed.'); } },
+      { label: 'ANIMATIONS >', hint: 'Watch any move. Nothing happens in the fight.', run: (ui) => animationsMenu(ui, b) },
     ];
+  }
+
+  /** Every move by whose it is, then the moves: picking one closes the menu and plays it. */
+  async function animationsMenu(ui, b) {
+    const all = b.fxRows();
+    const groups = [...new Set(all.map((r) => r.group))];
+    for (;;) {
+      const g = await pickRow(ui, 'ANIMATIONS', groups.map((label) => ({ label })));
+      if (!g) return null;
+      const mine = all.filter((r) => r.group === g.label);
+      const one = await pickRow(ui, g.label, [{ label: 'ALL OF THEM', reel: mine }, ...mine.map((r) => ({ label: r.label, reel: [r] }))], 2);
+      if (one) { b.playReel(one.reel); return 'close'; }
+    }
   }
 
   function winBattle(b) {

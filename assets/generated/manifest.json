@@ -7670,6 +7670,155 @@
       }
     ]
   },
+  "fx_items": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 22,
+    "names": [
+      "pizza",
+      "coffee",
+      "hand_warmer",
+      "hotdish",
+      "cables",
+      "lighter",
+      "half_ounce",
+      "zine",
+      "mixtape",
+      "corn_dog",
+      "felt_pick",
+      "challah",
+      "green_drink",
+      "water",
+      "sparkling",
+      "brisket",
+      "espresso",
+      "croissant",
+      "potato",
+      "tupper_lid",
+      "tupper_box",
+      "tape_roll"
+    ],
+    "anims": [
+      {
+        "key": "fx_items_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "fx_marks": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 30,
+    "names": [
+      "note",
+      "notes",
+      "bass_note",
+      "star",
+      "star_small",
+      "bolt",
+      "heart",
+      "heart_broken",
+      "plus",
+      "flame",
+      "flame2",
+      "drop",
+      "slime",
+      "pink_slime",
+      "flake",
+      "zed",
+      "question",
+      "exclaim",
+      "up",
+      "down",
+      "shield",
+      "bubble",
+      "bubble_loud",
+      "eye",
+      "cross",
+      "skull",
+      "dizzy",
+      "sprout",
+      "puff",
+      "static"
+    ],
+    "anims": [
+      {
+        "key": "fx_marks_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "fx_props": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 40,
+    "names": [
+      "pick",
+      "dollar",
+      "coin",
+      "paper",
+      "ticket",
+      "test_f",
+      "stamp",
+      "metronome",
+      "fork",
+      "stick",
+      "boot",
+      "mop",
+      "megaphone",
+      "magnifier",
+      "gavel",
+      "rock",
+      "ice",
+      "vinyl",
+      "baton",
+      "cuffs",
+      "spray",
+      "seed",
+      "feather",
+      "gear",
+      "phone",
+      "clipboard",
+      "wristband",
+      "chair",
+      "wine",
+      "fly",
+      "page",
+      "hook",
+      "box",
+      "couch",
+      "exit",
+      "monocle",
+      "leaf",
+      "pea",
+      "slab",
+      "wrench"
+    ],
+    "anims": [
+      {
+        "key": "fx_props_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "fx_quiet": {
     "type": "spritesheet",
     "frameWidth": 16,

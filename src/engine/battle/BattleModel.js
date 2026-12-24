@@ -862,6 +862,13 @@ export class BattleModel {
   }
 
   text(text) { return this.emit({ type: 'text', text }); }
+  /**
+   * What the scene draws for an action (ARCHITECTURE.md section 8.7). It changes nothing in the fight.
+   * `kind`: strum | move | item | cmd | accent, `id` the riff, skill, item or command, `targets` who it is for.
+   */
+  fx(actor, kind, id, targets = [], extra = {}) {
+    return this.emit({ type: 'fx', who: actor.uid, kind, id, targets: targets.filter(Boolean).map((t) => t.uid), quiet: !!this.quiet, ...extra });
+  }
   say(who, text, extra = {}) { return this.emit({ type: 'say', who, text, ...extra }); }
   caption(text) { return this.emit({ type: 'caption', text }); }
   /** `{ tip: true }` renders the toast as onboarding (beige): tutorials and help lines. */
@@ -1418,6 +1425,7 @@ export class BattleModel {
     if (r.grid) {
       // A grid action: one bar of thirteen, and each accent the player landed is a hit (docs/chapters/CH03_DESIGN.md
       // "The 13-step grid"). The scene judged the taps and passes them in.
+      this.fx(actor, 'move', r.id, targets);
       res = this.playGrid(actor, move, targets, a.taps);
     } else if (r.scatter) {
       // Play Fast: `scatter` hits, each on a random enemy still standing.
@@ -1482,10 +1490,10 @@ export class BattleModel {
     this.emit({ type: 'anim', who: partner.uid, key: 'riff' });
     this.emit({ type: 'sync', who: actor.uid, partner: partner.uid, sync: s.id });
     this.text(`${actor.name} + ${partner.name}: ${s.name}!`);
-    if (s.grid) this.playGrid(partner.traits && partner.traits.grid13 ? partner : actor, s, [], a.taps, 'sync');
+    if (s.grid) { this.fx(actor, 'move', s.id, [], { partner: partner.uid }); this.playGrid(partner.traits && partner.traits.grid13 ? partner : actor, s, [], a.taps, 'sync'); }
     else {
       const targets = s.target === 'party' ? [actor, partner] : this.targetsForMove(actor, s, a.target || null);
-      this.applyMove(actor, s, targets, 'sync');
+      this.applyMove(actor, s, targets, 'sync', { partner });
     }
     // A Sync can put something on the whole band (Rhythm Section's TEMPO UP, Low End, Man's half damage).
     if (s.bandStatus) for (const m of this.living('party')) this.inflict(m, s.bandStatus.id, s.bandStatus.turns);
@@ -1521,6 +1529,7 @@ export class BattleModel {
         let t = move.groupHits ? (pool.length ? this.rng.pick(pool) : null) : (targets && targets[0]);
         if (t && !this.isAlive(t)) t = null;
         if (!t) break;
+        if (k === 0) this.fx(actor, 'accent', move.id, [t], { i });
         const r = this.attack(actor, t, hitMove, { source, extraMult: landed ? 1 : LEAN_MULT, grid: { i, landed } });
         if (r.hit) { res.hits++; if (r.crit) res.crits++; if (r.ko) res.kos++; if (r.dmg > res.best) res.best = r.dmg; }
         // His accent, on his beat: a crack in whatever was built for four-four.
@@ -1652,6 +1661,7 @@ export class BattleModel {
     if (!kept) { entry.qty -= 1; this.itemsUsed.push(a.item); }
     this.emit({ type: 'sfx', name: 'item' });
     this.text(`${actor.name} uses ${it.name}.`);
+    this.fx(actor, 'item', a.item, targets);
     // The Lint Strip: letters go out, in a room with a word.
     if (eff.hush && this.noise) this.addNoise(-eff.hush, 'item');
     if (kept) this.text(`A baker's dozen. The ${it.name} is still there.`);
@@ -1685,6 +1695,7 @@ export class BattleModel {
     const pinned = pinnedReason(actor, 'OUT_OF_TUNE');
     if (!pinned) this.cure(actor, 'OUT_OF_TUNE');
     this.emit({ type: 'anim', who: actor.uid, key: 'tune' });
+    this.fx(actor, 'cmd', 'tune');
     this.text(`${actor.name} tunes up.`);
     if (pinned) this.cure(actor, 'OUT_OF_TUNE');
     return true;
@@ -1742,6 +1753,7 @@ export class BattleModel {
     const h = finishing ? { ...fin, fit: true } : (st.handles || []).find((x) => x.id === a.handle);
     if (!h) { this.warn(`talk: no handle ${a.handle}`); return false; }
     this.emit({ type: 'anim', who: actor.uid, key: 'talk' });
+    this.fx(actor, 'cmd', 'talk', [t]);
     if (h.line) this.say(actor.id, h.line, h.portrait ? { portrait: h.portrait } : {});
     // A handle the fight's script owns (`"scripted": true`): the bar does not move and what it means is the script's.
     if (h.scripted) {
@@ -1774,6 +1786,7 @@ export class BattleModel {
     this.changeAmp(actor, -this.riffCost(actor, r));
     this.emit({ type: 'anim', who: actor.uid, key: 'talk' });
     this.text(`${actor.name}: ${r.name}!`);
+    this.fx(actor, 'move', r.id, [t]);
     if (r.line) this.say(actor.id, r.line);
     this.walkAway(t, { pay: 0, line: `${t.name} thinks about it. It leaves.` });
     return true;
@@ -1887,8 +1900,10 @@ export class BattleModel {
     if (this.rng.chance(pct)) {
       this.emit({ type: 'sfx', name: 'flee' });
       this.text('The band bails!');
+      this.fx(actor, 'cmd', 'bail');
       this.finish('flee');
     } else {
+      this.fx(actor, 'cmd', 'bail_fail');
       this.text("Couldn't bail!");
     }
     return true;
@@ -1915,9 +1930,10 @@ export class BattleModel {
       if (lost > 0) { this.moneySpent += lost; this.moneyTaken = (this.moneyTaken || 0) + lost; actor.held = (actor.held || 0) + lost; this.text(`It takes $${lost}.`); }
     }
     // A move that takes it off the stage (a Floor Unit's Return to Dock). It pays what it would have paid falling.
-    if (move.leave && actor.side === 'enemy') { this.leave(actor, 'leave'); return true; }
+    if (move.leave && actor.side === 'enemy') { this.fx(actor, 'move', move.id); this.leave(actor, 'leave'); return true; }
     if (move.calls) {
       // See Also: it calls one of its own, while fewer than `max` it called are standing.
+      this.fx(actor, 'move', move.id);
       const called = this.living('enemy').filter((c) => c.calledBy === actor.uid).length;
       if (called < (move.max || 1)) {
         const c = this.spawn(move.calls);
@@ -2147,6 +2163,7 @@ export class BattleModel {
     actor.reach = { fire: move.fire || move.id, round: this.round, from: move.id };
     this.emit({ type: 'anim', who: actor.uid, key: move.anim || 'attack' });
     this.text(move.text ? move.text.replace('{name}', actor.name) : `${actor.name} reaches.`);
+    this.fx(actor, 'move', move.id);
     this.emitSchedule(actor);
     this.hook('onReach', actor, move);
     return true;
@@ -2188,6 +2205,7 @@ export class BattleModel {
     actor.lock = { target: target.uid, fire: move.telegraph, skill: move.id };
     this.emit({ type: 'anim', who: actor.uid, key: move.anim || 'lock' });
     this.text(move.text ? move.text.replace('{target}', target.name) : `${actor.name} locks on to ${target.name}.`);
+    this.fx(actor, 'move', move.id, [target]);
     if (move.selfStatus) this.inflict(actor, move.selfStatus.id, move.selfStatus.turns);
     if (!hasStatus(target, 'TARGETED')) { applyStatus(target, 'TARGETED'); this.emit({ type: 'status', target: target.uid, status: 'TARGETED', on: true, quiet: true }); }
     this.emit({ type: 'lock', who: actor.uid, target: target.uid });
@@ -2259,10 +2277,13 @@ export class BattleModel {
   /**
    * Apply a move (strum / riff / sync / noise / enemy skill) to targets. Returns { hits, crits, kos }.
    */
-  applyMove(actor, move, targets, source, { timing = null } = {}) {
+  applyMove(actor, move, targets, source, { timing = null, partner = null } = {}) {
     const res = { hits: 0, crits: 0, kos: 0, best: 0 };
     const isParty = actor.side === 'party';
     const hits = move.hits || 1;
+    // The finale is staged by the scene (showFinale). A Sync says who it is played with.
+    if (source === 'strum') this.fx(actor, 'strum', actor.id, targets);
+    else if (source !== 'finale') this.fx(actor, 'move', move.id, targets, partner ? { partner: partner.uid } : {});
     if (move.selfStatus) this.inflict(actor, move.selfStatus.id, move.selfStatus.turns);
     if (move.otherStatus) {
       const o = this.find(move.otherStatus.who);

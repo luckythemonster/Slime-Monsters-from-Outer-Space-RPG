@@ -17,7 +17,8 @@ import { services } from '../engine/services.js';
 import { audioCall, hushSfx } from '../engine/Audio.js';
 import { WIDTH, HEIGHT, PIXEL_FONT, PARAMS, scaleMs } from '../config.js';
 import { buildBattle, applyResults } from '../engine/battle/setup.js';
-import { battleData } from '../engine/battle/data.js';
+import { battleData, battleFx } from '../engine/battle/data.js';
+import { bandActions, foeActions } from '../engine/battle/fx.js';
 import { makeRng } from '../engine/battle/rng.js';
 import { STATUS, hasStatus } from '../engine/battle/statuses.js';
 import { BeatClock, TIMED_BARS, TIMING_WINDOWS } from '../engine/battle/BeatClock.js';
@@ -28,6 +29,7 @@ import { dressedSheet } from '../engine/Gear.js';
 import { PART_COLORS } from '../ui/CardPanel.js';
 import BattleHUD, { PALE_GREEN, wordPlate } from '../ui/BattleHUD.js';
 import BattleBackground from '../ui/BattleBackground.js';
+import BattleFx from '../ui/BattleFx.js';
 import { spawnDamage } from '../ui/DamageText.js';
 import { COLORS, readMs, textStyle, wrapWords } from '../ui/theme.js';
 import { UI_KEY } from '../ui/atlas.js';
@@ -46,7 +48,7 @@ const STEP = 8;              // the active member steps this far downstage, towa
 const WORD_SHEETS = {
   pop: 'word_pop', kraaang: 'word_kraaang', krathoom: 'word_krathoom', doom: 'word_doom', crack: 'word_crack', thud: 'word_thud', pow: 'word_pow', thwap: 'word_thwap', bonk: 'word_bonk',
   squelch: 'word_squelch', zap: 'word_zap', boom: 'word_boom', click: 'word_click', smash: 'word_smash',
-  krraaanng: 'word_krraaanng', whack: 'word_whack',
+  krraaanng: 'word_krraaanng', whack: 'word_whack', bzzzzt: 'word_bzzzzt', krrrraaannnggggg: 'word_krrrraaannnggggg',
   // Sticky's five accents, in the comic's order (docs/chapters/CH03_DESIGN.md "The 13-step grid").
   clang: 'word_clang', splat: 'word_splat', bam: 'word_bam', whirr: 'word_whirr', crash: 'word_crash',
 };
@@ -66,7 +68,7 @@ const debugSeed = () => {
   return typeof v === 'number' ? v : undefined;
 };
 // Each NOISE word has its own recipe (sfx.js); `thud` is the caption-card thud, the word is `thud_word`.
-const WORD_SFX = { whack: 'table_clack', pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big' };
+const WORD_SFX = { whack: 'table_clack', pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', bzzzzt: 'buzzer', krrrraaannnggggg: 'kraaang', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big' };
 const WORD_SFX_FALLBACK = { squelch: 'squelch', zap: 'crack', boom: 'krathoom', click: 'cursor', smash: 'cymbal' };
 const STATUS_SHORT = {
   DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+',
@@ -170,6 +172,7 @@ export default class BattleScene extends Phaser.Scene {
       // Someone at the back of the audience who is not in the fight (THE SET: Alibi, with his notepad).
       // A watcher may stand somewhere of its own (`x`, `y`: Shannon on the rotisserie, at the right of the Dome).
       for (const w of enc.watchers || []) this.playStage({ fx: 'watcher', id: w.id, sprite: w.sprite, x: w.x, y: w.y });
+      this.fx = new BattleFx(this, battleFx, services.data.manifest);
       this.hud = new BattleHUD(this, this.model);
       this.hud.setTear(0);
       // Alibi's four under the thirteen, in a fight that is judged against them (phase 1's dodges, THE FINGER).
@@ -256,6 +259,8 @@ export default class BattleScene extends Phaser.Scene {
     this.lockLines.clear();
     this.timed = null;
     this.dodge = null;
+    if (this.fx) this.fx.destroy();
+    this.fx = null;
     if (this.hud) this.hud.destroy();
     if (this.bg) this.bg.destroy();
     this.actors.clear();
@@ -1573,8 +1578,36 @@ export default class BattleScene extends Phaser.Scene {
       if (this.dark && ['say', 'caption', 'prompt', 'word', 'scan', 'toast'].includes(ev.type)) this.lightsUp();
       try { await this.playEvent(ev); } catch (err) { console.error('[battle] event failed:', ev && ev.type, err && err.stack ? err.stack : err); }
     }
+    this.restActed();
     if (this.dark) this.lightsUp(); // whatever happened, the lights come back
   }
+
+  /** Whoever was playing puts it down. A riff's animation loops, so nothing else ends it. */
+  restActed() {
+    for (const v of this.actors.values()) if (v.acting) { v.acting = false; this.restPose(v); }
+  }
+
+  /** Rows for `playReel`: everything the band can do, and what the enemies in this fight can. */
+  fxRows() {
+    const here = [...new Set(this.model.combatants.filter((c) => c.side === 'enemy').map((c) => c.id))];
+    return [...bandActions(this.data_), ...here.flatMap((id) => foeActions(id, this.data_.enemies[id] || {}))];
+  }
+
+  /** The debug menu's ANIMATIONS: play these one after another, by name, with nothing happening in the fight. */
+  async playReel(rows) {
+    const reel = (this.reel = {});
+    for (const r of rows) {
+      if (this.finished || !this.fx || this.reel !== reel) return;
+      this.hud.showMessage(`${r.group}: ${r.label}`);
+      await this.wait(200);
+      if (this.fx) await this.fx.preview(r);
+      if (!this.finished) await this.wait(250);
+    }
+    if (!this.finished && this.hud) this.hud.clearMessage();
+  }
+
+  /** A small picture nobody waits for: the spark of a hit, a heal, AMP going in, a status landing. */
+  spark(kind, id, uid) { if (this.fx) this.fx.spark(kind, id, this.actors.get(uid)); }
 
   async playEvent(ev) {
     const m = this.model;
@@ -1584,6 +1617,7 @@ export default class BattleScene extends Phaser.Scene {
         break;
       case 'turn':
         this.setActiveActor(ev.who);
+        this.restActed();
         this.hud.refresh();
         break;
       case 'timing':
@@ -1633,6 +1667,9 @@ export default class BattleScene extends Phaser.Scene {
       case 'toast':
         this.ui.toast(ev.text, scaleMs(readMs(ev.text, 1400)), { tip: !!ev.tip });
         break;
+      case 'fx':
+        if (this.fx) await this.fx.play(ev);
+        break;
       case 'anim':
         await this.playAnim(ev.who, ev.key, ev.alt);
         break;
@@ -1642,11 +1679,12 @@ export default class BattleScene extends Phaser.Scene {
       case 'heal': {
         const v = this.actors.get(ev.target);
         if (v && ev.revive) await this.showRevive(v);
-        if (v) { this.sfx('item'); await spawnDamage(this, v.root.x, v.root.y - v.h, { amount: ev.amount, heal: true }); }
+        if (v) { this.sfx('item'); this.spark('impact', 'heal', ev.target); await spawnDamage(this, v.root.x, v.root.y - v.h, { amount: ev.amount, heal: true }); }
         this.hud.refreshStatus();
         break;
       }
       case 'amp':
+        if (ev.delta >= 3) this.spark('impact', 'amp', ev.who);
         this.hud.refreshStatus();
         break;
       case 'meter':
@@ -1677,6 +1715,7 @@ export default class BattleScene extends Phaser.Scene {
         if (v && STATUS_POSE[ev.status]) this.restPose(v);
         // The contract is read: the paper at its feet goes with the page.
         if (v && ev.status === 'READING' && !ev.on && v.paper) { for (const o of v.paper) o.destroy(); v.paper = null; }
+        if (ev.on && !ev.quiet) this.spark('status', ev.status, ev.target);
         if (ev.on && ev.status !== 'ON_HOLD' && !ev.quiet) { const v2 = this.actors.get(ev.target); if (v2) { this.hud.showMessage(`${v2.c.name}: ${STATUS[ev.status] ? STATUS[ev.status].name : ev.status}`); await this.wait(T.status); } }
         this.hud.refreshStatus();
         break;
@@ -1817,6 +1856,7 @@ export default class BattleScene extends Phaser.Scene {
     const idle = this.restKey(v);
     if (anim) {
       v.sprite.play(anim);
+      if (key === 'riff' || key === 'talk') v.acting = true;
       if (idle && this.anims.exists(idle)) v.sprite.chain(idle);
     }
     if (alt) this.quietProp(v, alt);
@@ -1846,7 +1886,7 @@ export default class BattleScene extends Phaser.Scene {
     const v = this.actors.get(ev.target);
     if (!v) return;
     const x = v.root.x, top = v.root.y - v.h;
-    if (ev.miss) { await spawnDamage(this, x, top, { miss: true }); return; }
+    if (ev.miss) { this.spark('impact', 'miss', ev.target); await spawnDamage(this, x, top, { miss: true }); return; }
     // Below the deductible: a real 0, in white, and the model says why.
     if (ev.zero) { this.sfx('adjuster_stamp', 'cancel', { volume: 0.5 }); await Promise.race([spawnDamage(this, x, top, { amount: 0 }), this.wait(T.hit)]); return; }
     // The last number of Disc 1: six frames, and on the seventh there is no picture.
@@ -1867,6 +1907,7 @@ export default class BattleScene extends Phaser.Scene {
       if (ev.unmoved) this.shedRust(v, ev.amount);
       if (ev.scripted && ev.amount >= 999) this.shakeFor(4, scaleMs(300));
       this.hitWord(v, ev);
+      if (!ev.grid) this.spark('impact', ev.crit ? 'crit' : [].concat(ev.freq || 'PHYS')[0], ev.target);
       const p = spawnDamage(this, x, ev.unmoved ? Math.max(100, top + 24) : top, { amount: ev.amount, crit: ev.crit });
       await this.frames(4);
       if (spr && spr.clearTint) { spr.clearTint(); spr.setTintMode(Phaser.TintModes.MULTIPLY); this.restTint(v); }

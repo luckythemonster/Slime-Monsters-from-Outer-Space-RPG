@@ -31,6 +31,7 @@ node tests/field.test.mjs   # fast: the room's word, the deadline clock and the 
 node tests/gear.mjs         # browser: equipment drawn on the map and battle sprites
 node tests/debug.mjs        # browser: the debug menu (ARCHITECTURE.md section 9.1)
 node tests/menus.mjs        # browser: the pause and debug menus keep their place
+node tests/battlefx.mjs     # browser: every battle animation plays and cleans up (ARCHITECTURE.md section 8.7)
 node tests/chapter2.mjs     # browser: one chapter's honest playthrough (chapter2_wrong.mjs is its twin)
 python3 tools/gen_assets.py --check       # validate the ASCII art
 python3 tools/regen_assets.py .           # regenerate art, keep only PNGs whose pixels changed

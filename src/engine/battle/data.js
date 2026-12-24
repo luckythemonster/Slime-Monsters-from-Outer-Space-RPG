@@ -2,6 +2,7 @@
 // Data.js does not import. Node tests assemble the same shape from the files directly.
 import riffs from '../../data/riffs.json';
 import shops from '../../data/shops.json';
+import battleFx from '../../data/battlefx.json';
 
 /**
  * @param {import('../Data.js').GameDataRegistry} gameData services.data
@@ -21,4 +22,4 @@ export function battleData(gameData) {
   };
 }
 
-export { riffs, shops };
+export { riffs, shops, battleFx };
