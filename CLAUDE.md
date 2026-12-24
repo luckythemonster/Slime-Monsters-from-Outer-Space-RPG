@@ -151,3 +151,5 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - `tests/chapter3.mjs` lost the Dome once ("game over: the main course -> the inner truth -> the Dome..."), then
   passed on the rerun. The boss fight uses an unseeded RNG, and the machine was running four suites at once. If it
   recurs, seed the fight. Do not delete the check.
+- `tests/chapter4.mjs` lost the second scooter fight once ("game over: fight scooter_b2"), then passed on the rerun. The
+  fight uses an unseeded RNG. If it recurs, seed the fight or heal before it. Do not delete the check.
