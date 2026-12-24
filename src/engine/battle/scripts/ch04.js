@@ -211,7 +211,7 @@ function ch04_bring_it_back() {
 
   return {
     onStart(m) {
-      m.setStageBar('right', { label: 'CROWD', value: crowd, max: 100, color: 'white' });
+      m.setStageBar('right', { label: 'CROWD', value: crowd, max: 100, color: 'white', at: 'top' });
       m.text('He has a band. The band has charts. Earl has the root.');
     },
     onRound(m, n) {

@@ -22,18 +22,19 @@ import { WORD_INK, letterInk } from '../engine/Noise.js';
 /** The cancel key as the player sees it: X on the keys, B on a pad. */
 export function cancelKeyLabel() { return services.input && services.input.lastDevice === 'pad' ? 'B' : 'X'; }
 
-// DESIGN.md "Battle HUD pixel map". The RIFF/ITEM/NOISE submenu is x 8..184 (riff names are 15 characters plus a
-// right-aligned cost) and sits over the stage at y 24..84, so the audience and the hover hint in the message strip
+// DESIGN.md "Battle HUD pixel map". The RIFF/ITEM/NOISE submenu is x 8..200 (18 characters plus a
+// right-aligned cost; a longer row is set in small type) and sits over the stage at y 24..84, so the audience and the hover hint in the message strip
 // (y 144) both stay in view.
 export const LAYOUT = {
+  strip: { h: 25, alpha: 0.72 }, // the dark band behind the SETLIST, the lamp and the TOON meter
   setlistY: 4,
   meter: { x: 152, y: 14, w: 96, h: 8, segments: 4, labelX: 152, labelY: 4 },
   enemyName: { x: 8, y: 14, w: 128, h: 20 },
   scan: { x: 8, y: 26, w: 168, h: 48 },
   message: { x: 8, y: 144, w: 240, h: 14 },
-  command: { x: 8, y: 160, w: 104, h: 56, cols: 2, rowH: 16, pad: 8, colW: 48 },
-  status: { x: 112, y: 160, w: 136, h: 56, rowH: 12, nameX: 116, iconX: 170, hpX: 220, ampX: 244 }, // icon 170 (map says 174) keeps 2 px clear of a 5-char HP
-  submenu: { x: 8, y: 24, w: 176, h: 60, rows: 4 }, // over the stage, so the audience stays in view while you pick
+  command: { x: 8, y: 160, w: 104, h: 56, cols: 2, rowH: 16, pad: 8, colW: 50 },
+  status: { x: 112, y: 160, w: 136, h: 56, rowH: 12, nameX: 119, iconX: 174, hpX: 222, ampX: 243 }, // 3 px of window either side; the icon ends where a 5-char HP starts
+  submenu: { x: 8, y: 24, w: 192, h: 60, rows: 4 }, // over the stage, so the audience stays in view while you pick
   rewards: { x: 40, y: 52, w: 176, h: 120 },
   // The beat lamp (docs/chapters/CH02_DESIGN.md "UI and presentation"): four 6x6 pips under the SETLIST strip,
   // the first a cymbal; GROOVE pips under it in the Riot Solo. During a timed action it doubles at the centre.
@@ -42,7 +43,8 @@ export const LAYOUT = {
   // one pixel inside a group and three between groups. The first pip of each group is an accent, and taller.
   lamp13: { x: 100, y: 17, pip: 3, pipH: 6, accentH: 8, gap: 1, groupGap: 3, groups: [3, 3, 3, 2, 2] },
   // The lip of the stage, between the band and the audience: up to two bars (the Dome's SHIELD and DONENESS).
-  stageBar: { y: 86, h: 7, left: { x: 8 }, right: { x: 132 }, w: 116, barW: 56 },
+  // `at: 'top'` hangs a bar under the TOON meter, for a fight whose enemy talks: its bubble needs the lip.
+  stageBar: { y: 86, topY: 25, h: 7, left: { x: 8 }, right: { x: 132 }, w: 116, barW: 56 },
   // The room's word: ten 8 px letters under the TOON meter, on a dark plate as on the map. The slip is the set's:
   // one strip of paper, one line.
   word: { x: 152, y: 24, pad: 2, h: 12 },
@@ -185,9 +187,13 @@ class CursorMenu {
       // A divider with a name is a heading (-SYNC----); one with an empty name is a plain rule.
       const label = it.divider ? `-${String(it.label ?? 'SYNC').padEnd(cw / CHAR_W - 3, '-')}` : it.label;
       // A label too long for its column of the grid (LINT ROLL, SPATULA) is set in small type, a word a line.
-      if (this.cols > 1 && String(label).length * CHAR_W > cw - 10 && hasSmallType(this.scene)) {
+      const room = Math.min(cw - 10, this.x + this.w - 4 - lx);
+      if (this.cols > 1 && String(label).length * CHAR_W > room && hasSmallType(this.scene)) {
         const words = String(label).split(' ');
-        words.forEach((w, k) => this.labels.push(smallText(this.scene, lx, ly + (words.length > 1 ? k * 8 - 4 : 0), w, color).setDepth(this.depth + 2)));
+        words.forEach((w, k) => this.labels.push(smallText(this.scene, lx, ly + (words.length > 1 ? k * 8 - 3 : 0), w, color).setDepth(this.depth + 2)));
+      } else if (this.cols === 1 && !it.divider && (String(label).length + String(it.right ?? '').length + 1) * CHAR_W > cw - 10 && hasSmallType(this.scene)) {
+        // A list row that would run into its own cost goes in small type too.
+        this.labels.push(smallText(this.scene, lx, ly, String(label), color).setDepth(this.depth + 2));
       } else this.labels.push(this.scene.add.text(lx, ly, label, textStyle(color)).setDepth(this.depth + 2));
       // The small potato: the handle that fits, once the player has earned the hint (TALK's mercy).
       if (it.mark && !it.divider) this.marks.push(...potatoMark(this.scene, lx + String(label).length * CHAR_W + 4, ly, this.depth + 2));
@@ -411,6 +417,7 @@ export default class BattleHUD {
     this.statusWin = new Window(s, L.status.x, L.status.y, L.status.w, L.status.h, { depth: DEPTH.base });
     this.windows.push(this.commandWin, this.statusWin);
     // TOON meter: 24 tiles of 4×8 from the ui atlas (meter_seg_* / meter_off) when present, else Graphics.
+    this.topBand = s.add.rectangle(0, 0, WIDTH, L.strip.h, 0x10101c, L.strip.alpha).setOrigin(0, 0).setDepth(DEPTH.base);
     this.meterG = s.add.graphics().setDepth(DEPTH.strip);
     this.meterTiles = [];
     if (hasFrame(s, 'meter_off') && METER_FRAMES.every((f) => hasFrame(s, f))) {
@@ -420,7 +427,7 @@ export default class BattleHUD {
     // message strip
     this.msgBack = s.add.rectangle(L.message.x, L.message.y, L.message.w, L.message.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.message).setVisible(false);
     this.msgText = s.add.text(L.message.x + 4, L.message.y + 3, '', textStyle(COLORS.text, MULTILINE)).setDepth(DEPTH.message + 1).setVisible(false);
-    // status rows: NAME x116, status icon x174, HP right-aligned at x220, AMP at x244
+    // status rows: NAME x119, status icon x174, HP right-aligned at x222, AMP at x243
     for (let i = 0; i < 4; i++) {
       const y = L.status.y + 6 + i * L.status.rowH;
       this.statusRows.push({
@@ -428,7 +435,7 @@ export default class BattleHUD {
         name: s.add.text(L.status.nameX, y, '', textStyle(COLORS.text)).setDepth(DEPTH.text).setVisible(false),
         hp: s.add.text(L.status.hpX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
         amp: s.add.text(L.status.ampX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
-        // Three-digit HP ("104/104") is seven characters; the 8 px face fits five between the icon and x 220, so
+        // Three-digit HP ("104/104") is seven characters; the 8 px face fits five between the icon and x 222, so
         // a longer pair is set in small type (6 px pitch), right-aligned on the same edge.
         hpSmall: hasSmallType(s) ? smallText(s, L.status.hpX, y, '').setDepth(DEPTH.text).setVisible(false) : null,
         icon: null,
@@ -789,7 +796,7 @@ export default class BattleHUD {
   // ---- the stage bars (docs/chapters/CH03_DESIGN.md "Bars") ----------------------------------------------------
 
   /**
-   * One of the two bars on the lip of the stage: `side` 'left' | 'right', `bar` `{ label, value, max, color }`, or
+   * One of the two bars on the lip of the stage: `side` 'left' | 'right', `bar` `{ label, value, max, color, at }`, or
    * null to take it down. A label, a bar, a number, in small type.
    */
   setStageBar(side, bar) {
@@ -799,12 +806,13 @@ export default class BattleHUD {
     let o = this.stageBarObjs[side];
     if (!bar) { if (o) { for (const x of o.objs) x.destroy(); delete this.stageBarObjs[side]; } return; }
     const x = (L[side] || L.left).x;
+    const y = bar.at === 'top' ? L.topY : L.y;
     if (!o) {
-      const back = s.add.rectangle(x, L.y, L.w, L.h, 0x10101c, 1).setOrigin(0, 0).setDepth(DEPTH.strip); // opaque: the dome stands behind the lip
-      const label = smallText(s, x + 2, L.y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
-      const frame = s.add.rectangle(x + L.w - L.barW - 22, L.y + 1, L.barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
-      const fill = s.add.rectangle(x + L.w - L.barW - 21, L.y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
-      const num = smallText(s, x + L.w - 20, L.y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
+      const back = s.add.rectangle(x, y, L.w, L.h, 0x10101c, 1).setOrigin(0, 0).setDepth(DEPTH.strip); // opaque: the dome stands behind the lip
+      const label = smallText(s, x + 2, y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
+      const frame = s.add.rectangle(x + L.w - L.barW - 22, y + 1, L.barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
+      const fill = s.add.rectangle(x + L.w - L.barW - 21, y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+      const num = smallText(s, x + L.w - 20, y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
       o = this.stageBarObjs[side] = { objs: [back, label, frame, fill, num], label, fill, num };
     }
     const max = Math.max(1, bar.max ?? 100);
@@ -830,6 +838,7 @@ export default class BattleHUD {
 
   setVisible(v) {
     this.visible = !!v;
+    this.topBand.setVisible(v);
     for (const w of this.windows) w.setVisible(v);
     this.meterG.setVisible(v); this.meterLabel.setVisible(v);
     for (const t of this.meterTiles) t.setVisible(v);
@@ -1218,8 +1227,6 @@ export default class BattleHUD {
   /** "SET BREAK": XP, $, drops, level-ups with new riffs. Waits for confirm. */
   async rewards(summary, model) {
     const L = LAYOUT.rewards;
-    const win = new Window(this.scene, L.x, L.y, L.w, L.h, { depth: DEPTH.rewards });
-    await win.open(!!services.ui?.textInstant);
     const lines = [{ t: 'SET BREAK', c: COLORS.yellow }, { t: `XP +${summary.xp}   $ +${summary.money}`, c: COLORS.text }];
     const items = model.data.items || {};
     const equip = model.data.equipment || {};
@@ -1234,7 +1241,12 @@ export default class BattleHUD {
       if (up.chops > 0) lines.push({ t: ` +${jammies(up.chops)}`, c: COLORS.tip });
       for (const r of up.riffs) for (const row of wrapWords(`+${r}`, cols - 1)) lines.push({ t: ` ${row}`, c: COLORS.text });
     }
-    const texts = lines.slice(0, 9).map((l, i) => this.scene.add.text(L.x + 8, L.y + 8 + i * LINE_H, l.t, textStyle(l.c)).setDepth(DEPTH.rewards + 2));
+    // Cut to what there is to say, and centred where the full window would be.
+    const h = Math.min(L.h, 14 + Math.min(9, lines.length) * LINE_H);
+    const y = L.y + Math.floor((L.h - h) / 2);
+    const win = new Window(this.scene, L.x, y, L.w, h, { depth: DEPTH.rewards });
+    await win.open(!!services.ui?.textInstant);
+    const texts = lines.slice(0, 9).map((l, i) => this.scene.add.text(L.x + 8, y + 8 + i * LINE_H, l.t, textStyle(l.c)).setDepth(DEPTH.rewards + 2));
     const p = new Prompt(this);
     this.activeMenu = p;
     await p.open();

@@ -40,7 +40,7 @@ const DEPTH = { bg: 0, word: 90, enemy: 100, party: 110, fx: 200, icons: 210, bu
 // screen and the enemies stand in the audience below it, the command windows under them.
 const FEET_Y = 144;          // the audience's feet line
 const STAGE_Y = 84;          // the front line of the stage: the band's feet, the lip under them
-const RISER_X = 160;         // the drummer's riser, upstage, clear of Ryan's caption (x 8..136)
+const RISER_X = 160;         // the drummer's riser, upstage, clear of Ryan's caption (x 8..152)
 const RISER_Y = 64;
 const STEP = 8;              // the active member steps this far downstage, toward the audience
 const WORD_SHEETS = {

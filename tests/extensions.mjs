@@ -215,7 +215,7 @@ async function main() {
     await waitTop((t) => t.type === 'say' && t.style === 'caption', 8000);
     await sleep(120);
     t = await top();
-    check('ryan_caption: square box, instant, shaking', t.style === 'caption' && t.shake === true && t.state === 'complete' && t.box.x === 8 && t.box.w === 128, t);
+    check('ryan_caption: square box, instant, shaking', t.style === 'caption' && t.shake === true && t.state === 'complete' && t.box.x === 8 && t.box.w === 144, t);
     await shot('ext_ryan_caption');
     for (let i = 0; i < 6 && !(await ev(() => window.__slime.idle())); i++) { await press('confirm'); await sleep(120); }
     await waitScript();

@@ -278,9 +278,9 @@ async function main() {
     check('the AR glasses have three lenses, one for each eye', arLenses.every((c) => same(c, CYAN)), arLenses);
     f = await look('phoenix', [0, 7, 7]);
     check('Phoenix in the turtleneck, a lens on the AR glasses', f.tex === 'phoenix+black_turtleneck' && same(f.px, CYAN), f);
-    let dg = await look('diego', [0, 4, 8]);
+    let dg = await look('diego', [0, 4, 6]);
     check('Diego in the turtleneck: the first gear drawn on him', dg.tex === 'diego+black_turtleneck' && same(dg.px, CYAN), dg);
-    dg = await look('diego', [0, 6, 20]);
+    dg = await look('diego', [0, 4, 15]);
     check('and the knit is on him', same(dg.px, KNIT), dg.px);
     await shot('gear_map_turtleneck');
     // Back to what they wore. Diego stays in the band for the battle.
@@ -337,7 +337,7 @@ async function main() {
     check('three lenses on the AR glasses in battle', a.px.slice(0, 3).every((c) => same(c, CYAN)), a.px);
     ph = await actor('phoenix', [[14, 8]]);
     check('Phoenix fights in it, a lens on the glasses', ph.tex === 'phoenix_battle+black_turtleneck+pbass_copy' && same(ph.px[0], CYAN), ph);
-    const dgb = await actor('diego', [[10, 8], [16, 21]]);
+    const dgb = await actor('diego', [[10, 6], [16, 12]]);
     check('Diego fights in it, the first gear drawn on his battle sheet', dgb.tex === 'diego_battle+black_turtleneck' && same(dgb.px[0], CYAN) && same(dgb.px[1], KNIT), dgb);
     await page.waitForTimeout(300);
     await shot('gear_battle_turtleneck');

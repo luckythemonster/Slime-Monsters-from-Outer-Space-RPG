@@ -62,9 +62,9 @@ export class NextLine {
     }
     if (this.shown !== e.hint) {
       const lines = nextLines(e.hint);
-      const h = lines.length * 10 + 2;
+      const h = lines.length * 12 + 1;
       this.back.setPosition(0, HEIGHT - h).setSize(WIDTH, h);
-      this.text.setPosition(6, HEIGHT - h + 1).setText(lines.join('\n'));
+      this.text.setPosition(6, HEIGHT - h + 2).setText(lines.join('\n'));
       this.shown = e.hint;
     }
     this.back.setVisible(true);

@@ -6,9 +6,12 @@ import { audioCall } from '../engine/Audio.js';
 import { nextChapterEntry } from '../engine/Chapters.js';
 import { runOptions } from '../ui/Options.js';
 import { slotRows, savedSlots } from '../engine/SaveSlots.js';
-import { PIXEL_FONT, WIDTH, PARAMS, FADE_MS, SAVE_SLOTS, scaleMs } from '../config.js';
+import { PIXEL_FONT, WIDTH, HEIGHT, PARAMS, FADE_MS, SAVE_SLOTS, scaleMs } from '../config.js';
 
 const FONT = { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ffffff', resolution: 1, align: 'center' };
+
+/** Where the snow starts. */
+const GROUND_Y = 164;
 
 export default class TitleScene extends Phaser.Scene {
   constructor() { super({ key: 'Title' }); }
@@ -17,9 +20,15 @@ export default class TitleScene extends Phaser.Scene {
     this.closed = false;
     this.cameras.main.setBackgroundColor('#101018');
     services.ui.fade('in', scaleMs(FADE_MS)); // a chapter end ({"title"}) arrives under a black fade; a no-op otherwise
-    this.add.text(WIDTH / 2, 56, 'SLIME MONSTERS\nFROM OUTER SPACE', { ...FONT, color: '#ff5fd2', lineSpacing: 4 }).setOrigin(0.5, 0);
-    this.add.text(WIDTH / 2, 96, 'A PUNK ROCK JRPG', { ...FONT, color: '#8c8ca0' }).setOrigin(0.5, 0);
-    this.add.text(WIDTH / 2, 208, 'Z/ENTER: CONFIRM  X: CANCEL', { ...FONT, color: '#8c8ca0' }).setOrigin(0.5, 0);
+    this.drawBackdrop();
+    const logo = this.idle('title_logo', WIDTH / 2, 92);
+    if (!logo) this.add.text(WIDTH / 2, 40, 'SLIME MONSTERS', { ...FONT, color: '#ff5fd2' }).setOrigin(0.5, 0);
+    this.add.text(WIDTH / 2, 97, 'FROM OUTER SPACE', { ...FONT, color: '#39ff8a' }).setOrigin(0.5, 0);
+    this.add.text(WIDTH / 2, 109, 'A PUNK ROCK JRPG', { ...FONT, color: '#c8ccd4' }).setOrigin(0.5, 0);
+    this.idle('lucky_battle', 40, GROUND_Y + 8);
+    this.idle('bajonka', 236, GROUND_Y + 9, 'sit');
+    this.idle('phoenix_battle', 204, GROUND_Y + 8);
+    this.add.text(WIDTH / 2, 210, 'Z/ENTER: CONFIRM  X: CANCEL', { ...FONT, color: '#24386c' }).setOrigin(0.5, 0);
     audioCall('playMusic', 'title', { fade: 0.5 });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.closed = true;
@@ -27,6 +36,32 @@ export default class TitleScene extends Phaser.Scene {
     });
     markReady(this);
     this.showMenu();
+  }
+
+  /** A sheet standing on its feet at (x, y), playing its idle (or `anim`) when it has one. Null when it is not drawn yet. */
+  idle(key, x, y, anim = 'idle') {
+    if (!this.textures.exists(key)) return null;
+    const spr = this.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
+    const play = [`${key}_${anim}`, `${key}_idle`, `${key}_idle_down`].find((k) => this.anims.exists(k));
+    if (play) spr.play(play);
+    return spr;
+  }
+
+  /** Night over the West Bank: stars that blink, the planet they came off, rooftops with a few lights on, snow on the ground. */
+  drawBackdrop() {
+    const rnd = new Phaser.Math.RandomDataGenerator(['title']);
+    const g = this.add.graphics();
+    for (const [y, h, c] of [[0, 70, 0x101018], [70, 40, 0x140f26], [104, 30, 0x1c0c2c], [134, 40, 0x142050]]) g.fillStyle(c, 1).fillRect(0, y, WIDTH, h);
+    for (let i = 0; i < 70; i++) {
+      const star = this.add.rectangle(rnd.between(0, WIDTH - 1), rnd.between(0, 124), 1, 1, rnd.pick([0xf8f8f8, 0x8ca4cc, 0x5c6068, 0xff9ae6]), 1).setOrigin(0, 0);
+      if (i % 5 === 0) this.time.addEvent({ delay: rnd.between(500, 1700), loop: true, callback: () => star.setVisible(!star.visible) });
+    }
+    // rooftops, far and near
+    let x = 0;
+    while (x < WIDTH) { const w = rnd.between(14, 30), h = rnd.between(12, 44); g.fillStyle(0x141018, 1).fillRect(x, GROUND_Y - h, w, h); for (let wy = GROUND_Y - h + 4; wy < GROUND_Y - 6; wy += 7) for (let wx = x + 3; wx < x + w - 3; wx += 6) if (rnd.frac() < 0.3) g.fillStyle(rnd.pick([0xf8d820, 0xe88830, 0x40e0f0]), 1).fillRect(wx, wy, 2, 3); x += w + rnd.between(0, 4); }
+    g.fillStyle(0xbcd0ec, 1).fillRect(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y);
+    g.fillStyle(0xe8f0ff, 1).fillRect(0, GROUND_Y, WIDTH, 3);
+    for (let i = 0; i < 60; i++) g.fillStyle(0x8ca4cc, 1).fillRect(rnd.between(0, WIDTH), rnd.between(GROUND_Y + 5, HEIGHT - 1), rnd.between(2, 6), 1);
   }
 
   /** The page (slot) Continue loads: `?slot=N`, else the most recently initialed one. */
