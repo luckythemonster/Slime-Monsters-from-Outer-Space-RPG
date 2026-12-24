@@ -90,7 +90,7 @@ slot. The house is dark. Each of her is in a different room and each one booked 
 bands went home. She paid them for it.
 
 1. Lucky complains about her to her. "Yeah. She does that." *(new)* All four say it.
-2. Find each of her and settle what she promised. They are never on screen together until the set. A door shuts
+2. Find each of her and settle what she promised. They are never on screen together until they sign. A door shuts
    upstairs and a different one opens.
 3. Phoenix works it out first and says it once:
 
@@ -102,9 +102,23 @@ bands went home. She paid them for it.
 > Phoenix: "My brain thinks you might be a pixie."
 > Cool Thing: "Two of me were."
 
-*(new; the pixie is Lucky's)* It is a word for a small magic person. Nothing on screen says it is also a band.
+*(new; the pixie is Lucky's)* It is a word for a small magic person. Nothing on screen says it is also a band. The same goes for the jaw box
+and the pretender below.
 
-4. All four sign the same setlist. The set is the band and four of her, one string each.
+4. In BUSINESS's room there is a cardboard box with JAW on the side in marker. *(canon, Lucky: a jawbox joke; the
+   staging is proposal)* Interact:
+
+> Narrator: "A box of jaws. They are sorted by mood."
+> BUSINESS: "Those are spares. The loud one goes through them."
+> Phoenix: "My brain thinks we should close the box."
+
+5. All four sign the same setlist. It is the first time they are in one room.
+
+> Lucky: "Okay. Which one of you is the pretender?"
+
+All four raise a hand. *(canon, Lucky: a pretender joke; the staging is proposal)* Nobody follows up.
+
+6. The set is the band and four of her, one string each.
 
 **The set.** This is the sidequest's one fight that pays a chop: a crowd fight, like Zerkel Pit. She is not an
 enemy and not in the party. Each round one of her plays her string, and the portrait says which is next:
