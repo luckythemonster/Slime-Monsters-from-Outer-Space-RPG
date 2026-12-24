@@ -944,7 +944,7 @@ variants, `sprinkler_b`, `gnat_b`, `seed_drill_b`, `duster_b`, `hose_b`, `scarec
 Every sheet stays inside the shared 32-color palette and 16 colors. Every design is original. Diego has brown
 skin and long white hair under the gray beanie *(canon, Lucky)*, and the stranger in Chapter 1 is drawn the
 same way. Warner has shaggy red hair and a beard *(canon, Lucky)*, on the map, behind the kit and in his
-portraits. Every Diego portrait is cropped at the bridge of the nose: somebody hung it wrong, and it is never fixed.
+portraits.
 
 ### Data files
 Maps: nine new files and one edited (`apartment`). Scripts: `ch02_a_morning.json`, `ch02_b_road.json`,
