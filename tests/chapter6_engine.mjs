@@ -144,7 +144,8 @@ async function main() {
         window.__loud = 0;
         const look = () => {
           const eng = s.services.audio;
-          const n = eng && eng.synth ? eng.synth.active.size : -1;
+          // Voices that can be heard. One that was stopped is silent at once, but the browser says so a frame or two later.
+          const n = eng && eng.synth ? [...eng.synth.active].filter((h) => h.silentAt === null || h.silentAt > eng.context.currentTime).length : -1;
           if (s.scene() === 'Battle') window.__loud = Math.max(window.__loud, n);
           else if (!window.__cut) window.__cut = { scene: s.scene(), voices: n, song: eng.currentMusic ?? null };
           if (!window.__cut) requestAnimationFrame(look);
