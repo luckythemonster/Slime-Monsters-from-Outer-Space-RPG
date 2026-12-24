@@ -43,7 +43,8 @@ export const LAYOUT = {
   // one pixel inside a group and three between groups. The first pip of each group is an accent, and taller.
   lamp13: { x: 100, y: 17, pip: 3, pipH: 6, accentH: 8, gap: 1, groupGap: 3, groups: [3, 3, 3, 2, 2] },
   // The lip of the stage, between the band and the audience: up to two bars (the Dome's SHIELD and DONENESS).
-  stageBar: { y: 86, h: 7, left: { x: 8 }, right: { x: 132 }, w: 116, barW: 56 },
+  // `at: 'top'` hangs a bar under the TOON meter, for a fight whose enemy talks: its bubble needs the lip.
+  stageBar: { y: 86, topY: 25, h: 7, left: { x: 8 }, right: { x: 132 }, w: 116, barW: 56 },
   // The room's word: ten 8 px letters under the TOON meter, on a dark plate as on the map. The slip is the set's:
   // one strip of paper, one line.
   word: { x: 152, y: 24, pad: 2, h: 12 },
@@ -795,7 +796,7 @@ export default class BattleHUD {
   // ---- the stage bars (docs/chapters/CH03_DESIGN.md "Bars") ----------------------------------------------------
 
   /**
-   * One of the two bars on the lip of the stage: `side` 'left' | 'right', `bar` `{ label, value, max, color }`, or
+   * One of the two bars on the lip of the stage: `side` 'left' | 'right', `bar` `{ label, value, max, color, at }`, or
    * null to take it down. A label, a bar, a number, in small type.
    */
   setStageBar(side, bar) {
@@ -805,12 +806,13 @@ export default class BattleHUD {
     let o = this.stageBarObjs[side];
     if (!bar) { if (o) { for (const x of o.objs) x.destroy(); delete this.stageBarObjs[side]; } return; }
     const x = (L[side] || L.left).x;
+    const y = bar.at === 'top' ? L.topY : L.y;
     if (!o) {
-      const back = s.add.rectangle(x, L.y, L.w, L.h, 0x10101c, 1).setOrigin(0, 0).setDepth(DEPTH.strip); // opaque: the dome stands behind the lip
-      const label = smallText(s, x + 2, L.y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
-      const frame = s.add.rectangle(x + L.w - L.barW - 22, L.y + 1, L.barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
-      const fill = s.add.rectangle(x + L.w - L.barW - 21, L.y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
-      const num = smallText(s, x + L.w - 20, L.y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
+      const back = s.add.rectangle(x, y, L.w, L.h, 0x10101c, 1).setOrigin(0, 0).setDepth(DEPTH.strip); // opaque: the dome stands behind the lip
+      const label = smallText(s, x + 2, y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
+      const frame = s.add.rectangle(x + L.w - L.barW - 22, y + 1, L.barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
+      const fill = s.add.rectangle(x + L.w - L.barW - 21, y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+      const num = smallText(s, x + L.w - 20, y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
       o = this.stageBarObjs[side] = { objs: [back, label, frame, fill, num], label, fill, num };
     }
     const max = Math.max(1, bar.max ?? 100);

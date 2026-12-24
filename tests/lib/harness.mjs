@@ -317,6 +317,13 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   /** `(top, probe) => key` for the PRACTICE page, and every state of the page the driver saw. */
   let onPractice = null;
   const practiceSeen = [];
+  /** With instant text a caption is up for a few frames, which a busy machine can miss between two probes. The page keeps a list. */
+  const drainCaptions = async () => {
+    for (const { text, style } of await ev(() => (window.__captionLog || []).splice(0))) {
+      const key = `caption|${text}`;
+      if (key !== lastCard) { lastCard = key; cards.push({ type: 'caption', text: flatText(text), style }); }
+    }
+  };
   const handleUi = async (p) => {
     const top = p.ui.top;
     if (p.ui.insert && !inserts.includes(p.ui.insert.sprite)) inserts.push(p.ui.insert.sprite);
@@ -464,6 +471,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     while (Date.now() - t0 < timeout) {
       const p = await probe();
       last = p;
+      await drainCaptions();
       await takeWanted(p);
       if (!p.uiBusy) lastSeenKey = null;
       if (predFirst && pred(p)) return p;
@@ -597,7 +605,13 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     await page.goto(game.url, { waitUntil: 'load', timeout: READY_TIMEOUT_MS });
     await page.waitForFunction(() => window.__slime && window.__slime.isReady, null, { timeout: READY_TIMEOUT_MS, polling: 50 });
     await sleep(300);
-    await ev(() => { window.__slime.textInstant(true); window.__slime.autoAdvance(false); });
+    await ev(() => {
+      window.__slime.textInstant(true); window.__slime.autoAdvance(false);
+      const ui = window.__slime.services.ui;
+      const caption = ui.caption;
+      window.__captionLog = [];
+      ui.caption = function logged(text, ms, opts = {}) { window.__captionLog.push({ text: String(text || ''), style: opts.style }); return caption.call(this, text, ms, opts); };
+    });
     return probe();
   };
 

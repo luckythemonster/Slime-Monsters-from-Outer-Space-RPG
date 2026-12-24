@@ -264,6 +264,7 @@ export class EventRunner {
     const ex = this.explore;
     const cam = ex && ex.cameras && ex.cameras.main;
     if (!cam || !ex.entities || (ex.noiseRec && ex.noiseRec())) return (this.place = 'bottom');
+    if (!this.castInView(who, cam).length) return (this.place = 'bottom'); // nobody on screen to keep clear of
     const top = this.boxCost(who, cam, 8, 84);
     const bottom = this.boxCost(who, cam, 140, 216);
     const now = this.place || 'bottom';
@@ -273,8 +274,8 @@ export class EventRunner {
     return this.place;
   }
 
-  /** How much of the cast a box between two screen rows hides: the speaker counts 3, the player 2, a bandmate 1. */
-  boxCost(who, cam, y0, y1) {
+  /** The speaker (3), the player (2) and the band (1) that the camera can see: `[{ foot, h, weight }]` in screen rows. */
+  castInView(who, cam) {
     const ex = this.explore;
     const seen = new Map();
     const add = (e, weight) => { if (e && e.visible !== false && e.alpha !== 0) seen.set(e, Math.max(seen.get(e) || 0, weight)); };
@@ -282,15 +283,19 @@ export class EventRunner {
     add(ex.entities.get('player'), 2);
     for (const f of ex.followers || []) add(f, 1);
     for (const e of ex.entities.values()) if (talks(e)) add(e, 3);
-    let cost = 0;
+    const cast = [];
     for (const [e, weight] of seen) {
       const h = e.displayHeight || 16;
       const foot = e.y - cam.scrollY;
       const x = e.x - cam.scrollX;
-      if (x < 0 || x > cam.width || foot <= 0 || foot - h >= cam.height) continue;
-      cost += weight * Math.max(0, Math.min(foot, y1) - Math.max(foot - h, y0)) / h;
+      if (x >= 0 && x <= cam.width && foot > 0 && foot - h < cam.height) cast.push({ foot, h, weight });
     }
-    return cost;
+    return cast;
+  }
+
+  /** How much of the cast a box between two screen rows hides: the speaker counts 3, the player 2, a bandmate 1. */
+  boxCost(who, cam, y0, y1) {
+    return this.castInView(who, cam).reduce((sum, { foot, h, weight }) => sum + (weight * Math.max(0, Math.min(foot, y1) - Math.max(foot - h, y0))) / h, 0);
   }
 
   /** The top-centre of an entity's sprite in screen pixels (`{ x, y, h }`), or undefined when it is not on the map. */

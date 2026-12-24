@@ -419,6 +419,9 @@ group('dialogue: which end of the screen', (check) => {
   check(low.placeFor('diego') === 'top', 'neither end hides anybody: it does not move');
   low.explore.entities.get('diego').y = 70;
   check(low.placeFor('diego') === 'bottom', 'the speaker is under the upper box: it comes down');
+  low.place = 'top';
+  low.explore.cameras.main.scrollY = 400;
+  check(low.placeFor('diego') === 'bottom', 'the camera has left everybody: the box goes back down');
   check(runner([at('player', 200)], { noiseRec: () => ({}) }).placeFor('lucky') === 'bottom', "a listening room's letters keep the top");
   check(runner([Object.assign(at('player', 200), { visible: false })]).placeFor('lucky') === 'bottom', 'nobody hides from an invisible player');
 });
