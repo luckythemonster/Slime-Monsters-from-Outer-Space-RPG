@@ -43,6 +43,189 @@
         "completist": "Has every tape. Has heard of you. Will not say so. Flips through your bin and leaves."
       },
       "letters": []
+    },
+    {
+      "n": 2,
+      "chapter": 2,
+      "shows": [
+        {
+          "encounter": "ch02_monsters",
+          "name": "THE UNDERGROUND BARN",
+          "great": "Warner sat in on drums. The first song was called Monsters, and the pit agreed. The cheers beat the boos. Out here that is a rave.",
+          "fine": "Warner sat in on drums. Cheers and boos, about even. The pit liked them anyway.",
+          "rough": "Warner sat in on drums. The pit carried the band further than the band carried the song."
+        },
+        {
+          "encounter": "ch02_riot_solo",
+          "name": "THE BARN, SECOND HALF",
+          "great": "The roof came in and three Riot Drones came in with it. The song did not stop. Every hit landed on the crash.",
+          "fine": "The roof came in. So did three Riot Drones. The song got through it, mostly on the beat.",
+          "rough": "The roof came in. The drones nearly took the set. The song finished on stubbornness."
+        }
+      ],
+      "reviews": {
+        "sprinkler": "Wet set. Somebody in this scene blames it for a lot.",
+        "scarecrow": "Booked to scare the crows. Scares the workers. The crows are fine.",
+        "gnat": "They glow. Nothing out there should glow. Pretty, though.",
+        "seed_drill": "Plants something in the crowd. We left early.",
+        "thresher": "One arm. There is a whole harvester attached to it. We did not meet the rest.",
+        "duster": "Flies low over the set. That powder is not organic. Good lights.",
+        "hose": "Used to have a job. Solo act now. All over the place.",
+        "toll_booth": "Takes cards. Took ours. No refunds at the door.",
+        "the_pit": "Not a band. The pit itself. It likes you. That is the dangerous part.",
+        "riot_drone": "Three of them, through the roof, mid-song. Missed the time change. Came apart on the one."
+      },
+      "letters": [
+        {
+          "text": "To the editor. A band has been playing near my home at a volume I can measure from the couch. I am not against music. I own a guitar. I am against music being near my property.",
+          "from": "A CONCERNED REGULAR GUY"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "chapter": 3,
+      "shows": [
+        {
+          "encounter": "ch03_tantrum",
+          "name": "THE PUBLIC ARCHIVES",
+          "great": "A noise show in a library. They were asked to keep it down and did not. Somebody at the back took notes for the whole set. So did we.",
+          "fine": "A noise show in a library. Loud in the wrong places and quiet in none. The room got its shush in.",
+          "rough": "A noise show in a library. The library won."
+        },
+        {
+          "encounter": "ch03_dinner_service",
+          "name": "THE GALA",
+          "great": "Dinner theater for people who own the dinner. The band played straight through the lasers. The Dome gave out before they did. No dessert.",
+          "fine": "Dinner theater for people who own the dinner. The band and the Dome wore each other down. The Dome went first, barely.",
+          "rough": "Dinner theater for people who own the dinner. The lasers got most of the band. The Dome cracked anyway. We cannot explain it."
+        }
+      ],
+      "reviews": {
+        "silverfish": "Has eaten better books than we have read. Quiet. Too quiet.",
+        "squeaky_cart": "One wheel does all the talking. Got shushed.",
+        "late_fee": "Ten cents a day. It adds up. It followed us out.",
+        "card_catalog": "Everything in the set is filed under something else.",
+        "heirloom_tomato": "Has been in that drawer a long time, and is proud of it. Speak to it nicely.",
+        "reading_room": "They came to read. A band showed up. They kept reading, mostly.",
+        "great_tuber": "Big. Starchy. Insecure. Hit it and it gets bigger. Tell it that it is versatile.",
+        "floor_unit": "Mapped the room during the first song. We are on the map now.",
+        "sommelier_drone": "Recommends things. Nobody asked. Pairs badly with everything.",
+        "smart_pane": "Rated for four-four. Do not play anything else at it. Or do.",
+        "ice_sculpture": "Melted during its own set. We respect that.",
+        "thought_leader": "Said the word imagine nine times. No songs.",
+        "canape_beet": "A cube. Small. Judged our shoes.",
+        "canape_radish": "A sphere. Smaller. Judged our shoes harder.",
+        "canape_pea": "Foam. Mostly air. Still found time to judge our shoes.",
+        "truffle": "Rare. Would like to speak to a manager. Not worth what they charge.",
+        "the_dome": "Reinforced. The only thing between dinner and nothing. Cracked.",
+        "laser_emitter": "Set to medium rare. Good light show. Bad for the skin.",
+        "laserstein": "Not on the menu. That is his whole problem."
+      },
+      "letters": [
+        {
+          "text": "To the editor. Your first issue called a goose the tightest act of the month. I have checked. Property values near that parking lot are down. I am only asking questions.",
+          "from": "A CONCERNED REGULAR GUY"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "chapter": 4,
+      "shows": [
+        {
+          "encounter": "ch04_bring_it_back",
+          "name": "THE SIDE STAGE",
+          "great": "Opening round, against a man who wants to bring something back to rock and roll. The band stayed tight and stayed clean. The front row was checked afterward.",
+          "fine": "Opening round, against a man who wants to bring something back to rock and roll. The band got through it. Nobody got through it clean.",
+          "rough": "Opening round, against a man who wants to bring something back to rock and roll. The band won on points. The points were for standing up."
+        },
+        {
+          "encounter": "ch04_great_big_thing",
+          "name": "THE MAIN STAGE",
+          "great": "Against Steven Alibi's band. Alibi hit eighty-eight all night. The band did not blink. The buzzer went off at the right table.",
+          "fine": "Against Steven Alibi's band. Alibi hit eighty-eight all night. The band bent. The buzzer still went against him.",
+          "rough": "Against Steven Alibi's band. The band spent half the set on the floor. Alibi got the buzzer anyway. Ask the judges."
+        },
+        {
+          "encounter": "ch04_the_finger",
+          "name": "THE JUDGES' TABLE",
+          "great": "They played at the judges, not for them. A thumb went up. Nobody at this zine has seen that thumb before.",
+          "fine": "They played at the judges. It was a mess. It was loud. A thumb went up.",
+          "rough": "They played at the judges, and the judges played back harder. The thumb went up late."
+        }
+      ],
+      "reviews": {
+        "feral_scooter": "Rentable now. Resents it. Same bell.",
+        "brand_ambassador": "Smiles. The smile is holding something up. Free lanyard.",
+        "ad_blimp": "The banner is the plan. It is up there on purpose. Do not read it.",
+        "wristband_checker": "You have access to the areas you have access to.",
+        "hype_drone": "Asks if you are ready. Does not wait for the answer.",
+        "the_line": "Forty people. One mood. Did not get in.",
+        "ppp_man": "Shock rock. Wants to bring something back to rock and roll. We know what. Disqualified, sanitation.",
+        "earl_man": "Bass. The brother. Has heard the list before. Played it straight and looked at the floor.",
+        "session_guitar": "Clean shirt. Took the gig off a flyer. Will not take the next one.",
+        "session_drums": "Clean shirt. Took the gig off a flyer. Kept time until he saw what the gig was.",
+        "alibi_boss": "Bandleader. Every hit is an eighty-eight. Calls his players variables.",
+        "salamander": "Plays lying down. Still the best thing on that stage.",
+        "greg_stage": "Bass. Root notes. A very nice bass. Said hello to everybody.",
+        "tall_guitarist": "Judge. Tall. We could not find a number on him. Do not sing about his ex-wife.",
+        "sponsor": "Judge. Has a deck about your band. It is short.",
+        "parking_enforcement": "Wrote up the whole lot. We were parked fine.",
+        "tow_drone": "Wants the van. We came on foot. It checked anyway."
+      },
+      "letters": [
+        {
+          "text": "To the editor. A battle of the bands is still several bands. Nobody did the math on the volume. I did. It is all of them, added together. I have a calculator.",
+          "from": "A CONCERNED REGULAR GUY"
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "chapter": 5,
+      "shows": [],
+      "reviews": {
+        "kevin": "Intern. It says Kevin on the shirt. All buzzwords, no songs. He has a script, and it runs out.",
+        "decibel_meter": "Does not play. Counts. Hated our last issue.",
+        "smart_lock": "One click, and it will not take requests. Knows who you are.",
+        "suggestion_box": "Takes suggestions. Has never read one. Bites.",
+        "boiler": "A residency in the basement. One long note since the building went up. Somebody finally asked it to stop.",
+        "osmium_machine": "Thirteen ordered. Twelve shipped. Dense. All twelve on the grid, forever."
+      },
+      "letters": [
+        {
+          "text": "To the editor. I hear there is a building that went thirty days without amplified sound. Please print the address. I would like to live there.",
+          "from": "A CONCERNED REGULAR GUY"
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "chapter": 6,
+      "shows": [
+        {
+          "encounter": "ch06_sludge_duel",
+          "name": "THE ROOF",
+          "great": "Four people on a roof against one chord the size of the sky. The amps kept sliding toward the ceiling. They pushed back and they kept time. It did not matter. The best set we will ever miss.",
+          "fine": "Four people on a roof against one chord. They pushed back. The chord did not notice.",
+          "rough": "Four people on a roof against one chord. It was not close.",
+          "unwinnable": true
+        }
+      ],
+      "reviews": {
+        "moving_dolly": "Still trying to help somebody move. Nobody is moving. Everything is.",
+        "exit_sign": "Points the wrong way. Bright about it.",
+        "loose_washer": "Spin cycle, no break between songs. Somebody's towels are still in there.",
+        "claims_adjuster": "Early. Wrote the ending before the set started. The deductible goes up while you watch.",
+        "kurt": "One chord. Heavier than the venue. He is not mad at you. He cannot see you."
+      },
+      "letters": [
+        {
+          "text": "To the editor. A planet is now close enough to affect my resale value. I blame the volume. I cannot prove it yet. I am keeping notes.",
+          "from": "A CONCERNED REGULAR GUY"
+        }
+      ]
     }
   ]
 }

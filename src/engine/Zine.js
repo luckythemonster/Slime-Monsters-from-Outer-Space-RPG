@@ -1,6 +1,6 @@
 // The zine (docs/STORY_BIBLE.md "The whole game"): Δ TRANSMISSION, a scene zine out of Duluth, is the bestiary.
 // src/data/zine.json holds an issue a chapter: a review for every enemy that chapter has, a show review in three
-// grades for every gig, and the letters page. This module reads it against a save:
+// grades for every gig, and the letters page (Brian's, from Issue 2, signed A CONCERNED REGULAR GUY). This module reads it against a save:
 //   vars.zine.since    the chapter the record began in. A chapter finished before then has no record, so its
 //                      issue prints every review and calls every show fine.
 //   vars.zine.fought   { enemy id: true }: who the band has shared a bill with.
@@ -34,9 +34,12 @@ export function gradeShow({ result = 'win', down = 0, cuesHit = 0, cuesMissed = 
 export function noteShow(state, zine, { encounterId = null, enemies = [], ...show } = {}) {
   const z = ensureZine(state);
   for (const id of enemies) if (id) z.fought[id] = true;
-  const gig = encounterId && (zine && zine.issues ? zine.issues : []).some((i) => (i.shows || []).some((s) => s.encounter === encounterId));
-  if (gig) z.shows[encounterId] = gradeShow(show);
-  return gig ? z.shows[encounterId] : null;
+  let gig = null;
+  for (const i of (zine && zine.issues) || []) gig = gig || (i.shows || []).find((s) => s.encounter === encounterId) || null;
+  if (!encounterId || !gig) return null;
+  // A show nobody can win (`"unwinnable": true`, the roof) is graded on how the band held up, not on the result.
+  z.shows[encounterId] = gradeShow(gig.unwinnable ? { ...show, result: 'win' } : show);
+  return z.shows[encounterId];
 }
 
 /**

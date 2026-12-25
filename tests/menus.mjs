@@ -11,7 +11,7 @@
 //   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
 //      group; WARP comes back to the last map.
 //   H. Closing takes every window with it, and a new save starts with fresh cursors.
-//   I. The Zine row: Δ TRANSMISSION opens on its newest issue, scrolls, and comes back to its row.
+//   I. The Zine row: Δ TRANSMISSION opens on its newest issue, turns back to the first, scrolls, and comes back to its row.
 // Zero console errors throughout. Builds with Vite unless EXPLORE_KEEP_DIST=1. Prints one JSON line.
 //
 //   node tests/menus.mjs
@@ -232,8 +232,11 @@ async function main() {
     check('I two down is Zine', p.on === 'Zine' && /Duluth/.test(p.hint || ''), [p.on, p.hint]);
     await key('KeyZ');
     p = await until('the zine', (q) => q.top && q.top.type === 'zine' && q.top.state === 'open');
-    check('I it opens on Issue 1 of Δ TRANSMISSION, the newest it holds', p.top.masthead === 'Δ TRANSMISSION' && p.top.issue === 1 && p.top.issues.join() === '1', p.top);
-    check('I a save from before the zine gets the whole back issue: both gigs, nineteen acts', p.top.shows.length === 2 && p.top.shows.every((x) => x.grade === 'fine') && p.top.reviews.length === 19, p.top);
+    check('I it opens on Issue 4 of Δ TRANSMISSION, the newest it holds', p.top.masthead === 'Δ TRANSMISSION' && p.top.issue === 4 && p.top.issues.join() === '1,2,3,4', p.top);
+    check('I a save from before the zine gets the whole issue: three gigs, seventeen acts, one letter', p.top.shows.length === 3 && p.top.shows.every((x) => x.grade === 'fine') && p.top.reviews.length === 17 && p.top.letters === 1, p.top);
+    await shot('menus_zine_4');
+    p = await key('ArrowLeft', 3);
+    check('I left three times is Issue 1: both gigs, nineteen acts, no letter yet', p.top.issue === 1 && p.top.shows.length === 2 && p.top.reviews.length === 19 && p.top.letters === 0, p.top);
     p = await key('ArrowDown');
     check('I down moves down the page', p.top.top === 1 && p.top.more === true, p.top);
     await shot('menus_zine');
