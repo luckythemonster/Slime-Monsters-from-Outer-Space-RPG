@@ -32,7 +32,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
-  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track and the second tell. The rest is not started.
+  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track, the second tell and the closed exits. The rest is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -167,7 +167,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Newsreels | a title-card cutscene style in black and white; cards that read the save's Disc 1 flags | none | one each, 7 to 12; Lucky's replies stop in 11 |
 | The neighbors | none new; one NPC and one line each, and a credits line | none | six or eight faces spread over 7 to 12 |
 | Spot the cop | one NPC a chapter with a choice that can start a fight; a cop enemy per disguise; `vars.stats.copsSpotted` | one cop each, and his fight | one each; Ch 11 flips it |
-| The route goes around | exit-sign props on the road maps; two that stay closed | signs on the Ch 5 road | signs wherever there is a road |
+| The route goes around | exit-sign props on the road maps; two that stay closed (`sign_closed_l`, `sign_closed_r`) | the two closed exits on Orbital Route 4 (Ch 2), the one road Disc 1 has | signs wherever there is a road |
 | Crate digging | a flip-through list UI over a bin; joke records as data; one keeper per bin | a bin each; Ch 1's dollar bin becomes the first | a bin each; it can hold the chapter's LINER NOTES credit |
 | Blue birds early | one bird sprite; one examine line a chapter | none | one bird each in 7 to 11, five before the Golden Throne |
 | Second pressing | a new save seeded from a finished one; a remix table per fight | a remix for each fight | a remix for each fight; built last, after Fest II |
