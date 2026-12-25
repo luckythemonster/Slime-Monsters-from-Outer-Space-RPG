@@ -258,6 +258,13 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   The sheet is a page on the pause menu. In Chapter 12 the lines the player picked are the verses Lucky sings in
   They Came from the Sky! In Chapter 11, clear, the page offers one option and it is blank. The fourth-wall rules
   hold: the sheet is paper, and Lucky does not talk to it.
+  The lines so far *(canon, Lucky; verbatim)*:
+  - Chapter 1: "You ain't got no spinal bones!" / "Fuck you!" / "This is what friendship gets you."
+  - Chapter 2: "Change jinglin' in the gas tank..." / "This is pretty normal." / "Sirens"
+  - Chapter 3: "DESTRUCTION!" / "I don't know you and, no, I don't owe you a goddamn thang." / "Here comes the tickle bug!"
+  - Chapter 4: "Let's get fucked up!" / "Bawitdabadibangdibangdiggydiggydiggy said the boogie said up jumped the boogie!" / "Uh oh."
+  - Chapter 5: "(something that's been bleeped out)" / "Workin' hard or hardly workin'?" / "I hate my dad."
+  - Chapters 6 to 10: not written yet.
 - **The setlist.** *(canon, Lucky: the songs carry the real band's titles, and these seven are them.)* Monsters,
   The Eclipse of Liberation, Red Star Vanguard, Vermis Aeternus, Inflation, Spud Nothin', They Came from the Sky!
   Before a gig the player orders three or four of them on a paper plate. Each song changes its round: the fast
