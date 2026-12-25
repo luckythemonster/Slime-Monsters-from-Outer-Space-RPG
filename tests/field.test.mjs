@@ -25,6 +25,7 @@ import { optionRows } from '../src/ui/Options.js';
 import { evaluate } from '../src/engine/Conditions.js';
 import { GameState } from '../src/engine/GameState.js';
 import { LEDGER_MAX, LEDGER_EARLIER, favoriteRiff, ledgerTotals } from '../src/engine/Stats.js';
+import { tabsPage, ledgerPage, dollars } from '../src/engine/Tabs.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
 const readJson = (name) => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
@@ -425,6 +426,22 @@ group('dialogue: which end of the screen', (check) => {
   check(low.placeFor('diego') === 'bottom', 'the camera has left everybody: the box goes back down');
   check(runner([at('player', 200)], { noiseRec: () => ({}) }).placeFor('lucky') === 'bottom', "a listening room's letters keep the top");
   check(runner([Object.assign(at('player', 200), { visible: false })]).placeFor('lucky') === 'bottom', 'nobody hides from an invisible player');
+});
+
+group('the LEDGER sheet: on the clipboard from the day there is a clipboard', (check) => {
+  const st = new GameState(gameData, null).newGame();
+  const start = st.money;
+  check(ledgerPage(st).held === false && tabsPage(st, { chapters: 12 }).any === false, 'no agreement, no clipboard: the ledger is kept but not shown');
+  st.inventory.add('band_agreement', 1);
+  st.addMoney(40, 'SHOWS');
+  st.spendMoney(6, 'THE TOLL');
+  const page = tabsPage(st, { chapters: 12 });
+  check(page.any === true && page.tabs.length === 0 && page.found === 0 && page.ledger.held === true, 'the agreement is dropped: the ledger alone puts the clipboard on the menu');
+  check(page.ledger.lines.map((l) => l.t).join() === 'ON HAND,SHOWS,THE TOLL', `the lines are oldest first: ${page.ledger.lines.map((l) => l.t)}`);
+  check(page.ledger.gross === start + 40 && page.ledger.spent === 6 && page.ledger.net === st.money && page.ledger.gross - page.ledger.spent === page.ledger.net, 'GROSS less GONE is NET, and NET is the money in hand');
+  page.ledger.lines[0].a = 999;
+  check(st.vars.ledger[0].a === start, 'the page is a copy: it cannot write on the ledger');
+  check(dollars(65, true) === '+$65' && dollars(-6, true) === '-$6' && dollars(0) === '$0' && dollars(12) === '$12', 'amounts are written the way the game writes money');
 });
 
 group('the counters: the ledger, Phoenix\'s count, the riff the player leans on', (check) => {

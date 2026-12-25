@@ -99,6 +99,7 @@
     "script": "ch04_the_line"
   },
   "ch04_bring_it_back": {
+    "ringing": true,
     "name": "THE POOPOOPEEPEE MAN",
     "enemies": [
       "session_guitar",
@@ -163,6 +164,7 @@
     "script": "ch05_recycling"
   },
   "ch05_boiler": {
+    "ringing": true,
     "name": "THE BOILER",
     "enemies": ["boiler"],
     "background": "stairwell",
@@ -416,6 +418,7 @@
     "script": "ep0_rehearsal"
   },
   "ep0_palmers_set": {
+    "ringing": true,
     "name": "THE SET",
     "enemies": [
       "cop"
@@ -442,6 +445,7 @@
     "countIn": "lucky"
   },
   "ep0_zerkel": {
+    "ringing": true,
     "name": "ZERKEL PIT",
     "enemies": [
       "folded_arms"
@@ -561,6 +565,7 @@
     "countIn": "lucky"
   },
   "ch02_monsters": {
+    "ringing": true,
     "name": "THE SET",
     "enemies": [
       "the_pit"
@@ -578,6 +583,7 @@
     "countIn": "warner"
   },
   "ch02_riot_solo": {
+    "ringing": true,
     "name": "THE RIOT SOLO",
     "enemies": [
       "riot_drone",
@@ -680,6 +686,7 @@
     "script": null
   },
   "ch03_tantrum": {
+    "ringing": true,
     "name": "THE SET",
     "enemies": [
       "reading_room"
@@ -843,6 +850,7 @@
     "script": "ch03_small_plates"
   },
   "ch03_dinner_service": {
+    "ringing": true,
     "name": "THE REINFORCED DOME",
     "enemies": [
       "the_dome",
@@ -861,6 +869,7 @@
     "script": "ch03_dinner_service"
   },
   "ch04_great_big_thing": {
+    "ringing": true,
     "name": "GREAT BIG THING CRAWLING ALL OVER ME",
     "enemies": [
       "salamander",
@@ -886,6 +895,7 @@
     "script": "ch04_great_big_thing"
   },
   "ch04_the_finger": {
+    "ringing": true,
     "name": "THE JUDGES' TABLE",
     "enemies": [
       "tall_guitarist",
@@ -946,6 +956,7 @@
     "script": "ch06_adjuster"
   },
   "ch06_sludge_duel": {
+    "ringing": true,
     "name": "THE SLUDGE DUEL",
     "enemies": ["kurt"],
     "background": "ch06_sky_1",

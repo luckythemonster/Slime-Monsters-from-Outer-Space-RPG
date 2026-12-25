@@ -434,6 +434,46 @@ try {
     thinRt.whole > 0.01 && thinRt.muted.join() === thinRt.names.join() && thinRt.none < 2e-3 && thinRt.one.join() === thinRt.names[0] && thinRt.some > 0.005, thinRt);
   check('thin, live: a song with no list plays whole, and the level is the engine\'s until it is set back', thinRt.other.rms > 0.01 && thinRt.other.muted.length === 0 && thinRt.other.level === 1 && thinRt.level === 0, thinRt.other);
 
+  // --- ringing: the music goes dull and comes back, and nothing is left in the way ---
+  const ringRt = await page.evaluate(async () => {
+    const h = window.__audioHarness;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    // What the song has above 3 kHz, in dB, at its loudest over half a second. The low end carries the level, so
+    // a low-pass barely moves the RMS: the top of the spectrum is where a muffle shows.
+    const peak = async () => {
+      const bins = new Float32Array(h.analyser.frequencyBinCount);
+      const from = Math.ceil(3000 / (h.ctx.sampleRate / h.analyser.fftSize));
+      let best = -Infinity;
+      for (let i = 0; i < 10; i++) {
+        h.analyser.getFloatFrequencyData(bins);
+        let sum = 0;
+        for (let k = from; k < bins.length; k++) sum += 10 ** (bins[k] / 10);
+        best = Math.max(best, 10 * Math.log10(sum || 1e-12));
+        await wait(50);
+      }
+      return best;
+    };
+    // The analyser blends each reading into the last one. Turned off here, so a reading is only what is playing.
+    const smoothing = h.analyser.smoothingTimeConstant;
+    h.analyser.smoothingTimeConstant = 0;
+    h.play('battle', { fade: 0 });
+    await wait(400);
+    const clear = await peak();
+    const before = h.engine.isRinging;
+    h.engine.ring({ seconds: 3, level: 0.0002 });
+    const during = h.engine.isRinging;
+    await wait(350);
+    const dull = await peak();
+    await wait(2400);
+    const after = { rms: await peak(), ringing: h.engine.isRinging, song: h.engine.currentMusic };
+    h.analyser.smoothingTimeConstant = smoothing;
+    h.stop({ fade: 0 });
+    await wait(120);
+    return { clear, dull, before, during, after };
+  });
+  check('ringing: the music is muffled while the ears ring, and it comes back whole',
+    ringRt.before === false && ringRt.during === true && ringRt.dull < ringRt.clear - 12 && ringRt.after.ringing === false && ringRt.after.rms > ringRt.clear - 6 && ringRt.after.song === 'battle', ringRt);
+
   // --- realtime SFX ---
   const sfxRt = await page.evaluate(async () => {
     const h = window.__audioHarness;

@@ -14,7 +14,7 @@
 // `services.lastBattle`.
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
-import { audioCall, hushSfx } from '../engine/Audio.js';
+import { audioCall, hushSfx, ringAfterFight } from '../engine/Audio.js';
 import { WIDTH, HEIGHT, PIXEL_FONT, PARAMS, scaleMs } from '../config.js';
 import { buildBattle, applyResults } from '../engine/battle/setup.js';
 import { battleData, battleFx } from '../engine/battle/data.js';
@@ -313,6 +313,7 @@ export default class BattleScene extends Phaser.Scene {
     if (this.finished) return;
     const result = this.model.result || 'flee';
     const summary = applyResults(services.state, this.model);
+    if (summary.ringing) ringAfterFight();
     if (this.encounter.endCut) { this.cutOut(result); return; }
     if (result === 'win') {
       if (this.model.flags && this.model.flags.eternityFired) await this.destruction();

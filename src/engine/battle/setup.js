@@ -199,6 +199,20 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
 }
 
 /**
+ * Ringing: a very loud fight (`"ringing": true` on the encounter) leaves the ears ringing when it is played to
+ * the end. The player hears through Lucky, or through whoever leads when Lucky is away. Anything they wear that
+ * keeps DEAF off (the earplugs) keeps the ring off too.
+ */
+export function ringsAfter(state, model) {
+  if (!model.encounter || !model.encounter.ringing || (model.result || 'flee') === 'flee') return false;
+  const party = state.party;
+  const ears = party.get('lucky') || party.members[0];
+  if (!ears) return true;
+  const worn = Object.values(ears.equip || {}).map((id) => (id ? party.equipment[id] : null));
+  return !worn.some((eq) => eq && Array.isArray(eq.immune) && eq.immune.includes('DEAF'));
+}
+
+/**
  * Write the battle outcome back into GameState: HP/AMP/KO per member, joined members, items used,
  * money spent, rewards (money, drops, XP → level-ups restore HP/AMP), meter carryover.
  * @returns {{result: string, xp: number, money: number, drops: string[], levelups: object[], itemsUsed: string[]}}
@@ -228,7 +242,7 @@ export function applyResults(state, model) {
     if (k === 'riffs') for (const [id, uses] of Object.entries(n)) state.stat(`riffs.${id}`, uses);
     else if (n) state.stat(k, n);
   }
-  const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed] };
+  const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed], ringing: ringsAfter(state, model) };
   if (result === 'win' && model.rewards) {
     const r = model.rewards;
     summary.xp = r.xp; summary.money = r.money;

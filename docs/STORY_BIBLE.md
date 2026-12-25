@@ -286,7 +286,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   Crowds in later chapters wear what the player picked. The money never outlives the stinger. Chapter 3's potatoes
   are the first merch and stay as they are. It earns the last line of the game: "We better sell some merch at this
   next one, man."
-- **The ledger.** A page on the band agreement that lists every dollar the band made and where it went. The
+- **The ledger.** A page on the band agreement that lists every dollar the band made and where it went, from the
+  day the agreement is dropped on the snare. The
   credits show the total: GROSS, whatever the player earned, and NET: $0.00. Every chapter ends broke, and now it
   is added up.
 - **The band photo.** One photo at the end of each chapter, shown on the save slot. Who is in it changes: four,
@@ -297,7 +298,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   requests, and playing the riff they asked for pays CROWD. A heckler costs it. Jim's STAGE DIVE in Chapter 11 lands
   in it. Only fights with a CROWD meter have one.
 - **Ringing.** After a very loud fight the next map's music is muffled for a few seconds, with a faint ring over
-  it. Earplugs prevent it. It costs nothing but the sound. Nobody explains it.
+  it. Earplugs prevent it, on Lucky: the player hears through them. The gigs and the loudest bosses are the very
+  loud fights. It costs nothing but the sound. Nobody explains it.
 - **Words stay where they land.** The letters of the sound effect that ends a boss stay on the map as scenery.
   They are still lying there on any return. Disc 1's letters drift through the Chapter 7 debris. Nobody remarks
   on them.

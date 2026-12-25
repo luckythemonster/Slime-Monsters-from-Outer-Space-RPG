@@ -20,7 +20,7 @@ import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engin
 import { ANNOUNCEMENTS, THE_LIST, bannerFor } from '../src/engine/battle/scripts/ch04.js';
 import { AUDIT, AUDIT_SLIPS } from '../src/engine/battle/scripts/ch05.js';
 import { CardHand, DECK, HAND, PARTS, TOPICS, suggest } from '../src/engine/battle/Cards.js';
-import { partySeed, levelStats, buildBattle, applyResults, benchFlag, isBenched, fieldStatuses, fieldStatusVar, fieldSheetVar } from '../src/engine/battle/setup.js';
+import { partySeed, levelStats, buildBattle, applyResults, ringsAfter, benchFlag, isBenched, fieldStatuses, fieldStatusVar, fieldSheetVar } from '../src/engine/battle/setup.js';
 import { GameState } from '../src/engine/GameState.js';
 import { Settings } from '../src/engine/Settings.js';
 import { DIFFICULTY, scaleEnemyHp } from '../src/engine/battle/difficulty.js';
@@ -702,6 +702,18 @@ group('rewards + level-up (setup bridge)', (check) => {
   const moneyBefore = gs.money;
   const summary = applyResults(gs, m);
   check(summary.result === 'win' && gs.money === moneyBefore + 4, 'money applied');
+  // Ringing: only a very loud fight, only when it is played to the end, and never through earplugs.
+  check(summary.ringing === false && ringsAfter(gs, m) === false, 'a goose is not very loud: no ringing');
+  const loudFight = { encounter: { ringing: true }, result: 'win' };
+  check(ringsAfter(gs, loudFight) === true && ringsAfter(gs, { ...loudFight, result: 'lose' }) === true, 'a very loud fight leaves the ears ringing, won or lost');
+  check(ringsAfter(gs, { ...loudFight, result: 'flee' }) === false && ringsAfter(gs, { encounter: { ringing: true } }) === false, 'a fight the band left early does not');
+  const wore = gs.party.get('lucky').equip.wear;
+  gs.party.get('lucky').equip.wear = 'earplugs';
+  check(ringsAfter(gs, loudFight) === false, 'earplugs on Lucky prevent it');
+  gs.party.get('lucky').equip.wear = wore;
+  gs.party.get('phoenix').equip.wear = 'earplugs';
+  check(ringsAfter(gs, loudFight) === true, 'earplugs on somebody else do not: the player hears through Lucky');
+  gs.party.get('phoenix').equip.wear = null;
   check(gs.vars.stats.shows === 1 && gs.vars.ledger.some((l) => l.t === 'SHOWS' && l.a === 4), `the show is counted and its take is on the ledger ${JSON.stringify(gs.vars.ledger)}`);
   m.say('phoenix', 'My brain thinks that was a goose.');
   m.say('lucky', 'My brain thinks nothing.');

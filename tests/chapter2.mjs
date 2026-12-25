@@ -197,7 +197,7 @@ async function main() {
     const pagesBefore = d.practiceSeen.length;
     await press('menu');
     p = await driveIdle('the pause menu: PRACTICE, and out');
-    check('S11 the pause menu: Items, Riffs, Practice, Equip, Status, Save, Options, Quit', d.menus.some((x) => x.labels.join() === 'Items,Riffs,Practice,Equip,Status,Save,Options,Quit'), d.menus.filter((x) => x.labels[0] === 'Items').map((x) => x.labels.join()));
+    check('S11 the pause menu: Items, Tabs (the ledger is on the clipboard), Riffs, Practice, Equip, Status, Save, Options, Quit', d.menus.some((x) => x.labels.join() === 'Items,Tabs,Riffs,Practice,Equip,Status,Save,Options,Quit'), d.menus.filter((x) => x.labels[0] === 'Items').map((x) => x.labels.join()));
     check('S11 PRACTICE opens from the pause menu and shows Long Leg learned', d.practiceSeen.length > pagesBefore && d.practiceSeen[pagesBefore].member === 'lucky' && d.practiceSeen[pagesBefore].chops === 0 && d.practiceSeen[pagesBefore].rows[1] === 'oo oo xo', d.practiceSeen[pagesBefore]);
     p = await interact(10, 27, 'the Promoter');
     check('S11 the Promoter at the door', seenLine('promoter', "Load-in's through there. Play like something's chasing you."), null);
