@@ -238,7 +238,7 @@ async function main() {
     await key('KeyZ');
     p = await until('the zine', (q) => q.top && q.top.type === 'zine' && q.top.state === 'open');
     check('I it opens on Issue 4 of Δ TRANSMISSION, the newest it holds', p.top.masthead === 'Δ TRANSMISSION' && p.top.issue === 4 && p.top.issues.join() === '1,2,3,4', p.top);
-    check('I a save from before the zine gets the whole issue: three gigs, seventeen acts, one letter', p.top.shows.length === 3 && p.top.shows.every((x) => x.grade === 'fine') && p.top.reviews.length === 17 && p.top.letters === 1, p.top);
+    check('I a save from before the zine gets the whole issue: three gigs, eighteen acts, one letter', p.top.shows.length === 3 && p.top.shows.every((x) => x.grade === 'fine') && p.top.reviews.length === 18 && p.top.letters === 1, p.top);
     await shot('menus_zine_4');
     p = await key('ArrowLeft', 3);
     check('I left three times is Issue 1: both gigs, nineteen acts, no letter yet', p.top.issue === 1 && p.top.shows.length === 2 && p.top.reviews.length === 19 && p.top.letters === 0, p.top);

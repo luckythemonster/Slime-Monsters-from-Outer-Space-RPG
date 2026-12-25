@@ -1,4 +1,5 @@
 {
+  "cop_fan": { "name": "A fan", "blip": "D4" },
   "scout": { "name": "Scout", "portrait": "scout", "blip": "A4" },
   "checker": { "name": "Wristband Checker", "blip": "D4" },
   "attendant": { "name": "Hospitality", "blip": "F4" },

@@ -157,3 +157,7 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - `tests/chapter4.mjs` lost the second scooter fight once ("game over: fight scooter_b2"), then passed on the rerun. The
   fight uses an unseeded RNG. If it recurs, seed the fight or heal before it. Do not delete the check. The hype fight
   did the same once ("game over: fight hype: blocked"), with three suites running at once.
+- `tests/chapter4_wrong.mjs` section B fails often on "the glance: she turns her head, and the yellow is her line (null)".
+  The check polls for five seconds of real time for Shannon's look to be held with its tint drawn, and on a slow
+  machine it misses the window. It passed one run in three alone. It is a timing fault in the test, not in the
+  kitchen. Step the game clock in the check instead of polling. Do not delete the check.

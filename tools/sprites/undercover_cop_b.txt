@@ -17,6 +17,8 @@ palette:
   P = #142050     # jeans shadow
   l = #c8ccd4     # baton grip / glue line
   y = #f8d820     # badge / pepper spray
+# The fan in Lot C (enemy cop_fan).
+variant: cop_fan_b  swap: m=#ff5fd2,t=#f8d820,T=#c89060,u=#f8f8f8
 anim: idle  frames: 0 1  fps: 3
 anim: attack  frames: 2 3  fps: 8  repeat: 0
 anim: hurt  frames: 4  fps: 1  repeat: 0

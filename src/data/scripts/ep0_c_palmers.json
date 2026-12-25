@@ -238,7 +238,8 @@
   ],
   "npc_palmers_cop": [
     { "anim": { "who": "cop", "key": "cop_collar_tap", "wait": false } },
-    { "say": "Hello, fellow kids. I also enjoy the… moshes.", "who": "cop", "portrait": "cop_disguise" }
+    { "say": "Hello, fellow kids. I also enjoy the… moshes.", "who": "cop", "portrait": "cop_disguise" },
+    { "if": "!flags.cop1", "then": [ { "set": { "flags.cop1": true } }, { "inc": { "vars.stats.copsSpotted": 1 } }, { "toast": "Cop spotted. That is {var:vars.stats.copsSpotted}." } ] }
   ],
   "npc_palmers_warner": [
     { "say": "…hurk. Sorry. I do that after every farewell show.", "who": "warner" },

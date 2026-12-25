@@ -279,6 +279,15 @@
     "canFlee": true,
     "script": null
   },
+  "ch04_lot_cop": {
+    "name": "A Fan",
+    "enemies": [
+      "cop_fan"
+    ],
+    "music": "battle",
+    "canFlee": true,
+    "script": null
+  },
   "hub_analyst": {
     "name": "Demographic Analyst",
     "enemies": [

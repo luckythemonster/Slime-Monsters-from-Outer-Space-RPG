@@ -375,6 +375,14 @@ group('maps', (check) => {
   });
   check(!/mike_?(9|ix)/i.test(Object.keys(manifest).join(' ')) && !/Eyehategod/i.test(allScripts), 'Mike IX has no sheet, and Disc 1 does not say his band');
 
+  // Spot the cop (STORY_BIBLE.md "The whole game"): one in every shipped chapter, counted once, in one place.
+  for (let n = 1; n <= 6; n++) {
+    const at = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`"flags.cop${n}":true`));
+    const body = at.length === 1 ? JSON.stringify(at[0][1]) : '';
+    check(at.length === 1 && body.split(`"flags.cop${n}":true`).length === 2 && body.includes(`{"if":"!flags.cop${n}","then":[{"set":{"flags.cop${n}":true}},{"inc":{"vars.stats.copsSpotted":1}},{"toast":`), `cops: Chapter ${n} has one cop, counted once`);
+  }
+  check((allScripts.match(/"vars\.stats\.copsSpotted":1/g) || []).length === 6, 'cops: six counts in Disc 1');
+
   // The lyric sheet (STORY_BIBLE.md "The whole game"): each chapter that has lines has one quiet moment, in one script.
   const lyricDefs = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'lyrics.json'), 'utf8')).chapters;
   for (const c of lyricDefs) {

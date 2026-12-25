@@ -96,6 +96,25 @@
     { "if": "!flags.mike4", "then": [ { "set": { "flags.mike4": true } }, { "inc": { "vars.mikes": 1 } }, { "toast": "Mike IV. That is {var:mikes} of 8." } ] }
   ],
 
+  "ch04_lot_cop": [
+    { "say": "A fan. Pink mohawk, glued on in a line. The festival shirt still has the creases from the bag. He is writing down license plates.", "who": "narrator" },
+    { "if": "!flags.cop4", "then": [ { "set": { "flags.cop4": true } }, { "inc": { "vars.stats.copsSpotted": 1 } }, { "toast": "Cop spotted. That is {var:vars.stats.copsSpotted}." } ] },
+    { "choice": [
+      { "text": "Leave it" },
+      { "text": "Say something", "then": [
+        { "say": "Nice hair, officer.", "who": "lucky" },
+        { "anim": { "who": "lot_cop", "key": "cop_fan_collar_tap", "wait": false } },
+        { "say": "I am a fan of the bands. All of them. Equally.", "who": "cop_fan" },
+        { "say": "Dispatch. I have been made.", "who": "cop_fan" },
+        { "battle": "ch04_lot_cop", "onWin": [
+          { "set": { "flags.ch04_copDown": true } },
+          { "despawn": "lot_cop" },
+          { "say": "He leaves the mohawk. It is still warm.", "who": "narrator" }
+        ], "onLose": "gameover" }
+      ] }
+    ], "cancelIndex": 0 }
+  ],
+
   "ch04_lot_crowd": [
     { "if": "!flags.ch04_lookedLot", "then": [
       { "set": { "flags.ch04_lookedLot": true } },

@@ -1008,6 +1008,57 @@
     ],
     "drops": []
   },
+  "cop_fan": {
+    "name": "A Fan",
+    "sprite": "cop_fan",
+    "battleSprite": "cop_fan_b",
+    "size": 48,
+    "stats": {
+      "hp": 460,
+      "atk": 30,
+      "def": 14,
+      "spd": 12
+    },
+    "xp": 14,
+    "money": 0,
+    "weak": [
+      "NOISE"
+    ],
+    "resist": [
+      "PHYS"
+    ],
+    "scan": "My brain thinks the shirt is from the merch tent. My brain thinks he kept the receipt.",
+    "skills": {
+      "baton": {
+        "name": "Baton",
+        "freq": "PHYS",
+        "pow": 100
+      },
+      "cuff": {
+        "name": "Cuff",
+        "freq": "PHYS",
+        "pow": 70,
+        "status": {
+          "id": "DAZED",
+          "chance": 40,
+          "turns": 1
+        }
+      }
+    },
+    "ai": [
+      {
+        "do": "baton",
+        "target": "notRyan",
+        "weight": 3
+      },
+      {
+        "do": "cuff",
+        "target": "notRyan",
+        "weight": 2
+      }
+    ],
+    "drops": []
+  },
   "folded_arms": {
     "name": "Folded Arms",
     "sprite": "punk_a",

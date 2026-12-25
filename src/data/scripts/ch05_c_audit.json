@@ -7,6 +7,7 @@
     { "wait": 600 },
     { "word": { "word": "bam", "text": "BAM", "x": 12, "y": 11, "ms": 500, "sfx": "thud" } },
     { "insert": { "sprite": "obj_peephole", "text": "A crisp polo. A clipboard. A head that turns in right angles. The tag: INTERN UNIT 74-B (KEVIN)." } },
+    { "if": "!flags.cop5", "then": [ { "set": { "flags.cop5": true } }, { "inc": { "vars.stats.copsSpotted": 1 } }, { "toast": "Cop spotted. That is {var:vars.stats.copsSpotted}." } ] },
     { "say": "Whir-clank. Squeak. Whir-clank.", "who": "sticky" },
     { "say": "Get in the biomass, Sticky! Feel the fur!", "who": "diego", "portrait": "diego_panic" },
     { "move": { "who": "sticky", "to": { "x": 4, "y": 9, "first": "y" }, "speed": 160, "wait": false } },
