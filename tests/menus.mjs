@@ -11,6 +11,7 @@
 //   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
 //      group; WARP comes back to the last map.
 //   H. Closing takes every window with it, and a new save starts with fresh cursors.
+//   M. The Mikes: Mike I on the Blue Line counts once.
 //   L. The band photo: the shutter, the save, and the print on the save page.
 //   K. The merch table: three designs, and Lot C wears the one that was picked.
 //   J. The clipboard's COVER row: pick a cover, and the cursor comes back to the row.
@@ -320,6 +321,21 @@ async function main() {
     await closed('L the clipboard is away');
     ph = await photoSnap();
     check('L and it goes with the clipboard', ph.slot === null, ph);
+    // ---- M: the Mikes ----
+    await page.evaluate(async () => { const s = window.__slime; s.state.set('vars.mikes', 0); s.state.set('flags.mike1', false); await s.warp('rail_car', 48, 8, 'right'); return true; });
+    await closed('M the Blue Line');
+    const talk = async (label) => {
+      await key('KeyZ');
+      await until(`${label}: he talks`, (q) => q.top && q.top.type === 'say');
+      for (let i = 0; i < 100; i++) { const q = await P(); if (q.scene === 'Explore' && q.idle && !q.top && !q.toast) break; await key('KeyZ'); }
+      await closed(label);
+      return page.evaluate(() => ({ mikes: window.__slime.state.vars.mikes, met: !!window.__slime.state.flags.mike1 }));
+    };
+    let mk = await talk('M Mike I');
+    check('M the man in the jersey is Mike I, and that is one of eight', mk.mikes === 1 && mk.met, mk);
+    mk = await talk('M Mike I again');
+    check('M he counts once', mk.mikes === 1, mk);
+
     // The title screen stands the newest save's lineup up.
     const before = (await P()).errors;
     await page.goto(g.url);

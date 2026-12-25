@@ -328,7 +328,9 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   record in a bin is a real one.
 - **The Mikes.** Eight minor people in the game are named Mike: Mike I to Mike VIII. Each is somebody small who
   is easy to walk past, and each says his name and his number. The game keeps count. A player who has met all eight
-  finds a ninth Mike somewhere else in the game: Mike IX of Eyehategod, who is heard and never seen. Nobody remarks that they are all named Mike.
+  finds a ninth Mike somewhere else in the game: Mike IX of Eyehategod, who is heard and never seen. Mikes I to IV
+  are in Chapters 1 to 4: the man in the hockey jersey on the Blue Line, the farmer who stands by his woo, the reader
+  with the smoke alarm story, and somebody in four bands in Lot C. Mikes V to VIII are in Disc 2. Nobody remarks that they are all named Mike.
 - **Blue birds early.** One of Trunk's blue robotic birds is somewhere in each Disc 2 chapter, perched and
   watching. It says one word if the player looks at it. By the Golden Throne the player has met five.
 - **Second pressing.** New game plus. Stickers, credits and tapes carry over. The fights are remixed. It is the

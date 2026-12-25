@@ -288,7 +288,8 @@
   ],
 
   "ch03_reader_4": [
-    { "say": "She shushed a smoke alarm once. It stopped.", "who": "reader" }
+    { "say": "She shushed a smoke alarm once. It stopped.", "who": "mike_iii" },
+    { "if": "!flags.mike3", "then": [ { "set": { "flags.mike3": true } }, { "inc": { "vars.mikes": 1 } }, { "toast": "Mike III. That is {var:mikes} of 8." } ] }
   ],
 
   "ch03_reader_5": [

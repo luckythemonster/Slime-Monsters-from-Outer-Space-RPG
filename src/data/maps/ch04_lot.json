@@ -218,7 +218,7 @@
       "y": 14,
       "facing": "up",
       "behavior": "static",
-      "script": "ch04_lot_crowd"
+      "script": "ch04_lot_mike"
     },
     {
       "id": "to_grounds",

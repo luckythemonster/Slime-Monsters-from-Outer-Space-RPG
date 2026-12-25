@@ -141,6 +141,7 @@ export class GameState {
     ensureZine(this);
     ensureCoverVars(this);
     ensurePhotoVars(this);
+    if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     return this;
   }
@@ -249,6 +250,7 @@ export class GameState {
     ensureZine(this);
     ensureCoverVars(this);
     ensurePhotoVars(this);
+    if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     this.party.fromJSON(obj.party, obj.roster);
     this.inventory.fromJSON(obj.inventory);

@@ -90,6 +90,12 @@
     ] }
   ],
 
+  "ch04_lot_mike": [
+    { "run": "ch04_lot_crowd" },
+    { "say": "I'm in four of these bands. None of them are on the bracket.", "who": "mike_iv" },
+    { "if": "!flags.mike4", "then": [ { "set": { "flags.mike4": true } }, { "inc": { "vars.mikes": 1 } }, { "toast": "Mike IV. That is {var:mikes} of 8." } ] }
+  ],
+
   "ch04_lot_crowd": [
     { "if": "!flags.ch04_lookedLot", "then": [
       { "set": { "flags.ch04_lookedLot": true } },

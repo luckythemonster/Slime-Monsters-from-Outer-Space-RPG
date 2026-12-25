@@ -5,6 +5,7 @@
   "room": { "name": "The room", "window": "caption", "small": true },
   "voice": { "name": "VOICE", "blip": "C3" },
   "reader": { "name": "Reader", "blip": "E4" },
+  "mike_iii": { "name": "Mike III", "blip": "E4" },
   "dropout": { "name": "Dropout", "blip": "B3" },
   "techbro": { "name": "Tech-Bro", "portrait": "techbro", "blip": "F4" },
   "guest": { "name": "Guest", "portrait": "gala_guest", "blip": "G4" },

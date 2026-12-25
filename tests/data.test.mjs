@@ -362,6 +362,19 @@ group('maps', (check) => {
     check(!!from && r.kind === 'riff' && !r.level && !r.node && ['lucky', 'phoenix', 'diego', 'sticky'].includes(r.who) && /^Cover\. /.test(r.desc || ''), `cover ${id}: from a real fight, in no tree, and it says it is a cover`);
     check(!!from && !from.enemies.some((e) => ['kurt', 'pete', 'dad', 'alibi_boss'].includes(e)), `cover ${id}: not from Dad, Kurt, Pete or Alibi`);
   }
+  // The Mikes (STORY_BIBLE.md "The whole game", decision 42): Mikes I to IV are in Chapters 1 to 4, each counted once.
+  // Mike IX is named and never drawn: nothing in the art or the speaker table is his.
+  const allScripts = JSON.stringify(scripts);
+  ['I', 'II', 'III', 'IV'].forEach((roman, i) => {
+    const n = i + 1;
+    const id = `mike_${roman.toLowerCase()}`; // a speaker id is letters and underscores (the twins' sweeps read it)
+    const sp = npcs[id];
+    check(!!sp && sp.name === `Mike ${roman}` && !sp.portrait, `Mike ${roman} is a speaker with no portrait`);
+    const said = Object.values(scripts).filter((cmds) => JSON.stringify(cmds).includes(`"who":"${id}"`));
+    check(said.length === 1 && JSON.stringify(said[0]).includes(`"set":{"flags.mike${n}":true}`) && JSON.stringify(said[0]).includes('"inc":{"vars.mikes":1}'), `Mike ${roman} speaks in one script, and it counts him once`);
+  });
+  check(!/mike_?(9|ix)/i.test(Object.keys(manifest).join(' ')) && !/Eyehategod/i.test(allScripts), 'Mike IX has no sheet, and Disc 1 does not say his band');
+
   // The band photo (STORY_BIBLE.md "The whole game"): one at the end of every shipped chapter, taken before its last save.
   const photoDefs = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'photos.json'), 'utf8')).photos;
   check(photoDefs.map((p) => p.chapter).join() === '1,2,3,4,5,6', 'a photo for each of Chapters 1 to 6');
