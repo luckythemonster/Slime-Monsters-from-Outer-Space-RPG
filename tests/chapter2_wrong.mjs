@@ -756,7 +756,7 @@ async function main() {
       uiPlan.push({ match: (l) => l[0] === 'Items', pick: 'cancel' });
       await press('menu');
       p = await driveIdle('G the Chapter 1 pause menu');
-      check('G a Chapter 1 save has no PRACTICE row', d.menus.filter((x) => x.labels[0] === 'Items').pop().labels.join() === 'Items,Riffs,Equip,Status,Save,Options,Quit', d.menus.filter((x) => x.labels[0] === 'Items').pop());
+      check('G a Chapter 1 save has no PRACTICE row (and its ledger puts Tabs on the menu)', d.menus.filter((x) => x.labels[0] === 'Items').pop().labels.join() === 'Items,Tabs,Riffs,Equip,Status,Save,Options,Quit', d.menus.filter((x) => x.labels[0] === 'Items').pop());
 
       // Long Leg in a real fight: Lucky reaches over, and the command window comes back to Lucky.
       p = await setup('G long leg', { through: 'trench', map: 'ch02_trench', x: 12, y: 9, level: 9, nodes: { lucky: ['long_leg'] }, flags: { cleared_ch02_gnats: false }, give: [['tupperware', 2]] });
