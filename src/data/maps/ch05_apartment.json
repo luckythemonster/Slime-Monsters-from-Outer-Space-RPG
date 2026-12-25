@@ -73,6 +73,9 @@
     {"color": "#c01018", "alpha": 0.28, "condition": "flags.ch05_red"},
     {"color": "#484850", "alpha": 0.62, "condition": "flags.ch05_drained && !flags.ch05_lifted", "keep": "player"}
   ],
+  "words": [
+    { "word": "krrrraaannnggggg", "x": 8, "y": 13, "condition": "flags.ch05_rang || flags.ch05_lifted" }
+  ],
   "entities": [
     {"id": "coupon", "type": "object", "sprite": "obj_voucher_wall", "x": 6, "y": 1, "solid": false, "script": "ch05_look_coupon", "condition": "!flags.ch05_red && !flags.ch05_lifted"},
     {"id": "coupon_red", "type": "object", "sprite": "obj_voucher_wall_red", "x": 6, "y": 1, "solid": false, "condition": "flags.ch05_red"},

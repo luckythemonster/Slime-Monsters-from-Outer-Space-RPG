@@ -32,7 +32,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
-  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track, the second tell and the closed exits. The rest is not started.
+  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track, the second tell, the closed exits, Phoenix's count and the words that stay where they land. The rest is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -162,7 +162,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | The band photo | a photo per chapter end, composed from the party sprites; a slot on the save row; `blackout` with a shutter | one photo each, rebuilt from the save's flags | one each; Ch 11's has Lucky as an outline; the credits |
 | The pit | crowd sprites that react in the audience row; requests as a toast with a riff id; a heckler | every gig fight with a CROWD meter | every gig fight; Ch 11 STAGE DIVE |
 | Ringing | a low-pass and a ring tone on the music bus for a few seconds after a loud fight; a loudness flag on a battle; the earplugs the game already has | the loud fights flagged | the loud fights flagged |
-| Words stay where they land | letter sprites as map objects, placed by a flag when a boss ends | the ending word of each Disc 1 boss, on its map | each boss; Disc 1's letters in the Ch 7 debris |
+| Words stay where they land | a map's `words`: word sheets as floor scenery, placed by a flag when a boss ends | DOOM, CRACK and THUD (Palmer's), SMASH (the Riot Solo), WHACK (the Great Tuber), KRRR-CRACK! (the Dome), BZZZZT twice (the poopoopeepee man, Alibi's band), KRRRRAAANNNGGGGG (the embargo, and still there in Ch 6). The Judges' Table, Kevin, the Claims Adjuster and Kurt end without one | each boss; Disc 1's letters in the Ch 7 debris |
 | The shoulder | one hub map that gains an object and a line by chapter flag | none | one object and one line each |
 | Newsreels | a title-card cutscene style in black and white; cards that read the save's Disc 1 flags | none | one each, 7 to 12; Lucky's replies stop in 11 |
 | The neighbors | none new; one NPC and one line each, and a credits line | none | six or eight faces spread over 7 to 12 |

@@ -105,7 +105,9 @@
     { "camera": { "pan": { "x": 432, "y": 128, "ms": 600 } } },
     { "wait": 600 },
     { "anim": { "who": "tall_guitarist", "key": "tg_button" } },
-    { "word": { "word": "bzzzzt", "text": "BZZZZT", "x": 12, "y": 12, "fill": true, "ms": 900, "sfx": "buzzer" } },
+    { "word": { "word": "bzzzzt", "text": "BZZZZT", "x": 12, "y": 12, "fill": true, "ms": 900, "sfx": "buzzer", "refresh": true }, "then": [
+      { "set": { "flags.ch04_buzzed": true } }
+    ] },
     { "music": null, "cut": true },
     { "sfx": "stick_click" },
     { "wait": 300 },

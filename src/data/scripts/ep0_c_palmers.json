@@ -82,6 +82,7 @@
     { "word": { "word": "doom", "x": 20, "y": 6, "ms": 300, "sfx": "doom" } },
     { "word": { "word": "crack", "x": 23, "y": 7, "ms": 300, "sfx": "crack" } },
     { "word": { "word": "thud", "x": 18, "y": 7, "ms": 400, "shake": 200, "sfx": "thud_word" } },
+    { "set": { "flags.ep0_wordsFell": true } },
     { "say": "DOOM, CRACK and THUD fall out of orbit.", "who": "narrator" },
     { "anim": { "who": "ryan", "key": "ryan_slimed_map_reform", "wait": true } },
     { "music": "plaster_dust" },

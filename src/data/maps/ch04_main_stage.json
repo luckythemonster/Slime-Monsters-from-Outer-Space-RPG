@@ -60,6 +60,9 @@
     "y": 18,
     "facing": "up"
   },
+  "words": [
+    { "word": "bzzzzt", "x": 12, "y": 12, "condition": "flags.ch04_buzzed || flags.alibiBuzzed" }
+  ],
   "entities": [
     {
       "id": "tall_guitarist",

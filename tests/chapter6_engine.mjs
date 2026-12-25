@@ -2,6 +2,7 @@
 // Chapter 6's engine, on screen (docs/chapters/CH06_DESIGN.md "Engine extensions required" and "Tests"). What the fast
 // suites prove in Node, in a real browser: a floor that leans (and holds still while anybody is talking), the window
 // with one line in it, the cut to black, the ten seconds, and the row that says DISC 2. It uses the chapter's own maps.
+// Section W is the whole game's: words stay where they land (a map's `words`).
 // Section D runs without ?fast=1: ten seconds are ten seconds.
 //
 //   node tests/chapter6_engine.mjs              (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
@@ -171,6 +172,30 @@ async function main() {
       check('C the page as it was', /^PAGE 1 {2}CH6/.test(a.row), a.row);
       a = await until('C typed over', (q) => /^DISC 2/.test(q.row), 20_000, 5);
       check('C the same columns, and DISC 2', /^DISC 2 {2}CH6 \d\d:\d\d LV\d+/.test(a.row), a.row);
+    });
+
+    await section('W', 'words stay where they land', async () => {
+      const words = () => ev(() => { const ex = window.__slime.explore(); return [...ex.landed.entries()].map(([id, o]) => ({ id, x: o.x, y: o.y, depth: o.depth, fell: !!o.fell, on: o.active && o.visible })); });
+      await load({ map: 'ch06_apartment', x: 9, y: 11, facing: 'down' });
+      await driveIdle('W the apartment');
+      let w = await words();
+      check('W the chord that ended the embargo is still on the apartment floor', w.length === 1 && w[0].id === 'krrrraaannnggggg@8,13' && w[0].on && w[0].x === 8 * 16 + 8 && w[0].y === 13 * 16, w);
+      check('W it lies over the floor and under every pair of feet', w.length === 1 && w[0].depth > 1 && w[0].depth < 2, w);
+      await load({ map: 'palmers_rubble', x: 16, y: 9, facing: 'right', flags: { ch1Complete: false, ep0_wordsFell: false } });
+      await driveIdle('W the rubble, before');
+      w = await words();
+      check('W nothing lies in the rubble before it falls', w.length === 0, w);
+      await ev(() => window.__slime.explore().runner.run([{ word: { word: 'thud', x: 18, y: 7, ms: 60, sfx: false } }, { word: { word: 'thud', x: 18, y: 7, ms: 60, sfx: false } }, { word: { word: 'doom', x: 3, y: 9, ms: 60, sfx: false } }]));
+      await driveIdle('W THUD has landed');
+      w = await words();
+      check('W a word that lands on its own tile is not taken away, and it lands once', w.length === 1 && w[0].id === 'thud@18,7' && w[0].fell && w[0].on && w[0].y === 7 * 16, w);
+      await ev(() => { const s = window.__slime; s.state.set('flags.ep0_wordsFell', true); s.explore().refreshConditions(); });
+      w = await words();
+      check('W the flag lays the other two beside it and leaves the first alone', w.map((o) => o.id).sort().join() === 'crack@23,7,doom@20,6,thud@18,7' && w.filter((o) => o.fell).length === 1, w);
+      await load({ map: 'palmers_rubble', x: 16, y: 9, facing: 'right', flags: { ch1Complete: true } });
+      await driveIdle('W the rubble, on a return');
+      w = await words();
+      check('W all three are lying there on a return', w.length === 3 && w.every((o) => o.on && !o.fell), w);
     });
 
     await section('D', 'ten seconds, and a player who does not believe them', async () => {
