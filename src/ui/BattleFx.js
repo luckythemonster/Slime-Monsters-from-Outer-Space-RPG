@@ -19,6 +19,8 @@ const HEAD = 54;        // the room's word and the turn order hang above this: l
 const CAP_MS = 3200;
 const TOON_MS = 1600;     // what a Toon level may add to that
 const WIDE = 64;          // wider than this is scenery: it wobbles, it does not fly
+const KIT_W = 15;       // the drums are the left half of Sticky's sprite
+const APRON = 92;       // feet, for a meeting on the stage: the front line, one step toward the audience
 /** The middle of the audience and of the stage. */
 const CROWD = { x: 128, y: 120 };
 const STAGE = { x: 128, y: 62 };
@@ -83,7 +85,7 @@ export default class BattleFx {
   spark(kind, id, view) {
     const steps = followAlias(this.data, (this.data[kind] || {})[id]);
     if (!steps || !view || !view.root || !view.root.visible) return;
-    const c = { ev: { quiet: true }, actor: view, partner: null, targets: [view], objs: new Set(), moved: new Set() };
+    const c = { ev: { quiet: true }, actor: view, partner: null, targets: [view], objs: new Set(), moved: new Set(), posed: new Set() };
     this.run(steps, c).then(() => this.clear(c)).catch((err) => console.error('[fx] spark failed:', err && err.stack ? err.stack : err));
   }
 
@@ -99,7 +101,7 @@ export default class BattleFx {
     const mine = p.foe ? foes : party;
     const view = mine.find((v) => v.c.id === p.who) || mine[0];
     if (!view) return;
-    const other = party.find((v) => v.c.id === p.partner) || party.find((v) => v !== view) || view;
+    const other = p.partner ? party.find((v) => v.c.id === p.partner && v !== view) || party.find((v) => v !== view) || null : null;
     const [us, them] = p.foe ? [foes, party] : [party, foes];
     const t = { self: [view], enemy: them.slice(0, 1), allEnemies: them, all: them, ally: [us.find((v) => v !== view) || view], fallen: [us.find((v) => v !== view) || view], party: us, allies: us }[p.target] || them.slice(0, 1);
     const steps = recipeFor(this.data, p, { id: p.who || view.c.id, side: p.foe ? 'enemy' : 'party' });
@@ -110,6 +112,7 @@ export default class BattleFx {
     this.count += 1;
     c.objs = new Set();
     c.moved = new Set();
+    c.posed = new Set();
     let cap;
     const late = new Promise((resolve) => { cap = this.scene.time.delayedCall(scaleMs(CAP_MS + (c.ev.toon ? TOON_MS : 0)), () => { this.cut += 1; resolve(); }); });
     try { await Promise.race([this.run(steps, c), late]); } finally {
@@ -146,12 +149,15 @@ export default class BattleFx {
     if (!h || (h.holds -= 1) > 0) return;
     v.fxHome = null;
     if (v.root.active) v.root.setDepth(h.depth);
+    for (const i of v.icons || []) if (i.active) i.setVisible(true);
     const s = v.sprite;
     if (!s || !s.active) return;
     // A sheet swapped in halfway (a mood, a revival) is already as it should be.
     if (s === h.sprite) s.setPosition(h.x, h.y).setAngle(h.angle).setAlpha(h.alpha).setFlipX(h.flip).setScale(h.sx, h.sy).setVisible(true);
     this.scene.restTint(v);
-    if (c.posed && c.posed.has(v)) this.scene.restPose(v);
+    if (!c.posed.has(v)) return;
+    if (v.c.ko && this.scene.anims.exists(`${v.sheet.key}_ko`)) s.play(`${v.sheet.key}_ko`);
+    else this.scene.restPose(v);
   }
 
   destroy() {
@@ -165,12 +171,12 @@ export default class BattleFx {
   drop(o, c) { c.objs.delete(o); this.live.delete(o); if (o.active) o.destroy(); }
   ink(name) { return INK[name] ?? INK.white; }
 
-  /** Remember a sprite that is about to be moved, so it goes home whatever happens. */
+  /** Remember a sprite that is about to be moved, so it goes home whatever happens. `ox, oy`: how far `go` has walked it. */
   touch(v, c) {
     if (c.moved.has(v)) return v.sprite;
     c.moved.add(v);
     const s = v.sprite;
-    if (!v.fxHome) v.fxHome = { sprite: s, x: s.x, y: s.y, angle: s.angle, alpha: s.alpha, flip: s.flipX, sx: s.scaleX, sy: s.scaleY, depth: v.root.depth, holds: 0 };
+    if (!v.fxHome) v.fxHome = { sprite: s, x: s.x, y: s.y, angle: s.angle, alpha: s.alpha, flip: s.flipX, sx: s.scaleX, sy: s.scaleY, depth: v.root.depth, ox: 0, oy: 0, holds: 0 };
     v.fxHome.holds += 1;
     return s;
   }
@@ -191,7 +197,13 @@ export default class BattleFx {
   wait(ms) { return new Promise((resolve) => this.scene.time.delayedCall(Math.max(1, scaleMs(ms)), resolve)); }
 
   /** The middle of a fighter, kept between the top of the screen and the windows. */
-  mid(v) { return { x: R(v.root.x), y: R(Math.max(v.c.side === 'enemy' ? 100 : 20, Math.min(146, v.root.y - v.h / 2))), h: v.h, w: v.w, v }; }
+  mid(v) {
+    const p = this.feet(v);
+    return { x: R(p.x), y: R(Math.max(v.c.side === 'enemy' && !v.fxHome ? 100 : 20, Math.min(146, p.y - v.h / 2))), h: v.h, w: v.w, v };
+  }
+
+  /** Where a fighter's feet are right now, with what `go` has walked. */
+  feet(v) { const h = v.fxHome; return { x: v.root.x + (h ? h.ox : 0), y: v.root.y + (h ? h.oy : 0) }; }
 
   /** Where a step happens. Always a list. */
   at(where, c) {
@@ -200,7 +212,13 @@ export default class BattleFx {
     switch (where) {
       case 'actor': return c.actor ? [this.mid(c.actor)] : [];
       case 'partner': return c.partner ? [this.mid(c.partner)] : [];
-      case 'pair': return [c.actor, c.partner].filter(Boolean).map((v) => this.mid(v));
+      // The two of them: the pair, or whoever acts and whoever it is for.
+      case 'pair': return [...new Set([c.actor, c.partner || c.targets[0]])].filter(Boolean).map((v) => this.mid(v));
+      case 'between': {
+        const two = this.at('pair', c);
+        return two.length ? [{ x: R(two.reduce((n, p) => n + p.x, 0) / two.length), y: R(two.reduce((n, p) => n + p.y, 0) / two.length), w: 32, h: 32 }] : [];
+      }
+      case 'kin': return c.actor ? side(c.actor.c.side).filter((p) => p.v.c.id === c.actor.c.id) : [];
       case 'party': return side('party');
       case 'foes': return side('enemy');
       case 'crowd': return [{ ...CROWD, w: 200, h: 48 }];
@@ -242,7 +260,6 @@ export default class BattleFx {
 
   /** Hold one of the sheet's own animations to the end of the recipe. */
   do_pose(s, c) {
-    c.posed = c.posed || new Set();
     for (const v of this.views(s.who || 'actor', c)) {
       const k = `${v.sheet.key}_${s.key}`;
       if (this.scene.anims.exists(k)) { v.sprite.play(k); c.posed.add(v); this.touch(v, c); }
@@ -254,17 +271,18 @@ export default class BattleFx {
     const n = s.n || 1, px = s.px || 6;
     return Promise.all(this.views(s.who || 'actor', c).map((v, i) => {
       const spr = this.touch(v, c);
-      const flip = v.fxHome.flip, dir = v.c.side === 'party' ? -1 : 1;
+      const h = v.fxHome, flip = spr.flipX, dir = v.c.side === 'party' ? -1 : 1;
+      const put = (x, y) => spr.setPosition(h.ox + x, h.oy + y);
       const f = {
-        hop: (t) => spr.setPosition(0, -R(Math.abs(Math.sin(t * Math.PI * n)) * px)),
-        shake: (t) => spr.setPosition(t >= 1 ? 0 : (Math.floor(t * n * 4) % 2 ? px : -px), 0),
+        hop: (t) => put(0, -R(Math.abs(Math.sin(t * Math.PI * n)) * px)),
+        shake: (t) => put(t >= 1 ? 0 : (Math.floor(t * n * 4) % 2 ? px : -px), 0),
         spin: (t) => spr.setFlipX(t < 1 && Math.floor(t * n * 2) % 2 === 1 ? !flip : flip),
-        sink: (t) => spr.setPosition(0, R(px * (s.hold ? t : Math.sin(t * Math.PI)))),
-        lift: (t) => spr.setPosition(0, -R(px * (s.hold ? t : Math.sin(t * Math.PI)))),
-        lean: (t) => spr.setPosition(R(dir * px * Math.sin(t * Math.PI)), 0),
-        back: (t) => spr.setPosition(R(-dir * px * Math.sin(t * Math.PI)), 0),
-        dash: (t) => spr.setPosition(R((s.dir || dir) * px * t), 0),
-        flat: (t) => spr.setAngle(s.hold || (t > 0.1 && t < 0.9) ? 90 * dir : 0).setPosition(s.hold || (t > 0.1 && t < 0.9) ? -8 * dir : 0, s.hold || (t > 0.1 && t < 0.9) ? -12 : 0),
+        sink: (t) => put(0, R(px * (s.hold ? t : Math.sin(t * Math.PI)))),
+        lift: (t) => put(0, -R(px * (s.hold ? t : Math.sin(t * Math.PI)))),
+        lean: (t) => put(R(dir * px * Math.sin(t * Math.PI)), 0),
+        back: (t) => put(R(-dir * px * Math.sin(t * Math.PI)), 0),
+        dash: (t) => put(R((s.dir || dir) * px * t), 0),
+        flat: (t) => { const down = s.hold || (t > 0.1 && t < 0.9); spr.setAngle(down ? 90 * dir : 0); put(down ? -8 * dir : 0, down ? -12 : 0); },
         blink: (t) => spr.setVisible(t >= 1 || Math.floor(t * n * 2) % 2 === 1),
       }[s.move];
       return f ? this.over(s.ms || 200, (t) => spr.active && !c.over && f(t), 'line', i * (s.gap || 0)).then(() => {
@@ -279,20 +297,105 @@ export default class BattleFx {
     const v = c.actor;
     if (!v || !v.sprite) return;
     const spr = this.touch(v, c);
+    if (s.key === 'stomp') this.leaveKit(v, c);
     v.root.setDepth(118);
     const goals = this.at(s.at || 'target', c).slice(0, s.max || 4);
-    let x = 0, y = 0;
+    const { ox, oy } = v.fxHome;
+    let x = ox, y = oy;
     const go = (tx, ty, ms, arc, ease) => { const x0 = x, y0 = y; x = tx; y = ty; return this.over(ms, (t) => spr.active && !c.over && spr.setPosition(R(lerp(x0, tx, t)), R(lerp(y0, ty, t) - Math.sin(t * Math.PI) * arc)), ease); };
-    if (s.wind) await go(v.c.side === 'party' ? 4 : -4, -2, s.wind, 0, 'out');
+    if (s.wind) await go(ox + (v.c.side === 'party' ? 4 : -4), oy - 2, s.wind, 0, 'out');
     for (const g of goals) {
       const side = s.side ?? (v.c.side === 'party' ? 1 : -1);
       const tx = R(g.x + side * (g.w / 4 + 8) - v.root.x), ty = R(Math.min(g.y + v.h / 2, 150) - v.root.y);
-      if (s.key && this.scene.anims.exists(`${v.sheet.key}_${s.key}`)) { spr.play(`${v.sheet.key}_${s.key}`); c.posed = (c.posed || new Set()).add(v); }
+      if (s.key && this.scene.anims.exists(`${v.sheet.key}_${s.key}`)) { spr.play(`${v.sheet.key}_${s.key}`); c.posed.add(v); }
       await go(tx, ty, s.ms || 160, s.arc ?? 12, 'in');
       await this.run(s.then || [], this.beside(c, { targets: g.v ? [g.v] : c.targets }));
       if (s.hold) await this.wait(s.hold);
     }
-    await go(0, 0, s.back || 140, s.arc ?? 12, 'out');
+    await go(ox, oy, s.back || 140, s.arc ?? 12, 'out');
+  }
+
+  /**
+   * Walk (or with `arc` jump, with `spin` tumble) somewhere and stay there: the steps after this happen where they
+   * stand now. `to`: `between` (the pair meet on the front of the stage), `center`, `home`, or a place, `gap` px short
+   * of it on the side they come from. Several who go to one place stand `gap` px apart, in the order of their marks.
+   * They turn to whoever they came for; `face`: `front` (as drawn) or `out` (backs to each other).
+   */
+  do_go(s, c) {
+    const front = s.to === 'between' || s.to === 'center';
+    const goal = front ? { x: s.to === 'center' ? STAGE.x : Math.max(40, Math.min(WIDTH - 40, (this.at('between', c)[0] || STAGE).x)) } : s.to === 'home' ? null : this.at(s.to || 'target', c)[0];
+    if (!front && s.to !== 'home' && !goal) return null;
+    // Nobody walks to themselves, and whoever sits at a kit stays at it.
+    const who = this.views(s.who || 'actor', c).filter((v) => (!goal || goal.v !== v) && (s.who !== 'party' || !this.seated(v))).sort((a, b) => a.root.x - b.root.x);
+    const gap = s.gap ?? 22, y1 = goal && goal.v ? Math.min(150, this.feet(goal.v).y) : APRON;
+    return Promise.all(who.map((v, i) => {
+      if (!goal && !v.fxHome) return null;
+      const spr = this.touch(v, c), h = v.fxHome, a = this.feet(v), x0 = h.ox, y0 = h.oy;
+      const side = !goal ? 0 : who.length > 1 || front ? i - (who.length - 1) / 2 : (Math.sign(a.x - goal.x) || 1);
+      const tx = goal ? R(goal.x + side * gap + (s.dx || 0) - v.root.x) : 0, ty = goal ? R(y1 + (s.dy || 0) - v.root.y) : 0;
+      const right = !h.flip;   // everybody is drawn looking left
+      const look = (dx) => { if (dx && spr.active && v.c.side === 'party') spr.setFlipX(dx > 0 ? right : h.flip); };
+      for (const icon of v.icons || []) if (icon.active) icon.setVisible(false);
+      v.root.setDepth(goal ? 118 + (s.over || 0) : h.depth);
+      if (goal) this.leaveKit(v, c);
+      const key = s.key || (goal && this.scene.anims.exists(`${v.sheet.key}_stomp`) ? 'stomp' : null);
+      if (key && this.scene.anims.exists(`${v.sheet.key}_${key}`)) { spr.play(`${v.sheet.key}_${key}`); c.posed.add(v); }
+      look(tx - x0);
+      const ms = s.ms || 240, steps = Math.max(1, R(ms / 110));
+      return this.over(ms, (t) => {
+        if (!spr.active || c.over) return;
+        h.ox = R(lerp(x0, tx, t));
+        h.oy = R(lerp(y0, ty, t) - (s.arc ? Math.sin(t * Math.PI) * s.arc : Math.abs(Math.sin(t * Math.PI * steps)) * 2));
+        const turn = s.spin && t < 1 ? Math.floor(t * s.spin * 4) * 90 : 0, rad = turn * Math.PI / 180, half = v.h / 2;
+        spr.setAngle(turn).setPosition(R(h.ox - Math.sin(rad) * half), R(h.oy - half + Math.cos(rad) * half));
+      }, s.ease || 'line', i * (s.stagger || 0)).then(() => {
+        if (!spr.active || c.over) return;
+        const at = goal ? goal.x - (v.root.x + tx) : 0;
+        if (!goal || s.face === 'front') spr.setFlipX(h.flip); else look(s.face === 'out' ? -at : at);
+      });
+    }));
+  }
+
+  /** At a kit and staying there: Ryan and Warner. Sticky gets up. */
+  seated(v) { return !!(v.c.auto || (v.c.traits && v.c.traits.drummer)) && !this.scene.anims.exists(`${v.sheet.key}_stomp`); }
+
+  /** Sticky on his feet is drawn without the drums: they stay on the riser until the recipe is over. */
+  leaveKit(v, c) {
+    if (v.c.side !== 'party' || c.kit || !this.scene.anims.exists(`${v.sheet.key}_stomp`)) return;
+    c.kit = this.keep(this.scene.add.image(v.root.x, v.root.y, v.sheet.key, 0).setOrigin(0.5, 1).setCrop(0, 0, KIT_W, v.h), c).setDepth(v.fxHome.depth);
+  }
+
+  /** The pair go round each other, or (with `at`) somebody goes round somebody else. */
+  do_circle(s, c) {
+    const who = this.views(s.who || 'pair', c), hub = s.at ? this.at(s.at, c)[0] : null;
+    if (!who.length || (hub && who.includes(hub.v))) return null;
+    const from = who.map((v) => { this.touch(v, c); return this.feet(v); });
+    const o = hub && hub.v ? this.feet(hub.v) : { x: from.reduce((n, p) => n + p.x, 0) / from.length, y: from.reduce((n, p) => n + p.y, 0) / from.length };
+    return this.over(s.ms || 480, (t) => who.forEach((v, i) => {
+      const h = v.fxHome, spr = v.sprite;
+      if (!h || !spr.active || c.over) return;
+      const rx = Math.abs(from[i].x - o.x), a = (from[i].x < o.x ? Math.PI : 0) + t * Math.PI * 2 * (s.turns || 1);
+      h.ox = R(o.x + Math.cos(a) * rx - v.root.x);
+      h.oy = R(lerp(from[i].y, o.y, Math.min(1, t * 8, (1 - t) * 8)) + Math.sin(a) * (s.ry || 6) - v.root.y);
+      spr.setPosition(h.ox, h.oy);
+      if (v.c.side === 'party') spr.setFlipX(Math.cos(a) < 0 ? !h.flip : h.flip);
+      v.root.setDepth(Math.sin(a) < 0 ? 109 : 119);
+    }));
+  }
+
+  /** Hand in hand: a line through everybody, in the order they stand, that follows them. */
+  do_link(s, c) {
+    const who = this.views(s.who || 'pair', c), cols = list(s.color || 'white'), w = s.w || 2;
+    return this.draw(s.ms || 360, c, (g, t) => {
+      const ps = who.map((v) => ({ ...this.feet(v), h: v.h })).sort((a, b) => a.x - b.x);
+      for (const [grow, col] of [[1, 'outline'], [0, cols[Math.floor(t * 8) % cols.length]]]) {
+        g.fillStyle(this.ink(col), 1);
+        for (let i = 1; i < ps.length; i++) {
+          const a = ps[i - 1], b = ps[i], n = Math.max(1, R(Math.abs(b.x - a.x) / 2));
+          for (let k = 0; k <= n; k++) { const q = k / n; this.dot(g, lerp(a.x, b.x, q) - grow, lerp(a.y - a.h * 0.35, b.y - b.h * 0.35, q) + Math.sin(q * Math.PI) * (s.sag ?? 3) - grow, w + grow * 2); }
+        }
+      }
+    });
   }
 
   /** The fighter is drawn as something else for a while (a puddle on the floor). */
@@ -300,7 +403,7 @@ export default class BattleFx {
     const v = this.views(s.who || 'actor', c)[0];
     if (!v || !this.scene.textures.exists(s.sheet)) return;
     const spr = this.touch(v, c);
-    const o = this.keep(this.scene.add.image(v.root.x + (s.dx || 0), v.root.y + (s.dy || 0), s.sheet, 0).setOrigin(0.5, 1), c);
+    const o = this.keep(this.scene.add.image(this.feet(v).x + (s.dx || 0), this.feet(v).y + (s.dy || 0), s.sheet, 0).setOrigin(0.5, 1), c);
     spr.setVisible(false);
     const fr = s.frames || [0];
     await this.over(s.ms || 400, (t) => { if (o.active) o.setFrame(fr[Math.min(fr.length - 1, Math.floor(t * fr.length))]); });
@@ -347,16 +450,16 @@ export default class BattleFx {
     return Promise.all(this.views(s.who || 'target', c).slice(0, s.max || 9).map((v, i) => {
       // Scenery is bolted to the floor. A duck lands on it instead.
       if (v.w > WIDE) return this.do_crush({ art: 'duck', scale: 2, sfx: 'squeak', warn: 80, hold: 180 }, this.beside(c, { targets: [v] }));
-      const spr = this.touch(v, c), high = s.px || 40, half = v.h / 2;
+      const spr = this.touch(v, c), h = v.fxHome, high = s.px || 40, half = v.h / 2;
       return this.wait(1 + i * (s.gap ?? 60)).then(() => this.over(s.ms || 480, (t) => {
         if (!spr.active || c.over) return;
         const turn = t >= 1 ? 0 : Math.floor(t * (s.spin ?? 2) * 4) * 90, rad = turn * Math.PI / 180;
         // It turns about its middle, not its feet.
-        spr.setAngle(turn).setPosition(R(-Math.sin(rad) * half * (i % 2 ? -1 : 1)), R(-half + Math.cos(rad) * half - Math.sin(t * Math.PI) * high));
+        spr.setAngle(turn).setPosition(R(h.ox - Math.sin(rad) * half * (i % 2 ? -1 : 1)), R(h.oy - half + Math.cos(rad) * half - Math.sin(t * Math.PI) * high));
       })).then(() => {
         if (c.over || !spr.active) return null;
         this.scene.shakeFor(2, scaleMs(100));
-        this.sprayAt({ color: ['light', 'gray'], n: 6, speed: 30, ms: 220, gravity: 40 }, { x: v.root.x, y: Math.min(FLOOR - 4, v.root.y) }, c);
+        this.sprayAt({ color: ['light', 'gray'], n: 6, speed: 30, ms: 220, gravity: 40 }, { x: this.feet(v).x, y: Math.min(FLOOR - 4, this.feet(v).y) }, c);
         return s.land === false ? null : this.do_rubber({ who: 'target', shape: 'pancake', ms: s.flat || 260 }, this.beside(c, { targets: [v] }));
       });
     }));
@@ -368,7 +471,7 @@ export default class BattleFx {
     return Promise.all(goals.map(async (b, i) => {
       await this.wait(1 + i * (s.gap ?? 90));
       if (c.over) return;
-      const foot = Math.min(FLOOR - 2, b.v ? R(b.v.root.y) : b.y + 16);
+      const foot = Math.min(FLOOR - 2, b.v ? R(this.feet(b.v).y) : b.y + 16);
       const g = this.keep(this.scene.add.graphics(), c);
       await this.over(s.warn ?? 140, (t) => { if (!g.active) return; g.clear().fillStyle(this.ink('outline'), 0.5); const w = R(4 + t * 16); g.fillRect(b.x - w, foot - 2, w * 2, 3); g.fillRect(b.x - w + 3, foot - 3, w * 2 - 6, 5); });
       if (c.over) return;

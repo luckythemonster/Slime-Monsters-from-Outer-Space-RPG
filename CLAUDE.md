@@ -153,4 +153,5 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   passed on the rerun. The boss fight uses an unseeded RNG, and the machine was running four suites at once. If it
   recurs, seed the fight. Do not delete the check.
 - `tests/chapter4.mjs` lost the second scooter fight once ("game over: fight scooter_b2"), then passed on the rerun. The
-  fight uses an unseeded RNG. If it recurs, seed the fight or heal before it. Do not delete the check.
+  fight uses an unseeded RNG. If it recurs, seed the fight or heal before it. Do not delete the check. The hype fight
+  did the same once ("game over: fight hype: blocked"), with three suites running at once.

@@ -3,7 +3,7 @@
 
 /** Every step a recipe can use (`"do"`), in the order ui/BattleFx.js defines them. */
 export const FX_STEPS = [
-  'run', 'wait', 'sfx', 'pose', 'body', 'lunge', 'guise', 'tint', 'throw', 'drop', 'prop', 'orbit', 'rise', 'burst',
+  'run', 'wait', 'sfx', 'pose', 'body', 'lunge', 'go', 'circle', 'link', 'guise', 'tint', 'throw', 'drop', 'prop', 'orbit', 'rise', 'burst',
   'gather', 'waves', 'beam', 'ring', 'slash', 'arm', 'bars', 'static', 'wrap', 'column', 'sweep', 'screen', 'shake', 'text',
   'rubber', 'toss', 'crush', 'cross',
 ];
@@ -67,7 +67,7 @@ export function bandActions(b) {
   for (const [who, c] of Object.entries(b.characters)) {
     const group = String(c.name || who).toUpperCase();
     rows.push({ group, label: 'STRUM', kind: 'strum', id: who, who, target: 'enemy' });
-    for (const [id, r] of Object.entries(b.riffs)) if (r.who === who) rows.push({ group, label: r.name, kind: 'move', id, who, target: r.target });
+    for (const [id, r] of Object.entries(b.riffs)) if (r.who === who) rows.push({ group, label: r.name, kind: 'move', id, who, target: r.target, ...(r.otherStatus ? { partner: r.otherStatus.who } : r.bandBonus ? { partner: 'lucky' } : {}) });
   }
   for (const [id, r] of Object.entries(b.riffs)) {
     if (r.sync) rows.push({ group: 'SYNCS', label: r.name, kind: 'move', id, who: r.sync[0], partner: r.sync[1], target: r.target });
@@ -80,6 +80,12 @@ export function bandActions(b) {
   for (const [id, label, target] of [['tune', 'TUNE', 'self'], ['talk', 'TALK', 'enemy'], ['bail', 'BAIL', 'self'], ['bail_fail', "Couldn't bail", 'self']]) rows.push({ group: 'COMMANDS', label, kind: 'cmd', id, target });
   return rows;
 }
+
+/** A riff that takes more than whoever plays it: a Sync, or one for a bandmate or for the whole band. */
+export const isTeamMove = (r) => !!(r.sync || r.otherStatus || r.bandStatus || r.bandAmp || r.actedBonus || r.bandBonus || ['ally', 'fallen', 'party'].includes(r.target));
+
+/** The steps in which two people have to do with each other, wherever in a recipe they are. */
+export const MEETING_STEPS = ['go', 'circle', 'link', 'arm'];
 
 /** The same rows for one enemy's skills. */
 export function foeActions(id, def) {
