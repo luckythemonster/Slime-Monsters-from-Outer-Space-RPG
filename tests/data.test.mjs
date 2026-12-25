@@ -23,7 +23,7 @@ import { PASSIVES } from '../src/engine/battle/BattleModel.js';
 import { STATUS } from '../src/engine/battle/statuses.js';
 import { tabsPage } from '../src/engine/Tabs.js';
 import * as Pitch from '../src/engine/Networking.js';
-import { FX_STEPS, bandActions, followAlias, foeActions, recipeFor } from '../src/engine/battle/fx.js';
+import { FX_STEPS, bandActions, followAlias, foeActions, recipeFor, MEETING_STEPS, isTeamMove } from '../src/engine/battle/fx.js';
 import { SFX_NAMES } from '../src/audio/sfx.js';
 import { isLocked, wornBeforeVar } from '../src/engine/Party.js';
 import { SONGS, ALIASES } from '../src/audio/songs/index.js';
@@ -1540,6 +1540,17 @@ group('battle animations', (check) => {
   for (const id of ['HIGH', 'LOW', 'NOISE', 'PHYS', 'crit', 'miss', 'heal', 'amp']) check((followAlias(fx, fx.impact[id]) || []).length > 0, `impact ${id}`);
   check(fx.accents.length === 5, 'one accent for each of the five');
   check(recipeFor(fx, { kind: 'strum', quiet: true }, { id: 'lucky', side: 'party' }).length === 0, 'a quiet strum draws nothing');
+
+  // A move that takes more than one of them shows them having to do with each other (section 8.7, "Together").
+  const deep = (steps) => (followAlias(fx, steps) || []).flatMap((s) => [s, ...deep(s.then || [])]);
+  const team = Object.entries(riffs).filter(([, r]) => isTeamMove(r));
+  check(team.length > 20, `team moves: ${team.length}`);
+  for (const [id, r] of team) {
+    const steps = deep(fx.band[id]);
+    // Nice Phrasing works alone; when it answers somebody, they throw him the note.
+    check(steps.some((s) => MEETING_STEPS.includes(s.do) || (r.bandBonus && s.from === 'partner')), `band.${id} brings them together`);
+    if (r.sync) check(steps.some((s) => s.do === 'go' && s.to !== 'home'), `band.${id}: somebody leaves their mark`);
+  }
 
   // And nothing is left over for an action that is not in the game any more.
   for (const id of Object.keys(fx.band)) if (id !== 'default') check(!!riffs[id], `band.${id} is a riff`);

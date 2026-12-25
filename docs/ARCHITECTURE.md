@@ -788,15 +788,17 @@ Every action in a fight has its own picture: each member's STRUM, every riff, Sy
 and BAIL, every enemy skill, every status, and the spark of a hit. They are data, `src/data/battlefx.json`.
 
 - **The event.** `m.fx(actor, kind, id, targets, extra)` emits `{ type: 'fx', who, kind, id, targets, quiet }` after an action is
-  named and before its numbers. `kind` is `strum`, `move`, `item`, `cmd` or `accent` (one of a grid's five, by `i`). A Sync adds
-  `partner`. The event changes nothing in the fight and draws no dice, so seeded battles come out the same.
+  named and before its numbers. `kind` is `strum`, `move`, `item`, `cmd` or `accent` (one of a grid's five, by `i`). A move two of them
+  play adds `partner`: a Sync (its first name is always `who`, whoever called it), a riff done to a bandmate by name (Turn the Bass
+  Down) and Nice Phrasing when it answers somebody. Math Rock's accents carry it too. The event changes nothing in the fight and draws no dice, so seeded battles come out the same.
 - **The recipe.** `recipeFor` in `src/engine/battle/fx.js` finds it: `strum.<member>`, `band.<riff>`, `items.<item>`, `cmd.<command>`,
   `accents[i]`, `foes.<enemy>.<skill>`. A recipe is a list of steps, or a string that names another recipe (`"foes.cop.baton"`).
   `shared` holds the pieces several use. `own.foes` lists the skills a scene stages itself.
 - **The player.** `BattleFx.play(ev)` (`src/ui/BattleFx.js`) runs the steps in order and the numbers wait for it. `"with": true` lets the
   next step start at once. When a recipe ends, everything it drew is gone and every sprite is on its mark. One that is not done after
   3.2 seconds is cleared. `spark(kind, id, view)` is for the small ones nobody waits for (`impact`, `status`).
-- **Where.** `at` (or `who`, `from`, `to`) is `actor`, `target`, `partner`, `pair`, `party`, `foes`, `crowd` or `stage`. A step with no place
+- **Where.** `at` (or `who`, `from`, `to`) is `actor`, `target`, `partner`, `pair` (without a partner, whoever acts and
+  whoever it is for), `between` (halfway between those two), `party`, `foes`, `kin` (everyone of the actor's kind), `crowd` or `stage`. A step with no place
   happens on the targets. Nothing is drawn on the command windows, and letters stay under the room's word.
 - **What.** `art` is a frame of `fx_marks`, `fx_items`, `fx_props` or `fx_quiet` by its title, or any sheet as `sheet:frame`. `text` is a few
   letters. With neither, it is a square of `color` (`INK`, the palette by name). A list takes turns.
@@ -805,9 +807,15 @@ and BAIL, every enemy skill, every status, and the spark of a hit. They are data
 |---|---|
 | `run`, `wait`, `sfx` | A `shared` recipe in place (`fx`), a pause, a sound (silent in a quiet fight) |
 | `pose`, `body`, `lunge`, `guise`, `tint` | The sprite: one of its own animations; `move` hop, shake, spin, sink, lift, lean, back, dash, flat or blink; a run at the target and back with `then` on contact; another sheet for a moment; a flash of color |
+| `go`, `circle`, `link` | Together: walk or jump somewhere and stay (`to` a person, `between`, `center` or `home`), go round each other or round somebody (`at`), a line hand to hand |
 | `throw`, `drop`, `prop`, `orbit`, `rise`, `burst`, `gather` | Things: across, from above, held in place, round a head, floating up (or `down`), out of a point, into one |
 | `waves`, `beam`, `ring`, `slash`, `arm`, `bars`, `static`, `wrap`, `column` | Drawn shapes: sound (`shape` arc, zig, low or flat), a line (`jag` for lightning), a circle, a cut, a reach, a spectrum, snow, bands, a shaft of light |
 | `sweep`, `screen`, `shake`, `text` | The room: a bar across one side, a color over it (never more than half), a jolt, letters off somebody |
+
+**Together.** A move that takes more than one of them shows them having to do with each other: a Sync, a riff for a bandmate, a riff for
+the whole band (`isTeamMove` in `fx.js`). They leave their marks and meet. After a `go` every step happens where they stand now, and the
+recipe ends with `"to": "home"`. Somebody who plays it for themselves does not walk. Ryan and Warner stay at the kit. Sticky gets up, and
+his drums wait on the riser. `tests/data.test.mjs` fails a team move with no `go`, `circle`, `link` or `arm` in it.
 
 A new riff, item, status or enemy skill needs a recipe: `tests/data.test.mjs` fails without one, and checks every step, frame, color and
 sound. `tests/battlefx.mjs` plays them all. To watch one, open the debug menu in a fight: ANIMATIONS (section 9.1).

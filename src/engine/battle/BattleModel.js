@@ -872,6 +872,12 @@ export class BattleModel {
   fx(actor, kind, id, targets = [], extra = {}) {
     return this.emit({ type: 'fx', who: actor.uid, kind, id, targets: targets.filter(Boolean).map((t) => t.uid), quiet: !!this.quiet, ...extra });
   }
+  /** The same for a move two of them play. A Sync's recipe has the first name on it as `actor`, whoever called it. */
+  fxPair(actor, partner, move, targets) {
+    if (!partner) return this.fx(actor, 'move', move.id, targets);
+    const [a, b] = move.sync && move.sync[0] === partner.id ? [partner, actor] : [actor, partner];
+    return this.fx(a, 'move', move.id, targets, { partner: b.uid });
+  }
   say(who, text, extra = {}) {
     if (isBrainThinks(who, text)) this.stats.brainThinks += 1;
     return this.emit({ type: 'say', who, text, ...extra });
@@ -1431,6 +1437,9 @@ export class BattleModel {
       actor.rampN = n;
       if (n > 0) move = { ...move, pow: move.pow + r.ramp.add * n };
     }
+    // Who the picture is shared with: the bandmate it is done to, or the one whose riff this answers.
+    const others = [...this.riffedThisRound].filter((uid) => uid !== actor.uid);
+    const partner = r.otherStatus ? this.find(r.otherStatus.who) : r.bandBonus && !this.noBandBonus && others.length ? this.find(others[others.length - 1]) : null;
     let res;
     if (r.grid) {
       // A grid action: one bar of thirteen, and each accent the player landed is a hit (docs/chapters/CH03_DESIGN.md
@@ -1446,7 +1455,7 @@ export class BattleModel {
         const one = this.applyMove(actor, move, [this.rng.pick(pool)], 'riff', { timing });
         res.hits += one.hits; res.crits += one.crits; res.kos += one.kos; res.best = Math.max(res.best, one.best);
       }
-    } else res = this.applyMove(actor, move, targets, 'riff', { timing });
+    } else res = this.applyMove(actor, move, targets, 'riff', { timing, partner: partner && partner.present && this.isAlive(partner) ? partner : null });
     if (r.shed) {
       // Tupperware: every status comes off, MELTING included. A lock on Phoenix is the drone's, and stays.
       for (const id of clearStatuses(actor)) this.emit({ type: 'status', target: actor.uid, status: id, on: false });
@@ -1500,7 +1509,11 @@ export class BattleModel {
     this.emit({ type: 'anim', who: partner.uid, key: 'riff' });
     this.emit({ type: 'sync', who: actor.uid, partner: partner.uid, sync: s.id });
     this.text(`${actor.name} + ${partner.name}: ${s.name}!`);
-    if (s.grid) { this.fx(actor, 'move', s.id, [], { partner: partner.uid }); this.playGrid(partner.traits && partner.traits.grid13 ? partner : actor, s, [], a.taps, 'sync'); }
+    if (s.grid) {
+      const drummer = partner.traits && partner.traits.grid13 ? partner : actor;
+      this.fxPair(actor, partner, s, []);
+      this.playGrid(drummer, s, [], a.taps, 'sync', drummer === partner ? actor : partner);
+    }
     else {
       const targets = s.target === 'party' ? [actor, partner] : this.targetsForMove(actor, s, a.target || null);
       this.applyMove(actor, s, targets, 'sync', { partner });
@@ -1520,7 +1533,7 @@ export class BattleModel {
    * `move.groupHits` releases that many hits per accent on random targets instead (Math Rock: 3, 3, 3, 2, 2).
    * Every accent Sticky lands on something `dampened` sets a crack. Returns { hits, crits, kos, best, landed }.
    */
-  playGrid(actor, move, targets, taps, source = 'riff') {
+  playGrid(actor, move, targets, taps, source = 'riff', partner = null) {
     const land = this.normalizeTaps(taps);
     actor.gridRound = this.round;
     const lean = this.hasNode(actor, 'lean_into_it');
@@ -1539,7 +1552,7 @@ export class BattleModel {
         let t = move.groupHits ? (pool.length ? this.rng.pick(pool) : null) : (targets && targets[0]);
         if (t && !this.isAlive(t)) t = null;
         if (!t) break;
-        if (k === 0) this.fx(actor, 'accent', move.id, [t], { i });
+        if (k === 0) this.fx(actor, 'accent', move.id, [t], partner ? { i, partner: partner.uid } : { i });
         const r = this.attack(actor, t, hitMove, { source, extraMult: landed ? 1 : LEAN_MULT, grid: { i, landed } });
         if (r.hit) { res.hits++; if (r.crit) res.crits++; if (r.ko) res.kos++; if (r.dmg > res.best) res.best = r.dmg; }
         // His accent, on his beat: a crack in whatever was built for four-four.
@@ -2293,7 +2306,7 @@ export class BattleModel {
     const hits = move.hits || 1;
     // The finale is staged by the scene (showFinale). A Sync says who it is played with.
     if (source === 'strum') this.fx(actor, 'strum', actor.id, targets);
-    else if (source !== 'finale') this.fx(actor, 'move', move.id, targets, partner ? { partner: partner.uid } : {});
+    else if (source !== 'finale') this.fxPair(actor, partner, move, targets);
     if (move.selfStatus) this.inflict(actor, move.selfStatus.id, move.selfStatus.turns);
     if (move.otherStatus) {
       const o = this.find(move.otherStatus.who);

@@ -2,6 +2,7 @@
 // The battle animations (src/ui/BattleFx.js, src/data/battlefx.json; ARCHITECTURE.md section 8.7), in a real browser:
 //   A. Every action the band can take plays in a real fight: strums, riffs, Syncs, NOISE words, items, commands. Each
 //      one ends by itself, leaves nothing on the screen and puts every sprite back on its mark.
+//      In every Sync the two of them end up beside each other.
 //   B. The same for every enemy skill in the game, and for every status mark, hit spark and grid accent.
 //   C. A fight played with the confirm key: the model's own events reach the player, and between turns nobody is
 //      left holding a pose or off their mark.
@@ -85,6 +86,26 @@ async function main() {
     let r = await page.evaluate(playAll, band);
     check(`A all ${band.length} of the band's actions play, end, and leave the stage as it was`, band.length > 100 && r.played === band.length && r.bad.length === 0, r);
 
+    // Together: how near the pair of each Sync gets, next to how far apart they stand.
+    const pairs = await page.evaluate(async (rows) => {
+      const b = window.__slime.battle, out = [];
+      const view = (id) => [...b.actors.values()].find((v) => v.c.side === 'party' && v.c.id === id);
+      for (const row of rows) {
+        const [v, w] = [view(row.who), view(row.partner)];
+        if (!v || !w) continue;
+        const apart = () => Math.abs(b.fx.feet(v).x - b.fx.feet(w).x);
+        const far = apart();
+        let near = far, on = true;
+        const look = () => { near = Math.min(near, apart()); if (on) requestAnimationFrame(look); };
+        look();
+        await b.fx.preview(row);
+        on = false;
+        out.push({ id: row.id, far, near, met: near <= 40 && near < far });
+      }
+      return out;
+    }, band.filter((x) => x.group === 'SYNCS'));
+    check('A in every Sync the two of them meet', pairs.length >= 7 && pairs.every((x) => x.met), pairs);
+
     // ---- B: the enemies, and the small ones ----
     const foes = Object.entries(data('enemies.json')).flatMap(([id, d]) => Object.entries(d.skills || {}).map(([sid, x]) => ({ kind: 'move', id: sid, who: id, foe: true, target: x.target || 'enemy' })));
     r = await page.evaluate(playAll, foes);
@@ -104,7 +125,7 @@ async function main() {
     const list = await until('the Syncs', (q) => q.menu && q.menu.labels[0] === 'ALL OF THEM');
     await pick(list.menu.labels[1]);
     await until('the menu closed', (q) => !q.open);
-    await page.waitForFunction((n) => window.__slime.battle.fx.count > n && !window.__slime.battle.fx.live.size, n0, { timeout: 10_000 });
+    await page.waitForFunction((n) => window.__slime.battle.fx.count > n && !window.__slime.battle.fx.live.size && [...window.__slime.battle.actors.values()].every((v) => !v.fxHome), n0, { timeout: 10_000 });
     check('D ANIMATIONS -> SYNCS -> the first one plays it once and nobody is hurt', (await page.evaluate(() => window.__slime.battle.fx.count)) === n0 + 1 && (await hp()) === hp0, { hp0, now: await hp() });
 
     // ---- C: a fight, by the confirm key ----
