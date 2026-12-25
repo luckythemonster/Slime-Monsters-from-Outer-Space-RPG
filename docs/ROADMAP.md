@@ -161,7 +161,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | The ledger | a LEDGER page on the band agreement; `vars.stats` dollars, by line | every dollar earned and spent, logged | the invoices from Ch 9 are lines on it; the credits total it |
 | The band photo | a photo per chapter end, composed from the party sprites; a slot on the save row; `blackout` with a shutter | one photo each, rebuilt from the save's flags | one each; Ch 11's has Lucky as an outline; the credits |
 | The pit | crowd sprites that react in the audience row; requests as a toast with a riff id; a heckler | every gig fight with a CROWD meter | every gig fight; Ch 11 STAGE DIVE |
-| Ringing | a low-pass and a ring tone on the music bus for a few seconds after a loud fight; a loudness flag on a battle; earplugs as a worn item | the loud fights flagged; earplugs sold somewhere in Disc 1 | the loud fights flagged |
+| Ringing | a low-pass and a ring tone on the music bus for a few seconds after a loud fight; a loudness flag on a battle; the earplugs the game already has | the loud fights flagged | the loud fights flagged |
 | Phoenix's count | a counter on every `say` of Phoenix's that opens "My brain thinks" | the count, running; the shipped lines counted from the data | the credits; "I think": 1 |
 | Zerkel Pit PunX Fest II | a bill screen; every act's fight callable outside its chapter; the lot as a map | nothing, if act fights stay self-contained | after the Ch 12 credits |
 
