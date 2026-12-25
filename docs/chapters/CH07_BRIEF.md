@@ -10,6 +10,7 @@ Everything story for Chapter 7 lives here: the beats, the build plan, the sidequ
 **Beats**
 1. A frontperson with nothing to front. Shannon: "You said 'we're finding Laserstein.' That's a line. Now block the scene." *(new)*
 2. Lucky's instrument slot reads "—". A drone. Lucky screams the Vanguard's own fine print: "VOID WHERE PROHIBITED BY LAW!" The balloon solidifies into a jagged pink block and swats it out of the air. **TERMS & CONDITIONS**: longer clauses hit harder and cost Breath.
+   On the map it is the same: with no guitar, Lucky's field verb is to shout a clause across a gap and walk over it. A longer clause is a longer bridge and costs more Breath. The blocks stay where they land. *(canon, Lucky: clauses you can stand on; staging is proposal)*
 3. Sticky's parts list: an osmium neck (a crushed Alibi drum machine), plasma-jet strings, laser-bomb pickups, the rusted hubcap of the old van. The van is dead; nobody says it.
 4. Phoenix plays four synth notes that aren't a bassline. "That's a song, man." / "My brain thinks it's a mistake." They keep playing. *(new)* The song finishes in Chapter 12 — on a bass. *(canon, Lucky)*
 5. *Boss.* The hubcap guitar is born mid-fight. It is ugly. Lucky loves it.
@@ -24,6 +25,8 @@ Everything story for Chapter 7 lives here: the beats, the build plan, the sidequ
 - **New:** Lucky with no RIFF. Terms and Conditions: shouted clauses become physical blocks, longer clauses hit
   harder and cost Breath, and the swarm "accepts" any clause used twice. The hubcap guitar is forged mid-fight.
   The save prompt gains READ.
+- **Whole game:** the first pedal is soldered at the forge, from parts in the debris. Phoenix's four notes are the
+  first part added to Kurt's riff, which is the travel music from Chapter 8. This chapter's cover is REPOSSESS.
 - **Plants:** Phoenix's four synth notes, which finish as a bassline in Chapter 12. The voice is already the
   weapon here. Chapter 12 pays that off.
 

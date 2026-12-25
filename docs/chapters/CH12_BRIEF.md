@@ -27,6 +27,9 @@ Everything story for Chapter 12 lives here: the beats, the build plan, the sideq
   The Golden Throne. The fourth-wall break. The ending is V1, "Roll Him Up", with V3's banked crowd underneath:
   `vars.crowdBank` is the Phase 3 damage. The collage behind the elephant deliberately breaks the palette rule.
 - **Reads:** everything. MIGRAINE if MIC CHECK was done. Where Bajonka sits depends on the rider.
+- **Whole game:** They Came from the Sky is sung with the lines from the lyric sheet, one a chapter, in order; a
+  missing line is hummed. Kurt's riff, with every part the band added, is that song. After the credits: Zerkel Pit
+  PunX Fest II, below.
 - **Art rule:** the photo collage is implied, never named, and uses no real person's likeness.
 
 ## Sidequests
@@ -50,6 +53,18 @@ the root notes. When I let go, it does what I do." *(new)* That is GREGGIN', Pho
 **Missed.** The case is blank. Greg's lines are as the bible has them. Nobody finds out.
 
 **Pays.** The reveal, and one jammy. *(new)*
+
+## After the credits: Zerkel Pit PunX Fest II
+
+*(canon, Lucky: the band books its own fest and the player is the promoter. Everything below is proposal.)*
+
+A finished save gains a fourth title option, THE FEST. The Zerkel Pit lot is a map the player can walk. A bill
+screen lists every act the band met, and the player picks who plays and in what order: Rat Fight, Alibi's band, the
+poopoopeepee man with Earl and whoever he has this week, THE FOURTH STATE, Kool Thing, Ignis and his band. Kurt is
+on the board as DISQUALIFIED (EXCESSIVE TONNAGE) and plays from outside the fence. Each set is that act's fight, at
+the level the save ended on, and the Slime Monsters close. The order matters: an act that follows a louder one
+starts with the crowd down. Ryan is not on the bill and nobody asks. Brian files a noise complaint. The fest loses
+money, and the last screen is the ledger: GROSS, and then NET: $0.00.
 
 ## Fourth wall
 

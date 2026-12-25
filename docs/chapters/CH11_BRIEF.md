@@ -37,7 +37,7 @@ Everything story for Chapter 11 lives here: the beats, the build plan, the sideq
   CHAINSAW (many small hits) and DETONATE (her biggest hit, once a fight). The optional MIC CHECK side quest: see
   "Sidequests" below.
 - **Reads:** Chapter 5's precedent page and Chapter 4's bracket board, for her name. Neither is required.
-- **Absent:** Diego, so no TALK.
+- **Absent:** Diego, so no TALK. His part drops out of Kurt's riff for the chapter. The lyric sheet offers one line this chapter and it is blank.
 - **Lucky decides:** bible open question 7.
 
 ## Sidequests

@@ -248,6 +248,41 @@ Numbered on their own; the roadmap and the briefs cite them as "sidequest open q
    somewhere later (the VFW, or the Chapter 12 airlock) so buying it pays off. *What changes:* one line and one
    carry-over row.
 
+## The whole game
+
+Status: the nine things below are *(canon, Lucky)* as things the game has. How each is staged, every number and
+every line is proposal. None is a sidequest: each runs through the critical path or sits in a menu. What each one
+needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP.md`, "Whole-game systems".
+
+- **The lyric sheet.** Once a chapter, at a quiet moment, Lucky writes one line and the player picks it from three.
+  The sheet is a page on the pause menu. In Chapter 12 the lines the player picked are the verses Lucky sings in
+  They Came from the Sky. In Chapter 11, clear, the page offers one option and it is blank. The fourth-wall rules
+  hold: the sheet is paper, and Lucky does not talk to it.
+- **Van talk.** Optional two-person conversations on the drive, a few a chapter: who gets the bench seat, gas
+  station food, whose turn it is to drive. From Chapter 8 they happen on Kurt's shoulder. They use `chatter`, so
+  they never stop the player. Nobody talks to Bajonka, and nobody asks her a question.
+- **Covers.** Beat a boss or a rival act and the band can learn one of its moves as a cover, played badly on purpose. One
+  COVER slot for the band. See `docs/PROGRESSION.md`, "Covers". There is no cover from Dad, Kurt or Pete.
+- **The pedalboard.** In Disc 2 the RIG slot is a pedalboard the band solders from parts found as SCRAP. Brian
+  bought a $2,000 board. This one cost nothing and the band made it. See `docs/PROGRESSION.md`, "Disc 2: built".
+- **The zine.** A scene zine out of Duluth is the game's bestiary. Every enemy the band has fought gets a review,
+  the way a zine reviews bands, and every gig the band plays gets a show review that reflects how the player did. A
+  new issue arrives each chapter and sits on the pause menu. Brian writes to the letters page of every issue after
+  Chapter 1, about volume and property values, signed A CONCERNED REGULAR GUY. No letter and no review mentions
+  what he is. It is the zine that prints "I quit because they suck." in Chapter 8: that issue reaches the band with
+  a page torn out, and Phoenix got to it first. The page is the clipping on Dad's carpet in Chapter 9. Ryan still
+  has no lines: the quote is print, as it always was.
+- **Dad reads the numbers.** The Quarterly Performance Review is one. Dad's balloons quote the save: game overs,
+  missed cues, the riff the player leans on, dollars earned against dollars kept. He wrote the tutorials, so he has
+  the metrics. The counters run from the first chapter. See `docs/chapters/CH09_BRIEF.md`.
+- **Kurt's riff grows.** The Disc 2 travel music is Kurt playing. Each chapter the band adds one part on top:
+  Phoenix's four notes in Chapter 7, the drone in 8, a count-in in 9, the changes in 10. Diego's part drops out in
+  11. In Chapter 12 the parts add up to They Came from the Sky.
+- **Clauses you can stand on.** A shouted clause is a solid block in a fight, and in Chapter 7 it is one on the
+  map too: Lucky's field verb with no guitar. See `docs/chapters/CH07_BRIEF.md`.
+- **Zerkel Pit PunX Fest II.** After the credits the band books its own fest in the Zerkel Pit lot, and the player
+  is the promoter. See `docs/chapters/CH12_BRIEF.md`, "After the credits".
+
 ## Lucky and the fourth wall
 
 Status: Chapter 1's three lines (built), the 312 (DAMAGE) thread and David in the sound booth are *(canon, Lucky)*. Everything else is proposal, every line and mechanic *(new)*. Canon lines it leans on are quoted as they stand in the chapter briefs.
@@ -305,7 +340,7 @@ Each chapter's gags are in its brief, under "Fourth wall". David in the sound bo
 
 ## Decisions (Lucky)
 
-The eight open questions, answered, plus Lucky's later decisions (9 to 39), which supersede 2 and 3 as first written. Each line is what is now canon; every beat it touched above ends with *(canon, Lucky)*.
+The eight open questions, answered, plus Lucky's later decisions (9 to 40), which supersede 2 and 3 as first written. Each line is what is now canon; every beat it touched above ends with *(canon, Lucky)*.
 
 1. **Ryan never comes back.** The structure-lens alternative, without a returning bandmate: the answer to the drummer problem is Sticky on the kit and Lucky counting him in; Ryan's "because they suck" is said off-screen and surfaces only as a zine quote Phoenix hides (Ch 8 stinger), landing on Lucky in Dad's fight (Ch 9). Ch 10's second boss is now THE RETENTION UNIT (the Vanguard's quantized Eternity, beaten on Lucky's changes and Sticky's 13/8), its climax is the fence, and the chapter ends "We have a drummer." Ch 12's Eternity limit break is replaced by Phoenix's root note on Greg's bass (the plumbing). The Tinny Ride Cymbal rides to Ch 10 and is hung on the wire; it never pays off mechanically, on purpose. Ch 2 beat 4 moved to Ch 8–9. Warner still fills in on tour before Sticky; Diego still replaces Brian.
 2. **The Han Solo moment is Bajonka's.** Ch 9, Dad's star-cruiser, a stolen billboard, "is that a dog?", and the beam blown by Lucky's own chord on Lucky's own count-in.
@@ -346,6 +381,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 39), whic
 37. **A name is not a picture.** A real musician's name can be said or written in the game as a reference. No on-screen depiction of a real musician ever goes with their real name: the stand-ins keep their own names, and nothing on screen says who they stand for. Under it, Shannon's heckle in Chapter 3's Dome keeps the comic's "I'm begging you to just play Joni Mitchell!", and her shirt is never legible and never shows a face. Lucky's line at the gala keeps the comic's "Come on, Steve Jobs": it is what Lucky calls Diego in a black turtleneck. He is not a musician, so that name is an exception of Lucky's, and nobody by that name appears. The rule is in `CLAUDE.md`, under "No real people".
 38. **The BAJONKA command is built.** Chapter 1 mentions it in the alley ("That part takes paperwork. She hasn't drawn it up yet." *(new)*), Chapter 2 plants it at the Potato Belt dock, and it is live from Chapter 3. Lucky calls her, something asks whether that is a dog, the lights go out, THUD, and the band agreement is a page longer. Nobody sees her do it. Its rules are in `docs/chapters/CH03_DESIGN.md`, "BAJONKA", and the rider (Chapter 10's brief) builds on it.
 39. **Kool Thing.** The Tall Guitarist's ex-wife is a character, a bassist, and an original composite in the line of four Kims: Gordon, Deal, Coletta and Shattuck. She is a thing. A cool one. She shapeshifts between four moods, each with its own portrait, and the four of them make promises without checking with each other. The alimony pays the bands and nothing else. She wrote the song Alibi sings about her in Chapter 4, for money. No line in Chapter 4 changes. She is in Chapter 9, in THE BASEMENT CIRCUIT, where she is the landlord upstairs. Two of her turn into pixies for her special move. She does not give Phoenix a bass: the first one since the collision is Greg's. Everything about the marriage is invented, and nothing in it comes from a real person's life. Her name is spelled with a K *(Lucky)*. It is a wink at a song title, and nothing on screen points at the song. See `docs/chapters/CH09_BRIEF.md`, "Kool Thing".
+40. **Nine things for the whole game.** The lyric sheet, van talk, covers, the pedalboard, the zine as the bestiary, Dad reading the player's numbers, Kurt's riff growing a part a chapter, clauses you can stand on in Chapter 7, and Zerkel Pit PunX Fest II after the credits. Each is in "The whole game". Staging, numbers and lines are proposal. Lucky does not write to Mom: no card, no letter, nothing addressed to Anozira.
 
 **What the slice picked up (all in the Chapter 1 build).** (a) The [Keep fighting it] / [Let go] choice in THE SET, with `eternityChoice` remembered; [Keep fighting it] holds two more turns and it happens anyway. (b) The quit scene branches on it: [Let go] adds [That wasn't the goo.] [That was me.]; [Keep fighting it] adds [I didn't let go.] [It didn't matter.]. (c) The old-band seeds have no names: Dad's third floor line is "Your little band 'found itself.' In a storage unit. What kind of a brand is that?"; the Pod 3 nameplate is "POD 3. RESERVED. The name is scratched off." with Lucky's "…They're late. They're always late."; the flag is `flags.readPod3`. (d) Ryan's stage fright and the heckle: Brian's "He doesn't gig." exchange in the café, the small captions before the set, the Denim Boy (`npc_denim`, in Palmer's and in the rubble) and his "You guys suck!", and the aftermath captions [Every person in this room was looking at me.] [The guy in denim says we suck.]. (e) Zerkel Pit PunX Fest: its own played scene under THAT SUMMER, between ONE MONTH LATER and ALMOST A YEAR LATER; Ryan says his line, and Lucky gets [Say something] / [Let it go] (`vars.zerkelChoice`, `flags.zerkelLetGo`). (f) Brian's field and battle sprites are the jar; his portraits are still the normal guy; the ultimatum's X-ray is the tiny living room. (g) Onboarding: the beige TIP in the pod bay with "Who's that?" / "That's onboarding.", and every how-to line in the chapter in the same beige (the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, the freefall's X: SKIP). (h) The two corrected cards: "Twenty-six. There was a goose." on the first light rail ride (`flags.railCardCorrected`) and "Eight days." before "Nobody came."
 
@@ -361,10 +397,12 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 39), whic
 6. **The rascal's origin.** *Answered (Lucky):* it was Greg's bass all along, asleep since Chapter 4 (decision 12).
 7. **Diego's postcards.** *Default:* one per save point in Chapter 11, from the old tour stops, with Little Guy along for the ride. *Alternative:* silence until the airlock. *What changes:* whether the player misses him or just notices TALK is gone.
 8. **How David gets there.** *Answered (Lucky):* both. The band can play the VFW on screen in Chapter 8, with David at the board (decision 27), and it is optional. Either way Diego finds him there on the road trip and brings him to the airlock. Still open: whether the stop is ever required (sidequest open question 2).
-9. **Zerkel Pit on screen.** *Answered (Lucky):* it is a scene. The flatbed set is played under the THAT SUMMER card and is the one fight in Chapter 1 the band simply wins; the player feels the victory before Ryan undercuts it. Still open: whether the lot becomes walkable, with a joke on every tile.
+9. **Zerkel Pit on screen.** *Answered (Lucky):* it is a scene. The flatbed set is played under the THAT SUMMER card and is the one fight in Chapter 1 the band simply wins; the player feels the victory before Ryan undercuts it. The lot is walkable after the credits, at Zerkel Pit PunX Fest II (decision 40). Still open: whether it is walkable in Chapter 1 too, with a joke on every tile.
 10. **The rescue's ripples.** *Answered (Lucky):* Lucky rescued Bajonka before the game, from Fuck It Island (decision 31). She beats Lucky to the alley because Pod 1 is missing from the pod bay, and the game never says she took it. Lucky pets her in the alley: "Hey, sweet girl!" The license exchange is settled (decision 31).
 11. **The BAJONKA summon.** *Answered (Lucky):* build it (decision 38). It is built in Chapter 3 and it costs a page per use. Still open, for the specs of Chapters 9 and 10: whether the beam greys it out, and what Branch B strikes through. *Default:* the rider's proposals for both.
 12. **Which planet breaks in Chapter 6.** *Answered (Lucky):* Planet Minnesota (decision 33).
+13. **The zine's name.** *Default:* SCENE REPORT, a name of Clode's. *Alternative:* a name Lucky gives. *What changes:* a masthead and every line that cites it.
+14. **Who writes the lyric lines.** *Default:* Clode drafts three a chapter, tagged *(new)*, and Lucky rewrites them. *Alternative:* Lucky writes all of them. *What changes:* when the lyric sheet can be built.
 
 ## Parked
 
