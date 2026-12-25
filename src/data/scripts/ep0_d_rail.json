@@ -226,7 +226,7 @@
     { "if": "money >= 4", "then": [
       { "choice": [
         { "text": "Pay $4", "then": [
-          { "take": { "money": 4 } },
+          { "take": { "money": 4, "label": "THE BLUE LINE" } },
           { "say": "My brain thinks that was dinner.", "who": "phoenix" },
           { "set": { "flags.farePaid_a": true, "flags.cleared_fare": true } }
         ] },
@@ -273,7 +273,7 @@
     { "if": "money >= 4", "then": [
       { "choice": [
         { "text": "Pay $4", "then": [
-          { "take": { "money": 4 } },
+          { "take": { "money": 4, "label": "THE BLUE LINE" } },
           { "say": "My brain thinks that was dinner again.", "who": "phoenix" },
           { "set": { "flags.farePaid_c": true, "flags.cleared_fare_senior": true } }
         ] },
@@ -572,7 +572,7 @@
     { "if": "money >= 3", "then": [
       { "choice": [
         { "text": "Buy it ($3)", "then": [
-          { "take": { "money": 3 } },
+          { "take": { "money": 3, "label": "A TAPE" } },
           { "give": { "item": "zerkel_tape", "qty": 1 } },
           { "say": "Lucky buys their own tape.\nBajonka will be paid on Tuesday.", "who": "narrator" },
           { "set": { "flags.boughtTape": true } }
