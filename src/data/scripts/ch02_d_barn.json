@@ -150,7 +150,8 @@
     { "sfx": "slime_pop" },
     { "say": "Diego. If you send a cop a 'positive vibration,' I will personally launch you into the sun.", "who": "lucky", "portrait": "lucky_rage" },
     { "sprite": { "who": "player", "sheet": "lucky" } },
-    { "set": { "flags.sawKhakis": true } }
+    { "set": { "flags.sawKhakis": true } },
+    { "if": "!flags.cop2", "then": [ { "set": { "flags.cop2": true } }, { "inc": { "vars.stats.copsSpotted": 1 } }, { "toast": "Cop spotted. That is {var:vars.stats.copsSpotted}." } ] }
   ],
 
   "ch02_stage_steps": [

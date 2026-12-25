@@ -348,6 +348,13 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
 - **Spot the cop.** Cops in bad disguises are a count: one in every chapter, findable, with one line when found.
   Finding one also offers an interaction, and it can start a fight. The player can leave instead. In Chapter 11 it
   flips, and the band is the one in the bad disguise.
+  The count is `vars.stats.copsSpotted`, and a found cop says so once: "Cop spotted. That is 3." Disc 1 has six.
+  Chapter 1 is the green mohawk at Palmer's ("Hello, fellow kids."). Chapter 2 is the khakis in the barn. Chapter 3
+  is the dog in the vest at the gala, the one that does not blink. Chapter 4 is a fan in Lot C *(new)*: a pink
+  mohawk glued on in a line, a festival shirt with the creases from the bag still in it, writing down license
+  plates. He is the one the player can say something to ("Nice hair, officer."), and that is the fight. He leaves
+  the mohawk. Chapter 5 is Kevin, counted when he is seen through the peephole. Chapter 6 is a man in the corner
+  of the hallway *(new)*, gray with ceiling dust up to the sunglasses, being a wall. Nobody fights him.
 - **The route goes around.** Every state is a planet, so the road has exit signs for places the band never plays.
   The exits for Omaha and Chicago are always closed. Management routed around them. Nobody says why, and nobody
   is seen doing the routing.

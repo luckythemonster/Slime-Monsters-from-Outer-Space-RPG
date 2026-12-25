@@ -16,6 +16,9 @@ palette:
   b = #141018     # boots
   m = #39ff8a     # glued-on mohawk (too bright)
   l = #c8ccd4     # sunglass glint / glue line
+# Spot the cop (STORY_BIBLE.md "The whole game"): the same disguise, somewhere else. A fan at the Fest, and a man gray with ceiling dust.
+variant: cop_fan  swap: m=#ff5fd2,t=#f8d820,T=#c89060,u=#f8f8f8
+variant: cop_ash  swap: m=#9aa0a8,t=#5c6068,T=#30303c,u=#9aa0a8,p=#5c6068,P=#30303c,f=#c8ccd4,F=#9aa0a8
 anim: walk_down  frames: 0 1 0 2  fps: 8
 anim: walk_up    frames: 3 4 3 5  fps: 8
 anim: walk_left  frames: 6 7 6 8  fps: 8

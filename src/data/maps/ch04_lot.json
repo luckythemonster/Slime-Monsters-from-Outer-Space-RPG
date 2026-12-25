@@ -233,6 +233,17 @@
         "y": 21,
         "facing": "up"
       }
+    },
+    {
+      "id": "lot_cop",
+      "type": "npc",
+      "sprite": "cop_fan",
+      "x": 27,
+      "y": 14,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_lot_cop",
+      "condition": "!flags.ch04_copDown"
     }
   ],
   "next": [

@@ -4700,6 +4700,147 @@
       }
     ]
   },
+  "cop_ash": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 15,
+    "names": [
+      "down stand",
+      "down step a (right foot lifted)",
+      "down step b (left foot lifted)",
+      "up stand",
+      "up step a (right foot lifted)",
+      "up step b (left foot lifted)",
+      "left stand",
+      "left step a (near leg forward)",
+      "left step b (far leg forward)",
+      "collar_tap a",
+      "collar_tap b (talking)",
+      "mohawk_off (bald, glue line)",
+      "run_holding_mohawk a",
+      "run_holding_mohawk b",
+      "run_holding_mohawk c"
+    ],
+    "anims": [
+      {
+        "key": "cop_ash_walk_down",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_ash_walk_up",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_ash_walk_left",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_ash_walk_right",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "cop_ash_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_ash_idle_up",
+        "frames": [
+          3
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_ash_idle_left",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_ash_idle_right",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "cop_ash_collar_tap",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_ash_mohawk_off",
+        "frames": [
+          11
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_ash_run_holding_mohawk",
+        "frames": [
+          12,
+          13,
+          14,
+          13
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "of": "cop"
+  },
   "cop_b": {
     "type": "spritesheet",
     "frameWidth": 48,
@@ -4764,6 +4905,221 @@
       },
       {
         "key": "cop_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ],
+    "of": "undercover_cop_b"
+  },
+  "cop_fan": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 15,
+    "names": [
+      "down stand",
+      "down step a (right foot lifted)",
+      "down step b (left foot lifted)",
+      "up stand",
+      "up step a (right foot lifted)",
+      "up step b (left foot lifted)",
+      "left stand",
+      "left step a (near leg forward)",
+      "left step b (far leg forward)",
+      "collar_tap a",
+      "collar_tap b (talking)",
+      "mohawk_off (bald, glue line)",
+      "run_holding_mohawk a",
+      "run_holding_mohawk b",
+      "run_holding_mohawk c"
+    ],
+    "anims": [
+      {
+        "key": "cop_fan_walk_down",
+        "frames": [
+          0,
+          1,
+          0,
+          2
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_walk_up",
+        "frames": [
+          3,
+          4,
+          3,
+          5
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_walk_left",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_walk_right",
+        "frames": [
+          6,
+          7,
+          6,
+          8
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "cop_fan_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_idle_up",
+        "frames": [
+          3
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_idle_left",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_idle_right",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "cop_fan_collar_tap",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_mohawk_off",
+        "frames": [
+          11
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_run_holding_mohawk",
+        "frames": [
+          12,
+          13,
+          14,
+          13
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "of": "cop"
+  },
+  "cop_fan_b": {
+    "type": "spritesheet",
+    "frameWidth": 48,
+    "frameHeight": 48,
+    "frames": 7,
+    "names": [
+      "idle a",
+      "idle b (collar tap)",
+      "attack a (baton up)",
+      "attack b (baton swing)",
+      "hurt",
+      "mohawk_off (bald, glue line)",
+      "flee (running, mohawk in hand)"
+    ],
+    "anims": [
+      {
+        "key": "cop_fan_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_b_mohawk_off",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_b_flee",
+        "frames": [
+          6
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_fan_b_ko",
         "frames": [
           5
         ],

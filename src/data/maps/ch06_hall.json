@@ -56,6 +56,7 @@
     {"id": "rack", "type": "object", "sprite": "obj_shoe_rack", "x": 12, "y": 4, "solid": true, "loose": true, "script": "ch06_look_rack"},
     {"id": "phone_table", "type": "object", "x": 12, "y": 8, "solid": true, "script": "ch06_look_phone"},
     {"id": "to_closet", "type": "exit", "x": 2, "y": 3, "w": 1, "h": 1, "to": {"map": "ch06_closet", "x": 7, "y": 8, "facing": "up"}},
-    {"id": "to_apartment", "type": "exit", "x": 15, "y": 10, "w": 1, "h": 1, "to": {"map": "ch06_apartment", "x": 1, "y": 11, "facing": "right"}}
+    {"id": "to_apartment", "type": "exit", "x": 15, "y": 10, "w": 1, "h": 1, "to": {"map": "ch06_apartment", "x": 1, "y": 11, "facing": "right"}},
+    {"id": "hall_cop", "type": "npc", "sprite": "cop_ash", "x": 1, "y": 5, "facing": "right", "behavior": "static", "script": "ch06_hall_cop"}
   ]
 }

@@ -1100,6 +1100,10 @@
         {"do": "text", "at": "actor", "text": "FELLOW KIDS", "color": "yellow", "ms": 300}
       ]
     },
+    "cop_fan": {
+      "baton": "foes.cop.baton",
+      "cuff": "foes.backup_cop.cuff"
+    },
     "backup_cop": {
       "baton": "foes.cop.baton",
       "cuff": [

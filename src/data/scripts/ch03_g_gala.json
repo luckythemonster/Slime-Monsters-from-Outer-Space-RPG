@@ -53,7 +53,8 @@
   ],
 
   "ch03_gala_mop": [
-    { "say": "A dog in a vest. It has a lanyard. The lanyard says SECURITY. The dog does not blink. Dogs blink.", "who": "narrator" }
+    { "say": "A dog in a vest. It has a lanyard. The lanyard says SECURITY. The dog does not blink. Dogs blink.", "who": "narrator" },
+    { "if": "!flags.cop3", "then": [ { "set": { "flags.cop3": true } }, { "inc": { "vars.stats.copsSpotted": 1 } }, { "toast": "Cop spotted. That is {var:vars.stats.copsSpotted}." } ] }
   ],
 
   "ch03_gala_bar": [

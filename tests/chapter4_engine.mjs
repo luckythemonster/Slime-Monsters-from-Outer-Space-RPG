@@ -9,6 +9,7 @@
 // made here, so one failure does not hide the rest.
 //
 //   node tests/chapter4_engine.mjs              (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
+//   G. Spot the cop: the fan in Lot C is counted when looked at, can be left alone, and can be fought.
 //   ONLY=A,C node tests/chapter4_engine.mjs     runs some sections
 //
 // Prints one JSON line and exits non-zero on any failure, console error included.
@@ -532,6 +533,33 @@ async function main() {
       pv = await pitNow();
       check('F NOISE: he is gone, and the five are still there', !pv.heckler && pv.people === 5, pv);
       await fresh(bases.four, 'F out');
+    });
+
+    // ---- G: spot the cop ------------------------------------------------------------------------------------------
+    await section('G', 'spot the cop: the fan in Lot C can be left alone, or not', async () => {
+      await fresh(bases.four, 'G');
+      await ev(() => { const s = window.__slime; s.state.flags.visited_ch04_lot = true; s.explore().runner.exec([{ teleport: { map: 'ch04_lot', x: 25, y: 14, facing: 'right' } }], {}); return true; });
+      let p = await d.drive('G in the lot', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_lot' && idleOnMap(q), { timeout: 30000 });
+      const cop = () => ev(() => { const e = window.__slime.explore().entities.get('lot_cop'); return e ? { sheet: e.sheet, x: e.tileX, y: e.tileY } : null; });
+      const tally = () => ev(() => { const st = window.__slime.state; return { n: st.vars.stats.copsSpotted || 0, found: !!st.flags.cop4, down: !!st.flags.ch04_copDown, scene: window.__slime.scene() }; });
+      let c = await cop();
+      check('G a man with a pink mohawk stands in the corner of Lot C', !!c && c.x === 27 && c.y === 14 && /^cop_fan/.test(c.sheet || ''), c);
+      await shot('g_fan');
+      let m0 = d.menus.length;
+      d.uiPlan.push({ match: (l) => l[0] === 'Leave it', pick: 0 });
+      p = await d.interact(27, 14, 'G the fan');
+      let t = await tally();
+      check('G looking at him counts him, and the choice is to leave it or say something', t.n === 1 && t.found && d.menus.slice(m0).some((m) => m.labels.join() === 'Leave it,Say something' && m.pick === 0), { t, menus: d.menus.slice(m0) });
+      check('G [Leave it]: no fight', t.scene === 'Explore' && !t.down && !!(await cop()), t);
+      d.uiPlan.push({ match: (l) => l[0] === 'Leave it', pick: 1 });
+      brain = 'strum';
+      await ev(() => { window.__slime.dodge = 'all'; return true; });
+      await d.interact(27, 14, 'G the fan again', { settle: false });
+      p = await d.drive('G the fight with the fan', (q) => q.scene === 'Explore' && q.snap.flags.ch04_copDown === true && idleOnMap(q), { timeout: 300000 });
+      t = await tally();
+      check('G [Say something]: he calls it in, the band wins, and he is gone', t.down && !(await cop()) && d.seenLine('cop_fan', 'Dispatch. I have been made.') && d.seenLine('narrator', 'He leaves the mohawk. It is still warm.'), t);
+      check('G he is counted once', t.n === 1, t);
+      brain = 'tune';
     });
 
     const last = await extra();
