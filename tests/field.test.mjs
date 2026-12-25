@@ -29,6 +29,7 @@ import { tabsPage, ledgerPage, dollars } from '../src/engine/Tabs.js';
 import { gradeShow, noteShow, zinePage } from '../src/engine/Zine.js';
 import { ensurePhotos, takePhoto, photoOf, latestPhoto, peekPhotos } from '../src/engine/Photos.js';
 import { lyricChoices, lyricOf, writeLyric, lyricsPage } from '../src/engine/Lyrics.js';
+import { ensureCrateVars, crateView, sawRecords, keepRecord, crateCount } from '../src/engine/Crates.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
 const readJson = (name) => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
@@ -583,6 +584,25 @@ group('the band photo', (check) => {
   check(peek.ch1.wear.lucky.wear === 'x' && peek.ch2 && !peek.ch3, 'a page that is peeked at shows what it holds and what its flags say');
   check(new Set(data.photos.photos.map((p) => p.by)).size === data.photos.photos.length && data.photos.photos.every((p) => p.by && p.by.length <= 32 && !/lucky|phoenix|diego|sticky|bajonka|mom/i.test(p.by)), 'every photo is taken by a different stranger, never the band');
   for (const p of data.photos.photos) check(p.caption.length <= 16 && p.who.length >= 1 && p.who.length <= 4, `photo ${p.chapter}: a caption that fits and four people at most`);
+});
+
+group('crate digging', (check) => {
+  const data = { ...gameData, crates: readJson('crates.json') };
+  const st = state();
+  check(Object.keys(st.vars.crates).length === 0 && crateCount(st).seen === 0, 'a new game has flipped through nothing');
+  check(crateView(st, data, 'nowhere') === null, 'a bin that is not there is not there');
+  const bin = crateView(st, data, 'ch1');
+  check(bin.name === 'DOLLAR BIN' && bin.records.length === 4 && bin.records.filter((r) => r.keeper).length === 1, 'the dollar bin: four records, one worth having');
+  sawRecords(st, data, 'ch1', ['denim_boys', 'denim_boys', 'not_a_record']);
+  check(st.vars.crates.ch1.seen.join() === 'denim_boys', 'a record flipped past is remembered once, and only if it is in the bin');
+  check(keepRecord(st, data, 'ch1', 'denim_boys') === null && !st.vars.crates.ch1.kept, 'a record that is not worth having stays');
+  const got = keepRecord(st, data, 'ch1', 'tape_ch1');
+  check(got && got.item === 'mixtape' && st.vars.crates.ch1.kept === true, 'the keeper comes out and is worth a tape');
+  check(keepRecord(st, data, 'ch1', 'tape_ch1') === null, 'it comes out once');
+  check(crateView(st, data, 'ch1').records.length === 3 && !crateView(st, data, 'ch1').records.some((r) => r.keeper), 'and the bin is one record shorter');
+  check(crateCount(st).seen === 1 && crateCount(st).kept === 1, 'the count: one flipped past, one kept');
+  const old = state(); delete old.vars.crates; ensureCrateVars(old);
+  check(typeof old.vars.crates === 'object', 'a save from before the bins gets an empty one');
 });
 
 group('the lyric sheet', (check) => {

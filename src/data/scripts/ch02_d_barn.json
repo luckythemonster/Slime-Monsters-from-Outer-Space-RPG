@@ -108,6 +108,11 @@
     { "say": "The tiller is in drop D.", "who": "croprot" }
   ],
 
+  "ch02_barn_crate": [
+    { "say": "A crate under the swap table. Records from bands that came through.", "who": "narrator" },
+    { "crate": "ch2" }
+  ],
+
   "ch02_barn_swap": [
     { "say": "The swap table. Gear from bands that came through. They left in a hurry.", "who": "narrator" },
     { "shop": "ch02_swap" },

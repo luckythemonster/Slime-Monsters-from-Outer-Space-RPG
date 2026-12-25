@@ -13,6 +13,7 @@ import zine from '../data/zine.json';
 import riffs from '../data/riffs.json';
 import photos from '../data/photos.json';
 import lyrics from '../data/lyrics.json';
+import crates from '../data/crates.json';
 
 const mapModules = import.meta.glob('/src/data/maps/*.json', { eager: true, import: 'default' });
 const scriptModules = import.meta.glob('/src/data/scripts/*.json', { eager: true, import: 'default' });
@@ -35,6 +36,7 @@ const pngUrls = import.meta.glob('/assets/generated/*.png', { eager: true, query
  * @property {object} shops shops.json
  * @property {object} tabs tabs.json: the sidequest tabs and LINER NOTES credits the TABS page lists (engine/Tabs.js)
  * @property {object} riffs riffs.json: every riff, the covers among them (engine/Covers.js)
+ * @property {object} crates crates.json: the record bins, a chapter each (engine/Crates.js)
  * @property {object} lyrics lyrics.json: the three lines Lucky can write in each chapter (engine/Lyrics.js)
  * @property {object} photos photos.json: who is in the band photo at each chapter's end (engine/Photos.js)
  * @property {object} zine zine.json: every issue of Δ TRANSMISSION, the bestiary (engine/Zine.js)
@@ -96,7 +98,7 @@ export function loadData() {
 
   const assetUrl = (file) => pngUrls[`/assets/generated/${file}`] || null;
 
-  registry = { characters, items, equipment, enemies, encounters, start, shops, tabs, zine, riffs, photos, lyrics, npcs, speakers, maps, scripts, manifest, assetUrl };
+  registry = { characters, items, equipment, enemies, encounters, start, shops, tabs, zine, riffs, photos, lyrics, crates, npcs, speakers, maps, scripts, manifest, assetUrl };
   return registry;
 }
 
