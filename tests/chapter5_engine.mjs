@@ -447,7 +447,8 @@ async function main() {
       let p = null;
       for (let i = 0; i < 100 && !(p && menu(p)); i++) { p = await probe(); await sleep(20); }
       check('I Options has a new row', menu(p) && menu(p).labels.includes('NOTARIZE'), menu(p) && menu(p).labels);
-      for (let i = 0; i < 5; i++) await press('down');
+      // It is under every setting the page has (CLICK and TELL came after this was written), so count the rows.
+      for (let i = 0; i < menu(p).labels.indexOf('NOTARIZE'); i++) await press('down');
       await sleep(60);
       p = await probe();
       const on = menu(p);

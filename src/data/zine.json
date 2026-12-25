@@ -1,0 +1,48 @@
+{
+  "masthead": "Δ TRANSMISSION",
+  "from": "DULUTH. FREE. TAKE ONE.",
+  "issues": [
+    {
+      "n": 1,
+      "chapter": 1,
+      "shows": [
+        {
+          "encounter": "ep0_zerkel",
+          "name": "ZERKEL PIT PUNX FEST",
+          "great": "Four of them, mid-bill. Nobody missed a change. The pit moved without being asked. Best set of the day, and they looked surprised.",
+          "fine": "Four of them, mid-bill. Some of it landed. The pit moved when it was told to. We would go again.",
+          "rough": "Four of them, mid-bill. Half the band fell over. They finished anyway. Points for finishing."
+        },
+        {
+          "encounter": "ep0_palmers_set",
+          "name": "PALMER'S",
+          "great": "Tight, start to finish. Then the drums did something and the ceiling left. No encore. No Palmer's.",
+          "fine": "Fine, until the drums did something and the ceiling left. We were told there was a bar here.",
+          "rough": "Sloppy. Then the roof came off. Our reviewer blames the band for both."
+        }
+      ],
+      "reviews": {
+        "drone": "One note, held. Says it is from HR. Left a pamphlet in the pit. Nobody danced.",
+        "slush": "Local. Slow. Mostly road salt. Plays every block from November to April. We are tired.",
+        "goose": "Headlined the parking lot. Will not share a bill. Hissed through three songs. Tightest act this month.",
+        "scooter": "Came as a pack. No songs, only the bell. Left without loading out.",
+        "analyst": "Stood at the back and took notes. That is not a set. Do not book.",
+        "billboard": "Hums in a key that does not exist. Great lights. No hooks.",
+        "whrnnng": "Feedback with a name. Opened for itself. Blame the guitar player.",
+        "thud_thud": "Two hits and a wait. Two hits and a wait. Blame the drummer.",
+        "chorus": "Catchy. It came back four times. We still have it. Send help.",
+        "cop": "New guy in the pit. The jacket still has the tag on. Knew none of the words. Asked who was in charge.",
+        "backup_cop": "Showed up late for the first guy. Same jacket. Same tag.",
+        "folded_arms": "At every show. The arms stay folded. Wants to like you. Will not say so.",
+        "fare": "Works the train. One song, and it is TICKETS. Paid by the head.",
+        "fare_senior": "Same act, bigger hat. Got promoted for it.",
+        "fare_trainee": "First show. Dropped the clipboard. We clapped.",
+        "unattended_bag": "Sat on the platform for the whole set. Somebody said it said something.",
+        "pigeon": "Rides free. Three notes, every stop. Draws better than most of this issue.",
+        "all_hands": "Forty people on one call. All of them muted. Ran long.",
+        "completist": "Has every tape. Has heard of you. Will not say so. Flips through your bin and leaves."
+      },
+      "letters": []
+    }
+  ]
+}

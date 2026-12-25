@@ -8,6 +8,7 @@ import { BattleModel } from './BattleModel.js';
 import { makeRng } from './rng.js';
 import { meterCarryover } from './formulas.js';
 import { BATTLE_SCRIPTS } from './scripts/index.js';
+import { noteShow } from '../Zine.js';
 import { STAT_KEYS, EQUIP_SLOTS, levelStats } from '../Party.js';
 
 // The stat list and the level→base-stats rule live in Party.js (one source of truth); re-exported
@@ -242,6 +243,11 @@ export function applyResults(state, model) {
     if (k === 'riffs') for (const [id, uses] of Object.entries(n)) state.stat(`riffs.${id}`, uses);
     else if (n) state.stat(k, n);
   }
+  // The zine (engine/Zine.js): who the band has now met, and how the gig went if this was one.
+  noteShow(state, model.data && model.data.zine, {
+    encounterId: model.encounterId, enemies: (model.combatants || []).filter((c) => c.side === 'enemy').map((c) => c.id),
+    result, down: model.party().filter((c) => !c.guest && c.ko).length, cuesHit: (model.stats || {}).cuesHit || 0, cuesMissed: (model.stats || {}).cuesMissed || 0,
+  });
   const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed], ringing: ringsAfter(state, model) };
   if (result === 'win' && model.rewards) {
     const r = model.rewards;

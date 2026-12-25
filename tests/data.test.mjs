@@ -332,6 +332,24 @@ group('maps', (check) => {
     const have = (maps[id].words || []).map((w) => w.word);
     check(want.every((w) => have.includes(w)), `${id}: ${want.join(', ').toUpperCase()} stayed where it landed`);
   }
+  // The zine (src/data/zine.json, src/engine/Zine.js): every review is of an enemy the game has, every show is an
+  // encounter with all three grades written, and no issue reviews a dev-room enemy or the same act twice.
+  const zine = readJson(path.join(DATA, 'zine.json'));
+  check(zine.masthead === 'Δ TRANSMISSION', `zine.json: the masthead is Δ TRANSMISSION (${zine.masthead})`);
+  const reviewed = new Set();
+  for (const issue of zine.issues || []) {
+    check(Number.isInteger(issue.n) && Number.isInteger(issue.chapter) && issue.chapter >= 1 && issue.chapter <= 12, `zine issue ${issue.n}: a number and a chapter`);
+    for (const [id, text] of Object.entries(issue.reviews || {})) {
+      check(!!enemies[id] && !id.startsWith('dev_') && !reviewed.has(id) && typeof text === 'string' && text.length > 0 && !text.includes('—'), `zine issue ${issue.n}: the review of ${id}`);
+      reviewed.add(id);
+    }
+    for (const s of issue.shows || []) {
+      check(!!encounters[s.encounter] && !!s.name && ['great', 'fine', 'rough'].every((g) => typeof s[g] === 'string' && s[g].length > 0), `zine issue ${issue.n}: the show review of ${s.encounter}`);
+    }
+    for (const l of issue.letters || []) check(typeof l.text === 'string' && typeof l.from === 'string', `zine issue ${issue.n}: a letter and who signed it`);
+  }
+  const CH1_ACTS = ['drone', 'slush', 'goose', 'scooter', 'analyst', 'billboard', 'whrnnng', 'thud_thud', 'chorus', 'cop', 'backup_cop', 'folded_arms', 'fare', 'fare_senior', 'fare_trainee', 'unattended_bag', 'pigeon', 'all_hands', 'completist'];
+  check(CH1_ACTS.every((id) => zine.issues[0].reviews[id]), `zine issue 1 reviews every act in Chapter 1 (${CH1_ACTS.filter((id) => !zine.issues[0].reviews[id]).join()})`);
   // The route goes around (docs/STORY_BIBLE.md "The whole game"): on every road, the exits for Omaha and Chicago are closed.
   for (const road of ['ch02_lanes']) {
     const m = maps[road];

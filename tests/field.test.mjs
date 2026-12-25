@@ -26,6 +26,7 @@ import { evaluate } from '../src/engine/Conditions.js';
 import { GameState } from '../src/engine/GameState.js';
 import { LEDGER_MAX, LEDGER_EARLIER, favoriteRiff, ledgerTotals } from '../src/engine/Stats.js';
 import { tabsPage, ledgerPage, dollars } from '../src/engine/Tabs.js';
+import { gradeShow, noteShow, zinePage } from '../src/engine/Zine.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
 const readJson = (name) => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
@@ -442,6 +443,32 @@ group('the LEDGER sheet: on the clipboard from the day there is a clipboard', (c
   page.ledger.lines[0].a = 999;
   check(st.vars.ledger[0].a === start, 'the page is a copy: it cannot write on the ledger');
   check(dollars(65, true) === '+$65' && dollars(-6, true) === '-$6' && dollars(0) === '$0' && dollars(12) === '$12', 'amounts are written the way the game writes money');
+});
+
+group('the zine: an issue a chapter, a review for every act the band has met', (check) => {
+  const zine = readJson('zine.json');
+  const enemies = readJson('enemies.json');
+  const st = new GameState(gameData, null).newGame();
+  check(st.vars.zine.since === 1 && zinePage(st, zine, enemies).any === false, 'a new game keeps the record from Chapter 1, and holds no issue yet');
+  check(noteShow(st, zine, { encounterId: 'ep0_street_goose', enemies: ['goose', 'goose'], result: 'win' }) === null && st.vars.zine.fought.goose === true, 'a street fight is not a gig, and the goose has been met');
+  check(gradeShow({ result: 'win', down: 0, cuesHit: 3, cuesMissed: 1 }) === 'great' && gradeShow({ result: 'win', down: 1 }) === 'fine' && gradeShow({ result: 'win', down: 0, cuesHit: 1, cuesMissed: 4 }) === 'fine', 'great is nobody down and more cues hit than missed; fine is the rest');
+  check(gradeShow({ result: 'win', down: 2 }) === 'rough' && gradeShow({ result: 'lose' }) === 'rough', 'rough is two down, or a loss');
+  check(noteShow(st, zine, { encounterId: 'ep0_zerkel', enemies: ['folded_arms'], result: 'win', down: 2 }) === 'rough', 'a gig is graded');
+  noteShow(st, zine, { encounterId: 'ep0_zerkel', enemies: [], result: 'win', down: 0 });
+  check(st.vars.zine.shows.ep0_zerkel === 'great', 'and the last time through is the one in print');
+  check(zinePage(st, zine, enemies).any === false, 'the issue has not come yet');
+  st.set('flags.ch1Complete', true);
+  const page = zinePage(st, zine, enemies);
+  const one = page.issues[0];
+  check(page.any && page.masthead === 'Δ TRANSMISSION' && page.issues.length === 1 && one.n === 1, 'Issue 1 of Δ TRANSMISSION comes when Chapter 1 is finished');
+  check(one.reviews.map((r) => r.id).join() === 'goose,folded_arms' && one.reviews[0].name === 'CANADA GOOSE' && one.reviews[0].text === zine.issues[0].reviews.goose, 'it reviews the acts the band met, and nobody else');
+  check(one.shows.length === 1 && one.shows[0].name === 'ZERKEL PIT PUNX FEST' && one.shows[0].grade === 'great' && one.shows[0].text === zine.issues[0].shows[0].great, 'and the gig it played, at the grade it earned');
+  const back = new GameState(gameData, null).fromJSON(JSON.parse(JSON.stringify(st.toJSON())));
+  check(back.vars.zine.fought.goose === true && back.vars.zine.shows.ep0_zerkel === 'great' && back.vars.zine !== st.vars.zine, 'the record rides in the save');
+  // A save from before the zine: the chapter it finished has no record, so the issue prints everything.
+  const old = new GameState(gameData, null).fromJSON({ ...JSON.parse(JSON.stringify(st.toJSON())), chapter: 2, vars: {} });
+  const oldOne = zinePage(old, zine, enemies).issues[0];
+  check(old.vars.zine.since === 2 && oldOne.reviews.length === Object.keys(zine.issues[0].reviews).length && oldOne.shows.length === 2 && oldOne.shows.every((s) => s.grade === 'fine'), 'an old save gets the whole back issue, every show fine');
 });
 
 group('the counters: the ledger, Phoenix\'s count, the riff the player leans on', (check) => {

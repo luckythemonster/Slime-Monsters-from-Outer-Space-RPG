@@ -4,6 +4,7 @@ import { Party } from './Party.js';
 import { Inventory } from './Inventory.js';
 import { SAVE_PREFIX, SAVE_SLOTS } from '../config.js';
 import { bump, ensureStats, logMoney, noteLine } from './Stats.js';
+import { ensureZine } from './Zine.js';
 
 export const SAVE_VERSION = 2;
 
@@ -135,6 +136,7 @@ export class GameState {
     if (s.flags) Object.assign(this.flags, s.flags);
     if (s.vars) Object.assign(this.vars, s.vars);
     ensureStats(this);
+    ensureZine(this);
     return this;
   }
 
@@ -236,9 +238,10 @@ export class GameState {
     this.flags = { ...(obj.flags || {}) };
     this.vars = { ...(obj.vars || {}) };
     // The counters are nested: copy them, so the game never writes into the object it was loaded from.
-    for (const k of ['stats', 'ledger']) if (this.vars[k] && typeof this.vars[k] === 'object') this.vars[k] = JSON.parse(JSON.stringify(this.vars[k]));
+    for (const k of ['stats', 'ledger', 'zine']) if (this.vars[k] && typeof this.vars[k] === 'object') this.vars[k] = JSON.parse(JSON.stringify(this.vars[k]));
     this.money = obj.money || 0;
     ensureStats(this);
+    ensureZine(this);
     this.party.fromJSON(obj.party, obj.roster);
     this.inventory.fromJSON(obj.inventory);
     this.meter = obj.meter || 0;
