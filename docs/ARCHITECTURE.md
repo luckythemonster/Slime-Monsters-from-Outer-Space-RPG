@@ -662,6 +662,12 @@ and `decide()` holds the enemy to it).
 - **Stage bars.** `model.setStageBar('left' | 'right', { label, value, max, at } | null)`: two bars across the stage a script owns (SHIELD,
   DONENESS). `at: 'top'` hangs one under the TOON meter, for a fight whose enemy talks (CROWD), because its bubble needs the lip.
   Event: `stageBar`.
+- **The pit.** `makePit({ add })` (`src/engine/battle/Pit.js`) is for a script that owns a CROWD meter: the script calls
+  `pit.round`, `pit.action` and `pit.roundEnd` from its own hooks, `add(m, n)` moves its meter, and `pit.net` is what the pit
+  has paid and cost. It opens at Toon 2 (`PIT.toon`), asks for a riff on its even rounds (`pitRiffs`, turned by the round, no
+  dice; `PIT.pay`), and is heckled on the odd ones (`PIT.heckle`, unless a party NOISE that round). The script sets `m.pit`.
+  Events: `pit` (`{ request, who, name }`) and `stage` with `fx: 'pit'` and `act` open, request, cheer, heckle, hush, laugh or
+  settle, which `BattleScene.playPit` draws (`scene.pitView` is the test hook).
 - **SPLATTER and the Syncs.** A riff with `"notSlime": true` can only target a member who is not slime (`traits.slime` on the record),
   with the gray reason "Everyone is slime." `"keepTurn": true` with `"once": "round"` is free and keeps the turn once a round.
   `allyStatus` puts a status on the target. A Sync with `"parts": [riff, riff]` needs each partner to own their part; a member with

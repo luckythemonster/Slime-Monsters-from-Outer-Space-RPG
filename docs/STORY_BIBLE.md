@@ -256,12 +256,15 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
 
 - **The lyric sheet.** Once a chapter, at a quiet moment, Lucky writes one line and the player picks it from three. The lines are Lucky's own: Lucky writes every one of them.
   The sheet is a page on the pause menu. In Chapter 12 the lines the player picked are the verses Lucky sings in
-  They Came from the Sky. In Chapter 11, clear, the page offers one option and it is blank. The fourth-wall rules
+  They Came from the Sky! In Chapter 11, clear, the page offers one option and it is blank. The fourth-wall rules
   hold: the sheet is paper, and Lucky does not talk to it.
-- **The setlist.** *(canon, Lucky: the songs carry the real band's titles. The titles are Lucky's to give.)*
-  Before a gig the player orders three or four songs on a paper plate. Each song changes its round: the fast one,
-  the long one, the one nobody has practiced. Until Lucky gives the titles the plate has blank lines. Numbers are
-  proposal.
+- **The setlist.** *(canon, Lucky: the songs carry the real band's titles, and these seven are them.)* Monsters,
+  The Eclipse of Liberation, Red Star Vanguard, Vermis Aeternus, Inflation, Spud Nothin', They Came from the Sky!
+  Before a gig the player orders three or four of them on a paper plate. Each song changes its round: the fast
+  one, the long one, the one nobody has practiced. Monsters is the song the band opens with in Chapter 2, and They
+  Came from the Sky! is the one Chapter 12 ends on, so it is not on a plate before then. Two of the titles are also
+  the names of the two sides of the war. Nobody in the band remarks on it. Which song does what, and the numbers,
+  are proposal.
 - **Van talk.** Optional two-person conversations on the drive, a few a chapter: who gets the bench seat, gas
   station food, whose turn it is to drive. From Chapter 8 they happen on Kurt's shoulder. They use `chatter`, so
   they never stop the player. Nobody talks to Bajonka, and nobody asks her a question.
@@ -282,7 +285,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   the metrics. The counters run from the first chapter. See `docs/chapters/CH09_BRIEF.md`.
 - **Kurt's riff grows.** The Disc 2 travel music is Kurt playing. Each chapter the band adds one part on top:
   Phoenix's four notes in Chapter 7, the drone in 8, a count-in in 9, the changes in 10. Diego's part drops out in
-  11. In Chapter 12 the parts add up to They Came from the Sky.
+  11. In Chapter 12 the parts add up to They Came from the Sky!
 - **Clauses you can stand on.** A shouted clause is a solid block in a fight, and in Chapter 7 it is one on the
   map too: Lucky's field verb with no guitar. See `docs/chapters/CH07_BRIEF.md`.
 - **Zerkel Pit PunX Fest II.** After the credits the band books its own fest in the Zerkel Pit lot, and the player
@@ -309,7 +312,11 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   DAY 31, and NO GUITAR, where Phoenix is a puddle. Bajonka is in all six.
 - **The pit.** The crowd in a gig fight is a third party the player can see. At Toon 2 a pit opens. People shout
   requests, and playing the riff they asked for pays CROWD. A heckler costs it. Jim's STAGE DIVE in Chapter 11 lands
-  in it. Only fights with a CROWD meter have one.
+  in it. Only fights with a CROWD meter have one. As built *(new)*: five people with their backs to the room, at
+  the lip of the stage. Every other round one of them shouts for a riff the band knows, and the name stays under
+  their feet for two rounds. On the rounds between, somebody at the back shouts "TURN IT DOWN!" and costs CROWD at
+  the end of the round, unless the band plays a NOISE first. What the pit paid and cost goes in the crowd bank.
+  Disc 1 has one fight with a CROWD meter, the poopoopeepee man's, so Disc 1 has one pit.
 - **Ringing.** After a very loud fight the next map's music is muffled for a few seconds, with a faint ring over
   it. Earplugs prevent it, on Lucky: the player hears through them. The gigs and the loudest bosses are the very
   loud fights. It costs nothing but the sound. Nobody explains it.
@@ -460,7 +467,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 43), whic
 40. **Twenty-six things for the whole game.** The lyric sheet, van talk, covers, the pedalboard, the zine as the bestiary, Dad reading the player's numbers, Kurt's riff growing a part a chapter, clauses you can stand on in Chapter 7, Zerkel Pit PunX Fest II after the credits, the merch table, the ledger, Phoenix's count, the band photo, the pit, ringing, words stay where they land, the shoulder, newsreels, the neighbors, spot the cop, the route goes around, crate digging, blue birds early, second pressing, the click track with a second tell, and the longbox. Lucky also picked one thing for each of Chapters 8 to 12. Each is in its chapter's brief: the tooth-radio and the poster, try before you can't buy, FREEZING, the cell block, and the gallery. The interaction that can start a fight is Lucky's addition. Each is in "The whole game". Staging, numbers and lines are proposal. Lucky does not write to Mom: no card, no letter, nothing addressed to Anozira.
 41. **The zine is Δ TRANSMISSION, and Lucky writes the lyrics.** The masthead uses the capital Greek letter. People say "Delta Transmission." Every line on the lyric sheet is Lucky's. Clode does not draft them.
 42. **Nine Mikes.** Lucky: eight minor NPCs through the game are named Mike, Mikes I to VIII, and a player who finds all eight finds a ninth somewhere else: Mike IX of Eyehategod. Mikes I to VIII are original characters. How Mike IX shows up is Lucky's to say, because he is a real musician and "a name is not a picture" covers him. Lucky's answer: he is named and never drawn. He is behind a door or in the dark, and all the player gets is his name and a voice. No sprite, no portrait.
-43. **Six answers from the ideas list.** The setlist is in, and its songs carry the real band's titles, which Lucky gives. The band photo is taken by somebody else each chapter: a fan, someone taking a picture of something nearby, a prison guard. The pedal circuits are Lucky's thirteen: fuzz, octave fuzz, germanium fuzz, overdrive, transparent overdrive, distortion, chorus, vibrato, boost, crackly boost, compressor, preamp and EQ. Seven of the crate's records are Lucky's, each with a cover that nods to the record it is a joke about; they are listed under "Crate digging". The longbox has six covers for the issues that exist and six for the ones that never got drawn. Lucky does not like their Mom, which is why no card is ever sent.
+43. **Six answers from the ideas list.** The setlist is in, and its songs carry the real band's seven titles, listed under "The setlist". The band photo is taken by somebody else each chapter: a fan, someone taking a picture of something nearby, a prison guard. The pedal circuits are Lucky's thirteen: fuzz, octave fuzz, germanium fuzz, overdrive, transparent overdrive, distortion, chorus, vibrato, boost, crackly boost, compressor, preamp and EQ. Seven of the crate's records are Lucky's, each with a cover that nods to the record it is a joke about; they are listed under "Crate digging". The longbox has six covers for the issues that exist and six for the ones that never got drawn. Lucky does not like their Mom, which is why no card is ever sent.
 
 **What the slice picked up (all in the Chapter 1 build).** (a) The [Keep fighting it] / [Let go] choice in THE SET, with `eternityChoice` remembered; [Keep fighting it] holds two more turns and it happens anyway. (b) The quit scene branches on it: [Let go] adds [That wasn't the goo.] [That was me.]; [Keep fighting it] adds [I didn't let go.] [It didn't matter.]. (c) The old-band seeds have no names: Dad's third floor line is "Your little band 'found itself.' In a storage unit. What kind of a brand is that?"; the Pod 3 nameplate is "POD 3. RESERVED. The name is scratched off." with Lucky's "…They're late. They're always late."; the flag is `flags.readPod3`. (d) Ryan's stage fright and the heckle: Brian's "He doesn't gig." exchange in the café, the small captions before the set, the Denim Boy (`npc_denim`, in Palmer's and in the rubble) and his "You guys suck!", and the aftermath captions [Every person in this room was looking at me.] [The guy in denim says we suck.]. (e) Zerkel Pit PunX Fest: its own played scene under THAT SUMMER, between ONE MONTH LATER and ALMOST A YEAR LATER; Ryan says his line, and Lucky gets [Say something] / [Let it go] (`vars.zerkelChoice`, `flags.zerkelLetGo`). (f) Brian's field and battle sprites are the jar; his portraits are still the normal guy; the ultimatum's X-ray is the tiny living room. (g) Onboarding: the beige TIP in the pod bay with "Who's that?" / "That's onboarding.", and every how-to line in the chapter in the same beige (the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, the freefall's X: SKIP). (h) The two corrected cards: "Twenty-six. There was a goose." on the first light rail ride (`flags.railCardCorrected`) and "Eight days." before "Nobody came."
 
