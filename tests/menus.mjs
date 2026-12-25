@@ -305,7 +305,7 @@ async function main() {
     await page.evaluate(() => { window.__photoDone = false; window.__slime.explore().runner.exec([{ photo: 4, ms: 1500 }], {}).then(() => { window.__photoDone = true; }); return true; });
     await sleep(1100);
     let ph = await photoSnap();
-    check('L the shutter: Chapter 4, four of them and the dog', ph.last && ph.last.chapter === 4 && ph.last.who.join() === 'sticky,lucky,phoenix,diego' && ph.last.dog === true, ph.last);
+    check('L the shutter: Chapter 4, four of them and the dog', ph.last && ph.last.chapter === 4 && ph.last.who.join() === 'sticky,lucky,phoenix,diego' && ph.last.dog === true && ph.last.by === 'A FAN', ph.last);
     await shot('menus_photo');
     for (let i = 0; i < 100 && !(await page.evaluate(() => window.__photoDone)); i++) await sleep(100);
     const kept = await page.evaluate(() => Object.keys(window.__slime.state.vars.photos).sort());

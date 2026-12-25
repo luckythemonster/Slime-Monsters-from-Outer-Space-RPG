@@ -421,8 +421,10 @@ slot reads SYNTH. Lucky's reads a dash. *(canon, Lucky)*
 - **The pedalboard.** *(canon, Lucky: the band builds its pedals. Parts, circuits and numbers are proposal, and
   Lucky builds real ones, so they are Lucky's to correct.)* In Disc 2 the RIG slot is a board with three spaces. A
   pedal is a blank board and two or three parts found as SCRAP: a pot, a cap, a diode, a transistor. The parts
-  decide the circuit, by type and never by brand: fuzz, delay, chorus, tremolo. The order on the board matters: fuzz
-  into delay repeats the hit, and delay into fuzz smears it across the stage. A wrong build still works. It works
+  decide the circuit, by type and never by brand. The thirteen circuits are Lucky's *(canon, Lucky)*: fuzz, octave
+  fuzz, germanium fuzz, overdrive, transparent overdrive, distortion, chorus, vibrato, boost, crackly boost,
+  compressor, preamp and EQ. The order on the board matters: a boost into a fuzz hits harder, and a fuzz into a
+  boost is only louder. A wrong build still works. It works
   wrong, and the menu says what it does and not what it was meant to be. WELD is where pedals are built and moved.
   Mark and sticker rules are unchanged.
 - Nothing in Disc 2 is sold. Planet California is a mall that ate a mall and the band cannot afford any of it.

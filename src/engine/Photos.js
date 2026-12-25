@@ -50,7 +50,7 @@ export function takePhoto(state, data, chapter) {
 }
 
 /**
- * One photo, ready to draw: `{ chapter, caption, wall, floor, dog, who: [{ id, sheet, frame, equip }] }`, or null
+ * One photo, ready to draw: `{ chapter, caption, by, wall, floor, dog, who: [{ id, sheet, frame, equip }] }`, or null
  * when the record has none for that chapter.
  */
 export function photoOf(photos, data, chapter) {
@@ -61,6 +61,7 @@ export function photoOf(photos, data, chapter) {
   return {
     chapter,
     caption: def.caption || '',
+    by: def.by || '',
     wall: def.wall || '#24386c',
     floor: def.floor || '#141018',
     dog: !!def.dog,

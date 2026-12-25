@@ -580,6 +580,7 @@ group('the band photo', (check) => {
   const raw = { flags: { ch1Complete: true, ch2Complete: true }, vars: { photos: { ch1: { wear: { lucky: { wear: 'x' } } } } } };
   const peek = peekPhotos(raw);
   check(peek.ch1.wear.lucky.wear === 'x' && peek.ch2 && !peek.ch3, 'a page that is peeked at shows what it holds and what its flags say');
+  check(new Set(data.photos.photos.map((p) => p.by)).size === data.photos.photos.length && data.photos.photos.every((p) => p.by && p.by.length <= 32 && !/lucky|phoenix|diego|sticky|bajonka|mom/i.test(p.by)), 'every photo is taken by a different stranger, never the band');
   for (const p of data.photos.photos) check(p.caption.length <= 16 && p.who.length >= 1 && p.who.length <= 4, `photo ${p.chapter}: a caption that fits and four people at most`);
 });
 

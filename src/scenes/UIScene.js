@@ -256,7 +256,7 @@ export default class UIScene extends Phaser.Scene {
   /** The band photo at a chapter's end: black, a shutter, the print for `ms`, gone (ui/Photo.js). */
   photo(photo, ms = 2200) {
     const card = new PhotoCard(this);
-    this.lastPhoto = photo ? { chapter: photo.chapter, caption: photo.caption, who: photo.who.map((w) => w.sheet), dog: photo.dog } : null;
+    this.lastPhoto = photo ? { chapter: photo.chapter, caption: photo.caption, by: photo.by, who: photo.who.map((w) => w.sheet), dog: photo.dog } : null;
     return this._runModal(card, () => card.show(photo, ms));
   }
 

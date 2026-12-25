@@ -150,6 +150,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Thing | Needs | Chapters 1 to 6 owe | Chapters 7 to 12 |
 |---|---|---|---|
 | The lyric sheet | a LYRICS page on the pause menu; a three-way `choice` that writes `vars.lyrics[n]` | one short scene each | one scene each; Ch 11's is blank; Ch 12 sings them |
+| The setlist | a paper-plate page before a gig; three or four songs in the player's order; a round modifier per song; titles from Lucky | not built; waits for the titles | every gig |
 | Van talk | `chatter` with `once` (`src/engine/Chatter.js`); the van maps, when the band is in them | two talks each on the drives that exist: `ch02_van` in orbit after the barn (the bench, the wheel), `ch03_van` the next night (the cheese pump, the floor). Chapters 4 to 6 have no drive | Kurt's shoulder from Ch 8 |
 | Covers | a COVER slot on the band (`src/engine/Covers.js`, `vars.covers`, `vars.cover`); one riff per boss or rival, marked `cover` in `riffs.json`; a COVER row on the clipboard at a save | built: SIREN, SHHHH, SWING, AUDIT, DEDUCTIBLE | Ch 7 and Ch 10 give one |
 | The pedalboard | parts as SCRAP; a board page in WELD; order on the board | nothing | Ch 7 on |
@@ -159,7 +160,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Clauses you can stand on | a field verb that places a block for a Breath cost | nothing | Ch 7 |
 | The merch table | a three-way `choice` that writes `vars.merch[n]`; a crowd sprite layer per design | Ch 4 has the table (`ch04_band_table`, on the grounds) and Lot C wears the pick; Ch 5 and 6 have no gig | one design each; Ch 12's crowd wears them all |
 | The ledger | a LEDGER page on the band agreement; `vars.stats` dollars, by line | every dollar earned and spent, logged | the invoices from Ch 9 are lines on it; the credits total it |
-| The band photo | a photo per chapter end, composed from the party sprites; a slot on the save row; `blackout` with a shutter | one photo each, in `src/data/photos.json`; a save from before them gets one for every chapter it finished | one each; Ch 11's has Lucky as an outline; the credits |
+| The band photo | a photo per chapter end, composed from the party sprites; `by` says which stranger took it, under the print; a slot on the save row; `blackout` with a shutter | one photo each, in `src/data/photos.json`; a save from before them gets one for every chapter it finished | one each; Ch 11's has Lucky as an outline; the credits |
 | The pit | crowd sprites that react in the audience row; requests as a toast with a riff id; a heckler | every gig fight with a CROWD meter | every gig fight; Ch 11 STAGE DIVE |
 | Ringing | a low-pass and a ring tone on the music bus for a few seconds after a loud fight; a loudness flag on a battle; the earplugs the game already has | the loud fights flagged | the loud fights flagged |
 | Words stay where they land | a map's `words`: word sheets as floor scenery, placed by a flag when a boss ends | DOOM, CRACK and THUD (Palmer's), SMASH (the Riot Solo), WHACK (the Great Tuber), KRRR-CRACK! (the Dome), BZZZZT twice (the poopoopeepee man, Alibi's band), KRRRRAAANNNGGGGG (the embargo, and still there in Ch 6). The Judges' Table, Kevin, the Claims Adjuster and Kurt end without one | each boss; Disc 1's letters in the Ch 7 debris |
@@ -168,7 +169,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | The neighbors | none new; one NPC and one line each, and a credits line | none | six or eight faces spread over 7 to 12 |
 | Spot the cop | one NPC a chapter with a choice that can start a fight; a cop enemy per disguise; `vars.stats.copsSpotted` | one cop each, and his fight | one each; Ch 11 flips it |
 | The route goes around | exit-sign props on the road maps; two that stay closed (`sign_closed_l`, `sign_closed_r`) | the two closed exits on Orbital Route 4 (Ch 2), the one road Disc 1 has | signs wherever there is a road |
-| Crate digging | a flip-through list UI over a bin; joke records as data; one keeper per bin | a bin each; Ch 1's dollar bin becomes the first | a bin each; it can hold the chapter's LINER NOTES credit |
+| Crate digging | a flip-through list UI over a bin; joke records as data, Lucky's seven among them, each with a cover that nods to its original; one keeper per bin | a bin each; Ch 1's dollar bin becomes the first | a bin each; it can hold the chapter's LINER NOTES credit |
 | Blue birds early | one bird sprite; one examine line a chapter | none | one bird each in 7 to 11, five before the Golden Throne |
 | Second pressing | a new save seeded from a finished one; a remix table per fight | a remix for each fight | a remix for each fight; built last, after Fest II |
 | Click track, and a second tell | two options on the pause menu; a click voice on the timing bar; a word or pattern beside each HUD color | both work in every built fight | nothing more; new colors get a tell when they are added |

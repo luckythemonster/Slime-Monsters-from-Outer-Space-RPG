@@ -1,17 +1,17 @@
 {
-  "_note": "The band photo, one a chapter (engine/Photos.js). `who` is left to right; a `sheet` of its own replaces the member's map sprite and wears nothing. `caption` is the Sharpie on the white strip, 16 characters at most.",
+  "_note": "The band photo, one a chapter (engine/Photos.js). `who` is left to right; a `sheet` of its own replaces the member's map sprite and wears nothing. `caption` is the Sharpie on the white strip, 16 characters at most. `by` is who took it, a different stranger every chapter and never the band; the card says it under the print.",
   "photos": [
-    { "chapter": 1, "caption": "NO DRUMMER", "wall": "#1c0c2c", "floor": "#141018", "dog": true,
+    { "chapter": 1, "by": "A REGULAR", "caption": "NO DRUMMER", "wall": "#1c0c2c", "floor": "#141018", "dog": true,
       "who": [{ "id": "lucky" }, { "id": "phoenix" }] },
-    { "chapter": 2, "caption": "WE ARE ALL SLIME", "wall": "#142050", "floor": "#7c4c2c", "dog": true,
+    { "chapter": 2, "by": "A TOURIST, BY ACCIDENT", "caption": "WE ARE ALL SLIME", "wall": "#142050", "floor": "#7c4c2c", "dog": true,
       "who": [{ "id": "warner" }, { "id": "lucky" }, { "id": "phoenix" }, { "id": "diego" }] },
-    { "chapter": 3, "caption": "RENT PAID", "wall": "#24386c", "floor": "#5c6068", "dog": true,
+    { "chapter": 3, "by": "A GALA PHOTOGRAPHER, BY MISTAKE", "caption": "RENT PAID", "wall": "#24386c", "floor": "#5c6068", "dog": true,
       "who": [{ "id": "lucky" }, { "id": "phoenix" }, { "id": "diego" }, { "id": "sticky" }] },
-    { "chapter": 4, "caption": "DAY 1 / 30", "wall": "#1c0c2c", "floor": "#7c4c2c", "dog": true,
+    { "chapter": 4, "by": "A FAN", "caption": "DAY 1 / 30", "wall": "#1c0c2c", "floor": "#7c4c2c", "dog": true,
       "who": [{ "id": "sticky" }, { "id": "lucky" }, { "id": "phoenix" }, { "id": "diego" }] },
-    { "chapter": 5, "caption": "DAY 31", "wall": "#142050", "floor": "#141018", "dog": true,
+    { "chapter": 5, "by": "A NEIGHBOR, FROM A WINDOW", "caption": "DAY 31", "wall": "#142050", "floor": "#141018", "dog": true,
       "who": [{ "id": "lucky" }, { "id": "diego" }, { "id": "phoenix" }, { "id": "sticky" }] },
-    { "chapter": 6, "caption": "NO GUITAR", "wall": "#141018", "floor": "#5c6068", "dog": true,
+    { "chapter": 6, "by": "A NEWS CAMERA, AIMED AT THE SKY", "caption": "NO GUITAR", "wall": "#141018", "floor": "#5c6068", "dog": true,
       "who": [{ "id": "lucky", "sheet": "lucky_resolve" }, { "id": "phoenix", "sheet": "phoenix_puddle" }, { "id": "diego" }, { "id": "sticky" }] }
   ]
 }

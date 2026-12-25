@@ -63,7 +63,10 @@ export function drawPhoto(scene, x, y, photo, { scale = 1, depth = DEPTH.WINDOW 
   return box;
 }
 
-/** The chapter's end. Nobody is seen taking it: the screen goes black, a shutter clicks, and the photo is there. */
+/**
+ * The chapter's end. Somebody else takes it, a different stranger each time, and is never seen: the screen goes black,
+ * a shutter clicks, and the photo is there, with who took it in small type under the print.
+ */
 export class PhotoCard {
   constructor(ui) {
     this.ui = ui;
@@ -91,6 +94,12 @@ export class PhotoCard {
         const scale = w * 2 <= SCREEN_W - 16 ? 2 : 1;
         const print = drawPhoto(ui, Math.round((SCREEN_W - w * scale) / 2), Math.round((SCREEN_H - h * scale) / 2), photo, { scale, depth: DEPTH.CAPTION + 1 });
         this.parts.push(print);
+        if (photo.by && hasSmallType(ui)) {
+          const credit = `PHOTO: ${photo.by}`;
+          const line = smallText(ui, 0, 0, credit, '#9aa0a8');
+          line.setPosition(Math.round((SCREEN_W - credit.length * SMALL_W) / 2), Math.round((SCREEN_H + h * scale) / 2) + 6).setDepth(DEPTH.CAPTION + 1);
+          this.parts.push(line);
+        }
         this.shown = true;
         if (!instant) ui.flash(120);
         later(instant ? INSTANT_HOLD_MS : Math.max(0, ms | 0), () => this._close(instant ? 0 : FADE_MS));
