@@ -27,6 +27,7 @@ import { GameState } from '../src/engine/GameState.js';
 import { LEDGER_MAX, LEDGER_EARLIER, favoriteRiff, ledgerTotals } from '../src/engine/Stats.js';
 import { tabsPage, ledgerPage, dollars } from '../src/engine/Tabs.js';
 import { gradeShow, noteShow, zinePage } from '../src/engine/Zine.js';
+import { ensurePhotos, takePhoto, photoOf, latestPhoto, peekPhotos } from '../src/engine/Photos.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
 const readJson = (name) => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
@@ -549,6 +550,37 @@ group('the counters: the ledger, Phoenix\'s count, the riff the player leans on'
   check(long.vars.ledger.length <= LEDGER_MAX, 'a long ledger folds its oldest lines');
   check(long.vars.ledger.some((l) => LEDGER_EARLIER.includes(l.t)), 'into EARLIER');
   check(sum(long) === long.money, 'and still adds up');
+});
+
+group('the band photo', (check) => {
+  const data = { ...gameData, photos: readJson('photos.json') };
+  const st = state();
+  check(Object.keys(st.vars.photos).length === 0 && latestPhoto(st.vars.photos, data) === null, 'a new game has no photo');
+  if (!st.party.has('phoenix')) st.party.add('phoenix');
+  const ph = st.party.members.find((m) => m.id === 'phoenix');
+  ph.equip.wear = 'hoodie';
+  const one = takePhoto(st, data, 1);
+  check(one && one.chapter === 1 && one.who.map((w) => w.id).join() === 'lucky,phoenix' && one.dog === true, 'Chapter 1: Lucky, Phoenix and the dog');
+  check(one.who[1].equip.wear === 'hoodie' && !one.who[0].equip.wear, 'in what they had on');
+  ph.equip.wear = null;
+  check(photoOf(st.vars.photos, data, 1).who[1].equip.wear === 'hoodie', 'and the photo does not change when they change');
+  check(photoOf(st.vars.photos, data, 2) === null, 'no photo of a chapter that has not ended');
+  check(takePhoto(st, data, 99) === null, 'or of one nobody wrote');
+
+  const back = new GameState(gameData, null).fromJSON(JSON.parse(JSON.stringify(st.toJSON())));
+  check(photoOf(back.vars.photos, data, 1).who[1].equip.wear === 'hoodie', 'it is in the save');
+
+  const old = state({}, { ch1Complete: true, ch2Complete: true, ch3Complete: true });
+  check(ensurePhotos(old, data).join() === '1,2,3', 'a save from before the photos has one for every chapter it finished');
+  const three = latestPhoto(old.vars.photos, data);
+  check(three.chapter === 3 && three.who.length === 4 && three.who.every((w) => !Object.keys(w.equip).length), 'the newest is Chapter 3, four of them, nothing on');
+  const six = photoOf({ ch6: { wear: { phoenix: { wear: 'hoodie' } } } }, data, 6);
+  check(six.who[1].sheet === 'phoenix_puddle' && !six.who[1].equip.wear && six.who[0].sheet === 'lucky_resolve', 'Chapter 6: Phoenix is a puddle and wears nothing');
+
+  const raw = { flags: { ch1Complete: true, ch2Complete: true }, vars: { photos: { ch1: { wear: { lucky: { wear: 'x' } } } } } };
+  const peek = peekPhotos(raw);
+  check(peek.ch1.wear.lucky.wear === 'x' && peek.ch2 && !peek.ch3, 'a page that is peeked at shows what it holds and what its flags say');
+  for (const p of data.photos.photos) check(p.caption.length <= 16 && p.who.length >= 1 && p.who.length <= 4, `photo ${p.chapter}: a caption that fits and four people at most`);
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

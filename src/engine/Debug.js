@@ -213,6 +213,10 @@ export function installDebug(game) {
     snapshot() {
       const snap = services.state ? services.state.snapshot() : {};
       snap.scene = api.scene();
+      // The band on the title screen, left to right (TitleScene.newestLineup).
+      snap.lineup = sm.isActive('Title') && sm.getScene('Title') ? sm.getScene('Title').lineup || null : null;
+      // The band photo: the last one a script put up, and the one on the save page under the cursor (ui/Photo.js).
+      snap.photo = services.ui ? { last: services.ui.lastPhoto || null, slot: services.ui._slotPhoto ? services.ui._slotPhoto.photo.chapter : null } : null;
       const ex = explore();
       if (ex && ex.player) {
         snap.entities = [...ex.entities.values()].map((e) => ({ id: e.id, type: e.type, x: e.tileX, y: e.tileY, facing: e.facing, behavior: e.behavior, visible: e.visible, w: e.w, footprint: e.footprint }));

@@ -296,7 +296,9 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
 - **The band photo.** One photo at the end of each chapter, shown on the save slot. Who is in it changes: four,
   then two, then four again. In Chapter 11 Lucky is an outline. The credits flip through all twelve, and the title
   screen shows the lineup of the newest save. Nobody is seen taking it: the screen goes black, a shutter clicks, and
-  the photo is there. Nobody asks who took it. Bajonka can be in the photo, sitting.
+  the photo is there. Nobody asks who took it. Bajonka can be in the photo, sitting. Disc 1's six *(new)*, by the
+  Sharpie on the strip: NO DRUMMER (Lucky and Phoenix), WE ARE ALL SLIME (Warner is in it), RENT PAID, DAY 1 / 30,
+  DAY 31, and NO GUITAR, where Phoenix is a puddle. Bajonka is in all six.
 - **The pit.** The crowd in a gig fight is a third party the player can see. At Toon 2 a pit opens. People shout
   requests, and playing the riff they asked for pays CROWD. A heckler costs it. Jim's STAGE DIVE in Chapter 11 lands
   in it. Only fights with a CROWD meter have one.

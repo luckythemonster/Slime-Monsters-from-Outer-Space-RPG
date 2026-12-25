@@ -2,6 +2,7 @@
 // it drives the Explore scene, the UI service and the audio service purely through their public
 // interfaces, so tests/data.test.mjs can import `COMMANDS` in Node.
 import { ensureCovers, setCover } from './Covers.js';
+import { ensurePhotos, takePhoto } from './Photos.js';
 import { services } from './services.js';
 import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
@@ -21,6 +22,7 @@ export const COMMANDS = new Set([
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
+  'photo',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -574,6 +576,19 @@ export class EventRunner {
     return result;
   }
 
+  /**
+   * {"photo": 3}: the band photo at the end of Chapter 3 (engine/Photos.js). The screen goes black, a shutter
+   * clicks, the print is up for `ms` (2200), and the picture that was there comes back. It is kept in the save.
+   */
+  async cmd_photo(arg, cmd) {
+    const n = Number(arg && typeof arg === 'object' ? arg.chapter : arg);
+    const data = services.data || {};
+    ensurePhotos(this.state, data);
+    const photo = takePhoto(this.state, data, n);
+    if (!photo || typeof this.ui.photo !== 'function') return;
+    await this.ui.photo(photo, cmd.ms || (PARAMS.fast ? 100 : 2200)); // a script's own `ms` holds under ?fast=1 too
+  }
+
   /** {"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"|"flyer"} (E8) */
   async cmd_caption(text, cmd) {
     await this.ui.caption(this.text(text), PARAMS.fast ? 100 : (cmd.ms || 1500), { style: cmd.style || 'plain' });
@@ -905,7 +920,10 @@ export class EventRunner {
     try {
       let at = first - 1 + Math.min(SAVE_SLOTS, this.activeSlot() || 1);
       for (;;) {
-        idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: at });
+        const print = (i) => { if (typeof this.ui.slotPhoto === 'function') this.ui.slotPhoto((rows[i] && rows[i].photo) || null); };
+        print(at);
+        idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: at, onMove: print });
+        print(-1);
         if (idx !== coverAt || coverAt < 0) break;
         // Pick the cover, then back to the clipboard with the cursor where it was.
         const pick = await this.ui.menu(covers.map((id) => ({ label: coverName(id), hint: `${(this.state.party.def((riffs[id] || {}).who) || { name: '' }).name}. ${riffs[id].desc || ''}`.trim() })), { x: 8, y: 96, width: 240, cancelable: true, selected: Math.max(0, covers.indexOf(this.state.vars.cover)) });

@@ -11,6 +11,7 @@
 //   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
 //      group; WARP comes back to the last map.
 //   H. Closing takes every window with it, and a new save starts with fresh cursors.
+//   L. The band photo: the shutter, the save, and the print on the save page.
 //   K. The merch table: three designs, and Lot C wears the one that was picked.
 //   J. The clipboard's COVER row: pick a cover, and the cursor comes back to the row.
 //   I. The Zine row: Δ TRANSMISSION opens on its newest issue, turns back to the first, scrolls, and comes back to its row.
@@ -297,7 +298,37 @@ async function main() {
     const lot = await page.evaluate(() => [...window.__slime.explore().entities.values()].filter((e) => e.def && /^lot_[a-f](_|$)/.test(e.def.id)).map((e) => `${e.def.id}:${e.def.sprite}`).sort());
     check('K two people in Lot C are wearing it', lot.length === 6 && lot.includes('lot_a_sky:lot_band_sky') && lot.includes('lot_e_sky:lot_band_sky'), lot);
     await shot('menus_merch_lot');
-    const errs = (await P()).errors.concat(g.failures, g.consoleMessages.filter((m) => m.type === 'error').map((m) => m.text));
+
+    // ---- L: the band photo ----
+    const photoSnap = () => page.evaluate(() => window.__slime.snapshot().photo);
+    await page.evaluate(() => { window.__photoDone = false; window.__slime.explore().runner.exec([{ photo: 4, ms: 1500 }], {}).then(() => { window.__photoDone = true; }); return true; });
+    await sleep(1100);
+    let ph = await photoSnap();
+    check('L the shutter: Chapter 4, four of them and the dog', ph.last && ph.last.chapter === 4 && ph.last.who.join() === 'sticky,lucky,phoenix,diego' && ph.last.dog === true, ph.last);
+    await shot('menus_photo');
+    for (let i = 0; i < 100 && !(await page.evaluate(() => window.__photoDone)); i++) await sleep(100);
+    const kept = await page.evaluate(() => Object.keys(window.__slime.state.vars.photos).sort());
+    check('L the photo is gone, and it is in the save with the three before it', (await page.evaluate(() => window.__photoDone)) && kept.join() === 'ch1,ch2,ch3,ch4', kept);
+    await page.evaluate(async () => { const s = window.__slime; s.state.save(1); await s.warp('dev_ext', 3, 4, 'up'); return true; });
+    await closed('L the dev room');
+    p = await clipboard('L the clipboard');
+    ph = await photoSnap();
+    check('L the save page under the cursor shows its newest photo', ph.slot === 4, ph);
+    await shot('menus_photo_slot');
+    await key('KeyX');
+    for (let i = 0; i < 100; i++) { const q = await P(); if (q.scene === 'Explore' && q.idle && !q.top) break; await key('KeyZ'); }
+    await closed('L the clipboard is away');
+    ph = await photoSnap();
+    check('L and it goes with the clipboard', ph.slot === null, ph);
+    // The title screen stands the newest save's lineup up.
+    const before = (await P()).errors;
+    await page.goto(g.url);
+    await page.waitForFunction(() => window.__slime && window.__slime.isReady, null, { timeout: 30_000 });
+    const lineup = await page.evaluate(() => window.__slime.snapshot().lineup);
+    check('L the title screen shows the four in the newest photo', Array.isArray(lineup) && lineup.join() === 'sticky_battle,lucky_battle,phoenix_battle,diego_battle', lineup);
+    await sleep(600);
+    await shot('menus_title_lineup');
+    const errs = before.concat((await P()).errors, g.failures, g.consoleMessages.filter((m) => m.type === 'error').map((m) => m.text));
     check('zero console errors', errs.length === 0, errs);
   } catch (err) {
     await shot('menus_failed');

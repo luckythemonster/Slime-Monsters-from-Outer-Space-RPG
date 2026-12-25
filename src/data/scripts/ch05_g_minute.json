@@ -151,6 +151,7 @@
     { "camera": { "tilt": 0, "steps": 1, "ms": 10 } },
     { "set": { "flags.ch5Complete": true } },
     { "deadline": null },
+    { "photo": 5 },
     { "save": { "prompt": "INITIAL HERE TO END CHAPTER 5", "pages": true } },
     { "title": true }
   ]

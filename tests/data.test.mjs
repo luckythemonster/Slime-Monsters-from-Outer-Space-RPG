@@ -362,6 +362,21 @@ group('maps', (check) => {
     check(!!from && r.kind === 'riff' && !r.level && !r.node && ['lucky', 'phoenix', 'diego', 'sticky'].includes(r.who) && /^Cover\. /.test(r.desc || ''), `cover ${id}: from a real fight, in no tree, and it says it is a cover`);
     check(!!from && !from.enemies.some((e) => ['kurt', 'pete', 'dad', 'alibi_boss'].includes(e)), `cover ${id}: not from Dad, Kurt, Pete or Alibi`);
   }
+  // The band photo (STORY_BIBLE.md "The whole game"): one at the end of every shipped chapter, taken before its last save.
+  const photoDefs = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'photos.json'), 'utf8')).photos;
+  check(photoDefs.map((p) => p.chapter).join() === '1,2,3,4,5,6', 'a photo for each of Chapters 1 to 6');
+  for (const p of photoDefs) {
+    for (const w of p.who) {
+      const c = characters.characters[w.id];
+      check(!!c && !!manifest[w.sheet || c.sprite], `photo ${p.chapter}: ${w.id} is somebody, with a sheet`);
+    }
+    check(!/jar|brain/i.test(p.caption), `photo ${p.chapter}: the caption says nothing about a jar`);
+    const taken = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`{"photo":${p.chapter}}`));
+    const flat = taken.length === 1 ? taken[0][1] : [];
+    const at = flat.findIndex((c) => c.photo === p.chapter);
+    check(taken.length === 1 && at >= 0 && flat[at + 1] && flat[at + 1].save && flat[at + 2] && flat[at + 2].title, `photo ${p.chapter}: taken once, right before the chapter's last save`);
+  }
+
   // The merch table (STORY_BIBLE.md "The whole game"): three designs, and somebody in a later crowd wears each one.
   const tableScript = JSON.stringify((scripts.ch04_band_table || []));
   const designs = [...tableScript.matchAll(/"vars\.merch\.ch4":"(\w+)"/g)].map((m) => m[1]);

@@ -28,6 +28,7 @@ import { services } from '../engine/services.js';
 import DialogueBox from '../ui/DialogueBox.js';
 import ListMenu from '../ui/ListMenu.js';
 import Caption from '../ui/Caption.js';
+import { PhotoCard, drawPhoto, photoSize } from '../ui/Photo.js';
 import Toast from '../ui/Toast.js';
 import InsertWindow from '../ui/InsertWindow.js';
 import Card from '../ui/Card.js';
@@ -252,6 +253,24 @@ export default class UIScene extends Phaser.Scene {
     return this._runModal(cap, () => cap.show(expandVars(text, services.state), ms, opts || {}));
   }
 
+  /** The band photo at a chapter's end: black, a shutter, the print for `ms`, gone (ui/Photo.js). */
+  photo(photo, ms = 2200) {
+    const card = new PhotoCard(this);
+    this.lastPhoto = photo ? { chapter: photo.chapter, caption: photo.caption, who: photo.who.map((w) => w.sheet), dog: photo.dog } : null;
+    return this._runModal(card, () => card.show(photo, ms));
+  }
+
+  /**
+   * The print in the top right corner while a list of save pages is up: the photo of the page under the cursor.
+   * `null` takes it down. It takes no input and closeAll() clears it.
+   */
+  slotPhoto(photo) {
+    if (this._slotPhoto) { this._slotPhoto.destroy(); this._slotPhoto = null; }
+    if (!photo) return;
+    const { w } = photoSize(photo);
+    this._slotPhoto = drawPhoto(this, SCREEN_W - 8 - w, 8, photo, { depth: DEPTH.WINDOW });
+  }
+
   /** Title card with a background pattern and a sprite crossing it (the Chapter 2 card). */
   card(opts = {}) {
     const card = new Card(this);
@@ -472,6 +491,7 @@ export default class UIScene extends Phaser.Scene {
     this.releaseKept();
     this.closeLive();
     if (this._toast) this._toast.forceClose();
+    this.slotPhoto(null);
     this._toast = null;
     this.status(null);
     this._held.clear();
