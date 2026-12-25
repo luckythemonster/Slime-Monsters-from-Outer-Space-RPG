@@ -82,7 +82,7 @@ ch05_stairs  two chokepoints -> the bins -> ch05_recycled -> back upstairs -> ch
   -> ch05_plate -> ch05_closet: ch05_weapon -> paperwork -> ch05_filed (+formal_grievance)
   -autosave-> ch05_mail_slot -> ch05_osmium_dozen -> ch05_dozenDown (+packing_slip) -> ch05_blind_spot -> peteGone
   -> ch05_final_minute -> ch05_lifted (embargo off; -embargo_terms; +word krrrraaannnggggg) -> cyan off
-  -> ch05_tilt -> ch5Complete -save-> TITLE
+  -> ch05_tilt -> ch5Complete -save-> ch06_start
 Side flags (never gate the spine): cleared_<enemyId>, trig_<map>_<id>, ch05_saidNo, ch05_catSeen, ch05_downstairs,
 noTabTaken (Chapter 1's), ch05_linerNotes, ch05_boilerDone, ch05_noiseComplaint, ch05_readPrecedent,
 ch05_sawNotarize, ch05_slapped, ch05_underBox, ch05_tinkered, vars.ch05_anomalies, vars.ch05_scans.
@@ -520,7 +520,7 @@ for a long time. `give packing_slip`. `set flags.ch05_dozenDown`. Nobody says an
    BONK.
 4. The song bends down a quarter tone and stops. The room tilts: 45 degrees, in five steps (`camera tilt`). Everyone
    leans the other way. `say diego` "Huh." *(new)*
-5. Black. `set flags.ch5Complete`. `save` prompt "INITIAL HERE TO END CHAPTER 5". `title`.
+5. Black. `set flags.ch5Complete`. `save` prompt "INITIAL HERE TO END CHAPTER 5". `nextChapter`.
 
 ## The grievance (`PaperworkScene`)
 

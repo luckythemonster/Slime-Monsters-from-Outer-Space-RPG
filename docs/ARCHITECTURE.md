@@ -129,6 +129,7 @@ tests/
   battle.test.mjs           pure Node: BattleModel unit tests and every scripted battle, seeded
   smoke.mjs                 builds, boots the built game headless, zero errors
   foundations.mjs           an old save through CONTINUE, the chapter hand-off, the seeded starts
+  chapters.mjs              every chapter leads into the next one, with no title screen between
   gear.mjs                  equipment is drawn on the map and battle sprites (section 3.1)
   battlefx.mjs              every battle animation plays, ends and cleans up (section 8.7)
   explore.mjs               walking, collision, dialogue, exits, saves
@@ -392,7 +393,8 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"camera": {"tilt": 45, "steps": 5, "ms": 900}}` | The room leans, in that many jumps, and stays leaning. `"tilt": 0` stands it up again (E5-14). |
 | `{"practice": true}` | Open the PRACTICE page (the first chop does, once). |
 | `{"drill": {"text": "Sticky counts THREE, THREE, THREE, TWO, TWO."}}` | The thirteen-step drill (`src/ui/GridDrill.js`): the lamp over a tip box, on the playing song's clock when it is in thirteen. A confirm near an accent lights its pip; nothing is scored. A confirm after one full bar closes it. Skipped under `?fast=1` and on auto-advance (`__slime.drill = 'play'` opens it anyway, and it closes itself on auto-advance). |
-| `{"title": true}` / `{"title": {"fade": 1000}}` | Chapter end: fade to black (default 1000 ms, honours `?fast=1`), close every widget, stop Explore and its sub-scenes and start Title with CONTINUE enabled — the page the preceding `save` initialed is the most recent save, so it is what CONTINUE loads, or where its page list puts the cursor when more than one page is initialed (`src/engine/SaveSlots.js` builds the rows for both menus). Ends the script. |
+| `{"nextChapter": true}` / `{"nextChapter": {"fade": 1000}}` | Chapter end, right after the last `save`: fade to black and open the next chapter on its entry script (section 6.2). With no next chapter it does what `title` does. Ends the script. |
+| `{"title": true}` / `{"title": {"fade": 1000}}` | The end of what is built: fade to black (default 1000 ms, honours `?fast=1`), close every widget, stop Explore and its sub-scenes and start Title with CONTINUE enabled — the page the preceding `save` initialed is the most recent save, so it is what CONTINUE loads, or where its page list puts the cursor when more than one page is initialed (`src/engine/SaveSlots.js` builds the rows for both menus). Ends the script. |
 
 Chapter 6 adds these.
 
@@ -459,7 +461,7 @@ Equipment slots are `instrument`, `rig` (the amp, the pedals), `wear` and `stick
 
 ### 6.2 Chapters
 
-`src/engine/Chapters.js` is the one table of chapters: number, title, `completeFlag`, `entry` script. A chapter ends by setting its complete flag, saving, and running `{"title": true}`. When CONTINUE loads a save whose chapter is complete, `TitleScene` asks `nextChapterEntry(state)` and starts Explore with that script as `chapterEntry`: the camera stays black, the old map's enter hooks do not run, and the entry script owns the hand-off (the card, the first map, `state.chapter`). An entry script with `{"music": null}` before its first `teleport` opens in silence: the old map's song is never started. Start data is one-shot: Explore clears it in `init`, because Phaser would hand the same object back on the next start. The table ends one chapter past the last one built. That chapter's entry (`ch04_start`) shows the chapter card and TO BE CONTINUED and returns to the title; the save is untouched.
+`src/engine/Chapters.js` is the one table of chapters: number, title, `completeFlag`, `entry` script. A chapter ends by setting its complete flag, saving, and running `{"nextChapter": true}`, which starts Explore over with the next chapter's entry script as `chapterEntry`. The player never sees the title screen between two built chapters, and DECLINE on the last clipboard leads on too. CONTINUE on a save whose chapter is complete goes through the same door (`TitleScene` asks `nextChapterEntry(state)`): the camera stays black, the old map's enter hooks do not run, and the entry script owns the hand-off (the card, the first map, `state.chapter`). It opens in silence: the old map's song is never started, and the new chapter's first map brings the first song. A page that finished its chapter names the next one in its hint (`chapterAhead`). Start data is one-shot: Explore clears it in `init`, because Phaser would hand the same object back on the next start. The table ends one chapter past the last one built. That chapter is marked `stub`: its entry shows the chapter card and TO BE CONTINUED and runs `{"title": true}`; the save is untouched. A chapter's own suite stops on the title with `?ends=title` (the harness adds it) to read the page it saved. `tests/chapters.mjs` plays every hand-off without it.
 
 From Chapter 2 on, maps, scripts, NPC files, encounters, battle-script keys and songs carry the chapter prefix (`ch02_`, `ch03_`, ...). Chapter 1's data keeps `ep0_`.
 
@@ -973,7 +975,8 @@ Boot → Title ⇄ (New/Continue) → Explore ──(exit)──► Explore (sam
                                    │ {"scene":"freefall" | "viewport" | "parking"} → that scene → back
                                    │ menu key → MenuScene (overlay; Explore paused)
 Battle ──win──► Explore (resume, rewards shown) ──lose──► GameOver → Title
-Explore ──{"title"} (chapter end, after a save)──► Title (CONTINUE loads that save and starts the next chapter's entry script, 6.2)
+Explore ──{"nextChapter"} (chapter end, after a save)──► Explore on the next chapter's entry script (6.2)
+Explore ──{"title"} (a chapter that is not built yet)──► Title
 ```
 `UIScene` is launched once after Boot and never stopped; it exposes `ui.say()`, `ui.choice()`, `ui.caption()`,
 `ui.fade()` returning Promises. Explore, Battle and the special scenes (Freefall, Viewport, Parking) are the only scenes that read gameplay input; `Input.js`
@@ -1057,6 +1060,7 @@ explore.lockInput(bool)
 explore.startBattle(encounterId, { ambush })      // → Promise<'win' | 'lose' | 'flee'>  (launches Battle, sleeps Explore)
 explore.runSpecialScene(key, data)                // → Promise of what the scene handed to onDone ('Freefall', 'Viewport', 'Parking')
 explore.camera(effectObj)                         // same object shape as the {"camera": …} script command
+explore.toChapter(entry)                         // start over on a chapter's entry script
 explore.gameOver(text) / explore.toTitle()        // close widgets, stop sub-scenes and Explore, start GameOver / Title
 ```
 Explore's own create fade-in counts as a transition (`explore.transitioning`): no steps, triggers, menu or

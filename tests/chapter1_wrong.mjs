@@ -427,7 +427,7 @@ async function main() {
       return page;
     };
 
-    let page = await openPage('fast=1&mute=1');
+    let page = await openPage('fast=1&mute=1&ends=title');
     const ev = (fn, arg) => page.evaluate(fn, arg);
     const probe = () => ev(probeFn);
     const press = (action) => ev((a) => window.__slime.press(a), action);

@@ -12,7 +12,7 @@ import { evaluate, evaluateWith, tokenize } from '../src/engine/Conditions.js';
 import { Party, levelStats, EQUIP_SLOTS } from '../src/engine/Party.js';
 import { Inventory } from '../src/engine/Inventory.js';
 import { GameState, SAVE_VERSION, migrateSave } from '../src/engine/GameState.js';
-import { CHAPTERS, nextChapterEntry } from '../src/engine/Chapters.js';
+import { CHAPTERS, chapterAhead, nextChapterEntry } from '../src/engine/Chapters.js';
 import { COMMANDS, EventRunner, PROMPT_COLS, isExpression, pathTo, resolveValue } from '../src/engine/EventRunner.js';
 import { services } from '../src/engine/services.js';
 import { PLATE_COLS, plateName, wrapWords } from '../src/ui/theme.js';
@@ -421,7 +421,7 @@ group('maps', (check) => {
     const taken = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`{"photo":${p.chapter}}`));
     const flat = taken.length === 1 ? taken[0][1] : [];
     const at = flat.findIndex((c) => c.photo === p.chapter);
-    check(taken.length === 1 && at >= 0 && flat[at + 1] && flat[at + 1].save && flat[at + 2] && flat[at + 2].title, `photo ${p.chapter}: taken once, right before the chapter's last save`);
+    check(taken.length === 1 && at >= 0 && flat[at + 1] && flat[at + 1].save && flat[at + 2] && flat[at + 2].nextChapter, `photo ${p.chapter}: taken once, right before the chapter's last save`);
   }
 
   // The merch table (STORY_BIBLE.md "The whole game"): three designs, and somebody in a later crowd wears each one.
@@ -1034,6 +1034,15 @@ group('chapters', (check) => {
   check(nextChapterEntry({ chapter: 1, flags: {} }) === null && nextChapterEntry({ chapter: 1, flags: { brianQuit: true } }) === null, 'a save in the middle of Chapter 1 resumes where it stands');
   check(nextChapterEntry({ chapter: 2, flags: { ch1Complete: true } }) === null, 'a save already in Chapter 2 is not sent back to its start');
   check(nextChapterEntry({ chapter: CHAPTERS.length, flags: { [CHAPTERS[CHAPTERS.length - 1].completeFlag]: true } }) === null, 'the last chapter in the table has nowhere to go yet');
+  // A finished chapter walks into the next one. The title is only where a chapter that is not built yet ends.
+  const ends = Object.entries(scripts).filter(([, cmds]) => Array.isArray(cmds) && cmds.some((c) => c.nextChapter));
+  for (const c of CHAPTERS.filter((x) => !x.stub)) {
+    const mine = ends.filter(([, cmds]) => cmds.some((x) => x.set && x.set[`flags.${c.completeFlag}`] === true));
+    check(mine.length === 1 && !!mine[0][1].at(-1).nextChapter, `chapter ${c.n}: the script that sets ${c.completeFlag} ends on nextChapter (${mine.map(([id]) => id).join() || 'none'})`);
+  }
+  const toTitle = Object.entries(scripts).filter(([id, cmds]) => !id.startsWith('dev_') && JSON.stringify(cmds).includes('{"title":')).map(([id]) => id);
+  check(toTitle.join() === CHAPTERS.filter((c) => c.stub).map((c) => c.entry).join(), `only an unbuilt chapter goes to the title: ${toTitle.join()}`);
+  check(chapterAhead({ chapter: 1, flags: { ch1Complete: true } }).n === 2 && chapterAhead({ chapter: 1, flags: {} }) === null && chapterAhead({ chapter: 6, flags: { ch6Complete: true } }) === null, 'a finished page names the chapter ahead, and never one that is not built');
   // The seeded Chapter 3 start: the save a real Chapter 2 playthrough ended on (tests/fixtures/make.mjs).
   const ch03Path = path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json');
   check(existsSync(ch03Path), 'tests/fixtures/ch03_start.json exists (CH2_SAVE_FIXTURE_OUT=tests/fixtures/ch03_start.json node tests/chapter2.mjs)');

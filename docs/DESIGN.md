@@ -52,7 +52,7 @@ city_sound_hall  (autosave 3 on enter) ep0_ryan_arrives ─▶ ryanArrived ─�
 room4  ep0_room4_setup ─B-9─▶ auditionDone, ryanJoined (contractPages = 3 + vars.saveCount) ─save─▶
   ONE MONTH LATER ─▶ monthLater ─▶ THAT SUMMER ─▶ ALMOST A YEAR LATER ─B-10─▶ pedalboardFried ─▶ THE NIGHT BEFORE THE POTATO BELT TOUR ─▶ brianQuit (−brian, +fried_pedalboard) ─▶ hasPalmersFlyer (street NIGHT; Palmer's ON)
 palmers  stage ─▶ ep0_palmers_set ─B-11─▶ eternityDone ─▶ palmers_rubble
-rubble  ep0_aftermath ─▶ ryanQuit (vars.quitResponse; −ryan; luckyRageLocked) ─▶ ch1Complete ─save─▶ TITLE
+rubble  ep0_aftermath ─▶ ryanQuit (vars.quitResponse; −ryan; luckyRageLocked) ─▶ ch1Complete ─save─▶ ch02_start
 Side flags (never gate the spine): readPod3, billsRead, pizzaBoxLooted, fridgeLooted, jukeboxPlayed,
 cleared_<enemyId>, trig_<map>_<id>, vars.saveCount, vars.billboardsTagged, vars.flyerText, vars.quitResponse, vars.zerkelChoice (0 let it go / 1 tried to say something; `flags.zerkelLetGo` is set either way).
 ```
@@ -322,7 +322,7 @@ Lucky talks about her, to Phoenix. Nobody asks her a question (Chapter 10 collec
 10. `say phoenix` "My brain thinks he's scared." `sprite player lucky_rage` (PLEAD returns to rage here); `say lucky portrait:lucky_rage` "I don't care what he is."
 11. **Stinger.** `blackout`: in the dark, `sfx rubble`; `anim drywall drywall_lift wait:true`; `spawn van_keys 15 9`; `sfx van_keys`. The lights come up on the lifted slab and the keys on the floor; no dog. `give item:van_keys`; **[EXT]** `insert itinerary` "A folded itinerary, still warm from her collar. POTATO BELT: TOMORROW, circled in red."; `give item:tour_itinerary` (the reveal, then the toast).
 12. `say lucky portrait:lucky_rage` "We don't have a drummer."; `sfx sneeze` (off-screen).
-13. `set flags.ch1Complete`; `camera fade out 400` (the cards are the last image of the chapter); `caption "NEXT: THE POTATO BELT" 2200 style:flyer`; `caption "(DRUMMER WANTED)" 1600 style:flyer`; `save` (prompt "INITIAL HERE TO END CHAPTER 1"); `camera fade out 1000`; return to Title with CONTINUE enabled.
+13. `set flags.ch1Complete`; `camera fade out 400` (the cards are the last image of the chapter); `caption "NEXT: THE POTATO BELT" 2200 style:flyer`; `caption "(DRUMMER WANTED)" 1600 style:flyer`; `save` (prompt "INITIAL HERE TO END CHAPTER 1"); `camera fade out 1000`; `nextChapter`: Chapter 2 opens with no title screen between.
 
 ### Shop and save scripts
 - `shop_cafe` (barista): `say barista` line → `shop cafe`.

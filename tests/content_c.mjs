@@ -380,15 +380,17 @@ async function main() {
     s = await driveUntil('Ryan gone', (sn) => sn.flags.ryanQuit === true, SCENE_TIMEOUT_MS, { hold: true });
     check('vars.quitResponse = 0 (RAGE picked first)', s.vars.quitResponse === 0, s.vars);
     check('Ryan left the party', !s.party.some((m) => m.id === 'ryan'), s.party.map((m) => m.id));
-    // CS-17 ends on the clipboard (page 1) and the {"title"} command: Explore stops, the title comes up
-    // with CONTINUE enabled, and CONTINUE must load the page just initialed. chooseIndex 1 picks PAGE 1
-    // on the clipboard (row 0 is its disabled title) and then CONTINUE (item 1) on the title menu.
-    // CONTINUE on the finished chapter runs Chapter 2's entry script (THE NEXT MORNING) and lands in the apartment.
-    // autoAdvance picks CONTINUE (item 1) on the title menu and plays the opening.
+    // CS-17 ends on the clipboard and the {"nextChapter"} command. chooseIndex 1 picks PAGE 1 on the
+    // clipboard (row 0 is its disabled title).
+    // The finished chapter runs Chapter 2's entry script (THE NEXT MORNING) and lands in the apartment, with no title
+    // screen in between.
     await ev(() => {
       window.__slime.chooseIndex = 1;
       window.__titleSeen = 0;
       window.__cards = [];
+      const st = window.__slime.state;
+      const write = st.save.bind(st);
+      st.save = (slot) => { const obj = write(slot); if (obj.chapter === 1 && obj.flags.ch1Complete) window.__endSave = JSON.parse(JSON.stringify(obj)); return obj; };
       window.__slime.game.scene.getScene('Title').events.on('create', () => { window.__titleSeen += 1; });
       window.__slime.game.events.on('poststep', () => {
         const top = window.__slime.services.ui.debugState().top;
@@ -399,17 +401,12 @@ async function main() {
     check('flags.ch1Complete', s.flags.ch1Complete === true, s.flags);
     check('van_keys + tour_itinerary given', ['van_keys', 'tour_itinerary'].every((id) => s.inventory.some((e) => e.id === id)), s.inventory);
     check('party is Lucky + Phoenix', s.party.map((m) => m.id).join(',') === 'lucky,phoenix', s.party.map((m) => m.id));
-    const endSave = await ev(() => new Promise((resolve) => {
-      // The page Bajonka took, read on the title screen before CONTINUE walks it into Chapter 2.
-      const t0 = Date.now();
-      const tick = () => { if (window.__titleSeen >= 1) resolve(JSON.parse(window.localStorage.getItem('smfos.save.1'))); else if (Date.now() - t0 > 90000) resolve(null); else setTimeout(tick, 5); };
-      tick();
-    }));
+    s = await driveUntil('the end of Chapter 1 → ch02_start → the apartment', (sn, st) => st.scene === 'Explore' && st.idle && sn.map === 'apartment' && sn.flags.ch2Started === true, SCENE_TIMEOUT_MS);
+    const endSave = await ev(() => window.__endSave || null); // the page as Bajonka took it: Chapter 2 autosaves over it
     check('the chapter-end page stands in the rubble with ch1Complete', !!endSave && endSave.map === 'palmers_rubble' && endSave.flags.ch1Complete === true && endSave.x === 16 && endSave.y === 9 && endSave.chapter === 1, endSave && { map: endSave.map, x: endSave.x, y: endSave.y, chapter: endSave.chapter });
-    s = await driveUntil('title → CONTINUE → ch02_start → the apartment', (sn, st) => st.scene === 'Explore' && st.idle && sn.map === 'apartment' && sn.flags.ch2Started === true, SCENE_TIMEOUT_MS);
     const ending = await ev(() => ({ titleSeen: window.__titleSeen, slot: window.__slime.state.slot, scene: window.__slime.scene(), cards: window.__cards.filter((t) => /NEXT MORNING/.test(t)), chapter: window.__slime.snapshot().chapter }));
-    check('the title screen came up once, after the chapter-end save', ending.titleSeen === 1, ending);
-    check('CONTINUE loaded the page just initialed (slot 1) and handed it to Chapter 2: THE NEXT MORNING, then the apartment', ending.slot === 1 && ending.scene === 'Explore' && ending.cards.length === 1 && ending.chapter === 2, ending);
+    check('the title screen never came up between the chapters', ending.titleSeen === 0, ending);
+    check('the band on PAGE 1 walked into Chapter 2: THE NEXT MORNING, then the apartment', ending.slot === 1 && ending.scene === 'Explore' && ending.cards.length === 1 && ending.chapter === 2, ending);
     check('final clipboard save bumped saveCount', s.vars.saveCount === 2, s.vars);
     await page.waitForTimeout(400);
     await shot('content_c_15_end');

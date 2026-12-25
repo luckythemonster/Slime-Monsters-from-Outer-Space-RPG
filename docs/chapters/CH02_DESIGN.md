@@ -75,7 +75,7 @@ ch02_barn  ch02_loadin -> loadedIn ; ch02_khakis -> sawKhakis ; stage [Start the
   ch02_monsters -> setPlayed (vars.crowdBank += 40..60) -> ch02_positive_id -> (autosave) -> ch02_riot_solo
   -> riotWon -> ch02_dock_gag -> dogAsked, bajonkaSummon -> ch02_barn_breach -> ch02_dock
 ch02_dock  ch02_promoter -> clipboardSlapped (+raw_cosmic_potatoes) -> ch02_orbit -> evictionWarned
-  (+eviction_warning; money falls to 4) -> ch02_stinger -> ch2Complete -save-> TITLE
+  (+eviction_warning; money falls to 4) -> ch02_stinger -> ch2Complete -save-> ch03_start
 Side flags (never gate the spine): ch02_tupperwareTaken, cleared_<enemyId>, trig_<map>_<id>, tollClipped,
 bajonkaParked, vars.parkTries, vars.setOnBeat, practiceSeen, sawCropRotation, boughtAtSwap, ch02_valetTaken,
 ch02_valetDone, bajonkaValet, vars.valetTries, parkSkipSeen.
@@ -500,7 +500,7 @@ filed somewhere."
 1. `music null`. **[EXT]** `insert` with `obj_potato_sharpie`: "A potato in the cup holder. Somebody has written
    on it in Sharpie." The second page is the potato's own text, in handwriting: "We are all slime."
 2. `set flags.ch2Complete`. `camera fade out`. `caption "NEXT: THE MERCH TABLE INCIDENT"`.
-3. `save { prompt: "INITIAL HERE TO END CHAPTER 2" }`. `title`.
+3. `save { prompt: "INITIAL HERE TO END CHAPTER 2" }`. `nextChapter`.
 
 ### Shop and save scripts
 `shop ch02_swap` opens the swap table. Save points use the standard Bajonka script. `ch03_start` is added to

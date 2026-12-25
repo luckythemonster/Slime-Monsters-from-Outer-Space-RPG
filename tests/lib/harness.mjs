@@ -95,10 +95,12 @@ async function launch(chromium) {
 }
 
 /**
+ * A chapter's own suite stops on the title when its chapter ends (`ends: 'title'`), to read the page it saved.
+ * `ends: null` plays on into the next chapter, as the game does (tests/chapters.mjs).
  * Build (unless EXPLORE_KEEP_DIST=1), serve and open the game. Console errors, page errors, failed requests and
  * HTTP errors are collected in `failures` / `consoleMessages`.
  */
-export async function openGame({ name = 'test', query = '?fast=1&mute=1' } = {}) {
+export async function openGame({ name = 'test', query = '?fast=1&mute=1', ends = 'title' } = {}) {
   const log = (m) => process.stderr.write(`[${name}] ${m}\n`);
   if (process.env.EXPLORE_KEEP_DIST === '1' && existsSync(path.join(DIST, 'index.html'))) log('EXPLORE_KEEP_DIST=1, reusing dist/');
   else build(log);
@@ -113,7 +115,7 @@ export async function openGame({ name = 'test', query = '?fast=1&mute=1' } = {})
   page.on('pageerror', (err) => failures.push(`pageerror: ${err && err.message ? err.message : String(err)}`));
   page.on('requestfailed', (req) => failures.push(`requestfailed: ${req.url()} (${req.failure()?.errorText ?? '?'})`));
   page.on('response', (res) => { if (res.status() >= 400) failures.push(`http ${res.status()}: ${res.url()}`); });
-  const url = `http://127.0.0.1:${port}/${query}`;
+  const url = `http://127.0.0.1:${port}/${query}${ends ? `&ends=${ends}` : ''}`;
   const close = async () => { try { await browser.close(); } catch { /* already gone */ } await new Promise((resolve) => server.close(resolve)); };
   return { name, log, page, browser, server, url, failures, consoleMessages, close };
 }

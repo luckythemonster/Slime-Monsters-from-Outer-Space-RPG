@@ -165,7 +165,7 @@
     { "caption": "(DRUMMER WANTED)", "ms": 1600, "style": "flyer" },
     { "photo": 1 },
     { "save": { "prompt": "INITIAL HERE TO END CHAPTER 1" } },
-    { "title": true }
+    { "nextChapter": true }
   ],
 
   "npc_palmers_bartender": [

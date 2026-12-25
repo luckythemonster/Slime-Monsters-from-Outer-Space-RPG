@@ -106,7 +106,7 @@ ch03_gala  ch03_keynote -> keynoteSeen (Diego gone) -> hors d'oeuvres table: ch0
 ch03_dining_hall  backstage [Take the stage] (autosave) -> ch03_main_course -> ch03_inner_truth
   -> splatter, turtleneck torn -> ch03_dinner_service -> domeDown -> ch03_vacuum -> shannonRescued
   -> ch03_rent -> rentPaid (-the_briefcase; money falls to 4; RENT DUE: 30 DAYS) -> ch03_stinger
-  -> ch3Complete -save-> TITLE
+  -> ch3Complete -save-> ch04_start
 Side flags (never gate the spine): cleared_<enemyId>, trig_<map>_<id>, vars.ch03_shushes, vars.alibiNotes,
 ch03_overdueTaken, ch03_overdueDone, ch03_overdueCaught, ch03_linerNotes, ch03_tuberFlawless, ch03_thickSeen,
 ch03_tomatoTalked, ch03_smallPlatesTaken, ch03_smallPlatesDone, vars.ch03_roi, ch03_tinkered, ch03_mopSeen,
@@ -929,7 +929,7 @@ The fight ends on Lucky's chord, and its last event is this.
 4. `blackout`. In the dark: `say narrator` "Bajonka's eyes narrow." *(new, brief)* The lights come up. Bajonka
    is sitting in the middle of the room, facing Pete. Pete is facing the wall.
 5. `set flags.ch3Complete`. `camera fade out`. `caption "NEXT: BATTLE OF THE BANDS"`.
-6. `save { prompt: "INITIAL HERE TO END CHAPTER 3", pages: true }`: the last initial keeps the agreement's page count true. `title`.
+6. `save { prompt: "INITIAL HERE TO END CHAPTER 3", pages: true }`: the last initial keeps the agreement's page count true. `nextChapter`.
 
 Pete was posted under the cart to guard the main course. Shannon thinks he stayed out of loyalty. Both dogs
 were on the staff board in the service corridor: SECURITY, TWO UNITS, MOP CLASS. One of them is still out

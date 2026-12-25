@@ -181,6 +181,6 @@
     { "set": { "flags.ch6Complete": true} },
     { "photo": 6 },
     { "save": { "prompt": "INITIAL HERE TO END DISC 1", "pages": true} },
-    { "title": true}
+    { "nextChapter": true}
   ]
 }

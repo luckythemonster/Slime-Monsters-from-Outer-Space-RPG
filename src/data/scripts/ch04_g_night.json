@@ -72,7 +72,7 @@
     { "set": { "flags.ch4Complete": true } },
     { "photo": 4 },
     { "save": { "prompt": "INITIAL HERE TO END CHAPTER 4", "pages": true } },
-    { "title": true }
+    { "nextChapter": true }
   ],
 
   "ch04_not_tonight": [

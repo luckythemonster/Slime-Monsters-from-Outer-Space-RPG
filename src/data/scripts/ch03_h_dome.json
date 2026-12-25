@@ -347,7 +347,7 @@
     { "music": { "volume": 1 } },
     { "photo": 3 },
     { "save": { "prompt": "INITIAL HERE TO END CHAPTER 3", "pages": true } },
-    { "title": true }
+    { "nextChapter": true }
   ],
 
   "ch03_apt_armchair": [

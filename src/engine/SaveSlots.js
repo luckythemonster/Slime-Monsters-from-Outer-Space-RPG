@@ -27,10 +27,12 @@ export function slotRows(state, { disableEmpty = false } = {}) {
     // From the end of Chapter 6 a page is on DISC 2 (docs/chapters/CH06_DESIGN.md E6-9): the same six columns, and the
     // page's number moves down to the hint.
     const at = peek.disc2 ? `PAGE ${slot}: ${map}` : map;
+    // A page that finished its chapter says where it goes, not the room it ended in.
+    const next = peek.ahead ? `${peek.disc2 ? `PAGE ${slot}: ` : ''}Next, Chapter ${peek.ahead.n}: ${peek.ahead.title}` : null;
     const full = `${at} - ${names}`;
     rows.push({
       label: `${peek.disc2 ? 'DISC 2' : `PAGE ${slot}`}  CH${peek.chapter || 1} ${time}${lv ? ` LV${lv}` : ''}`,
-      hint: wrapWords(full, HINT_COLS).length <= 2 ? full : at, // longer than the two hint rows: the map name alone
+      hint: next || (wrapWords(full, HINT_COLS).length <= 2 ? full : at), // longer than the two hint rows: the map name alone
       photo: latestPhoto(peek.photos, data), // the page's newest band photo (ui.slotPhoto), or null
     });
   }

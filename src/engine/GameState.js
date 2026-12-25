@@ -2,6 +2,7 @@
 // Pure module (no Phaser). Scenes never mutate state except through these APIs.
 import { Party } from './Party.js';
 import { Inventory } from './Inventory.js';
+import { chapterAhead } from './Chapters.js';
 import { SAVE_PREFIX, SAVE_SLOTS } from '../config.js';
 import { bump, ensureStats, logMoney, noteLine } from './Stats.js';
 import { ensureZine } from './Zine.js';
@@ -311,6 +312,7 @@ export class GameState {
         level: lead ? lead.level : undefined,
         saveCount: o.vars ? o.vars.saveCount : undefined,
         disc2: !!(o.flags && o.flags.disc2),
+        ahead: chapterAhead(o), // the chapter CONTINUE opens, when this page finished its own
         photos: peekPhotos(o),
       };
     } catch { return null; }
