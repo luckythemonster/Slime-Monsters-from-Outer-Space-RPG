@@ -31,7 +31,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **Next:** Chapter 7, "The Luthier of Debris". CONTINUE on a finished Chapter 6 shows its card and TO BE CONTINUED.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
-- **Owed:** the backfill. Lucky picked twenty whole-game systems after Chapter 6 shipped, and the six shipped chapters
+- **Owed:** the backfill. Lucky picked twenty-two whole-game systems after Chapter 6 shipped, and the six shipped chapters
   owe each of them something. See "Whole-game systems". It is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
@@ -143,7 +143,7 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 
 ### Whole-game systems
 
-The twenty things in the bible's "The whole game". Each is built once and then fed by every chapter. Chapters 1 to 6
+The twenty-two things in the bible's "The whole game". Each is built once and then fed by every chapter. Chapters 1 to 6
 shipped before them, so those chapters owe each one something. That work is one pull request of its own, the
 backfill, and it waits for Lucky's go like a chapter does.
 
@@ -167,6 +167,8 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Newsreels | a title-card cutscene style in black and white; cards that read the save's Disc 1 flags | none | one each, 7 to 12; Lucky's replies stop in 11 |
 | The neighbors | none new; one NPC and one line each, and a credits line | none | six or eight faces spread over 7 to 12 |
 | Spot the cop | one NPC a chapter with a choice that can start a fight; a cop enemy per disguise; `vars.stats.copsSpotted` | one cop each, and his fight | one each; Ch 11 flips it |
+| The route goes around | exit-sign props on the road maps; two that stay closed | signs on the Ch 5 road | signs wherever there is a road |
+| Crate digging | a flip-through list UI over a bin; joke records as data; one keeper per bin | a bin each; Ch 1's dollar bin becomes the first | a bin each; it can hold the chapter's LINER NOTES credit |
 | Phoenix's count | a counter on every `say` of Phoenix's that opens "My brain thinks" | the count, running; the shipped lines counted from the data | the credits; "I think": 1 |
 | Zerkel Pit PunX Fest II | a bill screen; every act's fight callable outside its chapter; the lot as a map | nothing, if act fights stay self-contained | after the Ch 12 credits |
 
