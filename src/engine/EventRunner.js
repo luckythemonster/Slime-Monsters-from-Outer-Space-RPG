@@ -13,6 +13,7 @@ import * as Deadline from './Deadline.js';
 import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { wornBeforeVar } from './Party.js';
 import { EMPTIED, applyCollision, isEmptied } from './Collision.js';
+import { nextChapterEntry } from './Chapters.js';
 import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 
@@ -23,7 +24,7 @@ export const COMMANDS = new Set([
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
-  'photo', 'lyric',
+  'photo', 'lyric', 'nextChapter',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -1002,9 +1003,22 @@ export class EventRunner {
   }
 
   /**
-   * {"title": true} / {"title": {"fade": 1000}} — chapter end: fade to black, leave Explore and return to
-   * the title with CONTINUE enabled (the page the preceding `save` initialed is the most recent save, so
-   * it is what CONTINUE loads). Ends the script.
+   * {"nextChapter": true} / {"nextChapter": {"fade": 1000}}: chapter end. Fade to black and open the next chapter on its
+   * entry script (Chapters.js), whether or not the clipboard was initialed. With no chapter to go to, and under
+   * `?ends=title` (the chapter tests stop there), it goes to the title. Ends the script.
+   */
+  async cmd_nextChapter(arg) {
+    const entry = PARAMS.endsOnTitle ? null : nextChapterEntry(this.state);
+    if (!entry || !this.scripts[entry]) return this.cmd_title(arg);
+    const ms = arg && typeof arg === 'object' && arg.fade !== undefined ? Math.max(0, Number(arg.fade) || 0) : 1000;
+    await this.ui.fade('out', scaleMs(ms));
+    this.explore.toChapter(entry);
+    return END;
+  }
+
+  /**
+   * {"title": true} / {"title": {"fade": 1000}}: fade to black, leave Explore and return to the title with
+   * CONTINUE enabled (it loads the most recent save). Only a chapter that is not built yet ends here. Ends the script.
    */
   async cmd_title(arg) {
     const ms = arg && typeof arg === 'object' && arg.fade !== undefined ? Math.max(0, Number(arg.fade) || 0) : 1000;

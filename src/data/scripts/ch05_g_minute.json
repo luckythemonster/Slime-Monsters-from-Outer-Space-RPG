@@ -153,6 +153,6 @@
     { "deadline": null },
     { "photo": 5 },
     { "save": { "prompt": "INITIAL HERE TO END CHAPTER 5", "pages": true } },
-    { "title": true }
+    { "nextChapter": true }
   ]
 }

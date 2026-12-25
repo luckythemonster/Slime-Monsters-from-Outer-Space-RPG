@@ -115,8 +115,9 @@ export default class TitleScene extends Phaser.Scene {
     while (!this.closed) {
       const slot = this.continueSlot();
       const hasSave = slot > 0;
+      const ahead = hasSave ? state.peekSave(slot)?.ahead : null; // a finished chapter: say what CONTINUE opens
       // Both rows carry a hint so the hint window under the menu is never blank.
-      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : savedSlots(state).length > 1 ? 'Pick a page.' : `Page ${slot}` }, { label: 'Options', hint: 'Timing, volume, text.' }];
+      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : savedSlots(state).length > 1 ? 'Pick a page.' : ahead ? `Chapter ${ahead.n}: ${ahead.title}` : `Page ${slot}` }, { label: 'Options', hint: 'Timing, volume, text.' }];
       const idx = await services.ui.menu(items, { x: 72, y: 124, cancelable: false });
       if (this.closed) return;
       if (idx === 2) { await runOptions(services.ui, services.settings, () => this.closed); continue; }

@@ -59,7 +59,7 @@ ch06_roof  ch06_golem -> ch06_broadcast -> ch06_setup -autosave- ch06_onRoof
   -> ch06_sludge_duel -> vars.ch06_dealt, vars.ch06_lastChord -> ch06_collided (the losses)
   -> ch06_intermission -autosave, map ch06_asteroid- flags.disc2
 ch06_asteroid  ch06_debris -> three things searched -> ch06_case -> ch06_guitarLost -> ch06_deposit_back -> money 0
-  -> ch06_resolve (+resolve, Lucky) -> ch6Complete -save-> TITLE
+  -> ch06_resolve (+resolve, Lucky) -> ch6Complete -save-> ch07_start
 Side flags (never gate the spine): cleared_<enemyId>, trig_<map>_<id>, ch06_depositHeld, ch06_patched, ch06_scraped,
 ch06_receipt, ch06_depositDone, ch06_linerNotes, ch06_sawRack, ch06_sawRecords, ch06_talkedKurt.
 ```
@@ -279,7 +279,7 @@ nothing if they are spoken to. After the third, NEXT: "Ask her."
 8. `caption`, bottom corner: "END OF DISC 1."
 9. `insert` the EQUIP page, both rows: PHOENIX, INSTRUMENT: SYNTH. LUCKY, INSTRUMENT: `—`. `wait 1600`.
 10. `set flags.ch6Complete`. `save` prompt "INITIAL HERE TO END DISC 1". The rows on it read DISC 2. Nobody mentions
-    it: that joke is Chapter 7's. `title`.
+    it: that joke is Chapter 7's. `nextChapter`.
 
 ## What the collision takes
 
