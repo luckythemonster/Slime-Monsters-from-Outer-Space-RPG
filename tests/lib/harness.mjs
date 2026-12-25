@@ -354,6 +354,16 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
         await press(top.mode === 'write' ? 'confirm' : 'cancel');
       }
       await sleep(40);
+    } else if (top.type === 'crate') {
+      // A record bin: flip to the record worth having and take it. A bin without one is left alone.
+      if (top.state === 'open') {
+        const key = `crate|${top.bin}|${top.record}`;
+        if (key !== lastCard) { lastCard = key; cards.push({ type: 'crate', bin: top.bin, record: top.record, title: top.title, cover: top.cover, keeper: top.keeper, count: top.count, map: p.snap.map }); }
+        if (top.keeper) await press('confirm');
+        else if (top.seen.length < top.count) await press('right');
+        else await press('cancel');
+      }
+      await sleep(40);
     } else if (top.type === 'status') {
       await press('cancel'); // the pause menu's Status page
     } else if (top.type === 'practice') {

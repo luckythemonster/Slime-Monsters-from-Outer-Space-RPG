@@ -213,6 +213,7 @@
       { "if": "flags.ch03_setPlayed", "then": [
         { "say": "My brain thinks Dale Nixon would have played that cleaner.", "who": "phoenix", "portrait": "phoenix_droop" }
       ] }
-    ] }
+    ] },
+    { "crate": "ch3" }
   ]
 }

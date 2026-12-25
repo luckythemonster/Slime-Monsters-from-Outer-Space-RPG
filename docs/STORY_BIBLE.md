@@ -366,6 +366,15 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   FROM A TEENAGER (Never Mind the Bollocks), THE SCHWAG (The Chronic), STINKTON (Stankonia), WORM HEAD (Maggot
   Brain). The nod is the layout, the colors and the lettering, drawn new. No cover draws a real person: where the
   original has a face, the joke has one of the game's own people, or a worm.
+  The player flips left and right, one record at a time: the cover, the title, and one line about it. The record
+  worth having in each Disc 1 bin is a tape with no band on it, and it is a Mixtape (C60) in the bag. It comes out
+  once. Nothing in a bin costs anything. The six bins *(new, except Lucky's seven titles and the Denim Boys)*:
+  the DOLLAR BIN at Extreme Noise (A NIGHT OF DENIM, GUY PUNCHES MIRROR, IT'S COMING BACK), a crate under the swap
+  table in the barn (WORM HEAD, WOO, SONGS TO PLOW TO, VOL. 9), LOCAL MUSIC at the library (LIEUTENANT PAPRIKA'S
+  and NEVER MIND THE SEX PISTOLS), a DISTRO crate by the merch table at the Fest (THE SCHWAG, THE FEST, FROM LOT C,
+  TWO STROKES), and the shelf in the apartment, twice (STINKTON and MUSIC FOR THE NEIGHBORS in Chapter 5, BALLADS
+  ABOUT LOVING and SONGS FOR A DEPOSIT in Chapter 6). Lucky's seven have no band named on them. The LINER NOTES
+  credits stay where they were.
 - **The Mikes.** Eight minor people in the game are named Mike: Mike I to Mike VIII. Each is somebody small who
   is easy to walk past, and each says his name and his number. The game keeps count. A player who has met all eight
   finds a ninth Mike somewhere else in the game: Mike IX of Eyehategod, who is heard and never seen. Mikes I to IV

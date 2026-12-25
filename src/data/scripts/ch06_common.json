@@ -13,7 +13,7 @@
   ],
 
   "ch06_look_shelf": [
-    { "say": "The shelf. Nobody is on it.", "who": "narrator" }
+    { "say": "The shelf. Nobody is on it.", "who": "narrator" }, { "say": "A few sleeves are left. They lean.", "who": "narrator" }, { "crate": "ch6" }
   ],
 
   "ch06_look_window": [

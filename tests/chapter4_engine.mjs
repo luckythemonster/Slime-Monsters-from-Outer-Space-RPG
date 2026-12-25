@@ -10,6 +10,7 @@
 //
 //   node tests/chapter4_engine.mjs              (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   G. Spot the cop: the fan in Lot C is counted when looked at, can be left alone, and can be fought.
+//   H. Crate digging: the distro crate opens on its first record, and the one worth having is a tape, once.
 //   ONLY=A,C node tests/chapter4_engine.mjs     runs some sections
 //
 // Prints one JSON line and exits non-zero on any failure, console error included.
@@ -560,6 +561,32 @@ async function main() {
       check('G [Say something]: he calls it in, the band wins, and he is gone', t.down && !(await cop()) && d.seenLine('cop_fan', 'Dispatch. I have been made.') && d.seenLine('narrator', 'He leaves the mohawk. It is still warm.'), t);
       check('G he is counted once', t.n === 1, t);
       brain = 'tune';
+    });
+
+    // ---- H: crate digging -----------------------------------------------------------------------------------------
+    await section('H', 'crate digging: the distro crate by the merch table', async () => {
+      await fresh(bases.four, 'H');
+      await ev(() => { const s = window.__slime; s.state.flags.visited_ch04_grounds = true; s.explore().runner.exec([{ teleport: { map: 'ch04_grounds', x: 3, y: 10, facing: 'up' } }], {}); return true; });
+      await d.drive('H on the grounds', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_grounds' && idleOnMap(q), { timeout: 30000 });
+      const crate = await ev(() => { const e = window.__slime.explore().entities.get('distro_crate'); return e ? { sheet: e.sheet, x: e.tileX, y: e.tileY } : null; });
+      check('H a crate of records sits by the merch table', !!crate && crate.sheet === 'obj_record_crate' && crate.x === 2 && crate.y === 8, crate);
+      const tapes = () => ev(() => { const st = window.__slime.state; return { tapes: st.inventory.count('mixtape'), mine: st.vars.crates.ch4 || null }; });
+      const before = await tapes();
+      // Open the bin by hand to look at the page, then let the driver flip through it.
+      await ev(() => { window.__slime.explore().runner.exec([{ crate: 'ch4' }], {}); return true; });
+      let p = await d.drive('H the bin is open', (q) => q.ui && q.ui.top && q.ui.top.type === 'crate' && q.ui.top.state === 'open', { predFirst: true, timeout: 10000 });
+      const top = p.ui.top;
+      check('H it opens on THE SCHWAG, first of four, and its cover is drawn', top.name === 'DISTRO CRATE' && top.title === 'THE SCHWAG' && top.cover === 'the_schwag' && top.count === 4 && !top.keeper, top);
+      await shot('h_crate');
+      const c0 = d.cards.length;
+      p = await d.drive('H the bin is put away', (q) => idleOnMap(q), { timeout: 30000 });
+      const flipped = d.cards.slice(c0).filter((c) => c.type === 'crate');
+      const after = await tapes();
+      check('H the driver flips to the tape and takes it', flipped.length >= 1 && flipped[flipped.length - 1].keeper && flipped[flipped.length - 1].record === 'tape_ch4', flipped);
+      check('H the tape is in the bag, and the bin remembers', after.tapes === before.tapes + 1 && !!after.mine && after.mine.kept === true && after.mine.seen.includes('the_schwag') && after.mine.seen.includes('tape_ch4'), { before, after });
+      p = await d.interact(2, 8, 'H the crate again');
+      const again = await tapes();
+      check('H the second time there is no tape to take', again.tapes === after.tapes && d.seenLine('narrator', 'DISTRO, in marker.'), again);
     });
 
     const last = await extra();

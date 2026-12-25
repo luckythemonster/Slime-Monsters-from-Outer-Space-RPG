@@ -25911,6 +25911,26 @@
       }
     ]
   },
+  "obj_record_crate": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "crate"
+    ],
+    "anims": [
+      {
+        "key": "obj_record_crate_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_records_sign": {
     "type": "spritesheet",
     "frameWidth": 64,
@@ -32577,6 +32597,38 @@
         ],
         "fps": 1,
         "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "records": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 13,
+    "names": [
+      "guy_punches_mirror",
+      "ballads_about_loving",
+      "lieutenant_paprika",
+      "never_mind",
+      "the_schwag",
+      "stinkton",
+      "worm_head",
+      "denim_boys",
+      "sleeve_red",
+      "sleeve_green",
+      "sleeve_cyan",
+      "sleeve_orange",
+      "cassette"
+    ],
+    "anims": [
+      {
+        "key": "records_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
         "flipX": false
       }
     ]

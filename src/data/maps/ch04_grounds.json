@@ -151,6 +151,15 @@
       "solid": true
     },
     {
+      "id": "distro_crate",
+      "type": "object",
+      "sprite": "obj_record_crate",
+      "x": 2,
+      "y": 8,
+      "script": "ch04_distro_crate",
+      "solid": true
+    },
+    {
       "id": "merch_c",
       "type": "object",
       "x": 1,
