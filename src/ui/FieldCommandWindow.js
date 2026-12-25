@@ -10,7 +10,7 @@ import { UI_KEY } from './atlas.js';
 import { DEPTH, SCREEN_W, COLORS, textStyle, sfx } from './theme.js';
 import Window from './Window.js';
 
-const BOX = { w: 104, h: 56, y: 76, rowH: 16, colW: 48, pad: 8 };
+const BOX = { w: 112, h: 56, y: 76, rowH: 16, colW: 54, pad: 8 };
 /** The battle window's order: two columns, STRUM RIFF NOISE down the left, ITEM TUNE BAIL down the right. */
 const ORDER = [0, 3, 1, 4, 2, 5];
 const GRAY_MS = 600;
@@ -44,7 +44,7 @@ export default class FieldCommandWindow {
       ORDER.forEach((ci, i) => {
         const id = COMMANDS[ci];
         const col = i % 2, row = Math.floor(i / 2);
-        const tx = x + BOX.pad + 8 + col * BOX.colW, ty = BOX.y + BOX.pad + row * BOX.rowH;
+        const tx = x + BOX.pad + 10 + col * BOX.colW, ty = BOX.y + BOX.pad + row * BOX.rowH;
         const t = ui.add.text(tx, ty, id.toUpperCase(), textStyle(COLORS.text)).setDepth(depth + 2);
         this.objs.push(t);
         this.cells.push({ id, x: tx - 10, y: ty });

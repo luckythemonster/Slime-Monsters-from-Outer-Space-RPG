@@ -1815,10 +1815,9 @@ player who saved kept four dollars.
 - **Slips.** The Librarian's lines are an `insert` with a paper frame and a red stamp.
 - **Small type.** PAGE's parentheses, the room's "Woo.", Diego's whisper to the pile and Phoenix's whisper at
   the gala are set one size down. Sticky's lines are set in the word face, with no portrait.
-- **Three-digit HP.** The band passes 100 HP in this chapter (Phoenix at level 11). The party window fits five
-  characters of HP in the 8 px face between the status icon and the AMP column. A longer pair, "75/104" or
-  "104/104", is set in small type on the same right edge, so it never runs into the name or the icon. Up to
-  "999/999" it fits.
+- **Three-digit HP.** The band passes 100 HP in this chapter (Phoenix at level 11). The party window shows HP now
+  and not the max, so three digits fit in the 8 px face with room on both sides. A hurt member has a bar under the
+  number that says how much is left (`docs/DESIGN.md`, "Battle HUD pixel map").
 - **The lamp in thirteen.** Thirteen 3x6 pips in five groups where the four pips were. The first of each
   group is taller. During a grid action it doubles at the centre over a dark band, with the five sounds
   waiting under it in gray. Each one lights when its accent lands.

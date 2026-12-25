@@ -13,7 +13,6 @@ import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, plateName, wrapWords
 import { UI_KEY } from './atlas.js';
 import { services } from '../engine/services.js';
 import { scaleMs, WIDTH } from '../config.js';
-import { STATUS } from '../engine/battle/statuses.js';
 import { jammies } from '../engine/Practice.js';
 import { smallText, hasSmallType, SMALL_W } from './SmallType.js';
 import CardPanel from './CardPanel.js';
@@ -33,8 +32,10 @@ export const LAYOUT = {
   enemyName: { x: 8, y: 14, w: 128, h: 20 },
   scan: { x: 8, y: 26, w: 168, h: 48 },
   message: { x: 8, y: 144, w: 240, h: 14 },
-  command: { x: 8, y: 160, w: 104, h: 56, cols: 2, rowH: 16, pad: 8, colW: 50 },
-  status: { x: 112, y: 160, w: 136, h: 56, rowH: 12, nameX: 119, iconX: 174, hpX: 222, ampX: 243 }, // 3 px of window either side; the icon ends where a 5-char HP starts
+  command: { x: 8, y: 160, w: 112, h: 56, cols: 2, rowH: 16, pad: 8, colW: 54 }, // 8 px clear inside every edge
+  // Three columns with air between them: a 7-letter name, HP now (three digits, over a bar of what is left
+  // once any is gone) and AMP. Statuses are over the band's heads on the stage, not in here.
+  status: { x: 120, y: 160, w: 128, h: 56, rowH: 12, nameX: 128, hpX: 217, ampX: 240, bar: { dy: 8, w: 24, h: 2 } },
   submenu: { x: 8, y: 24, w: 192, h: 60, rows: 4 }, // over the stage, so the audience stays in view while you pick
   rewards: { x: 40, y: 52, w: 176, h: 120 },
   // The beat lamp (docs/chapters/CH02_DESIGN.md "UI and presentation"): four 6x6 pips under the SETLIST strip,
@@ -74,14 +75,15 @@ const LAMP_COLORS = { off: 0x30303c, stepOff: 0x5c6068, on: 0xf8f8f8, crash: 0xf
 const STAGE_BAR_COLORS = { white: 0xf8f8f8, orange: 0xe88830, pink: 0xff5fd2, green: 0x39ff8a, yellow: 0xf8d820 };
 const METER_FRAMES = ['meter_seg_pink', 'meter_seg_green', 'meter_seg_purple', 'meter_seg_black'];
 
+/** The bar under a member's HP: pink with the number, under a quarter. */
+const HP_BAR = { track: 0x38406c, fill: 0x39ff8a, low: 0xff5fd2 };
+
 const DEPTH = { base: 400, text: 402, cursor: 403, strip: 404, message: 405, menu: 410, rewards: 420 };
 const MOOD = { pink: '#ff5fd2', magenta: '#ff1aa0', purple: '#a050c0', beige: '#e8c890' };
 /** The bonus reads in its segment's color; Toon 3's purple is lifted so it shows on the dark strip. */
 const BONUS_COLORS = { 1: '#ff5fd2', 2: '#39ff8a', 3: '#d890f8', 4: '#d890f8' };
 const LEVEL_COLORS = [0xff5fd2, 0x39ff8a, 0xa050c0, 0x141018];
 const AUTO_MS = 60;
-/** Which status a party row shows when a member has several: first match wins, anything unlisted before MELTING. */
-const STATUS_RANK = ['KO', 'TARGETED', 'HIDING', 'CONFUSED', 'STUNNED', 'DAZED'];
 const PARTY_COLORS = { lucky: 0xff5fd2, phoenix: 0x8c8ca0, brian: 0x40c0ff, ryan: 0xb02828, diego: 0xd83030, warner: 0xf8d820 };
 
 /** The three hands of the silent bar, each its own color, and its arrow: 9x9, one pixel a cell. */
@@ -432,18 +434,18 @@ export default class BattleHUD {
     // message strip
     this.msgBack = s.add.rectangle(L.message.x, L.message.y, L.message.w, L.message.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.message).setVisible(false);
     this.msgText = s.add.text(L.message.x + 4, L.message.y + 3, '', textStyle(COLORS.text, MULTILINE)).setDepth(DEPTH.message + 1).setVisible(false);
-    // status rows: NAME x119, status icon x174, HP right-aligned at x222, AMP at x243
+    // status rows: NAME x128, HP right-aligned at x217 over its bar (only when hurt), AMP at x240
     for (let i = 0; i < 4; i++) {
-      const y = L.status.y + 6 + i * L.status.rowH;
+      const S = L.status;
+      const y = S.y + 6 + i * S.rowH;
+      const bar = (color) => s.add.rectangle(S.hpX - S.bar.w, y + S.bar.dy, S.bar.w, S.bar.h, color, 1).setOrigin(0, 0).setDepth(DEPTH.text).setVisible(false);
       this.statusRows.push({
         y,
-        name: s.add.text(L.status.nameX, y, '', textStyle(COLORS.text)).setDepth(DEPTH.text).setVisible(false),
-        hp: s.add.text(L.status.hpX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
-        amp: s.add.text(L.status.ampX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
-        // Three-digit HP ("104/104") is seven characters; the 8 px face fits five between the icon and x 222, so
-        // a longer pair is set in small type (6 px pitch), right-aligned on the same edge.
-        hpSmall: hasSmallType(s) ? smallText(s, L.status.hpX, y, '').setDepth(DEPTH.text).setVisible(false) : null,
-        icon: null,
+        name: s.add.text(S.nameX, y, '', textStyle(COLORS.text)).setDepth(DEPTH.text).setVisible(false),
+        hp: s.add.text(S.hpX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
+        amp: s.add.text(S.ampX, y, '', textStyle(COLORS.blue)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
+        track: bar(HP_BAR.track),
+        fill: bar(HP_BAR.fill),
       });
     }
     this.buildLamp();
@@ -847,7 +849,7 @@ export default class BattleHUD {
     for (const w of this.windows) w.setVisible(v);
     this.meterG.setVisible(v); this.meterLabel.setVisible(v); this.meterBonus.setVisible(v);
     for (const t of this.meterTiles) t.setVisible(v);
-    for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); if (r.hpSmall) r.hpSmall.setVisible(v && r.hpSmall.text !== ''); if (r.icon) r.icon.setVisible(v); }
+    for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); r.track.setVisible(v && !!r.hasBar); r.fill.setVisible(v && !!r.hasBar); }
     for (const c of this.setlistCells) { c.rect.setVisible(v); c.letter.setVisible(v); c.cross.setVisible(v && c.consumed); }
     if (this.setlistNote) { this.setlistNote.text.setVisible(v); this.setlistNote.strike.setVisible(v && !!(this.model.setlistNote && this.model.setlistNote.struck)); }
     for (const o of this.scheduleObjs || []) o.setVisible(v);
@@ -1052,30 +1054,19 @@ export default class BattleHUD {
     const members = this.model.party().slice(0, 4);
     this.statusRows.forEach((row, i) => {
       const c = this.oneLine ? null : members[i];
-      if (row.icon) { row.icon.destroy(); row.icon = null; }
-      if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); if (row.hpSmall) row.hpSmall.setText('').setVisible(false); return; }
-      const color = c.ko ? COLORS.disabled : (c.uid === this.activeUid ? COLORS.yellow : (c.hp * 4 < c.maxHp ? COLORS.pink : COLORS.text));
-      // SECOND TELL: a name that is pink because its HP is under a quarter ends in a bang.
-      const low = secondTell() && !c.ko && c.hp * 4 < c.maxHp;
-      row.name.setText(low ? `${c.name.toUpperCase().slice(0, 6)}!` : c.name.toUpperCase().slice(0, 7)).setColor(color).setVisible(true);
-      const hpText = this.model.hush ? '--' : `${c.hp}/${c.maxHp}`; // nobody has HP in the silent bar: the word is the HP
-      if (row.hpSmall && hpText.length > 5) {
-        row.hp.setText('').setVisible(false);
-        row.hpSmall.setText(hpText).setPosition(LAYOUT.status.hpX - hpText.length * SMALL_W, row.y).setVisible(true);
-        row.hpSmall.setInk(color);
-      } else {
-        if (row.hpSmall) row.hpSmall.setText('').setVisible(false);
-        row.hp.setText(hpText).setColor(color).setVisible(true);
-      }
-      row.amp.setText(c.auto ? 'AU' : String(c.amp)).setColor(color).setVisible(true);
-      // x 174: the first status icon (8×8), else the hand on the active row.
-      // One icon fits: what is about to happen to the member (a lock) or what they cannot do outranks the weather.
-      const rank = (id) => { const i = STATUS_RANK.indexOf(id); return i >= 0 ? i : (id === 'MELTING' ? STATUS_RANK.length + 1 : STATUS_RANK.length); };
-      const st = (c.status || []).map((s) => s.id).concat(c.tuning ? ['TUNING'] : []).concat(c.ko ? ['KO'] : []).sort((x, y) => rank(x) - rank(y))[0];
-      const frame = st && this.statusIcon(st);
-      if (frame) row.icon = this.scene.add.image(LAYOUT.status.iconX, row.y, UI_KEY, frame).setOrigin(0, 0).setDepth(DEPTH.text);
-      else if (st) row.icon = this.scene.add.text(LAYOUT.status.iconX, row.y, st === 'TUNING' ? 'T' : st[0], textStyle(COLORS.yellow)).setDepth(DEPTH.text);
-      else if (c.uid === this.activeUid && hasFrame(this.scene, 'cursor')) row.icon = this.scene.add.image(LAYOUT.status.iconX, row.y, UI_KEY, 'cursor').setOrigin(0, 0).setDepth(DEPTH.text);
+      row.hasBar = !!c && !c.ko && !this.model.hush && c.hp < c.maxHp; // nobody has HP in the silent bar: the word is the HP
+      row.track.setVisible(row.hasBar); row.fill.setVisible(row.hasBar);
+      if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); return; }
+      // The name says whose turn it is, the number says how they are: a member can be both.
+      const low = !c.ko && c.hp * 4 < c.maxHp;
+      const ink = (color) => (c.ko ? COLORS.disabled : color);
+      // SECOND TELL: a member whose HP is pink because it is under a quarter has a bang on the name too.
+      const name = c.name.toUpperCase();
+      row.name.setText(low && secondTell() ? `${name.slice(0, 6)}!` : name.slice(0, 7)).setColor(ink(c.uid === this.activeUid ? COLORS.yellow : COLORS.text)).setVisible(true);
+      row.hp.setText(this.model.hush ? '--' : String(c.hp)).setColor(ink(low ? COLORS.pink : COLORS.text)).setVisible(true);
+      row.amp.setText(c.auto ? 'AU' : String(c.amp)).setColor(ink(COLORS.blue)).setVisible(true);
+      const w = LAYOUT.status.bar.w;
+      row.fill.setFillStyle(low ? HP_BAR.low : HP_BAR.fill, 1).width = c.hp > 0 ? Math.max(1, Math.min(w, Math.floor((w * c.hp) / Math.max(1, c.maxHp)))) : 0;
     });
   }
 
@@ -1085,12 +1076,6 @@ export default class BattleHUD {
     this.statusWin.setVisible(false);
     this.commandWin.setSize(LAYOUT.status.x + LAYOUT.status.w - LAYOUT.command.x, LAYOUT.command.h);
     this.refreshStatus();
-  }
-
-  /** ui atlas frame for a status id (the status table names it), or null. */
-  statusIcon(id) {
-    const frame = id === 'KO' ? 'icon_ko' : (id === 'TUNING' ? null : ((STATUS[id] && STATUS[id].icon) || `icon_${String(id).toLowerCase()}`));
-    return frame && hasFrame(this.scene, frame) ? frame : null;
   }
 
   // ---- message strip / enemy name / scan ------------------------------------------------------
@@ -1179,7 +1164,7 @@ export default class BattleHUD {
     let viaCancel = null;
     const menu = new CursorMenu(this, {
       x: L.x, y: L.y, w: this.oneLine ? this.commandWin.fullW : L.w, h: L.h, items, cols: short ? 1 : 2, rows: 3, selected: Math.max(0, order.indexOf(selected)), cancelable: false, win: this.commandWin,
-      rowH: L.rowH, colW: short ? null : L.colW, textDy: 0, // rows y 168 / 184 / 200, cursor columns x 16 / 64
+      rowH: L.rowH, colW: short ? null : L.colW, textDy: 1, // rows y 169 / 185 / 201, cursor columns x 16 / 70
       onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else if (short && it.desc) this.showMessage(it.desc); else this.clearMessage(); },
       onCancel: legend ? (m) => {
         if (legend.disabled) { sfx('cancel'); if (legend.reason) this.showMessage(legend.reason); return; }

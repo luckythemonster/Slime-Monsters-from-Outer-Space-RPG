@@ -727,16 +727,16 @@ y  84 │ stage lip x0..256 y84..88 (wood, plank seams every 16 px, outline unde
       │   48px ×1: x 128;  48+32: x 104, 194;  64px: x 128;  64+48: x 92, 188; other mixes at most 64 px apart
 y 144 │ [message strip x8..248 y144..158: battle text and hover hints, 29 columns; a longer line wraps onto
       │  up to three rows and the strip grows upward from y158]
-y 160 ├────────────────────┬─────────────────────────────────┤
-      │ COMMAND x8..112    │ STATUS x112..248                 │
-      │ STRUM   ITEM  y168 │ NAME x119  st x174  HP →x222  AMP →x243   rows y166,178,190,202
-      │ RIFF    TUNE  y184 │ LUCKY   ◆  46/52   11            │
-      │ NOISE   BAIL  y200 │ PHOENIX    61/61    8            │
-      │ (cols x16, x66)    │ beat lamp 4×4 at (242,164), band fights only (cosmetic)
-y 216 └────────────────────┴─────────────────────────────────┘
+y 160 ├──────────────────────┬───────────────────────────────┤
+      │ COMMAND x8..120      │ STATUS x120..248               │
+      │ STRUM   ITEM  y169   │ NAME x128   HP →x217  AMP →x240   rows y166,178,190,202
+      │ RIFF    TUNE  y185   │ LUCKY        46        11      │
+      │ NOISE   BAIL  y201   │ PHOENIX      61         8      │
+      │ (cursor x16, x70)    │ a hurt member's HP has a 24×2 bar under it
+y 216 └──────────────────────┴───────────────────────────────┘
 ```
 
-Command window line height 16 (three rows), status window 12. The active character steps 8 px downstage, toward the audience, and the cursor hand appears at their status row. Targeting: the hand cursor (8×8) sits 4 px left of the target, level with the middle of its sprite, so it never lands on the stage lip; the enemy-name window appears for the duration. The RIFF submenu opens as a window x 8..184, y 24..84 over the stage, so the audience stays in view, 2 columns, AMP cost right-aligned, SYNC entries below a divider rule with their gray reason. The NOISE submenu is the same window listing POP! / KRAAANG / KRATHOOM / ??? with Toon cost. KO'd rows in the status window gray out; status icons (8×8) at x 174. No label is cut mid-word: the scan window gives WEAK and RES a row each when they do not share one, SET BREAK wraps a long drop name, and the EQUIP rows and every hint window (up to three rows) carry the full name and description of what is on. The Eternity (64×64) towers over the riser, centred on x 160 with its feet on the front line. The background runs full-screen behind everything; the bottom windows cover y 160..216, leaving an 8 px strip of background below them (y 216..224) — Earthbound's backgrounds bleed under the HUD.
+Command window line height 16 (three rows), status window 12. The active character steps 8 px downstage, toward the audience, and their name turns yellow in the status window. Targeting: the hand cursor (8×8) sits 4 px left of the target, level with the middle of its sprite, so it never lands on the stage lip; the enemy-name window appears for the duration. The RIFF submenu opens as a window x 8..184, y 24..84 over the stage, so the audience stays in view, 2 columns, AMP cost right-aligned, SYNC entries below a divider rule with their gray reason. The NOISE submenu is the same window listing POP! / KRAAANG / KRATHOOM / ??? with Toon cost. The status window holds three things a row and leaves 8 px clear inside its edges: the name, HP now, and AMP in blue. Max HP is on the pause menu's Status page. A hurt member's HP has a bar under it, and under a quarter the number and the bar are pink. KO'd rows gray out. Status icons (8×8) are over the band's heads on the stage and nowhere else. No label is cut mid-word: the scan window gives WEAK and RES a row each when they do not share one, SET BREAK wraps a long drop name, and the EQUIP rows and every hint window (up to three rows) carry the full name and description of what is on. The Eternity (64×64) towers over the riser, centred on x 160 with its feet on the front line. The background runs full-screen behind everything; the bottom windows cover y 160..216, leaving an 8 px strip of background below them (y 216..224) — Earthbound's backgrounds bleed under the HUD.
 
 **Count-in.** After the transition, digits 1-2-3-4 (16×16 `count_*` from the UI atlas) slam onto screen center at 180 BPM with `count_click` on each; the song starts on the downbeat after "4". For the band fights the count is Lucky's voice line "One, two, three, four!" in the dialogue box with `{speed:instant}` and the same clicks.
 
