@@ -331,6 +331,11 @@ is no cover from Dad, Kurt or Pete.
 | 7 | the Repo-Mech | REPOSSESS | takes one enemy buff and gives it to the band |
 | 10 | Brian | TURN DOWN | all enemies ATK down 20% for 3 rounds. The band's Toon gains are halved while it lasts |
 
+Who plays each one: SIREN is Lucky's, SHHHH is Diego's, SWING and AUDIT are Phoenix's, DEDUCTIBLE is Sticky's. Beating
+the act teaches the cover, and the SET BREAK window says so. The first one learned goes in the slot. With two or more,
+the clipboard has a COVER row under DECLINE. SWING is timed like GUITAR SWING, a third of a bar behind the crash, and
+landing it is the crit. AUDIT hits for POW 60, reads the enemy's buffs out and strikes the strongest.
+
 Alibi's cannot be learned. The band cannot play anything that straight. The help line: "It keeps coming out in
 thirteen."
 

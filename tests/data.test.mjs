@@ -354,6 +354,14 @@ group('maps', (check) => {
   const letters = (zine.issues || []).map((i) => (i.letters || []).length).join();
   check(letters === '0,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
   check(zine.issues.every((i) => Object.values(i.reviews).concat((i.shows || []).flatMap((x) => [x.great, x.fine, x.rough])).every((t) => !/\bjar\b/i.test(t))), 'no review says it either');
+  // Covers (docs/PROGRESSION.md "Covers"): one a chapter, from a fight that exists, played by somebody in the band. None from Dad, Kurt or Pete.
+  const covers = Object.entries(readJson(path.join(DATA, 'riffs.json'))).filter(([, r]) => r.cover);
+  check(covers.length === 5 && new Set(covers.map(([, r]) => r.cover.chapter)).size === 5, `five covers, one a chapter (${covers.map(([id]) => id).join()})`);
+  for (const [id, r] of covers) {
+    const from = encounters[r.cover.from];
+    check(!!from && r.kind === 'riff' && !r.level && !r.node && ['lucky', 'phoenix', 'diego', 'sticky'].includes(r.who) && /^Cover\. /.test(r.desc || ''), `cover ${id}: from a real fight, in no tree, and it says it is a cover`);
+    check(!!from && !from.enemies.some((e) => ['kurt', 'pete', 'dad', 'alibi_boss'].includes(e)), `cover ${id}: not from Dad, Kurt, Pete or Alibi`);
+  }
   // Van talk (STORY_BIBLE.md "The whole game"): two people, said once, and nobody talks to Bajonka.
   const talks = Object.values(maps).flatMap((m) => (m.chatter || []).filter((c) => c.once).map((c) => ({ map: m.id, ...c })));
   check(talks.length >= 4 && new Set(talks.map((t) => t.once)).size === talks.length && talks.every((t) => /^flags\.vanTalk_\w+$/.test(t.once)), `every van talk has a flag of its own (${talks.map((t) => t.once).join()})`);

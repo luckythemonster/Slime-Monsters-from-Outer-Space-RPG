@@ -17,7 +17,8 @@
 // status: [{id, turns}], ko, fled, offPanel, acted, tuning, auto, minHp, controllable, riffs, syncs, … }.
 import { makeRng } from './rng.js';
 import * as F from './formulas.js';
-import { STATUS, applyStatus, removeStatus, clearStatuses, hasStatus, hasFlag, tickRound, statusMods, buffs, statusId, damageTakenMult, pinnedReason } from './statuses.js';
+import { STATUS, applyStatus, removeStatus, clearStatuses, hasStatus, hasFlag, tickRound, statusMods, buffs, statusId, damageTakenMult, pinnedReason, statusDeductible, strongestBuff } from './statuses.js';
+import { coverFor } from '../Covers.js';
 import { CardHand } from './Cards.js';
 import { HushBar, HUSH } from './Hush.js';
 import * as AI from './BattleAI.js';
@@ -420,7 +421,9 @@ export class BattleModel {
     // marked `talk` (Complex Starch) is listed under TALK, not under RIFF.
     const owned = c.nodes || [];
     const bought = owned.length ? Object.keys(riffs).filter((id) => riffs[id].kind === 'riff' && riffs[id].node && !riffs[id].talk && riffs[id].who === c.id && owned.includes(riffs[id].node)) : [];
-    return [...base, ...bought];
+    // The band's one cover (engine/Covers.js) is on the list of whoever plays it.
+    const cover = c.side === 'party' ? coverFor(this.vars, riffs, c.id) : null;
+    return cover ? [...base, ...bought, cover] : [...base, ...bought];
   }
 
   /** True when a party member owns a PRACTICE node. */
@@ -702,7 +705,7 @@ export class BattleModel {
       else if (r.money && this.money - this.moneySpent < r.money) reason = `needs $${r.money}`;
       else if (r.timed && !this.drummer()) reason = 'needs a drummer';
       else if ((r.target || 'enemy') === 'enemy' && r.pow && this.targetable('enemy').length === 0) reason = 'Nothing to hit.';
-      return { id, kind: 'riff', label: r.name, cost, disabled: !!reason, reason, desc: r.desc || '', target: r.target || 'enemy', timed: !!r.timed, grid: !!r.grid, perDollar: r.perDollar || null, swapOrder: !!r.swapOrder };
+      return { id, kind: 'riff', label: r.name, cost, disabled: !!reason, reason, desc: r.desc || '', target: r.target || 'enemy', timed: !!r.timed, late: !!r.late, grid: !!r.grid, perDollar: r.perDollar || null, swapOrder: !!r.swapOrder };
     });
   }
 
@@ -1953,6 +1956,12 @@ export class BattleModel {
     if (move.telegraph && !a.locked) return this.setLock(actor, targets[0], move);
     // A reach (the button): this turn announces it, and the SETLIST shows what fires on the next one.
     if (move.reach && !a.reached) return this.announceReach(actor, move);
+    // HUSHED (the SHHHH cover): a NOISE move does not come out, and the turn is spent on it.
+    if (actor.side === 'enemy' && move.freq === 'NOISE' && hasStatus(actor, 'HUSHED')) {
+      if (a.locked) this.breakLock(actor, { silent: true });
+      this.text(`${actor.name}: ${move.name || a.skill}. Nothing comes out.`);
+      return true;
+    }
     this.emit({ type: 'anim', who: actor.uid, key: move.anim || (actor.side === 'party' ? 'riff' : 'attack') });
     if (move.dodge === 'offgrid' && !this.volleyKnocker()) this.text('Nobody is counting thirteen.');
     if (move.text) this.text(move.text.replace('{target}', targets.length === 1 ? targets[0].name : 'the band'));
@@ -2390,7 +2399,11 @@ export class BattleModel {
       if (isParty && targets.length === 1 && victim === target) this.bounceWord(actor, victim, dealt, source);
       if (move.removeBuff && this.isAlive(victim)) {
         const b = buffs(victim);
-        if (b.length) { removeStatus(victim, b[0]); this.emit({ type: 'status', target: victim.uid, status: b[0], on: false }); }
+        // AUDIT reads them out and strikes the strongest. Anything else takes the first.
+        const audit = move.removeBuff === 'strongest';
+        const gone = audit ? strongestBuff(victim) : b[0];
+        if (audit) this.text(b.length ? `${victim.name}: ${b.map((id) => STATUS[id].name).join(', ')}.` : `${victim.name}: nothing to strike.`);
+        if (gone) { removeStatus(victim, gone); this.emit({ type: 'status', target: victim.uid, status: gone, on: false }); if (audit) this.text(`${STATUS[gone].name}: struck.`); }
       }
     }
     return res;
@@ -2614,8 +2627,9 @@ export class BattleModel {
     if (!target || !this.isAlive(target) || target.noHp) return false;
     let dmg = Math.max(0, Math.floor(amount));
     // The deductible: the first of every hit is not covered. One that does not reach it does nothing, and says 0.
-    if (target.deductible > 0 && by) {
-      dmg = Math.max(0, dmg - target.deductible);
+    const deductible = target.deductible > 0 ? target.deductible : statusDeductible(target);
+    if (deductible > 0 && by) {
+      dmg = Math.max(0, dmg - deductible);
       if (dmg === 0) {
         this.emit({ type: 'damage', target: target.uid, amount: 0, zero: true, crit, miss: false, freq, source, by, scripted, armored, timing, grid });
         if (!this.actionStats.deductibleSaid) { this.actionStats.deductibleSaid = true; this.text('Below the deductible.'); }

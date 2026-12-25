@@ -71,6 +71,10 @@ export const STATUS = {
   ENCORE: { name: 'ENCORE', turns: 0, tick: 'never', icon: 'icon_encore', bad: false },
   // Chapter 3 (docs/chapters/CH03_DESIGN.md "Statuses").
   // The Shush: RIFF, NOISE and Syncs are closed, and STRUM does half (BattleModel.doStrum). Nothing cures it.
+  // Covers (docs/PROGRESSION.md "Covers"). HUSHED is SHHHH: an enemy that carries it cannot use a NOISE move.
+  // COVERED is DEDUCTIBLE: the first 10 of every hit on the holder does nothing.
+  HUSHED: { name: 'HUSHED', turns: 2, tick: 'round', icon: 'icon_shushed', bad: true },
+  COVERED: { name: 'COVERED', turns: 2, tick: 'round', icon: 'icon_hold_space', bad: false, deductible: 10 },
   SHUSHED: {
     name: 'SHUSHED', turns: 2, tick: 'round', icon: 'icon_shushed', bad: true, sticky: true,
     locks: [
@@ -228,6 +232,21 @@ export function statusMods(c) {
 /** Buff ids (not bad) a combatant carries, for POP!'s "removes one buff". */
 export function buffs(c) {
   return (c.status || []).filter((s) => !STATUS[s.id].bad && !STATUS[s.id].sticky && s.id !== 'ON_HOLD').map((s) => s.id);
+}
+
+/** What a status takes off the front of every hit on its holder (COVERED), or 0. */
+export function statusDeductible(c) {
+  return Math.max(0, ...((c && c.status) || []).map((s) => (STATUS[s.id] && STATUS[s.id].deductible) || 0));
+}
+
+/** The buff that does the most for its holder: the biggest multiplier it gives, whichever way it points. */
+export function strongestBuff(c) {
+  const weight = (id) => {
+    const d = STATUS[id] || {};
+    const m = d.mods || {};
+    return Math.max(m.atkMult || 1, m.defMult || 1, d.dmgTakenMult ? 1 / d.dmgTakenMult : 1, 1 + Math.abs(m.defAdd || 0) / 10, 1 + Math.abs(m.spdAdd || 0) / 10);
+  };
+  return buffs(c).reduce((best, id) => (best === null || weight(id) > weight(best) ? id : best), null);
 }
 
 /** True when a status with the given flag (`untargetable`, `skipsTurn`) is on the combatant. */

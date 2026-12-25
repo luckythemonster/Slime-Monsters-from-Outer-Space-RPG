@@ -620,6 +620,34 @@
       {"do": "body", "who": "target", "move": "shake", "px": 2, "n": 5, "ms": 260, "with": true},
       {"do": "static", "color": ["yellow", "white", "outline"], "ms": 260},
       {"do": "prop", "at": "target", "art": "cross", "dy": -22, "flash": 2, "ms": 240}
+    ],
+    "siren": [
+      {"do": "sfx", "name": "feedback", "volume": 0.35, "with": true},
+      {"do": "body", "move": "lean", "px": 5, "ms": 520, "with": true},
+      {"do": "waves", "shape": "zig", "color": ["red", "cyan"], "n": 4, "ms": 320, "gap": 70, "r1": 26},
+      {"do": "orbit", "art": "dizzy", "at": "target", "n": 2, "rx": 12, "ms": 300}
+    ],
+    "shhhh": [
+      {"do": "body", "move": "lean", "px": 4, "ms": 300, "with": true},
+      {"do": "prop", "at": "actor", "art": "word_shh", "dy": -24, "ms": 260},
+      {"do": "prop", "at": "target", "art": "word_shh", "dy": -22, "ms": 360}
+    ],
+    "swing": [
+      {"do": "lunge", "wind": 100, "ms": 150, "arc": 20, "key": "swing", "then": [{"do": "shake", "px": 3, "ms": 140, "with": true}, {"do": "slash", "color": ["white", "pink"], "len": 36, "ms": 170, "with": true}, {"do": "burst", "art": "star", "n": 4, "speed": 70, "ms": 200}], "back": 160}
+    ],
+    "audit": [
+      {"do": "prop", "at": "actor", "art": "question", "dy": -24, "ms": 160},
+      {"do": "prop", "at": "target", "art": "magnifier", "wag": 3, "ms": 380, "with": true},
+      {"do": "sweep", "color": "cyan", "level": true, "ms": 380, "w": 1},
+      {"do": "slash", "color": ["white", "cyan"], "len": 28, "ms": 160}
+    ],
+    "deductible": [
+      {"do": "go", "who": "party", "to": "center", "gap": 18, "ms": 260},
+      {"do": "body", "who": "party", "move": "sink", "px": 3, "ms": 180},
+      {"do": "prop", "at": "party", "art": "shield", "dy": -24, "ms": 420, "with": true},
+      {"do": "body", "who": "party", "move": "hop", "px": 8, "n": 2, "ms": 400},
+      {"do": "rise", "at": "party", "art": "up", "n": 1, "ms": 260, "with": true},
+      {"do": "go", "who": "party", "to": "home", "ms": 200}
     ]
   },
   "accents": [
@@ -954,6 +982,12 @@
     ],
     "GRINDING": [
       {"do": "burst", "color": ["yellow", "orange"], "n": 8, "speed": 55, "ms": 260}
+    ],
+    "HUSHED": [
+      {"do": "prop", "at": "target", "art": "word_shh", "dy": -22, "ms": 320}
+    ],
+    "COVERED": [
+      {"do": "ring", "color": "cyan", "r0": 10, "r1": 20, "dash": true, "n": 2, "gap": 100, "ms": 300}
     ]
   },
   "foes": {

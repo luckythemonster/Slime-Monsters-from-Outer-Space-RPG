@@ -1,6 +1,7 @@
 // EventRunner: interprets event scripts (ARCHITECTURE §5 + DESIGN.md E6–E16). No Phaser import —
 // it drives the Explore scene, the UI service and the audio service purely through their public
 // interfaces, so tests/data.test.mjs can import `COMMANDS` in Node.
+import { ensureCovers, setCover } from './Covers.js';
 import { services } from './services.js';
 import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
@@ -890,13 +891,27 @@ export class EventRunner {
     // The prompt keeps every word: it wraps onto up to two disabled rows above the pages.
     const promptRows = wrapWords(this.text(prompt), PROMPT_COLS, 2).map((label) => ({ label, disabled: true }));
     const first = promptRows.length;
-    const rows = [...promptRows, ...this.slotRows(), { label: 'DECLINE', hint: 'Not today.' }];
+    // The COVER slot is changed at a save (docs/PROGRESSION.md "Covers"): a row under DECLINE, once there are two to pick from.
+    const riffs = (services.data && services.data.riffs) || {};
+    const covers = ensureCovers(this.state, riffs).covers;
+    const coverName = (id) => (riffs[id] ? riffs[id].name.toUpperCase() : '-');
+    const coverRow = () => ({ label: `COVER: ${coverName(this.state.vars.cover)}`, hint: 'Somebody else\'s move, played badly on purpose.' });
+    const rows = [...promptRows, ...this.slotRows(), { label: 'DECLINE', hint: 'Not today.' }, ...(covers.length > 1 ? [coverRow()] : [])];
+    const coverAt = covers.length > 1 ? rows.length - 1 : -1;
     // The clipboard is not play time: a live deadline holds while it is out.
     const hold = typeof this.explore.holdClock === 'function';
     if (hold) this.explore.holdClock(true);
     let idx;
     try {
-      idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: first - 1 + Math.min(SAVE_SLOTS, this.activeSlot() || 1) });
+      let at = first - 1 + Math.min(SAVE_SLOTS, this.activeSlot() || 1);
+      for (;;) {
+        idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: at });
+        if (idx !== coverAt || coverAt < 0) break;
+        // Pick the cover, then back to the clipboard with the cursor where it was.
+        const pick = await this.ui.menu(covers.map((id) => ({ label: coverName(id), hint: `${(this.state.party.def((riffs[id] || {}).who) || { name: '' }).name}. ${riffs[id].desc || ''}`.trim() })), { x: 8, y: 96, width: 240, cancelable: true, selected: Math.max(0, covers.indexOf(this.state.vars.cover)) });
+        if (pick >= 0 && pick < covers.length && setCover(this.state, covers[pick])) { this.sfx('confirm'); rows[coverAt] = coverRow(); }
+        at = coverAt;
+      }
     } finally {
       if (hold) this.explore.holdClock(false);
     }
