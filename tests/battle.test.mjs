@@ -4340,6 +4340,7 @@ group('the pit', (check) => {
   check(m.pit.drowned && textsOf(m, at).includes(PIT_LINES.drowned) && pitFx(m, 'hush', at) === 1, 'NOISE: nobody can hear him now');
   run4(m, idle, { until: (mm) => mm.round === 5 || mm.ended });
   check(m.pit.net === net3 && !textsOf(m, at).includes(PIT_LINES.laugh) && textsOf(m, at).includes(PIT_LINES.gone), 'he costs nothing, and the pit lets the song go');
+  check(m.pit.bank(m) === m.pit.net && m.vars.pit.played === 1 && m.vars.pit.heckled === 2 && m.vars.pit.net === m.pit.net, 'the game keeps count');
   // A quiet room has no pit.
   const quiet = open();
   quiet.meter = 0;

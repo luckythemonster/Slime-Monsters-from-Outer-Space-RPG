@@ -307,7 +307,7 @@ async function main() {
     levels.mid = (mid.party.find((m) => m.id === 'lucky') || {}).level;
     check('MID the save on page 1: chapter 4, backstage, ch04_midpoint, not ch4Complete', mid.chapter === 4 && mid.map === 'ch04_backstage' && mid.flags.ch04_midpoint === true && mid.flags.ch04_roundOne === true && !mid.flags.ch4Complete, { chapter: mid.chapter, map: mid.map });
     check('MID the tag reads EVICTION: 14 HOURS', mid.vars.deadlineLabel === 'EVICTION' && mid.vars.deadlineValue === '14 HOURS', { label: mid.vars.deadlineLabel, value: mid.vars.deadlineValue });
-    check('MID the list went all the way: depth 7, the sticker, and the crowd came back', mid.vars.ch04_listDepth === 7 && mid.inventory.some((e) => e.id === 'sticker_greats') && mid.vars.crowdBank - (fixture.vars.crowdBank || 0) === 44, { depth: mid.vars.ch04_listDepth, bank: mid.vars.crowdBank, was: fixture.vars.crowdBank });
+    check('MID the list went all the way: depth 7, the sticker, and the crowd came back', mid.vars.ch04_listDepth === 7 && mid.inventory.some((e) => e.id === 'sticker_greats') && mid.vars.crowdBank - (fixture.vars.crowdBank || 0) === 44 + ((mid.vars.pit || {}).net || 0), { depth: mid.vars.ch04_listDepth, bank: mid.vars.crowdBank, was: fixture.vars.crowdBank });
     check('MID the fights paid: four chokepoints and the per diem', mid.money === fixture.money + 9 + 9 + 11 + 11 + 25, { money: mid.money, was: fixture.money });
     check('MID the band is four', mid.party.map((m) => m.id).join(',') === 'lucky,phoenix,diego,sticky', mid.party.map((m) => m.id));
     check('MID the bag: the wristband, the terms, the credit', ['bracket_wristband', 'embargo_terms', 'credit_ch04'].every((id) => mid.inventory.some((e) => e.id === id)), mid.inventory.map((e) => e.id));

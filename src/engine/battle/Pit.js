@@ -7,14 +7,14 @@
 //   onRound(m, n)          { pit.round(m, n); }
 //   onAction(m, actor, a)  { pit.action(m, actor, a); }
 //   onRoundEnd(m, n)       { pit.roundEnd(m, n); }
-//   pit.net                what the pit has paid and cost so far, for the script's crowd bank
+//   pit.bank(m)            when the fight ends: counts it in `vars.pit` and returns the net for the script's crowd bank
 //
 // Nothing here rolls a die: what is asked for turns with the round, so a seeded fight plays the same with a pit in it.
 
 export const PIT = {
   toon: 2,      // the Toon level that opens it
   pay: 6,       // CROWD for playing what was asked for
-  heckle: 5,    // CROWD a heckler costs when nobody drowns him out
+  heckle: 4,    // CROWD a heckler costs when nobody drowns him out
   patience: 2,  // rounds a request stands, the round it is shouted included
 };
 
@@ -115,6 +115,13 @@ export function makePit({ add, pay = PIT.pay, heckle = PIT.heckle, toon = PIT.to
         m.emit({ type: 'stage', fx: 'pit', act: 'hush' });
         m.text(PIT_LINES.drowned);
       }
+    },
+
+    /** The fight is over: the game keeps count in `vars.pit`, and the script gets what to add to its crowd bank. */
+    bank(m) {
+      const was = m.vars.pit || {};
+      m.vars.pit = { played: (was.played || 0) + pit.played, heckled: (was.heckled || 0) + pit.heckled, net: (was.net || 0) + pit.net };
+      return pit.net;
     },
 
     /** The end of a round: a heckler nobody drowned out is paid in CROWD, and a request nobody played lapses. */

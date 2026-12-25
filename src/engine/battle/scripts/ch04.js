@@ -155,7 +155,7 @@ function ch04_bring_it_back() {
     if (done) return;
     done = true;
     m.vars.ch04_listDepth = depth;
-    const bank = Math.max(0, PPP.bank + PPP.bankPerName * depth + pit.net);
+    const bank = Math.max(0, PPP.bank + PPP.bankPerName * depth + pit.bank(m));
     m.vars.crowdBank = (m.vars.crowdBank || 0) + bank;
     m.setStageBar('right', { value: crowd + bank });
     m.setSetlistNote(null);
