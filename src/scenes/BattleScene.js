@@ -20,6 +20,7 @@ import { buildBattle, applyResults } from '../engine/battle/setup.js';
 import { battleData, battleFx } from '../engine/battle/data.js';
 import { bandActions, foeActions } from '../engine/battle/fx.js';
 import { makeRng } from '../engine/battle/rng.js';
+import { toonDamagePct } from '../engine/battle/formulas.js';
 import { STATUS, hasStatus } from '../engine/battle/statuses.js';
 import { BeatClock, TIMED_BARS, TIMING_WINDOWS } from '../engine/battle/BeatClock.js';
 import { HANDS, DIRS } from '../engine/battle/Hush.js';
@@ -1600,7 +1601,7 @@ export default class BattleScene extends Phaser.Scene {
       if (this.finished || !this.fx || this.reel !== reel) return;
       this.hud.showMessage(`${r.group}: ${r.label}`);
       await this.wait(200);
-      if (this.fx) await this.fx.preview(r);
+      if (this.fx) await this.fx.preview({ ...r, toon: this.model.toonLevel });
       if (!this.finished) await this.wait(250);
     }
     if (!this.finished && this.hud) this.hud.clearMessage();
@@ -1692,6 +1693,13 @@ export default class BattleScene extends Phaser.Scene {
         break;
       case 'toon':
         await this.onToonLevel(ev.level);
+        break;
+      case 'bounce':
+        await this.throwWord(ev);
+        break;
+      case 'toonSave':
+        this.sfx('tear', 'feedback');
+        this.shakeFor(3, scaleMs(240));
         break;
       case 'transform':
         await this.transform(ev);
@@ -1926,7 +1934,7 @@ export default class BattleScene extends Phaser.Scene {
     const lvl = this.model.toonLevel;
     // A grid hit always prints its accent's sound over the target: CLANG, SPLAT, BAM, WHIRR, CRASH!
     if (ev.grid && !ev.scripted) { this.gridWord(view, ev.grid); return; }
-    if (lvl < 1 || ev.scripted) return;
+    if (lvl < 1 || ev.scripted || ev.source === 'bounce') return;
     const word = HIT_WORDS[Math.floor(Math.random() * HIT_WORDS.length)];
     const key = WORD_SHEETS[word];
     const x = view.root.x + (view.c.side === 'enemy' ? 12 : -12), y = view.root.y - Math.floor(view.h / 2);
@@ -1934,8 +1942,33 @@ export default class BattleScene extends Phaser.Scene {
     if (this.textures.exists(key)) obj = this.add.image(x, y, key, 0).setDepth(DEPTH.fx);
     else obj = this.add.text(x, y, word.toUpperCase(), { fontFamily: PIXEL_FONT, fontSize: `${8 * Math.min(2, lvl)}px`, color: '#ffe066', resolution: 1 }).setOrigin(0.5).setDepth(DEPTH.fx);
     if (obj.setShadow) obj.setShadow(1, 1, '#141018', 0, false, true);
+    if (lvl >= 3) obj.setScale(2);
     obj.setAngle(Phaser.Math.Between(-15, 15));
     this.tweens.add({ targets: obj, y: y - 6, duration: scaleMs(200), ease: 'Quad.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: () => this.burstWord(obj, { shards: 8 }) });
+  }
+
+  /** Toon 2: the word off a hit is an object. It hops from the enemy it came off to the next one over, and bursts. */
+  async throwWord(ev) {
+    const a = this.actors.get(ev.from), b = this.actors.get(ev.target);
+    if (!a || !b) return;
+    const word = HIT_WORDS[Math.floor(Math.random() * HIT_WORDS.length)];
+    const key = WORD_SHEETS[word];
+    const x0 = a.root.x, y0 = a.root.y - Math.floor(a.h / 2), x1 = b.root.x, y1 = b.root.y - Math.floor(b.h / 2);
+    const obj = this.textures.exists(key)
+      ? this.add.image(x0, y0, key, 0).setDepth(DEPTH.fx)
+      : this.add.text(x0, y0, word.toUpperCase(), { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ffe066', resolution: 1 }).setOrigin(0.5).setDepth(DEPTH.fx);
+    await new Promise((resolve) => this.tweens.addCounter({
+      from: 0, to: 1, duration: scaleMs(260),
+      onUpdate: (tw) => {
+        const k = tw.getValue();
+        obj.setPosition(Math.round(x0 + (x1 - x0) * k), Math.round(y0 + (y1 - y0) * k - 96 * k * (1 - k)));
+        obj.setAngle(Math.floor(k * 4) * 90 * (x1 < x0 ? -1 : 1));
+      },
+      onComplete: resolve,
+    }));
+    obj.setAngle(0);
+    this.shakeFor(1, scaleMs(80));
+    this.burstWord(obj, { shards: 12 });
   }
 
   /** The accent's sound over the target, in the comic's order; smaller and gray for a missed accent leaned into. */
@@ -2674,7 +2707,7 @@ export default class BattleScene extends Phaser.Scene {
     if (level >= 3) this.hud.setTear(level >= 4 ? 3 : 2);
     if (level >= 4) { this.hud.setMoodColor('purple'); this.shakeFor(4, scaleMs(400)); }
     else this.shakeFor(1, scaleMs(120));
-    this.hud.showMessage(`TOON ${level}!`);
+    this.hud.showMessage(`TOON ${level}! Hits do +${toonDamagePct(level)}%.`);
     await this.wait(T.status);
   }
 

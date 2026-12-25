@@ -1681,7 +1681,7 @@ with four jammies, and the first thing the player does with him is spend them.
 | `canape_beet`, `canape_radish`, `canape_pea` | Cube of Beet, Sphere of Radish, Foam of Pea | 32 | 60 | 14 | 0 | 10 | n/a; talk | "My brain thinks it is judging my shoes." |
 | `laser_emitter` | Laser Emitter | 32 | 150 | 18 | 10 | 10 | LOW / HIGH; `fixture` | "My brain thinks it is set to medium rare." |
 | `truffle` | The Truffle | 32 | 220 | 15 | 6 | 6 | PHYS / NOISE; talk | "My brain thinks it would like to speak to a manager." |
-| `the_dome` | THE REINFORCED DOME | wall | SHIELD 1,200 | n/a | 20 | n/a | n/a; `dampened`, `fixture` | "My brain thinks it is the only thing between us and nothing." |
+| `the_dome` | THE REINFORCED DOME | wall | SHIELD 2,150 | n/a | 20 | n/a | n/a; `dampened`, `fixture` | "My brain thinks it is the only thing between us and nothing." |
 
 Eighteen entries in `enemies.json`. Laserstein and Shannon are script actors in the Dome, not enemies:
 Laserstein's scan line, if Phoenix tries, is "My brain thinks he is not on the menu. My brain thinks that is

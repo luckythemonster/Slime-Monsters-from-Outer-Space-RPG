@@ -44,7 +44,7 @@ function ep0_drone() {
     onHpBelow(m, who) {
       if (who !== 'drone') return;
       m.text('RETRIEVAL TARGET IS NONCOMPLIANT.');
-      m.toast('The TOON meter is filling. At 25 you can make NOISE.', TIP);
+      m.toast('The TOON meter is filling. Every level hits harder. At 25 you can make NOISE.', TIP);
     },
     onDefeat(m, who) {
       if (who !== 'drone') return;

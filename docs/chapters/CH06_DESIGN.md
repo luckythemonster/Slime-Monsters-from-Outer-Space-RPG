@@ -382,7 +382,7 @@ DOOOO, and an M.
 - **ONE MORE CHORD.** GRAVITY 100. The SETLIST is empty. Everyone is standing, whatever their HP was. The command
   window opens and it has one line in it: **ONE MORE CHORD**. It waits for as long as the player does. The roof is
   splitting behind it (Toon 3, the panel tears). The player presses it. Lucky, magenta, arched back, screaming, three
-  eyes open. POW 1000. The number is real and it is about 850. It is on screen for six frames, it goes in
+  eyes open. POW 835. The number is real and it is about 850. It is on screen for six frames, it goes in
   `vars.ch06_lastChord`, and on the seventh there is no picture and no sound.
 - Reward: nothing. No sting, no rewards window, no XP.
 - **Modeled,** the band's HP at the last chord on EASY / NORMAL / HARD. One that only hits him: 40 / 52 / 58% lost. One that
@@ -411,7 +411,7 @@ Stats are HP / ATK / DEF / SPD.
 | `moving_dolly` | Moving Dolly | 32 | 280 / 44 / 14 / 17 | Roll (PHYS 70); Somebody Else's Couch (PHYS 100, then it misses a turn) |
 | `exit_sign` | Exit Sign | 32 | 260 / 42 / 16 / 14 | This Way (one member to the bottom of the SETLIST); Flicker (30% DAZED); Buzz (NOISE 50, everyone) |
 | `loose_washer` | Loose Washer | 48 | 720 / 54 / 24 / 13 | Spin Cycle (PHYS 45, three hits); Walk (moves up the SETLIST); Out of Balance (ATK up) |
-| `claims_adjuster` | CLAIMS ADJUSTER | 48 | 1150 / 42 / 18 / 9 | Stamp; Act of God |
+| `claims_adjuster` | CLAIMS ADJUSTER | 48 | 1480 / 45 / 18 / 9 | Stamp; Act of God |
 | `kurt` | KURT BREEZESTEIN | 96 | bar: GRAVITY; 38 ATK, 10 DEF | the chord. `boss`, `actsLast`. He stands lower than the rest, with Lucky at his hand |
 
 Scan lines, all *(new)*: "My brain thinks it's still trying to help somebody move." / "My brain thinks that's not the

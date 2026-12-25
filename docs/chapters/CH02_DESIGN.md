@@ -769,7 +769,7 @@ Diego's TALK branch are drawn as closed columns.
 | `hose` | Feral Hose (optional) | 32 | 520 | 20 | 6 | 11 | 20 | 5 | HIGH / LOW | "My brain thinks it used to have a job." |
 | `toll_booth` | The Toll Booth (optional) | 64 | 700 | 20 | 14 | 4 | 60 | 12 | NOISE / PHYS | "My brain thinks it takes cards. My brain thinks it took ours." |
 | `the_pit` | THE PIT (the set) | 64 | 300 | 6 | 0 | 8 | n/a | n/a | NOISE / n/a | "My brain thinks they like us. My brain thinks that is the dangerous part." |
-| `riot_drone` x3 | Vanguard Riot Drone | 48 | 400 | 16 | 14 | 10 | n/a | n/a | n/a; ARMORED | "My brain thinks we missed a time signature change." |
+| `riot_drone` x3 | Vanguard Riot Drone | 48 | 540 | 16 | 14 | 10 | n/a | n/a | n/a; ARMORED | "My brain thinks we missed a time signature change." |
 
 Ten entries in `enemies.json`. On-map groups: `ch02_gnats` (three gnats, 21 XP), `ch02_seed_drills` (two drills,
 24 XP), `ch02_duster` (a duster and two gnats, 23 XP), `ch02_sprinklers` (two sprinklers, 22 XP). The four

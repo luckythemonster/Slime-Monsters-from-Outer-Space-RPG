@@ -874,7 +874,7 @@ keeps its own thirteen (`strict`, as shipped). Background `main_stage`. The judg
 
 The one rule: **he hits where four is. Do not be there.**
 
-- **ALIBI** (48 px, HP 880, DEF 26, `quantized`). His schedule loops, and the SETLIST shows the next four:
+- **ALIBI** (48 px, HP 3600, DEF 26, `quantized`). His schedule loops, and the SETLIST shows the next four:
   1. QUANTIZED STRIKE: 88 damage to one member, exactly, always (the Chapter 10 kit's number). `dodge:
      offgrid`. Dodged, it is 0.
   2. PRESSURE: NOISE 30 on everyone. It cannot be dodged. "Music is math and pressure." (Chapter 3's line)
@@ -899,8 +899,8 @@ The one rule: **he hits where four is. Do not be there.**
 - **Loss.** The band is down. `onLose: gameover`. The retry is the autosave at the monitor.
 - Reward: 150 XP fixed, $0.
 - **Tuning** (level 14 to 15). A player who dodges half of what can be dodged reaches the lyric in seven or
-  eight rounds with about 45% of the pool gone. A player who dodges nothing reaches round 9 about two times in
-  three with Diego and the Hotdish working, and loses the third. On EASY that player gets there. A player on
+  eight rounds with about 45% of the pool gone. A player who dodges nothing gets there too, with Diego and the
+  Hotdish working, because Toon 3 saves one of them, once. It costs that player well over half of the pool. A player on
   every dodge loses only what PRESSURE takes: about 20%.
 
 **`ch04_the_finger` BOSS, PHASE 2: THE JUDGES' TABLE, "Thirteen".** Lucky, Phoenix, Diego and Sticky, with
@@ -1050,10 +1050,10 @@ Stats are HP / ATK / DEF / SPD. Scan lines are Phoenix's and all *(new)*.
 | `hype_drone` | Hype Drone | 32 | 280 / 30 / 10 / 16 | Sponsored Message (NOISE 65, all); Drop the Beat (NOISE 95; `ampLoss: 3`) | `traits.loud`. weak HIGH. `dog: false` |
 | `ad_blimp` | The Ad Blimp | 64 | 860 / 36 / 16 / 6 | Banner: NOW LEASING (DEF up); Banner: LIMITED TIME (TEMPO UP); Banner: ACT NOW (NOISE 110, all); Drift (PHYS 130, under the banner YOUR AD HERE) | aloft: PHYS misses until SAG. The banners run NOW LEASING, YOUR AD HERE, ACT NOW, LIMITED TIME, YOUR AD HERE, ACT NOW |
 | `the_line` | The Line | 64 | 700 / 32 / 18 / 4 | Shuffle Forward (PHYS 110, all); Hold My Spot (heals 40); Sigh (ATK down on one) | `talk`: PATIENCE, tag `mood` (Diego needs no node) |
-| `ppp_man` | THE POOPOOPEEPEE MAN | 48 | bar: IMMINENT; ATK 34 | Announce; The Breath; the choruses | `boss`. No HP. Scan under Battles. The name plate is 15 columns, so it reads POOPOOPEEPEE |
+| `ppp_man` | THE POOPOOPEEPEE MAN | 48 | bar: IMMINENT; ATK 37 | Announce; The Breath; the choruses | `boss`. No HP. Scan under Battles. The name plate is 15 columns, so it reads POOPOOPEEPEE |
 | `earl_man` | EARL MAN | 32 | none | none | `fixture`, `offMenu` (not on the cursor). Scan: "My brain thinks he has heard the list." |
 | `session_guitar`, `session_drums` | SESSION PLAYER | 32 | none | none | `fixture`, `offMenu`. Scan: "My brain thinks that shirt has never been to a show." |
-| `alibi_boss` | STEVEN ALIBI | 48 | 880 / 24 / 26 / 10 | schedule: Quantized Strike, Pressure, Calibrate, Quantized Strike | `boss`, `quantized`. Scan: "My brain thinks he hits for eighty-eight. My brain thinks he has always hit for eighty-eight." |
+| `alibi_boss` | STEVEN ALIBI | 48 | 3600 / 24 / 26 / 10 | schedule: Quantized Strike, Pressure, Calibrate, Quantized Strike | `boss`, `quantized`. Scan: "My brain thinks he hits for eighty-eight. My brain thinks he has always hit for eighty-eight." |
 | `salamander` | SALAMANDER | 32 | 320 / 19 / 12 / 15 | Fill; Cable Wrap | ON HIS BACK. Scan: "My brain thinks he is playing lying down. My brain is a little jealous." |
 | `greg_stage` | GREG | 32 | none | Root Note (no effect) | `offMenu`. Scan: "My brain thinks that is a very nice bass." Nothing about the bass is said beyond that |
 | `rhythm_array` | THE RHYTHM ARRAY | 48 | none | none | `fixture` |

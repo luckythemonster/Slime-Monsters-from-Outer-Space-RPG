@@ -486,7 +486,7 @@ level_up, item, door, sneeze, feedback, drum_hit, cymbal, ko, flee, save`. Chapt
 bonk_hull, validate, squelch_big, fuzz_click, lock_on, zap, roof_boom, rifle_clatter, clipboard_slap, phone_buzz, crash_big`.
 Chapter 3 adds `shush, letter_on, squeak, tick, stamp, whisper, page_turn, tick_138, table_clack, stool_scrape,
 tin_clank, scribble, book_slide`. Chapter 6 adds `lean_low, lean_slide, cups, letter_land, rust_sheet, sticky_spark,
-yacht_jump, pod_air, adjuster_stamp, cloth_pat`. Every recipe lasts 3 seconds or less.
+yacht_jump, pod_air, adjuster_stamp, cloth_pat`. The TOON meter has `boing, honk, slide_up, splat, piano_crash, moo, strike`. Every recipe lasts 3 seconds or less.
 
 `audio.cutAll()` stops every voice at once, tails included.
 
@@ -573,7 +573,7 @@ After a fight a member who is down stays down (HP 0, `status: ['KO']`) until a r
 - **Encounter fields:** `"musicContinue": true` (the song already playing carries on: no restart, no win sting), `"countIn": "warner" |
   "lucky" | "none"`, `"bpm"`, `"groove": 3` (pips under the lamp, set by `{ type: 'groove' }` events), `"status": { "diego": ["HIDING"] }`.
 - **Hooks** added: `onSkip(model, actor, reason)`, `onLockBreak(model, enemy, lock)`. **Events** added: `timing`, `lock`, `lockBreak`,
-  `rally`, `groove`, `stage` (a scripted piece of staging: the leg, dust) and `plan`.
+  `rally`, `groove`, `bounce` (Toon 2: a word hops to the next enemy), `toonSave` (Toon 3), `stage` (a scripted piece of staging: the leg, dust) and `plan`.
 - **Rewards.** `model.bonusMoney` is added to a win (the Toll Booth's till). A sticker with `"moneyPct"` adds that share of the fight's
   money. A rig with `"strumAmp"` changes what STRUM puts in the tank.
 
@@ -787,7 +787,7 @@ and `decide()` holds the enemy to it).
 Every action in a fight has its own picture: each member's STRUM, every riff, Sync and NOISE word, every item, TUNE, TALK
 and BAIL, every enemy skill, every status, and the spark of a hit. They are data, `src/data/battlefx.json`.
 
-- **The event.** `m.fx(actor, kind, id, targets, extra)` emits `{ type: 'fx', who, kind, id, targets, quiet }` after an action is
+- **The event.** `m.fx(actor, kind, id, targets, extra)` emits `{ type: 'fx', who, kind, id, targets, quiet, toon }` after an action is
   named and before its numbers. `kind` is `strum`, `move`, `item`, `cmd` or `accent` (one of a grid's five, by `i`). A move two of them
   play adds `partner`: a Sync (its first name is always `who`, whoever called it), a riff done to a bandmate by name (Turn the Bass
   Down) and Nice Phrasing when it answers somebody. Math Rock's accents carry it too. The event changes nothing in the fight and draws no dice, so seeded battles come out the same.
@@ -800,7 +800,7 @@ and BAIL, every enemy skill, every status, and the spark of a hit. They are data
 - **Where.** `at` (or `who`, `from`, `to`) is `actor`, `target`, `partner`, `pair` (without a partner, whoever acts and
   whoever it is for), `between` (halfway between those two), `party`, `foes`, `kin` (everyone of the actor's kind), `crowd` or `stage`. A step with no place
   happens on the targets. Nothing is drawn on the command windows, and letters stay under the room's word.
-- **What.** `art` is a frame of `fx_marks`, `fx_items`, `fx_props` or `fx_quiet` by its title, or any sheet as `sheet:frame`. `text` is a few
+- **What.** `art` is a frame of `fx_marks`, `fx_items`, `fx_props`, `fx_quiet` or `fx_toon` (32x32) by its title, or any sheet as `sheet:frame`. `text` is a few
   letters. With neither, it is a square of `color` (`INK`, the palette by name). A list takes turns.
 
 | Steps | What they do |
@@ -811,6 +811,15 @@ and BAIL, every enemy skill, every status, and the spark of a hit. They are data
 | `throw`, `drop`, `prop`, `orbit`, `rise`, `burst`, `gather` | Things: across, from above, held in place, round a head, floating up (or `down`), out of a point, into one |
 | `waves`, `beam`, `ring`, `slash`, `arm`, `bars`, `static`, `wrap`, `column` | Drawn shapes: sound (`shape` arc, zig, low or flat), a line (`jag` for lightning), a circle, a cut, a reach, a spectrum, snow, bands, a shaft of light |
 | `sweep`, `screen`, `shake`, `text` | The room: a bar across one side, a color over it (never more than half), a jolt, letters off somebody |
+| `rubber`, `toss`, `crush`, `cross` | A cartoon: a body bent (`shape` squash, stretch, jelly, pancake, accordion, balloon, giant, tiny or thin), thrown up and landing flat, under something heavy, in the way of something passing |
+
+**Toon.** What an action turns into at Toon 1, 2 and 3 is `toon` in the same file. `toonRecipe` in `fx.js` picks by the event's `toon`, the
+level the hit is worth (`m.hitToon`). `toon.strum.<member>` replaces that member's STRUM (`default` is for whoever has none).
+`wind` goes before a riff, `hit` after one that lands on the enemy and `glad` after one for the band. An item gets the last two. `ouch`
+is the band being hit and `accent` a grid's accent. Each is three lists, one for each level, and a list takes turns, so the same bit
+does not come twice running. A quiet fight, a command and Toon 0 have none. A recipe with `toon` may run 1.6 seconds longer before it is
+cleared. A sprite wider than 64 px is scenery: it gives a little when it is bent, and is never thrown. Bodies bend to the whole pixel.
+The debug menu's ANIMATIONS plays each action at the level the fight is at.
 
 **Together.** A move that takes more than one of them shows them having to do with each other: a Sync, a riff for a bandmate, a riff for
 the whole band (`isTeamMove` in `fx.js`). They leave their marks and meet. After a `go` every step happens where they stand now, and the

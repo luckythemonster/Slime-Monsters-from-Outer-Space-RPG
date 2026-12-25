@@ -3,7 +3,7 @@
 // one start at once. Everything is on whole pixels, everything a recipe puts up is gone when it ends, and the sprite is
 // back on its mark. A recipe that does not finish in CAP_MS is cleared, so a fight never waits on a picture.
 import { HEIGHT, PIXEL_FONT, WIDTH, scaleMs } from '../config.js';
-import { recipeFor, followAlias } from '../engine/battle/fx.js';
+import { recipeFor, followAlias, toonRecipe } from '../engine/battle/fx.js';
 
 /** tools/palettes.md, by name. */
 export const INK = {
@@ -12,11 +12,13 @@ export const INK = {
   denim: 0x3c5c9c, brown: 0x7c4c2c, brick: 0xa84838, yellow: 0xf8d820, orange: 0xe88830, red: 0xd83030, cream: 0xf0dcb0,
 };
 /** The sheets whose frames a recipe may name by title (`"art": "note"`). */
-export const FX_SHEETS = ['fx_marks', 'fx_items', 'fx_props', 'fx_quiet'];
+export const FX_SHEETS = ['fx_marks', 'fx_items', 'fx_props', 'fx_quiet', 'fx_toon'];
 const DEPTH = 195;      // over the fighters and the words behind them, under the damage numbers and the icons
 const FLOOR = 158;      // the command windows start here: nothing of ours is drawn on them
 const HEAD = 54;        // the room's word and the turn order hang above this: letters over a head stay under them
 const CAP_MS = 3200;
+const TOON_MS = 1600;     // what a Toon level may add to that
+const WIDE = 64;          // wider than this is scenery: it wobbles, it does not fly
 const KIT_W = 15;       // the drums are the left half of Sticky's sprite
 const APRON = 92;       // feet, for a meeting on the stage: the front line, one step toward the audience
 /** The middle of the audience and of the stage. */
@@ -25,6 +27,18 @@ const STAGE = { x: 128, y: 62 };
 
 const R = Math.round;
 const lerp = (a, b, t) => a + (b - a) * t;
+/** What `rubber` does to a body: [time, width, height], as parts of its own. Between them it slides; `hold` is where it stays. */
+const RUBBER = {
+  squash: [[0, 1, 1], [0.2, 1.4, 0.55], [0.5, 0.75, 1.35], [0.75, 1.15, 0.85], [1, 1, 1]],
+  stretch: [[0, 1, 1], [0.3, 0.6, 1.6], [0.6, 1.3, 0.7], [0.8, 0.9, 1.1], [1, 1, 1]],
+  jelly: [[0, 1, 1], [0.15, 1.25, 0.8], [0.3, 0.8, 1.2], [0.45, 1.2, 0.85], [0.6, 0.85, 1.15], [0.8, 1.1, 0.9], [1, 1, 1]],
+  pancake: [[0, 1.6, 0.2], [0.6, 1.6, 0.2], [0.75, 0.7, 1.45], [0.88, 1.2, 0.8], [1, 1, 1]],
+  accordion: [[0, 1.1, 0.35], [0.15, 1, 0.9], [0.3, 1.1, 0.4], [0.45, 1, 0.95], [0.6, 1.1, 0.5], [0.8, 0.95, 1.1], [1, 1, 1]],
+  balloon: [[0, 1, 1], [0.2, 1.3, 1.2], [0.25, 1.2, 1.15], [0.45, 1.6, 1.4], [0.7, 1.7, 1.5], [0.8, 0.5, 0.6], [1, 1, 1]],
+  giant: [[0, 1, 1], [0.12, 1.5, 1.5], [0.18, 1.3, 1.3], [0.3, 2, 2], [0.8, 2, 2], [0.9, 0.8, 0.8], [1, 1, 1]],
+  tiny: [[0, 1, 1], [0.15, 0.3, 0.3], [0.7, 0.3, 0.3], [0.85, 1.25, 1.25], [1, 1, 1]],
+  thin: [[0, 1, 1], [0.1, 0.12, 1.1], [0.65, 0.12, 1.1], [0.8, 1.3, 0.8], [1, 1, 1]],
+};
 const list = (v) => (Array.isArray(v) ? v : [v]);
 const EASE = { in: (t) => t * t, out: (t) => 1 - (1 - t) * (1 - t), line: (t) => t };
 /** The same scatter every time: a fight's dice are the model's, and the pictures do not touch them. */
@@ -43,6 +57,7 @@ export default class BattleFx {
     this.frames = new Map();
     this.count = 0;   // recipes played, and how many of them ran into CAP_MS (tests/battlefx.mjs)
     this.cut = 0;
+    this.turns = new Map();   // how far each list of silly things has got
     for (const s of FX_SHEETS) ((manifest && manifest[s] && manifest[s].names) || []).forEach((n, i) => { if (!this.frames.has(n)) this.frames.set(n, { sheet: s, frame: i }); });
   }
 
@@ -53,7 +68,17 @@ export default class BattleFx {
     if (!steps || !steps.length) return;
     const view = (uid) => this.scene.actors.get(uid);
     const targets = (ev.targets || []).map(view).filter((v) => v && v.root && v.root.visible && !v.stacked);
-    await this.recipe(steps, { ev, actor, partner: view(ev.partner) || null, targets });
+    await this.recipe(this.silly(steps, ev, actor, targets), { ev, actor, partner: view(ev.partner) || null, targets });
+  }
+
+  /** The recipe as the Toon level has it (engine/battle/fx.js `toonRecipe`). */
+  silly(steps, ev, actor, targets) {
+    const across = !!(actor && targets.some((v) => v.c.side !== actor.c.side));
+    return toonRecipe(this.data, ev, actor && actor.c, across, steps, (pool, key) => {
+      const n = this.turns.get(key) || 0;
+      this.turns.set(key, n + 1);
+      return pool[n % pool.length];
+    });
   }
 
   /** A small one that nothing waits for: a status landing, the spark of a hit, AMP going in. */
@@ -67,7 +92,7 @@ export default class BattleFx {
   /**
    * Play one with nothing happening in the fight (the debug menu's ANIMATIONS, tests/battlefx.mjs). `who` is the
    * member or the enemy it belongs to; somebody else on that side stands in when they are not here.
-   * @param {{kind: string, id: string, who?: string, partner?: string, target?: string, i?: number}} p
+   * @param {{kind: string, id: string, who?: string, partner?: string, target?: string, i?: number, toon?: number}} p
    */
   async preview(p) {
     const all = [...this.scene.actors.values()].filter((v) => v.root.visible && !v.stacked && v.c.present !== false);
@@ -80,7 +105,7 @@ export default class BattleFx {
     const [us, them] = p.foe ? [foes, party] : [party, foes];
     const t = { self: [view], enemy: them.slice(0, 1), allEnemies: them, all: them, ally: [us.find((v) => v !== view) || view], fallen: [us.find((v) => v !== view) || view], party: us, allies: us }[p.target] || them.slice(0, 1);
     const steps = recipeFor(this.data, p, { id: p.who || view.c.id, side: p.foe ? 'enemy' : 'party' });
-    if (steps && steps.length) await this.recipe(steps, { ev: {}, actor: view, partner: other, targets: t, preview: true });
+    if (steps && steps.length) await this.recipe(this.silly(steps, p, view, t), { ev: { toon: p.toon }, actor: view, partner: other, targets: t, preview: true });
   }
 
   async recipe(steps, c) {
@@ -89,7 +114,7 @@ export default class BattleFx {
     c.moved = new Set();
     c.posed = new Set();
     let cap;
-    const late = new Promise((resolve) => { cap = this.scene.time.delayedCall(scaleMs(CAP_MS), () => { this.cut += 1; resolve(); }); });
+    const late = new Promise((resolve) => { cap = this.scene.time.delayedCall(scaleMs(CAP_MS + (c.ev.toon ? TOON_MS : 0)), () => { this.cut += 1; resolve(); }); });
     try { await Promise.race([this.run(steps, c), late]); } finally {
       cap.remove(false);
       this.clear(c);
@@ -128,7 +153,7 @@ export default class BattleFx {
     const s = v.sprite;
     if (!s || !s.active) return;
     // A sheet swapped in halfway (a mood, a revival) is already as it should be.
-    if (s === h.sprite) s.setPosition(h.x, h.y).setAngle(h.angle).setAlpha(h.alpha).setFlipX(h.flip).setVisible(true);
+    if (s === h.sprite) s.setPosition(h.x, h.y).setAngle(h.angle).setAlpha(h.alpha).setFlipX(h.flip).setScale(h.sx, h.sy).setVisible(true);
     this.scene.restTint(v);
     if (!c.posed.has(v)) return;
     if (v.c.ko && this.scene.anims.exists(`${v.sheet.key}_ko`)) s.play(`${v.sheet.key}_ko`);
@@ -151,7 +176,7 @@ export default class BattleFx {
     if (c.moved.has(v)) return v.sprite;
     c.moved.add(v);
     const s = v.sprite;
-    if (!v.fxHome) v.fxHome = { sprite: s, x: s.x, y: s.y, angle: s.angle, alpha: s.alpha, flip: s.flipX, depth: v.root.depth, ox: 0, oy: 0, holds: 0 };
+    if (!v.fxHome) v.fxHome = { sprite: s, x: s.x, y: s.y, angle: s.angle, alpha: s.alpha, flip: s.flipX, sx: s.scaleX, sy: s.scaleY, depth: v.root.depth, ox: 0, oy: 0, holds: 0 };
     v.fxHome.holds += 1;
     return s;
   }
@@ -165,6 +190,9 @@ export default class BattleFx {
       onUpdate: (tw) => fn(e(tw.getValue())), onComplete: () => { fn(1); resolve(); },
     }));
   }
+
+  /** The same recipe with somebody else in it. It ends when the recipe ends. */
+  beside(c, who) { return Object.assign(Object.create(c), who); }
 
   wait(ms) { return new Promise((resolve) => this.scene.time.delayedCall(Math.max(1, scaleMs(ms)), resolve)); }
 
@@ -281,7 +309,7 @@ export default class BattleFx {
       const tx = R(g.x + side * (g.w / 4 + 8) - v.root.x), ty = R(Math.min(g.y + v.h / 2, 150) - v.root.y);
       if (s.key && this.scene.anims.exists(`${v.sheet.key}_${s.key}`)) { spr.play(`${v.sheet.key}_${s.key}`); c.posed.add(v); }
       await go(tx, ty, s.ms || 160, s.arc ?? 12, 'in');
-      await this.run(s.then || [], { ...c, targets: g.v ? [g.v] : c.targets });
+      await this.run(s.then || [], this.beside(c, { targets: g.v ? [g.v] : c.targets }));
       if (s.hold) await this.wait(s.hold);
     }
     await go(ox, oy, s.back || 140, s.arc ?? 12, 'out');
@@ -395,6 +423,94 @@ export default class BattleFx {
     }));
   }
 
+  // ---- steps: a cartoon (the TOON levels) ---------------------------------------------------------------------------
+
+  /** Bend a sprite to `w` by `h` parts of itself, to the whole pixel. Scenery gives a little and no more. */
+  bend(v, w, h) {
+    const s = v.sprite, q = v.w > WIDE ? 0.2 : 1, base = v.fxHome;
+    const cut = (n, part) => Math.max(1, R(n * (1 + (part - 1) * q))) / n;
+    s.setScale(base.sx * cut(s.width, w), base.sy * cut(s.height, h));
+  }
+
+  /** The body is rubber: `shape` is one of RUBBER. It always comes back to its own size. */
+  do_rubber(s, c) {
+    const keys = RUBBER[s.shape] || RUBBER.squash;
+    return Promise.all(this.views(s.who || 'target', c).slice(0, s.max || 9).map((v, i) => {
+      const spr = this.touch(v, c);
+      return this.wait(1 + i * (s.gap ?? 40)).then(() => this.over(s.ms || 320, (t) => {
+        if (!spr.active || c.over) return;
+        const k = Math.max(1, keys.findIndex((f) => f[0] >= t)), a = keys[k - 1], b = keys[k], q = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0])));
+        this.bend(v, lerp(a[1], b[1], q), lerp(a[2], b[2], q));
+      }));
+    }));
+  }
+
+  /** Thrown in the air, turning over, and down again flat. `px` past the top of the screen is gone for a while. */
+  do_toss(s, c) {
+    return Promise.all(this.views(s.who || 'target', c).slice(0, s.max || 9).map((v, i) => {
+      // Scenery is bolted to the floor. A duck lands on it instead.
+      if (v.w > WIDE) return this.do_crush({ art: 'duck', scale: 2, sfx: 'squeak', warn: 80, hold: 180 }, this.beside(c, { targets: [v] }));
+      const spr = this.touch(v, c), h = v.fxHome, high = s.px || 40, half = v.h / 2;
+      return this.wait(1 + i * (s.gap ?? 60)).then(() => this.over(s.ms || 480, (t) => {
+        if (!spr.active || c.over) return;
+        const turn = t >= 1 ? 0 : Math.floor(t * (s.spin ?? 2) * 4) * 90, rad = turn * Math.PI / 180;
+        // It turns about its middle, not its feet.
+        spr.setAngle(turn).setPosition(R(h.ox - Math.sin(rad) * half * (i % 2 ? -1 : 1)), R(h.oy - half + Math.cos(rad) * half - Math.sin(t * Math.PI) * high));
+      })).then(() => {
+        if (c.over || !spr.active) return null;
+        this.scene.shakeFor(2, scaleMs(100));
+        this.sprayAt({ color: ['light', 'gray'], n: 6, speed: 30, ms: 220, gravity: 40 }, { x: this.feet(v).x, y: Math.min(FLOOR - 4, this.feet(v).y) }, c);
+        return s.land === false ? null : this.do_rubber({ who: 'target', shape: 'pancake', ms: s.flat || 260 }, this.beside(c, { targets: [v] }));
+      });
+    }));
+  }
+
+  /** The shadow comes first. Then the thing it belongs to lands on them, and they are flat until it is gone. */
+  do_crush(s, c) {
+    const goals = this.at(s.at, c).slice(0, s.max || 4);
+    return Promise.all(goals.map(async (b, i) => {
+      await this.wait(1 + i * (s.gap ?? 90));
+      if (c.over) return;
+      const foot = Math.min(FLOOR - 2, b.v ? R(this.feet(b.v).y) : b.y + 16);
+      const g = this.keep(this.scene.add.graphics(), c);
+      await this.over(s.warn ?? 140, (t) => { if (!g.active) return; g.clear().fillStyle(this.ink('outline'), 0.5); const w = R(4 + t * 16); g.fillRect(b.x - w, foot - 2, w * 2, 3); g.fillRect(b.x - w + 3, foot - 3, w * 2 - 6, 5); });
+      if (c.over) return;
+      const o = this.make({ ...s, scale: goals.length > 1 ? 1 : s.scale || 1 }, c, i);
+      const y1 = foot - R(o.displayHeight / 2) + 2;
+      await this.over(s.ms || 170, (t) => o.active && o.setPosition(b.x, R(lerp(-o.displayHeight / 2, y1, t))), 'in');
+      this.drop(g, c);
+      if (c.over) return;
+      this.scene.shakeFor(s.px || 3, scaleMs(160));
+      if (s.sfx) this.do_sfx({ name: s.sfx, volume: s.volume }, c);
+      if (b.v && b.v.sprite) { this.touch(b.v, c); this.bend(b.v, 1.6, 0.2); }
+      const then = Promise.all([this.sprayAt({ color: ['light', 'gray'], n: 8, speed: 50, ms: 260, gravity: 30 }, { x: b.x, y: foot - 4 }, c), this.run(s.then || [], this.beside(c, { targets: b.v ? [b.v] : c.targets }))]);
+      await this.wait(s.hold ?? 160);
+      // It has somewhere else to be.
+      const away = this.over(140, (t) => o.active && o.setPosition(b.x, R(lerp(y1, -o.displayHeight, t))), 'in').then(() => this.drop(o, c));
+      if (b.v) await this.do_rubber({ shape: 'pancake', ms: s.flat || 300 }, this.beside(c, { targets: [b.v] }));
+      await Promise.all([away, then]);
+    }));
+  }
+
+  /** Something that has no business here goes through the room, over whoever is in the way. `then` is played on each. */
+  async do_cross(s, c) {
+    const goals = this.at(s.at, c).slice(0, s.max || 4);
+    if (!goals.length) return;
+    const y = R(Math.min(FLOOR - 18, goals.reduce((n, b) => n + b.y + b.h / 2, 0) / goals.length - 14) + (s.dy || 0));
+    const o = this.make(s, c), half = R(o.displayWidth / 2), dir = s.dir || -1, x0 = dir < 0 ? WIDTH + half : -half, x1 = dir < 0 ? -half : WIDTH + half;
+    if (s.flip) o.setFlipX(true);
+    const met = new Set(), hits = [];
+    await this.over(s.ms || 620, (t) => {
+      if (!o.active) return;
+      const x = R(lerp(x0, x1, t));
+      o.setPosition(x, y - (s.bob ? R(Math.abs(Math.sin(t * Math.PI * s.bob)) * 6) : 0));
+      if (s.spin) o.setAngle((Math.floor(t * s.spin * 4) * 90 * dir) % 360);
+      for (const b of goals) if (!met.has(b) && (x - b.x) * dir >= 0) { met.add(b); if (!c.over) hits.push(this.run(s.then || [], this.beside(c, { targets: b.v ? [b.v] : c.targets }))); }
+    });
+    this.drop(o, c);
+    await Promise.all(hits);
+  }
+
   // ---- steps: things ---------------------------------------------------------------------------------------------
 
   /** Things fly from one place to another: `n` for each target, `gap` ms apart, on an arc. */
@@ -447,7 +563,7 @@ export default class BattleFx {
       const y1 = R(b.y + (s.dy ?? 0));
       await this.over(s.ms || 220, (t) => o.active && o.setPosition(b.x + (s.dx || 0), R(lerp(-16, y1, t))), 'in');
       if (s.px !== 0) this.scene.shakeFor(s.px || 2, scaleMs(120));
-      if (s.squash && b.v) this.do_body({ move: 'sink', px: 4, ms: 140 }, { ...c, actor: b.v });
+      if (s.squash && b.v) this.do_body({ move: 'sink', px: 4, ms: 140 }, this.beside(c, { actor: b.v }));
       if (s.dust !== 0) this.sprayAt({ color: s.dust || ['light', 'gray'], n: 6, speed: 26, ms: 240, gravity: 40 }, { x: b.x, y: y1 + 6 }, c);
       await this.wait(s.hold ?? 120);
       this.drop(o, c);
@@ -649,7 +765,7 @@ export default class BattleFx {
         const e = pt(out);
         if (tip && tip.active) tip.setVisible(true).setPosition(R(e.x), R(e.y));
         else if (!tip) this.blob(g, e.x, e.y, R(w / 2) + 3, col, s.shine);
-        if (!hit && t >= 0.4) { hit = true; if (s.then) this.run(s.then, { ...c, targets: b.v ? [b.v] : c.targets }); }
+        if (!hit && t >= 0.4) { hit = true; if (s.then) this.run(s.then, this.beside(c, { targets: b.v ? [b.v] : c.targets })); }
       }, bi * (s.gap || 60)).then(() => { if (tip) this.drop(tip, c); });
     }));
   }

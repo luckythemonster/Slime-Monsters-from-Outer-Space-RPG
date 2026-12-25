@@ -17,6 +17,7 @@ import { STATUS } from '../engine/battle/statuses.js';
 import { jammies } from '../engine/Practice.js';
 import { smallText, hasSmallType, SMALL_W } from './SmallType.js';
 import CardPanel from './CardPanel.js';
+import { toonDamagePct } from '../engine/battle/formulas.js';
 import { WORD_INK, letterInk } from '../engine/Noise.js';
 
 /** The cancel key as the player sees it: X on the keys, B on a pad. */
@@ -75,6 +76,8 @@ const METER_FRAMES = ['meter_seg_pink', 'meter_seg_green', 'meter_seg_purple', '
 
 const DEPTH = { base: 400, text: 402, cursor: 403, strip: 404, message: 405, menu: 410, rewards: 420 };
 const MOOD = { pink: '#ff5fd2', magenta: '#ff1aa0', purple: '#a050c0', beige: '#e8c890' };
+/** The bonus reads in its segment's color; Toon 3's purple is lifted so it shows on the dark strip. */
+const BONUS_COLORS = { 1: '#ff5fd2', 2: '#39ff8a', 3: '#d890f8', 4: '#d890f8' };
 const LEVEL_COLORS = [0xff5fd2, 0x39ff8a, 0xa050c0, 0x141018];
 const AUTO_MS = 60;
 /** Which status a party row shows when a member has several: first match wins, anything unlisted before MELTING. */
@@ -424,6 +427,8 @@ export default class BattleHUD {
       for (let i = 0; i < L.meter.w / 4; i++) this.meterTiles.push(s.add.image(L.meter.x + i * 4, L.meter.y, UI_KEY, 'meter_off').setOrigin(0, 0).setDepth(DEPTH.strip));
     }
     this.meterLabel = s.add.text(L.meter.labelX, L.meter.labelY, 'TOON 0', textStyle(COLORS.text)).setDepth(DEPTH.strip);
+    // What the level is worth right now: the percent on every hit, over the right end of the bar.
+    this.meterBonus = s.add.text(L.meter.x + L.meter.w, L.meter.labelY, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.strip);
     // message strip
     this.msgBack = s.add.rectangle(L.message.x, L.message.y, L.message.w, L.message.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.message).setVisible(false);
     this.msgText = s.add.text(L.message.x + 4, L.message.y + 3, '', textStyle(COLORS.text, MULTILINE)).setDepth(DEPTH.message + 1).setVisible(false);
@@ -840,7 +845,7 @@ export default class BattleHUD {
     this.visible = !!v;
     this.topBand.setVisible(v);
     for (const w of this.windows) w.setVisible(v);
-    this.meterG.setVisible(v); this.meterLabel.setVisible(v);
+    this.meterG.setVisible(v); this.meterLabel.setVisible(v); this.meterBonus.setVisible(v);
     for (const t of this.meterTiles) t.setVisible(v);
     for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); if (r.hpSmall) r.hpSmall.setVisible(v && r.hpSmall.text !== ''); if (r.icon) r.icon.setVisible(v); }
     for (const c of this.setlistCells) { c.rect.setVisible(v); c.letter.setVisible(v); c.cross.setVisible(v && c.consumed); }
@@ -1030,6 +1035,8 @@ export default class BattleHUD {
     }
     this.beige = beige;
     this.meterLabel.setText(`TOON ${level}`).setColor(beige ? MOOD.beige : COLORS.text);
+    const pct = toonDamagePct(level);
+    this.meterBonus.setText(pct ? `+${pct}%` : '').setColor(beige ? MOOD.beige : (BONUS_COLORS[level] || COLORS.text));
   }
 
   setActive(uid) { this.activeUid = uid; this.refreshStatus(); }

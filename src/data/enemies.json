@@ -1719,7 +1719,7 @@
     "battleSprite": "riot_drone_b",
     "size": 48,
     "stats": {
-      "hp": 400,
+      "hp": 540,
       "atk": 16,
       "def": 14,
       "spd": 10
@@ -3304,7 +3304,7 @@
     "battleSprite": "the_dome_b",
     "size": 64,
     "stats": {
-      "hp": 1600,
+      "hp": 2150,
       "atk": 1,
       "def": 20,
       "spd": 1
@@ -3784,7 +3784,7 @@
     "boss": true,
     "stats": {
       "hp": 1,
-      "atk": 34,
+      "atk": 37,
       "def": 0,
       "spd": 8
     },
@@ -3953,7 +3953,7 @@
     "size": 48,
     "boss": true,
     "stats": {
-      "hp": 2500,
+      "hp": 3600,
       "atk": 24,
       "def": 26,
       "spd": 10
@@ -4545,7 +4545,7 @@
     "name": "CLAIMS ADJUSTER",
     "sprite": "claims_adjuster_b",
     "size": 48,
-    "stats": {"hp": 1150, "atk": 42, "def": 18, "spd": 9},
+    "stats": {"hp": 1480, "atk": 45, "def": 18, "spd": 9},
     "xp": 170,
     "money": 10,
     "weak": [],

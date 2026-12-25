@@ -138,7 +138,7 @@ function ch06_sludge_duel() {
       if (letters < CHORD.length) return;
       for (const c of m.party()) if (c.ko) m.revive(c, 1);
       m.setMeter(Math.max(75, m.meter), { source: 'chord' });
-      m.setFinale({ who: 'lucky', id: 'one_more_chord', label: 'ONE MORE CHORD', move: { freq: 'HIGH', pow: 1000, noCrit: true } });
+      m.setFinale({ who: 'lucky', id: 'one_more_chord', label: 'ONE MORE CHORD', move: { freq: 'HIGH', pow: 835, noCrit: true } });
     },
     onFinale(m, actor, dealt) {
       m.vars.ch06_lastChord = dealt;
