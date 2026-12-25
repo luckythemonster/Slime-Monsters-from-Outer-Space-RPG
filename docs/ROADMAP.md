@@ -31,7 +31,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **Next:** Chapter 7, "The Luthier of Debris". CONTINUE on a finished Chapter 6 shows its card and TO BE CONTINUED.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
-- **Owed:** the backfill. Lucky picked twenty-five whole-game systems after Chapter 6 shipped, and the six shipped chapters
+- **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
   owe each of them something. See "Whole-game systems". It is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
@@ -143,7 +143,7 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 
 ### Whole-game systems
 
-The twenty-five things in the bible's "The whole game". Each is built once and then fed by every chapter. Chapters 1 to 6
+The twenty-six things in the bible's "The whole game". Each is built once and then fed by every chapter. Chapters 1 to 6
 shipped before them, so those chapters owe each one something. That work is one pull request of its own, the
 backfill, and it waits for Lucky's go like a chapter does.
 
@@ -172,6 +172,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Blue birds early | one bird sprite; one examine line a chapter | none | one bird each in 7 to 11, five before the Golden Throne |
 | Second pressing | a new save seeded from a finished one; a remix table per fight | a remix for each fight | a remix for each fight; built last, after Fest II |
 | Click track, and a second tell | two options on the pause menu; a click voice on the timing bar; a word or pattern beside each HUD color | both work in every built fight | nothing more; new colors get a tell when they are added |
+| The longbox | a menu page of covers; one cover as ASCII art per chapter | six covers, issues 1 to 6 | one cover each, issues 7 to 12 |
 | Phoenix's count | a counter on every `say` of Phoenix's that opens "My brain thinks" | the count, running; the shipped lines counted from the data | the credits; "I think": 1 |
 | Zerkel Pit PunX Fest II | a bill screen; every act's fight callable outside its chapter; the lot as a map | nothing, if act fights stay self-contained | after the Ch 12 credits |
 
