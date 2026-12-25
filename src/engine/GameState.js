@@ -3,6 +3,7 @@
 import { Party } from './Party.js';
 import { Inventory } from './Inventory.js';
 import { SAVE_PREFIX, SAVE_SLOTS } from '../config.js';
+import { bump, ensureStats, logMoney, noteLine } from './Stats.js';
 
 export const SAVE_VERSION = 2;
 
@@ -133,6 +134,7 @@ export class GameState {
     for (const it of s.items || []) this.inventory.add(it.id, it.qty || 1);
     if (s.flags) Object.assign(this.flags, s.flags);
     if (s.vars) Object.assign(this.vars, s.vars);
+    ensureStats(this);
     return this;
   }
 
@@ -179,13 +181,28 @@ export class GameState {
     return cur + by;
   }
 
-  /** Money helpers (never negative). */
-  addMoney(n) { this.money = Math.max(0, this.money + n); return this.money; }
-  spendMoney(n) {
+  /**
+   * Money helpers (never negative). Every movement goes on the ledger under `why` (engine/Stats.js): what was
+   * really gained or lost, so a debit the band could not cover is written at what it had.
+   */
+  addMoney(n, why = 'MISC') {
+    ensureStats(this);
+    const before = this.money;
+    this.money = Math.max(0, this.money + n);
+    logMoney(this, this.money - before, why);
+    return this.money;
+  }
+  spendMoney(n, why = 'MISC') {
     if (this.money < n) return false;
+    ensureStats(this);
     this.money -= n;
+    logMoney(this, -n, why);
     return true;
   }
+  /** Count one thing in `vars.stats` (engine/Stats.js). */
+  stat(key, by = 1) { return bump(this, key, by); }
+  /** A line shown on screen: Phoenix's count. */
+  noteLine(who, text) { return noteLine(this, who, text); }
 
   // ---- save / load -----------------------------------------------------------------------------
 
@@ -218,7 +235,10 @@ export class GameState {
     this.map = obj.map; this.x = obj.x; this.y = obj.y; this.facing = obj.facing || 'down';
     this.flags = { ...(obj.flags || {}) };
     this.vars = { ...(obj.vars || {}) };
+    // The counters are nested: copy them, so the game never writes into the object it was loaded from.
+    for (const k of ['stats', 'ledger']) if (this.vars[k] && typeof this.vars[k] === 'object') this.vars[k] = JSON.parse(JSON.stringify(this.vars[k]));
     this.money = obj.money || 0;
+    ensureStats(this);
     this.party.fromJSON(obj.party, obj.roster);
     this.inventory.fromJSON(obj.inventory);
     this.meter = obj.meter || 0;

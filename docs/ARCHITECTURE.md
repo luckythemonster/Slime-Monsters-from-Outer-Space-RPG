@@ -422,7 +422,7 @@ operators `! && || == != < <= > >= + -`, parentheses, numbers, single-quoted str
   "chapter": 1,
   "map": "apartment", "x": 5, "y": 6, "facing": "down",
   "flags": { "metPhoenix": true },
-  "vars": { "coffeeCount": 2 },
+  "vars": { "coffeeCount": 2 },                // also the whole-game counters, `vars.stats` and `vars.ledger` (below)
   "money": 4,
   "party": [ { "id": "lucky", "level": 3, "xp": 120, "hp": 54, "amp": 12, "equip": { "instrument": "beatup_guitar", "rig": null, "wear": null, "sticker": null }, "status": [],
                "chops": 0, "nodes": [], "breath": null } ],   // skill points, owned tree nodes, Lucky's Breath pool (docs/PROGRESSION.md)
@@ -439,6 +439,8 @@ operators `! && || == != < <= > >= + -`, parentheses, numbers, single-quoted str
 `GameState` is a plain object + helper methods; scenes never mutate it except through `GameState` / `Party` / `Inventory` APIs. `localStorage` keys: `smfos.save.1..3`, `smfos.settings`, `smfos.meta`.
 
 Equipment slots are `instrument`, `rig` (the amp, the pedals), `wear` and `sticker` (the first sticker slot on the instrument). `vars.crowdBank` counts the crowd at every gig; the last boss reads it.
+
+**The counters** (`src/engine/Stats.js`). `vars.stats` holds `since` (the chapter the count began in), `earned`, `spent`, `shows`, `cuesHit`, `cuesMissed`, `brainThinks` and `riffs` (use count by riff id). `vars.ledger` is every dollar by line, `[{ "t": "SHOWS", "a": 65 }]`: repeats of a line merge, and past 120 lines the oldest fold into EARLIER. Money only moves through `state.addMoney(n, why)` and `state.spendMoney(n, why)`, so `earned - spent` is always the money in hand. `give`, `take` and `moneyTick` take a `label` for the ledger line (FOUND, PAID and GONE when there is none); a won fight pays under SHOWS, a shop under SHOPS and SOLD. `state.stat(key, by)` adds to a counter. A battle counts in `model.stats` and `applyResults` copies it over. Phoenix's count goes up when a `say` of theirs with "My brain thinks" is shown, in a script or a fight; chatter that loops does not count. Game overs are `vars.breakups`, counted outside the save. A save from before the counters starts at zero where it stands, with what it holds as its first line, ON HAND.
 
 ### 6.1 Save versions and migration
 
@@ -876,7 +878,7 @@ menu and the tests reach the game the same way. Nothing it sets is saved: a relo
 | Where | Rows |
 |---|---|
 | Title | CHAPTER, the toggles |
-| Map (no cutscene running) | CHAPTER, WARP, PARTY, ITEMS, MONEY, SAVE, CLOCK +5:00 (only while a deadline is live), the toggles |
+| Map (no cutscene running) | CHAPTER, WARP, PARTY, ITEMS, MONEY, COUNTERS, SAVE, CLOCK +5:00 (only while a deadline is live), the toggles |
 | Fight | WIN NOW, HEAL BAND, ANIMATIONS, the toggles. The fight holds still while the menu is up. |
 
 - **CHAPTER** lists CH 1 START (a new game) and one row per seeded save in `tests/fixtures/`: `chNN_start.json` loads through the same
@@ -888,7 +890,8 @@ menu and the tests reach the game the same way. Nothing it sets is saved: a relo
   first time, the cursor is on the map the band is standing in.
 - **PARTY**: HEAL ALL, LEVEL +1, LEVEL +5 (a member pinned by `levelFrom` follows their anchor), ADD or DROP any character.
 - **ITEMS** gives one of any item or piece of gear and shows how many are in the bag. Left and right jump between things to use, key
-  items and each gear slot. **MONEY** adds $100 or $1000, or empties the wallet. **SAVE** writes any page.
+  items and each gear slot. **MONEY** adds $100 or $1000, or empties the wallet. **COUNTERS** shows the whole-game counters and the
+  ledger, read only. **SAVE** writes any page.
 - **WIN NOW** ends the fight in a win through `model.finish('win')`: rewards and XP are paid, but the fight script's own win lines and
   flags do not run. **HEAL BAND** fills HP and AMP and gets the KOed up.
 - **ANIMATIONS** lists every move by whose it is: each member, SYNCS, NOISE, ITEMS, COMMANDS and the enemies in this fight. Picking one, or

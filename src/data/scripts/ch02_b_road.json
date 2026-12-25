@@ -98,7 +98,7 @@
     { "choice": [
         { "text": "Pay the toll", "then": [
           { "if": "money >= 6", "then": [
-            { "take": { "money": 6 } },
+            { "take": { "money": 6, "label": "THE TOLL" } },
             { "sfx": "toll_chime" },
             { "say": "THANK YOU. YOUR DEMOGRAPHIC HAS BEEN NOTED.", "who": "toll" }
           ], "else": [

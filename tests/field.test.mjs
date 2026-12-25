@@ -24,6 +24,7 @@ import { VIOLATIONS, PAGES, CASES, STAMPS, PAGES_PER_STAMP, COUNTS, stampPage } 
 import { optionRows } from '../src/ui/Options.js';
 import { evaluate } from '../src/engine/Conditions.js';
 import { GameState } from '../src/engine/GameState.js';
+import { LEDGER_MAX, LEDGER_EARLIER, favoriteRiff, ledgerTotals } from '../src/engine/Stats.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
 const readJson = (name) => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
@@ -424,6 +425,56 @@ group('dialogue: which end of the screen', (check) => {
   check(low.placeFor('diego') === 'bottom', 'the camera has left everybody: the box goes back down');
   check(runner([at('player', 200)], { noiseRec: () => ({}) }).placeFor('lucky') === 'bottom', "a listening room's letters keep the top");
   check(runner([Object.assign(at('player', 200), { visible: false })]).placeFor('lucky') === 'bottom', 'nobody hides from an invisible player');
+});
+
+group('the counters: the ledger, Phoenix\'s count, the riff the player leans on', (check) => {
+  const sum = (st) => st.vars.ledger.reduce((n, l) => n + l.a, 0);
+  const st = new GameState(gameData, null).newGame();
+  const start = st.money;
+  check(st.vars.stats.since === 1, 'a new game counts from Chapter 1');
+  check(st.vars.stats.earned === start && sum(st) === start, 'what the band starts with is the first line');
+  st.addMoney(40, 'shows');
+  st.addMoney(25, 'SHOWS');
+  check(st.vars.ledger[st.vars.ledger.length - 1].a === 65, 'two takes in a row from the same place are one line');
+  check(st.spendMoney(30, 'SHOPS') === true && st.spendMoney(9999, 'SHOPS') === false, 'a spend it cannot cover is refused');
+  st.addMoney(-9999, 'AUTOPAY');
+  check(st.money === 0, 'a debit stops at zero');
+  check(sum(st) === 0 && st.vars.stats.earned - st.vars.stats.spent === 0, 'the ledger adds up to the money in hand: broke');
+  check(st.vars.stats.spent === start + 65, 'a debit the band could not cover is written at what it had');
+  const t = ledgerTotals(st);
+  check(t.gross === start + 65 && t.net === 0, 'GROSS is everything earned, NET is what is left');
+  st.addMoney(0, 'NOTHING');
+  check(!st.vars.ledger.some((l) => l.t === 'NOTHING'), 'nothing moved, nothing written');
+
+  check(st.noteLine('phoenix', 'My brain thinks we are lost.') === 1, 'Phoenix says it: one');
+  st.noteLine('phoenix', 'my brain thinks so. My brain thinks so twice.');
+  st.noteLine('lucky', 'My brain thinks nothing.');
+  st.noteLine('phoenix', 'I think so.');
+  check(st.vars.stats.brainThinks === 2, 'a line counts once, only Phoenix counts, and "I think" does not');
+
+  check(favoriteRiff(st) === null, 'no riff yet');
+  st.stat('riffs.power_chord', 2);
+  st.stat('riffs.feedback');
+  st.stat('cuesMissed', 3);
+  check(favoriteRiff(st) === 'power_chord' && st.vars.stats.cuesMissed === 3, 'the riff the player leans on');
+
+  const saved = JSON.parse(JSON.stringify(st.toJSON()));
+  const back = new GameState(gameData, null).fromJSON(saved);
+  check(back.vars.stats.brainThinks === 2 && back.vars.stats.riffs.power_chord === 2 && back.vars.ledger.length === st.vars.ledger.length, 'the counters ride in the save');
+  back.addMoney(5, 'FOUND');
+  check(saved.vars.stats.earned === st.vars.stats.earned, 'a loaded game does not write into the object it came from');
+
+  const old = JSON.parse(JSON.stringify(st.toJSON()));
+  delete old.vars.stats; delete old.vars.ledger;
+  old.money = 12; old.chapter = 4;
+  const late = new GameState(gameData, null).fromJSON(old);
+  check(late.vars.stats.since === 4 && late.vars.stats.earned === 12 && late.vars.ledger[0].t === 'ON HAND', 'a save from before the counters starts where it is, with what it holds');
+
+  const long = new GameState(gameData, null).newGame();
+  for (let i = 0; i < LEDGER_MAX * 3; i++) long.addMoney(i % 2 ? 3 : -1, `LINE ${i}`);
+  check(long.vars.ledger.length <= LEDGER_MAX, 'a long ledger folds its oldest lines');
+  check(long.vars.ledger.some((l) => LEDGER_EARLIER.includes(l.t)), 'into EARLIER');
+  check(sum(long) === long.money, 'and still adds up');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);
