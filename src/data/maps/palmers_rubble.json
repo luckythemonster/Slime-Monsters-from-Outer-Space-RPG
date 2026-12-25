@@ -47,6 +47,11 @@
     ]
   },
   "spawn": { "x": 16, "y": 9, "facing": "right" },
+  "words": [
+    { "word": "doom", "x": 20, "y": 6, "condition": "flags.ep0_wordsFell || flags.ch1Complete" },
+    { "word": "crack", "x": 23, "y": 7, "condition": "flags.ep0_wordsFell || flags.ch1Complete" },
+    { "word": "thud", "x": 18, "y": 7, "condition": "flags.ep0_wordsFell || flags.ch1Complete" }
+  ],
   "entities": [
     { "id": "drywall", "type": "object", "sprite": "obj_drywall", "w": 2, "x": 14, "y": 8, "solid": true, "script": "ep0_rubble_drywall" },
     { "id": "bar", "type": "object", "x": 6, "y": 3, "script": "ep0_rubble_bar" },

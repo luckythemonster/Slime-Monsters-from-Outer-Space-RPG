@@ -212,7 +212,9 @@
     { "spawn": { "id": "shockwave", "sprite": "obj_shockwave", "x": 15, "y": 12, "facing": "down", "type": "object", "solid": false } },
     { "wait": 300 },
     { "despawn": "shockwave" },
-    { "word": { "word": "krrr_crack", "fill": true, "ms": 900, "text": "KRRR-CRACK!", "shake": 500, "sfx": "crack_big" } },
+    { "word": { "word": "krrr_crack", "fill": true, "ms": 900, "text": "KRRR-CRACK!", "shake": 500, "sfx": "crack_big", "refresh": true }, "then": [
+      { "set": { "flags.ch03_cracked": true } }
+    ] },
     { "camera": { "tear": 6 } },
     { "music": null, "cut": true },
     { "camera": { "pan": { "x": 264, "y": 112, "ms": 500 } } },

@@ -71,7 +71,7 @@
     { "wait": 300 },
     { "commandWindow": { "who": "lucky", "lock": "riff", "reason": "The contract.", "unlock": true, "wait": true } },
     { "word": { "word": "krrrraaannnggggg", "text": "KRRRRAAANNNGGGGG!!!!!", "fill": true, "ms": 2600, "shake": 1200, "sfx": "krrrraaannnggggg" }, "then": [
-      { "set": { "flags.ch05_drained": false } },
+      { "set": { "flags.ch05_drained": false, "flags.ch05_rang": true } },
       { "sprite": { "who": "player", "sheet": "lucky_chord" } },
       { "anim": { "who": "player", "key": "arch", "wait": false } },
       { "refresh": true }

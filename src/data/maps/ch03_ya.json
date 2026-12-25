@@ -84,6 +84,9 @@
     "y": 6,
     "facing": "right"
   },
+  "words": [
+    { "word": "whack", "x": 12, "y": 6, "condition": "flags.tuberDone" }
+  ],
   "entities": [
     {
       "id": "to_library",

@@ -52,6 +52,9 @@
     {"if": "flags.ch06_patched && flags.ch06_scraped && flags.ch06_receipt && !flags.ch06_depositDone", "hint": "Every box is ticked. Tell Phoenix.", "at": [8, 6]},
     {"hint": "Take it to the roof. The stairs.", "at": [12, 13]}
   ],
+  "words": [
+    { "word": "krrrraaannnggggg", "x": 8, "y": 13 }
+  ],
   "entities": [
     {"id": "coupon", "type": "object", "sprite": "obj_voucher_wall_off", "x": 6, "y": 1, "solid": false, "script": "ch06_look_coupon"},
     {"id": "shelf", "type": "object", "sprite": "obj_wall_shelf", "x": 7, "y": 1, "solid": false, "script": "ch06_look_shelf"},

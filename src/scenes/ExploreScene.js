@@ -31,6 +31,9 @@ const TEAR_SPLIT = 112; // y of the panel tear
 /** `camera.shake` intensity → whole pixels (DESIGN.md "Transitions"). */
 const SHAKE_PX = [[0.01, 1], [0.02, 2], [0.03, 4], [0.04, 6]];
 /** What a word sounds like when it lands, unless the script names a sound (`sfx`). */
+/** A word lying on the floor: over the deco, under every pair of feet. */
+const LANDED_DEPTH = DEPTH.DECO + 0.5;
+const landedId = (w) => `${w.word}@${w.x},${w.y}`;
 const WORD_SFX = { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big', shh: 'shush', shh_long: 'shush', whack: 'crash_big', schluck: 'schluck', whoosh: 'door_whoosh', swoosh: 'door_whoosh', krrr_crack: 'crack_big', r_r_r_rip: 'tear', pop: 'slime_pop' };
 
 function hexToRgb(color, fallback = [0, 0, 0]) {
@@ -57,6 +60,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.sys && this.sys.settings) this.sys.settings.data = {};
     /** @type {Map<string, Entity>} 'player' is always present; followers sit under their member id */
     this.entities = new Map();
+    this.landed = new Map(); // words lying on this map (refreshWords)
     /** @type {Entity[]} party members trailing the leader (E14), in party order */
     this.followers = [];
     this.zones = [];
@@ -202,6 +206,8 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.lean) { this.lean.destroy(); this.lean = null; }
     this.chatter = null;
     if (services.ui && services.ui.closeLive) services.ui.closeLive();
+    for (const w of this.landed.values()) w.destroy();
+    this.landed.clear();
     for (const e of this.entities.values()) e.destroy();
     for (const f of this.followers) if (f.active) f.destroy();
     this.entities.clear();
@@ -650,12 +656,33 @@ export default class ExploreScene extends Phaser.Scene {
         this.entities.delete(e.id);
       }
     }
+    this.refreshWords();
     this.refreshOverlay();
     this.refreshPuddle();
     this.refreshLean();
     this.refreshFollowers();
     this.refreshDeadline();
     this.refreshNoise();
+  }
+
+  /**
+   * Words stay where they land (docs/STORY_BIBLE.md "The whole game"). A map's `"words": [{ "word": "thud",
+   * "x": 18, "y": 7, "condition": "flags.eternityDone" }]` are the letters of a sound effect lying on the floor as
+   * scenery: drawn where `{"word": …}` rests one, under everybody's feet, with nothing to bump into and nothing
+   * to read. A word that lands on its own tile in a cutscene is kept, so it never blinks.
+   */
+  refreshWords() {
+    for (const w of (this.mapDef && this.mapDef.words) || []) {
+      const id = landedId(w);
+      const cur = this.landed.get(id);
+      const want = evaluate(w.condition, this.state);
+      if (want && !cur && this.textures.exists(`word_${w.word}`)) {
+        this.landed.set(id, this.add.image(w.x * TILE + TILE / 2, w.y * TILE, `word_${w.word}`, 0).setOrigin(0.5, 1).setDepth(LANDED_DEPTH));
+      } else if (!want && cur && !cur.fell) {
+        cur.destroy();
+        this.landed.delete(id);
+      }
+    }
   }
 
   spawnEntity(def) {
@@ -1167,7 +1194,13 @@ export default class ExploreScene extends Phaser.Scene {
     if (shake) this.shake(scaleMs(shake), 0.02);
     if (typeof under === 'function') await under();
     await new Promise((resolve) => this.time.delayedCall(scaleMs(ms), resolve));
-    obj.destroy();
+    // Words stay where they land: on a tile the map keeps a word on, this one is not taken away.
+    const id = landedId({ word, x, y });
+    const stays = obj.type === 'Image' && ((this.mapDef && this.mapDef.words) || []).some((w) => landedId(w) === id);
+    if (!stays || this.landed.has(id) || !obj.active) { obj.destroy(); return; }
+    obj.setDepth(LANDED_DEPTH);
+    obj.fell = true;
+    this.landed.set(id, obj);
   }
 
   // ---- the band helps (`{"pickup": …}`) ------------------------------------------------------------

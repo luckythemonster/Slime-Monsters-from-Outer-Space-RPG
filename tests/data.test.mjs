@@ -318,6 +318,20 @@ group('manifest', (check) => {
 // ---------------------------------------------------------------------------------------------
 group('maps', (check) => {
   check(!!maps[start.map], `start map "${start.map}" exists`);
+  // Words stay where they land (docs/STORY_BIBLE.md "The whole game"): a map's `words` are drawn from word sheets that
+  // exist, on tiles the map has, and every Disc 1 boss that ends on a sound effect has left it on its map.
+  for (const [id, m] of Object.entries(maps)) {
+    for (const w of m.words || []) {
+      const ok = typeof w.word === 'string' && existsSync(path.join(ROOT, 'tools', 'sprites', `word_${w.word}.txt`))
+        && Number.isInteger(w.x) && Number.isInteger(w.y) && w.y >= 1 && w.y <= m.layers.ground.length && w.x >= 0 && w.x < m.layers.ground[0].length;
+      check(ok, `${id}: the word ${w.word} at (${w.x},${w.y}) has a sheet and a tile`);
+    }
+  }
+  const LANDED = { palmers_rubble: ['doom', 'crack', 'thud'], ch02_barn_breach: ['smash'], ch03_ya: ['whack'], ch03_dining_hall: ['krrr_crack'], ch04_side_stage: ['bzzzzt'], ch04_main_stage: ['bzzzzt'], ch05_apartment: ['krrrraaannnggggg'], ch06_apartment: ['krrrraaannnggggg'] };
+  for (const [id, want] of Object.entries(LANDED)) {
+    const have = (maps[id].words || []).map((w) => w.word);
+    check(want.every((w) => have.includes(w)), `${id}: ${want.join(', ').toUpperCase()} stayed where it landed`);
+  }
   // The route goes around (docs/STORY_BIBLE.md "The whole game"): on every road, the exits for Omaha and Chicago are closed.
   for (const road of ['ch02_lanes']) {
     const m = maps[road];
