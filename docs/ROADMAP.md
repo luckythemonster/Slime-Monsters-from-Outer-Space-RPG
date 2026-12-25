@@ -32,7 +32,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
-  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track, the second tell, the closed exits, Phoenix's count and the words that stay where they land. The rest is not started.
+  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track, the second tell, the closed exits, Phoenix's count, the words that stay where they land, and the ZINE page with Issue 1 of Δ TRANSMISSION (Chapter 1's acts and gigs). Issues 2 to 6 and Brian's letters are still owed. The rest is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -153,7 +153,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Van talk | `chatter`, which exists; a vehicle scene the player can sit in | a few talks each, on the drives that exist | Kurt's shoulder from Ch 8 |
 | Covers | a COVER slot on the band; one riff per boss or rival | Ch 2, 3, 4, 5 and 6 each give one | Ch 7 and Ch 10 give one |
 | The pedalboard | parts as SCRAP; a board page in WELD; order on the board | nothing | Ch 7 on |
-| The zine (Δ TRANSMISSION) | a ZINE page on the pause menu; one review per enemy id; a show review per gig, picked by a score | reviews for 85 enemies and every gig; Brian's letters from Ch 2 | an issue each; Ch 8's has a page torn out |
+| The zine (Δ TRANSMISSION) | a ZINE page on the pause menu (`src/ui/ZinePage.js`); `src/data/zine.json`, an issue a chapter: one review per enemy id, a show review per gig in three grades, the letters; `vars.zine` (`src/engine/Zine.js`) | reviews for the 76 enemies that are not dev-room ones, and every gig; Brian's letters from Ch 2. Issue 1 is written: 19 acts, Zerkel Pit and Palmer's | an issue each; Ch 8's has a page torn out |
 | Dad reads the numbers | counters under `vars.stats` | the counters, running | Ch 9 reads them; the credits can too |
 | Kurt's riff grows | song stems that can be switched on by flag | nothing | one part a chapter, Ch 7 to 12 |
 | Clauses you can stand on | a field verb that places a block for a Breath cost | nothing | Ch 7 |

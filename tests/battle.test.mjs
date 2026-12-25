@@ -704,6 +704,7 @@ group('rewards + level-up (setup bridge)', (check) => {
   const moneyBefore = gs.money;
   const summary = applyResults(gs, m);
   check(summary.result === 'win' && gs.money === moneyBefore + 4, 'money applied');
+  check(gs.vars.zine.fought.goose === true, 'the zine has the goose down as met (engine/Zine.js)');
   // Ringing: only a very loud fight, only when it is played to the end, and never through earplugs.
   check(summary.ringing === false && ringsAfter(gs, m) === false, 'a goose is not very loud: no ringing');
   const loudFight = { encounter: { ringing: true }, result: 'win' };

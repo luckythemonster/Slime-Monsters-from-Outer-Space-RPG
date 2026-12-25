@@ -33,6 +33,7 @@ import InsertWindow from '../ui/InsertWindow.js';
 import Card from '../ui/Card.js';
 import PracticePanel from '../ui/PracticePanel.js';
 import TabsPage from '../ui/TabsPage.js';
+import ZinePage from '../ui/ZinePage.js';
 import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
@@ -296,6 +297,12 @@ export default class UIScene extends Phaser.Scene {
   /** The TABS page: the tabs and credits clipped to the Band Agreement. Resolves when it is put away. */
   tabs(page) {
     const sheet = new TabsPage(this, page);
+    return this._runModal(sheet, () => sheet.show());
+  }
+
+  /** The ZINE page: the issues of Δ TRANSMISSION the band holds (engine/Zine.js zinePage()). Resolves when it is put away. */
+  zine(page) {
+    const sheet = new ZinePage(this, page);
     return this._runModal(sheet, () => sheet.show());
   }
 

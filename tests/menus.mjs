@@ -11,6 +11,7 @@
 //   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
 //      group; WARP comes back to the last map.
 //   H. Closing takes every window with it, and a new save starts with fresh cursors.
+//   I. The Zine row: Δ TRANSMISSION opens on its newest issue, scrolls, and comes back to its row.
 // Zero console errors throughout. Builds with Vite unless EXPLORE_KEEP_DIST=1. Prints one JSON line.
 //
 //   node tests/menus.mjs
@@ -224,6 +225,21 @@ async function main() {
     await key('KeyC');
     p = await until('the pause menu', (q) => q.top && q.top.type === 'menu');
     check('H a loaded save starts at the top', p.on === 'Items', p.on);
+
+    // ---- I: the zine ----
+    check('I the list has ten rows now, and Zine is under Tabs', p.top.labels.join() === 'Items,Tabs,Zine,Riffs,Practice,Equip,Status,Save,Options,Quit', p.top.labels);
+    p = await key('ArrowDown', 2);
+    check('I two down is Zine', p.on === 'Zine' && /Duluth/.test(p.hint || ''), [p.on, p.hint]);
+    await key('KeyZ');
+    p = await until('the zine', (q) => q.top && q.top.type === 'zine' && q.top.state === 'open');
+    check('I it opens on Issue 1 of Δ TRANSMISSION, the newest it holds', p.top.masthead === 'Δ TRANSMISSION' && p.top.issue === 1 && p.top.issues.join() === '1', p.top);
+    check('I a save from before the zine gets the whole back issue: both gigs, nineteen acts', p.top.shows.length === 2 && p.top.shows.every((x) => x.grade === 'fine') && p.top.reviews.length === 19, p.top);
+    p = await key('ArrowDown');
+    check('I down moves down the page', p.top.top === 1 && p.top.more === true, p.top);
+    await shot('menus_zine');
+    await key('KeyX');
+    p = await until('back on the list', (q) => q.top && q.top.type === 'menu');
+    check('I putting it away comes back to the Zine row', p.on === 'Zine', p.on);
     await key('KeyX');
     const errs = (await P()).errors.concat(g.failures, g.consoleMessages.filter((m) => m.type === 'error').map((m) => m.text));
     check('zero console errors', errs.length === 0, errs);

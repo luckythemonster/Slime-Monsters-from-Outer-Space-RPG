@@ -271,7 +271,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   Chapter 1, about volume and property values, signed A CONCERNED REGULAR GUY. No letter and no review mentions
   what he is. It is the zine that prints "I quit because they suck." in Chapter 8: that issue reaches the band with
   a page torn out, and Phoenix got to it first. The page is the clipping on Dad's carpet in Chapter 9. Ryan still
-  has no lines: the quote is print, as it always was.
+  has no lines: the quote is print, as it always was. Issue 1 comes when Chapter 1 ends. A show review has
+  three grades, and the one in print is how the player's last time through that gig went. *(the reviews are new)*
 - **Dad reads the numbers.** The Quarterly Performance Review is one. Dad's balloons quote the save: game overs,
   missed cues, the riff the player leans on, dollars earned against dollars kept. He wrote the tutorials, so he has
   the metrics. The counters run from the first chapter. See `docs/chapters/CH09_BRIEF.md`.
