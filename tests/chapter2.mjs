@@ -272,6 +272,7 @@ async function main() {
     check('END Diego and Warner are in the band', end.party.map((m) => m.id).join(',') === 'lucky,phoenix,diego,warner', end.party.map((m) => m.id));
     check('END the potatoes and the eviction warning are in the bag', end.inventory.some((e) => e.id === 'raw_cosmic_potatoes') && end.inventory.some((e) => e.id === 'eviction_warning'), end.inventory.map((e) => e.id));
     check('END vars.crowdBank is between 120 and 140', end.vars.crowdBank >= 120 && end.vars.crowdBank <= 140, end.vars.crowdBank);
+    check('END the lyric sheet: Lucky wrote a line at the quiet moment', !!end.vars.lyrics && end.vars.lyrics.ch2 === 0, end.vars.lyrics);
     check('END money is at most 4', end.money <= 4, end.money);
     check('END luckyRageLocked is false; the word SQUELCH is collected', end.flags.luckyRageLocked === false && end.words.includes('squelch'), end.words);
     check('END the Chapter 1 carry-overs rode along (Pothole Invoice, Tinny Ride Cymbal, quitResponse)', end.inventory.some((e) => e.id === 'pothole_invoice') && end.inventory.some((e) => e.id === 'tinny_ride_cymbal') && end.vars.quitResponse === 1, null);

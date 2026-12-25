@@ -1,0 +1,30 @@
+{
+  "title": "LYRICS",
+  "chapters": [
+    { "chapter": 1, "lines": [
+      { "text": "You ain't got no spinal bones!" },
+      { "text": "Fuck you!" },
+      { "text": "This is what friendship gets you." }
+    ] },
+    { "chapter": 2, "lines": [
+      { "text": "Change jinglin' in the gas tank..." },
+      { "text": "This is pretty normal." },
+      { "text": "Sirens" }
+    ] },
+    { "chapter": 3, "lines": [
+      { "text": "DESTRUCTION!" },
+      { "text": "I don't know you and, no, I don't owe you a goddamn thang." },
+      { "text": "Here comes the tickle bug!" }
+    ] },
+    { "chapter": 4, "lines": [
+      { "text": "Let's get fucked up!" },
+      { "text": "Bawitdabadibangdibangdiggydiggydiggy said the boogie said up jumped the boogie!", "held": true },
+      { "text": "Uh oh." }
+    ] },
+    { "chapter": 5, "lines": [
+      { "text": "(something that's been bleeped out)", "bleep": true },
+      { "text": "Workin' hard or hardly workin'?" },
+      { "text": "I hate my dad." }
+    ] }
+  ]
+}

@@ -510,6 +510,30 @@ async function main() {
       await leaveFight('E out');
     });
 
+    // ---- F: the pit, at the lip of the stage (engine/battle/Pit.js) -------------------------------------------------
+    await section('F', 'the pit opens, asks, and is heckled', async () => {
+      await fresh(bases.four, 'F');
+      brain = 'strum';
+      await ev(() => { window.__slime.dodge = 'all'; return true; });
+      await startFight('ch04_bring_it_back');
+      await toRound(1, 'F round 1');
+      const pitNow = () => ev(() => {
+        const b = window.__slime.services.battle; const m = b.model; const v = b.pitView;
+        return { open: !!(m.pit && m.pit.open), request: m.pit && m.pit.request ? m.pit.request.id : null, people: v ? v.people.length : 0, ask: v && v.ask ? v.ask.text : null, heckler: !!(v && v.heckler), round: m.round, crowd: m.stageBars.right.value };
+      });
+      let pv = await pitNow();
+      check('F Toon 2 at the door: five people at the lip of the stage, and one of them wants a song', pv.open && pv.people === 5 && !!pv.request && /!$/.test(pv.ask || '') && !pv.heckler, pv);
+      await shot('f_pit');
+      await toRound(2, 'F round 2');
+      pv = await pitNow();
+      check('F round 2: somebody at the back', pv.heckler && pv.round === 2, pv);
+      await shot('f_heckler');
+      await ev(async () => { const b = window.__slime.services.battle; const m = b.model; m.pit.action(m, m.find('lucky'), { cmd: 'noise' }); await b.playEvents(m.drain()); return true; });
+      pv = await pitNow();
+      check('F NOISE: he is gone, and the five are still there', !pv.heckler && pv.people === 5, pv);
+      await fresh(bases.four, 'F out');
+    });
+
     const last = await extra();
     check('no errors in the game\'s own log', last.errors === 0, last.errors);
     check('the recorders ran clean', !last.hookError, last.hookError);

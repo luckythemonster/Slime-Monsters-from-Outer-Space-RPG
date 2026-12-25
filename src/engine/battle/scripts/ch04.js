@@ -11,6 +11,8 @@
 //   ch04_the_finger    THE JUDGES' TABLE: loud, not right
 //   ch04_the_lot       THE LOT: optional. Every riff is free while the generator has fuel
 
+import { makePit } from '../Pit.js';
+
 /** Tutorial and help toasts are onboarding: beige (docs/STORY_BIBLE.md, "Lucky and the fourth wall"). */
 const TIP = { tip: true };
 
@@ -146,12 +148,14 @@ function ch04_bring_it_back() {
   let breathTold = false;
   const man = (m) => m.enemies().find((c) => c.id === 'ppp_man');
   const setBar = (m, t, v) => m.changeBar(t, v - t.bar.value, { force: true, source: 'script' });
+  // The pit is the band's side of the room: what it pays and what a heckler costs moves CROWD, and goes in the bank.
+  const pit = makePit({ add: (m, n) => { crowd = Math.max(0, Math.min(100, crowd + n)); m.setStageBar('right', { value: crowd }); } });
 
   const end = (m) => {
     if (done) return;
     done = true;
     m.vars.ch04_listDepth = depth;
-    const bank = PPP.bank + PPP.bankPerName * depth;
+    const bank = Math.max(0, PPP.bank + PPP.bankPerName * depth + pit.bank(m));
     m.vars.crowdBank = (m.vars.crowdBank || 0) + bank;
     m.setStageBar('right', { value: crowd + bank });
     m.setSetlistNote(null);
@@ -212,12 +216,14 @@ function ch04_bring_it_back() {
   return {
     onStart(m) {
       m.setStageBar('right', { label: 'CROWD', value: crowd, max: 100, color: 'white', at: 'top' });
+      m.pit = pit;
       m.text('He has a band. The band has charts. Earl has the root.');
     },
     onRound(m, n) {
       if (done) return;
       cut = 0;
       if (n === 1) m.toast('He swings. The crash is late in here. Hit on the back of the beat.', TIP);
+      pit.round(m, n);
     },
     onTurnStart(m, actor) {
       if (done) return;
@@ -264,6 +270,7 @@ function ch04_bring_it_back() {
     },
     onAction(m, actor, a) {
       if (done || actor.side !== 'party') return;
+      pit.action(m, actor, a);
       if (a.clean && !cleanTold) { cleanTold = true; m.toast('Too clean. Later.', TIP); }
     },
     onTalk(m, actor, t, res) {
@@ -303,6 +310,7 @@ function ch04_bring_it_back() {
         m.emit({ type: 'stage', fx: 'inch', uid: 'session_guitar', dx: -4 });
         m.emit({ type: 'stage', fx: 'inch', uid: 'session_drums', dx: 4 });
       }
+      pit.roundEnd(m, n);
     },
   };
 }

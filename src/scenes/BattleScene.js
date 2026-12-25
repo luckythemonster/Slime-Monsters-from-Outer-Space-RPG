@@ -36,7 +36,7 @@ import { spawnDamage } from '../ui/DamageText.js';
 import { COLORS, readMs, textStyle, wrapWords } from '../ui/theme.js';
 import { UI_KEY } from '../ui/atlas.js';
 import { CAPTION_BOX } from '../ui/DialogueBox.js';
-import { registerSmallType, smallPitch, smallText } from '../ui/SmallType.js';
+import { registerSmallType, smallPitch, smallText, SMALL_W } from '../ui/SmallType.js';
 
 const FRAME = 1000 / 60;
 const DEPTH = { bg: 0, word: 90, enemy: 100, party: 110, fx: 200, icons: 210, burst: 900 };
@@ -47,6 +47,13 @@ const STAGE_Y = 84;          // the front line of the stage: the band's feet, th
 const RISER_X = 160;         // the drummer's riser, upstage, clear of Ryan's caption (x 8..152)
 const RISER_Y = 64;
 const STEP = 8;              // the active member steps this far downstage, toward the audience
+// The pit: five people from other bands, backs to the audience, at the lip of the stage on its right, and where a
+// heckler stands at the back of the room.
+const PIT_SHEETS = ['lot_band', 'lot_band_b', 'lot_band_c'];
+const PIT_BACK = 2;          // the sheets' frame that faces the stage
+const PIT_XS = [176, 190, 204, 218, 232];
+const PIT_Y = STAGE_Y + 30;
+const HECKLER = { x: 244, y: 154 };
 const WORD_SHEETS = {
   pop: 'word_pop', kraaang: 'word_kraaang', krathoom: 'word_krathoom', doom: 'word_doom', crack: 'word_crack', thud: 'word_thud', pow: 'word_pow', thwap: 'word_thwap', bonk: 'word_bonk',
   squelch: 'word_squelch', zap: 'word_zap', boom: 'word_boom', click: 'word_click', smash: 'word_smash',
@@ -120,6 +127,8 @@ export default class BattleScene extends Phaser.Scene {
     this.bubbles = new Map();
     /** Who watches from the back of the audience (`stage` fx `watcher`): id -> sprite. */
     this.watchers = new Map();
+    /** The pit (`stage` fx `pit`): { people, heckler, timer, beat }, or null while there is none. */
+    this.pitView = null;
     /** BAJONKA's dark while it is down: { rect, thud }. */
     this.dark = null;
     this.stackCount = 0;
@@ -272,6 +281,8 @@ export default class BattleScene extends Phaser.Scene {
     this.actors.clear();
     this.bubbles.clear();
     this.watchers.clear();
+    if (this.pitView && this.pitView.timer) this.pitView.timer.remove(false);
+    this.pitView = null;
     if (this.dark) audioCall('setMusicLevel', 1, { ramp: 0 });
     this.dark = null;
   }
@@ -2219,6 +2230,8 @@ export default class BattleScene extends Phaser.Scene {
       const pencil = this.add.rectangle(spr.x + 6, spr.y - 13, 1, 3, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.enemy + 1);
       for (let i = 0; i < 3; i++) { pencil.x = spr.x + 5 + (i % 2) * 2; await this.frames(4); }
       pad.destroy(); pencil.destroy();
+    } else if (ev.fx === 'pit') {
+      await this.playPit(ev);
     } else if (ev.fx === 'inch') {
       // A fixture moves a little toward the wings and stays there (the session players, a round at a time).
       const v = this.actors.get(ev.uid) || [...this.actors.values()].find((x) => x.c.id === ev.uid);
@@ -2813,6 +2826,83 @@ export default class BattleScene extends Phaser.Scene {
 
   wait(ms) {
     return new Promise((resolve) => this.time.delayedCall(scaleMs(ms), resolve));
+  }
+
+  /**
+   * The pit (engine/battle/Pit.js): five people with their backs to the audience, pressed against the lip of the
+   * stage, who do not stand still. `open` brings them in, `request` is one of them jumping, `cheer` is all of them,
+   * `heckle` puts somebody at the back of the room, and `hush` or `laugh` is the last of him.
+   */
+  async playPit(ev) {
+    const person = (x, y, sheet) => {
+      const key = PIT_SHEETS.find((k) => k === sheet && this.textures.exists(k)) || (this.textures.exists(PIT_SHEETS[0]) ? PIT_SHEETS[0] : null);
+      const spr = key ? this.add.sprite(x, y, key, PIT_BACK).setOrigin(0.5, 1) : this.add.rectangle(x, y, 10, 20, 0x30303c, 1).setOrigin(0.5, 1);
+      spr.setDepth(DEPTH.enemy - 1);
+      spr.homeY = y;
+      return spr;
+    };
+    const hop = async (list, px, times = 1) => {
+      for (let i = 0; i < times; i++) {
+        for (const spr of list) spr.y = spr.homeY - px;
+        await this.frames(5);
+        for (const spr of list) spr.y = spr.homeY;
+        await this.frames(4);
+      }
+    };
+    if (ev.act === 'open') {
+      if (this.pitView) return;
+      const xs = Array.isArray(ev.xs) ? ev.xs : PIT_XS;
+      const y = Number.isFinite(ev.y) ? ev.y : PIT_Y;
+      const people = xs.map((x, i) => person(x, y, PIT_SHEETS[i % PIT_SHEETS.length]));
+      const view = { people, heckler: null, ask: null, timer: null, beat: 0, busy: false };
+      this.pitView = view;
+      for (const spr of people) spr.y = spr.homeY + 8;
+      await this.frames(3);
+      for (const spr of people) spr.y = spr.homeY + 4;
+      await this.frames(3);
+      for (const spr of people) spr.y = spr.homeY;
+      // They do not stand still: every other one is a pixel up, and then the others are.
+      view.timer = this.time.addEvent({ delay: 220, loop: true, callback: () => {
+        if (view.busy) return;
+        view.beat += 1;
+        people.forEach((spr, i) => { spr.y = spr.homeY - ((i + view.beat) % 2); });
+      } });
+      return;
+    }
+    const view = this.pitView;
+    if (!view) return;
+    view.busy = true;
+    try {
+      const unask = () => { if (view.ask) { view.ask.destroy(); view.ask = null; } };
+      if (ev.act === 'request') {
+        // What they want stays under their feet until somebody plays it or they let it go.
+        unask();
+        if (ev.name && registerSmallType(this)) {
+          const word = `${String(ev.name).toUpperCase()}!`;
+          view.ask = smallText(this, 0, 0, word, '#f8f8f8');
+          const right = view.people[view.people.length - 1].x + 8;
+          view.ask.setPosition(Math.max(2, Math.round(right - word.length * SMALL_W)), view.people[0].homeY + 2).setDepth(DEPTH.enemy - 1);
+        }
+        await hop([view.people[view.beat % view.people.length]], 6, 2);
+      } else if (ev.act === 'settle') {
+        unask();
+      } else if (ev.act === 'cheer') {
+        unask();
+        this.sfx('cheer', 'confirm', { volume: 0.5 });
+        await hop(view.people, 5, 3);
+      } else if (ev.act === 'heckle') {
+        if (!view.heckler) view.heckler = person(HECKLER.x, HECKLER.y, PIT_SHEETS[2]);
+        await hop([view.heckler], 3, 2);
+      } else if (ev.act === 'hush' || ev.act === 'laugh') {
+        const h = view.heckler;
+        if (h) {
+          if (ev.act === 'laugh') await hop([h], 2, 2);
+          else { h.y = h.homeY + 4; await this.frames(6); }
+          h.destroy();
+          view.heckler = null;
+        }
+      }
+    } finally { view.busy = false; }
   }
 
   frames(n) {

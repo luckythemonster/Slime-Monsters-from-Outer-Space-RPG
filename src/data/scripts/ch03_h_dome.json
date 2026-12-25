@@ -313,6 +313,7 @@
     { "toast": "AUTOPAY: ON." },
     { "moneyTick": { "to": 4, "label": "AUTOPAY" } },
     { "say": "My brain thinks it always leaves four.", "who": "phoenix", "portrait": "phoenix_deadpan" },
+    { "lyric": 3 },
     { "run": "ch03_stinger" }
   ],
 

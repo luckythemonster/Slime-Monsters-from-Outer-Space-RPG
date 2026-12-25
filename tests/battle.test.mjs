@@ -19,6 +19,7 @@ import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
 import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engine/battle/scripts/ch03.js';
 import { ANNOUNCEMENTS, THE_LIST, bannerFor } from '../src/engine/battle/scripts/ch04.js';
+import { PIT, PIT_LINES, makePit, pitRiffs } from '../src/engine/battle/Pit.js';
 import { AUDIT, AUDIT_SLIPS } from '../src/engine/battle/scripts/ch05.js';
 import { CardHand, DECK, HAND, PARTS, TOPICS, suggest } from '../src/engine/battle/Cards.js';
 import { partySeed, levelStats, buildBattle, applyResults, ringsAfter, benchFlag, isBenched, fieldStatuses, fieldStatusVar, fieldSheetVar } from '../src/engine/battle/setup.js';
@@ -4304,6 +4305,54 @@ group('ch4: the Strip and the grounds', (check) => {
   }
 });
 
+group('the pit', (check) => {
+  const open = () => { const m = ch4Battle('ch04_bring_it_back', { state: ch4State({ level: 14 }), rng: calmRng }); m.start(); return m; };
+  const man = (m) => m.enemies().find((e) => e.id === 'ppp_man');
+  const pitFx = (m, act, from = 0) => ofType(m, 'stage', from).filter((e) => e.fx === 'pit' && e.act === act).length;
+  const m = open();
+  m.advance();
+  check(m.pit.open && m.pit.openedRound === 1 && textsOf(m).includes(PIT_LINES.open) && pitFx(m, 'open') === 1, 'Toon 2 at the door: the pit opens in round 1');
+  const req = m.pit.request;
+  check(!!req && pitRiffs(m).some((r) => r.id === req.id) && riffs[req.id].kind === 'riff' && ofType(m, 'pit').some((e) => e.request === req.id), 'somebody shouts for a riff the band knows');
+  check(toastsOf(m).includes(`Somebody in the pit: "${riffs[req.id].name.toUpperCase()}!"`) && toastsOf(m).includes(PIT_LINES.tipRequest) && req.until === 2, 'the request is a toast with the riff on it, and it stands two rounds');
+  // Something else is not what they asked for.
+  m.act('lucky', { cmd: 'strum', target: man(m).uid });
+  check(m.pit.request === req && m.pit.net === 0 && m.stageBars.right.value === 60, 'a STRUM is not the song');
+  let at = m.events.length;
+  m.act(req.who, { cmd: 'riff', riff: req.id, target: man(m).uid });
+  check(m.pit.request === null && m.pit.played === 1 && m.pit.net === PIT.pay && m.stageBars.right.value === 60 + PIT.pay && textsOf(m, at).includes(PIT_LINES.paid) && pitFx(m, 'cheer', at) === 1, `the riff they asked for pays CROWD ${PIT.pay}`);
+  m.act(req.who, { cmd: 'riff', riff: req.id, target: man(m).uid });
+  check(m.pit.net === PIT.pay, 'once');
+  // Round 2: a heckler. Left alone he costs CROWD at the end of the round.
+  const idle = () => ({ cmd: 'tune' });
+  run4(m, idle, { until: (mm) => mm.round === 2 });
+  check(m.pit.heckler && m.pit.heckled === 1 && textsOf(m).includes(PIT_LINES.heckle) && toastsOf(m).includes(PIT_LINES.tipHeckle), 'round 2: somebody at the back');
+  const crowd2 = m.stageBars.right.value;
+  run4(m, idle, { until: (mm) => mm.round === 3 });
+  check(textsOf(m).includes(PIT_LINES.laugh) && m.pit.net === PIT.pay - PIT.heckle && m.stageBars.right.value === crowd2 - 8 - PIT.heckle, `nobody drowns him out: CROWD -${PIT.heckle}`);
+  check(!!m.pit.request && m.pit.asked === 2 && m.pit.request.until === 4, 'round 3: another request');
+  // Round 4: NOISE drowns him out, and the request nobody played lapses.
+  run4(m, idle, { until: (mm) => mm.round === 4 });
+  at = m.events.length;
+  const net3 = m.pit.net;
+  m.setMeter(50, { force: true });
+  m.act('lucky', { cmd: 'noise', word: 'pop', target: man(m).uid });
+  check(m.pit.drowned && textsOf(m, at).includes(PIT_LINES.drowned) && pitFx(m, 'hush', at) === 1, 'NOISE: nobody can hear him now');
+  run4(m, idle, { until: (mm) => mm.round === 5 || mm.ended });
+  check(m.pit.net === net3 && !textsOf(m, at).includes(PIT_LINES.laugh) && textsOf(m, at).includes(PIT_LINES.gone), 'he costs nothing, and the pit lets the song go');
+  check(m.pit.bank(m) === m.pit.net && m.vars.pit.played === 1 && m.vars.pit.heckled === 2 && m.vars.pit.net === m.pit.net, 'the game keeps count');
+  // A quiet room has no pit.
+  const quiet = open();
+  quiet.meter = 0;
+  const p = makePit({ add: () => {} });
+  p.round(quiet, 1);
+  check(!p.open && p.request === null, 'under Toon 2 it stays shut');
+  // Nothing in it rolls a die.
+  const a = open(); a.advance();
+  const b = open(); b.advance();
+  check(a.pit.request.id === b.pit.request.id, 'the same fight asks for the same song');
+});
+
 group('script: ch04_bring_it_back', (check) => {
   const B = 'ch04_bring_it_back';
   const open = (o = {}) => { const m = ch4Battle(B, { state: ch4State({ level: 14 }), rng: calmRng, ...o }); m.start(); return m; };
@@ -4346,7 +4395,7 @@ group('script: ch04_bring_it_back', (check) => {
     const seen = ofType(m, 'bar').filter((e) => e.source === 'announce').map((e) => e.value);
     check(seen.join() === '55,80,100' && saysOf(m).filter((s) => s.startsWith('ppp:')).join('|') === ANNOUNCEMENTS.slice(0, 3).map((l) => `ppp: ${l}`).join('|'), `three announcements, in order, 25 each (${seen.join()})`);
     check(toastsOf(m)[0] === 'He swings. The crash is late in here. Hit on the back of the beat.', 'the round 1 tip');
-    check(m.stageBars.right.value === 60 - 3 * 8 && textsOf(m).includes('A poncho opens in the front row.') && textsOf(m).includes('Then an umbrella.'), 'the room reacts once a round: CROWD falls 8');
+    check(m.stageBars.right.value === 60 - 3 * 8 + m.pit.net && textsOf(m).includes('A poncho opens in the front row.') && textsOf(m).includes('Then an umbrella.'), 'the room reacts once a round: CROWD falls 8, and the pit has its say');
     check(ofType(m, 'stage').filter((e) => e.fx === 'inch').length === 6 && ofType(m, 'stage').some((e) => e.fx === 'chairBack'), 'the session players inch toward the wings; a chair goes back');
     // At 100 nothing interrupts him.
     const m1 = open();
@@ -4380,7 +4429,7 @@ group('script: ch04_bring_it_back', (check) => {
     const q = m.advance();
     check(!!q.prompt && q.prompt.options.join('/') === "Keep asking/That's enough" && q.prompt.auto === 1 && m.setlistNote.struck === true, 'the prompt; under auto-advance it picks [That\'s enough]; his next turn is struck');
     q.prompt.resolve(1);
-    check(m.result === 'win' && m.vars.ch04_listDepth === 1 && m.vars.crowdBank === BANK0 + 32, `[That's enough]: the buzzer. Depth 1, 32 banked (${m.vars.crowdBank})`);
+    check(m.result === 'win' && m.vars.ch04_listDepth === 1 && m.vars.crowdBank === BANK0 + 32 + m.pit.net, `[That's enough]: the buzzer. Depth 1, 32 banked and the pit's share (${m.vars.crowdBank})`);
     check(m.rewards.xp === 110 && m.rewards.money === 25 && m.events.some((e) => e.type === 'sfx' && e.name === 'zap') && textsOf(m).slice(-2).join('|') === "The judges' buzzer.|He bows.", '110 XP, $25, the buzzer, the bow');
     check(encounters[B].rewardLine === 'A per diem, in an envelope marked OPENING ROUND.' && encounters[B].swing === true && encounters[B].noFlee === true, 'the envelope; swung; no fleeing');
   }
@@ -4391,7 +4440,7 @@ group('script: ch04_bring_it_back', (check) => {
     run4(m, pol, { dodge: 1, choose: 0 });
     const names = saysOf(m).filter((s) => s.startsWith('ppp:') && THE_LIST.includes(s.slice(5)));
     check(m.result === 'win' && names.map((s) => s.slice(5)).join('|') === THE_LIST.join('|'), 'kept asking: all seven, in order, each once');
-    check(m.vars.ch04_listDepth === 7 && m.vars.crowdBank === BANK0 + 44 && m.events.filter((e) => e.type === 'prompt').length === 6, 'depth 7, 44 banked, six prompts');
+    check(m.vars.ch04_listDepth === 7 && m.vars.crowdBank === BANK0 + 44 + m.pit.net && m.events.filter((e) => e.type === 'prompt').length === 6, 'depth 7, 44 banked, six prompts');
     const says = saysOf(m);
     const i = (line) => says.indexOf(line);
     check(i("diego: Okay. That one's rock and roll, man.") === i('ppp: John Lennon.') + 1 && i("ppp: They all are. 'Come Together.'") === i('ppp: John Lennon.') + 2, 'John Lennon, and he answers the question');
@@ -4401,7 +4450,7 @@ group('script: ch04_bring_it_back', (check) => {
     const depth3 = open();
     let asked = 0;
     run4(depth3, pol, { dodge: 1, choose: () => (asked++ < 2 ? 0 : 1) });
-    check(depth3.vars.ch04_listDepth === 3 && depth3.vars.crowdBank === BANK0 + 36, 'two more names, then enough: depth 3, 36 banked');
+    check(depth3.vars.ch04_listDepth === 3 && depth3.vars.crowdBank === BANK0 + 36 + depth3.pit.net, 'two more names, then enough: depth 3, 36 banked');
   }
   {
     // Nobody asks: the choruses get longer, and after the third Diego asks on his own.

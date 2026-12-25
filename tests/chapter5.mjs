@@ -342,6 +342,7 @@ async function main() {
     const mid = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
     levels.mid = (mid.party.find((m) => m.id === 'lucky') || {}).level;
     check('MID the save: audited, the midpoint, four dollars', mid.chapter === 5 && mid.flags.ch05_audited === true && mid.flags.ch05_midpoint === true && !mid.flags.ch5Complete && mid.money === 4 && mid.map === 'ch05_apartment', { money: mid.money, map: mid.map });
+    check('MID the lyric sheet: Lucky wrote a line at the quiet moment', !!mid.vars.lyrics && mid.vars.lyrics.ch5 === 0, mid.vars.lyrics);
     check('MID Phoenix is still Cyan, Lucky is still a puddle, and owns it', mid.flags.cyan === true && mid.flags.ch05_puddle === true && mid.party.find((m) => m.id === 'lucky').nodes.includes('puddle'), mid.party.map((m) => m.nodes));
     check('MID nobody says the word', seen.filter((l) => /\bjar\b/i.test(l.text)).length === 0, null);
     if (process.env.CH5_MID_FIXTURE_OUT) { writeFileSync(process.env.CH5_MID_FIXTURE_OUT, `${JSON.stringify(mid, null, 2)}\n`); notes.push(`wrote ${process.env.CH5_MID_FIXTURE_OUT}`); }

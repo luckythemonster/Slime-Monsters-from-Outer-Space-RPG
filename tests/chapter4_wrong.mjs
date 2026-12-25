@@ -514,7 +514,7 @@ async function main() {
         const asked = menus.slice(m0).filter((m) => m.labels[0] === 'Keep asking');
         check(`E${depth} [That's enough] was the last thing asked`, asked.length === depth && asked[asked.length - 1].pick === 1, asked);
         const mid = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
-        check(`E${depth} depth ${depth}: the PONCHO, no sticker, the crowd back by ${30 + 2 * depth}`, mid.vars.ch04_listDepth === depth && mid.inventory.some((e) => e.id === 'poncho') && !mid.inventory.some((e) => e.id === 'sticker_greats') && mid.vars.crowdBank - bank0 === 30 + 2 * depth, { depth: mid.vars.ch04_listDepth, bank: mid.vars.crowdBank - bank0, inv: mid.inventory.map((e) => e.id).slice(-4) });
+        check(`E${depth} depth ${depth}: the PONCHO, no sticker, the crowd back by ${30 + 2 * depth} and the pit's share`, mid.vars.ch04_listDepth === depth && mid.inventory.some((e) => e.id === 'poncho') && !mid.inventory.some((e) => e.id === 'sticker_greats') && mid.vars.crowdBank - bank0 === 30 + 2 * depth + ((mid.vars.pit || {}).net || 0), { depth: mid.vars.ch04_listDepth, bank: mid.vars.crowdBank - bank0, inv: mid.inventory.map((e) => e.id).slice(-4) });
         check(`E${depth} Earl only speaks at the end of the list`, !since(n0, 'earl', "Yep, that's the list."), null);
         if (depth >= 4) check(`E${depth} John Lennon, and he answers the question`, since(n0, 'diego', "Okay. That one's rock and roll, man."), null);
         await ev(() => { window.__slime.dodge = null; return true; });

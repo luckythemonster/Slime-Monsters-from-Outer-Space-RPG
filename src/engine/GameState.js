@@ -7,6 +7,7 @@ import { bump, ensureStats, logMoney, noteLine } from './Stats.js';
 import { ensureZine } from './Zine.js';
 import { ensureCoverVars } from './Covers.js';
 import { ensurePhotoVars, peekPhotos } from './Photos.js';
+import { ensureLyricVars } from './Lyrics.js';
 
 export const SAVE_VERSION = 2;
 
@@ -141,6 +142,7 @@ export class GameState {
     ensureZine(this);
     ensureCoverVars(this);
     ensurePhotoVars(this);
+    ensureLyricVars(this);
     if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     return this;
@@ -250,6 +252,7 @@ export class GameState {
     ensureZine(this);
     ensureCoverVars(this);
     ensurePhotoVars(this);
+    ensureLyricVars(this);
     if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     this.party.fromJSON(obj.party, obj.roster);

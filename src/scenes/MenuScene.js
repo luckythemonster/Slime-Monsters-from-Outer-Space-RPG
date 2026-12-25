@@ -20,6 +20,7 @@ import { BENCH_NOTE, benchNoteVar } from '../engine/EventRunner.js';
 import { isEmptied, EMPTIED, EMPTIED_HINT } from '../engine/Collision.js';
 import { tabsPage } from '../engine/Tabs.js';
 import { zinePage } from '../engine/Zine.js';
+import { lyricsPage } from '../engine/Lyrics.js';
 import { runOptions } from '../ui/Options.js';
 import { dressedSheet } from '../engine/Gear.js';
 import MenuFrame, { AMP_COLOR, HINT_BOX, HP_COLOR, PAGE, pageDepth } from '../ui/MenuFrame.js';
@@ -29,10 +30,10 @@ import { COLORS, SIDE } from '../ui/theme.js';
  * PRACTICE joins the list when its first tier opens (Chapter 2); Chapter 1's menu is as it shipped. TABS joins it
  * the first time a tab or a credit is held (docs/chapters/CH03_DESIGN.md "The TABS page").
  */
-const TOP_ITEMS = ['Items', 'Tabs', 'Zine', 'Riffs', 'Practice', 'Equip', 'Status', 'Save', 'Options', 'Quit'];
+const TOP_ITEMS = ['Items', 'Tabs', 'Zine', 'Lyrics', 'Riffs', 'Practice', 'Equip', 'Status', 'Save', 'Options', 'Quit'];
 const PRACTICE_FROM_CHAPTER = 2;
 /** Every row has a hint, so the hint window under the menu is never blank. Save's depends on the dog. */
-const TOP_HINTS = { Items: 'Use what is in the bag.', Tabs: 'Clipped to the agreement.', Zine: 'Out of Duluth. Free. Take one.', Riffs: 'What the band can play.', Practice: 'Spend jammies. Learn things.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Options: 'Timing, volume, text.', Quit: 'Back to the title.' };
+const TOP_HINTS = { Items: 'Use what is in the bag.', Tabs: 'Clipped to the agreement.', Zine: 'Out of Duluth. Free. Take one.', Lyrics: 'A line a chapter.', Riffs: 'What the band can play.', Practice: 'Spend jammies. Learn things.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Options: 'Timing, volume, text.', Quit: 'Back to the title.' };
 const SLOT_LABEL = { instrument: 'Inst', rig: 'Rig', wear: 'Wear', sticker: 'Stkr' };
 const SLOT_NAME = { instrument: 'INSTRUMENT', rig: 'RIG', wear: 'WEAR', sticker: 'STICKER' };
 const SLOT_COLS = 26; // the gear window, less its border and the cursor
@@ -44,6 +45,7 @@ const CASH = { x: 8, y: 130, w: 92, h: 34 };
 // A tenth row (the Zine) makes the list one row taller, and the money and the clock share a line under it.
 const NAV_ROWS = 9;
 const ROW_H = 12;
+const TIGHT_ROW_H = 11;
 const BAND = { x: 102, y: 6, w: 146, h: 158 };
 const WHO = { x: 8, y: 6, w: 104, h: 90 };
 const STATS = { x: 114, y: 6, w: 134, h: 90 };
@@ -105,18 +107,23 @@ export default class MenuScene extends Phaser.Scene {
       const dog = this.nearbySave();
       const tabs = tabsPage(this.state, services.data.tabs);
       const zine = zinePage(this.state, services.data.zine, services.data.enemies);
-      const rows = TOP_ITEMS.filter((label) => (label !== 'Practice' || (this.state.chapter || 1) >= PRACTICE_FROM_CHAPTER) && (label !== 'Tabs' || tabs.any) && (label !== 'Zine' || zine.any));
+      const lyrics = lyricsPage(this.state, services.data);
+      const rows = TOP_ITEMS.filter((label) => (label !== 'Practice' || (this.state.chapter || 1) >= PRACTICE_FROM_CHAPTER) && (label !== 'Tabs' || tabs.any) && (label !== 'Zine' || zine.any) && (label !== 'Lyrics' || lyrics.any));
       const items = rows.map((label) => (label === 'Save' ? { id: label, label, disabled: !dog, hint: dog ? 'Bajonka is here.' : 'Find the dog' } : { id: label, label, hint: TOP_HINTS[label] }));
       this.extraRows = Math.max(0, items.length - NAV_ROWS);
+      // An eleventh row (the Lyrics) sits the rows a pixel tighter, so the money keeps its line.
+      const tight = this.extraRows > 1;
+      this.squeeze = tight ? items.length * TIGHT_ROW_H - NAV_ROWS * ROW_H : this.extraRows * ROW_H;
       this.drawBand();
       this.frame.legend(LEGEND.top);
-      const idx = await this.list('top', items, 0, { x: NAV.x, y: NAV.y, width: NAV.w, height: NAV.h + this.extraRows * ROW_H });
+      const idx = await this.list('top', items, 0, { x: NAV.x, y: NAV.y, width: NAV.w, height: NAV.h + this.squeeze, rowH: tight ? TIGHT_ROW_H : ROW_H });
       if (this.closed) return;
       if (idx < 0) { this.close(); return; }
       switch (rows[idx]) {
         case 'Items': await this.items(); break;
         case 'Tabs': await this.ui.tabs(tabs); break;
         case 'Zine': await this.ui.zine(zine); break;
+        case 'Lyrics': await this.ui.lyrics(lyrics); break;
         case 'Riffs': await this.riffs(); break;
         case 'Practice': await this.ui.runPractice(this.state, () => this.closed, this.memory('practice')); break;
         case 'Equip': await this.equip(); break;
@@ -171,7 +178,7 @@ export default class MenuScene extends Phaser.Scene {
     });
     const min = Math.floor(this.state.playtimeMs / 60000);
     const played = `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
-    const squeeze = (this.extraRows || 0) * ROW_H;
+    const squeeze = this.squeeze || 0;
     this.frame.pane('cash', { ...CASH, y: CASH.y + squeeze, h: CASH.h - squeeze }, (d) => {
       d.text(CASH.x + 8, CASH.y + squeeze + 7, `$${this.state.money}`, COLORS.yellow);
       if (squeeze) d.small(CASH.x + CASH.w - 8 - played.length * 6, CASH.y + squeeze + 8, played);
