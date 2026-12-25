@@ -11,6 +11,7 @@
 // Prints one JSON line and exits non-zero on any failure, console error included.
 
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { ROOT, SHOTS, openGame, makeDriver, idleOnMap, menu, sleep } from './lib/harness.mjs';
 
 const ONLY = (process.env.ONLY || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
@@ -512,6 +513,28 @@ async function main() {
       check('K forty-five degrees', Math.abs(r - Math.PI / 4) < 1e-6, r);
       await until('K upright', (y) => y.flags.dev5_upright === true);
       check('K and back', (await ev(() => window.__slime.explore().cameras.main.rotation)) === 0);
+    });
+
+    await section('V', 'van talk: said once, and it never stops the player', async () => {
+      const save = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json'), 'utf8'));
+      await ev(async (b) => { const g = window.__slime; g.services.input.releaseAll(); await g.loadSave(b); g.textInstant(true); g.autoAdvance(false); return true; }, save);
+      let x = await until('V the van', (y) => y.scene === 'Explore' && y.idle && !!y.player);
+      const said = [];
+      const hear = (y) => { if (y.ui.live && said[said.length - 1] !== `${y.ui.live.who}: ${y.ui.live.text}`) said.push(`${y.ui.live.who}: ${y.ui.live.text}`); return y; };
+      x = await until('V Warner asks about the seat', (y) => hear(y).ui.live && y.ui.live.who === 'warner', 20000);
+      check('V nothing is busy while they talk', x.ui.busy === false && x.idle, x.ui.busy);
+      await shot('v_van_talk');
+      x = await until('V the bench talk is over', (y) => hear(y).flags.vanTalk_bench === true, 60000);
+      check('V two people, five lines', said.length === 5 && said.every((l) => /^(warner|diego): /.test(l)), said);
+      x = await until('V the wheel talk is over', (y) => hear(y).flags.vanTalk_wheel === true, 60000);
+      check('V then Lucky and Phoenix, four lines', said.length === 9 && said.slice(5).every((l) => /^(lucky|phoenix): /.test(l)), said);
+      await sleep(7000);
+      x = hear(await extra());
+      check('V and then the van is quiet', !x.ui.live && said.length === 9, said);
+      await ev(async () => { const g = window.__slime; await g.loadSave(g.state.toJSON()); return true; });
+      await until('V the van again', (y) => y.scene === 'Explore' && y.idle && !!y.player);
+      await sleep(4000);
+      check('V a save keeps what was said: nobody says it twice', !(await extra()).ui.live);
     });
 
     const last = await extra();

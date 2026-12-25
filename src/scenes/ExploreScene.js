@@ -755,6 +755,7 @@ export default class ExploreScene extends Phaser.Scene {
         say: (line) => services.ui.live(this.runner.sayOpts(line.text, line)),
         isOpen: () => services.ui.isLive(),
         hush: () => services.ui.closeLive(),
+        done: (set) => this.state.set(set.once, true),
       });
     }
   }

@@ -41,6 +41,13 @@ function group(name, fn) {
   process.stdout.write(`${JSON.stringify({ test: name, ok: errors.length === 0, errors })}\n`);
 }
 
+async function groupAsync(name, fn) {
+  const errors = [];
+  const check = (cond, msg) => { total++; if (!cond) { errors.push(msg); failures++; } };
+  try { await fn(check); } catch (err) { errors.push(`threw: ${err && err.stack ? err.stack : err}`); failures++; }
+  process.stdout.write(`${JSON.stringify({ test: name, ok: errors.length === 0, errors })}\n`);
+}
+
 /** A new game's state with these vars and flags on it. */
 function state(vars = {}, flags = {}) {
   const s = new GameState(gameData, null).newGame();
@@ -283,6 +290,28 @@ group('chatter: talk that does not stop the player', (check) => {
   flags.flags.b = true;
   c.update(16, true);
   check(hushed === 1 && said[said.length - 1] === 'B', 'the story moves on: the old set is cut off and the new one starts');
+});
+
+await groupAsync('van talk: a chatter set that is said once', async (check) => {
+  // Van talk: a set with `once` is said through one time, ever.
+  const st = state();
+  const heard = [];
+  let up = null;
+  const talks = [{ once: 'flags.t1', gap: 100, lines: [{ text: 'a' }, { text: 'b' }] }, { once: 'flags.t2', rest: 300, gap: 100, lines: [{ text: 'c' }] }];
+  const v = new Chatter(talks, { pick: (x) => current(x, evaluate, st), say: (l) => { heard.push(l.text); return new Promise((r) => { up = r; }); }, isOpen: () => !!up, hush: () => { up = null; }, done: (s) => { st.flags[s.once.slice(6)] = true; } });
+  const shut = async () => { const r = up; up = null; r(); await Promise.resolve(); await Promise.resolve(); };
+  v.update(100, true);
+  check(heard.join() === 'a' && !st.flags.t1, 'a talk starts');
+  await shut(); v.update(100, true); v.update(100, true);
+  check(heard.join() === 'a,b' && !st.flags.t1, 'its flag waits for the last box to close');
+  await shut(); v.update(100, true);
+  check(st.flags.t1 === true, 'then it is said, for good');
+  v.update(100, true); v.update(100, true);
+  check(heard.join() === 'a,b', 'a breath before the next talk');
+  v.update(100, true); v.update(100, true);
+  check(heard.join() === 'a,b,c', 'then the next one');
+  await shut(); v.update(100, true); v.update(100, true); v.update(100, true);
+  check(st.flags.t2 === true && current(talks, evaluate, st) === null && heard.length === 3, 'and when they are all said the van is quiet');
 });
 
 group('deadline: the long clock, the hold and the floor', (check) => {
