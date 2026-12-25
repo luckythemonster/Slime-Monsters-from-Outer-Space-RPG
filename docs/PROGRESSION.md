@@ -313,6 +313,27 @@ The player's Toon meter still caps at 99, and Toon 4 stays scripted for the whol
 | KRRRRAAANNNGGGGG | Ch 5, the embargo lifting | 3 | KRAAANG at POW 240, and the band's AMP refills. |
 | WHIRRR-CLANK-SQUEEEAAAK | Ch 10, the fence | 3 | Sticky acts twice, now, and his counter moves two. |
 
+### Covers
+
+*(canon, Lucky: the band learns a move from a boss or a rival it beats. The list and every number are proposal.)*
+
+A cover is somebody else's move, played badly on purpose. The band has one COVER slot, changed at any save, and the
+cover in it shows on RIFF for whoever plays that instrument. A cover costs no jammies and sits in no tree. There
+is no cover from Dad, Kurt or Pete.
+
+| Ch | From | Cover | Effect |
+|---|---|---|---|
+| 2 | the Riot Drones | SIREN | all enemies, NOISE, POW 90, 30% DAZED |
+| 3 | the Terrifying Librarian | SHHHH | one enemy cannot use NOISE for 2 rounds. Silent |
+| 4 | the poopoopeepee man | SWING | POW 160, and half again if the press lands late, on the back third of the beat |
+| 5 | Kevin | AUDIT | shows one enemy's buffs and strikes the strongest |
+| 6 | the Claims Adjuster | DEDUCTIBLE | for 2 rounds the first 10 of every hit on the band does nothing |
+| 7 | the Repo-Mech | REPOSSESS | takes one enemy buff and gives it to the band |
+| 10 | Brian | TURN DOWN | all enemies ATK down 20% for 3 rounds. The band's Toon gains are halved while it lasts |
+
+Alibi's cannot be learned. The band cannot play anything that straight. The help line: "It keeps coming out in
+thirteen."
+
 ### Guests and people who leave
 
 | Who | When | Kit |
@@ -392,6 +413,13 @@ slot reads SYNTH. Lucky's reads a dash. *(canon, Lucky)*
   mark. A mark keeps pace with about three levels and every second mark adds a sticker slot.
 - The hubcap guitar is born at Mark I, +17 at level 22. Four marks take it to +24 by Chapter 10, which stays on
   the 35% line. The synth follows the same marks.
+- **The pedalboard.** *(canon, Lucky: the band builds its pedals. Parts, circuits and numbers are proposal, and
+  Lucky builds real ones, so they are Lucky's to correct.)* In Disc 2 the RIG slot is a board with three spaces. A
+  pedal is a blank board and two or three parts found as SCRAP: a pot, a cap, a diode, a transistor. The parts
+  decide the circuit, by type and never by brand: fuzz, delay, chorus, tremolo. The order on the board matters: fuzz
+  into delay repeats the hit, and delay into fuzz smears it across the stage. A wrong build still works. It works
+  wrong, and the menu says what it does and not what it was meant to be. WELD is where pedals are built and moved.
+  Mark and sticker rules are unchanged.
 - Nothing in Disc 2 is sold. Planet California is a mall that ate a mall and the band cannot afford any of it.
   The Palmer's II gift shop sells one mug.
 
@@ -449,6 +477,8 @@ SCRAP (Ch 7 on), Lucky's GUITAR nodes (written Ch 2 to 10, read by David in Ch 1
 5. **A build is a setlist.** From Chapter 9, Bajonka refunds a branch at a save for an invoice.
 6. **The Vanguard Badge is wearable.** Strong, beige, unremarked.
 7. **The skill point is a jammy.**
+8. **Covers.** The band learns one move from a boss or a rival it beats and holds one at a time.
+9. **The pedalboard.** Disc 2's RIG is a board of pedals the band builds from parts.
 
 ## Open questions for Lucky
 
