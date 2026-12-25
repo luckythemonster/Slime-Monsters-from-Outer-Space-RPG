@@ -25,7 +25,7 @@ import Window, { WHISPER } from './Window.js';
 import { services } from '../engine/services.js';
 import { expandVars } from '../engine/TextVars.js';
 import { PARAMS, scaleMs } from '../config.js';
-import { CHAR_W, LINE_H, COLORS, SPEED_MS, DEPTH, SCREEN_W, SCREEN_H, textStyle, resolveColor, sfx, noteRatio, moodColor } from './theme.js';
+import { CHAR_W, LINE_H, COLORS, SPEED_MS, DEPTH, SCREEN_W, SCREEN_H, textStyle, resolveColor, sfx, noteRatio, moodColor, moodPattern } from './theme.js';
 import { UI_KEY, PORTRAIT_KEY, hasPortrait } from './atlas.js';
 import { smallText, hasSmallType, SMALL_W, SMALL_LINE_H } from './SmallType.js';
 
@@ -467,6 +467,27 @@ export default class DialogueBox {
     const c = Phaser.Display.Color.HexStringToColor(color).color;
     const ui = this.ui;
     const d = this.depth + 1;
+    // SECOND TELL: the mood is in the rule's pattern as well as its color (dashes for rage, dots for Toon 4).
+    const pattern = moodPattern(color);
+    if (pattern) {
+      const [on, off] = pattern;
+      const gfx = ui.add.graphics().setDepth(d);
+      gfx.fillStyle(c, 1);
+      for (let x = 3; x < g.w - 3; x += on + off) {
+        const w = Math.min(on, g.w - 3 - x);
+        gfx.fillRect(g.x + x, g.y + 3, w, 1);
+        gfx.fillRect(g.x + x, g.y + g.h - 4, w, 1);
+      }
+      for (let y = 3; y < g.h - 3; y += on + off) {
+        const h = Math.min(on, g.h - 3 - y);
+        gfx.fillRect(g.x + 3, g.y + y, 1, h);
+        gfx.fillRect(g.x + g.w - 4, g.y + y, 1, h);
+      }
+      this.moodRing = [gfx];
+      this.moodPattern = pattern;
+      return;
+    }
+    this.moodPattern = null;
     this.moodRing = [
       ui.add.rectangle(g.x + 3, g.y + 3, g.w - 6, 1, c, 1).setOrigin(0, 0).setDepth(d),
       ui.add.rectangle(g.x + 3, g.y + g.h - 4, g.w - 6, 1, c, 1).setOrigin(0, 0).setDepth(d),
@@ -786,6 +807,7 @@ export default class DialogueBox {
       who: this.who,
       textColor: this.textColor,
       ring: this.moodRing.length,
+      ringPattern: this.moodPattern || null,
       collapse: this.collapse,
       shake: this.shakeBox || this.shakeText,
       small: this.small,

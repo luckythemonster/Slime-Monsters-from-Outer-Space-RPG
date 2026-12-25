@@ -1,7 +1,7 @@
 // Battle damage digits (design_feel.md "Damage digits"): 8 px font; rise 10 px over 10 frames, fall
 // 4 px over 4, hold 20 frames, vanish. Crits yellow (+ the target shakes 2 px, done by the scene),
 // heals green, MISS slides 6 px right. Everything on whole pixels; durations scale under ?fast=1.
-import { COLORS, textStyle, DEPTH as UI_DEPTH } from './theme.js';
+import { COLORS, textStyle, secondTell, DEPTH as UI_DEPTH } from './theme.js';
 import { scaleMs } from '../config.js';
 
 const FRAME = 1000 / 60;
@@ -18,10 +18,11 @@ export function spawnDamage(scene, x, y, { amount = 0, crit = false, miss = fals
   let color = COLORS.white;
   if (str === null) {
     if (miss) { str = 'MISS'; color = COLORS.gray; }
-    else if (heal) { str = String(amount); color = COLORS.green; }
+    // SECOND TELL: a heal is green and has a plus, a crit is yellow and has a bang.
+    else if (heal) { str = `${secondTell() ? '+' : ''}${amount}`; color = COLORS.green; }
     // Gray: what a hit would have done to something with no health (the Tall Guitarist). It goes nowhere.
     else if (gray) { str = String(amount); color = COLORS.gray; }
-    else { str = String(amount); color = crit ? COLORS.yellow : COLORS.white; }
+    else { str = `${amount}${crit && secondTell() ? '!' : ''}`; color = crit ? COLORS.yellow : COLORS.white; }
   }
   const t = scene.add.text(Math.round(x), Math.round(y), str, textStyle(color)).setOrigin(0.5, 1).setDepth(depth);
   if (big) t.setFontSize('16px'); // the last number of a disc

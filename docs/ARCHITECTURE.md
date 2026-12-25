@@ -67,6 +67,7 @@ src/
       BattleModel.js        PURE rules: turn order, damage, riffs, items, meter, status. No Phaser.
       BattleAI.js           enemy and AUTO-ally decisions from each combatant's `ai` rows
       BeatClock.js          the beat clock and the timing judge (section 8.1)
+      ClickTrack.js         the click track: one click a target, on the target
       fx.js                 which animation an action plays (section 8.7). Pure
       formulas.js           damage, hit and crit math; every random number is passed in
       statuses.js           status effects and their durations
@@ -88,7 +89,7 @@ src/
     Caption.js              title cards ("ONE MONTH LATER")
     Card.js                 a title card with a background and a moving sprite (the Chapter 2 card)
     InsertWindow.js         the insert window: a sprite, a narrator line, or pages on the sprite's own screen
-    Options.js              the Options page (TIMING, DIFFICULTY, MUSIC, SFX, TEXT SPEED)
+    Options.js              the Options page (TIMING, DIFFICULTY, MUSIC, SFX, TEXT SPEED, CLICK, TELL)
     Practice.js             runs the PRACTICE page
     PracticePanel.js        draws the PRACTICE grid
     BattleHUD.js
@@ -503,6 +504,15 @@ A song can list `thin: [channel, …]`, the voices it gives up in order; `audio.
 whatever plays until it is set back to 0. The field sets it from the room's word (`noise.thin`: a voice per that many letters).
 A battle script thins its own song with `m.emit({ type: 'music', thin: n })` (the Great Tuber, a voice thicker at each size),
 and the battle sets it back to 0 when it ends.
+
+**The click track** (`src/engine/battle/ClickTrack.js`). With CLICK on in Options, a timed prompt calls `scene.click(ms)` once a frame with the
+distance to its nearest target, and `count_click` sounds on the target: the crash (with the beats before it counted in, lower and quieter), the back third of a swung beat, an accent in a
+cycle fight, each hit a dodge can answer, each machine's turn in the silent bar, and the gap of the slap. The grid bar has no click:
+Sticky's drums are its click. `scene.clicks` counts them for tests.
+
+**The second tell** (`secondTell()` and `moodPattern()` in `src/ui/theme.js`). With TELL on in Options, a cue that is only a color gets a
+mark: the mood ring is dashes for rage and dots for Toon 4, a heal number has a plus, a crit has a bang, and a party name under a
+quarter HP ends in a bang. A new color cue gets its tell when it is added.
 
 **Ringing.** An encounter with `"ringing": true` is a very loud fight. When one is played to the end (not fled), `applyResults` sets
 `summary.ringing`, unless Lucky wears something that keeps DEAF off (the earplugs). Whoever leads stands in when Lucky is away. The

@@ -23,6 +23,7 @@ import { makeRng } from '../engine/battle/rng.js';
 import { toonDamagePct } from '../engine/battle/formulas.js';
 import { STATUS, hasStatus } from '../engine/battle/statuses.js';
 import { BeatClock, TIMED_BARS, TIMING_WINDOWS } from '../engine/battle/BeatClock.js';
+import { ClickTrack } from '../engine/battle/ClickTrack.js';
 import { HANDS, DIRS } from '../engine/battle/Hush.js';
 import { BAJONKA_LINES, GRID_WORDS, LOUD_CMDS } from '../engine/battle/BattleModel.js';
 import * as Deadline from '../engine/Deadline.js';
@@ -127,6 +128,10 @@ export default class BattleScene extends Phaser.Scene {
     this.lastCrash = -1;
     /** The timed press in progress (GUITAR SWING, Crash): { resolve, deadline } or null. */
     this.timed = null;
+    /** The click track (Options), and how many clicks this fight has sounded. */
+    this.clickTrack = new ClickTrack();
+    this.countTrack = new ClickTrack();
+    this.clicks = 0;
     /** The silent bar in progress, the stillness after the last one, and the hand coming for the sting. */
     this.hushing = null;
     this.still = null;
@@ -763,6 +768,7 @@ export default class BattleScene extends Phaser.Scene {
       const acc = this.clock.gridAccents(info);
       const rel = (info.bar - g.bar) * info.barMs + info.inBar;
       const windowMs = TIMING_WINDOWS[g.mode] ?? TIMING_WINDOWS.normal;
+      this.click(Math.min(...prompts.filter((p) => p.done === null).map((p) => Math.abs(rel - acc.at[p.accent])), Infinity));
       if (dir) {
         let best = -1; let off = Infinity;
         prompts.forEach((p, i) => { const d = Math.abs(rel - acc.at[p.accent]); if (p.done === null && d < off) { off = d; best = i; } });
@@ -879,6 +885,7 @@ export default class BattleScene extends Phaser.Scene {
     // The two chords are a quarter second apart, and the gap opens a quarter second after the second.
     await this.wait(500);
     let hit = forced ? forced === 'hit' : true;
+    if (own) { this.clickTrack.reset(); this.click(0); }
     if (own) hit = await new Promise((resolve) => { this.slapping = { resolve, until: this.time.now + (SLAP_MS[mode] || SLAP_MS.normal) }; });
     else await this.wait(200);
     this.slapping = null;
@@ -1103,6 +1110,8 @@ export default class BattleScene extends Phaser.Scene {
     const result = await new Promise((resolve) => {
       // A sticker that lets its wearer land late (ONE OF THE GREATS): that many ms more, behind the target only.
       const late = this.model.equipped(actor).reduce((n, g) => n + (g.lateMs || 0), 0);
+      this.clickTrack.reset();
+      this.countTrack.reset();
       this.timed = { resolve, mode, late, deadline: this.time.now + TIMED_BARS * this.clock.read().barMs };
     });
     this.timed = null;
@@ -1216,6 +1225,16 @@ export default class BattleScene extends Phaser.Scene {
   updateTimed() {
     const t = this.timed;
     if (!t) return;
+    // The click track: where this press is wanted. A cycle fight wants an accent, never one of the four.
+    const cycle = this.model && this.model.judge === 'cycle';
+    const onTarget = this.click(cycle ? this.clock.gridDistances(this.clock.read(), 0).accMs : this.judgeTimed('normal').offsetMs);
+    // A crash comes once a bar, so the beats before it are counted in, lower and quieter.
+    if (!cycle && !(this.swung && this.songClock)) {
+      const info = this.clock.read();
+      const beatMs = info.barMs / Math.max(1, info.beatsPerBar || 4);
+      const pos = ((info.inBar % beatMs) + beatMs) % beatMs;
+      this.click(Math.min(pos, beatMs - pos), { track: this.countTrack, mute: onTarget, pitch: 0.7, volume: 0.5 });
+    }
     const input = services.input;
     if (input && input.justPressed('confirm')) {
       let j = this.judgeTimed(t.mode);
@@ -1230,6 +1249,19 @@ export default class BattleScene extends Phaser.Scene {
       this.lastJudge = { result: 'off', offsetMs: null, timeout: true };
       t.resolve('off');
     }
+  }
+
+  /**
+   * CLICK TRACK (Options): a timed prompt says once a frame how far its nearest target is, and the click sounds on
+   * the target. It is heard in a fight played in silence too.
+   */
+  click(ms, { track = this.clickTrack, mute = false, pitch = 1, volume = 1 } = {}) {
+    if (!(services.settings && services.settings.click)) return false;
+    if (!track.feed(ms)) return false;
+    if (mute) return false;
+    this.clicks += 1;
+    audioCall('sfx', 'count_click', { loud: true, pitch, volume });
+    return true;
   }
 
   /**
@@ -1371,6 +1403,8 @@ export default class BattleScene extends Phaser.Scene {
     }
     d.lastMs = ms;
     const windowMs = TIMING_WINDOWS[d.mode] ?? TIMING_WINDOWS.normal;
+    // The click track: each hit somebody can dodge, as it arrives.
+    if (!d.answer) this.click(Math.min(...d.objs.filter((o) => o.state === 'pending' && o.h.can).map((o) => Math.abs(o.at - ms)), Infinity));
     const input = services.input;
     if (!d.answer && d.offgrid && input && input.justPressed('confirm')) {
       // Off the grid: the hit whose bar is running. A press on an accent that is not on four dodges it; a press on

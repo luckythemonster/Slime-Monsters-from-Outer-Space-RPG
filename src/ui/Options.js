@@ -1,4 +1,5 @@
-// The Options page (docs/chapters/CH02_DESIGN.md "Options"): TIMING, DIFFICULTY, MUSIC, SFX, TEXT SPEED, on the title
+// The Options page (docs/chapters/CH02_DESIGN.md "Options"): TIMING, DIFFICULTY, MUSIC, SFX, TEXT SPEED, CLICK TRACK
+// and SECOND TELL, on the title
 // menu and
 // in the pause menu. Values live in localStorage under smfos.settings (engine/Settings.js), outside the save.
 // Confirm or right steps a row to its next value, left steps it back, and the cursor stays on it. The page has one blank row at the bottom. It does nothing.
@@ -32,6 +33,8 @@ export function optionRows(settings, state = null) {
     { key: 'music', label: `MUSIC      ${v.music}`, hint: 'Music volume, 0 to 10.' },
     { key: 'sfx', label: `SFX        ${v.sfx}`, hint: 'Sound effects volume, 0 to 10.' },
     { key: 'text', label: `TEXT       ${TEXT_LABEL[v.text]}`, hint: 'How fast the words arrive.' },
+    { key: 'click', label: `CLICK      ${v.click ? 'ON' : 'OFF'}`, hint: 'A click on every timed press.' },
+    { key: 'tell', label: `TELL       ${v.tell ? 'ON' : 'OFF'}`, hint: 'A mark with every color cue.' },
     ...(notarizeOpen(state) ? [{ key: null, gray: true, ...NOTARIZE_ROW, flag: 'flags.ch05_sawNotarize' }] : []),
     { key: null, label: ' ', hint: ' ' },
     { key: 'back', label: 'BACK', hint: 'These are kept on this machine.' },

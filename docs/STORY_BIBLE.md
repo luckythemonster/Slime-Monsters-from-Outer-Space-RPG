@@ -327,7 +327,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   way to see the other branch of the rider. The band still starts broke.
 - **Click track, and a second tell.** Two options in the menu. CLICK TRACK adds an audible click to every timed
   input. And because Lucky's color is the HUD, each color has a second tell, a word or a pattern, for players who
-  cannot tell pink from magenta.
+  cannot tell pink from magenta. Rage breaks the window's rule into dashes and Toon 4 into dots. A heal has a
+  plus, a crit has a bang, and a name low on HP ends in a bang. Both options start off.
 - **The longbox.** Each finished chapter adds a comic cover to a longbox in the menu. Chapters 1 to 6 are the
   issues that exist. Chapters 7 to 12 are issues 7 to 12, the ones that never got drawn. The game prints them.
   Every cover shows Lucky with three eyes.

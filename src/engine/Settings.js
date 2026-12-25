@@ -13,7 +13,7 @@ import { DIFFICULTIES, DEFAULT_DIFFICULTY } from './battle/difficulty.js';
 export const SETTINGS_KEY = 'smfos.settings';
 export const META_KEY = 'smfos.meta';
 export const TEXT_SPEEDS = ['slow', 'normal', 'fast'];
-export const DEFAULT_SETTINGS = Object.freeze({ timing: 'normal', difficulty: DEFAULT_DIFFICULTY, music: 8, sfx: 8, text: 'normal' });
+export const DEFAULT_SETTINGS = Object.freeze({ timing: 'normal', difficulty: DEFAULT_DIFFICULTY, music: 8, sfx: 8, text: 'normal', click: false, tell: false });
 
 const clampStep = (v, fallback) => (Number.isInteger(v) && v >= 0 && v <= 10 ? v : fallback);
 
@@ -26,6 +26,9 @@ export function normalizeSettings(obj) {
     music: clampStep(o.music, DEFAULT_SETTINGS.music),
     sfx: clampStep(o.sfx, DEFAULT_SETTINGS.sfx),
     text: TEXT_SPEEDS.includes(o.text) ? o.text : DEFAULT_SETTINGS.text,
+    // CLICK TRACK and SECOND TELL (docs/STORY_BIBLE.md "The whole game"): off unless they were turned on.
+    click: o.click === true,
+    tell: o.tell === true,
   };
 }
 
@@ -55,6 +58,8 @@ export class Settings {
   get music() { return this.values.music; }
   get sfx() { return this.values.sfx; }
   get text() { return this.values.text; }
+  get click() { return this.values.click; }
+  get tell() { return this.values.tell; }
 
   /** Set one value (ignored when it is not valid) and persist. */
   set(key, value) {
@@ -71,6 +76,7 @@ export class Settings {
     if (key === 'timing') return step(TIMING_MODES);
     if (key === 'difficulty') return step(DIFFICULTIES);
     if (key === 'text') return step(TEXT_SPEEDS);
+    if (key === 'click' || key === 'tell') return this.set(key, !this.values[key]);
     if (key === 'music' || key === 'sfx') {
       const v = this.values[key];
       if (dir < 0) return this.set(key, v <= 0 ? 10 : Math.max(0, v - 2));
