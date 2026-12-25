@@ -8,6 +8,19 @@ export function toonLevel(meter) {
   return Math.max(0, Math.min(4, Math.floor((meter || 0) / 25)));
 }
 
+/** What each Toon level adds to every hit the band lands, in percent. */
+export const TOON_DAMAGE = 15;
+/** Toon 2: a hit on one enemy bounces its word onto the next one over, for this share of the damage. */
+export const TOON_BOUNCE_LEVEL = 2;
+export const TOON_BOUNCE_PCT = 30;
+/** Toon 3: once a fight, a hit that would knock a band member out costs this much Toon instead, and leaves them at 1 HP. */
+export const TOON_SAVE_LEVEL = 3;
+export const TOON_SAVE_COST = 25;
+
+export function toonDamagePct(level) {
+  return TOON_DAMAGE * Math.max(0, level || 0);
+}
+
 export function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
 }
@@ -63,7 +76,7 @@ export function freqMult(freq, target = {}) {
 /**
  * Full damage pipeline. `variance` is rng(0..20).
  *   dmg = floor(raw × POW / 100 × (90 + v) / 100)
- *   dmg = floor(dmg × freqMult) → floor(dmg × (100 + 5 × toon) / 100) [party only] → crit ×2 → TUNE /2 → max 1
+ *   dmg = floor(dmg × freqMult) → floor(dmg × (100 + 15 × toon) / 100) [party only] → crit ×2 → TUNE /2 → max 1
  */
 export function damage({
   atk, def, pow = 100, variance = 10, freqMult: fm = 1, toon = 0, isParty = false,
@@ -73,7 +86,7 @@ export function damage({
   let dmg = Math.floor((raw * pow * (90 + variance)) / 10000);
   dmg = Math.floor(dmg * fm);
   if (extraMult !== 1) dmg = Math.floor(dmg * extraMult);
-  if (isParty) dmg = Math.floor((dmg * (100 + 5 * toon)) / 100);
+  if (isParty) dmg = Math.floor((dmg * (100 + toonDamagePct(toon))) / 100);
   if (crit) dmg *= 2;
   if (tuning) dmg = Math.floor(dmg / 2);
   return Math.max(1, dmg);

@@ -7882,6 +7882,39 @@
       }
     ]
   },
+  "fx_toon": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 14,
+    "names": [
+      "mallet",
+      "anvil",
+      "piano",
+      "glove",
+      "pie",
+      "chicken",
+      "fish",
+      "ball",
+      "toilet",
+      "duck",
+      "moon",
+      "scuffle",
+      "cow",
+      "bomb"
+    ],
+    "anims": [
+      {
+        "key": "fx_toon_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "gnat_b": {
     "type": "spritesheet",
     "frameWidth": 32,

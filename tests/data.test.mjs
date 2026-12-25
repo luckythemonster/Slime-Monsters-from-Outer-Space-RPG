@@ -23,7 +23,7 @@ import { PASSIVES } from '../src/engine/battle/BattleModel.js';
 import { STATUS } from '../src/engine/battle/statuses.js';
 import { tabsPage } from '../src/engine/Tabs.js';
 import * as Pitch from '../src/engine/Networking.js';
-import { FX_STEPS, bandActions, followAlias, foeActions, recipeFor } from '../src/engine/battle/fx.js';
+import { FX_STEPS, bandActions, followAlias, foeActions, recipeFor, RUBBER_SHAPES, toonRecipe } from '../src/engine/battle/fx.js';
 import { SFX_NAMES } from '../src/audio/sfx.js';
 import { isLocked, wornBeforeVar } from '../src/engine/Party.js';
 import { SONGS, ALIASES } from '../src/audio/songs/index.js';
@@ -1555,6 +1555,8 @@ group('battle animations', (check) => {
     for (const s of steps) {
       check(FX_STEPS.includes(s.do), `${where}: step "${s.do}"`);
       if (s.do === 'run') check(!!followAlias(fx, `shared.${s.fx}`), `${where}: shared.${s.fx}`);
+      if (s.do === 'rubber') check(RUBBER_SHAPES.includes(s.shape), `${where}: rubber "${s.shape}"`);
+      if (s.do === 'crush' && s.sfx) check(SFX_NAMES.includes(s.sfx), `${where}: sfx "${s.sfx}"`);
       if (s.do === 'sfx') check(SFX_NAMES.includes(s.name), `${where}: sfx "${s.name}"`);
       for (const k of ['color', 'edge', 'core', 'trail', 'pop']) if (s[k] !== undefined && typeof s[k] !== 'boolean') for (const c of list(s[k])) check(inks.has(c) || frames.has(c), `${where}: ${k} "${c}"`);
       if (s.art !== undefined) for (const a of list(s.art)) {
@@ -1567,6 +1569,24 @@ group('battle animations', (check) => {
   };
   for (const t of ['shared', 'strum', 'band', 'items', 'cmd', 'impact', 'status']) for (const [id, r] of Object.entries(fx[t])) walk(r, `${t}.${id}`);
   fx.accents.forEach((r, i) => walk(r, `accents.${i}`));
+  // The TOON meter: something silly at each of the three levels, more of it the higher it goes (section 8.7, "Toon").
+  const shapes = player.slice(player.indexOf('const RUBBER = {'), player.indexOf('};', player.indexOf('const RUBBER = {')));
+  for (const s of RUBBER_SHAPES) check(new RegExp(`^  ${s}: \\[`, 'm').test(shapes), `the player has the shape "${s}"`);
+  const { strum: strums, ...rest } = fx.toon;
+  for (const [id, levels] of [...Object.entries(strums).map(([k, v]) => [`strum.${k}`, v]), ...Object.entries(rest)]) {
+    check(levels.length === 3 && levels.every((pool) => pool.length > 0), `toon.${id}: three levels, none empty`);
+    levels.forEach((pool, i) => pool.forEach((r, k) => walk(r, `toon.${id}.${i + 1}.${k}`)));
+  }
+  for (const id of ['lucky', 'phoenix', 'diego', 'sticky', 'default']) check(!!strums[id], `toon.strum.${id}`);
+  for (const id of Object.keys(strums)) check(id === 'default' || !!characters.characters[id], `toon.strum.${id} is somebody`);
+  const lucky = { id: 'lucky', side: 'party' }, cop = { id: 'cop', side: 'enemy' }, first = (pool) => pool[0];
+  const at = (toon, extra = {}) => toonRecipe(fx, { kind: 'strum', id: 'lucky', toon, ...extra }, lucky, true, fx.strum.lucky, first);
+  check(at(0) === fx.strum.lucky && at(2, { quiet: true }) === fx.strum.lucky, 'Toon 0 and a quiet fight draw what they always did');
+  check(new Set([0, 1, 2, 3].map((n) => JSON.stringify(at(n)))).size === 4 && JSON.stringify(at(4)) === JSON.stringify(at(3)), 'a STRUM is a different thing at every level, and Toon 4 plays as 3');
+  const chord = toonRecipe(fx, { kind: 'move', id: 'power_chord', toon: 2 }, lucky, true, fx.band.power_chord, first);
+  check(fx.band.power_chord.every((s) => chord.includes(s)) && chord.length > fx.band.power_chord.length, 'a riff keeps its own picture and gets more round it');
+  check(toonRecipe(fx, { kind: 'cmd', id: 'bail', toon: 3 }, lucky, false, fx.cmd.bail, first) === fx.cmd.bail, 'BAIL is BAIL');
+  check(toonRecipe(fx, { kind: 'move', id: 'baton', toon: 3 }, cop, true, fx.foes.cop.baton, first) !== fx.foes.cop.baton, 'the band bends when it is hit, too');
   for (const [id, t] of Object.entries(fx.foes)) if (Array.isArray(t) || typeof t === 'string') walk(t, `foes.${id}`); else for (const [s, r] of Object.entries(t)) walk(r, `foes.${id}.${s}`);
 });
 

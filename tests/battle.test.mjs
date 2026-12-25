@@ -191,7 +191,7 @@ group('formulas', (check) => {
   check(lo === 15 && hi === 18, `±10% bounds 15..18, got ${lo}..${hi}`);
   check(F.damage({ atk: 10, def: 3, pow: 100, variance: 10, freqMult: 1.5 }) === 25, 'weak ×1.5 (17*1.5=25.5 → 25)');
   check(F.damage({ atk: 10, def: 3, pow: 100, variance: 10, freqMult: 0.5 }) === 8, 'resist ×0.5');
-  check(F.damage({ atk: 10, def: 3, pow: 100, variance: 10, isParty: true, toon: 2 }) === 18, 'party +5%/toon (17*1.10=18.7 → 18)');
+  check(F.damage({ atk: 10, def: 3, pow: 100, variance: 10, isParty: true, toon: 2 }) === 22, 'party +15%/toon (17*1.30=22.1 → 22)');
   check(F.damage({ atk: 10, def: 3, pow: 100, variance: 10, crit: true }) === 40, 'crit doubles (raw 20 → 40)');
   check(F.damage({ atk: 10, def: 3, pow: 100, variance: 10, tuning: true }) === 8, 'TUNE halves (17 → 8)');
   check(F.damage({ atk: 1, def: 99, pow: 10, variance: 0, freqMult: 0.5, tuning: true }) === 1, 'min 1');
@@ -342,6 +342,49 @@ group('toon meter', (check) => {
 });
 
 // ---------------------------------------------------------------------------------------------
+group('what a Toon level does', (check) => {
+  const hit = (meter, enemyIds = ['cop', 'cop', 'cop'], target = 'cop', extra = {}) => {
+    const m = model({ party: [seed('lucky', 3)], enemyIds, rng: calmRng, meter, ...extra });
+    m.start(); m.advance();
+    const from = m.events.length;
+    m.act('lucky', { cmd: 'strum', target: m.living('enemy')[0].uid });
+    return { m, ev: m.events.slice(from), dmg: m.events.slice(from).filter((e) => e.type === 'damage') };
+  };
+  // Every level is worth more than the 10% a hit swings by chance: the weakest roll at a level beats the average one below it.
+  const avg = (toon) => F.damage({ atk: 60, def: 0, variance: 10, isParty: true, toon });
+  const low = (toon) => F.damage({ atk: 60, def: 0, variance: 0, isParty: true, toon });
+  check([1, 2].every((l) => low(l) >= avg(l - 1)), 'a bad roll beats an average one a level down');
+  check(F.damage({ atk: 60, def: 0, isParty: false, toon: 3 }) === avg(0), 'an enemy gets nothing from it');
+  // Toon 2: the word lands on the next enemy over, once, for 30%.
+  const one = hit(30); const two = hit(55);
+  check(one.dmg.length === 1 && !one.ev.some((e) => e.type === 'bounce'), 'nothing bounces at Toon 1');
+  check(two.dmg.length === 2 && two.dmg[1].source === 'bounce' && two.dmg[1].amount === Math.floor(two.dmg[0].amount * 0.3), `at Toon 2 the word bounces for 30% (${two.dmg.map((d) => d.amount)})`);
+  check(two.dmg[1].target === two.m.enemies()[1].uid, 'onto the next one over');
+  check(two.m.meter === 59, `and adds no Toon of its own (${two.m.meter})`);
+  check(hit(55, ['cop']).dmg.length === 1, 'alone on stage, it has nowhere to go');
+  check(hit(55, undefined, undefined, { flags: { embargo: true } }).ev.every((e) => e.type !== 'bounce'), 'a fight with no sound has no words');
+  // A word is worth the level it was paid at, and the level is gone afterward.
+  const w = model({ party: [seed('lucky', 3)], enemyIds: ['cop', 'cop'], rng: calmRng, meter: 55 });
+  w.start(); w.advance(); w.act('lucky', { cmd: 'noise', word: 'pop', target: w.living('enemy')[0].uid });
+  check(w.events.some((e) => e.type === 'bounce') && w.toonLevel === 1 && w.hitToon === 1, 'POP! paid from Toon 2 bounces, and leaves the band at Toon 1');
+  // Toon 3: one knockout a fight is paid for by the meter.
+  const s = model({ party: [seed('lucky', 3), seed('phoenix', 3)], enemyIds: ['cop'], rng: calmRng, meter: 90 });
+  s.start();
+  const lucky = s.find('lucky');
+  s.damage(lucky, 999, { by: 'cop' });
+  check(!lucky.ko && lucky.hp === 1 && s.toonLevel === 2 && s.events.some((e) => e.type === 'toonSave'), `held up at 1 HP, a level down (meter ${s.meter})`);
+  s.setMeter(90); s.damage(lucky, 999, { by: 'cop' });
+  check(lucky.ko, 'once a fight');
+  const s2 = model({ party: [seed('lucky', 3), seed('phoenix', 3)], enemyIds: ['cop'], rng: calmRng, meter: 60 });
+  s2.start(); s2.damage(s2.find('lucky'), 999, { by: 'cop' });
+  check(s2.find('lucky').ko, 'not at Toon 2');
+  // The tip for each level is said once a save.
+  const flags = {};
+  const tips = () => { const m = model({ party: [seed('lucky', 3)], enemyIds: ['cop'], rng: calmRng, meter: 0, flags }); m.start(); m.setMeter(80); Object.assign(flags, m.flags); return m.events.filter((e) => e.type === 'toast' && /^TOON [23]/.test(e.text)).length; };
+  check(tips() === 2 && tips() === 0, 'the tips for Toon 2 and 3 are said once a save');
+});
+
+// ---------------------------------------------------------------------------------------------
 group('noise words', (check) => {
   // POP!: single, NOISE, removes one buff.
   const m = model({ party: [seed('lucky', 3)], enemyIds: ['cop'], rng: calmRng, meter: 30 });
@@ -369,8 +412,8 @@ group('noise words', (check) => {
   m3.act('lucky', { cmd: 'noise', word: 'krathoom' });
   const dmg = m3.events.find((e) => e.type === 'damage' && e.target === 'cop');
   // Lucky L3 ATK 11+3=14, BRISTLING applies first (ATK ×1.5 = 21) → raw 42 (DEF ignored) × 2.6 × 0.9 = 98;
-  // the word is paid before the hit (80 → 5 = Toon 0), so no +5%/level bonus.
-  check(dmg && dmg.amount === 98, `KRATHOOM damage ignores DEF (got ${dmg && dmg.amount})`);
+  // the word lands at the level it was paid at (Toon 3), so +45%: 142.
+  check(dmg && dmg.amount === 142, `KRATHOOM damage ignores DEF (got ${dmg && dmg.amount})`);
   check(m3.meter === 5, 'KRATHOOM costs 75');
   check(hasStatus(m3.find('lucky'), 'BRISTLING') && m3.events.some((e) => e.type === 'uiTear'), 'self BRISTLING + uiTear');
   check(m3.events.some((e) => e.type === 'mood' && e.mood === 'rage'), 'Lucky swaps to the rage sheet');
@@ -4473,10 +4516,10 @@ group('monte carlo: chapter 4, part two', (check) => {
   const onBeat = phase2('final 2: on the beat, as taught', { p: 0, beat: 0.9 });
   const beatEasy = phase2('final 2: on the beat, EASY', { p: 0, beat: 0.9, difficulty: 'easy' });
   // Phase 1 (docs/chapters/CH04_DESIGN.md, "Tuning"): half dodged reaches the lyric in seven or eight rounds with
-  // about 45% of the pool gone; nothing dodged gets there about two times in three; every dodge costs what PRESSURE
-  // takes. Alibi's HP is 2,500, not the spec's 880, so that the rounds come out as the spec asks.
+  // about 45% of the pool gone; nothing dodged gets there on Toon 3's one save, with more than half the pool gone; every dodge
+  // costs what PRESSURE takes. Alibi's HP is 3,600, not the spec's 880, so that the rounds come out as the spec asks.
   check(half.winPct >= 98 && half.avgRound >= 6.5 && half.avgRound <= 8.5 && half.hpCostPct >= 30 && half.hpCostPct <= 55, `${half.cell}: ${half.avgRound} rounds, ${half.hpCostPct}%`);
-  check(none.winPct >= 60 && none.winPct <= 92, `${none.cell}: ${none.winPct}%`);
+  check(none.winPct >= 60 && none.hpCostPct >= 50 && none.hpCostPct > half.hpCostPct + 10, `${none.cell}: ${none.winPct}%, ${none.hpCostPct}% of the pool`);
   check(all.winPct === 100 && all.hpCostPct >= 12 && all.hpCostPct <= 28, `${all.cell}: ${all.hpCostPct}%`);
   check(wrong.winPct < none.winPct, `${wrong.cell}: a press on his four is worse than no press (${wrong.winPct}% < ${none.winPct}%)`);
   check(easy.winPct >= 98, `${easy.cell}: ${easy.winPct}%`);

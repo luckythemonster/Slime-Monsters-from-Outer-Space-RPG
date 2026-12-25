@@ -38,6 +38,8 @@ export const EVENT_TYPES = [
   'cards', 'hush',
   // Chapter 6: the letters of the chord in the sky; the last command in the window.
   'letter', 'finale',
+  // Toon 2 and 3: a word that bounces onto the next enemy; a knockout the meter paid for.
+  'bounce', 'toonSave',
 ];
 /** A lean in a fight (docs/chapters/CH06_DESIGN.md E6-2): what PHYS does thrown downhill and thrown uphill. */
 export const LEAN_DOWN = 1.5;
@@ -68,6 +70,11 @@ export const BAKERS_DOZEN = 13;
 export const LOCK_IN_MULT = 1.3;
 
 // ---- Chapter 3 (docs/chapters/CH03_DESIGN.md "Battle additions") -----------------------------------------------
+/** Said once a save, the first time the band gets there. */
+export const TOON_TIPS = {
+  2: 'TOON 2. Words are objects. They bounce onto the next enemy.',
+  3: 'TOON 3. Once a fight, a hit that would knock you out costs a level instead.',
+};
 /** The Shush takes this much Toon. */
 export const SHUSH_TOON = 25;
 /** Letters a word lights, by its Toon level: 4, 6, and all of them. */
@@ -342,6 +349,8 @@ export class BattleModel {
   // ---- queries --------------------------------------------------------------------------------
 
   get toonLevel() { return F.toonLevel(this.meter); }
+  /** The level a hit is worth: a word lands at the level the band was at when it was paid for. */
+  get hitToon() { return this.wordToon ?? this.toonLevel; }
   get ended() { return this.result !== null; }
 
   find(uid) { return this.combatants.find((c) => c.uid === uid || (c.side === 'party' && c.id === uid)) || null; }
@@ -867,7 +876,7 @@ export class BattleModel {
    * `kind`: strum | move | item | cmd | accent, `id` the riff, skill, item or command, `targets` who it is for.
    */
   fx(actor, kind, id, targets = [], extra = {}) {
-    return this.emit({ type: 'fx', who: actor.uid, kind, id, targets: targets.filter(Boolean).map((t) => t.uid), quiet: !!this.quiet, ...extra });
+    return this.emit({ type: 'fx', who: actor.uid, kind, id, targets: targets.filter(Boolean).map((t) => t.uid), quiet: !!this.quiet, toon: this.hitToon, ...extra });
   }
   say(who, text, extra = {}) { return this.emit({ type: 'say', who, text, ...extra }); }
   caption(text) { return this.emit({ type: 'caption', text }); }
@@ -1619,12 +1628,14 @@ export class BattleModel {
     if (n.scripted && !a.scripted) return false;
     if (actor.traits.noNoise || hasStatus(actor, 'DEAF')) return false;
     if (!a.scripted && this.toonLevel < n.level) return false;
+    this.wordToon = this.toonLevel;
     if (!a.scripted) this.setMeter(this.meter - (n.toonCost ?? n.cost ?? n.level * 25), { source: 'noise' });
     this.emit({ type: 'anim', who: actor.uid, key: 'riff' });
     this.emit({ type: 'word', word: n.word || n.id, who: actor.uid, level: n.level });
     this.text(`${actor.name}: ${n.name}!`);
     const targets = this.targetsForMove(actor, n, a.target);
     this.applyMove(actor, n, targets, 'noise');
+    this.wordToon = null;
     // WHACK: the target goes to the bottom of the SETLIST (if it has not played yet this round).
     if (n.toBottom) for (const t of targets) this.toBottom(t);
     // BZZZZT: what the target announced is cancelled.
@@ -2343,20 +2354,40 @@ export class BattleModel {
         const allies = this.living('party').filter((c) => c !== actor);
         if (allies.length) { victim = this.rng.pick(allies); extraMult = 0.5; this.text('Ground hum! The amp bites back.'); }
       }
+      let dealt = 0;
       for (let h = 0; h < hits; h++) {
         if (!this.isAlive(victim)) break;
         const r = this.attack(actor, victim, move, { source, extraMult, isParty, timing });
+        dealt += r.dmg || 0;
         if (r.hit) { res.hits++; if (r.crit) res.crits++; if (r.ko) res.kos++; if (r.dmg > res.best) res.best = r.dmg; }
       }
       if (move.knockOff && this.isAlive(victim) && victim.side === 'enemy' && victim.size <= move.knockOff.size && this.rng.chance(move.knockOff.chance)) {
         this.leave(victim, 'offPanel');
       }
+      if (isParty && targets.length === 1 && victim === target) this.bounceWord(actor, victim, dealt, source);
       if (move.removeBuff && this.isAlive(victim)) {
         const b = buffs(victim);
         if (b.length) { removeStatus(victim, b[0]); this.emit({ type: 'status', target: victim.uid, status: b[0], on: false }); }
       }
     }
     return res;
+  }
+
+  /**
+   * Toon 2: words are objects. The word off a hit on one enemy lands on the next one over, for a share of the damage.
+   * It is not a hit of its own: no roll, no crit, no status, no Toon. It leaves alone what has no HP, what is rated
+   * for four-four, and anyone who is being talked down. A fight with no sound has no words.
+   */
+  bounceWord(actor, from, dealt, source) {
+    if (this.hitToon < F.TOON_BOUNCE_LEVEL || !(dealt > 0) || from.side !== 'enemy' || this.quiet || this.ended) return;
+    if (!['strum', 'riff', 'sync', 'noise'].includes(source)) return;
+    const gap = (e) => Math.abs(e.slot - from.slot);
+    const to = this.targetable('enemy')
+      .filter((e) => e !== from && !e.noHp && !(e.traits && e.traits.dampened) && !(e.talk && e.talk.state > 0))
+      .sort((a, b) => gap(a) - gap(b) || a.slot - b.slot)[0];
+    if (!to) return;
+    this.emit({ type: 'bounce', from: from.uid, target: to.uid, by: actor.uid });
+    this.damage(to, Math.max(1, Math.floor((dealt * F.TOON_BOUNCE_PCT) / 100)), { source: 'bounce', by: actor.uid });
   }
 
   /** One hit roll + damage + on-hit status. Returns { hit, crit, dmg, ko }. */
@@ -2434,14 +2465,14 @@ export class BattleModel {
       this.actionStats.misses += 1;
       return { hit: false, crit: false, dmg: 0, ko: false };
     }
-    const crit = forceCrit || (timing ? (timing === 'on' && !hasFlag(actor, 'noCrit')) : this.rng.chance(F.critChance({ lck: ea.lck, toon: isParty ? this.toonLevel : 0, noCrit })));
+    const crit = forceCrit || (timing ? (timing === 'on' && !hasFlag(actor, 'noCrit')) : this.rng.chance(F.critChance({ lck: ea.lck, toon: isParty ? this.hitToon : 0, noCrit })));
     const freq = move.freq || actor.freq || 'PHYS';
     this.actionStats.hits += 1;
     // A bar in place of HP: nothing does damage. The hit is handed to the script, which decides what it means.
     const unmoved = !!(target.traits && target.traits.unmoved);
     if (target.noHp && target.traits && target.traits.noHealth) {
       // No health: the number it would have done is shown, in gray, and goes nowhere. The HUD never fakes one.
-      const would = F.damage({ atk: ea.atk, def: et.def, pow: move.pow || 100, variance: this.rng.int(0, 20), freqMult: 1, toon: this.toonLevel, isParty, crit, tuning: false, ignoreDef: !!move.ignoreDef, extraMult });
+      const would = F.damage({ atk: ea.atk, def: et.def, pow: move.pow || 100, variance: this.rng.int(0, 20), freqMult: 1, toon: this.hitToon, isParty, crit, tuning: false, ignoreDef: !!move.ignoreDef, extraMult });
       this.emit({ type: 'damage', target: target.uid, amount: Math.max(0, Math.floor(would)), crit, miss: false, freq, source, by: actor.uid, gray: true });
       this.emit({ type: 'sfx', name: 'hit' });
       if (this.noHealthSaid !== this.log.length) { this.noHealthSaid = this.log.length; if (typeof target.traits.noHealth === 'string') this.text(target.traits.noHealth); }
@@ -2475,7 +2506,7 @@ export class BattleModel {
     if (target.side === 'enemy' && hasStatus(target, 'SLIMED') && [].concat(freq).some((f) => f === 'LOW' || f === 'HIGH')) fm *= 1.25;
     const dmg = F.damage({
       atk: ea.atk, def: et.def, pow: move.pow || 100, variance: this.rng.int(0, 20), freqMult: fm,
-      toon: this.toonLevel, isParty, crit, tuning: target.tuning, ignoreDef: !!move.ignoreDef, extraMult,
+      toon: this.hitToon, isParty, crit, tuning: target.tuning, ignoreDef: !!move.ignoreDef, extraMult,
     });
     // A fixed number (Alibi's Quantized Strike: 88, exactly, always). A crit is half again.
     const dealt = move.fixed ? Math.floor(move.fixed * (crit ? 1.5 : 1)) : dmg;
@@ -2578,11 +2609,23 @@ export class BattleModel {
       landed = true;
       dmg = target.hp - 1;
     }
+    // Toon 3: nobody falls until they look down. Once a fight, the meter pays a level for it.
+    let paid = false;
+    if (dmg >= target.hp && target.hp > 0 && target.side === 'party' && by && !scripted && this.toonLevel === F.TOON_SAVE_LEVEL && !this.toonSaved) {
+      this.toonSaved = true;
+      paid = true;
+      dmg = target.hp - 1;
+    }
     const before = target.hp;
     target.hp = Math.max(0, target.hp - dmg);
     if (by) this.dmgBy[by] = (this.dmgBy[by] || 0) + Math.min(dmg, before);
     this.emit({ type: 'damage', target: target.uid, amount: dmg, crit, miss: false, freq, source, by, scripted, armored, timing, grid });
     if (target.side === 'party' && dmg > 0 && !scripted) this.addToon(F.TOON_FILL.damaged, 'damaged');
+    if (paid) {
+      this.emit({ type: 'toonSave', who: target.uid });
+      this.text(`${target.name} does not look down.`);
+      this.setMeter(this.meter - F.TOON_SAVE_COST, { source: 'save' });
+    }
     if (target.side === 'party') this.updateMood(target);
     if (landed) this.text(`${target.name} lands on its feet.`);
     // onHpBelow thresholds (fire once per threshold).
@@ -2732,6 +2775,8 @@ export class BattleModel {
       for (let l = this.toonFired + 1; l <= lvl; l++) {
         this.emit({ type: 'toon', level: l });
         this.toonFired = l;
+        // The first time the band gets to Toon 2 and Toon 3, what the level does.
+        if (TOON_TIPS[l] && !this.flags[`toonTip${l}`]) { this.flags[`toonTip${l}`] = true; this.toast(TOON_TIPS[l], { tip: true }); }
         this.hook('onToon', l);
       }
     } else if (lvl < this.toonFired) {

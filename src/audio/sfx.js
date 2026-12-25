@@ -1296,7 +1296,63 @@ SFX.cloth_pat = function cloth_pat(s, { when, volume, dest }) {
   return 0.38;
 };
 
-/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's. */
+// ---- The TOON meter's own ----
+
+/** A spring let go of. */
+SFX.boing = function boing(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 330 * pitch, slideFrom: 110 * pitch, slideTime: 0.16, when, duration: 0.34, volume: 0.5 * volume, env: E(0.002, 0.2, 0.4, 0.1), vibrato: { rate: 24, depth: 220 }, dest });
+  s.tone({ wave: 'pulse', duty: 0.25, freq: 660 * pitch, slideFrom: 220 * pitch, slideTime: 0.16, when, duration: 0.26, volume: 0.08 * volume, env: E(0.002, 0.16, 0.3, 0.08), vibrato: { rate: 24, depth: 220 }, dest });
+  return 0.46;
+};
+
+/** A bulb horn, twice. */
+SFX.honk = function honk(s, { when, volume, pitch, dest }) {
+  for (const [dt, f, d] of [[0, 233, 0.09], [0.14, 185, 0.16]]) {
+    s.tone({ wave: 'sawtooth', freq: f * pitch, slideFrom: f * 0.8 * pitch, slideTime: 0.03, when: when + dt, duration: d, volume: 0.24 * volume, env: E(0.008, 0.05, 0.8, 0.03), dest });
+    s.tone({ wave: 'pulse', duty: 0.125, freq: f * 2.01 * pitch, when: when + dt, duration: d, volume: 0.12 * volume, env: E(0.008, 0.05, 0.8, 0.03), dest });
+  }
+  return 0.36;
+};
+
+/** A slide whistle, going up: somebody has left the ground. */
+SFX.slide_up = function slide_up(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sine', freq: 1760 * pitch, slideFrom: 440 * pitch, slideTime: 0.32, when, duration: 0.34, volume: 0.28 * volume, env: E(0.02, 0.08, 0.9, 0.04), vibrato: { rate: 10, depth: 25 }, dest });
+  return 0.4;
+};
+
+/** Custard, at speed. */
+SFX.splat = function splat(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.14, volume: 0.5 * volume, filter: { type: 'lowpass', freq: 2400, freqTo: 300, sweep: 0.14 }, env: E(0.001, 0.09, 0.3, 0.04), dest });
+  s.tone({ wave: 'triangle', freq: 70 * pitch, slideFrom: 260 * pitch, slideTime: 0.08, when, duration: 0.12, volume: 0.5 * volume, env: E(0.001, 0.08, 0.2, 0.03), dest });
+  for (const [dt, f] of [[0.16, 520], [0.24, 390]]) s.tone({ wave: 'sine', freq: f * 0.5 * pitch, slideFrom: f * pitch, slideTime: 0.04, when: when + dt, duration: 0.05, volume: 0.18 * volume, env: E(0.001, 0.03, 0.2, 0.02), dest });
+  return 0.32;
+};
+
+/** Eighty-eight keys, all of them, once. */
+SFX.piano_crash = function piano_crash(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.18, volume: 0.45 * volume, filter: { type: 'lowpass', freq: 900 }, dest });
+  [55, 77.8, 110, 164.8, 233.1, 311.1, 440, 622.3, 932.3].forEach((f, i) => s.tone({ wave: 'triangle', freq: f * pitch, when: when + i * 0.008, duration: 0.7, volume: 0.15 * volume, env: E(0.001, 0.45, 0.15, 0.25), dest }));
+  [1244, 1661, 988].forEach((f, i) => s.tone({ wave: 'triangle', freq: f * pitch, when: when + 0.25 + i * 0.09, duration: 0.08, volume: 0.1 * volume, env: E(0.001, 0.06, 0.1, 0.05), dest }));
+  return 1.05;
+};
+
+/** The cow has seen all this before. */
+SFX.moo = function moo(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sawtooth', freq: 116 * pitch, slideFrom: 164 * pitch, slideTime: 0.4, when, duration: 0.52, volume: 0.2 * volume, env: E(0.06, 0.1, 0.9, 0.12), vibrato: { rate: 6, depth: 30 }, dest });
+  s.tone({ wave: 'triangle', freq: 58 * pitch, slideFrom: 82 * pitch, slideTime: 0.4, when, duration: 0.52, volume: 0.4 * volume, env: E(0.06, 0.1, 0.9, 0.12), dest });
+  return 0.7;
+};
+
+/** Ten pins. */
+SFX.strike = function strike(s, { when, volume, pitch, dest }) {
+  [0, 0.02, 0.05, 0.07, 0.11, 0.16, 0.22, 0.31].forEach((dt, i) => {
+    s.tone({ wave: 'triangle', freq: (520 + ((i * 211) % 430)) * pitch, when: when + dt, duration: 0.05, volume: 0.32 * volume * (1 - i * 0.09), env: E(0.001, 0.035, 0.1, 0.03), dest });
+    s.noise({ when: when + dt, duration: 0.02, volume: 0.22 * volume * (1 - i * 0.09), filter: { type: 'bandpass', freq: 1500, Q: 2 }, dest });
+  });
+  return 0.42;
+};
+
+/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then the TOON meter's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
   'level_up', 'item', 'door', 'sneeze', 'feedback', 'drum_hit', 'cymbal', 'ko', 'flee', 'save',
@@ -1316,6 +1372,7 @@ export const SFX_NAMES = Object.freeze([
   'iron_hiss', 'whir_138', 'tape_peel', 'hum_two_notes', 'grid_scan', 'glass_break', 'pen_drop', 'osmium_kick',
   'mail_slot', 'glass_cutter', 'grapple', 'kaclunk', 'krrrraaannnggggg',
   'lean_low', 'lean_slide', 'cups', 'letter_land', 'rust_sheet', 'sticky_spark', 'yacht_jump', 'pod_air', 'adjuster_stamp', 'cloth_pat',
+  'boing', 'honk', 'slide_up', 'splat', 'piano_crash', 'moo', 'strike',
 ]);
 
 export default SFX;

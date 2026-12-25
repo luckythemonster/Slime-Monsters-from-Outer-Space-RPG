@@ -3,6 +3,9 @@
 //   A. Every action the band can take plays in a real fight: strums, riffs, Syncs, NOISE words, items, commands. Each
 //      one ends by itself, leaves nothing on the screen and puts every sprite back on its mark.
 //   B. The same for every enemy skill in the game, and for every status mark, hit spark and grid accent.
+//   T. The same at Toon 1, 2 and 3, where every action turns into something sillier: every STRUM at every level, every
+//      other action at one of them, until every silly bit has had its turn. They end too, leave
+//      nothing, and give every body its own size back.
 //   C. A fight played with the confirm key: the model's own events reach the player, and between turns nobody is
 //      left holding a pose or off their mark.
 //   D. The debug menu's ANIMATIONS plays the move that is picked and nothing happens in the fight.
@@ -22,7 +25,7 @@ const data = (f) => JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', f), '
 /** In the page: play these previews one after another and say what each one left behind. */
 async function playAll(rows) {
   const b = window.__slime.battle;
-  const where = () => [...b.actors.values()].filter((v) => v.sprite && v.c.present !== false).map((v) => `${v.c.uid} ${v.sprite.x},${v.sprite.y} ${v.sprite.angle} ${v.sprite.alpha} ${v.sprite.visible} ${v.sprite.flipX} ${v.root.depth}`).join(' | ');
+  const where = () => [...b.actors.values()].filter((v) => v.sprite && v.c.present !== false).map((v) => `${v.c.uid} ${v.sprite.x},${v.sprite.y} ${v.sprite.angle} ${v.sprite.alpha} ${v.sprite.visible} ${v.sprite.flipX} ${v.sprite.scaleX}x${v.sprite.scaleY} ${v.root.depth}`).join(' | ');
   const bad = [];
   const n0 = b.fx.count;
   for (const r of rows) {
@@ -93,6 +96,22 @@ async function main() {
     const small = [...Object.keys(fx.status).map((id) => ({ kind: 'status', id, target: 'ally' })), ...Object.keys(fx.impact).map((id) => ({ kind: 'impact', id, target: 'enemy' })), ...fx.accents.map((_, i) => ({ kind: 'accent', i, id: `accent_${i}`, who: 'sticky', target: 'enemy' }))];
     r = await page.evaluate(playAll, small);
     check(`B all ${small.length} marks, sparks and accents`, r.played === small.length && r.bad.length === 0, r);
+
+    // ---- T: the same at each Toon level ----
+    for (const toon of [1, 2, 3]) {
+      const strums = band.filter((x) => x.kind === 'strum');
+      // A STRUM is its own thing at each level, so all of them, twice. The rest share the bits: each at one level.
+      const rows = [...strums, ...strums, ...band.filter((x, i) => x.kind !== 'strum' && i % 3 === toon - 1), ...foes.filter((_, i) => i % 18 === toon), ...fx.accents.map((_, i) => ({ kind: 'accent', i, id: `accent_${i}`, who: 'sticky', target: 'enemy' }))].map((x) => ({ ...x, toon }));
+      r = await page.evaluate(playAll, rows);
+      check(`T Toon ${toon}: all ${rows.length} play, end, and leave the stage as it was`, r.played === rows.length && r.bad.length === 0, r);
+      const missed = await page.evaluate((n) => {
+        const t = window.__slime.battle.fx, all = t.data.toon, out = [];
+        for (const k of ['wind', 'hit', 'glad', 'ouch', 'accent']) if ((t.turns.get(`${k}.${n}`) || 0) < all[k][n - 1].length) out.push(k);
+        for (const [k, v] of Object.entries(all.strum)) if (k !== 'default' && (t.turns.get(`strum.${k}.${n}`) || 0) < v[n - 1].length) out.push(`strum.${k}`);
+        return out;
+      }, toon);
+      check(`T Toon ${toon}: every silly bit had its turn`, missed.length === 0, missed);
+    }
 
     // ---- D: the debug menu (while this fight is still untouched) ----
     const hp = () => page.evaluate(() => window.__slime.battle.model.combatants.map((c) => `${c.uid}:${c.hp}/${c.amp}`).join());

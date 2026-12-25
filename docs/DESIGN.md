@@ -364,7 +364,7 @@ crit%  = 3 + floor(LCK / 2) + 3 × toonLevel               (Brian: 0)
 raw    = max(1, ATK × 2 − DEF_tgt)                         (crit: DEF_tgt = 0)
 dmg    = floor(raw × POW / 100 × (90 + rng(0..20)) / 100)  (±10%)
 dmg    = floor(dmg × freqMult)                             (1.5 / 0.5 / 1.0)
-dmg    = floor(dmg × (100 + 5 × toonLevel) / 100)          (party attacks only)
+dmg    = floor(dmg × (100 + 15 × toonLevel) / 100)          (party attacks only)
 dmg    = crit ? dmg × 2 : dmg
 dmg    = target TUNING ? floor(dmg / 2) : dmg
 dmg    = max(1, dmg)
@@ -414,7 +414,17 @@ Spending is the **NOISE** command; each word costs whole levels (25 points each)
 | **KRATHOOM** | Toon 3 | 75 | All enemies, NOISE, POW 260, ignores DEF; the actor gains BRISTLING (2). Window frames jitter ±2 px for the rest of the battle. |
 | DOOM / CRACK / THUD | Toon 4 | — | Listed grayed as "???". Scripted only: The Eternity. |
 
-Toon Level also gives crit +3% and party damage +5% per level and drives the background (0–1 static, 2 scrolling, 3 sine-warped with a torn HUD, 4 palette-cycled rupture). **The player's meter caps at 99**; only `BattleScripts` sets 100.
+**What a level does.** Every level gives crit +3% and party damage +15%, and the HUD prints the total over the meter (`+30%`). Each level also has a rule of its own:
+
+- **Toon 1.** Hits do more. Sound effects are printed.
+- **Toon 2, words are objects.** The word off a hit hops to the nearest other enemy for 30% of what the hit did.
+- **Toon 3, nobody looks down.** Once a fight, a hit that would knock a member out leaves them at 1 HP and costs 25 Toon.
+
+A NOISE word lands at the level the band was at when it paid for it. The first time a save reaches Toon 2 and Toon 3, a tip toast says the rule.
+
+**What a level looks like.** The moves get sillier. At Toon 1 bodies are rubber. At Toon 2 props turn up: a boxing glove on a spring, a pie, a bowling ball, a fish, an anvil, a bomb, a mallet. At Toon 3 the room gives in: a grand piano, a toilet, a duck, a cow, the moon, the band's own van, a member twice their size, enemies knocked off the top of the screen. Each member has their own STRUM at every level. A riff or a Sync keeps its own picture and gets something silly before and after it, an item after it. The band bends when it is hit, too. In a quiet fight nothing changes. `docs/ARCHITECTURE.md` section 8.7, "Toon".
+
+The level drives the background (0–1 static, 2 scrolling, 3 sine-warped with a torn HUD, 4 palette-cycled rupture). **The player's meter caps at 99**; only `BattleScripts` sets 100.
 
 **Carryover:** `floor(meter / 2)` between battles (`GameState.meter`), so chaining hub fights lets the third open with a KRAAANG; reset to 0 on any caption card, on load and on map change into a new scene. Simulated: a hub fight ends at Toon 26–40, a multi-enemy one at 58–70. Scripted starts: AUDITION 0, The Chorus 0, THE SET 25.
 
@@ -469,7 +479,7 @@ Keyed by encounter id in `src/engine/battle/scripts/ch01.js` using the §8 hooks
 **B-1 `alley_drone` — tutorial.** Vanguard Retrieval Drone vs. Lucky alone. Not `noFlee`, but BAIL is grayed "Not yet." Toon 0.
 - `onStart`: text "A Vanguard Retrieval Drone followed the pod."; tip toast "STRUM to attack. Hits put AMP in the tank."; only STRUM and TUNE lit in round 1. (Tip toasts are the onboarding window; see Window style.)
 - `onRound(2)`: `join` Phoenix (walks in from the right, trash bag); text "Phoenix swings the trash bag." (the comic line "Beats the day job." is said once, in CS-04); tip toast "RIFF spends AMP. Power Chord costs 3. Shared Aura is a SYNC."; all commands lit.
-- `onHpBelow(drone, 50)`: text "RETRIEVAL TARGET IS NONCOMPLIANT."; tip toast "The TOON meter is filling. At 25 you can make NOISE."
+- `onHpBelow(drone, 50)`: text "RETRIEVAL TARGET IS NONCOMPLIANT."; tip toast "The TOON meter is filling. Every level hits harder. At 25 you can make NOISE."
 - `onDefeat(drone)`: text "It leaves a $2 severance check." Reward 8 XP, $2.
 - Tuning: Lucky L1 alone survives round 1 at 20–21/28 HP; the fight ends round 2–3.
 
@@ -739,9 +749,9 @@ Command window line height 16 (three rows), status window 12. The active charact
 | Toon | Map / cutscene | Battle background | Battle HUD | Audio |
 |---|---|---|---|---|
 | 0 | Plain windows, no camera effects. | Static pattern. | Normal. | — |
-| 1 | Emotes, portraits, 1 px shakes. | Static pattern, light shake on hits. | Normal; crit +3%, dmg +5%. | — |
-| 2 | SFX words are physical sprites; `camera bend` on the amp signal; 2 px shakes. | Pattern scrolls (1,1) px/frame; KRAAANG's letters fall with a bounce. | Normal; +6% / +10%. | Pulse harmony layer in `pocket`. |
-| 3 | `camera tear` (6 px halves, 2 px gap); 4 px shakes; flash. | Strip wave, amplitude 3 px, period 64 px. | `uiTear 1`: windows jitter ±2 px, message strip offset 1 px; +9% / +15%. | Detuned saw double in `pocket`. |
+| 1 | Emotes, portraits, 1 px shakes. | Static pattern, light shake on hits. | `+15%` over the meter; crit +3%, dmg +15%. Rubber bodies. | — |
+| 2 | SFX words are physical sprites; `camera bend` on the amp signal; 2 px shakes. | Pattern scrolls (1,1) px/frame; KRAAANG's letters fall with a bounce. | `+30%`; crit +6%, dmg +30%. Words bounce. Props. | Pulse harmony layer in `pocket`. |
+| 3 | `camera tear` (6 px halves, 2 px gap); 4 px shakes; flash. | Strip wave, amplitude 3 px, period 64 px. | `uiTear 1`: windows jitter ±2 px, message strip offset 1 px; `+45%`; crit +9%, dmg +45%. One save a fight. Pianos. | Detuned saw double in `pocket`. |
 | 4 | Palette replaced, HUD corrupts, input locked. | `black_hole`: concentric purples cycling inward 1 index / 5 frames. | `uiTear 2`: torn 9-slice (`tornwin_*`), border rule `#a050c0`, command window closed. | `rhythm_achieved`. |
 
 ### Transitions
