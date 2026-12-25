@@ -231,8 +231,10 @@ export class EventRunner {
    */
   async cmd_say(text, cmd) {
     // `"live": true`: a box that types, holds and closes by itself, and takes no key (UIScene.live).
-    if (cmd.live) await this.ui.live(this.sayOpts(text, cmd));
-    else await this.ui.say(this.sayOpts(text, cmd));
+    const opts = this.sayOpts(text, cmd);
+    this.state.noteLine(opts.who, opts.text); // Phoenix's count: a line counts when it is shown
+    if (cmd.live) await this.ui.live(opts);
+    else await this.ui.say(opts);
   }
 
   /** What the UI needs to show a line. */
@@ -371,7 +373,7 @@ export class EventRunner {
       if (arg.tip) await this.toast(arg.tip, { tip: true });
     }
     if (arg.money) {
-      this.state.addMoney(arg.money);
+      this.state.addMoney(arg.money, arg.label || 'FOUND'); // `label`: the line it goes under on the ledger
       await this.toast(arg.toast || `Got $${arg.money}!`);
     }
     // {"give": {"chops": 1, "who": ["lucky", "phoenix", "diego"]}}: skill points (docs/PROGRESSION.md), to members in the band.
@@ -412,7 +414,7 @@ export class EventRunner {
       return;
     }
     if (arg.item) this.state.inventory.remove(arg.item, arg.qty || 1);
-    if (arg.money) this.state.addMoney(-arg.money);
+    if (arg.money) this.state.addMoney(-arg.money, arg.label || 'PAID');
   }
 
   /**
@@ -693,12 +695,12 @@ export class EventRunner {
     const steps = Math.min(24, from - to);
     for (let i = 1; i <= steps; i++) {
       const n = Math.round(from - ((from - to) * i) / steps);
-      this.state.money = n;
+      this.state.addMoney(n - this.state.money, arg.label || 'GONE');
       show(n);
       this.sfx('cursor');
       await this.delay(70);
     }
-    this.state.money = to;
+    this.state.addMoney(to - this.state.money, arg.label || 'GONE');
     show(to);
     await this.delay(900);
     if (typeof ui.status === 'function') ui.status(null);

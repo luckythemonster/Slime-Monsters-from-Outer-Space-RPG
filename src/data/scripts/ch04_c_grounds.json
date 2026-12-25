@@ -31,7 +31,7 @@
       { "if": "money >= 5", "then": [
         { "choice": [
           { "text": "Put $5 in the box", "then": [
-            { "take": { "money": 5 } },
+            { "take": { "money": 5, "label": "THE BOX" } },
             { "sfx": "item" },
             { "give": { "item": "sticker_tonnage", "toast": "Got the sticker DISQUALIFIED: EXCESSIVE TONNAGE." } },
             { "set": { "flags.ch04_tonnage": true } }

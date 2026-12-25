@@ -15,6 +15,7 @@
 //
 // Nothing here is reachable without `?debug=1`, and nothing here is saved: a reload turns the toggles off.
 import { services } from './services.js';
+import { ensureStats, favoriteRiff, ledgerTotals } from './Stats.js';
 import { PARAMS } from '../config.js';
 import { CHAPTERS, nextChapterEntry } from './Chapters.js';
 import * as Deadline from './Deadline.js';
@@ -254,6 +255,30 @@ export function installDebugMenu(game, api) {
     };
   }
 
+  /** The whole-game counters (engine/Stats.js), read only: the totals, then the ledger line by line. */
+  function countersMenu() {
+    const st = services.state;
+    const s = ensureStats(st);
+    return {
+      label: 'COUNTERS', value: `${s.brainThinks} BRAIN`, hint: 'What the game has counted: the ledger, the cues, Phoenix.',
+      run: async (ui) => {
+        const t = ledgerTotals(st);
+        const fav = favoriteRiff(st);
+        const rows = [
+          { label: 'GROSS', value: `$${t.gross}`, hint: `Counted since Chapter ${s.since}.` },
+          { label: 'NET', value: `$${t.net}`, hint: 'What the band holds.' },
+          { label: 'MY BRAIN THINKS', value: `${s.brainThinks}`, hint: 'Every time Phoenix has said it on screen.' },
+          { label: 'SHOWS', value: `${s.shows}`, hint: 'Fights finished, won or not.' },
+          { label: 'CUES', value: `${s.cuesHit} / ${s.cuesHit + s.cuesMissed}`, hint: 'Timed riffs that landed on the crash.' },
+          { label: 'GAME OVERS', value: `${st.vars.breakups || 0}`, hint: 'Counted outside the save.' },
+          { label: 'LEANS ON', value: fav ? `${fav} x${s.riffs[fav]}` : 'NOTHING YET', hint: 'The riff the player uses most.' },
+          ...st.vars.ledger.map((l) => ({ label: l.t, value: `${l.a < 0 ? '-' : '+'}$${Math.abs(l.a)}`, hint: 'A line on the ledger.', group: 'LEDGER' })),
+        ];
+        for (;;) if (!(await pickRow(ui, 'COUNTERS', rows))) return 'back';
+      },
+    };
+  }
+
   function saveMenu() {
     return {
       label: 'SAVE', hint: 'Save here, on any page.',
@@ -351,7 +376,7 @@ export function installDebugMenu(game, api) {
       for (;;) {
         const rows = at === 'battle'
           ? [...battleRows(services.battle), ...toggleRows()]
-          : [chapterMenu(), ...(at === 'map' ? [warpMenu(), partyMenu(), itemsMenu(), moneyMenu(), saveMenu()] : []), clockRow(), ...toggleRows()].filter(Boolean);
+          : [chapterMenu(), ...(at === 'map' ? [warpMenu(), partyMenu(), itemsMenu(), moneyMenu(), countersMenu(), saveMenu()] : []), clockRow(), ...toggleRows()].filter(Boolean);
         debug.rows = rows.map((row) => (row.value ? `${row.label} ${row.value}` : row.label));
         const row = await pickRow(ui, at === 'battle' ? 'DEBUG: FIGHT' : 'DEBUG', rows, 0);
         if (!row) break;

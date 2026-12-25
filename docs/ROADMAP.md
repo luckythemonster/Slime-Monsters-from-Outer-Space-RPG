@@ -32,7 +32,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
-  owe each of them something. See "Whole-game systems". It is not started.
+  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`). The rest is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -153,7 +153,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Van talk | `chatter`, which exists; a vehicle scene the player can sit in | a few talks each, on the drives that exist | Kurt's shoulder from Ch 8 |
 | Covers | a COVER slot on the band; one riff per boss or rival | Ch 2, 3, 4, 5 and 6 each give one | Ch 7 and Ch 10 give one |
 | The pedalboard | parts as SCRAP; a board page in WELD; order on the board | nothing | Ch 7 on |
-| The zine | a ZINE page on the pause menu; one review per enemy id; a show review per gig, picked by a score | reviews for 85 enemies and every gig; Brian's letters from Ch 2 | an issue each; Ch 8's has a page torn out |
+| The zine (Δ TRANSMISSION) | a ZINE page on the pause menu; one review per enemy id; a show review per gig, picked by a score | reviews for 85 enemies and every gig; Brian's letters from Ch 2 | an issue each; Ch 8's has a page torn out |
 | Dad reads the numbers | counters under `vars.stats` | the counters, running | Ch 9 reads them; the credits can too |
 | Kurt's riff grows | song stems that can be switched on by flag | nothing | one part a chapter, Ch 7 to 12 |
 | Clauses you can stand on | a field verb that places a block for a Breath cost | nothing | Ch 7 |
@@ -331,7 +331,7 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `vars.stats` (game overs, missed cues, each riff's use count, dollars earned, dollars kept) | every chapter, from the backfill on | Ch 9 (Dad's balloons); the credits | a save from before the backfill starts at zero, and Dad says the records are incomplete |
 | `vars.stats.brainThinks` | every chapter | the credits | counted when the line is shown, so a skipped scene does not count |
 | `vars.merch` (one picked design a chapter) | every chapter | the crowds of every later chapter; Ch 12 | |
-| `vars.lyrics` (one picked line a chapter) | every chapter | Ch 12, They Came from the Sky | a missing line is sung as a hum |
+| `vars.lyrics` (one picked line a chapter) | every chapter | Ch 12, They Came from the Sky | Lucky writes the lines; a missing line is sung as a hum |
 | Covers owned, the COVER slot | each chapter with an act | every fight | see `docs/PROGRESSION.md`, "Covers" |
 | Zine issues held, reviews unlocked | every chapter | the ZINE page; Ch 8 (the torn page), Ch 9 (the clipping) | |
 | Kurt's riff, parts switched on | Ch 7 to 12 | the Disc 2 travel music; Ch 12 | |
@@ -361,7 +361,6 @@ Use the bible's Default until Lucky answers. Ask again when the chapter's spec i
 | Ch 10 | Trace of Mom; backing out mid-fight; the cymbal answer; the lady in the summon | Chapter 10 brief, the rider's open questions |
 | Ch 10 | A cultural read of the ceremony | Chapter 10 brief, the rider's "Before this ships" |
 | Ch 11 | Diego's postcards | bible 7 |
-| The backfill | The zine's name; who writes the lyric lines | bible 13, 14 |
 | Any time | Whether the Zerkel Pit lot is walkable in Chapter 1 too | bible 9 |
 
 ## Cutting

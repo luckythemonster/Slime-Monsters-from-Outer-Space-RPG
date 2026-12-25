@@ -157,7 +157,7 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
       const qty = isGear ? 1 : await pickQty(row.price > 0 ? Math.floor(state.money / row.price) : QTY_MAX, row.price, 'Buy');
       if (!qty) continue;
       const cost = row.price * qty;
-      if (!state.spendMoney(cost)) { sfx('cancel'); await ui.toast('Not enough money.'); continue; }
+      if (!state.spendMoney(cost, 'SHOPS')) { sfx('cancel'); await ui.toast('Not enough money.'); continue; }
       inv.add(row.id, qty);
       sfx('item');
       status();
@@ -191,7 +191,7 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
       const qty = await pickQty(row.qty, row.price, 'Sell');
       if (!qty) continue;
       if (!inv.remove(row.id, qty)) continue;
-      state.addMoney(row.price * qty);
+      state.addMoney(row.price * qty, 'SOLD'); // what the band sold to eat
       sfx('item');
       status();
       await ui.toast(`Sold ${nameOf(row.id)}${qty > 1 ? ` x${qty}` : ''} for ${money(row.price * qty)}.`);
