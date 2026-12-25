@@ -71,6 +71,21 @@
     "y": 7,
     "facing": "down"
   },
+  "chatter": [
+    { "condition": "flags.ch3Started && !flags.ch03_titleSeen", "once": "flags.vanTalk_cheese", "gap": 1400, "lines": [
+      { "who": "diego", "text": "The gas station had a cheese pump, man. You just push it. It's free with the chips." },
+      { "who": "phoenix", "text": "My brain thinks it is not free. My brain thinks nobody was at the register." },
+      { "who": "diego", "text": "So it was a gift." },
+      { "who": "phoenix", "text": "My brain thinks we should not go back to that station." }
+    ] },
+    { "condition": "flags.ch3Started && !flags.ch03_titleSeen", "once": "flags.vanTalk_floor", "gap": 1400, "lines": [
+      { "who": "warner", "text": "Who gets the bench tonight? Sorry. I can take the floor." },
+      { "who": "lucky", "text": "You're the drummer. You get the bench." },
+      { "who": "warner", "text": "Is that a rule?" },
+      { "who": "lucky", "text": "It is now." },
+      { "who": "warner", "text": "Okay. Thanks. Sorry." }
+    ] }
+  ],
   "entities": [
     {
       "id": "bajonka",

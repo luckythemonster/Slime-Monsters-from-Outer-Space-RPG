@@ -44,6 +44,21 @@
     ]
   },
   "spawn": { "x": 9, "y": 6, "facing": "up" },
+  "chatter": [
+    { "condition": "flags.evictionWarned", "once": "flags.vanTalk_bench", "gap": 1400, "lines": [
+      { "who": "warner", "text": "Is this anybody's seat? Sorry. I can stand." },
+      { "who": "diego", "text": "Nobody owns a seat, man. The bench is a commons." },
+      { "who": "warner", "text": "Okay. There's a spring." },
+      { "who": "diego", "text": "That's the bench saying hi." },
+      { "who": "warner", "text": "It said hi twice." }
+    ] },
+    { "condition": "flags.evictionWarned", "once": "flags.vanTalk_wheel", "gap": 1400, "lines": [
+      { "who": "lucky", "text": "I can drive the next leg." },
+      { "who": "phoenix", "text": "My brain thinks you do not have a license." },
+      { "who": "lucky", "text": "Neither does the van." },
+      { "who": "phoenix", "text": "My brain thinks that is why I am driving." }
+    ] }
+  ],
   "entities": [
     { "id": "bajonka", "type": "save", "sprite": "bajonka_sleep", "x": 3, "y": 7, "prompt": "INITIAL HERE. SHE IS ASLEEP." },
     { "id": "tablet", "type": "object", "x": 13, "y": 4, "script": "ch02_van_tablet", "solid": true },

@@ -5,6 +5,8 @@
 //     "condition": "flags.ch05_puddle",      the first set whose condition holds is the one being said
 //     "gap": 900,                            ms with no box between two lines
 //     "loop": true,                          start again after the last line (default true)
+//     "once": "flags.vanTalk_bench",         said through once, ever: the flag is set when its last box closes, and the
+//                                            set is skipped from then on. Van talk is made of these (STORY_BIBLE.md).
 //     "lines": [{ "who": "diego", "text": "…" }]
 //   }]
 //
@@ -13,11 +15,11 @@
 
 /** The set being said now, or null. */
 export function current(sets, evaluate, state) {
-  return (sets || []).find((s) => s.lines && s.lines.length && (!s.condition || evaluate(s.condition, state))) || null;
+  return (sets || []).find((s) => s.lines && s.lines.length && !(s.once && evaluate(s.once, state)) && (!s.condition || evaluate(s.condition, state))) || null;
 }
 
 export class Chatter {
-  /** @param {object[]} sets @param {{pick: (sets: object[]) => object|null, say: (line: object) => Promise<void>, isOpen: () => boolean, hush: () => void}} on */
+  /** @param {object[]} sets @param {{pick: (sets: object[]) => object|null, say: (line: object) => Promise<void>, isOpen: () => boolean, hush: () => void, done?: (set: object) => void}} on */
   constructor(sets, on) {
     this.sets = sets;
     this.on = on;
@@ -31,9 +33,18 @@ export class Chatter {
   update(delta, active) {
     const set = this.on.pick(this.sets);
     // Only its own box is cut off: a script may have one up too.
-    if (set !== this.set) { if (this.talking) this.on.hush(); this.set = set; this.i = 0; this.wait = 0; }
+    if (set !== this.set) {
+      if (this.talking) this.on.hush();
+      // A breath between one talk and the next.
+      this.wait = this.set && this.set.once && set ? (set.rest ?? 5000) : 0;
+      this.set = set; this.i = 0;
+    }
     if (!set || !active || this.on.isOpen()) return;
-    if (this.i >= set.lines.length) { if (set.loop === false) return; this.i = 0; }
+    if (this.i >= set.lines.length) {
+      if (set.once) { if (!this.talking && this.on.done) this.on.done(set); return; }
+      if (set.loop === false) return;
+      this.i = 0;
+    }
     this.wait -= Math.min(100, delta);
     if (this.wait > 0) return;
     const box = this.talking = {};
