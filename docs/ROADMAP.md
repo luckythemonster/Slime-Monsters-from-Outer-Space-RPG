@@ -172,7 +172,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Blue birds early | one bird sprite; one examine line a chapter | none | one bird each in 7 to 11, five before the Golden Throne |
 | Second pressing | a new save seeded from a finished one; a remix table per fight | a remix for each fight | a remix for each fight; built last, after Fest II |
 | Click track, and a second tell | two options on the pause menu; a click voice on the timing bar; a word or pattern beside each HUD color | both work in every built fight | nothing more; new colors get a tell when they are added |
-| The Mikes | `vars.mikes` (who has been met); eight NPCs; a ninth behind `vars.mikes` holding all eight | Mikes I to VI, one in each chapter | Mikes VII and VIII; the ninth, once Lucky says how he shows up |
+| The Mikes | `vars.mikes` (who has been met); eight NPCs; a ninth behind `vars.mikes` holding all eight | Mikes I to VI, one in each chapter | Mikes VII and VIII; the ninth, named and never drawn |
 | The longbox | a menu page of covers; one cover as ASCII art per chapter | six covers, issues 1 to 6 | one cover each, issues 7 to 12 |
 | Phoenix's count | a counter on every `say` of Phoenix's that opens "My brain thinks" | the count, running; the shipped lines counted from the data | the credits; "I think": 1 |
 | Zerkel Pit PunX Fest II | a bill screen; every act's fight callable outside its chapter; the lot as a map | nothing, if act fights stay self-contained | after the Ch 12 credits |
