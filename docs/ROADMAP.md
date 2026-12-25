@@ -31,7 +31,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **Next:** Chapter 7, "The Luthier of Debris". CONTINUE on a finished Chapter 6 shows its card and TO BE CONTINUED.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
-- **Owed:** the backfill. Lucky picked twelve whole-game systems after Chapter 6 shipped, and the six shipped chapters
+- **Owed:** the backfill. Lucky picked fourteen whole-game systems after Chapter 6 shipped, and the six shipped chapters
   owe each of them something. See "Whole-game systems". It is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
@@ -143,7 +143,7 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 
 ### Whole-game systems
 
-The twelve things in the bible's "The whole game". Each is built once and then fed by every chapter. Chapters 1 to 6
+The fourteen things in the bible's "The whole game". Each is built once and then fed by every chapter. Chapters 1 to 6
 shipped before them, so those chapters owe each one something. That work is one pull request of its own, the
 backfill, and it waits for Lucky's go like a chapter does.
 
@@ -159,6 +159,8 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Clauses you can stand on | a field verb that places a block for a Breath cost | nothing | Ch 7 |
 | The merch table | a three-way `choice` that writes `vars.merch[n]`; a crowd sprite layer per design | one design each; crowds from the next chapter on wear it | one design each; Ch 12's crowd wears them all |
 | The ledger | a LEDGER page on the band agreement; `vars.stats` dollars, by line | every dollar earned and spent, logged | the invoices from Ch 9 are lines on it; the credits total it |
+| The band photo | a photo per chapter end, composed from the party sprites; a slot on the save row; `blackout` with a shutter | one photo each, rebuilt from the save's flags | one each; Ch 11's has Lucky as an outline; the credits |
+| The pit | crowd sprites that react in the audience row; requests as a toast with a riff id; a heckler | every gig fight with a CROWD meter | every gig fight; Ch 11 STAGE DIVE |
 | Phoenix's count | a counter on every `say` of Phoenix's that opens "My brain thinks" | the count, running; the shipped lines counted from the data | the credits; "I think": 1 |
 | Zerkel Pit PunX Fest II | a bill screen; every act's fight callable outside its chapter; the lot as a map | nothing, if act fights stay self-contained | after the Ch 12 credits |
 
