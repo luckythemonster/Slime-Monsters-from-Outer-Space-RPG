@@ -372,6 +372,9 @@ async function main() {
       } else if (top.type === 'insert') {
         if (top.state === 'open') await press('confirm');
         else await sleep(20);
+      } else if (top.type === 'lyrics') {
+        if (top.state === 'open') await press(top.mode === 'write' ? 'confirm' : 'cancel'); // the lyric sheet: the pen writes the line it is on
+        await sleep(40);
       } else {
         await sleep(20); // captions close on their own
       }
@@ -873,6 +876,7 @@ async function main() {
     check('S13 the title screen came up for the round trip, the chapter end and every retry', p.titleSeen === 2 + report.retries, { titleSeen: p.titleSeen, retries: report.retries });
     check('S13 Chapter 2 opens with the band of two and the rage lock let go', party(p.snap) === 'lucky,phoenix' && p.snap.flags.luckyRageLocked === false, { party: party(p.snap), locked: p.snap.flags.luckyRageLocked });
     check('S13 carried into Chapter 2: the Pothole Invoice from the alley, and 80 in the crowd bank (Zerkel Pit and Palmer\'s)', has(p.snap, 'pothole_invoice') && p.snap.vars.crowdBank === 80, { inv: p.snap.inventory, vars: p.snap.vars });
+    check('S13 the lyric sheet: Lucky wrote a line after Palmer\'s came down', !!p.snap.vars.lyrics && p.snap.vars.lyrics.ch1 === 0, p.snap.vars.lyrics);
     levels.end = levelsOf(p.snap);
     await shot('ch1_13_next_morning');
     // CH1_SAVE_FIXTURE_OUT=<path>: write the save this real playthrough just made, exactly as it sits in localStorage.

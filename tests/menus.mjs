@@ -12,6 +12,7 @@
 //      group; WARP comes back to the last map.
 //   H. Closing takes every window with it, and a new save starts with fresh cursors.
 //   M. The Mikes: Mike I on the Blue Line counts once.
+//   N. The lyric sheet: Lucky writes a line, a held line is not offered, a bleeped line is a bar, and the LYRICS page reads back.
 //   L. The band photo: the shutter, the save, and the print on the save page.
 //   K. The merch table: three designs, and Lot C wears the one that was picked.
 //   J. The clipboard's COVER row: pick a cover, and the cursor comes back to the row.
@@ -335,6 +336,44 @@ async function main() {
     check('M the man in the jersey is Mike I, and that is one of eight', mk.mikes === 1 && mk.met, mk);
     mk = await talk('M Mike I again');
     check('M he counts once', mk.mikes === 1, mk);
+
+    // ---- N: the lyric sheet ----
+    const lyricVars = () => page.evaluate(() => ({ ...window.__slime.state.vars.lyrics }));
+    const write = (n) => page.evaluate((ch) => { window.__lyricDone = false; window.__slime.explore().runner.exec([{ lyric: ch }], {}).then(() => { window.__lyricDone = true; }); return true; }, n);
+    const written = async () => { for (let i = 0; i < 100 && !(await page.evaluate(() => window.__lyricDone)); i++) await sleep(50); return page.evaluate(() => window.__lyricDone); };
+    await write(4);
+    p = await until('the notebook', (q) => q.top && q.top.type === 'lyrics' && q.top.state === 'open');
+    check('N Chapter 4: the notebook opens to write, on the first line', p.top.mode === 'write' && p.top.chapter === 4 && p.top.cursor === 0, p.top);
+    check('N a held line is not on the page', p.top.lines.map((l) => l.index).join() === '0,2' && !p.top.lines.some((l) => /boogie/.test(l.text)), p.top.lines);
+    await shot('menus_lyric_write');
+    p = await key('KeyX');
+    check('N cancel does not put it away', p.top && p.top.type === 'lyrics' && p.top.state === 'open', p.top);
+    p = await key('ArrowDown');
+    check('N down moves the pen', p.top.cursor === 1, p.top);
+    await key('KeyZ');
+    check('N confirm writes the line under the pen', (await written()) && (await lyricVars()).ch4 === 2, await lyricVars());
+    await write(4);
+    check('N a chapter that has its line goes by', (await written()) && !(await P()).top && (await lyricVars()).ch4 === 2, await lyricVars());
+    await write(5);
+    p = await until('the notebook again', (q) => q.top && q.top.type === 'lyrics' && q.top.state === 'open');
+    check('N Chapter 5: the bleeped line is on the page with no words', p.top.lines.length === 3 && p.top.lines[0].bleep && p.top.lines[0].text === '', p.top.lines);
+    await shot('menus_lyric_bleep');
+    await key('KeyZ');
+    check('N and it can be written', (await written()) && (await lyricVars()).ch5 === 0, await lyricVars());
+    await closed('N after the notebook');
+    await key('KeyC');
+    p = await until('the pause menu with Lyrics', (q) => q.top && q.top.type === 'menu');
+    check('N the pause menu has a Lyrics row under Zine', p.top.labels.join().includes('Zine,Lyrics,Riffs'), p.top.labels);
+    await shot('menus_lyric_row');
+    await pick('Lyrics');
+    p = await until('the LYRICS page', (q) => q.top && q.top.type === 'lyrics' && q.top.state === 'open');
+    check('N the page reads: five rows, three empty, one line, one bar', p.top.mode === 'read' && p.top.rows.map((r) => r.chapter).join() === '1,2,3,4,5' && p.top.rows.filter((r) => !r.text && !r.bleep).length === 3 && p.top.rows[3].text === 'Uh oh.' && p.top.rows[4].bleep, p.top.rows);
+    await shot('menus_lyric_page');
+    await key('KeyX');
+    p = await until('back on the list', (q) => q.top && q.top.type === 'menu');
+    check('N putting it away comes back to the Lyrics row', p.on === 'Lyrics', p.on);
+    await key('KeyX');
+    await closed('N the menu closed');
 
     // The title screen stands the newest save's lineup up.
     const before = (await P()).errors;

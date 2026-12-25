@@ -158,6 +158,7 @@
     { "say": "We don't have a drummer.", "who": "lucky", "portrait": "lucky_rage" },
     { "sfx": "sneeze" },
     { "wait": 500 },
+    { "lyric": 1 },
     { "set": { "flags.ch1Complete": true } },
     { "camera": { "fade": "out", "ms": 400 } },
     { "caption": "NEXT: THE POTATO BELT", "ms": 2200, "style": "flyer" },

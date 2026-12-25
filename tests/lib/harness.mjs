@@ -346,6 +346,14 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     } else if (top.type === 'commandWindow' && top.waiting) {
       await press('confirm'); // Chapter 5: the command that came back
       await sleep(40);
+    } else if (top.type === 'lyrics') {
+      // The lyric sheet: at a quiet moment the pen writes the line it is on. From the pause menu the page is put away.
+      if (top.state === 'open') {
+        const key = `lyrics|${top.mode}|${top.chapter}`;
+        if (top.mode === 'write' && key !== lastCard) { lastCard = key; cards.push({ type: 'lyrics', chapter: top.chapter, lines: top.lines.map((l) => l.index), map: p.snap.map }); }
+        await press(top.mode === 'write' ? 'confirm' : 'cancel');
+      }
+      await sleep(40);
     } else if (top.type === 'status') {
       await press('cancel'); // the pause menu's Status page
     } else if (top.type === 'practice') {

@@ -889,6 +889,12 @@ SFX.golf_clap = function golf_clap(s, { when, volume, pitch, dest }) {
   return 1.0;
 };
 
+/** A word nobody is allowed to hear: the censor's tone, flat, one kilohertz. */
+SFX.bleep = function bleep(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sine', freq: 1000 * pitch, when, duration: 0.42, volume: 0.3 * volume, env: E(0.004, 0.38, 1, 0.02), dest });
+  return 0.44;
+};
+
 /** A camera nobody is holding: the shutter opens, and closes. */
 SFX.shutter = function shutter(s, { when, volume, pitch, dest }) {
   s.noise({ when, duration: 0.014, volume: 0.45 * volume, filter: { type: 'bandpass', freq: 4200 * pitch, Q: 2.4 }, dest });

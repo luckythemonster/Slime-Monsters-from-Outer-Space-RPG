@@ -67,7 +67,8 @@ export default class ListMenu {
     this.cellW = CURSOR_W + maxLen * CHAR_W + (this.maxLoud ? PIP.gap + this.maxLoud * PIP.pitch - 1 : 0);
     this.w = Math.max(16, Math.round(opts.width ?? PAD * 2 + this.cols * this.cellW + (this.cols - 1) * COL_GAP));
     this.headH = this.title ? TITLE_H : 0;
-    this.h = Math.round(opts.height ?? PAD * 2 + this.headH + this.visible * LINE_H - 2);
+    this.rowH = Number.isFinite(opts.rowH) ? opts.rowH : LINE_H; // a list with one row too many can sit a pixel tighter
+    this.h = Math.round(opts.height ?? PAD * 2 + this.headH + this.visible * this.rowH - 2);
     if (Number.isFinite(opts.x)) this.x = Math.round(opts.x);
     else if (opts.anchor === 'bottom-right') this.x = SCREEN_W - 8 - this.w;
     else this.x = Math.round((SCREEN_W - this.w) / 2);
@@ -199,7 +200,7 @@ export default class ListMenu {
     }
   }
 
-  _rowY(r) { return this.y + PAD + this.headH + r * LINE_H; }
+  _rowY(r) { return this.y + PAD + this.headH + r * this.rowH; }
 
   /** Draw the rows in the window. Only these exist: a list of two hundred is as cheap as a list of ten. */
   _drawRows() {

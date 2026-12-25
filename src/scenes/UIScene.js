@@ -35,6 +35,7 @@ import Card from '../ui/Card.js';
 import PracticePanel from '../ui/PracticePanel.js';
 import TabsPage from '../ui/TabsPage.js';
 import ZinePage from '../ui/ZinePage.js';
+import LyricSheet from '../ui/LyricSheet.js';
 import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
@@ -322,6 +323,18 @@ export default class UIScene extends Phaser.Scene {
   /** The ZINE page: the issues of Δ TRANSMISSION the band holds (engine/Zine.js zinePage()). Resolves when it is put away. */
   zine(page) {
     const sheet = new ZinePage(this, page);
+    return this._runModal(sheet, () => sheet.show());
+  }
+
+  /** The LYRICS page: every line Lucky has written (engine/Lyrics.js lyricsPage()). Resolves when it is put away. */
+  lyrics(page) {
+    const sheet = new LyricSheet(this, { mode: 'read', title: page.title, rows: page.rows });
+    return this._runModal(sheet, () => sheet.show());
+  }
+
+  /** Lucky writes a line: the chapter's three on the notebook page. Resolves with the line's place in its list, or -1. */
+  lyricWrite(chapter, lines, title) {
+    const sheet = new LyricSheet(this, { mode: 'write', title, chapter, lines });
     return this._runModal(sheet, () => sheet.show());
   }
 

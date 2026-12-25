@@ -51,6 +51,7 @@
     { "wait": 1500 },
     { "say": "No drones at the window. No lock on the guitar. Only the contract.", "who": "narrator" },
     { "wait": 2500 },
+    { "lyric": 4 },
     { "sfx": "squelch" },
     { "wait": 700 },
     { "sfx": "squelch" },

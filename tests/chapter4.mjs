@@ -398,6 +398,7 @@ async function main() {
     check('END the word BZZZZT is the band\'s', Array.isArray(end.words) && end.words.includes('bzzzzt'), end.words);
     check('END the lot\'s sticker and both tabs are spent or kept, and TWO WATERS is done', end.flags.ch04_watersDone === true && end.flags.ch04_lotDone === true, null);
     check('END the tag reads EMBARGO: DAY 1 / 30', end.vars.deadlineLabel === 'EMBARGO' && end.vars.deadlineValue === 'DAY 1 / 30', { l: end.vars.deadlineLabel, v: end.vars.deadlineValue });
+    check('END the lyric sheet: Lucky wrote a line at the quiet moment', !!end.vars.lyrics && end.vars.lyrics.ch4 === 0 && cards.some((c) => c.type === 'lyrics' && c.chapter === 4 && c.lines.join() === '0,2'), end.vars.lyrics);
     if (process.env.CH4_END_FIXTURE_OUT) { writeFileSync(process.env.CH4_END_FIXTURE_OUT, `${JSON.stringify(end, null, 2)}\n`); notes.push(`wrote ${process.env.CH4_END_FIXTURE_OUT}`); }
 
     await sleep(100);

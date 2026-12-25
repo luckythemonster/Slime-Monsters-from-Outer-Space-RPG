@@ -60,6 +60,7 @@
     { "wait": 1200 },
     { "say": "...It's right.", "who": "lucky", "portrait": "lucky_rage" },
     { "say": "My brain thinks that's worse.", "who": "phoenix", "portrait": "phoenix_tired" },
+    { "lyric": 5 },
     { "give": { "item": "challah", "toast": "Got a Challah." } },
     { "set": { "vars.ch05_fur": 0, "flags.ch05_harvest": true } },
     { "refresh": true },

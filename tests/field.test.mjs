@@ -28,6 +28,7 @@ import { LEDGER_MAX, LEDGER_EARLIER, favoriteRiff, ledgerTotals } from '../src/e
 import { tabsPage, ledgerPage, dollars } from '../src/engine/Tabs.js';
 import { gradeShow, noteShow, zinePage } from '../src/engine/Zine.js';
 import { ensurePhotos, takePhoto, photoOf, latestPhoto, peekPhotos } from '../src/engine/Photos.js';
+import { lyricChoices, lyricOf, writeLyric, lyricsPage } from '../src/engine/Lyrics.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
 const readJson = (name) => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
@@ -582,6 +583,36 @@ group('the band photo', (check) => {
   check(peek.ch1.wear.lucky.wear === 'x' && peek.ch2 && !peek.ch3, 'a page that is peeked at shows what it holds and what its flags say');
   check(new Set(data.photos.photos.map((p) => p.by)).size === data.photos.photos.length && data.photos.photos.every((p) => p.by && p.by.length <= 32 && !/lucky|phoenix|diego|sticky|bajonka|mom/i.test(p.by)), 'every photo is taken by a different stranger, never the band');
   for (const p of data.photos.photos) check(p.caption.length <= 16 && p.who.length >= 1 && p.who.length <= 4, `photo ${p.chapter}: a caption that fits and four people at most`);
+});
+
+group('the lyric sheet', (check) => {
+  const data = { ...gameData, lyrics: readJson('lyrics.json') };
+  const st = state();
+  check(Object.keys(st.vars.lyrics).length === 0 && !lyricsPage(st, data).any, 'a new game has no lines and no page');
+  check(lyricChoices(data, 1).map((l) => l.index).join() === '0,1,2', 'Chapter 1 offers its three');
+  check(lyricChoices(data, 99).length === 0 && writeLyric(st, data, 99, 0) === null, 'a chapter nobody wrote offers nothing');
+  check(writeLyric(st, data, 1, 2).text === 'This is what friendship gets you.' && st.vars.lyrics.ch1 === 2, 'Lucky writes one down');
+  check(writeLyric(st, data, 1, 7) === null && st.vars.lyrics.ch1 === 2, 'a line that is not there is not written');
+  const held = data.lyrics.chapters.flatMap((c) => c.lines.map((l, i) => ({ c: c.chapter, i, l }))).filter((x) => x.l.held);
+  for (const h of held) {
+    check(!lyricChoices(data, h.c).some((l) => l.index === h.i), `Chapter ${h.c}: a held line is not offered`);
+    check(writeLyric(st, data, h.c, h.i) === null && lyricOf(st, data, h.c) === null, 'and cannot be written');
+  }
+  writeLyric(st, data, 3, 0);
+  const page = lyricsPage(st, data);
+  check(page.any && page.rows.map((r) => r.chapter).join() === '1,2,3', 'the page runs to the last chapter with a line');
+  check(page.rows[1].text === '' && page.rows[2].text === 'DESTRUCTION!', 'a chapter that went by is an empty row');
+  const bleep = data.lyrics.chapters.flatMap((c) => c.lines.map((l, i) => ({ c: c.chapter, i, l }))).find((x) => x.l.bleep);
+  check(!!bleep && writeLyric(st, data, bleep.c, bleep.i).bleep === true && lyricsPage(st, data).rows.find((r) => r.chapter === bleep.c).bleep, 'a bleeped line is marked for the black bar');
+  const back = new GameState(gameData, null).fromJSON(JSON.parse(JSON.stringify(st.toJSON())));
+  check(lyricOf(back, data, 1).index === 2 && lyricOf(back, data, 3).index === 0, 'the lines are in the save');
+  const old = new GameState(gameData, null).fromJSON({ ...JSON.parse(JSON.stringify(st.toJSON())), vars: {} });
+  check(old.vars.lyrics && !lyricsPage(old, data).any, 'a save from before the sheet has an empty one');
+  for (const c of data.lyrics.chapters) {
+    check(c.lines.length === 3 && c.lines.every((l) => typeof l.text === 'string' && l.text.length > 0), `Chapter ${c.chapter}: three lines`);
+    check(c.lines.every((l) => l.text.split(' ').every((w) => w.length <= 36)), `Chapter ${c.chapter}: every word fits across the page`);
+    check(lyricChoices(data, c.chapter).length >= 2, `Chapter ${c.chapter}: at least two to pick from`);
+  }
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

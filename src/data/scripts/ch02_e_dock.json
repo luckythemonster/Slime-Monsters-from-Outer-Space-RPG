@@ -239,6 +239,7 @@
       { "say": "A cup holder. It is holding a cup.", "who": "narrator" },
       { "end": true }
     ] },
+    { "lyric": 2 },
     { "music": null },
     { "insert": { "sprite": "obj_potato_sharpie", "frame": 0, "text": "A potato in the cup holder. Somebody has written on it in Sharpie." } },
     { "insert": { "sprite": "obj_potato_sharpie", "frame": 1, "text": "\"We are all slime.\"" } },

@@ -375,6 +375,14 @@ group('maps', (check) => {
   });
   check(!/mike_?(9|ix)/i.test(Object.keys(manifest).join(' ')) && !/Eyehategod/i.test(allScripts), 'Mike IX has no sheet, and Disc 1 does not say his band');
 
+  // The lyric sheet (STORY_BIBLE.md "The whole game"): each chapter that has lines has one quiet moment, in one script.
+  const lyricDefs = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'lyrics.json'), 'utf8')).chapters;
+  for (const c of lyricDefs) {
+    const at = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`{"lyric":${c.chapter}}`));
+    check(at.length === 1 && JSON.stringify(at[0][1]).split(`{"lyric":${c.chapter}}`).length === 2, `lyrics: Chapter ${c.chapter} has one quiet moment`);
+  }
+  check(!(allScripts.match(/"lyric":\s*(\d+)/g) || []).some((m) => !lyricDefs.some((c) => c.chapter === Number(m.replace(/\D/g, '')))), 'lyrics: no quiet moment for a chapter without lines');
+
   // The band photo (STORY_BIBLE.md "The whole game"): one at the end of every shipped chapter, taken before its last save.
   const photoDefs = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'photos.json'), 'utf8')).photos;
   check(photoDefs.map((p) => p.chapter).join() === '1,2,3,4,5,6', 'a photo for each of Chapters 1 to 6');

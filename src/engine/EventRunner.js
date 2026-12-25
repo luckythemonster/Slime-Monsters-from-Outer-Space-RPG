@@ -3,6 +3,7 @@
 // interfaces, so tests/data.test.mjs can import `COMMANDS` in Node.
 import { ensureCovers, setCover } from './Covers.js';
 import { ensurePhotos, takePhoto } from './Photos.js';
+import { ensureLyricVars, lyricChoices, lyricOf, writeLyric } from './Lyrics.js';
 import { services } from './services.js';
 import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
@@ -22,7 +23,7 @@ export const COMMANDS = new Set([
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
-  'photo',
+  'photo', 'lyric',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -587,6 +588,21 @@ export class EventRunner {
     const photo = takePhoto(this.state, data, n);
     if (!photo || typeof this.ui.photo !== 'function') return;
     await this.ui.photo(photo, cmd.ms || (PARAMS.fast ? 100 : 2200)); // a script's own `ms` holds under ?fast=1 too
+  }
+
+  /**
+   * {"lyric": 2}: the chapter's quiet moment. The notebook opens on the chapter's three lines and Lucky writes one
+   * (engine/Lyrics.js). Nobody says anything about it. A chapter that already has its line, or has no lines yet,
+   * goes by.
+   */
+  async cmd_lyric(arg) {
+    const n = Number(arg && typeof arg === 'object' ? arg.chapter : arg);
+    const data = services.data || {};
+    ensureLyricVars(this.state);
+    const lines = lyricChoices(data, n);
+    if (!lines.length || lyricOf(this.state, data, n) || typeof this.ui.lyricWrite !== 'function') return;
+    const index = await this.ui.lyricWrite(n, lines, (data.lyrics && data.lyrics.title) || 'LYRICS');
+    if (index >= 0) writeLyric(this.state, data, n, index);
   }
 
   /** {"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"|"flyer"} (E8) */

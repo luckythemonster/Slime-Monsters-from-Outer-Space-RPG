@@ -366,6 +366,7 @@ async function main() {
     check('END one page called, none due', end.vars.bajonkaPages === 1 && !end.flags.bajonkaPageDue, { pages: end.vars.bajonkaPages, due: end.flags.bajonkaPageDue });
     check('END level 13', levels.end === 13 && end.party.every((m) => m.id === 'sticky' || m.level === 13), end.party.map((m) => [m.id, m.level]));
     check('END the crowd bank holds 140 to 180', end.vars.crowdBank >= 140 && end.vars.crowdBank <= 180, end.vars.crowdBank);
+    check('END the lyric sheet: Lucky wrote a line at the quiet moment', !!end.vars.lyrics && end.vars.lyrics.ch3 === 0, end.vars.lyrics);
     check('END the Band Agreement: three pages, one for every save, one for the call', end.vars.contractPages === 3 + end.vars.saveCount + end.vars.bajonkaPages, { pages: end.vars.contractPages, saves: end.vars.saveCount, called: end.vars.bajonkaPages });
     {
       // Shannon and Pete are in the apartment on this save: the map's own conditions, read against it.

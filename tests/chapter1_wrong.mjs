@@ -524,6 +524,9 @@ async function main() {
         if (top.state === 'open') { seen.push({ text: `insert:${top.sprite}`, who: 'insert', map: p.snap.map }); await press('confirm'); } else await sleep(15);
       } else if (top.type === 'status') {
         await press('cancel'); // the pause menu's Status page
+      } else if (top.type === 'lyrics') {
+        if (top.state === 'open') await press(top.mode === 'write' ? 'confirm' : 'cancel'); // the lyric sheet: the pen writes the line it is on
+        await sleep(40);
       } else {
         await sleep(15); // captions close on their own
       }
