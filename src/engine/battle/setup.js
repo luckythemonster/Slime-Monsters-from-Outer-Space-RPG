@@ -221,12 +221,18 @@ export function applyResults(state, model) {
   // The number Lucky pockets (docs/chapters/CH02_BRIEF.md "It's a number"): the best GUITAR SWING the player has landed.
   if (model.bestSwing > (state.vars.bestSwing || 0)) state.set('vars.bestSwing', model.bestSwing);
   for (const id of model.itemsUsed) state.inventory.remove(id, 1);
-  if (model.moneySpent) state.spendMoney(model.moneySpent);
+  if (model.moneySpent) state.spendMoney(model.moneySpent, 'ON STAGE');
+  // The counters (engine/Stats.js): what this show added to them.
+  state.stat('shows');
+  for (const [k, n] of Object.entries(model.stats || {})) {
+    if (k === 'riffs') for (const [id, uses] of Object.entries(n)) state.stat(`riffs.${id}`, uses);
+    else if (n) state.stat(k, n);
+  }
   const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed] };
   if (result === 'win' && model.rewards) {
     const r = model.rewards;
     summary.xp = r.xp; summary.money = r.money;
-    state.addMoney(r.money);
+    state.addMoney(r.money, 'SHOWS');
     for (const item of r.drops) {
       try { state.inventory.add(item, 1); summary.drops.push(item); } catch { /* unknown item id in data: skip */ }
     }

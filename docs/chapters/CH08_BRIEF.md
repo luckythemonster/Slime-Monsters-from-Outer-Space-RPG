@@ -18,18 +18,20 @@ Everything story for Chapter 8 lives here: the beats, the build plan, the sidequ
 
 **Boss — SLUDGE DUEL II (Toon 2→1).** The Chapter 6 HUD; Kurt's bar now moves — and every point of damage cracks the forming planet. Win by damage and the game-over reads: "You beat the golem. There was nothing left to stand on." The true win: match him — a slow-beat input (Chapter 2 inverted), Phoenix's synth drone, Diego's **COMMUNE** ("Nobody told you God wanted it, man. A guy with a yacht did."), and Sticky's job is to *not play*.
 
-**Stinger:** Course set for Planet California. Lucky: "I know an executive." The Pothole Invoice gains a line: LATE FEE. On the shuttle's bulletin feed, between the wanted notice and the committee minutes, a zine pull-quote: *"I quit because they suck." — R., former drummer.* Lucky doesn't see it. Phoenix does, and closes the feed. *(new — canon, Lucky: the lie, moved here from Chapter 2)*
+**Stinger:** Course set for Planet California. Lucky: "I know an executive." The Pothole Invoice gains a line: LATE FEE. On the shuttle's bulletin feed, between the wanted notice and the committee minutes, a zine pull-quote: *"I quit because they suck." — R., former drummer.* Lucky doesn't see it. Phoenix does, and closes the feed. This chapter's issue of the zine reaches the band with one page torn out, and nobody says who tore it. *(new — canon, Lucky: the lie, moved here from Chapter 2)*
 
 ## Build plan
 
 - **New:** Sludge Duel II. Winning by damage is a game over with its own card. The real win is matching Kurt:
   slow-beat input, Phoenix's drone, Diego's COMMUNE, and Sticky's job is to not play. Kurt becomes the vehicle.
+- **Whole game:** Kurt's riff becomes the travel music, with Phoenix's four notes and the drone on it. Van talk moves to his shoulder. The zine's issue has a page torn out.
 - **Plants:** the zine pull-quote on the bulletin feed. Lucky does not see it. Phoenix closes the feed.
 - **Optional:** THE VFW, the first landing once Kurt is the vehicle. David is at the board. It writes
   `flags.metDavid`. It needs a strip below the battle frame, which Chapter 12 needs anyway. See
   "Sidequests" below.
 - **In hand:** `kurt_map`, Kurt as the vehicle (`tools/sprites/kurt_map.txt`, 32x48, the same anims as
   `van_map`). Nothing uses it yet.
+- **The tooth-radio and the poster.** *(canon, Lucky)* Kurt's tooth is the hub's radio: Vanguard bulletins, Shannon, static. From here the band is wanted, and the poster is on every corkboard. The bounty is lower than the Pothole Invoice.
 
 ## Sidequests
 

@@ -22,6 +22,7 @@ import { CardHand } from './Cards.js';
 import { HushBar, HUSH } from './Hush.js';
 import * as AI from './BattleAI.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficultyOf, scaleEnemyHp } from './difficulty.js';
+import { isBrainThinks } from '../Stats.js';
 
 export const EVENT_TYPES = [
   'start', 'round', 'setlist', 'turn', 'text', 'say', 'caption', 'toast', 'anim', 'damage', 'heal', 'amp', 'meter', 'toon',
@@ -164,6 +165,8 @@ export class BattleModel {
     this.script = script || {};
     this.money = money;
     this.moneySpent = 0;
+    /** What this battle adds to the save's counters (engine/Stats.js); `applyResults` copies it over. */
+    this.stats = { cuesHit: 0, cuesMissed: 0, brainThinks: 0, riffs: {} };
     /** Money a script adds to the win (the Toll Booth's till gives back what Exact Change took). */
     this.bonusMoney = 0;
     /** Items a script adds to the win, by id (the Thought Leader pays in Green Drinks). */
@@ -875,7 +878,10 @@ export class BattleModel {
     const [a, b] = move.sync && move.sync[0] === partner.id ? [partner, actor] : [actor, partner];
     return this.fx(a, 'move', move.id, targets, { partner: b.uid });
   }
-  say(who, text, extra = {}) { return this.emit({ type: 'say', who, text, ...extra }); }
+  say(who, text, extra = {}) {
+    if (isBrainThinks(who, text)) this.stats.brainThinks += 1;
+    return this.emit({ type: 'say', who, text, ...extra });
+  }
   caption(text) { return this.emit({ type: 'caption', text }); }
   /** `{ tip: true }` renders the toast as onboarding (beige): tutorials and help lines. */
   toast(text, { tip = false } = {}) { return this.emit({ type: 'toast', text, tip: !!tip }); }
@@ -1398,6 +1404,10 @@ export class BattleModel {
     this.emit({ type: 'anim', who: actor.uid, key: r.anim || 'riff' });
     this.text(`${actor.name}: ${r.name}!`);
     if (timing) this.emit({ type: 'timing', who: actor.uid, result: timing, riff: r.id });
+    if (actor.side === 'party') {
+      this.stats.riffs[r.id] = (this.stats.riffs[r.id] || 0) + 1;
+      if (timing) this.stats[timing === 'on' ? 'cuesHit' : 'cuesMissed'] += 1;
+    }
     for (const piece of this.equipped(actor)) {
       if (piece.selfOutOfTune && this.rng.chance(piece.selfOutOfTune)) this.inflict(actor, 'OUT_OF_TUNE', 3, `${actor.name}'s pedalboard crackles.`);
     }

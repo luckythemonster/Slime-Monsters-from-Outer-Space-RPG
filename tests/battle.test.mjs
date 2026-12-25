@@ -659,6 +659,10 @@ group('rewards + level-up (setup bridge)', (check) => {
   const moneyBefore = gs.money;
   const summary = applyResults(gs, m);
   check(summary.result === 'win' && gs.money === moneyBefore + 4, 'money applied');
+  check(gs.vars.stats.shows === 1 && gs.vars.ledger.some((l) => l.t === 'SHOWS' && l.a === 4), `the show is counted and its take is on the ledger ${JSON.stringify(gs.vars.ledger)}`);
+  m.say('phoenix', 'My brain thinks that was a goose.');
+  m.say('lucky', 'My brain thinks nothing.');
+  check(m.stats.brainThinks === 1, "the model counts Phoenix's line, and only Phoenix's");
   check(gs.party.level('lucky') === 3 && gs.party.level('phoenix') === 3 && gs.party.level('brian') === 3, 'XP to everyone; Brian stays fixed');
   check(gs.party.get('lucky').hp === gs.party.stats('lucky').maxHp && gs.party.get('lucky').amp === gs.party.stats('lucky').maxAmp, 'level-up restores HP/AMP');
   check(gs.inventory.count('pizza_slice') === pizzaBefore, 'used one pizza, dropped one');

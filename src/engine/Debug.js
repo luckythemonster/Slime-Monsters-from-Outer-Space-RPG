@@ -132,7 +132,7 @@ export function installDebug(game) {
       if (ex) ex.refreshConditions();
     },
     give(itemId, qty = 1) { return services.state.inventory.add(itemId, qty); },
-    setMoney(n) { services.state.money = Math.max(0, n); return services.state.money; },
+    setMoney(n) { return services.state.addMoney(Math.max(0, n) - services.state.money, 'DEBUG'); },
     addParty(id) { const m = services.state.party.add(id); const ex = explore(); if (ex) ex.refreshFollowers(); return m; },
     removeParty(id) { const r = services.state.party.remove(id); const ex = explore(); if (ex) ex.refreshFollowers(); return r; },
 

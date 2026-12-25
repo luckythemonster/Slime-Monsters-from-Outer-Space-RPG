@@ -36,6 +36,7 @@ Everything story for Chapter 10 lives here: the beats, the build plan, the sideq
 - **Never cut:** the second lineup and the HELP WANTED flyer. The gag is the reason he comes back.
 - **Lucky decides:** bible open questions 1, 2 and 5, and the four open questions under "The rider" below.
 - **Gate:** the ceremony needs a read from someone who grew up with Thai weddings before it is built.
+- **FREEZING.** *(canon, Lucky)* The mirror of MELTING in the Potato Belt. In the north woods Lucky's slime stiffens: slower, and harder to hurt. Strings go OUT OF TUNE in the cold. The gift shop at Palmer's II sells replicas of what the player did in Chapter 1.
 
 ## Sidequests
 
