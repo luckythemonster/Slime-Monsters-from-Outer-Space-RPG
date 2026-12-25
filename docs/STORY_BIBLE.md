@@ -250,7 +250,7 @@ Numbered on their own; the roadmap and the briefs cite them as "sidequest open q
 
 ## The whole game
 
-Status: the nine things below are *(canon, Lucky)* as things the game has. How each is staged, every number and
+Status: the twelve things below are *(canon, Lucky)* as things the game has. How each is staged, every number and
 every line is proposal. None is a sidequest: each runs through the critical path or sits in a menu. What each one
 needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP.md`, "Whole-game systems".
 
@@ -282,6 +282,15 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   map too: Lucky's field verb with no guitar. See `docs/chapters/CH07_BRIEF.md`.
 - **Zerkel Pit PunX Fest II.** After the credits the band books its own fest in the Zerkel Pit lot, and the player
   is the promoter. See `docs/chapters/CH12_BRIEF.md`, "After the credits".
+- **The merch table.** Each chapter the band makes one thing to sell and the player picks the design from three.
+  Crowds in later chapters wear what the player picked. The money never outlives the stinger. Chapter 3's potatoes
+  are the first merch and stay as they are. It earns the last line of the game: "We better sell some merch at this
+  next one, man."
+- **The ledger.** A page on the band agreement that lists every dollar the band made and where it went. The
+  credits show the total: GROSS, whatever the player earned, and NET: $0.00. Every chapter ends broke, and now it
+  is added up.
+- **Phoenix's count.** The game counts every "My brain thinks" Phoenix says on screen. The credits show the
+  number, and under it: "I think": 1.
 
 ## Lucky and the fourth wall
 
@@ -381,7 +390,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 40), whic
 37. **A name is not a picture.** A real musician's name can be said or written in the game as a reference. No on-screen depiction of a real musician ever goes with their real name: the stand-ins keep their own names, and nothing on screen says who they stand for. Under it, Shannon's heckle in Chapter 3's Dome keeps the comic's "I'm begging you to just play Joni Mitchell!", and her shirt is never legible and never shows a face. Lucky's line at the gala keeps the comic's "Come on, Steve Jobs": it is what Lucky calls Diego in a black turtleneck. He is not a musician, so that name is an exception of Lucky's, and nobody by that name appears. The rule is in `CLAUDE.md`, under "No real people".
 38. **The BAJONKA command is built.** Chapter 1 mentions it in the alley ("That part takes paperwork. She hasn't drawn it up yet." *(new)*), Chapter 2 plants it at the Potato Belt dock, and it is live from Chapter 3. Lucky calls her, something asks whether that is a dog, the lights go out, THUD, and the band agreement is a page longer. Nobody sees her do it. Its rules are in `docs/chapters/CH03_DESIGN.md`, "BAJONKA", and the rider (Chapter 10's brief) builds on it.
 39. **Kool Thing.** The Tall Guitarist's ex-wife is a character, a bassist, and an original composite in the line of four Kims: Gordon, Deal, Coletta and Shattuck. She is a thing. A cool one. She shapeshifts between four moods, each with its own portrait, and the four of them make promises without checking with each other. The alimony pays the bands and nothing else. She wrote the song Alibi sings about her in Chapter 4, for money. No line in Chapter 4 changes. She is in Chapter 9, in THE BASEMENT CIRCUIT, where she is the landlord upstairs. Two of her turn into pixies for her special move. She does not give Phoenix a bass: the first one since the collision is Greg's. Everything about the marriage is invented, and nothing in it comes from a real person's life. Her name is spelled with a K *(Lucky)*. It is a wink at a song title, and nothing on screen points at the song. See `docs/chapters/CH09_BRIEF.md`, "Kool Thing".
-40. **Nine things for the whole game.** The lyric sheet, van talk, covers, the pedalboard, the zine as the bestiary, Dad reading the player's numbers, Kurt's riff growing a part a chapter, clauses you can stand on in Chapter 7, and Zerkel Pit PunX Fest II after the credits. Each is in "The whole game". Staging, numbers and lines are proposal. Lucky does not write to Mom: no card, no letter, nothing addressed to Anozira.
+40. **Twelve things for the whole game.** The lyric sheet, van talk, covers, the pedalboard, the zine as the bestiary, Dad reading the player's numbers, Kurt's riff growing a part a chapter, clauses you can stand on in Chapter 7, Zerkel Pit PunX Fest II after the credits, the merch table, the ledger, and Phoenix's count. Each is in "The whole game". Staging, numbers and lines are proposal. Lucky does not write to Mom: no card, no letter, nothing addressed to Anozira.
 
 **What the slice picked up (all in the Chapter 1 build).** (a) The [Keep fighting it] / [Let go] choice in THE SET, with `eternityChoice` remembered; [Keep fighting it] holds two more turns and it happens anyway. (b) The quit scene branches on it: [Let go] adds [That wasn't the goo.] [That was me.]; [Keep fighting it] adds [I didn't let go.] [It didn't matter.]. (c) The old-band seeds have no names: Dad's third floor line is "Your little band 'found itself.' In a storage unit. What kind of a brand is that?"; the Pod 3 nameplate is "POD 3. RESERVED. The name is scratched off." with Lucky's "…They're late. They're always late."; the flag is `flags.readPod3`. (d) Ryan's stage fright and the heckle: Brian's "He doesn't gig." exchange in the café, the small captions before the set, the Denim Boy (`npc_denim`, in Palmer's and in the rubble) and his "You guys suck!", and the aftermath captions [Every person in this room was looking at me.] [The guy in denim says we suck.]. (e) Zerkel Pit PunX Fest: its own played scene under THAT SUMMER, between ONE MONTH LATER and ALMOST A YEAR LATER; Ryan says his line, and Lucky gets [Say something] / [Let it go] (`vars.zerkelChoice`, `flags.zerkelLetGo`). (f) Brian's field and battle sprites are the jar; his portraits are still the normal guy; the ultimatum's X-ray is the tiny living room. (g) Onboarding: the beige TIP in the pod bay with "Who's that?" / "That's onboarding.", and every how-to line in the chapter in the same beige (the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, the freefall's X: SKIP). (h) The two corrected cards: "Twenty-six. There was a goose." on the first light rail ride (`flags.railCardCorrected`) and "Eight days." before "Nobody came."
 

@@ -31,7 +31,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **Next:** Chapter 7, "The Luthier of Debris". CONTINUE on a finished Chapter 6 shows its card and TO BE CONTINUED.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
-- **Owed:** the backfill. Lucky picked nine whole-game systems after Chapter 6 shipped, and the six shipped chapters
+- **Owed:** the backfill. Lucky picked twelve whole-game systems after Chapter 6 shipped, and the six shipped chapters
   owe each of them something. See "Whole-game systems". It is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
@@ -143,7 +143,7 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 
 ### Whole-game systems
 
-The nine things in the bible's "The whole game". Each is built once and then fed by every chapter. Chapters 1 to 6
+The twelve things in the bible's "The whole game". Each is built once and then fed by every chapter. Chapters 1 to 6
 shipped before them, so those chapters owe each one something. That work is one pull request of its own, the
 backfill, and it waits for Lucky's go like a chapter does.
 
@@ -157,6 +157,9 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Dad reads the numbers | counters under `vars.stats` | the counters, running | Ch 9 reads them; the credits can too |
 | Kurt's riff grows | song stems that can be switched on by flag | nothing | one part a chapter, Ch 7 to 12 |
 | Clauses you can stand on | a field verb that places a block for a Breath cost | nothing | Ch 7 |
+| The merch table | a three-way `choice` that writes `vars.merch[n]`; a crowd sprite layer per design | one design each; crowds from the next chapter on wear it | one design each; Ch 12's crowd wears them all |
+| The ledger | a LEDGER page on the band agreement; `vars.stats` dollars, by line | every dollar earned and spent, logged | the invoices from Ch 9 are lines on it; the credits total it |
+| Phoenix's count | a counter on every `say` of Phoenix's that opens "My brain thinks" | the count, running; the shipped lines counted from the data | the credits; "I think": 1 |
 | Zerkel Pit PunX Fest II | a bill screen; every act's fight callable outside its chapter; the lot as a map | nothing, if act fights stay self-contained | after the Ch 12 credits |
 
 ### Sidequest systems
@@ -310,6 +313,8 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `flags.sting138` | Ch 10, the Retention Unit | every win after | the win sting in 13/8 for good |
 | The cartridge clause in the word bank | Ch 7 | Ch 12 (NOT COINCIDENTAL) | |
 | `vars.stats` (game overs, missed cues, each riff's use count, dollars earned, dollars kept) | every chapter, from the backfill on | Ch 9 (Dad's balloons); the credits | a save from before the backfill starts at zero, and Dad says the records are incomplete |
+| `vars.stats.brainThinks` | every chapter | the credits | counted when the line is shown, so a skipped scene does not count |
+| `vars.merch` (one picked design a chapter) | every chapter | the crowds of every later chapter; Ch 12 | |
 | `vars.lyrics` (one picked line a chapter) | every chapter | Ch 12, They Came from the Sky | a missing line is sung as a hum |
 | Covers owned, the COVER slot | each chapter with an act | every fight | see `docs/PROGRESSION.md`, "Covers" |
 | Zine issues held, reviews unlocked | every chapter | the ZINE page; Ch 8 (the torn page), Ch 9 (the clipping) | |

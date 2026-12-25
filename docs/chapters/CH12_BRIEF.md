@@ -29,7 +29,8 @@ Everything story for Chapter 12 lives here: the beats, the build plan, the sideq
 - **Reads:** everything. MIGRAINE if MIC CHECK was done. Where Bajonka sits depends on the rider.
 - **Whole game:** They Came from the Sky is sung with the lines from the lyric sheet, one a chapter, in order; a
   missing line is hummed. Kurt's riff, with every part the band added, is that song. After the credits: Zerkel Pit
-  PunX Fest II, below.
+  PunX Fest II, below. The credits carry the ledger's total (GROSS, then NET: $0.00) and Phoenix's count ("My brain
+  thinks": the number; "I think": 1).
 - **Art rule:** the photo collage is implied, never named, and uses no real person's likeness.
 
 ## Sidequests
