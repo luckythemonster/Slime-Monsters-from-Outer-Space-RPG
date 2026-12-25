@@ -419,7 +419,7 @@ Toon Level also gives crit +3% and party damage +5% per level and drives the bac
 **Carryover:** `floor(meter / 2)` between battles (`GameState.meter`), so chaining hub fights lets the third open with a KRAAANG; reset to 0 on any caption card, on load and on map change into a new scene. Simulated: a hub fight ends at Toon 26–40, a multi-enemy one at 58–70. Scripted starts: AUDITION 0, The Chorus 0, THE SET 25.
 
 ### Slime Sync (double techs)
-Listed under RIFF below a divider. Conditions: both partners alive and not DEAF, each pays their AMP cost, and the partner **has not acted yet this round**: the Sync fires on the initiator's turn and consumes the partner's turn (its SETLIST icon is crossed out). Only slime can Sync; Brian never; Ryan only through script.
+Listed under RIFF below a divider. Conditions: both partners alive and not DEAF, each pays their AMP cost, and the partner **has not acted yet this round**: the Sync fires on the initiator's turn and consumes the partner's turn (its SETLIST icon is crossed out). Only slime can Sync; Brian never; Ryan only through script. The two of them leave their marks and play it together, in reach of each other (ARCHITECTURE.md section 8.7).
 
 | Sync | Pair / unlock | AMP each | Effect |
 |---|---|---|---|

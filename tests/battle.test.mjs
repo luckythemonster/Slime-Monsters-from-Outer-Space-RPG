@@ -416,6 +416,29 @@ group('slime sync', (check) => {
   const d = m2.events.find((e) => e.type === 'damage' && e.target === 'slush');
   // Lucky ATK 14 vs slush DEF 4: raw 24 × 1.6 × 0.9 = 34 → weak HIGH ×1.5 = 51
   check(d && d.amount === 51, `Low-End Theory ×1.5 vs HIGH-weak slush (got ${d && d.amount})`);
+  // The picture has the first name on the Sync as `who`, whoever called it: Lucky is the one on Phoenix's shoulders.
+  for (const [first, second] of [['lucky', 'phoenix'], ['phoenix', 'lucky']]) {
+    const m3 = model({ party: [seed('lucky', 3), seed('phoenix', 3)], enemyIds: ['slush'], rng: zeroRng });
+    m3.start(); m3.order = [first, second]; m3.turnIndex = -1; m3.advance();
+    m3.act(first, { cmd: 'sync', sync: 'low_end_theory' });
+    const fx = m3.events.find((e) => e.type === 'fx' && e.id === 'low_end_theory');
+    check(fx && fx.who === m3.find('lucky').uid && fx.partner === m3.find('phoenix').uid, `${first} calls it: ${JSON.stringify(fx)}`);
+  }
+  // Turn the Bass Down is done to Phoenix, so Phoenix is in it. Nice Phrasing answers whoever played last, if anybody did.
+  const fxOf = (mm, id) => mm.events.filter((e) => e.type === 'fx' && e.id === id).pop();
+  const m4 = model({ party: [seed('lucky', 3), seed('phoenix', 3), seed('brian')], enemyIds: ['slush'], rng: zeroRng });
+  m4.start(); m4.order = ['brian', 'lucky', 'phoenix']; m4.turnIndex = -1; m4.advance();
+  m4.act('brian', { cmd: 'riff', riff: 'turn_the_bass_down' });
+  check((fxOf(m4, 'turn_the_bass_down') || {}).partner === m4.find('phoenix').uid, 'Turn the Bass Down names Phoenix');
+  for (const alone of [true, false]) {
+    const m5 = model({ party: [seed('lucky', 3), seed('diego', 3)], enemyIds: ['analyst'], rng: zeroRng });
+    m5.start(); m5.order = alone ? ['diego', 'lucky'] : ['lucky', 'diego']; m5.turnIndex = -1; m5.advance();
+    const foe = m5.enemies()[0]; foe.maxHp = foe.hp = 999;
+    if (!alone) { m5.act('lucky', { cmd: 'riff', riff: 'power_chord', target: foe.uid }); m5.advance(); }
+    m5.act('diego', { cmd: 'riff', riff: 'nice_phrasing', target: foe.uid });
+    const e = fxOf(m5, 'nice_phrasing');
+    check(e && e.partner === (alone ? undefined : m5.find('lucky').uid), `Nice Phrasing ${alone ? 'alone' : 'after Lucky'}: ${JSON.stringify(e)}`);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------
