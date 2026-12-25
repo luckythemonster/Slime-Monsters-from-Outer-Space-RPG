@@ -383,6 +383,24 @@ group('maps', (check) => {
   }
   check((allScripts.match(/"vars\.stats\.copsSpotted":1/g) || []).length === 6, 'cops: six counts in Disc 1');
 
+  // Crate digging (STORY_BIBLE.md "The whole game"): a bin in every shipped chapter, one record in it worth having,
+  // every cover drawn, and Lucky's seven records under the names Lucky gave them.
+  const crateData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'crates.json'), 'utf8'));
+  const coverNames = (manifest.records && manifest.records.names) || [];
+  check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6', 'crates: a bin for each of Chapters 1 to 6');
+  check(!!items[crateData.tape.item], 'crates: the tape a keeper is worth is an item');
+  const allRecords = Object.values(crateData.bins).flatMap((b) => b.records);
+  check(new Set(allRecords.map((r) => r.id)).size === allRecords.length, 'crates: no record is in two bins');
+  for (const [id, bin] of Object.entries(crateData.bins)) {
+    check(bin.records.length >= 3 && bin.records.filter((r) => r.keeper).length === 1, `crates: ${id} has three records or more, and one worth having`);
+    for (const r of bin.records) check(coverNames.includes(r.cover) && r.title.length <= 80 && r.note.length <= 110, `crates: ${id}/${r.id} has a drawn cover and text that fits`);
+    const at = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`{"crate":"${id}"}`));
+    check(at.length === 1, `crates: ${id} is in one place`);
+  }
+  for (const t of ['GUY PUNCHES MIRROR', 'BALLADS ABOUT LOVING', "LIEUTENANT PAPRIKA'S OVERSTIMULATED COKE HEAD BAND", "NEVER MIND THE SEX PISTOLS, HERE'S A MIXTAPE I STOLE FROM A TEENAGER", 'THE SCHWAG', 'STINKTON', 'WORM HEAD']) {
+    check(allRecords.filter((r) => r.title === t && !r.by && !r.keeper).length === 1, `crates: Lucky's record is in a bin, as Lucky named it: ${t}`);
+  }
+
   // The lyric sheet (STORY_BIBLE.md "The whole game"): each chapter that has lines has one quiet moment, in one script.
   const lyricDefs = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'lyrics.json'), 'utf8')).chapters;
   for (const c of lyricDefs) {

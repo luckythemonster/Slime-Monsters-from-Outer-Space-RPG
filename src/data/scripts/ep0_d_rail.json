@@ -542,7 +542,7 @@
   "npc_en_bin_punk": [ { "say": "PUNK A TO Z. Every band you have heard of, and four you haven't,\nfiled under the one you have.", "who": "narrator" } ],
   "npc_en_bin_hardcore": [ { "say": "HARDCORE. Alphabetized by how fast. Nobody agrees.", "who": "narrator" } ],
   "npc_en_bin_ska": [ { "say": "SKA. Someone has written: IT'S COMING BACK.\nSomeone else: IT NEVER CAME.", "who": "narrator" } ],
-  "npc_en_dollar_bin": [ { "say": "DOLLAR BIN. THE DENIM BOYS: A NIGHT OF DENIM.\nStill sealed. It will be sealed forever.", "who": "narrator" } ],
+  "npc_en_dollar_bin": [ { "say": "DOLLAR BIN. THE DENIM BOYS: A NIGHT OF DENIM.\nStill sealed. It will be sealed forever.", "who": "narrator" }, { "crate": "ch1" } ],
 
   "npc_en_bin_local": [
     { "if": "flags.hasPalmersFlyer", "then": [

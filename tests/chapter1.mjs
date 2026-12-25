@@ -371,6 +371,9 @@ async function main() {
       } else if (top.type === 'insert') {
         if (top.state === 'open') await press('confirm');
         else await sleep(20);
+      } else if (top.type === 'crate') {
+        if (top.state === 'open') await press(top.keeper ? 'confirm' : top.seen.length < top.count ? 'right' : 'cancel'); // a record bin: flip to the keeper and take it
+        await sleep(40);
       } else if (top.type === 'lyrics') {
         if (top.state === 'open') await press(top.mode === 'write' ? 'confirm' : 'cancel'); // the lyric sheet: the pen writes the line it is on
         await sleep(40);

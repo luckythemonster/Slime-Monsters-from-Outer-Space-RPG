@@ -76,6 +76,11 @@
     ] }
   ],
 
+  "ch04_distro_crate": [
+    { "say": "A crate by the merch table. DISTRO, in marker. Everything a dollar. Nobody is taking dollars.", "who": "narrator" },
+    { "crate": "ch4" }
+  ],
+
   "ch04_kurt_crate": [
     { "say": "A crate of records with no labels.", "who": "narrator" },
     { "if": "inventory.has('mystery_7inch')", "then": [

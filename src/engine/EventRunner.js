@@ -4,6 +4,7 @@
 import { ensureCovers, setCover } from './Covers.js';
 import { ensurePhotos, takePhoto } from './Photos.js';
 import { ensureLyricVars, lyricChoices, lyricOf, writeLyric } from './Lyrics.js';
+import { crateView, sawRecords, keepRecord } from './Crates.js';
 import { services } from './services.js';
 import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
@@ -24,7 +25,7 @@ export const COMMANDS = new Set([
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
-  'photo', 'lyric', 'nextChapter',
+  'photo', 'lyric', 'nextChapter', 'crate',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -604,6 +605,22 @@ export class EventRunner {
     if (!lines.length || lyricOf(this.state, data, n) || typeof this.ui.lyricWrite !== 'function') return;
     const index = await this.ui.lyricWrite(n, lines, (data.lyrics && data.lyrics.title) || 'LYRICS');
     if (index >= 0) writeLyric(this.state, data, n, index);
+  }
+
+  /**
+   * {"crate": "ch1"}: a record bin (engine/Crates.js, ui/CrateBin.js). The player flips through it. Taking the one
+   * record worth having gives what it is worth and takes it out of the bin.
+   */
+  async cmd_crate(arg) {
+    const id = String(arg && typeof arg === 'object' ? arg.bin : arg);
+    const data = services.data || {};
+    const bin = crateView(this.state, data, id);
+    if (!bin || !bin.records.length || typeof this.ui.crate !== 'function') return;
+    const out = await this.ui.crate(bin);
+    if (!out) return;
+    sawRecords(this.state, data, id, out.seen);
+    const got = out.take ? keepRecord(this.state, data, id, out.take) : null;
+    if (got && got.item) await this.exec([{ give: { item: got.item, toast: got.toast } }], {});
   }
 
   /** {"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"|"flyer"} (E8) */
