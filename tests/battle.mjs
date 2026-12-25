@@ -180,6 +180,23 @@ async function main() {
     await waitMenu('command');
     await page.waitForTimeout(120);
     await shot('battle_command');
+    // The two windows at the bottom have air in them: nothing comes within 6 px of an edge, and in the party window a
+    // seven-letter name, three digits of HP and AMP keep 6 px apart.
+    const air = await ev(() => {
+      const h = window.__slime.services.battle.hud;
+      const inside = (o, w) => o.x - o.width * o.originX - w.x >= 6 && w.x + w.w - (o.x + o.width * (1 - o.originX)) >= 6;
+      const cmd = { x: h.commandWin.x, w: h.commandWin.fullW }, st = { x: h.statusWin.x, w: h.statusWin.fullW };
+      const row = h.statusRows[0];
+      row.name.setText('PHOENIX'); row.hp.setText('888'); row.amp.setText('88');
+      const left = (t) => t.x - t.width * t.originX, right = (t) => left(t) + t.width;
+      const out = {
+        command: h.activeMenu.labels.every((l) => inside(l, cmd)), status: [row.name, row.hp, row.amp].every((t) => inside(t, st)),
+        nameToHp: left(row.hp) - right(row.name), hpToAmp: left(row.amp) - right(row.hp), apart: st.x >= cmd.x + cmd.w,
+      };
+      h.refreshStatus();
+      return out;
+    });
+    check('battle: the command and party windows keep their text off the edges and the columns apart', air.command && air.status && air.apart && air.nameToHp >= 6 && air.hpToAmp >= 6, air);
     const hudState = await ev(() => {
       const b = window.__slime.services.battle;
       return { round: b.model.round, meter: b.model.meter, order: b.model.getTurnOrder().map((o) => o.uid), actor: b.model.current && b.model.current.uid, bg: b.bg && b.bg.id };
