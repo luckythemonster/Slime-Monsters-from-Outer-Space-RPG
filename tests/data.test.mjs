@@ -348,8 +348,12 @@ group('maps', (check) => {
     }
     for (const l of issue.letters || []) check(typeof l.text === 'string' && typeof l.from === 'string', `zine issue ${issue.n}: a letter and who signed it`);
   }
-  const CH1_ACTS = ['drone', 'slush', 'goose', 'scooter', 'analyst', 'billboard', 'whrnnng', 'thud_thud', 'chorus', 'cop', 'backup_cop', 'folded_arms', 'fare', 'fare_senior', 'fare_trainee', 'unattended_bag', 'pigeon', 'all_hands', 'completist'];
-  check(CH1_ACTS.every((id) => zine.issues[0].reviews[id]), `zine issue 1 reviews every act in Chapter 1 (${CH1_ACTS.filter((id) => !zine.issues[0].reviews[id]).join()})`);
+  const acts = Object.keys(enemies).filter((id) => !id.startsWith('dev_'));
+  check(acts.every((id) => reviewed.has(id)), `the zine reviews every act the game has (${acts.filter((id) => !reviewed.has(id)).join()})`);
+  check((zine.issues || []).map((i) => i.chapter).join() === '1,2,3,4,5,6', 'an issue for each chapter that is built');
+  const letters = (zine.issues || []).map((i) => (i.letters || []).length).join();
+  check(letters === '0,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
+  check(zine.issues.every((i) => Object.values(i.reviews).concat((i.shows || []).flatMap((x) => [x.great, x.fine, x.rough])).every((t) => !/\bjar\b/i.test(t))), 'no review says it either');
   // The route goes around (docs/STORY_BIBLE.md "The whole game"): on every road, the exits for Omaha and Chicago are closed.
   for (const road of ['ch02_lanes']) {
     const m = maps[road];

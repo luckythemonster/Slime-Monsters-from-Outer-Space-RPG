@@ -468,6 +468,7 @@ group('the zine: an issue a chapter, a review for every act the band has met', (
   // A save from before the zine: the chapter it finished has no record, so the issue prints everything.
   const old = new GameState(gameData, null).fromJSON({ ...JSON.parse(JSON.stringify(st.toJSON())), chapter: 2, vars: {} });
   const oldOne = zinePage(old, zine, enemies).issues[0];
+  check(noteShow(st, zine, { encounterId: 'ch06_sludge_duel', enemies: ['kurt'], result: 'lose', down: 0 }) === 'great' && noteShow(st, zine, { encounterId: 'ch06_sludge_duel', enemies: ['kurt'], result: 'lose', down: 3 }) === 'rough', 'a show nobody can win is graded on how the band held up');
   check(old.vars.zine.since === 2 && oldOne.reviews.length === Object.keys(zine.issues[0].reviews).length && oldOne.shows.length === 2 && oldOne.shows.every((s) => s.grade === 'fine'), 'an old save gets the whole back issue, every show fine');
 });
 
