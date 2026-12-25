@@ -32,6 +32,7 @@ Everything story for Chapter 12 lives here: the beats, the build plan, the sideq
   PunX Fest II, below. The credits carry the ledger's total (GROSS, then NET: $0.00) and Phoenix's count ("My brain
   thinks": the number; "I think": 1).
 - **Art rule:** the photo collage is implied, never named, and uses no real person's likeness.
+- **The gallery.** *(canon, Lucky)* The Paywall gallery hangs what the band lost in Disc 1, as art, with prices: the apartment door, the guitar case, the sign from Palmer's. Trunk bought the debris.
 
 ## Sidequests
 

@@ -173,6 +173,8 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Phoenix's count | a counter on every `say` of Phoenix's that opens "My brain thinks" | the count, running; the shipped lines counted from the data | the credits; "I think": 1 |
 | Zerkel Pit PunX Fest II | a bill screen; every act's fight callable outside its chapter; the lot as a map | nothing, if act fights stay self-contained | after the Ch 12 credits |
 
+Lucky also picked one thing for each of Chapters 8 to 12. Each is in its chapter's brief and goes into that chapter's spec: the tooth-radio and the poster (8), try before you can't buy (9), FREEZING (10), the cell block (11), the gallery (12).
+
 ### Sidequest systems
 
 | Thing | First needed | Notes |

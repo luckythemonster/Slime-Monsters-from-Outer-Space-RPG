@@ -45,6 +45,7 @@ Everything story for Chapter 9 lives here: the beats, the build plan, the sidequ
   The tab from the hydrant flyer: with it, the line under LUCKY: COME HOME ("Under the billboard", in Story and in Sidequests).
 - **Never cut:** UNIT 3. NOW LEASING. The missing billboard and the four bolts. The clipping left on the carpet.
 - **Lucky decides:** whether invoices take real money (bible open question 4).
+- **Try before you can't buy.** *(canon, Lucky)* Planet California has the best gear in the game behind glass, at prices nobody can meet. The band can demo one piece for one fight. The deposit is not returned.
 
 ## Sidequests
 

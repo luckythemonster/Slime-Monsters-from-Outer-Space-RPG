@@ -31,6 +31,7 @@ Everything story for Chapter 8 lives here: the beats, the build plan, the sidequ
   "Sidequests" below.
 - **In hand:** `kurt_map`, Kurt as the vehicle (`tools/sprites/kurt_map.txt`, 32x48, the same anims as
   `van_map`). Nothing uses it yet.
+- **The tooth-radio and the poster.** *(canon, Lucky)* Kurt's tooth is the hub's radio: Vanguard bulletins, Shannon, static. From here the band is wanted, and the poster is on every corkboard. The bounty is lower than the Pothole Invoice.
 
 ## Sidequests
 
