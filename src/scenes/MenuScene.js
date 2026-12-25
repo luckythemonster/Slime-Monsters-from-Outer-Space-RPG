@@ -14,6 +14,7 @@ import { services } from '../engine/services.js';
 import { audioCall } from '../engine/Audio.js';
 import { EQUIP_SLOTS, isLocked } from '../engine/Party.js';
 import { riffs as RIFFS } from '../engine/battle/data.js';
+import { coverFor, ensureCovers } from '../engine/Covers.js';
 import { isBenched } from '../engine/battle/setup.js';
 import { BENCH_NOTE, benchNoteVar } from '../engine/EventRunner.js';
 import { isEmptied, EMPTIED, EMPTIED_HINT } from '../engine/Collision.js';
@@ -305,6 +306,9 @@ export default class MenuScene extends Phaser.Scene {
     const p = this.state.party;
     const ids = (p.def(m.id).riffs || []).filter((id) => RIFFS[id] && RIFFS[id].kind === 'riff' && !RIFFS[id].node && (RIFFS[id].level || 1) <= p.levelOf(m.id) && (!RIFFS[id].flag || !!this.state.flags[RIFFS[id].flag]));
     for (const [id, r] of Object.entries(RIFFS)) if (r.kind === 'riff' && r.node && r.who === m.id && (m.nodes || []).includes(r.node)) ids.push(id);
+    // The band's cover is on the page of whoever plays it.
+    const cover = coverFor(ensureCovers(this.state, RIFFS), RIFFS, m.id);
+    if (cover) ids.push(cover);
     return ids;
   }
 

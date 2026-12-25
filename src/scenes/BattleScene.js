@@ -1025,7 +1025,9 @@ export default class BattleScene extends Phaser.Scene {
         // A timed riff waits for one more confirm, and the press is judged against the crash.
         if (e.timed) {
           this.lastJudge = null;
-          const timing = await this.timedPress(actor);
+          this.lateRiff = !!e.late;
+          const timing = await this.timedPress(actor, e.late && !this.swung ? 'Confirm late. A third behind the crash.' : null);
+          this.lateRiff = false;
           // `clean`: the press was on the beat in a swung fight. The fight's script has a line for it.
           return { cmd: 'riff', riff: e.id, target: t, timing, ...(this.lastJudge && this.lastJudge.result === 'clean' ? { clean: true } : {}) };
         }
@@ -1290,6 +1292,13 @@ export default class BattleScene extends Phaser.Scene {
     if (this.model && this.model.judge === 'cycle') return this.clock.judgeCycle(mode);
     // A swung fight: every timed riff is judged on the late window (CH04_DESIGN.md "Swing").
     if (this.swung && this.songClock) return this.songClock.judgeSwing(mode);
+    // A riff that is played late (the SWING cover): the target is a third of a bar behind the crash.
+    if (this.lateRiff) {
+      const info = this.clock.read();
+      const windowMs = TIMING_WINDOWS[mode] ?? TIMING_WINDOWS.normal;
+      const offsetMs = Math.abs(info.inBar - info.barMs / 3);
+      return { result: offsetMs <= windowMs ? 'on' : 'off', offsetMs, windowMs, late: true };
+    }
     if (!(this.model && this.model.drummerDrift)) return this.clock.judge(mode);
     const info = this.clock.read();
     const now = info.bar * info.barMs + info.inBar;

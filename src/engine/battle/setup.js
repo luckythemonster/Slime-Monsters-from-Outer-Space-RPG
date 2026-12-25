@@ -9,6 +9,7 @@ import { makeRng } from './rng.js';
 import { meterCarryover } from './formulas.js';
 import { BATTLE_SCRIPTS } from './scripts/index.js';
 import { noteShow } from '../Zine.js';
+import { ensureCovers, learnCover } from '../Covers.js';
 import { STAT_KEYS, EQUIP_SLOTS, levelStats } from '../Party.js';
 
 // The stat list and the level→base-stats rule live in Party.js (one source of truth); re-exported
@@ -196,6 +197,7 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
   const stateLocks = STATE_LOCKS.filter((l) => flags[l.flag] && !(l.unless && flags[l.unless]) && (!l.and || flags[l.and]))
     .map(({ cmd, riff, sound, reason }) => ({ cmd, riff, sound, reason }));
   if (stateLocks.length) enc.locks = [...(enc.locks || []), ...stateLocks];
+  ensureCovers(state, bundle.riffs);
   return new BattleModel({ encounter: enc, encounterId, party, data: bundle, inventory, rng, meter: startMeter, flags: state.flags, vars: state.vars, words: state.words, script, money: state.money, difficulty, noise: word });
 }
 
@@ -249,6 +251,11 @@ export function applyResults(state, model) {
     result, down: model.party().filter((c) => !c.guest && c.ko).length, cuesHit: (model.stats || {}).cuesHit || 0, cuesMissed: (model.stats || {}).cuesMissed || 0,
   });
   const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed], ringing: ringsAfter(state, model) };
+  // A cover (engine/Covers.js): beating the act it comes from teaches it.
+  if (result === 'win') {
+    const cover = learnCover(state, model.data.riffs, model.encounterId);
+    if (cover) summary.cover = cover;
+  }
   if (result === 'win' && model.rewards) {
     const r = model.rewards;
     summary.xp = r.xp; summary.money = r.money;

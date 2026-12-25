@@ -5,6 +5,7 @@ import { Inventory } from './Inventory.js';
 import { SAVE_PREFIX, SAVE_SLOTS } from '../config.js';
 import { bump, ensureStats, logMoney, noteLine } from './Stats.js';
 import { ensureZine } from './Zine.js';
+import { ensureCoverVars } from './Covers.js';
 
 export const SAVE_VERSION = 2;
 
@@ -137,6 +138,7 @@ export class GameState {
     if (s.vars) Object.assign(this.vars, s.vars);
     ensureStats(this);
     ensureZine(this);
+    ensureCoverVars(this);
     return this;
   }
 
@@ -242,6 +244,7 @@ export class GameState {
     this.money = obj.money || 0;
     ensureStats(this);
     ensureZine(this);
+    ensureCoverVars(this);
     this.party.fromJSON(obj.party, obj.roster);
     this.inventory.fromJSON(obj.inventory);
     this.meter = obj.meter || 0;

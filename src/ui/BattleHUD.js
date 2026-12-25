@@ -1244,6 +1244,7 @@ export default class BattleHUD {
     // An encounter's own line under the money ("Nobody here carries cash.").
     if (model.encounter && model.encounter.rewardLine) push(model.encounter.rewardLine, COLORS.text);
     for (const d of summary.drops) push(`Got ${(items[d] || equip[d] || { name: d }).name}`, COLORS.green);
+    if (summary.cover) push(`Learned a cover: ${((model.data.riffs || {})[summary.cover] || { name: summary.cover }).name.toUpperCase()}`, COLORS.yellow);
     for (const up of summary.levelups) {
       // A member on the bench levels too (Sticky with the amp): the name comes from the record.
       push(`${(model.find(up.who) || (model.data.characters || {})[up.who] || { name: up.who }).name} LV ${up.to}!`, COLORS.pink);

@@ -11,6 +11,7 @@
 //   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
 //      group; WARP comes back to the last map.
 //   H. Closing takes every window with it, and a new save starts with fresh cursors.
+//   J. The clipboard's COVER row: pick a cover, and the cursor comes back to the row.
 //   I. The Zine row: Δ TRANSMISSION opens on its newest issue, turns back to the first, scrolls, and comes back to its row.
 // Zero console errors throughout. Builds with Vite unless EXPLORE_KEEP_DIST=1. Prints one JSON line.
 //
@@ -244,6 +245,37 @@ async function main() {
     p = await until('back on the list', (q) => q.top && q.top.type === 'menu');
     check('I putting it away comes back to the Zine row', p.on === 'Zine', p.on);
     await key('KeyX');
+
+    // ---- J: the COVER row on the clipboard ----
+    await closed('J the menu is away');
+    await page.evaluate(async () => { await window.__slime.warp('dev_ext', 3, 4, 'up'); return true; });
+    await closed('J the dev room');
+    const clipboard = async (label) => {
+      for (let i = 0; i < 200; i++) {
+        const q = await P();
+        if (q.top && q.top.type === 'menu' && q.top.state === 'open' && q.top.labels.includes('DECLINE')) return q;
+        await key('KeyZ');
+      }
+      throw new Error(`timed out: ${label}`);
+    };
+    p = await clipboard('J the clipboard');
+    const cover = () => page.evaluate(() => ({ cover: window.__slime.state.vars.cover, covers: [...window.__slime.state.vars.covers] }));
+    let c = await cover();
+    check('J a Chapter 5 save has learned three covers, and the last is in the slot', c.covers.join() === 'siren,shhhh,swing' && c.cover === 'swing', c);
+    check('J the clipboard has a COVER row under DECLINE', p.top.labels[p.top.labels.length - 1] === 'COVER: SWING' && p.top.labels[p.top.labels.length - 2] === 'DECLINE', p.top.labels);
+    for (let i = 0; i < p.top.labels.length && !(await P()).on.startsWith('COVER'); i++) await key('ArrowDown');
+    await key('KeyZ');
+    p = await until('J the covers', (q) => q.top && q.top.type === 'menu' && q.top.state === 'open' && q.top.labels.join() === 'SIREN,SHHHH,SWING');
+    check('J the list opens on the one in the slot', p.on === 'SWING' && /Phoenix/.test(p.hint || ''), [p.on, p.hint]);
+    await shot('menus_cover');
+    await key('ArrowUp', 2);
+    await key('KeyZ');
+    p = await until('J back on the clipboard', (q) => q.top && q.top.type === 'menu' && q.top.state === 'open' && q.top.labels.includes('DECLINE'));
+    c = await cover();
+    check('J SIREN is in the slot, the row says so, and the cursor is still on it', c.cover === 'siren' && p.on === 'COVER: SIREN', [c, p.on]);
+    await key('KeyX');
+    for (let i = 0; i < 100; i++) { const q = await P(); if (q.scene === 'Explore' && q.idle && !q.top) break; await key('KeyZ'); }
+    await closed('J the clipboard is away');
     const errs = (await P()).errors.concat(g.failures, g.consoleMessages.filter((m) => m.type === 'error').map((m) => m.text));
     check('zero console errors', errs.length === 0, errs);
   } catch (err) {

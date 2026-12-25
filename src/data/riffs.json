@@ -1246,5 +1246,10 @@
     "target": "self",
     "selfStatus": {"id": "RESOLVED", "turns": 3},
     "desc": "ATK up 3. DEF stays where it is."
-  }
+  },
+  "siren": {"name": "Siren", "kind": "riff", "who": "lucky", "cover": {"from": "ch02_riot_solo", "chapter": 2}, "amp": 5, "freq": "NOISE", "pow": 90, "target": "allEnemies", "status": {"id": "DAZED", "chance": 30, "turns": 1}, "desc": "Cover. All enemies. 30% DAZED."},
+  "shhhh": {"name": "Shhhh", "kind": "riff", "who": "diego", "cover": {"from": "ch03_tantrum", "chapter": 3}, "amp": 4, "target": "enemy", "silent": true, "alwaysHit": true, "status": {"id": "HUSHED", "chance": 100, "turns": 2}, "desc": "Cover. One enemy: no NOISE for 2. Silent."},
+  "swing": {"name": "Swing", "kind": "riff", "who": "phoenix", "cover": {"from": "ch04_bring_it_back", "chapter": 4}, "amp": 5, "freq": "LOW", "pow": 160, "target": "enemy", "timed": true, "late": true, "desc": "Cover. Timed. Land it late: a crit."},
+  "audit": {"name": "Audit", "kind": "riff", "who": "phoenix", "cover": {"from": "ch05_the_audit", "chapter": 5}, "amp": 4, "freq": "LOW", "pow": 60, "target": "enemy", "removeBuff": "strongest", "desc": "Cover. Reads one enemy's buffs. Strikes the strongest."},
+  "deductible": {"name": "Deductible", "kind": "riff", "who": "sticky", "cover": {"from": "ch06_adjuster", "chapter": 6}, "amp": 6, "target": "party", "bandStatus": {"id": "COVERED", "turns": 2}, "desc": "Cover. For 2 rounds the first 10 of every hit on the band does nothing."}
 }

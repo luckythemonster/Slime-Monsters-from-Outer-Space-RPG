@@ -10,6 +10,7 @@ import start from '../data/start.json';
 import shops from '../data/shops.json';
 import tabs from '../data/tabs.json';
 import zine from '../data/zine.json';
+import riffs from '../data/riffs.json';
 
 const mapModules = import.meta.glob('/src/data/maps/*.json', { eager: true, import: 'default' });
 const scriptModules = import.meta.glob('/src/data/scripts/*.json', { eager: true, import: 'default' });
@@ -31,6 +32,7 @@ const pngUrls = import.meta.glob('/assets/generated/*.png', { eager: true, query
  * @property {object} start
  * @property {object} shops shops.json
  * @property {object} tabs tabs.json: the sidequest tabs and LINER NOTES credits the TABS page lists (engine/Tabs.js)
+ * @property {object} riffs riffs.json: every riff, the covers among them (engine/Covers.js)
  * @property {object} zine zine.json: every issue of Δ TRANSMISSION, the bestiary (engine/Zine.js)
  * @property {Record<string, object>} npcs merged src/data/npcs/*.json (non-party speakers)
  * @property {Record<string, object>} speakers npcs + characters.json entries, keyed by `say.who`
@@ -90,7 +92,7 @@ export function loadData() {
 
   const assetUrl = (file) => pngUrls[`/assets/generated/${file}`] || null;
 
-  registry = { characters, items, equipment, enemies, encounters, start, shops, tabs, zine, npcs, speakers, maps, scripts, manifest, assetUrl };
+  registry = { characters, items, equipment, enemies, encounters, start, shops, tabs, zine, riffs, npcs, speakers, maps, scripts, manifest, assetUrl };
   return registry;
 }
 

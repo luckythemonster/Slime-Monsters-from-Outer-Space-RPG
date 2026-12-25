@@ -5,6 +5,7 @@
 //   node tests/battle.test.mjs
 //   MC_RUNS=200 node tests/battle.test.mjs      (default 200 runs per cell)
 
+import { allCovers, ensureCovers, learnCover, setCover } from '../src/engine/Covers.js';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -234,7 +235,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 88, `riff entries (24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 93, `riff entries (five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -5269,6 +5270,74 @@ group('ch6: what the fights cost', (check) => {
     const hits = cell('ch06_sludge_duel', 'only hits', ch6Big, { difficulty }), care = cell('ch06_sludge_duel', 'careful', ch6Careful, { difficulty });
     check(hits.winPct === 100 && care.winPct === 100 && care.hpCostPct <= hits.hpCostPct, `the Duel on ${difficulty}: ${100 - hits.hpCostPct}% left hitting, ${100 - care.hpCostPct}% left careful`);
   }
+});
+
+group('covers: one slot, five moves (docs/PROGRESSION.md "Covers")', (check) => {
+  const riffs = data.riffs;
+  check(allCovers(riffs).join() === 'siren,shhhh,swing,audit,deductible' && allCovers(riffs).every((id) => !riffs[id].level && !riffs[id].node && data.encounters[riffs[id].cover.from]), 'five covers, one a chapter from 2 to 6, each from a fight that exists, none in a tree');
+  // The slot: the cover is on the list of whoever plays it, and nobody else's.
+  const band = () => [seed('lucky', 12), seed('phoenix', 12), seed('diego', 12), ST(12)];
+  const none = ch3({ party: band(), enemyIds: ['goose'] });
+  none.start();
+  check(!none.party().some((c) => none.knownRiffs(c).some((id) => riffs[id].cover)), 'an empty slot: nobody has a cover');
+  const m = ch3({ party: band(), enemyIds: ['goose', 'goose'], vars: { cover: 'siren' } });
+  m.start();
+  check(m.knownRiffs(m.find('lucky')).includes('siren') && !m.knownRiffs(m.find('phoenix')).includes('siren') && m.riffMenu('lucky').some((r) => r.id === 'siren'), 'SIREN in the slot is on Lucky\'s RIFF list');
+  m.find('lucky').amp = 9;
+  const from = m.events.length;
+  check(m.act('lucky', { cmd: 'riff', riff: 'siren' }) && ofType(m, 'damage', from).filter((e) => !e.miss).length >= 1 && ofType(m, 'damage', from).length === 2, 'SIREN hits every enemy');
+  // SHHHH: a NOISE move does not come out for two rounds, and it makes no noise itself.
+  const h = ch3({ party: band(), enemyIds: ['riot_drone'], vars: { cover: 'shhhh' } });
+  h.start();
+  const drone = h.living('enemy')[0];
+  check(h.act('diego', { cmd: 'riff', riff: 'shhhh', target: drone.uid }) && hasStatus(drone, 'HUSHED'), 'SHHHH hushes one enemy');
+  const lucky = h.find('lucky');
+  const hp = lucky.hp;
+  let at = h.events.length;
+  check(h.doSkill(drone, { skill: 'zap', target: [lucky.uid], locked: true }) === true && lucky.hp === hp && textsOf(h, at).some((t) => /Nothing comes out/.test(t)), 'its ZAP does not come out, and the turn is spent');
+  check(h.doSkill(drone, { skill: 'bump', target: [lucky.uid] }) === true && lucky.hp < hp, 'a move that is not NOISE still lands');
+  // AUDIT: reads the buffs out, strikes the strongest.
+  const a = ch3({ party: band(), enemyIds: ['goose'], vars: { cover: 'audit' } });
+  a.start();
+  const goose = a.living('enemy')[0];
+  a.inflict(goose, 'BASS_UP', 3); a.inflict(goose, 'BRISTLING', 3);
+  at = a.events.length;
+  a.find('phoenix').amp = 9;
+  check(a.act('phoenix', { cmd: 'riff', riff: 'audit', target: goose.uid }), 'AUDIT plays');
+  check(!a.isAlive(goose) || (!hasStatus(goose, 'BRISTLING') && hasStatus(goose, 'BASS_UP') && textsOf(a, at).some((t) => /BASS UP, BRISTLING|BRISTLING, BASS UP/.test(t)) && textsOf(a, at).includes('BRISTLING: struck.')), `it reads both and strikes BRISTLING, the bigger one: ${textsOf(a, at).join(' / ')}`);
+  // DEDUCTIBLE: the first 10 of every hit on the band does nothing, for two rounds.
+  const d = ch3({ party: band(), enemyIds: ['goose'], vars: { cover: 'deductible' } });
+  d.start();
+  d.find('sticky').amp = 9;
+  check(d.act('sticky', { cmd: 'riff', riff: 'deductible' }) && d.party().every((c) => hasStatus(c, 'COVERED')), 'DEDUCTIBLE covers the whole band');
+  const l = d.find('lucky');
+  const h0 = l.hp;
+  d.damage(l, 25, { by: 'goose' });
+  check(h0 - l.hp === 15, `a hit of 25 does 15 (${h0 - l.hp})`);
+  at = d.events.length;
+  d.damage(l, 8, { by: 'goose' });
+  check(h0 - l.hp === 15 && ofType(d, 'damage', at).some((e) => e.zero) && textsOf(d, at).includes('Below the deductible.'), 'and a hit of 8 does nothing, and says so');
+  // SWING: timed, and marked late for the scene's judge.
+  const w = ch3({ party: [seed('lucky', 12), seed('phoenix', 12), seed('warner', 12)], enemyIds: ['t_big'], vars: { cover: 'swing' } });
+  w.start();
+  const row = w.riffMenu('phoenix').find((r) => r.id === 'swing');
+  check(row && row.timed && row.late && !row.disabled, 'SWING is a timed riff that lands late, and it needs a drummer');
+  w.find('phoenix').amp = 9;
+  at = w.events.length;
+  w.act('phoenix', { cmd: 'riff', riff: 'swing', target: w.living('enemy')[0].uid, timing: 'on' });
+  check(ofType(w, 'damage', at).some((e) => e.crit), 'landed late, it is a crit');
+  // Learning: beating the act teaches its cover, once, and an empty slot takes it.
+  const st = ch2State();
+  check(Array.isArray(st.vars.covers) && st.vars.covers.length === 0 && st.vars.cover === null, 'a new save has no covers');
+  check(learnCover(st, riffs, 'ch02_riot_solo') === 'siren' && st.vars.cover === 'siren' && learnCover(st, riffs, 'ch02_riot_solo') === null, 'the Riot Solo teaches SIREN, once, into the empty slot');
+  check(learnCover(st, riffs, 'ch03_tantrum') === 'shhhh' && st.vars.cover === 'siren' && st.vars.covers.join() === 'siren,shhhh', 'a second cover is learned and the slot keeps what it holds');
+  check(setCover(st, 'shhhh') && st.vars.cover === 'shhhh' && !setCover(st, 'audit'), 'the slot takes a learned cover, and only a learned one');
+  check(learnCover(st, riffs, 'ch04_great_big_thing') === null, 'Alibi\'s cannot be learned');
+  const old = ch2State();
+  delete old.vars.covers; delete old.vars.cover;
+  old.flags.ch2Complete = true; old.flags.ch3Complete = true;
+  ensureCovers(old, riffs);
+  check(old.vars.covers.join() === 'siren,shhhh' && old.vars.cover === 'shhhh', 'a save from before covers learns the ones its finished chapters gave');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);
