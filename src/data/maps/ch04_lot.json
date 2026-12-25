@@ -100,7 +100,41 @@
       "y": 8,
       "facing": "right",
       "behavior": "static",
-      "script": "ch04_lot_crowd"
+      "script": "ch04_lot_crowd",
+      "condition": "!vars.merch.ch4"
+    },
+    {
+      "id": "lot_a_slime",
+      "type": "npc",
+      "sprite": "lot_band_slime",
+      "x": 4,
+      "y": 8,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch04_lot_crowd",
+      "condition": "vars.merch.ch4 == 'slime'"
+    },
+    {
+      "id": "lot_a_sky",
+      "type": "npc",
+      "sprite": "lot_band_sky",
+      "x": 4,
+      "y": 8,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch04_lot_crowd",
+      "condition": "vars.merch.ch4 == 'sky'"
+    },
+    {
+      "id": "lot_a_brain",
+      "type": "npc",
+      "sprite": "lot_band_brain",
+      "x": 4,
+      "y": 8,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch04_lot_crowd",
+      "condition": "vars.merch.ch4 == 'brain'"
     },
     {
       "id": "lot_b",
@@ -140,7 +174,41 @@
       "y": 11,
       "facing": "left",
       "behavior": "static",
-      "script": "ch04_lot_crowd"
+      "script": "ch04_lot_crowd",
+      "condition": "!vars.merch.ch4"
+    },
+    {
+      "id": "lot_e_slime",
+      "type": "npc",
+      "sprite": "lot_band_slime",
+      "x": 25,
+      "y": 11,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_lot_crowd",
+      "condition": "vars.merch.ch4 == 'slime'"
+    },
+    {
+      "id": "lot_e_sky",
+      "type": "npc",
+      "sprite": "lot_band_sky",
+      "x": 25,
+      "y": 11,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_lot_crowd",
+      "condition": "vars.merch.ch4 == 'sky'"
+    },
+    {
+      "id": "lot_e_brain",
+      "type": "npc",
+      "sprite": "lot_band_brain",
+      "x": 25,
+      "y": 11,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch04_lot_crowd",
+      "condition": "vars.merch.ch4 == 'brain'"
     },
     {
       "id": "lot_f",

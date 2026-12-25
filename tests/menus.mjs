@@ -11,6 +11,7 @@
 //   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
 //      group; WARP comes back to the last map.
 //   H. Closing takes every window with it, and a new save starts with fresh cursors.
+//   K. The merch table: three designs, and Lot C wears the one that was picked.
 //   J. The clipboard's COVER row: pick a cover, and the cursor comes back to the row.
 //   I. The Zine row: Δ TRANSMISSION opens on its newest issue, turns back to the first, scrolls, and comes back to its row.
 // Zero console errors throughout. Builds with Vite unless EXPLORE_KEEP_DIST=1. Prints one JSON line.
@@ -276,6 +277,26 @@ async function main() {
     await key('KeyX');
     for (let i = 0; i < 100; i++) { const q = await P(); if (q.scene === 'Explore' && q.idle && !q.top) break; await key('KeyZ'); }
     await closed('J the clipboard is away');
+
+    // ---- K: the merch table ----
+    await page.evaluate(async () => { const s = window.__slime; s.state.set('vars.merch', {}); await s.warp('ch04_grounds', 13, 9, 'up'); return true; });
+    await closed('K the grounds');
+    const money0 = (await P()).money;
+    for (let i = 0; i < 100; i++) { const q = await P(); if (q.top && q.top.type === 'menu' && q.top.state === 'open' && q.top.labels.includes('Not yet')) break; await key('KeyZ'); }
+    p = await P();
+    check('K the band\'s table offers three designs and a way out', p.top && p.top.labels.join('|') === 'WE ARE ALL SLIME|THEY CAME FROM THE SKY|MY BRAIN THINKS|Not yet', p.top && p.top.labels);
+    await shot('menus_merch');
+    await key('ArrowDown');
+    await key('KeyZ');
+    for (let i = 0; i < 100; i++) { const q = await P(); if (q.scene === 'Explore' && q.idle && !q.top && !q.toast) break; await key('KeyZ'); }
+    p = await P();
+    const merch = await page.evaluate(() => ({ ...window.__slime.state.vars.merch }));
+    check('K the second one is picked, and three sold', merch.ch4 === 'sky' && p.money === money0 + 15, [merch, p.money - money0]);
+    await page.evaluate(async () => { await window.__slime.warp('ch04_lot', 14, 2, 'down'); return true; });
+    await closed('K Lot C');
+    const lot = await page.evaluate(() => [...window.__slime.explore().entities.values()].filter((e) => e.def && /^lot_[a-f](_|$)/.test(e.def.id)).map((e) => `${e.def.id}:${e.def.sprite}`).sort());
+    check('K two people in Lot C are wearing it', lot.length === 6 && lot.includes('lot_a_sky:lot_band_sky') && lot.includes('lot_e_sky:lot_band_sky'), lot);
+    await shot('menus_merch_lot');
     const errs = (await P()).errors.concat(g.failures, g.consoleMessages.filter((m) => m.type === 'error').map((m) => m.text));
     check('zero console errors', errs.length === 0, errs);
   } catch (err) {

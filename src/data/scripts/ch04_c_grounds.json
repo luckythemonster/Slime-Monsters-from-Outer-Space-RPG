@@ -23,6 +23,36 @@
     { "say": "OPENING ROUND, SIDE STAGE: SLIME MONSTERS FROM OUTER SPACE v. THE POOPOOPEEPEE MAN.", "who": "narrator" }
   ],
 
+  "ch04_band_table": [
+    { "if": "vars.merch.ch4", "then": [
+      { "say": "The band's table. Shirts, $5. The stack is shorter than it was.", "who": "narrator" },
+      { "end": true }
+    ] },
+    { "say": "The folding table. Sticky has a box of blank shirts, one screen and one can of ink.", "who": "narrator" },
+    { "say": "My brain thinks we get one design. My brain thinks the screen was not free.", "who": "phoenix", "portrait": "phoenix_deadpan" },
+    { "choice": [
+      { "text": "WE ARE ALL SLIME", "then": [
+        { "set": { "vars.merch.ch4": "slime" } },
+        { "run": "ch04_band_table_sold" }
+      ] },
+      { "text": "THEY CAME FROM THE SKY", "then": [
+        { "set": { "vars.merch.ch4": "sky" } },
+        { "run": "ch04_band_table_sold" }
+      ] },
+      { "text": "MY BRAIN THINKS", "then": [
+        { "set": { "vars.merch.ch4": "brain" } },
+        { "run": "ch04_band_table_sold" }
+      ] },
+      { "text": "Not yet" }
+    ] }
+  ],
+
+  "ch04_band_table_sold": [
+    { "sfx": "item" },
+    { "say": "Sticky pulls the first one. It is crooked. They are all going to be crooked.", "who": "narrator" },
+    { "give": { "money": 15, "label": "MERCH", "toast": "Sold three before the ink dried. Got $15." } }
+  ],
+
   "ch04_kurt_table": [
     { "say": "KURT BREEZESTEIN. Nobody is at the table. There is one shirt and an honor box.", "who": "narrator" },
     { "say": "One size. It is a tarp.", "who": "narrator" },

@@ -362,6 +362,15 @@ group('maps', (check) => {
     check(!!from && r.kind === 'riff' && !r.level && !r.node && ['lucky', 'phoenix', 'diego', 'sticky'].includes(r.who) && /^Cover\. /.test(r.desc || ''), `cover ${id}: from a real fight, in no tree, and it says it is a cover`);
     check(!!from && !from.enemies.some((e) => ['kurt', 'pete', 'dad', 'alibi_boss'].includes(e)), `cover ${id}: not from Dad, Kurt, Pete or Alibi`);
   }
+  // The merch table (STORY_BIBLE.md "The whole game"): three designs, and somebody in a later crowd wears each one.
+  const tableScript = JSON.stringify((scripts.ch04_band_table || []));
+  const designs = [...tableScript.matchAll(/"vars\.merch\.ch4":"(\w+)"/g)].map((m) => m[1]);
+  check(designs.length === 3 && new Set(designs).size === 3, `the Chapter 4 table offers three designs (${designs.join()})`);
+  for (const d of designs) {
+    const worn = (maps.ch04_lot.entities || []).filter((e) => e.condition === `vars.merch.ch4 == '${d}'`);
+    check(worn.length >= 2 && worn.every((e) => e.sprite === `lot_band_${d}` && manifest[e.sprite]), `two people in Lot C wear the ${d} shirt, and the sheet exists`);
+  }
+  check((maps.ch04_lot.entities || []).filter((e) => e.condition === '!vars.merch.ch4').length === 2, 'and they wear their own until there is one to buy');
   // Van talk (STORY_BIBLE.md "The whole game"): two people, said once, and nobody talks to Bajonka.
   const talks = Object.values(maps).flatMap((m) => (m.chatter || []).filter((c) => c.once).map((c) => ({ map: m.id, ...c })));
   check(talks.length >= 4 && new Set(talks.map((t) => t.once)).size === talks.length && talks.every((t) => /^flags\.vanTalk_\w+$/.test(t.once)), `every van talk has a flag of its own (${talks.map((t) => t.once).join()})`);

@@ -26,6 +26,10 @@ anim: walk_left   frames: 4 10 4 11  fps: 8
 anim: walk_right  frames: 4 10 4 11  fps: 8  flipX: true
 variant: lot_band_b  swap: h=#ff5fd2,u=#d83030,U=#6c2828,n=#d83030
 variant: lot_band_c  swap: h=#f8d820,u=#3c5c9c,U=#24386c,n=#3c5c9c,f=#c89060,F=#7c4c2c
+# The band's shirt, on somebody who bought one (vars.merch.ch4): one variant a design.
+variant: lot_band_slime  swap: u=#39ff8a,U=#1c8c48,n=#39ff8a
+variant: lot_band_sky    swap: h=#ff5fd2,u=#142050,U=#1c0c2c,n=#40e0f0
+variant: lot_band_brain  swap: h=#f8d820,u=#9aa0a8,U=#5c6068,n=#c8ccd4,f=#c89060,F=#7c4c2c
 
 frame 0: down a
 ....k.k..k......
