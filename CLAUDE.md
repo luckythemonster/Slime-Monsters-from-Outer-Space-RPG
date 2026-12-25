@@ -110,6 +110,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   Phoenix's GREGGIN' (Chapter 12) is the same nod, and the same exception.
   A third exception, also Lucky's: W. O. WILLIAMS, one line in David's board log at the VFW (Chapter 8), an
   homage. It is written, never said, and nothing ties it to Sledge, who is an original character.
+  A fourth exception, also Lucky's: Mike IX of Eyehategod, the ninth Mike. He is named and never drawn: a voice
+  behind a door or in the dark, with no sprite and no portrait.
   **A name is not a picture.** This is Lucky's amendment. A real musician's name can be said or written as a
   reference. No on-screen depiction of a real musician ever goes with their real name: no sprite, portrait or
   stand-in carries one, and nothing on screen says who a stand-in stands for. The three exceptions above stand

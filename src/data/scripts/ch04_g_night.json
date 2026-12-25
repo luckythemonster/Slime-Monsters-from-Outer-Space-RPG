@@ -69,6 +69,7 @@
     { "caption": "END OF ARC 1", "ms": 2200, "style": "plain" },
     { "caption": "NEXT: THE ACOUSTIC EMBARGO", "ms": 2200, "style": "plain" },
     { "set": { "flags.ch4Complete": true } },
+    { "photo": 4 },
     { "save": { "prompt": "INITIAL HERE TO END CHAPTER 4", "pages": true } },
     { "title": true }
   ],

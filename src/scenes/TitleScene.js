@@ -6,6 +6,7 @@ import { audioCall } from '../engine/Audio.js';
 import { nextChapterEntry } from '../engine/Chapters.js';
 import { runOptions } from '../ui/Options.js';
 import { slotRows, savedSlots } from '../engine/SaveSlots.js';
+import { latestPhoto } from '../engine/Photos.js';
 import { PIXEL_FONT, WIDTH, HEIGHT, PARAMS, FADE_MS, SAVE_SLOTS, scaleMs } from '../config.js';
 
 const FONT = { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ffffff', resolution: 1, align: 'center' };
@@ -25,9 +26,11 @@ export default class TitleScene extends Phaser.Scene {
     if (!logo) this.add.text(WIDTH / 2, 40, 'SLIME MONSTERS', { ...FONT, color: '#ff5fd2' }).setOrigin(0.5, 0);
     this.add.text(WIDTH / 2, 97, 'FROM OUTER SPACE', { ...FONT, color: '#39ff8a' }).setOrigin(0.5, 0);
     this.add.text(WIDTH / 2, 109, 'A PUNK ROCK JRPG', { ...FONT, color: '#c8ccd4' }).setOrigin(0.5, 0);
-    this.idle('lucky_battle', 40, GROUND_Y + 8);
-    this.idle('bajonka', 236, GROUND_Y + 9, 'sit');
-    this.idle('phoenix_battle', 204, GROUND_Y + 8);
+    // The lineup of the newest save's band photo; Lucky and Phoenix when nobody has finished a chapter.
+    this.lineup = this.newestLineup();
+    const spots = { 1: [40], 2: [40, 204], 3: [18, 48, 204], 4: [18, 48, 194, 222] }[Math.min(4, this.lineup.length)] || [40, 204];
+    this.lineup.slice(0, 4).forEach((key, i) => this.idle(key, spots[i], GROUND_Y + 8));
+    this.idle('bajonka', this.lineup.length > 3 ? 246 : 236, GROUND_Y + 9, 'sit');
     this.add.text(WIDTH / 2, 210, 'Z/ENTER: CONFIRM  X: CANCEL', { ...FONT, color: '#24386c' }).setOrigin(0.5, 0);
     audioCall('playMusic', 'title', { fade: 0.5 });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -36,6 +39,17 @@ export default class TitleScene extends Phaser.Scene {
     });
     markReady(this);
     this.showMenu();
+  }
+
+  /** Battle sheets of the band in the newest save's newest photo, left to right. */
+  newestLineup() {
+    const state = services.state;
+    const chars = (services.data.characters && services.data.characters.characters) || {};
+    const slot = this.continueSlot();
+    const peek = slot > 0 ? state.peekSave(slot) : null;
+    const photo = peek ? latestPhoto(peek.photos, services.data) : null;
+    const keys = photo ? photo.who.map((w) => chars[w.id] && chars[w.id].battleSprite).filter((k) => k && this.textures.exists(k)) : [];
+    return keys.length ? keys : ['lucky_battle', 'phoenix_battle'];
   }
 
   /** A sheet standing on its feet at (x, y), playing its idle (or `anim`) when it has one. Null when it is not drawn yet. */
@@ -88,7 +102,10 @@ export default class TitleScene extends Phaser.Scene {
     const state = services.state;
     if (PARAMS.slot || savedSlots(state).length < 2) return latest;
     const rows = slotRows(state, { disableEmpty: true });
-    const idx = await services.ui.menu(rows, { x: 8, y: 112, width: 240, cancelable: true, selected: latest - 1 });
+    const print = (i) => services.ui.slotPhoto((rows[i] && rows[i].photo) || null);
+    print(latest - 1);
+    const idx = await services.ui.menu(rows, { x: 8, y: 112, width: 240, cancelable: true, selected: latest - 1, onMove: print });
+    print(-1);
     return idx >= 0 && idx < SAVE_SLOTS && state.hasSave(idx + 1) ? idx + 1 : 0;
   }
 

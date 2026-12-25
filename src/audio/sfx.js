@@ -889,6 +889,15 @@ SFX.golf_clap = function golf_clap(s, { when, volume, pitch, dest }) {
   return 1.0;
 };
 
+/** A camera nobody is holding: the shutter opens, and closes. */
+SFX.shutter = function shutter(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.014, volume: 0.45 * volume, filter: { type: 'bandpass', freq: 4200 * pitch, Q: 2.4 }, dest });
+  s.tone({ wave: 'square', freq: 1800 * pitch, when, duration: 0.01, volume: 0.08 * volume, env: E(0.001, 0.008, 0.1, 0.004), dest });
+  s.noise({ when: when + 0.09, duration: 0.03, volume: 0.36 * volume, filter: { type: 'bandpass', freq: 2400 * pitch, Q: 1.6 }, dest });
+  s.noise({ when: when + 0.13, duration: 0.05, volume: 0.12 * volume, filter: { type: 'lowpass', freq: 900 }, dest });
+  return 0.2;
+};
+
 /** The next slide: a projector's click and the shutter dropping. */
 SFX.slide_click = function slide_click(s, { when, volume, pitch, dest }) {
   s.noise({ when, duration: 0.012, volume: 0.4 * volume, filter: { type: 'bandpass', freq: 3200 * pitch, Q: 2 }, dest });

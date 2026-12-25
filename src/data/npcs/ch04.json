@@ -14,5 +14,6 @@
   "sponsor": { "name": "The Sponsor", "portrait": "sponsor", "blip": "A4" },
   "crew": { "name": "Crew", "blip": "D4" },
   "lot_boss": { "name": "Lot C", "blip": "E4" },
+  "mike_iv": { "name": "Mike IV", "blip": "E4" },
   "salamander": { "name": "Salamander", "blip": "B2" }
 }

@@ -2,6 +2,7 @@
 import { services } from './services.js';
 import { wrapWords } from '../ui/theme.js';
 import { SAVE_SLOTS } from '../config.js';
+import { latestPhoto } from './Photos.js';
 
 /** Slot hint window: 240 px wide, 28 columns, at most two rows (ListMenu wraps hints). */
 const HINT_COLS = 28;
@@ -9,7 +10,7 @@ const HINT_COLS = 28;
 /**
  * @param {import('./GameState.js').default} state
  * @param {{ disableEmpty?: boolean }} [opts] disableEmpty grays the unsigned pages (nothing to load there)
- * @returns {{ label: string, hint: string, disabled?: boolean }[]} SAVE_SLOTS rows, page 1 first
+ * @returns {{ label: string, hint: string, disabled?: boolean, photo?: object|null }[]} SAVE_SLOTS rows, page 1 first
  */
 export function slotRows(state, { disableEmpty = false } = {}) {
   const data = services.data || {};
@@ -30,6 +31,7 @@ export function slotRows(state, { disableEmpty = false } = {}) {
     rows.push({
       label: `${peek.disc2 ? 'DISC 2' : `PAGE ${slot}`}  CH${peek.chapter || 1} ${time}${lv ? ` LV${lv}` : ''}`,
       hint: wrapWords(full, HINT_COLS).length <= 2 ? full : at, // longer than the two hint rows: the map name alone
+      photo: latestPhoto(peek.photos, data), // the page's newest band photo (ui.slotPhoto), or null
     });
   }
   return rows;

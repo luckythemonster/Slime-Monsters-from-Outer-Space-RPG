@@ -367,7 +367,8 @@
 
   "npc_rail_jersey": [
     { "say": "A hockey jersey. The team isn't playing tonight. Or this year.", "who": "narrator" },
-    { "say": "You gotta believe in something.", "who": "jersey_guy" }
+    { "say": "You gotta believe in something.", "who": "mike_i" },
+    { "if": "!flags.mike1", "then": [ { "set": { "flags.mike1": true } }, { "inc": { "vars.mikes": 1 } }, { "toast": "Mike I. That is {var:mikes} of 8." } ] }
   ],
 
   "npc_rail_ad_1": [ { "say": "WORK IS LOVE.", "who": "narrator" } ],

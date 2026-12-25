@@ -59,7 +59,8 @@
   ],
 
   "ch02_barn_farmer_h": [
-    { "say": "Earlier I said woo. I stand by it.", "who": "farmer" }
+    { "say": "Earlier I said woo. I stand by it.", "who": "mike_ii" },
+    { "if": "!flags.mike2", "then": [ { "set": { "flags.mike2": true } }, { "inc": { "vars.mikes": 1 } }, { "toast": "Mike II. That is {var:mikes} of 8." } ] }
   ],
 
   "ch02_barn_farmer_i": [

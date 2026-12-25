@@ -6,6 +6,7 @@ import { SAVE_PREFIX, SAVE_SLOTS } from '../config.js';
 import { bump, ensureStats, logMoney, noteLine } from './Stats.js';
 import { ensureZine } from './Zine.js';
 import { ensureCoverVars } from './Covers.js';
+import { ensurePhotoVars, peekPhotos } from './Photos.js';
 
 export const SAVE_VERSION = 2;
 
@@ -139,6 +140,8 @@ export class GameState {
     ensureStats(this);
     ensureZine(this);
     ensureCoverVars(this);
+    ensurePhotoVars(this);
+    if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     return this;
   }
@@ -246,6 +249,8 @@ export class GameState {
     ensureStats(this);
     ensureZine(this);
     ensureCoverVars(this);
+    ensurePhotoVars(this);
+    if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     this.party.fromJSON(obj.party, obj.roster);
     this.inventory.fromJSON(obj.inventory);
@@ -300,6 +305,7 @@ export class GameState {
         level: lead ? lead.level : undefined,
         saveCount: o.vars ? o.vars.saveCount : undefined,
         disc2: !!(o.flags && o.flags.disc2),
+        photos: peekPhotos(o),
       };
     } catch { return null; }
   }
