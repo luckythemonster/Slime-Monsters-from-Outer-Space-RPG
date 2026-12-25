@@ -145,6 +145,20 @@ export function moodColor() {
   return null;
 }
 
+/** True while SECOND TELL is on in Options: every cue that is only a color gets a mark as well. */
+export function secondTell() { return !!(services.settings && services.settings.tell); }
+
+/**
+ * The second tell of the mood ring: how the rule is broken up, `[on, off]` in pixels, or null for a whole line.
+ * Rage is dashes. Toon 4 is dots. The beige of a tip is not a mood and stays whole.
+ */
+export function moodPattern(color = moodColor()) {
+  if (!secondTell()) return null;
+  if (color === COLORS.moodMagenta) return [4, 2];
+  if (color === COLORS.moodToon4) return [1, 1];
+  return null;
+}
+
 /** The most columns the name plate has before it meets the meter. */
 export const PLATE_COLS = 15;
 /** A name too long for the plate gives up its first word before its last one (K. BREEZESTEIN). */

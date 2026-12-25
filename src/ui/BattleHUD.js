@@ -9,7 +9,7 @@
 // mark, BAJONKA's legend on the edge of Lucky's command window and the deadline tag on the party window's.
 import Phaser from 'phaser';
 import Window from './Window.js';
-import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, plateName, wrapWords, DEPTH as UI_DEPTH } from './theme.js';
+import { COLORS, CHAR_W, FONT_SIZE, LINE_H, textStyle, sfx, plateName, wrapWords, secondTell, DEPTH as UI_DEPTH } from './theme.js';
 import { UI_KEY } from './atlas.js';
 import { services } from '../engine/services.js';
 import { scaleMs, WIDTH } from '../config.js';
@@ -1055,7 +1055,9 @@ export default class BattleHUD {
       if (row.icon) { row.icon.destroy(); row.icon = null; }
       if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); if (row.hpSmall) row.hpSmall.setText('').setVisible(false); return; }
       const color = c.ko ? COLORS.disabled : (c.uid === this.activeUid ? COLORS.yellow : (c.hp * 4 < c.maxHp ? COLORS.pink : COLORS.text));
-      row.name.setText(c.name.toUpperCase().slice(0, 7)).setColor(color).setVisible(true);
+      // SECOND TELL: a name that is pink because its HP is under a quarter ends in a bang.
+      const low = secondTell() && !c.ko && c.hp * 4 < c.maxHp;
+      row.name.setText(low ? `${c.name.toUpperCase().slice(0, 6)}!` : c.name.toUpperCase().slice(0, 7)).setColor(color).setVisible(true);
       const hpText = this.model.hush ? '--' : `${c.hp}/${c.maxHp}`; // nobody has HP in the silent bar: the word is the HP
       if (row.hpSmall && hpText.length > 5) {
         row.hp.setText('').setVisible(false);

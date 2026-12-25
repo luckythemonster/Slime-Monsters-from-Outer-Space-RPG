@@ -695,6 +695,8 @@ async function main() {
       await ev(() => { window.__slime.beat = null; });
       for (const want of ['on', 'off']) {
         await ev(() => { window.__slime.beat = null; });
+        // CLICK TRACK is on for the first press and off for the second.
+        await ev((on) => window.__slime.settings.set('click', on), want === 'on');
         let p = await setup(`G real timing, ${want}`, { through: 'trench', map: 'ch02_trench', x: 12, y: 9, level: 9, flags: { guitarSwing: true, cleared_ch02_gnats: false } });
         planFn = (b) => { const me = b.party.find((c) => c.uid === b.actor); return me && me.id === 'lucky' && !G.judged ? { cmd: 'riff', entry: 'guitar_swing', target: (b.enemies.find((e) => !e.ko) || {}).uid } : ch2Plan(b); };
         const G = { judged: null };
@@ -706,10 +708,11 @@ async function main() {
               const c = b.clock.read();
               const off = Math.min(c.inBar, c.barMs - c.inBar);
               const half = Math.abs(c.inBar - c.barMs / 2);
-              if (w === 'on' ? off <= 16 : half <= 16) { window.__slime.services.input.simulate('confirm'); return { pressedAt: Math.round(c.inBar), barMs: Math.round(c.barMs) }; }
+              // With CLICK TRACK on, the press waits for the count-in to be heard first.
+              if (w === 'on' ? off <= 16 && b.clicks >= 1 : half <= 16) { window.__slime.services.input.simulate('confirm'); return { pressedAt: Math.round(c.inBar), barMs: Math.round(c.barMs) }; }
               return false;
             }, want);
-            if (res) { await sleep(60); G.judged = await ev(() => { const b = window.__slime.battle; return b ? { ...(b.lastJudge || {}) } : null; }); if (G.judged) G.judged.press = res; await ev(() => { window.__slime.beat = 'on'; }); break; }
+            if (res) { await sleep(60); G.judged = await ev(() => { const b = window.__slime.battle; return b ? { ...(b.lastJudge || {}), clicks: b.clicks } : null; }); if (G.judged) G.judged.press = res; await ev(() => { window.__slime.beat = 'on'; }); break; }
             await sleep(4);
           }
         })();
@@ -717,8 +720,9 @@ async function main() {
         await timer;
         planFn = ch2Plan;
         check(`G a confirm ${want === 'on' ? 'on the crash' : 'half a bar off it'} is judged ${want.toUpperCase()} by the real clock`, !!G.judged && G.judged.result === want && !G.judged.timeout && (want === 'on' ? G.judged.offsetMs <= 90 : G.judged.offsetMs > 90), G.judged);
+        check(`G CLICK TRACK ${want === 'on' ? 'on: the count-in was heard before the press' : 'off: no click'}`, !!G.judged && (want === 'on' ? G.judged.clicks >= 1 : G.judged.clicks === 0), G.judged);
       }
-      await ev(() => { window.__slime.beat = 'on'; });
+      await ev(() => { window.__slime.beat = 'on'; window.__slime.settings.set('click', false); });
 
       // Options, from the pause menu: TIMING steps NORMAL, WIDE, AUTO and is kept outside the save.
       let p = await setup('G options', { through: 'ramp', map: 'ch02_ramp', x: 8, y: 10, level: 9, chops: 0 });
@@ -729,7 +733,7 @@ async function main() {
       const timing1 = await ev(() => ({ now: window.__slime.settings.values.timing, stored: JSON.parse(window.localStorage.getItem('smfos.settings') || '{}').timing }));
       const rowsSeen = d.menus.filter((x) => /^TIMING/.test(x.labels[0])).map((x) => x.labels[0]);
       check('G Options: TIMING steps to the next value and is kept on this machine', timing0 === 'normal' && timing1.now === 'wide' && timing1.stored === 'wide' && rowsSeen.length === 2 && /NORMAL/.test(rowsSeen[0]) && /WIDE/.test(rowsSeen[1]), { timing0, timing1, rowsSeen });
-      check('G the Options page: TIMING, DIFFICULTY, MUSIC, SFX, TEXT, a blank row, BACK', d.menus.some((x) => /^TIMING/.test(x.labels[0]) && /^DIFFICULTY +NORMAL/.test(x.labels[1]) && /^MUSIC/.test(x.labels[2]) && /^SFX/.test(x.labels[3]) && /^TEXT/.test(x.labels[4]) && x.labels[5].trim() === '' && x.labels[6] === 'BACK'), d.menus.filter((x) => /^TIMING/.test(x.labels[0])).map((x) => x.labels));
+      check('G the Options page: TIMING, DIFFICULTY, MUSIC, SFX, TEXT, CLICK, TELL, a blank row, BACK', d.menus.some((x) => /^TIMING/.test(x.labels[0]) && /^DIFFICULTY +NORMAL/.test(x.labels[1]) && /^MUSIC/.test(x.labels[2]) && /^SFX/.test(x.labels[3]) && /^TEXT/.test(x.labels[4]) && /^CLICK +OFF/.test(x.labels[5]) && /^TELL +OFF/.test(x.labels[6]) && x.labels[7].trim() === '' && x.labels[8] === 'BACK'), d.menus.filter((x) => /^TIMING/.test(x.labels[0])).map((x) => x.labels));
       await ev(() => window.__slime.settings.set('timing', 'normal'));
 
       // PRACTICE with no chops: the page opens, the nodes are open and out of reach, confirm does nothing.
@@ -756,7 +760,7 @@ async function main() {
       uiPlan.push({ match: (l) => l[0] === 'Items', pick: 'cancel' });
       await press('menu');
       p = await driveIdle('G the Chapter 1 pause menu');
-      check('G a Chapter 1 save has no PRACTICE row', d.menus.filter((x) => x.labels[0] === 'Items').pop().labels.join() === 'Items,Riffs,Equip,Status,Save,Options,Quit', d.menus.filter((x) => x.labels[0] === 'Items').pop());
+      check('G a Chapter 1 save has no PRACTICE row (and its ledger puts Tabs on the menu)', d.menus.filter((x) => x.labels[0] === 'Items').pop().labels.join() === 'Items,Tabs,Riffs,Equip,Status,Save,Options,Quit', d.menus.filter((x) => x.labels[0] === 'Items').pop());
 
       // Long Leg in a real fight: Lucky reaches over, and the command window comes back to Lucky.
       p = await setup('G long leg', { through: 'trench', map: 'ch02_trench', x: 12, y: 9, level: 9, nodes: { lucky: ['long_leg'] }, flags: { cleared_ch02_gnats: false }, give: [['tupperware', 2]] });

@@ -20,9 +20,11 @@ import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engin
 import { ANNOUNCEMENTS, THE_LIST, bannerFor } from '../src/engine/battle/scripts/ch04.js';
 import { AUDIT, AUDIT_SLIPS } from '../src/engine/battle/scripts/ch05.js';
 import { CardHand, DECK, HAND, PARTS, TOPICS, suggest } from '../src/engine/battle/Cards.js';
-import { partySeed, levelStats, buildBattle, applyResults, benchFlag, isBenched, fieldStatuses, fieldStatusVar, fieldSheetVar } from '../src/engine/battle/setup.js';
+import { partySeed, levelStats, buildBattle, applyResults, ringsAfter, benchFlag, isBenched, fieldStatuses, fieldStatusVar, fieldSheetVar } from '../src/engine/battle/setup.js';
 import { GameState } from '../src/engine/GameState.js';
 import { Settings } from '../src/engine/Settings.js';
+import { ClickTrack, CLICK_REARM_MS } from '../src/engine/battle/ClickTrack.js';
+import { optionRows } from '../src/ui/Options.js';
 import { DIFFICULTY, scaleEnemyHp } from '../src/engine/battle/difficulty.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -702,6 +704,18 @@ group('rewards + level-up (setup bridge)', (check) => {
   const moneyBefore = gs.money;
   const summary = applyResults(gs, m);
   check(summary.result === 'win' && gs.money === moneyBefore + 4, 'money applied');
+  // Ringing: only a very loud fight, only when it is played to the end, and never through earplugs.
+  check(summary.ringing === false && ringsAfter(gs, m) === false, 'a goose is not very loud: no ringing');
+  const loudFight = { encounter: { ringing: true }, result: 'win' };
+  check(ringsAfter(gs, loudFight) === true && ringsAfter(gs, { ...loudFight, result: 'lose' }) === true, 'a very loud fight leaves the ears ringing, won or lost');
+  check(ringsAfter(gs, { ...loudFight, result: 'flee' }) === false && ringsAfter(gs, { encounter: { ringing: true } }) === false, 'a fight the band left early does not');
+  const wore = gs.party.get('lucky').equip.wear;
+  gs.party.get('lucky').equip.wear = 'earplugs';
+  check(ringsAfter(gs, loudFight) === false, 'earplugs on Lucky prevent it');
+  gs.party.get('lucky').equip.wear = wore;
+  gs.party.get('phoenix').equip.wear = 'earplugs';
+  check(ringsAfter(gs, loudFight) === true, 'earplugs on somebody else do not: the player hears through Lucky');
+  gs.party.get('phoenix').equip.wear = null;
   check(gs.vars.stats.shows === 1 && gs.vars.ledger.some((l) => l.t === 'SHOWS' && l.a === 4), `the show is counted and its take is on the ledger ${JSON.stringify(gs.vars.ledger)}`);
   m.say('phoenix', 'My brain thinks that was a goose.');
   m.say('lucky', 'My brain thinks nothing.');
@@ -3459,6 +3473,25 @@ group('difficulty', (check) => {
   check(JSON.parse(store.get('smfos.settings')).difficulty === 'easy' && new Settings(fake).difficulty === 'easy', 'kept on this machine');
   store.set('smfos.settings', JSON.stringify({ difficulty: 'nightmare' }));
   check(new Settings(fake).difficulty === 'normal', 'an unknown value reads as NORMAL');
+  // CLICK TRACK and SECOND TELL: off until they are turned on, kept, and on the Options page.
+  const acc = new Settings(fake);
+  check(acc.click === false && acc.tell === false, 'the click track and the second tell start off');
+  acc.cycle('click'); acc.cycle('tell', -1);
+  check(new Settings(fake).click === true && new Settings(fake).tell === true, 'either way turns one on, and it is kept');
+  const rows = optionRows(acc).map((r) => r.label);
+  check(rows.includes('CLICK      ON') && rows.includes('TELL       ON') && rows.indexOf('CLICK      ON') === rows.findIndex((l) => l.startsWith('TEXT')) + 1, `the two rows are under TEXT: ${rows}`);
+  acc.cycle('click');
+  check(acc.click === false && optionRows(acc).some((r) => r.label === 'CLICK      OFF'), 'and off again');
+  // The click track: one click a target, on the target.
+  const frames = (track, targets, step, until) => { const at = []; for (let t = 0; t <= until; t += step) if (track.feed(Math.min(...targets.map((x) => Math.abs(x - t))))) at.push(t); return at; };
+  const sixty = frames(new ClickTrack(), [500, 1000, 1500], 1000 / 60, 1700);
+  check(sixty.length === 3 && sixty.every((t, i) => Math.abs(t - (i + 1) * 500) <= 17), `one click a crash, within a frame of it: ${sixty.map((t) => Math.round(t))}`);
+  const slow = frames(new ClickTrack(), [500, 1000, 1500], 70, 1700);
+  check(slow.length === 3 && slow.every((t, i) => t - (i + 1) * 500 >= -70 && t - (i + 1) * 500 <= 70), `a slow machine still gets one click a crash: ${slow}`);
+  const none = new ClickTrack();
+  check(none.feed(Infinity) === false && none.feed(NaN) === false && none.feed(400) === false && none.feed(300) === false, 'nothing near, nothing heard');
+  const twice = new ClickTrack();
+  check(twice.feed(2) === true && twice.feed(5) === false && twice.feed(CLICK_REARM_MS + 1) === false && twice.feed(3) === true, 'a target clicks once, and the next one can click when this one is behind');
 
   // The model: enemy HP and enemy damage to the band; the band's own damage and XP do not move.
   const hit = (difficulty) => {

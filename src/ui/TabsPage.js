@@ -2,17 +2,21 @@
 // clipped to the Band Agreement. Two sheets of paper under one clip. TABS: every tab the band tore off a flyer,
 // with the job's name, where it came from and what the flyer said. A settled job is struck through in red.
 // CREDITS: the LINER NOTES thread, one entry a chapter in order, with a blank rule where one was not found.
+// LEDGER: every dollar the band made and where it went, with what it comes to at the top.
 // Left and right turn the sheet. Up and down move down a sheet that is longer than the paper. Confirm or cancel
 // puts the clipboard away. What is on the sheets comes from engine/Tabs.js.
 import Phaser from 'phaser';
 import { DEPTH, SCREEN_W, COLORS, textStyle, sfx, wrapWords } from './theme.js';
 import { UI_KEY } from './atlas.js';
 import { smallText, smallPitch, SMALL_LINE_H } from './SmallType.js';
+import { dollars } from '../engine/Tabs.js';
 
 export const PAPER = { x: 8, y: 8, w: 240, h: 208 };
 const INK = COLORS.caption;
 const FAINT = '#7c4c2c';
 const RED = 0xd83030;
+const RED_INK = '#d83030';
+const TITLES = { tabs: 'TABS', credits: 'CREDITS', ledger: 'LEDGER' };
 const CREAM = 0xf0dcb0;
 const RULE = 0xc89060;
 const LEFT = PAPER.x + 12;
@@ -31,6 +35,7 @@ export default class TabsPage {
     this.page = page || { tabs: [], credits: [], found: 0 };
     this.sheets = ['tabs'];
     if (this.page.found > 0) this.sheets.push('credits');
+    if (this.page.ledger && this.page.ledger.held) this.sheets.push('ledger');
     this.sheet = 0;
     this.top = 0;
     this.objs = [];
@@ -107,6 +112,15 @@ export default class TabsPage {
         return { kind: 'credit', chapter: c.chapter, lines, h: Math.max(1, lines.length) * SMALL_LINE_H + 4 };
       });
     }
+    if (this.sheets[this.sheet] === 'ledger') {
+      const l = this.page.ledger;
+      return [
+        { kind: 'total', label: 'GROSS', amount: dollars(l.gross), h: SMALL_LINE_H },
+        { kind: 'total', label: 'GONE', amount: dollars(l.spent), h: SMALL_LINE_H },
+        { kind: 'total', label: 'NET', amount: dollars(l.net), rule: true, h: SMALL_LINE_H + 6 },
+        ...l.lines.map((line) => ({ kind: 'line', label: line.t, amount: dollars(line.a, true), gone: line.a < 0, h: SMALL_LINE_H })),
+      ];
+    }
     if (!this.page.tabs.length) return [{ kind: 'none', h: SMALL_LINE_H }];
     return this.page.tabs.map((t) => {
       const lines = wrapWords(t.line, cols, 2);
@@ -117,10 +131,13 @@ export default class TabsPage {
   _drawSheet() {
     this._clear();
     const kind = this.sheets[this.sheet];
-    const title = kind === 'credits' ? 'CREDITS' : 'TABS';
-    this._text(LEFT, PAPER.y + 14, title);
+    this._text(LEFT, PAPER.y + 14, TITLES[kind]);
     if (this.sheets.length > 1) {
-      const turn = this.sheet === 0 ? 'CREDITS >' : '< TABS';
+      // The sheet before and the sheet after, by name. The sheets go around. With two, one name is enough.
+      const n = this.sheets.length;
+      const prev = `< ${TITLES[this.sheets[(this.sheet + n - 1) % n]]}`;
+      const next = `${TITLES[this.sheets[(this.sheet + 1) % n]]} >`;
+      const turn = n === 2 ? (this.sheet === 0 ? next : prev) : `${prev}  ${next}`;
       const pitch = smallPitch(this.ui);
       this._small(RIGHT - turn.length * pitch, PAPER.y + 15, turn, FAINT);
     }
@@ -148,6 +165,14 @@ export default class TabsPage {
 
   _drawBlock(b, y) {
     if (b.kind === 'none') { this._small(LEFT, y, 'No tabs.', FAINT); return; }
+    if (b.kind === 'total' || b.kind === 'line') {
+      const pitch = smallPitch(this.ui);
+      const cols = Math.floor((RIGHT - LEFT) / pitch) - b.amount.length - 1;
+      this._small(LEFT, y, b.label.slice(0, cols), b.kind === 'total' ? INK : FAINT);
+      this._small(RIGHT - b.amount.length * pitch, y, b.amount, b.gone ? RED_INK : INK);
+      if (b.rule) this._rect(LEFT, y + SMALL_LINE_H + 1, RIGHT - LEFT, 1, RULE);
+      return;
+    }
     if (b.kind === 'credit') {
       const n = String(b.chapter);
       this._small(LEFT + (n.length < 2 ? 6 : 0), y, n, FAINT);
@@ -201,6 +226,7 @@ export default class TabsPage {
       more: this.more,
       tabs: this.page.tabs.map((t) => ({ id: t.id, name: t.name, done: t.done })),
       credits: this.page.credits.map((c) => c.text),
+      ledger: this.page.ledger ? { lines: this.page.ledger.lines.length, gross: this.page.ledger.gross, net: this.page.ledger.net } : null,
     };
   }
 }

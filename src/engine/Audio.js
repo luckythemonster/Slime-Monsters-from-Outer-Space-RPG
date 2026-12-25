@@ -4,7 +4,7 @@ import { services } from './services.js';
 import { evaluate } from './Conditions.js';
 
 /** Method names every audio service must expose. */
-export const AUDIO_METHODS = ['playMusic', 'stopMusic', 'sfx', 'setVolume', 'mute', 'resume', 'registerSong'];
+export const AUDIO_METHODS = ['playMusic', 'stopMusic', 'sfx', 'setVolume', 'mute', 'resume', 'registerSong', 'ring'];
 
 /** No-op audio engine. */
 export function makeAudioShim() {
@@ -28,6 +28,14 @@ export function isAudioEngine(audio) {
  */
 let hushed = false;
 export function hushSfx(on) { hushed = !!on; }
+
+/**
+ * Ringing (docs/STORY_BIBLE.md "The whole game"): a very loud fight leaves the next music muffled for a few
+ * seconds, with a faint ring over it. The fight says so when it ends and the map takes it when it wakes.
+ */
+let ringing = false;
+export function ringAfterFight(on = true) { ringing = !!on; }
+export function takeRinging() { const r = ringing; ringing = false; return r; }
 
 /**
  * Call `services.audio[method](...args)` if available; logs (warn) and returns null on failure.

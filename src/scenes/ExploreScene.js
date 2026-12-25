@@ -13,7 +13,7 @@ import * as Deadline from '../engine/Deadline.js';
 import { FIELD, FieldMeter, noiseRecord, shown, addLetters, setLetters, thinLevel, tilesApart, letterInk, WORD_INK } from '../engine/Noise.js';
 import { fieldStatuses, fieldSheetVar, isBenched, stanceOf } from '../engine/battle/setup.js';
 import { evaluate } from '../engine/Conditions.js';
-import { audioCall, mapMusic, mapMusicVolume } from '../engine/Audio.js';
+import { audioCall, mapMusic, mapMusicVolume, takeRinging } from '../engine/Audio.js';
 import InteractHints from '../engine/InteractHints.js';
 import { NextLine } from '../engine/NextLine.js';
 import { Solo, soloActive } from '../engine/Solo.js';
@@ -124,6 +124,7 @@ export default class ExploreScene extends Phaser.Scene {
       this.musicBeforeSub = undefined;
       const volume = id && id === own ? mapMusicVolume(this.mapDef) : 1;
       if (id) audioCall('playMusic', id, { fade: 0.3, volume }); else audioCall('stopMusic', { fade: 0.3 });
+      if (takeRinging()) audioCall('ring');
     };
     this.events.on(Phaser.Scenes.Events.RESUME, this.onResume);
     this.events.on(Phaser.Scenes.Events.WAKE, this.onWake);

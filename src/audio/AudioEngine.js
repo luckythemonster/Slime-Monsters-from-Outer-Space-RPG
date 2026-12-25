@@ -245,6 +245,50 @@ export class AudioEngine {
     return this;
   }
 
+  /**
+   * Ringing ears: the music bus goes through a low-pass that opens back up over `seconds`, and a faint high tone
+   * fades out over it. Sound effects are not muffled. Nothing is put in the graph until the first ring.
+   */
+  ring({ seconds = 6, hz = 5200, level = 0.03 } = {}) {
+    const ctx = this.context;
+    if (this.offline || typeof ctx.createBiquadFilter !== 'function' || typeof ctx.createOscillator !== 'function') return this;
+    const now = ctx.currentTime;
+    const open = Math.min(20000, (ctx.sampleRate || 44100) * 0.45);
+    if (!this._muffle) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.Q.value = 0.5;
+      f.frequency.value = open;
+      this.musicBus.disconnect();
+      this.musicBus.connect(f);
+      f.connect(this.master);
+      this._muffle = f;
+    }
+    const freq = this._muffle.frequency;
+    freq.cancelScheduledValues(now);
+    freq.setValueAtTime(450, now);
+    freq.setValueAtTime(450, now + seconds * 0.35);
+    freq.exponentialRampToValueAtTime(open, now + seconds);
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = hz;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, level), now + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+    osc.connect(g);
+    g.connect(this.sfxBus);
+    osc.start(now);
+    osc.stop(now + seconds + 0.05);
+    osc.onended = () => { try { g.disconnect(); } catch (_) { /* noop */ } };
+    /** When the ears are clear again, on the context's clock. */
+    this.ringingUntil = now + seconds;
+    return this;
+  }
+
+  /** True while a ring is fading. */
+  get isRinging() { return (this.ringingUntil || 0) > this.context.currentTime; }
+
   /** Pull the playing song out of tune by `cents`, over `ms` ({"music": {"bend": -50}}). It ends with the song. */
   bendMusic(cents = 0, { ms = 600 } = {}) {
     if (this.current && this.current.seq) this.current.seq.bend(cents, ms / 1000);
@@ -372,7 +416,7 @@ export class AudioEngine {
     this._fading.clear();
     this.synth.stopAll();
     this._removeUnlock();
-    for (const n of [this.musicBus, this.sfxBus, this.master, this.limiter]) {
+    for (const n of [this.musicBus, this._muffle, this.sfxBus, this.master, this.limiter]) {
       if (n) { try { n.disconnect(); } catch (_) { /* noop */ } }
     }
     if (this.ownsContext && typeof this.context.close === 'function') this.context.close().catch(() => {});

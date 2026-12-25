@@ -798,7 +798,7 @@ async function main() {
     // ---- F: the TABS page --------------------------------------------------------------------------------
     await section('F', 'the TABS page', async () => {
       await fresh(bases.two, 'F', { 'flags.noTabTaken': true, 'flags.ch02_valetTaken': true, 'flags.ch02_valetDone': true });
-      await ev(() => { window.__slime.give('credit_ch01', 1); return true; });
+      await ev(() => { window.__slime.give('credit_ch01', 1); window.__slime.give('band_agreement', 1); return true; });
       await press('menu');
       let r = await settle('F the pause menu', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'menu' && p.ui.top.state === 'open');
       check('F a tab held puts Tabs under Items', r.p.ui.top.labels.join() === 'Items,Tabs,Riffs,Equip,Status,Save,Options,Quit', r.p.ui.top.labels);
@@ -807,12 +807,17 @@ async function main() {
       r = await settle('F the page', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'tabs' && p.ui.top.state === 'open');
       const t = r.p.ui.top;
       check('F the first sheet: the tabs held, done or not', t.sheet === 'tabs' && (t.tabs || []).map((x) => `${x.id}:${x.done}`).join() === 'no:false,valet:true', t.tabs);
-      check('F two sheets when a credit is held', (t.sheets || []).join() === 'tabs,credits', t.sheets);
+      check('F three sheets when a credit is held: the ledger is the last', (t.sheets || []).join() === 'tabs,credits,ledger', t.sheets);
       check('F twelve credit lines, one filled', (t.credits || []).length === 12 && t.credits.filter(Boolean).length === 1 && !!t.credits[0], t.credits);
       await shot('f_tabs');
       await press('right');
       r = await settle('F the credits', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'tabs' && p.ui.top.sheet === 'credits');
       await shot('f_credits');
+      await press('right');
+      r = await settle('F the ledger', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'tabs' && p.ui.top.sheet === 'ledger');
+      const money = await ev(() => window.__slime.services.state.money);
+      check('F the ledger has its lines, and NET is the money in hand', r.p.ui.top.ledger && r.p.ui.top.ledger.lines > 0 && r.p.ui.top.ledger.net === money, { ledger: r.p.ui.top.ledger, money });
+      await shot('f_ledger');
       await press('right');
       r = await settle('F around again', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'tabs' && p.ui.top.sheet === 'tabs');
       check('F the sheets turn and wrap', r.p.ui.top.sheet === 'tabs');

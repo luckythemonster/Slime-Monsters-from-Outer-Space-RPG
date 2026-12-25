@@ -32,7 +32,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
-  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`). The rest is not started.
+  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track and the second tell. The rest is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 

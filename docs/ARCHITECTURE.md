@@ -67,6 +67,7 @@ src/
       BattleModel.js        PURE rules: turn order, damage, riffs, items, meter, status. No Phaser.
       BattleAI.js           enemy and AUTO-ally decisions from each combatant's `ai` rows
       BeatClock.js          the beat clock and the timing judge (section 8.1)
+      ClickTrack.js         the click track: one click a target, on the target
       fx.js                 which animation an action plays (section 8.7). Pure
       formulas.js           damage, hit and crit math; every random number is passed in
       statuses.js           status effects and their durations
@@ -88,7 +89,7 @@ src/
     Caption.js              title cards ("ONE MONTH LATER")
     Card.js                 a title card with a background and a moving sprite (the Chapter 2 card)
     InsertWindow.js         the insert window: a sprite, a narrator line, or pages on the sprite's own screen
-    Options.js              the Options page (TIMING, DIFFICULTY, MUSIC, SFX, TEXT SPEED)
+    Options.js              the Options page (TIMING, DIFFICULTY, MUSIC, SFX, TEXT SPEED, CLICK, TELL)
     Practice.js             runs the PRACTICE page
     PracticePanel.js        draws the PRACTICE grid
     BattleHUD.js
@@ -442,6 +443,8 @@ Equipment slots are `instrument`, `rig` (the amp, the pedals), `wear` and `stick
 
 **The counters** (`src/engine/Stats.js`). `vars.stats` holds `since` (the chapter the count began in), `earned`, `spent`, `shows`, `cuesHit`, `cuesMissed`, `brainThinks` and `riffs` (use count by riff id). `vars.ledger` is every dollar by line, `[{ "t": "SHOWS", "a": 65 }]`: repeats of a line merge, and past 120 lines the oldest fold into EARLIER. Money only moves through `state.addMoney(n, why)` and `state.spendMoney(n, why)`, so `earned - spent` is always the money in hand. `give`, `take` and `moneyTick` take a `label` for the ledger line (FOUND, PAID and GONE when there is none); a won fight pays under SHOWS, a shop under SHOPS and SOLD. `state.stat(key, by)` adds to a counter. A battle counts in `model.stats` and `applyResults` copies it over. Phoenix's count goes up when a `say` of theirs with "My brain thinks" is shown, in a script or a fight; chatter that loops does not count. Game overs are `vars.breakups`, counted outside the save. A save from before the counters starts at zero where it stands, with what it holds as its first line, ON HAND.
 
+**The LEDGER sheet** (`src/engine/Tabs.js`, `src/ui/TabsPage.js`). The ledger is the last sheet on the clipboard, after TABS and CREDITS: GROSS, GONE and NET at the top, then every line, oldest first. `ledgerPage(state)` builds it. It is held once the band has the `band_agreement` and a dollar has moved, and it alone puts the Tabs row on the pause menu.
+
 ### 6.1 Save versions and migration
 
 **An old save is never refused.** `GameState.fromJSON` runs every save through `migrateSave(obj, data)` first. `MIGRATIONS[n]` in `src/engine/GameState.js` turns a version-n object into version n+1; a save steps through each one in order. To change the save format: bump `SAVE_VERSION`, add the next step, never edit a shipped step, and add a case to the `save migration` group in `tests/data.test.mjs`. A save from a newer build than the one running is refused with a clear error. Loading does not rewrite the stored save; the next save does.
@@ -501,6 +504,20 @@ A song can list `thin: [channel, …]`, the voices it gives up in order; `audio.
 whatever plays until it is set back to 0. The field sets it from the room's word (`noise.thin`: a voice per that many letters).
 A battle script thins its own song with `m.emit({ type: 'music', thin: n })` (the Great Tuber, a voice thicker at each size),
 and the battle sets it back to 0 when it ends.
+
+**The click track** (`src/engine/battle/ClickTrack.js`). With CLICK on in Options, a timed prompt calls `scene.click(ms)` once a frame with the
+distance to its nearest target, and `count_click` sounds on the target: the crash (with the beats before it counted in, lower and quieter), the back third of a swung beat, an accent in a
+cycle fight, each hit a dodge can answer, each machine's turn in the silent bar, and the gap of the slap. The grid bar has no click:
+Sticky's drums are its click. `scene.clicks` counts them for tests.
+
+**The second tell** (`secondTell()` and `moodPattern()` in `src/ui/theme.js`). With TELL on in Options, a cue that is only a color gets a
+mark: the mood ring is dashes for rage and dots for Toon 4, a heal number has a plus, a crit has a bang, and a party name under a
+quarter HP ends in a bang. A new color cue gets its tell when it is added.
+
+**Ringing.** An encounter with `"ringing": true` is a very loud fight. When one is played to the end (not fled), `applyResults` sets
+`summary.ringing`, unless Lucky wears something that keeps DEAF off (the earplugs). Whoever leads stands in when Lucky is away. The
+map hears it when it wakes: `audio.ring({ seconds, hz, level })` runs the music bus through a low-pass that opens back up over six
+seconds, with a faint high tone fading over it. Sound effects are not muffled. The filter is not in the graph until the first ring.
 
 A swung song says `swing: true`. It is still written on a straight grid, three steps to the beat (`stepsPerBeat: 3`), so the
 second eighth is the third step. `swingVoice` names the channel a fight leans on, and `validateSong` fails the song if that
