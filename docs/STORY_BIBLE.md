@@ -285,7 +285,9 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   is the promoter. See `docs/chapters/CH12_BRIEF.md`, "After the credits".
 - **The merch table.** Each chapter the band makes one thing to sell and the player picks the design from three.
   Crowds in later chapters wear what the player picked. The money never outlives the stinger. Chapter 3's potatoes
-  are the first merch and stay as they are. It earns the last line of the game: "We better sell some merch at this
+  are the first merch and stay as they are. Chapter 4's is a shirt, screened at a folding table on the Fest grounds:
+  WE ARE ALL SLIME, THEY CAME FROM THE SKY or MY BRAIN THINKS *(new)*. Two people in Lot C have one on the same day.
+  Chapters 5 and 6 have no gig, so no table. It earns the last line of the game: "We better sell some merch at this
   next one, man."
 - **The ledger.** A page on the band agreement that lists every dollar the band made and where it went, from the
   day the agreement is dropped on the snare. The

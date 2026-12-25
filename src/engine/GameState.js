@@ -139,6 +139,7 @@ export class GameState {
     ensureStats(this);
     ensureZine(this);
     ensureCoverVars(this);
+    if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     return this;
   }
 
@@ -240,11 +241,12 @@ export class GameState {
     this.flags = { ...(obj.flags || {}) };
     this.vars = { ...(obj.vars || {}) };
     // The counters are nested: copy them, so the game never writes into the object it was loaded from.
-    for (const k of ['stats', 'ledger', 'zine']) if (this.vars[k] && typeof this.vars[k] === 'object') this.vars[k] = JSON.parse(JSON.stringify(this.vars[k]));
+    for (const k of ['stats', 'ledger', 'zine', 'merch']) if (this.vars[k] && typeof this.vars[k] === 'object') this.vars[k] = JSON.parse(JSON.stringify(this.vars[k]));
     this.money = obj.money || 0;
     ensureStats(this);
     ensureZine(this);
     ensureCoverVars(this);
+    if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     this.party.fromJSON(obj.party, obj.roster);
     this.inventory.fromJSON(obj.inventory);
     this.meter = obj.meter || 0;

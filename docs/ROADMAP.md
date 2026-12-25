@@ -32,7 +32,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
-  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track, the second tell, the closed exits, Phoenix's count, the words that stay where they land, and the ZINE page with Issues 1 to 6 of Δ TRANSMISSION (every Disc 1 act and gig, and Brian's letters from Issue 2), van talk on the two drives Disc 1 has, and the COVER slot with the five covers of Chapters 2 to 6. The rest is not started.
+  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track, the second tell, the closed exits, Phoenix's count, the words that stay where they land, and the ZINE page with Issues 1 to 6 of Δ TRANSMISSION (every Disc 1 act and gig, and Brian's letters from Issue 2), van talk on the two drives Disc 1 has, the COVER slot with the five covers of Chapters 2 to 6, and the band's merch table at the Fest in Chapter 4 (Chapters 5 and 6 have no gig and no crowd, so no table). The rest is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -157,7 +157,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Dad reads the numbers | counters under `vars.stats` | the counters, running | Ch 9 reads them; the credits can too |
 | Kurt's riff grows | song stems that can be switched on by flag | nothing | one part a chapter, Ch 7 to 12 |
 | Clauses you can stand on | a field verb that places a block for a Breath cost | nothing | Ch 7 |
-| The merch table | a three-way `choice` that writes `vars.merch[n]`; a crowd sprite layer per design | one design each; crowds from the next chapter on wear it | one design each; Ch 12's crowd wears them all |
+| The merch table | a three-way `choice` that writes `vars.merch[n]`; a crowd sprite layer per design | Ch 4 has the table (`ch04_band_table`, on the grounds) and Lot C wears the pick; Ch 5 and 6 have no gig | one design each; Ch 12's crowd wears them all |
 | The ledger | a LEDGER page on the band agreement; `vars.stats` dollars, by line | every dollar earned and spent, logged | the invoices from Ch 9 are lines on it; the credits total it |
 | The band photo | a photo per chapter end, composed from the party sprites; a slot on the save row; `blackout` with a shutter | one photo each, rebuilt from the save's flags | one each; Ch 11's has Lucky as an outline; the credits |
 | The pit | crowd sprites that react in the audience row; requests as a toast with a riff id; a heckler | every gig fight with a CROWD meter | every gig fight; Ch 11 STAGE DIVE |

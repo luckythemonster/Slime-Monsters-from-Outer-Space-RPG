@@ -52,7 +52,7 @@
       "FddddddddddFFdddddddd;ddFd;ddddddddF",
       "Fdd;ddd;ddddFFFFFFdFFFFFFddddd;ddddF",
       "Fddddddddddddddd;ddddddd;ddddddddddF",
-      "FMdddddddBHXdd;dddddddddddttttttdddF",
+      "FMdddddddBHXdM;dddddddddddttttttdddF",
       "Fmddd;dddddddddddd;dddddddEOEEEEd;dF",
       "FMddddddd;ddddddddddd;ddddhihhihdddF",
       "Fmdd;dddddddd;ddddddddddddihhihhdddF",
@@ -196,6 +196,14 @@
       "x": 11,
       "y": 8,
       "script": "ch04_kurt_crate",
+      "solid": true
+    },
+    {
+      "id": "band_table",
+      "type": "object",
+      "x": 13,
+      "y": 8,
+      "script": "ch04_band_table",
       "solid": true
     },
     {
