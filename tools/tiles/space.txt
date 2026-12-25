@@ -611,6 +611,45 @@ kkkkkkkkkkkkkkk.
 ......kLdk......
 ......kkkk......
 
+# A closed exit (the route goes around): the same sign with a red board bolted across it.
+tile sign_closed_l:
+solid: true
+.kkkkkkkkkkkkkkk
+kwwwwwwwwwwwwwww
+kwvvvvvvvvvvvvvv
+kkkkkkkkkkkkkkkk
+krrrrrrrrrrrrrrr
+krwwrwrrwwrwwrww
+krwrrwrrwwrwrrwr
+krwwrwwrwwrwwrww
+krrrrrrrrrrrrrrr
+kkkkkkkkkkkkkkkk
+.kkkkkkkkkkkkkkk
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kkkk......
+
+tile sign_closed_r:
+solid: true
+kkkkkkkkkkkkkkk.
+wwwwwwwwwwwwwwwk
+vvvvvvvvvvvvvvwk
+kkkkkkkkkkkkkkkk
+rrrrrrrrrrrrrrrk
+rwwrwwrwwrwwrrrk
+rwrrwrrrwrwrwrrk
+rwwrwwrwwrwwrrrk
+rrrrrrrrrrrrrrrk
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkk.
+......kLdk......
+......kLdk......
+......kLdk......
+......kLdk......
+......kkkk......
+
 tile sign_small:
 solid: true
 ................

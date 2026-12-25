@@ -50,6 +50,14 @@
     { "say": "ORBITAL ROUTE 4. SPEED LIMIT: ASPIRATIONAL.", "who": "narrator" }
   ],
 
+  "ch02_lanes_sign_omaha": [
+    { "say": "EXIT 1: OMAHA. EXIT CLOSED.", "who": "narrator" }
+  ],
+
+  "ch02_lanes_sign_chicago": [
+    { "say": "EXIT 5: CHICAGO. EXIT CLOSED.", "who": "narrator" }
+  ],
+
   "ch02_lanes_sign_work": [
     { "say": "WORK IS LOVE. Now in orbit.", "who": "narrator" }
   ],

@@ -36624,152 +36624,160 @@
         "index": 29,
         "solid": true
       },
-      "sign_small": {
+      "sign_closed_l": {
         "index": 30,
         "solid": true
       },
-      "billboard_l": {
+      "sign_closed_r": {
         "index": 31,
         "solid": true
       },
-      "billboard_r": {
+      "sign_small": {
         "index": 32,
         "solid": true
       },
-      "asteroid_thumb": {
+      "billboard_l": {
         "index": 33,
         "solid": true
       },
-      "rest_area": {
+      "billboard_r": {
         "index": 34,
         "solid": true
       },
-      "plaza_booth_top": {
+      "asteroid_thumb": {
         "index": 35,
         "solid": true
       },
-      "plaza_booth": {
+      "rest_area": {
         "index": 36,
         "solid": true
       },
-      "plaza_gate": {
+      "plaza_booth_top": {
         "index": 37,
         "solid": true
       },
-      "plaza_gate_open": {
+      "plaza_booth": {
         "index": 38,
+        "solid": true
+      },
+      "plaza_gate": {
+        "index": 39,
+        "solid": true
+      },
+      "plaza_gate_open": {
+        "index": 40,
         "solid": false
       },
       "plaza_gate_broken": {
-        "index": 39,
+        "index": 41,
         "solid": false
       },
       "plaza_pillar": {
-        "index": 40,
-        "solid": true
-      },
-      "cone": {
-        "index": 41,
-        "solid": true
-      },
-      "kiosk": {
         "index": 42,
         "solid": true
       },
-      "van_seat": {
+      "cone": {
         "index": 43,
         "solid": true
       },
-      "van_wheel": {
+      "kiosk": {
         "index": 44,
         "solid": true
       },
-      "van_dash": {
+      "van_seat": {
         "index": 45,
         "solid": true
       },
-      "van_tape_deck": {
+      "van_wheel": {
         "index": 46,
         "solid": true
       },
-      "van_bench": {
+      "van_dash": {
         "index": 47,
         "solid": true
       },
-      "van_amp": {
+      "van_tape_deck": {
         "index": 48,
         "solid": true
       },
-      "van_hardware": {
+      "van_bench": {
         "index": 49,
         "solid": true
       },
-      "van_cups": {
+      "van_amp": {
         "index": 50,
         "solid": true
       },
-      "van_cup_holder": {
+      "van_hardware": {
         "index": 51,
         "solid": true
       },
-      "van_snare_case": {
+      "van_cups": {
         "index": 52,
-        "solid": false
+        "solid": true
       },
-      "van_bag": {
+      "van_cup_holder": {
         "index": 53,
         "solid": true
       },
-      "plaza_roof": {
+      "van_snare_case": {
         "index": 54,
         "solid": false
       },
-      "plaza_roof_light": {
+      "van_bag": {
         "index": 55,
-        "solid": false
+        "solid": true
       },
-      "lane_corner_nw": {
+      "plaza_roof": {
         "index": 56,
         "solid": false
       },
-      "lane_corner_ne": {
+      "plaza_roof_light": {
         "index": 57,
         "solid": false
       },
-      "lane_corner_sw": {
+      "lane_corner_nw": {
         "index": 58,
         "solid": false
       },
-      "lane_corner_se": {
+      "lane_corner_ne": {
         "index": 59,
         "solid": false
       },
-      "lane_inner_nw": {
+      "lane_corner_sw": {
         "index": 60,
         "solid": false
       },
-      "lane_inner_ne": {
+      "lane_corner_se": {
         "index": 61,
         "solid": false
       },
-      "lane_inner_sw": {
+      "lane_inner_nw": {
         "index": 62,
         "solid": false
       },
-      "lane_inner_se": {
+      "lane_inner_ne": {
         "index": 63,
         "solid": false
       },
-      "asteroid_ground": {
+      "lane_inner_sw": {
         "index": 64,
         "solid": false
       },
-      "asteroid_ground_b": {
+      "lane_inner_se": {
         "index": 65,
         "solid": false
       },
-      "asteroid_edge": {
+      "asteroid_ground": {
         "index": 66,
+        "solid": false
+      },
+      "asteroid_ground_b": {
+        "index": 67,
+        "solid": false
+      },
+      "asteroid_edge": {
+        "index": 68,
         "solid": true
       }
     }

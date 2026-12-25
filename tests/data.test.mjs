@@ -318,6 +318,19 @@ group('manifest', (check) => {
 // ---------------------------------------------------------------------------------------------
 group('maps', (check) => {
   check(!!maps[start.map], `start map "${start.map}" exists`);
+  // The route goes around (docs/STORY_BIBLE.md "The whole game"): on every road, the exits for Omaha and Chicago are closed.
+  for (const road of ['ch02_lanes']) {
+    const m = maps[road];
+    const closed = Object.entries(m.legend).filter(([, t]) => /^sign_closed_/.test(t)).map(([ch]) => ch);
+    const boards = m.layers.deco.join('').split('').filter((ch) => closed.includes(ch)).length;
+    for (const city of ['OMAHA', 'CHICAGO']) {
+      const sign = m.entities.find((e) => e.id === `sign_${city.toLowerCase()}`);
+      const line = sign && scripts[sign.script] ? scripts[sign.script].map((c) => c.say || '').join(' ') : '';
+      check(!!sign && line.includes(city) && /CLOSED/.test(line), `${road}: the exit for ${city} is signed, and it is closed`);
+      check(!!sign && closed.includes(m.layers.deco[sign.y][sign.x]), `${road}: the ${city} sign has the red board on it`);
+    }
+    check(boards === 4, `${road}: two closed signs, two tiles each (${boards})`);
+  }
   const VALID_TYPES = ['npc', 'object', 'exit', 'trigger', 'enemy', 'save'];
   for (const [id, m] of Object.entries(maps)) {
     check(m.id === id, `map ${id}: id matches filename`);

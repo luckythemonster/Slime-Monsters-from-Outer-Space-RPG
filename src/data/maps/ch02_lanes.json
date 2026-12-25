@@ -8,7 +8,7 @@
   "followers": false,
   "playerSheet": "van_map",
   "encounters": { "rate": 0, "pool": [] },
-  "legend": { "a": "stars_a", "b": "stars_b", "c": "stars_c", "v": "void", "n": "nebula_a", "N": "nebula_b", ".": "lane", "-": "lane_dash", "^": "lane_edge_n", "_": "lane_edge_s", "[": "lane_edge_w", "]": "lane_edge_e", "|": "lane_v", "1": "lane_corner_nw", "2": "lane_corner_ne", "3": "lane_corner_sw", "4": "lane_corner_se", "5": "lane_inner_nw", "6": "lane_inner_ne", "7": "lane_inner_sw", "8": "lane_inner_se", "p": "plaza_floor", "q": "plaza_narrow", "P": "plaza_pillar", "r": "plaza_roof", "R": "plaza_roof_light", "x": "exit_arrow", "h": "hauler_hull", "j": "hauler_hull_b", "k": "kiosk", "g": "sign_green_l", "G": "sign_green_r", "w": "billboard_l", "W": "billboard_r", "o": "asteroid_thumb", "e": "rest_area", "s": "sign_small", "u": "buoy" },
+  "legend": { "a": "stars_a", "b": "stars_b", "c": "stars_c", "v": "void", "n": "nebula_a", "N": "nebula_b", ".": "lane", "-": "lane_dash", "^": "lane_edge_n", "_": "lane_edge_s", "[": "lane_edge_w", "]": "lane_edge_e", "|": "lane_v", "1": "lane_corner_nw", "2": "lane_corner_ne", "3": "lane_corner_sw", "4": "lane_corner_se", "5": "lane_inner_nw", "6": "lane_inner_ne", "7": "lane_inner_sw", "8": "lane_inner_se", "p": "plaza_floor", "q": "plaza_narrow", "P": "plaza_pillar", "r": "plaza_roof", "R": "plaza_roof_light", "x": "exit_arrow", "h": "hauler_hull", "j": "hauler_hull_b", "k": "kiosk", "g": "sign_green_l", "G": "sign_green_r", "w": "billboard_l", "W": "billboard_r", "o": "asteroid_thumb", "e": "rest_area", "s": "sign_small", "u": "buoy", "z": "sign_closed_l", "Z": "sign_closed_r" },
   "layers": {
     "ground": [
       "aaaaaaccbaaaaaaccccaabbccabbaaaavcaacbccaabaaacaabaaaava",
@@ -32,10 +32,10 @@
       "                                                        ",
       "                                                        ",
       "                                                        ",
-      "                                         u gG gG     s  ",
+      "                                         u gG gG zZ  s  ",
       "                                                        ",
       "                                                        ",
-      " u gG    wW   u                      u                  ",
+      " u gG zZ wW   u                      u                  ",
       "                                                u   u u ",
       "                  e                                     ",
       "                    u    gG  gG          u              ",
@@ -69,6 +69,10 @@
   "entities": [
     { "id": "sign_route", "type": "object", "x": 3, "y": 6, "script": "ch02_lanes_sign_route", "solid": true },
     { "id": "sign_route_b", "type": "object", "x": 4, "y": 6, "script": "ch02_lanes_sign_route", "solid": true },
+    { "id": "sign_omaha", "type": "object", "x": 6, "y": 6, "script": "ch02_lanes_sign_omaha", "solid": true },
+    { "id": "sign_omaha_b", "type": "object", "x": 7, "y": 6, "script": "ch02_lanes_sign_omaha", "solid": true },
+    { "id": "sign_chicago", "type": "object", "x": 49, "y": 3, "script": "ch02_lanes_sign_chicago", "solid": true },
+    { "id": "sign_chicago_b", "type": "object", "x": 50, "y": 3, "script": "ch02_lanes_sign_chicago", "solid": true },
     { "id": "sign_work", "type": "object", "x": 9, "y": 6, "script": "ch02_lanes_sign_work", "solid": true },
     { "id": "sign_work_b", "type": "object", "x": 10, "y": 6, "script": "ch02_lanes_sign_work", "solid": true },
     { "id": "asteroid", "type": "object", "x": 12, "y": 10, "script": "ch02_lanes_asteroid", "solid": true },
