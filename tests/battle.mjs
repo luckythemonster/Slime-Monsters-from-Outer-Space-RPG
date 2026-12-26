@@ -253,11 +253,13 @@ async function main() {
           const h = window.__slime.services.battle.hud;
           const foes = h.model.enemies().filter((c) => h.model.isAlive(c)).slice(0, 2);
           const rect = (o) => { const b = o.getBounds(); return [b.x, b.y, b.right, b.bottom].map(Math.round); };
+          // A line of small type is 8 px of ink in a 10 px row.
+          const ink = (o) => { const r = rect(o); return [r[0], r[1], r[2], r[3] - 2]; };
           const hit = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
           const look = () => {
             const rects = [];
-            if (h.setlistNote) rects.push(['note', rect(h.setlistNote.text)]);
-            (h.scheduleObjs || []).filter((o) => o.text !== undefined).forEach((o, i) => rects.push([`move ${i}`, rect(o)]));
+            if (h.setlistNote) rects.push(['note', ink(h.setlistNote.text)]);
+            (h.scheduleObjs || []).filter((o) => o.text !== undefined).forEach((o, i) => rects.push([`move ${i}`, ink(o)]));
             [...h.barPlates.values()].forEach((p, i) => rects.push([`bar ${i}`, rect(p.objs[0])]));
             rects.push(['meter', [152, 4, 248, 22]]);
             const over = [];

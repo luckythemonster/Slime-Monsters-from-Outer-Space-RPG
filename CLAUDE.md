@@ -162,3 +162,6 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   The check polls for five seconds of real time for Shannon's look to be held with its tint drawn, and on a slow
   machine it misses the window. It passed one run in three alone. It is a timing fault in the test, not in the
   kitchen. Step the game clock in the check instead of polling. Do not delete the check.
+- `tests/chapter6_wrong.mjs` section B failed once on "Diego said it, and he cannot hear anybody", then passed on the rerun.
+  Diego can only shout from round 4, and the chord's hits use an unseeded RNG. The likely cause is that he went down before
+  that turn. If it recurs, seed the duel. Do not delete the check.
