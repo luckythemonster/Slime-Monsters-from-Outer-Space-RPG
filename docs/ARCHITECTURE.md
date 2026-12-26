@@ -665,7 +665,8 @@ and `decide()` holds the enemy to it).
   member with `traits.keepsTheBeat` on a landed accent, an `ignoresDampened` move, or a hit through a crack. `addCrack(target)` sets one
   (Sticky's STRUM, Odd Accent, `"crack": true`; `MAX_CRACKS` at most); the next hit spends it. Event: `crack` (`{ target, cracks, spent }`).
 - **Stage bars.** `model.setStageBar('left' | 'right', { label, value, max, at } | null)`: two bars across the stage a script owns (SHIELD,
-  DONENESS). `at: 'top'` hangs one under the TOON meter, for a fight whose enemy talks (CROWD), because its bubble needs the lip.
+  DONENESS). `at: 'top'` hangs one under the TOON meter, for a fight whose enemy talks (CROWD), because its bubble needs the lip. Under a bar
+  on the lip a bubble starts a row lower and is set in small type, and the 32 px enemies stay on the front line.
   Event: `stageBar`.
 - **The pit.** `makePit({ add })` (`src/engine/battle/Pit.js`) is for a script that owns a CROWD meter: the script calls
   `pit.round`, `pit.action` and `pit.roundEnd` from its own hooks, `add(m, n)` moves its meter, and `pit.bank(m)`, at the end, returns what the pit
@@ -1012,6 +1013,7 @@ ui.keepWidget(key, w) / ui.releaseKept(key?)  // widgets left on screen under th
 ui.caption(text, ms = 1500, { style })     // centered title card over black; style 'plain' | 'tape' | 'flyer'
 ui.card(opts) / ui.insert(opts)            // the {"card"} and {"insert"} script commands
 ui.status(text | null)                     // small persistent window, top right (the shop's money)
+ui.coversTop()                             // true while a top dialogue box or the cash window hides the deadline tag
 ui.toast(text, ms = 1200, { tip })         // small top notification ("Got Pizza Slice!"); tip: true = onboarding beige
 ui.fade('out' | 'in', ms = 400, color = 0x000000)
 ui.flash(ms = 150, color = 0xffffff)

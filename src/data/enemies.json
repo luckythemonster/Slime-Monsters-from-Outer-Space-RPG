@@ -4026,6 +4026,7 @@
     "skills": {
       "quantized_strike": {
         "name": "Quantized Strike",
+        "short": "Quantized",
         "freq": "PHYS",
         "fixed": 88,
         "calibrated": true,

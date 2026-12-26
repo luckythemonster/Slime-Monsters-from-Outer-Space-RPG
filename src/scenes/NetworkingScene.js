@@ -102,7 +102,7 @@ export default class NetworkingScene extends Phaser.Scene {
   }
 
   buildBar() {
-    this.add.text(8, BAR.y, 'ROI', textStyle(COLORS.text)).setDepth(20);
+    this.add.text(8, BAR.y, 'ROI', textStyle('#141018')).setDepth(20);
     this.add.rectangle(BAR.x - 1, BAR.y - 1, BAR.w + 2, BAR.h + 2, 0x181820, 1).setOrigin(0, 0).setDepth(19).setStrokeStyle(1, 0xf8f8f8);
     this.barFill = this.add.rectangle(BAR.x, BAR.y, 0, BAR.h, 0x39ff8a, 1).setOrigin(0, 0).setDepth(20);
     this.drawBar(this.roi);

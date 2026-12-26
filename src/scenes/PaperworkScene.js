@@ -261,6 +261,7 @@ export default class PaperworkScene extends Phaser.Scene {
     }
     ring.destroy();
     trough.destroy();
+    if (this.count) this.count.destroy();
   }
 
   /** Eight pages go over, and somebody counts. */
@@ -272,8 +273,10 @@ export default class PaperworkScene extends Phaser.Scene {
       await this.wait(PARAMS.fast ? 8 : 40);
     }
     audioCall('sfx', 'page_turn', { volume: 0.4 });
+    if (this.count) this.count.destroy(); // one count at a time, and none left over the tray
     const t = smallText(this, BOOK.x + 12, BOOK.y + 118, COUNTS[i], '#404058');
     t.setDepth(15);
+    this.count = t;
     this.time.delayedCall(700, () => t.destroy());
     await this.wait(200);
   }

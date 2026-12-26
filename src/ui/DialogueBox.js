@@ -397,6 +397,8 @@ export default class DialogueBox {
         this.textX = this.geo.textX;
       } else {
         const y = place === 'top' ? BOX_TOP_Y : BOX.y;
+        this.atTop = place === 'top';
+        if (this.atTop && this.ui._toast) this.ui._toast.dodge(); // a notice already up there makes room
         this.geo = { ...BOX, y, textY: y + TEXT_DY, lineH: LINE_H };
         const textW = BOX.w - PAD * 2 - (this.portraitId ? 40 : 0);
         this.cols = this.small ? Math.floor(textW / SMALL_W) : this.portraitId ? COLS_PORTRAIT : COLS;

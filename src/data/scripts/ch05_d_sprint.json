@@ -60,7 +60,7 @@
     { "party": { "heal": true } },
     { "noise": { "fade": true } },
     { "teleport": { "map": "ch05_apartment", "x": 11, "y": 4, "facing": "up", "fade": false } },
-    { "caption": "Day 29 of the Acoustic Embargo.", "ms": 2000 },
+    { "caption": "Day 29 of\nthe Acoustic Embargo.", "ms": 2000 },
     { "caption": "We survived the audit.\nWe did not survive Phoenix.", "ms": 2400 },
     { "deadline": { "label": "EMBARGO", "value": "DAY 29/30" } },
     { "camera": { "fade": "in", "ms": 600 } },

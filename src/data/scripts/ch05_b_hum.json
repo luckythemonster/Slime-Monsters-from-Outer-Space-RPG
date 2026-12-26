@@ -4,7 +4,7 @@
     { "face": { "who": "player", "dir": "down" } },
     { "wait": 700 },
     { "caption": "They took the noise.", "ms": 2000 },
-    { "caption": "And left me with nothing but\nthe acoustics of my own failure.", "ms": 2800 },
+    { "caption": "And left me with nothing\nbut the acoustics\nof my own failure.", "ms": 2800 },
     { "wait": 1500 },
     { "toast": "Nothing in here can be heard. Look around, or fix the toaster.", "tip": true }
   ],

@@ -6,7 +6,7 @@
 // whenever the player is not in control. It is the game talking to the player, not anyone in the room, the same
 // voice as the kitchen's strip (engine/Solo.js), which owns the foot of the screen while it is up.
 import { TILE, DEPTH, WIDTH, HEIGHT } from '../config.js';
-import { COLORS, textStyle } from '../ui/theme.js';
+import { COLORS, FONT_SIZE, LINE_H, textStyle } from '../ui/theme.js';
 import { evaluate } from './Conditions.js';
 
 /** Columns of the field font (8 px a letter) across the strip, after its margins. */
@@ -57,7 +57,7 @@ export class NextLine {
     if (!e) { this.hide(); return; }
     if (!this.back) {
       this.back = scene.add.rectangle(0, 0, WIDTH, 12, 0x141018, 0.8).setOrigin(0, 0);
-      this.text = scene.add.text(6, 0, '', textStyle(COLORS.yellow));
+      this.text = scene.add.text(6, 0, '', textStyle(COLORS.yellow, { lineSpacing: LINE_H - FONT_SIZE - 2 }));
       for (const o of [this.back, this.text]) o.setScrollFactor(0).setDepth(DEPTH.OVER + 4);
     }
     if (this.shown !== e.hint) {

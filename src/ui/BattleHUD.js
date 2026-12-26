@@ -14,7 +14,7 @@ import { UI_KEY } from './atlas.js';
 import { services } from '../engine/services.js';
 import { scaleMs, WIDTH } from '../config.js';
 import { jammies } from '../engine/Practice.js';
-import { smallText, hasSmallType, SMALL_W } from './SmallType.js';
+import { smallText, hasSmallType, SMALL_W, SMALL_LINE_H } from './SmallType.js';
 import CardPanel from './CardPanel.js';
 import { toonDamagePct } from '../engine/battle/formulas.js';
 import { WORD_INK, letterInk } from '../engine/Noise.js';
@@ -43,7 +43,7 @@ export const LAYOUT = {
   lamp: { x: 100, y: 18, pip: 6, gap: 3, grooveY: 27, bigY: 84 },
   // Sticky's lamp (docs/chapters/CH03_DESIGN.md "The 13-step grid"): thirteen 4 px pips in five groups, 3 3 3 2 2,
   // one pixel inside a group and three between groups. The first pip of each group is an accent, and taller.
-  lamp13: { x: 100, y: 17, pip: 3, pipH: 6, accentH: 8, gap: 1, groupGap: 3, groups: [3, 3, 3, 2, 2] },
+  lamp13: { x: 91, y: 17, pip: 3, pipH: 6, accentH: 8, gap: 1, groupGap: 3, groups: [3, 3, 3, 2, 2] },
   // The lip of the stage, between the band and the audience: up to two bars (the Dome's SHIELD and DONENESS).
   // `at: 'top'` hangs a bar under the TOON meter, for a fight whose enemy talks: its bubble needs the lip.
   stageBar: { y: 86, topY: 25, h: 7, left: { x: 8 }, right: { x: 132 }, w: 116, barW: 56 },
@@ -51,8 +51,11 @@ export const LAYOUT = {
   // one strip of paper, one line.
   word: { x: 152, y: 24, pad: 2, h: 12 },
   slip: { x: 100, y: 23, w: 148, h: 11 },
-  // An enemy's bar: the bar and its number, the label under them. Left of the lamp, one plate under another.
-  bar: { x: 8, y: 14, w: 88, h: 21, barW: 56, barH: 6, gap: 22 },
+  // An enemy's bar: the bar and its number, the label under them. The first plate is left of the lamp, under whatever
+  // is written there; the second is across from it, under the TOON meter, unless something of the room's hangs there.
+  bar: { x: 8, y: 14, rightX: 166, rightY: 25, w: 82, h: 21, barW: 50, barH: 6, gap: 22 },
+  // The note under the SETLIST (NEXT: SORBET): two rows, broken at the colon, when it would run into the lamp.
+  note: { x: 8, y: 13, rowH: 8, cols: 13 },
   // Tabs that sit on the top edge of the two windows: BAJONKA's legend on Lucky's, the deadline on the party's.
   legend: { x: 16, y: 155, h: 10 },
   deadline: { right: 244, y: 155, h: 10 },
@@ -69,6 +72,13 @@ export function wordPlate(noise) {
   if (noise && noise.stage) { const S = LAYOUT.slip; return { x: S.x, y: S.y, w: S.w + 1, h: S.h + 1 }; }
   const L = LAYOUT.word;
   return { x: L.x - L.pad - 1, y: L.y - L.pad, w: (noise ? noise.max : 10) * CHAR_W + 2 * L.pad + 2, h: L.h };
+}
+/** The note under the SETLIST as it is drawn: one row while it clears the lamp, else its label over its value. */
+export function noteLines(text) {
+  const t = String(text ?? '');
+  const colon = t.indexOf(': ');
+  if (t.length <= LAYOUT.note.cols || colon < 0) return [t.slice(0, 18)];
+  return [t.slice(0, colon + 1), t.slice(colon + 2, colon + 20)];
 }
 // `stepOff`: an unlit step on the lamp in thirteen, gray so it shows on the dark strip.
 const LAMP_COLORS = { off: 0x30303c, stepOff: 0x5c6068, on: 0xf8f8f8, crash: 0xf8d820, crashOff: 0x7c4c2c, groove: 0x39ff8a, accent: 0xe88830, landed: 0x39ff8a, missed: 0x6c2828 };
@@ -512,19 +522,21 @@ export default class BattleHUD {
     const L = LAYOUT.bar;
     const want = this.model.enemies().filter((c) => c.bar && this.model.isAlive(c) && !c.barDone);
     for (const [uid, p] of this.barPlates) if (!want.some((c) => c.uid === uid)) { for (const o of p.objs) o.destroy(); this.barPlates.delete(uid); }
+    const slots = this.barSlots();
     want.forEach((c, i) => {
-      const y = L.y + i * L.gap;
+      const { x, y } = slots(i);
       let p = this.barPlates.get(c.uid);
+      if (p && p.x !== x) { for (const o of p.objs) o.x += x - p.x; p.x = x; }
       if (!p) {
         // GRAVITY is the color of a boss's bar whoever talks to it: nothing moves it.
         const talks = c.talk && !(c.traits && c.traits.unmoved);
         const color = c.traits && c.traits.unmoved ? 0xd83030 : talks ? PALE_GREEN : 0xf8f8f8;
-        const back = s.add.rectangle(L.x, y, L.w, L.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.strip);
-        const frame = s.add.rectangle(L.x + 3, y + 3, L.barW, L.barH, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0xf8f8f8);
-        const fill = s.add.rectangle(L.x + 4, y + 4, 0, L.barH - 2, color, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
-        const num = s.add.text(L.x + L.w - 3, y + 2, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.strip + 2);
-        const label = s.add.text(L.x + 3, y + 11, String(c.bar.id).slice(0, 10), textStyle(talks ? '#a8f0b8' : COLORS.text)).setDepth(DEPTH.strip + 2);
-        p = { objs: [back, frame, fill, num, label], fill, num, y: -1 };
+        const back = s.add.rectangle(x, y, L.w, L.h, 0x10101c, 0.9).setOrigin(0, 0).setDepth(DEPTH.strip);
+        const frame = s.add.rectangle(x + 3, y + 3, L.barW, L.barH, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0xf8f8f8);
+        const fill = s.add.rectangle(x + 4, y + 4, 0, L.barH - 2, color, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+        const num = s.add.text(x + L.w - 3, y + 2, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.strip + 2);
+        const label = s.add.text(x + 1, y + 11, String(c.bar.id).slice(0, 10), textStyle(talks ? '#a8f0b8' : COLORS.text)).setDepth(DEPTH.strip + 2);
+        p = { objs: [back, frame, fill, num, label], fill, num, x, y: -1 };
         this.barPlates.set(c.uid, p);
       }
       if (p.y !== y) { const dy = y - (p.y < 0 ? y : p.y); for (const o of p.objs) o.y += dy; p.y = y; }
@@ -533,6 +545,25 @@ export default class BattleHUD {
       p.num.setText(String(b.value));
       for (const o of p.objs) o.setVisible(this.visible !== false);
     });
+  }
+
+  /** Rows of small type the note under the SETLIST takes: none, one, or two when it is broken at its colon. */
+  noteRows() { return this.setlistNote ? this.setlistNote.rows : 0; }
+
+  /**
+   * Where the plates go: `(i) => { x, y }`. Nothing is printed over anything: the left column starts under the note
+   * and is given up to an announced list of moves, and the right one is only used while it is empty.
+   */
+  barSlots() {
+    const L = LAYOUT.bar;
+    const top = (this.stageBarObjs || {}).right;
+    const right = !this.model.noise && !this.strikeObjs && !(top && top.atTop);
+    const listed = (this.scheduleObjs || []).length > 0;
+    const leftY = L.y + this.noteRows() * LAYOUT.note.rowH;
+    const cols = right ? [{ x: L.x, y: leftY }, { x: L.rightX, y: L.rightY }] : [{ x: L.x, y: leftY }];
+    if (listed && right) cols.shift();
+    else if (listed) cols[0].y = Math.max(leftY, this.scheduleBottom + 1);
+    return (i) => { const c = cols[i % cols.length]; return { x: c.x, y: c.y + Math.floor(i / cols.length) * L.gap }; };
   }
 
   /** The bar moved: redraw it and blink its number (yellow going up, green going down). */
@@ -820,7 +851,7 @@ export default class BattleHUD {
       const frame = s.add.rectangle(x + L.w - L.barW - 22, y + 1, L.barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
       const fill = s.add.rectangle(x + L.w - L.barW - 21, y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
       const num = smallText(s, x + L.w - 20, y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
-      o = this.stageBarObjs[side] = { objs: [back, label, frame, fill, num], label, fill, num };
+      o = this.stageBarObjs[side] = { objs: [back, label, frame, fill, num], label, fill, num, atTop: bar.at === 'top' };
     }
     const max = Math.max(1, bar.max ?? 100);
     o.label.setText(String(bar.label || '').slice(0, 10));
@@ -828,6 +859,7 @@ export default class BattleHUD {
     o.fill.setFillStyle(STAGE_BAR_COLORS[bar.color] ?? (typeof bar.color === 'number' ? bar.color : 0xf8f8f8), 1);
     o.num.setText(String(Math.round(bar.value || 0)));
     for (const x2 of o.objs) x2.setVisible(this.visible !== false);
+    if (o.atTop) this.refreshBars();
   }
 
   /** GROOVE pips under the lamp (the Riot Solo): `value` of `max` lit. */
@@ -938,19 +970,26 @@ export default class BattleHUD {
   setSetlistNote(note) {
     const s = this.scene;
     if (!note || !note.text) {
-      if (this.setlistNote) { this.setlistNote.text.destroy(); this.setlistNote.strike.destroy(); this.setlistNote = null; }
+      if (this.setlistNote) { this.setlistNote.text.destroy(); this.setlistNote.strike.destroy(); this.setlistNote = null; this.drawSchedule(); this.refreshBars(); }
       return;
     }
-    if (!this.setlistNote) {
-      const text = hasSmallType(s) ? smallText(s, 8, LAYOUT.setlistY + 9, '', '#f8f8f8') : s.add.text(8, LAYOUT.setlistY + 9, '', textStyle(COLORS.text));
+    const L = LAYOUT.note;
+    const lines = noteLines(note.text);
+    if (!this.setlistNote || this.setlistNote.rows !== lines.length) {
+      if (this.setlistNote) { for (const o of [this.setlistNote.text, this.setlistNote.strike]) o.destroy(); }
+      const text = hasSmallType(s) ? smallText(s, L.x, L.y, '', '#f8f8f8') : s.add.text(L.x, L.y, '', textStyle(COLORS.text));
       text.setDepth(DEPTH.strip + 1);
-      const strike = s.add.rectangle(8, LAYOUT.setlistY + 12, 1, 1, 0xe03040, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
-      this.setlistNote = { text, strike };
+      if (text.setLineSpacing) text.setLineSpacing(L.rowH - SMALL_LINE_H);
+      const strike = s.add.rectangle(L.x, L.y + 3 + (lines.length - 1) * L.rowH, 1, 1, 0xe03040, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+      this.setlistNote = { text, strike, rows: lines.length };
+      // What hangs under the note moves with it.
+      this.drawSchedule();
+      this.refreshBars();
     }
     const n = this.setlistNote;
-    n.text.setText(String(note.text).slice(0, 18));
+    n.text.setText(lines.join('\n'));
     if (note.struck) n.text.setTint?.(0x9aa0a8); else n.text.clearTint?.();
-    n.strike.width = Math.max(1, String(note.text).slice(0, 18).length * SMALL_W);
+    n.strike.width = Math.max(1, lines[lines.length - 1].length * SMALL_W);
     n.text.setVisible(this.visible !== false);
     n.strike.setVisible(this.visible !== false && !!note.struck);
   }
@@ -961,21 +1000,28 @@ export default class BattleHUD {
    * (BZZZZT) are red. One enemy's line at a time; an empty list takes it down.
    */
   setSchedule(who, moves) {
-    const s = this.scene;
     this.schedules = this.schedules || new Map();
     const of = this.model.find(who);
     // One whose bar is the clock has no list: the chord is written behind the band, a letter at a time (Chapter 6).
     const listed = !(of && of.traits && of.traits.unmoved);
     if (listed && moves && moves.length) this.schedules.set(who, moves); else this.schedules.delete(who);
+    this.drawSchedule();
+    this.refreshBars();
+  }
+
+  /** The announced list, under the note when there is one. `scheduleBottom` is the first free row below it. */
+  drawSchedule() {
+    const s = this.scene;
     for (const o of this.scheduleObjs || []) o.destroy();
     this.scheduleObjs = [];
-    const first = [...this.schedules.entries()].find(([uid]) => { const c = this.model.find(uid); return c && this.model.isAlive(c); });
+    const first = [...(this.schedules || new Map()).entries()].find(([uid]) => { const c = this.model.find(uid); return c && this.model.isAlive(c); });
     if (!first) return;
     const [uid, list] = first;
     const c = this.model.find(uid);
     // The name on the row under the setlist, and the moves under it, one a row, in order (CH04_DESIGN.md "Quantized,
     // four ahead"). The column stays left of the lamp.
-    const y0 = LAYOUT.setlistY + 9;
+    const y0 = LAYOUT.note.y + this.noteRows() * LAYOUT.note.rowH;
+    this.scheduleBottom = y0 + (list.length + 1) * 8;
     const put = (x, y, text, color) => {
       const t = hasSmallType(s) ? smallText(s, x, y, text, color) : s.add.text(x, y, text, textStyle(COLORS.text));
       t.setDepth(DEPTH.strip + 1).setVisible(this.visible !== false);
@@ -983,7 +1029,7 @@ export default class BattleHUD {
       return t;
     };
     put(8, y0, `${String(c.name).split(' ')[0].toUpperCase()}:`, '#c8ccd4');
-    const room = Math.floor((LAYOUT.lamp13.x - 4 - 14) / SMALL_W);
+    const room = Math.floor((LAYOUT.lamp13.x - 14) / SMALL_W);
     list.forEach((m, i) => {
       const move = m.skill ? this.model.moveFor(c, m.skill) : null;
       const label = String((move && move.short) || m.name || '...').toUpperCase().slice(0, room);
@@ -1011,6 +1057,7 @@ export default class BattleHUD {
         const mark = s.add.text(x + 2, y + 1, 'X', textStyle(COLORS.red)).setDepth(DEPTH.strip + 4);
         this.strikeObjs.push({ box, mark });
       }
+      this.refreshBars();
     }
     this.strikeObjs.forEach((o, i) => { const lit = i < n; o.mark.setVisible(lit && this.visible !== false); o.box.setFillStyle(lit ? 0x4c1018 : 0x10101c, 1); });
   }

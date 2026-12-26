@@ -9,6 +9,7 @@ const PAD = 8;
 const H = 24;
 const SLIDE_MS = 120;
 const REST_Y = 8;
+const UNDER_BOX_Y = 88; // under a dialogue box that is at the top of the screen, whose name tag has the usual place
 const MAX_COLS = Math.floor((SCREEN_W - 16 - PAD * 2) / CHAR_W); // 28
 
 /** Word-wrap a toast to MAX_COLS columns. */
@@ -38,7 +39,9 @@ export default class Toast {
       const h = H + (lines.length - 1) * LINE_H;
       this.h = h;
       const x = Math.round((SCREEN_W - w) / 2);
-      this.win = new Window(ui, x, REST_Y, w, h, { depth: DEPTH.TOAST });
+      const y0 = ui.topBox?.() ? UNDER_BOX_Y : REST_Y;
+      this.restY = y0;
+      this.win = new Window(ui, x, y0, w, h, { depth: DEPTH.TOAST });
       this.win.open(true);
       if (this.tip) {
         // The inner rule rides in the window container so it slides with it.
@@ -51,9 +54,9 @@ export default class Toast {
         ]);
       }
       const color = this.tip ? COLORS.tip : COLORS.text;
-      this.text = ui.add.text(x + PAD, REST_Y + PAD, label, textStyle(color, { lineSpacing: LINE_H - FONT_SIZE - 2 })).setDepth(DEPTH.TOAST + 2);
+      this.text = ui.add.text(x + PAD, y0 + PAD, label, textStyle(color, { lineSpacing: LINE_H - FONT_SIZE - 2 })).setDepth(DEPTH.TOAST + 2);
       const hold = instant ? Math.min(ms, 100) : Math.max(0, ms | 0);
-      const slide = instant ? 0 : SLIDE_MS;
+      const slide = instant || ui.topBox?.() ? 0 : SLIDE_MS;
       const startHold = () => {
         this._hold = ui.time.delayedCall(hold, () => {
           this._hold = null;
@@ -81,10 +84,21 @@ export default class Toast {
     });
   }
 
+  /** A box opened at the top of the screen: go under it, and leave from there without sliding over it. */
+  dodge() {
+    if (this.state !== 'open' || !this.win || this.restY === UNDER_BOX_Y) return;
+    this.restY = UNDER_BOX_Y;
+    const landing = this._tween;
+    if (landing) landing.complete();
+    this.win.baseY = UNDER_BOX_Y;
+    this.win.y = UNDER_BOX_Y;
+    this.text.y = UNDER_BOX_Y + PAD;
+  }
+
   _slideOut(slide) {
     if (this.state !== 'open') return;
     this.state = 'closing';
-    if (slide > 0) {
+    if (slide > 0 && this.restY === REST_Y) {
       this._tween = this.ui.tweens.add({
         targets: [this.win, this.text],
         y: `-=${REST_Y + (this.h || H)}`,

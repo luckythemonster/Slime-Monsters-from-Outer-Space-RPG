@@ -979,3 +979,47 @@ kLkkLk.y
 kmLLmko.
 .kmmk..y
 ..kk..o.
+
+# COATED: a drop of slime.
+region icon_coated:
+...kk...
+..kppk..
+..kpPk..
+.kpwPPk.
+kpwpPPPk
+kpppPPPk
+.kPPPPk.
+..kkkk..
+
+# STUCK: a boot in a puddle of it.
+region icon_stuck:
+.kkkk...
+.kmmk...
+.kmmkkk.
+.kmmmmmk
+kkkkkkkk
+kpkppkpk
+.kpk.kpk
+..k...k.
+
+# NOTED: a page with writing on it, and a tick.
+region icon_noted:
+kkkkkk..
+kwwwwkk.
+kwkkwwk.
+kwwwwkGk
+kwkkkGk.
+kGwkGkk.
+kwGGkwk.
+kkkkkkk.
+
+# TUNING: a tuning fork.
+region icon_tuning:
+.kk.kk..
+kLk.kLk.
+kLk.kLk.
+kLk.kLk.
+kLLkLLk.
+.kLLLk..
+..kLk...
+..kkk...

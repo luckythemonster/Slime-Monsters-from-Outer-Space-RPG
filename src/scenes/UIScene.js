@@ -415,6 +415,14 @@ export default class UIScene extends Phaser.Scene {
     this._status = { win, text: t };
   }
 
+  /** The dialogue box at the top of the screen (`place: 'top'`), while one is up, or null. */
+  topBox() {
+    return this._stack.find((w) => w instanceof DialogueBox && w.atTop && w.state !== 'closed') || null;
+  }
+
+  /** True while a window is over the top strip of the map, where the deadline and the room's word hang. */
+  coversTop() { return !!this._status || !!this.topBox(); }
+
   /** Small top-centre notification. Not modal; toasts queue one after another. `tip`: onboarding beige. */
   toast(text, ms = 1200, opts = {}) {
     const run = async () => {

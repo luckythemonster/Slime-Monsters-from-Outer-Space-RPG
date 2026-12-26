@@ -379,6 +379,15 @@ export default class ExploreScene extends Phaser.Scene {
     this.refreshDeadline();
   }
 
+  /** The deadline and the room's word step aside while a window is where they hang: a box at the top, a shop's cash. */
+  coverTags() {
+    const a = services.ui && services.ui.coversTop && services.ui.coversTop() ? 0 : 1;
+    const tags = [];
+    if (this.deadline) tags.push(this.deadline.back, this.deadline.text);
+    if (this.noiseHud) tags.push(this.noiseHud.back, ...this.noiseHud.letters);
+    for (const o of tags) if (o.active && o.alpha !== a) o.setAlpha(a);
+  }
+
   /** Hold the deadline clock (`true`) or let it go (`false`). Counted, so two holders can overlap. */
   holdClock(on) {
     this.clockHolds = Math.max(0, this.clockHolds + (on ? 1 : -1));
@@ -956,6 +965,7 @@ export default class ExploreScene extends Phaser.Scene {
   update(time, delta) {
     this.state.tick(delta);
     this.tickDeadline(delta);
+    this.coverTags();
     if (this.debugText && this.player && this.game.loop.frame % 10 === 0) {
       this.debugText.setText(`${this.mapId} ${this.player.tileX},${this.player.tileY} ${Math.round(this.game.loop.actualFps)}fps`);
     }
@@ -1190,6 +1200,10 @@ export default class ExploreScene extends Phaser.Scene {
       ? this.add.image(px, py - 48, key, 0).setOrigin(0.5, 1)
       : this.add.text(px, py - 48, String(text || word).toUpperCase(), { fontFamily: PIXEL_FONT, fontSize: '16px', color: '#f8f8f8', resolution: 1 }).setOrigin(0.5, 1);
     obj.setDepth(DEPTH.OVER + 5);
+    // Near the edge of the picture it comes in far enough to be read, unless it is too long for the screen anyway.
+    const view = this.cameras.main.worldView;
+    const half = Math.ceil(obj.width / 2) + 4;
+    if (half * 2 <= view.width) obj.x = Math.round(Math.max(view.x + half, Math.min(view.right - half, obj.x)));
     if (sfx !== false) audioCall('sfx', sfx || WORD_SFX[word] || 'thud');
     await new Promise((resolve) => this.tweens.add({ targets: obj, y: py, duration: scaleMs(260), ease: 'Bounce.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: resolve }));
     if (shake) this.shake(scaleMs(shake), 0.02);
