@@ -29,6 +29,7 @@ import { tabsPage, ledgerPage, dollars } from '../src/engine/Tabs.js';
 import { gradeShow, noteShow, zinePage } from '../src/engine/Zine.js';
 import { ensurePhotos, takePhoto, photoOf, latestPhoto, peekPhotos } from '../src/engine/Photos.js';
 import { lyricChoices, lyricOf, writeLyric, lyricsPage } from '../src/engine/Lyrics.js';
+import { longboxPage } from '../src/engine/Longbox.js';
 import { ensureCrateVars, crateView, sawRecords, keepRecord, crateCount } from '../src/engine/Crates.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
@@ -603,6 +604,19 @@ group('crate digging', (check) => {
   check(crateCount(st).seen === 1 && crateCount(st).kept === 1, 'the count: one flipped past, one kept');
   const old = state(); delete old.vars.crates; ensureCrateVars(old);
   check(typeof old.vars.crates === 'object', 'a save from before the bins gets an empty one');
+});
+
+group('the longbox', (check) => {
+  const data = { ...gameData, longbox: readJson('longbox.json') };
+  const st = state();
+  check(!longboxPage(st, data).any && longboxPage(st, data).issues.length === 0 && longboxPage(st, data).total === 6, 'a new game has an empty box, and six issues are drawn');
+  st.flags.ch1Complete = true;
+  check(longboxPage(st, data).issues.map((i) => i.issue).join() === '1' && longboxPage(st, data).issues[0].title === 'COAGULATION', 'Chapter 1 ends and Issue 1 is in the box');
+  st.flags.ch3Complete = true;
+  check(longboxPage(st, data).issues.map((i) => i.issue).join() === '1,3', 'an issue is in the box by its own chapter, in order');
+  for (const n of [2, 4, 5, 6, 7]) st.flags[`ch${n}Complete`] = true;
+  check(longboxPage(st, data).issues.map((i) => i.cover).join() === 'issue_1,issue_2,issue_3,issue_4,issue_5,issue_6', 'six chapters, six covers, and none for a chapter that is not drawn');
+  check(longboxPage(state(), {}).any === false, 'no data, no box');
 });
 
 group('the lyric sheet', (check) => {

@@ -385,6 +385,21 @@ group('maps', (check) => {
 
   // Crate digging (STORY_BIBLE.md "The whole game"): a bin in every shipped chapter, one record in it worth having,
   // every cover drawn, and Lucky's seven records under the names Lucky gave them.
+  const longboxData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'longbox.json'), 'utf8'));
+  const longboxNames = (manifest.longbox && manifest.longbox.names) || [];
+  check(manifest.longbox && manifest.longbox.frameWidth === 64 && manifest.longbox.frameHeight === 96, 'longbox: the covers are 64 by 96');
+  check(longboxData.issues.map((i) => i.issue).join() === '1,2,3,4,5,6' && longboxData.issues.every((i) => i.chapter === i.issue), 'longbox: an issue for each of Chapters 1 to 6');
+  for (const i of longboxData.issues) check(longboxNames.includes(i.cover) && i.title.length <= 40, `longbox: issue ${i.issue} has a drawn cover and a title that fits`);
+  {
+    // Lucky has three eyes on every cover: three eye whites side by side on one row, somewhere on the page.
+    const sheet = readFileSync(path.join(ROOT, 'tools', 'sprites', 'longbox.txt'), 'utf8').split(/\nframe \d+: /).slice(1);
+    check(sheet.length === longboxData.issues.length, 'longbox: a frame for every issue');
+    for (const f of sheet) {
+      const name = f.split('\n')[0].trim();
+      const rows = f.split('\n').slice(1).filter((r) => r.length === 64);
+      check(rows.some((r) => /p(w+k*)p*k?(w+k*)p*k?(w+k*)/.test(r) && (r.match(/w+k/g) || []).length >= 3), `longbox: ${name} shows Lucky with three eyes`);
+    }
+  }
   const crateData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'crates.json'), 'utf8'));
   const coverNames = (manifest.records && manifest.records.names) || [];
   check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6', 'crates: a bin for each of Chapters 1 to 6');

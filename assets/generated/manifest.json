@@ -11795,6 +11795,31 @@
     ],
     "of": "linen"
   },
+  "longbox": {
+    "type": "spritesheet",
+    "frameWidth": 64,
+    "frameHeight": 96,
+    "frames": 6,
+    "names": [
+      "issue_1",
+      "issue_2",
+      "issue_3",
+      "issue_4",
+      "issue_5",
+      "issue_6"
+    ],
+    "anims": [
+      {
+        "key": "longbox_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "loose_washer_b": {
     "type": "spritesheet",
     "frameWidth": 48,
