@@ -1,13 +1,11 @@
-// The longbox (docs/STORY_BIBLE.md "The whole game"): the comic covers the band has, one at a time, at twice their
-// size. Left and right flip, and so does confirm. Cancel puts the box away. It opens on the newest issue. What is in
+// The longbox (docs/STORY_BIBLE.md "The whole game"): the comic covers the band has, one at a time, 128 by 192,
+// at their own size. Each cover is a sheet of its own. Left and right flip, and so does confirm. Cancel puts the box away. It opens on the newest issue. What is in
 // the box comes from engine/Longbox.js.
-import { services } from '../engine/services.js';
 import { DEPTH, textStyle, sfx, wrapWords } from './theme.js';
 import { smallText, smallPitch, SMALL_LINE_H } from './SmallType.js';
 
-export const LONGBOX_SHEET = 'longbox';
 const BOX = { x: 8, y: 8, w: 240, h: 208 };
-const COVER = { x: BOX.x + 8, y: BOX.y + 8, w: 64, h: 96, scale: 2 };
+const COVER = { x: BOX.x + 8, y: BOX.y + 8, w: 128, h: 192, scale: 1 };
 const TEXT_X = COVER.x + COVER.w * COVER.scale + 10;
 const RIGHT = BOX.x + BOX.w - 8;
 const FOOT_Y = BOX.y + BOX.h - 16;
@@ -61,13 +59,6 @@ export default class LongboxPage {
     return t;
   }
 
-  /** The frame of a cover on the sheet, by its name. An unknown cover is the first one. */
-  _coverFrame(name) {
-    const entry = services.data && services.data.manifest && services.data.manifest[LONGBOX_SHEET];
-    const i = entry && Array.isArray(entry.names) ? entry.names.indexOf(name) : -1;
-    return i < 0 ? 0 : i;
-  }
-
   _draw() {
     this._clear();
     const ui = this.ui;
@@ -76,8 +67,8 @@ export default class LongboxPage {
     const w = COVER.w * COVER.scale;
     const h = COVER.h * COVER.scale;
     this.objs.push(ui.add.rectangle(COVER.x + 3, COVER.y + 3, w, h, BLACK, 1).setOrigin(0, 0).setDepth(DEPTH.MENU + 11));
-    if (ui.textures.exists(LONGBOX_SHEET)) {
-      this.objs.push(ui.add.sprite(COVER.x, COVER.y, LONGBOX_SHEET, this._coverFrame(is.cover)).setOrigin(0, 0).setScale(COVER.scale).setDepth(DEPTH.MENU + 12));
+    if (ui.textures.exists(is.cover)) {
+      this.objs.push(ui.add.sprite(COVER.x, COVER.y, is.cover, 0).setOrigin(0, 0).setScale(COVER.scale).setDepth(DEPTH.MENU + 12));
     }
     const cols = Math.floor((RIGHT - TEXT_X) / pitch);
     let y = COVER.y + 2;

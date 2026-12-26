@@ -1,11 +1,11 @@
 {
   "title": "THE LONGBOX",
   "issues": [
-    { "issue": 1, "chapter": 1, "cover": "issue_1", "title": "COAGULATION" },
-    { "issue": 2, "chapter": 2, "cover": "issue_2", "title": "GIG IN THE POTATO BELT" },
-    { "issue": 3, "chapter": 3, "cover": "issue_3", "title": "THE MERCH TABLE INCIDENT" },
-    { "issue": 4, "chapter": 4, "cover": "issue_4", "title": "BATTLE OF THE BANDS" },
-    { "issue": 5, "chapter": 5, "cover": "issue_5", "title": "THE ACOUSTIC EMBARGO" },
-    { "issue": 6, "chapter": 6, "cover": "issue_6", "title": "PLANETS COLLIDE" }
+    { "issue": 1, "chapter": 1, "cover": "longbox_1", "title": "COAGULATION" },
+    { "issue": 2, "chapter": 2, "cover": "longbox_2", "title": "GIG IN THE POTATO BELT" },
+    { "issue": 3, "chapter": 3, "cover": "longbox_3", "title": "THE MERCH TABLE INCIDENT" },
+    { "issue": 4, "chapter": 4, "cover": "longbox_4", "title": "BATTLE OF THE BANDS" },
+    { "issue": 5, "chapter": 5, "cover": "longbox_5", "title": "THE ACOUSTIC EMBARGO" },
+    { "issue": 6, "chapter": 6, "cover": "longbox_6", "title": "PLANETS COLLIDE" }
   ]
 }

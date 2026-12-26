@@ -615,7 +615,7 @@ group('the longbox', (check) => {
   st.flags.ch3Complete = true;
   check(longboxPage(st, data).issues.map((i) => i.issue).join() === '1,3', 'an issue is in the box by its own chapter, in order');
   for (const n of [2, 4, 5, 6, 7]) st.flags[`ch${n}Complete`] = true;
-  check(longboxPage(st, data).issues.map((i) => i.cover).join() === 'issue_1,issue_2,issue_3,issue_4,issue_5,issue_6', 'six chapters, six covers, and none for a chapter that is not drawn');
+  check(longboxPage(st, data).issues.map((i) => i.cover).join() === 'longbox_1,longbox_2,longbox_3,longbox_4,longbox_5,longbox_6', 'six chapters, six covers, and none for a chapter that is not drawn');
   check(longboxPage(state(), {}).any === false, 'no data, no box');
 });
 

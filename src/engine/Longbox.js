@@ -1,7 +1,7 @@
 // The longbox (STORY_BIBLE.md "The whole game"): each finished chapter adds a comic cover to a longbox in the menu.
 // Nothing is kept in the save for it. An issue is in the box when its chapter's `completeFlag` is set, so a save
-// from before the longbox has every cover it earned. The issues are in longbox.json; the covers are the sheet
-// `longbox`, a frame by name.
+// from before the longbox has every cover it earned. The issues are in longbox.json; a cover is a sheet
+// of its own, `longbox_<n>`.
 import { chapter } from './Chapters.js';
 
 /** Whether this save has finished the chapter an issue belongs to. */

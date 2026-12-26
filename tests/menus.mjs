@@ -377,7 +377,7 @@ async function main() {
     await pick('Longbox');
     p = await until('the longbox', (q) => q.top && q.top.type === 'longbox' && q.top.state === 'open');
     const heldIssues = await page.evaluate(() => [1, 2, 3, 4, 5, 6].filter((n) => window.__slime.state.flags[`ch${n}Complete`]));
-    check('O the box holds an issue for every finished chapter, and opens on the newest', p.top.issues.join() === heldIssues.join() && p.top.issue === heldIssues[heldIssues.length - 1] && p.top.cover === `issue_${p.top.issue}`, [p.top, heldIssues]);
+    check('O the box holds an issue for every finished chapter, and opens on the newest', p.top.issues.join() === heldIssues.join() && p.top.issue === heldIssues[heldIssues.length - 1] && p.top.cover === `longbox_${p.top.issue}`, [p.top, heldIssues]);
     await shot('menus_longbox');
     p = await key('ArrowRight');
     check('O right flips round to the first issue', p.top.issue === heldIssues[0] && p.top.title === 'COAGULATION', p.top);
