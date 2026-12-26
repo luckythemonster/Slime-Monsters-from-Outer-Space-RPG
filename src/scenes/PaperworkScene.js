@@ -117,10 +117,10 @@ export default class PaperworkScene extends Phaser.Scene {
       const y = top;
       const h = on ? 62 : 25;
       top += h + 4;
-      this.left.push(this.add.rectangle(BOOK.x + 4, y, BOOK.w - 12, h, on ? 0xf8f8f8 : 0xe0d4b0, 1).setOrigin(0, 0).setDepth(9).setStrokeStyle(1, on ? 0xff5fd2 : 0xb8a878));
+      this.left.push(this.add.rectangle(BOOK.x + 4, y, BOOK.w - 8, h, on ? 0xf8f8f8 : 0xe0d4b0, 1).setOrigin(0, 0).setDepth(9).setStrokeStyle(1, on ? 0xff5fd2 : 0xb8a878));
       const lines = wrapWords(c.title, 16, 2);
       lines.forEach((l, k) => this.small(this.left, BOOK.x + 8, y + 3 + k * 9, l, on ? INK : '#706850'));
-      if (on) c.lines.flatMap((l) => wrapWords(l, 15, 2)).slice(0, 5 - lines.length + 1).forEach((l, k) => this.small(this.left, BOOK.x + 8, y + 5 + (lines.length + k) * 9, l, '#a02828'));
+      if (on) c.lines.flatMap((l) => wrapWords(l, 16, 2)).slice(0, 5 - lines.length + 1).forEach((l, k) => this.small(this.left, BOOK.x + 8, y + 5 + (lines.length + k) * 9, l, '#a02828'));
     });
   }
 
