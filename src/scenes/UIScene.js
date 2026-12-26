@@ -37,6 +37,7 @@ import TabsPage from '../ui/TabsPage.js';
 import ZinePage from '../ui/ZinePage.js';
 import LyricSheet from '../ui/LyricSheet.js';
 import LongboxPage from '../ui/LongboxPage.js';
+import SetlistPlate from '../ui/SetlistPlate.js';
 import CrateBin from '../ui/CrateBin.js';
 import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
@@ -332,6 +333,12 @@ export default class UIScene extends Phaser.Scene {
   lyrics(page) {
     const sheet = new LyricSheet(this, { mode: 'read', title: page.title, rows: page.rows });
     return this._runModal(sheet, () => sheet.show());
+  }
+
+  /** The paper plate before a gig (engine/Setlist.js plateFor()). Resolves with the order, a list of song ids. */
+  setlist(plate) {
+    const page = new SetlistPlate(this, plate);
+    return this._runModal(page, () => page.show());
   }
 
   /** The LONGBOX page: the comic covers the band has (engine/Longbox.js longboxPage()). Resolves when it is put away. */

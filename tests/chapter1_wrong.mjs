@@ -524,6 +524,9 @@ async function main() {
         if (top.state === 'open') { seen.push({ text: `insert:${top.sprite}`, who: 'insert', map: p.snap.map }); await press('confirm'); } else await sleep(15);
       } else if (top.type === 'status') {
         await press('cancel'); // the pause menu's Status page
+      } else if (top.type === 'setlist') {
+        if (top.state === 'open') await press('confirm'); // the paper plate: the songs in the order offered, then play it
+        await sleep(40);
       } else if (top.type === 'crate') {
         if (top.state === 'open') await press(top.keeper ? 'confirm' : top.seen.length < top.count ? 'right' : 'cancel'); // a record bin: flip to the keeper and take it
         await sleep(40);

@@ -39,6 +39,7 @@
 
   "ch04_count_in": [
     { "say": "One, two, three, four!", "who": "lucky" },
+    { "setlist": "ch04_bring_it_back" },
     { "battle": "ch04_bring_it_back", "onWin": [{ "run": "ch04_sanitation" }], "onLose": "gameover" }
   ],
 

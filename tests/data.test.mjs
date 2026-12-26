@@ -385,6 +385,18 @@ group('maps', (check) => {
 
   // Crate digging (STORY_BIBLE.md "The whole game"): a bin in every shipped chapter, one record in it worth having,
   // every cover drawn, and Lucky's seven records under the names Lucky gave them.
+  {
+    const sl = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'setlist.json'), 'utf8'));
+    const FX = ['toon', 'first', 'last', 'dealtPct', 'takenPct', 'amp'];
+    check(Object.values(sl.songs).map((s) => s.title).sort().join('|') === ["Inflation", "Monsters", "Red Star Vanguard", "Spud Nothin'", "The Eclipse of Liberation", "Vermis Aeternus"].join('|'), 'setlist: the songs are six of Lucky\'s seven titles, and They Came from the Sky! waits for Chapter 12');
+    for (const [id, s] of Object.entries(sl.songs)) check(s.short && s.short.length <= 9 && s.tag && s.tag.length <= 20 && s.line && s.line.length <= 60 && Object.keys(s.effect || {}).length > 0 && Object.keys(s.effect).every((k) => FX.includes(k)), `setlist: ${id} has a tag and a line that fit, and does something to its round`);
+    const allScripts = JSON.stringify(Object.fromEntries(readdirSync(path.join(ROOT, 'src', 'data', 'scripts')).map((f) => [f, JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'scripts', f), 'utf8'))])));
+    for (const [gig, g] of Object.entries(sl.gigs)) {
+      check(!!encounters[gig] && g.songs.every((id) => sl.songs[id]) && g.count >= 3 && g.count <= 4 && g.count <= g.songs.length && (!g.opener || g.songs.includes(g.opener)), `setlist: ${gig} is a fight, with three or four of the band's songs on its plate`);
+      check(allScripts.includes(`{"setlist":"${gig}"},{"battle":"${gig}"`) || allScripts.includes(`{"setlist":"${gig}"},{"say"`), `setlist: a script hands the plate over before ${gig}`);
+    }
+    check(sl.gigs.ch02_monsters.opener === 'monsters', 'setlist: Monsters opens the Barn');
+  }
   const longboxData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'longbox.json'), 'utf8'));
   check(longboxData.issues.map((i) => i.issue).join() === '1,2,3,4,5,6' && longboxData.issues.every((i) => i.chapter === i.issue), 'longbox: an issue for each of Chapters 1 to 6');
   for (const i of longboxData.issues) {

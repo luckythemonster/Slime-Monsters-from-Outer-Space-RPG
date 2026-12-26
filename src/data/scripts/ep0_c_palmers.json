@@ -39,6 +39,7 @@
     { "say": "No Brian to ruin the mix. First show as a three-piece.", "who": "narrator" },
     { "face": { "who": "player", "dir": "down" } },
     { "music": null },
+    { "setlist": "ep0_palmers_set" },
     { "battle": "ep0_palmers_set", "onLose": "gameover", "onWin": [
       { "set": { "flags.eternityDone": true } },
       { "run": "ep0_aftermath" }

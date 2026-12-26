@@ -278,6 +278,15 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   Came from the Sky! is the one Chapter 12 ends on, so it is not on a plate before then. Two of the titles are also
   the names of the two sides of the war. Nobody in the band remarks on it. Which song does what, and the numbers,
   are proposal.
+  As built: a song is a round. Round 1 is the first song on the plate, round 2 the second, and after the last
+  song the rounds are plain. Monsters is the one they know: Toon +6. Inflation is the fast one: the band plays
+  before anybody. Vermis Aeternus is the long one: 3 AMP back to everyone at the end. Spud Nothin' is the one
+  nobody has practiced: the band deals 15% less and Toon +10. The Eclipse of Liberation is the slow one: the band
+  plays last and deals 15% more. Red Star Vanguard is the one they sing: the band takes 20% less. The band has
+  the first three in Chapters 1 and 2, three to a plate, and all six from Chapter 4, four to a plate. Disc 1 has
+  four plates: Palmer's, the Barn, where Monsters is on the plate already, the Side Stage and the Main Stage.
+  Zerkel Pit has none, since the band has no set yet. The Dome, the judges' table and the roof have none: none
+  of them is a set *(new)*.
 - **Van talk.** Optional two-person conversations on the drive, a few a chapter: who gets the bench seat, gas
   station food, whose turn it is to drive. From Chapter 8 they happen on Kurt's shoulder. They use `chatter`, so
   they never stop the player. Nobody talks to Bajonka, and nobody asks her a question.

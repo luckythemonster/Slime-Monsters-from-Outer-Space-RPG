@@ -5389,5 +5389,47 @@ group('covers: one slot, five moves (docs/PROGRESSION.md "Covers")', (check) => 
   check(old.vars.covers.join() === 'siren,shhhh' && old.vars.cover === 'shhhh', 'a save from before covers learns the ones its finished chapters gave');
 });
 
+group('the setlist', (check) => {
+  const setlist = readJson(path.join(DATA, 'setlist.json'));
+  const gigData = { ...ch3data, setlist };
+  gigData.makeSeed = (id, member = {}, opts = {}) => partySeed(gigData, id, member, opts);
+  const gig = (order, { enemyIds = ['t_big'], party = [seed('lucky', 10), seed('phoenix', 10)], rng = calmRng } = {}) =>
+    new BattleModel({ encounter: { id: 't_gig', enemies: enemyIds }, party, data: gigData, rng, vars: order ? { setlist: { t_gig: order } } : {}, money: 10 });
+  const tune = () => ({ cmd: 'tune' });
+  const sideOf = (m, uid) => m.combatants.find((c) => c.uid === uid).side;
+  // No plate: plain.
+  const plain = gig(null); plain.start();
+  check(plain.songs.length === 0 && plain.song === null && ofType(plain, 'song').length === 0, 'a fight with no plate plays no songs');
+  // The one they know: Toon at the top of its round.
+  const a = gig(['monsters', 'inflation', 'vermis']); a.start();
+  check(a.song.id === 'monsters' && a.meter === plain.meter + setlist.songs.monsters.effect.toon && textsOf(a).includes(setlist.songs.monsters.line), 'round 1 is the first song: Monsters, and the Toon it brings');
+  check(ofType(a, 'song')[0].n === 1 && ofType(a, 'song')[0].of === 3, 'the round says which song it is');
+  // The fast one: the band is in first, whatever it rolled.
+  toRound(a, 2, tune);
+  const order2 = a.getTurnOrder().map((t) => sideOf(a, t.uid || t));
+  check(a.song.id === 'inflation' && order2.indexOf('enemy') > order2.lastIndexOf('party'), 'round 2 is Inflation: the band plays before anybody');
+  // The long one: AMP comes back at the end of its round.
+  toRound(a, 3, tune);
+  for (const c of a.party()) c.amp = 0;
+  const before = a.party().map((c) => c.amp);
+  toRound(a, 4, tune);
+  check(a.party().every((c, i) => c.amp >= before[i] + setlist.songs.vermis.effect.amp), 'round 3 is Vermis Aeternus: AMP comes back when it ends');
+  check(a.song === null && ofType(a, 'song').length === 3, 'round 4 has no song: the set is over and the rounds are plain');
+  // What the band deals: the slow one hits harder, the one nobody practiced hits softer.
+  const dealt = (order) => {
+    const m = gig(order, { rng: zeroRng, party: [seed('lucky', 10)] });
+    const t = playUntil(m, (mm, turn) => turn.needsInput);
+    const foe = m.enemies()[0];
+    const at = m.events.length;
+    m.act(t.actor.uid, { cmd: 'strum', target: foe.uid });
+    return ofType(m, 'damage', at).filter((e) => e.target === foe.uid)[0].amount;
+  };
+  const base = dealt(null);
+  check(dealt(['eclipse', 'monsters', 'vermis']) > base && dealt(['spud', 'monsters', 'vermis']) < base, `The Eclipse of Liberation deals more than plain (${base}), Spud Nothin' less`);
+  const slow = gig(['eclipse', 'monsters', 'vermis']); slow.start();
+  const order1 = slow.getTurnOrder().map((t) => sideOf(slow, t.uid || t));
+  check(order1.indexOf('party') > order1.lastIndexOf('enemy'), 'and the slow one puts the band in last');
+});
+
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);
 process.exit(failures === 0 ? 0 : 1);
