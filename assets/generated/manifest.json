@@ -11795,6 +11795,126 @@
     ],
     "of": "linen"
   },
+  "longbox_1": {
+    "type": "spritesheet",
+    "frameWidth": 128,
+    "frameHeight": 192,
+    "frames": 1,
+    "names": [
+      "issue 1"
+    ],
+    "anims": [
+      {
+        "key": "longbox_1_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "longbox_2": {
+    "type": "spritesheet",
+    "frameWidth": 128,
+    "frameHeight": 192,
+    "frames": 1,
+    "names": [
+      "issue 2"
+    ],
+    "anims": [
+      {
+        "key": "longbox_2_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "longbox_3": {
+    "type": "spritesheet",
+    "frameWidth": 128,
+    "frameHeight": 192,
+    "frames": 1,
+    "names": [
+      "issue 3"
+    ],
+    "anims": [
+      {
+        "key": "longbox_3_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "longbox_4": {
+    "type": "spritesheet",
+    "frameWidth": 128,
+    "frameHeight": 192,
+    "frames": 1,
+    "names": [
+      "issue 4"
+    ],
+    "anims": [
+      {
+        "key": "longbox_4_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "longbox_5": {
+    "type": "spritesheet",
+    "frameWidth": 128,
+    "frameHeight": 192,
+    "frames": 1,
+    "names": [
+      "issue 5"
+    ],
+    "anims": [
+      {
+        "key": "longbox_5_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "longbox_6": {
+    "type": "spritesheet",
+    "frameWidth": 128,
+    "frameHeight": 192,
+    "frames": 1,
+    "names": [
+      "issue 6"
+    ],
+    "anims": [
+      {
+        "key": "longbox_6_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "loose_washer_b": {
     "type": "spritesheet",
     "frameWidth": 48,

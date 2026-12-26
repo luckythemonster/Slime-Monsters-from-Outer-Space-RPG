@@ -385,6 +385,16 @@ group('maps', (check) => {
 
   // Crate digging (STORY_BIBLE.md "The whole game"): a bin in every shipped chapter, one record in it worth having,
   // every cover drawn, and Lucky's seven records under the names Lucky gave them.
+  const longboxData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'longbox.json'), 'utf8'));
+  check(longboxData.issues.map((i) => i.issue).join() === '1,2,3,4,5,6' && longboxData.issues.every((i) => i.chapter === i.issue), 'longbox: an issue for each of Chapters 1 to 6');
+  for (const i of longboxData.issues) {
+    const m = manifest[i.cover];
+    check(!!m && m.frameWidth === 128 && m.frameHeight === 192 && i.title.length <= 40, `longbox: issue ${i.issue} has a drawn cover, 128 by 192, and a title that fits`);
+    // Lucky has three eyes on every cover. The band on a cover are the game's own sprites, so the generator must stand Lucky on it.
+    const art = readFileSync(path.join(ROOT, 'tools', 'sprites', `${i.cover}.txt`), 'utf8');
+    const colors = (art.match(/^ {2}\S = #[0-9a-f]{6}/gm) || []).map((l) => l.slice(-7));
+    check(colors.length <= 16 && colors.includes('#ff5fd2') && colors.includes('#39ff8a') && colors.includes('#f8f8f8'), `longbox: issue ${i.issue} is sixteen colors or fewer, with Lucky's pink, green and eye white among them`);
+  }
   const crateData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'crates.json'), 'utf8'));
   const coverNames = (manifest.records && manifest.records.names) || [];
   check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6', 'crates: a bin for each of Chapters 1 to 6');

@@ -36,6 +36,7 @@ import PracticePanel from '../ui/PracticePanel.js';
 import TabsPage from '../ui/TabsPage.js';
 import ZinePage from '../ui/ZinePage.js';
 import LyricSheet from '../ui/LyricSheet.js';
+import LongboxPage from '../ui/LongboxPage.js';
 import CrateBin from '../ui/CrateBin.js';
 import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
@@ -330,6 +331,12 @@ export default class UIScene extends Phaser.Scene {
   /** The LYRICS page: every line Lucky has written (engine/Lyrics.js lyricsPage()). Resolves when it is put away. */
   lyrics(page) {
     const sheet = new LyricSheet(this, { mode: 'read', title: page.title, rows: page.rows });
+    return this._runModal(sheet, () => sheet.show());
+  }
+
+  /** The LONGBOX page: the comic covers the band has (engine/Longbox.js longboxPage()). Resolves when it is put away. */
+  longbox(page) {
+    const sheet = new LongboxPage(this, page);
     return this._runModal(sheet, () => sheet.show());
   }
 

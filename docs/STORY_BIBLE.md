@@ -392,6 +392,15 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   issues that exist. Chapters 7 to 12 are issues 7 to 12, the ones that never got drawn. The game prints them: six covers for
   the issues that exist, six for the ones that never got drawn *(canon, Lucky)*.
   Every cover shows Lucky with three eyes.
+  As built: the Longbox is a row on the pause menu once Chapter 1 is finished. It opens on the newest issue, one
+  cover to a page, with the issue's number and its chapter's title. Left and right flip. A cover shows the band
+  that chapter has, and Bajonka. The six covers of Disc 1 *(new)*: Lucky up out of the pothole in the snow, Phoenix
+  with the trash bag, Brian at the wall (1); Lucky, Phoenix, Diego and Warner on the roof of the van, over the
+  potato (2); Shannon Crackers over the stacks, the table and the shirts in the air, Diego behind the cabinet (3);
+  the four on the stage with the bracket behind and the crowd in front (4); the four keeping quiet under the red
+  ceiling mic, Kevin at the peephole (5); Lucky on the roof with the guitar in two, the other three dark against
+  the planets meeting (6). The words on a cover are the masthead, its number, its title, KRATHOOM! on the first,
+  QUIET on the third and SHHH on the fifth.
 - **Phoenix's count.** The game counts every "My brain thinks" Phoenix says on screen. The credits show the
   number, and under it: "I think": 1.
 

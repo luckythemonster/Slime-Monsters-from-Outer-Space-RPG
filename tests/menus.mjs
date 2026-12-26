@@ -232,7 +232,7 @@ async function main() {
     check('H a loaded save starts at the top', p.on === 'Items', p.on);
 
     // ---- I: the zine ----
-    check('I the list has ten rows now, and Zine is under Tabs', p.top.labels.join() === 'Items,Tabs,Zine,Riffs,Practice,Equip,Status,Save,Options,Quit', p.top.labels);
+    check('I the list has eleven rows now: Zine is under Tabs, and the Longbox under that', p.top.labels.join() === 'Items,Tabs,Zine,Longbox,Riffs,Practice,Equip,Status,Save,Options,Quit', p.top.labels);
     p = await key('ArrowDown', 2);
     check('I two down is Zine', p.on === 'Zine' && /Duluth/.test(p.hint || ''), [p.on, p.hint]);
     await key('KeyZ');
@@ -363,7 +363,7 @@ async function main() {
     await closed('N after the notebook');
     await key('KeyC');
     p = await until('the pause menu with Lyrics', (q) => q.top && q.top.type === 'menu');
-    check('N the pause menu has a Lyrics row under Zine', p.top.labels.join().includes('Zine,Lyrics,Riffs'), p.top.labels);
+    check('N the pause menu has a Lyrics row under Zine', p.top.labels.join().includes('Zine,Lyrics,Longbox,Riffs'), p.top.labels);
     await shot('menus_lyric_row');
     await pick('Lyrics');
     p = await until('the LYRICS page', (q) => q.top && q.top.type === 'lyrics' && q.top.state === 'open');
@@ -372,6 +372,20 @@ async function main() {
     await key('KeyX');
     p = await until('back on the list', (q) => q.top && q.top.type === 'menu');
     check('N putting it away comes back to the Lyrics row', p.on === 'Lyrics', p.on);
+    // ---- O: the longbox ----
+    check('O twelve rows, and the Longbox is one of them', p.top.labels.length === 12 && p.top.labels.includes('Longbox'), p.top.labels);
+    await pick('Longbox');
+    p = await until('the longbox', (q) => q.top && q.top.type === 'longbox' && q.top.state === 'open');
+    const heldIssues = await page.evaluate(() => [1, 2, 3, 4, 5, 6].filter((n) => window.__slime.state.flags[`ch${n}Complete`]));
+    check('O the box holds an issue for every finished chapter, and opens on the newest', p.top.issues.join() === heldIssues.join() && p.top.issue === heldIssues[heldIssues.length - 1] && p.top.cover === `longbox_${p.top.issue}`, [p.top, heldIssues]);
+    await shot('menus_longbox');
+    p = await key('ArrowRight');
+    check('O right flips round to the first issue', p.top.issue === heldIssues[0] && p.top.title === 'COAGULATION', p.top);
+    p = await key('ArrowLeft');
+    check('O left flips back', p.top.issue === heldIssues[heldIssues.length - 1], p.top);
+    await key('KeyX');
+    p = await until('back on the list', (q) => q.top && q.top.type === 'menu');
+    check('O putting it away comes back to the Longbox row', p.on === 'Longbox', p.on);
     await key('KeyX');
     await closed('N the menu closed');
 
