@@ -10,6 +10,7 @@ import { ensureCoverVars } from './Covers.js';
 import { ensurePhotoVars, peekPhotos } from './Photos.js';
 import { ensureLyricVars } from './Lyrics.js';
 import { ensureCrateVars } from './Crates.js';
+import { ensureSetlistVars } from './Setlist.js';
 
 export const SAVE_VERSION = 2;
 
@@ -146,6 +147,7 @@ export class GameState {
     ensurePhotoVars(this);
     ensureLyricVars(this);
     ensureCrateVars(this);
+    ensureSetlistVars(this);
     if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     return this;
@@ -257,6 +259,7 @@ export class GameState {
     ensurePhotoVars(this);
     ensureLyricVars(this);
     ensureCrateVars(this);
+    ensureSetlistVars(this);
     if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     this.party.fromJSON(obj.party, obj.roster);

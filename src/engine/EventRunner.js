@@ -5,6 +5,7 @@ import { ensureCovers, setCover } from './Covers.js';
 import { ensurePhotos, takePhoto } from './Photos.js';
 import { ensureLyricVars, lyricChoices, lyricOf, writeLyric } from './Lyrics.js';
 import { crateView, sawRecords, keepRecord } from './Crates.js';
+import { plateFor, writeSetlist } from './Setlist.js';
 import { services } from './services.js';
 import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
@@ -25,7 +26,7 @@ export const COMMANDS = new Set([
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
-  'photo', 'lyric', 'nextChapter', 'crate',
+  'photo', 'lyric', 'nextChapter', 'crate', 'setlist',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -621,6 +622,16 @@ export class EventRunner {
     sawRecords(this.state, data, id, out.seen);
     const got = out.take ? keepRecord(this.state, data, id, out.take) : null;
     if (got && got.item) await this.exec([{ give: { item: got.item, toast: got.toast } }], {});
+  }
+
+  /** {"setlist": "ch02_monsters"}: the paper plate before a gig. The order goes in `vars.setlist.<encounter>` (engine/Setlist.js). */
+  async cmd_setlist(arg) {
+    const gig = String(arg && typeof arg === 'object' ? arg.gig : arg);
+    const data = services.data || {};
+    const plate = plateFor(data, gig);
+    if (!plate) return;
+    const order = typeof this.ui.setlist === 'function' ? await this.ui.setlist(plate) : null;
+    writeSetlist(this.state, data, gig, order);
   }
 
   /** {"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"|"flyer"} (E8) */

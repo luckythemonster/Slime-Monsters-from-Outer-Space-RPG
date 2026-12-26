@@ -372,6 +372,42 @@ async function main() {
     await key('KeyX');
     p = await until('back on the list', (q) => q.top && q.top.type === 'menu');
     check('N putting it away comes back to the Lyrics row', p.on === 'Lyrics', p.on);
+    // ---- P: the setlist ----
+    const plateVars = () => page.evaluate(() => ({ ...window.__slime.state.vars.setlist }));
+    const plate = (gig) => page.evaluate((id) => { window.__plateDone = false; window.__slime.explore().runner.exec([{ setlist: id }], {}).then(() => { window.__plateDone = true; }); return true; }, gig);
+    const plated = async () => { for (let i = 0; i < 100 && !(await page.evaluate(() => window.__plateDone)); i++) await sleep(50); return page.evaluate(() => window.__plateDone); };
+    await key('KeyX');
+    await closed('P the menu closed for the plate');
+    await plate('ch04_great_big_thing');
+    p = await until('the plate', (q) => q.top && q.top.type === 'setlist' && q.top.state === 'open');
+    check('P the Main Stage: six songs, four to a plate, nothing on it yet', p.top.songs.length === 6 && p.top.count === 4 && p.top.order.length === 0 && p.top.on === 'monsters', p.top);
+    p = await key('KeyX');
+    check('P it cannot be put away empty', p.top && p.top.type === 'setlist' && p.top.state === 'open', p.top);
+    p = await key('ArrowDown', 3);
+    p = await key('KeyZ');
+    check('P confirm writes the song under the pen: Spud Nothin\' first', p.top.order.join() === 'spud' && p.top.on === 'monsters', p.top);
+    p = await key('KeyZ', 2);
+    p = await key('KeyX');
+    check('P cancel takes the last one off', p.top.order.join() === 'spud,monsters', p.top);
+    p = await key('ArrowUp');
+    p = await key('KeyZ');
+    p = await key('KeyZ');
+    check('P four songs and the plate is full', p.top.full && p.top.order.length === 4 && p.top.order[0] === 'spud', p.top);
+    await shot('menus_setlist');
+    const fullOrder = p.top.order.join();
+    await key('KeyZ');
+    check('P confirm plays it, and the save has the order', (await plated()) && ((await plateVars()).ch04_great_big_thing || []).join() === fullOrder, await plateVars());
+    await plate('ch02_monsters');
+    p = await until('the Barn plate', (q) => q.top && q.top.type === 'setlist' && q.top.state === 'open');
+    check('P the Barn: Monsters is on the plate already', p.top.opener === 'monsters' && p.top.order.join() === 'monsters' && p.top.on === 'inflation', p.top);
+    p = await key('KeyX');
+    check('P and it stays', p.top.order.join() === 'monsters', p.top);
+    await key('KeyZ', 3);
+    check('P confirm three times fills it and plays it', (await plated()) && (await plateVars()).ch02_monsters.join() === 'monsters,inflation,vermis', await plateVars());
+    await closed('P after the plate');
+    await key('KeyC');
+    p = await until('the pause menu again', (q) => q.top && q.top.type === 'menu');
+
     // ---- O: the longbox ----
     check('O twelve rows, and the Longbox is one of them', p.top.labels.length === 12 && p.top.labels.includes('Longbox'), p.top.labels);
     await pick('Longbox');
@@ -387,7 +423,7 @@ async function main() {
     p = await until('back on the list', (q) => q.top && q.top.type === 'menu');
     check('O putting it away comes back to the Longbox row', p.on === 'Longbox', p.on);
     await key('KeyX');
-    await closed('N the menu closed');
+    await closed('O the menu closed');
 
     // The title screen stands the newest save's lineup up.
     const before = (await P()).errors;

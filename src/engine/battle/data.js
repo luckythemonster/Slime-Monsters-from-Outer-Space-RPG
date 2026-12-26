@@ -19,6 +19,7 @@ export function battleData(gameData) {
     equipment: gameData.equipment || {},
     enemies: gameData.enemies || {},
     encounters: gameData.encounters || {},
+    setlist: gameData.setlist || {},
   };
 }
 

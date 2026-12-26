@@ -30,6 +30,7 @@ import { gradeShow, noteShow, zinePage } from '../src/engine/Zine.js';
 import { ensurePhotos, takePhoto, photoOf, latestPhoto, peekPhotos } from '../src/engine/Photos.js';
 import { lyricChoices, lyricOf, writeLyric, lyricsPage } from '../src/engine/Lyrics.js';
 import { longboxPage } from '../src/engine/Longbox.js';
+import { plateFor, defaultOrder, validOrder, writeSetlist, setlistOf, songOfRound } from '../src/engine/Setlist.js';
 import { ensureCrateVars, crateView, sawRecords, keepRecord, crateCount } from '../src/engine/Crates.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
@@ -604,6 +605,27 @@ group('crate digging', (check) => {
   check(crateCount(st).seen === 1 && crateCount(st).kept === 1, 'the count: one flipped past, one kept');
   const old = state(); delete old.vars.crates; ensureCrateVars(old);
   check(typeof old.vars.crates === 'object', 'a save from before the bins gets an empty one');
+});
+
+group('the setlist', (check) => {
+  const data = { ...gameData, setlist: readJson('setlist.json') };
+  const st = state();
+  check(Object.keys(st.vars.setlist).length === 0 && setlistOf(st.vars, data, 'ch02_monsters').length === 0, 'a new game has no plate, and a fight with no plate plays no songs');
+  check(plateFor(data, 'nowhere') === null && writeSetlist(st, data, 'nowhere', []) === null, 'a fight that is not a gig has no plate');
+  const barn = plateFor(data, 'ch02_monsters');
+  check(barn.count === 3 && barn.opener === 'monsters' && barn.songs.length === 3, 'the Barn: three songs, and Monsters opens');
+  check(defaultOrder(barn).join() === 'monsters,inflation,vermis', 'the plate nobody orders is the songs as offered, the opener first');
+  check(validOrder(barn, ['monsters', 'vermis', 'inflation']) && !validOrder(barn, ['vermis', 'monsters', 'inflation']), 'the opener stays first');
+  check(!validOrder(barn, ['monsters', 'monsters', 'vermis']) && !validOrder(barn, ['monsters', 'vermis']) && !validOrder(barn, ['monsters', 'vermis', 'spud']), 'a song goes on once, the plate is full, and the band has to have the song');
+  check(writeSetlist(st, data, 'ch02_monsters', ['monsters', 'vermis', 'inflation']).join() === 'monsters,vermis,inflation' && st.vars.setlist.ch02_monsters.join() === 'monsters,vermis,inflation', 'an order that fits is written');
+  check(writeSetlist(st, data, 'ep0_palmers_set', ['spud']).join() === 'monsters,inflation,vermis', 'an order that does not fit is the default one');
+  const songs = setlistOf(st.vars, data, 'ch02_monsters');
+  check(songs.map((s) => s.id).join() === 'monsters,vermis,inflation' && songs[1].effect.amp === 3 && songs[2].effect.first === true, 'the fight gets the songs in order, each with what it does');
+  check(songOfRound(songs, 1).id === 'monsters' && songOfRound(songs, 3).id === 'inflation' && songOfRound(songs, 4) === null, 'a round is a song, and after the last one the rounds are plain');
+  const main = plateFor(data, 'ch04_great_big_thing');
+  check(main.count === 4 && main.songs.length === 6 && !main.songs.some((s) => /sky/i.test(s.title)), 'the Main Stage: four of six, and They Came from the Sky! is on no plate');
+  const old = state(); delete old.vars.setlist;
+  check(setlistOf(old.vars, data, 'ch02_monsters').length === 0, 'a save from before the plates plays plain');
 });
 
 group('the longbox', (check) => {

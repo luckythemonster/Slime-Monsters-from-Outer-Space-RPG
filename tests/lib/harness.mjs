@@ -356,6 +356,14 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
         await press(top.mode === 'write' ? 'confirm' : 'cancel');
       }
       await sleep(40);
+    } else if (top.type === 'setlist') {
+      // The paper plate before a gig: write the songs on it in the order offered, then play it.
+      if (top.state === 'open') {
+        const key = `setlist|${top.gig}`;
+        if (key !== lastCard) { lastCard = key; cards.push({ type: 'setlist', gig: top.gig, songs: top.songs, count: top.count, opener: top.opener, map: p.snap.map }); }
+        await press('confirm');
+      }
+      await sleep(40);
     } else if (top.type === 'crate') {
       // A record bin: flip to the record worth having and take it. A bin without one is left alone.
       if (top.state === 'open') {

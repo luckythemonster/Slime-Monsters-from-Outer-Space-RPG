@@ -24,6 +24,7 @@ import { HushBar, HUSH } from './Hush.js';
 import * as AI from './BattleAI.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficultyOf, scaleEnemyHp } from './difficulty.js';
 import { isBrainThinks } from '../Stats.js';
+import { setlistOf, songOfRound } from '../Setlist.js';
 
 export const EVENT_TYPES = [
   'start', 'round', 'setlist', 'turn', 'text', 'say', 'caption', 'toast', 'anim', 'damage', 'heal', 'amp', 'meter', 'toon',
@@ -258,6 +259,9 @@ export class BattleModel {
     this.buzzkillIndex = 0;
     this.meter = Math.max(0, Math.min(F.METER_MAX, meter == null ? (encounter.toonStart || 0) : meter));
     this.meterCap = F.METER_PLAYER_CAP;
+    // The setlist: the songs on this gig's paper plate, a round each (engine/Setlist.js). Empty when no plate was written.
+    this.songs = setlistOf(this.vars, data, this.encounterId);
+    this.song = null;
 
     /** @type {object[]} */
     this.combatants = [];
@@ -932,6 +936,10 @@ export class BattleModel {
     // `traits.actsLast` is the same rule for an enemy that always closes the round (Laserstein announcing a course).
     const last = (c) => (hasFlag(c, 'last') || (c.traits && c.traits.actsLast) ? 1 : 0);
     rolled.sort((a, b) => last(a.c) - last(b.c));
+    // The setlist: a fast song puts the band in first, a slow one puts it in last.
+    const fx = this.song && this.song.effect;
+    if (fx && fx.first) rolled.sort((a, b) => (a.c.side === 'party' ? 0 : 1) - (b.c.side === 'party' ? 0 : 1));
+    if (fx && fx.last) rolled.sort((a, b) => (a.c.side === 'party' ? 1 : 0) - (b.c.side === 'party' ? 1 : 0));
     return rolled.map((r) => r.c.uid);
   }
 
@@ -941,11 +949,17 @@ export class BattleModel {
     this.riffedThisRound = new Set();
     this.usedThisRound = new Set();
     if (this.cards) this.cards.newRound();
+    this.song = songOfRound(this.songs, this.round);
     this.order = this.rollOrder();
     this.turnIndex = -1;
     this.current = null;
     this.emit({ type: 'round', n: this.round });
     this.emit({ type: 'setlist', order: this.getTurnOrder() });
+    if (this.song) {
+      this.emit({ type: 'song', id: this.song.id, title: this.song.title, n: this.round, of: this.songs.length });
+      if (this.song.line) this.text(this.song.line);
+      if (this.song.effect.toon) this.addToon(this.song.effect.toon, 'song');
+    }
     this.ringEchoes();
     // On His Back (Salamander): the first PHYS hit each round goes over him. FLAT comes back at the top of every round.
     for (const c of this.living('enemy')) if (c.traits.onHisBack && !hasStatus(c, 'FLAT')) applyStatus(c, 'FLAT', 0);
@@ -1022,6 +1036,8 @@ export class BattleModel {
     if (this.ended) return;
     // The end of every round puts letters out (the map's `decay`).
     if (this.noise && !this.hush) this.addNoise(-this.noise.decay, 'decay');
+    // The setlist: a long song leaves room to breathe.
+    if (this.song && this.song.effect.amp) for (const m of this.living('party')) this.changeAmp(m, this.song.effect.amp);
     this.emit({ type: 'roundEnd', n: this.round });
     this.hook('onRoundEnd', this.round);
   }
@@ -2533,6 +2549,12 @@ export class BattleModel {
     const armored = !!target.armored && !crit;
     if (armored) extraMult *= 0.5;
     extraMult *= damageTakenMult(target);
+    // The setlist: the song this round is changes what the band deals and what it takes.
+    if (this.song) {
+      const fx = this.song.effect;
+      if (isParty && target.side === 'enemy' && fx.dealtPct) extraMult *= 1 + fx.dealtPct / 100;
+      if (actor.side === 'enemy' && target.side === 'party' && fx.takenPct) extraMult *= 1 + fx.takenPct / 100;
+    }
     // DIFFICULTY: an enemy's attack on the band is scaled (EASY 70%, HARD 120%).
     if (actor.side === 'enemy' && target.side === 'party') extraMult *= difficultyOf(this.difficulty).enemyDmg / 100;
     // A sticker that makes the wearer hit harder (DISQUALIFIED: EXCESSIVE TONNAGE).

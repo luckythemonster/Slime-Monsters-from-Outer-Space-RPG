@@ -94,6 +94,7 @@
     { "say": "My brain thinks we have always been B.", "who": "phoenix" },
     { "set": { "flags.ch04_finalStarted": true } },
     { "teleport": { "map": "ch04_main_stage", "x": 12, "y": 14, "facing": "up" } },
+    { "setlist": "ch04_great_big_thing" },
     { "battle": "ch04_great_big_thing", "onWin": [{ "run": "ch04_ruling" }], "onLose": "gameover" }
   ],
 

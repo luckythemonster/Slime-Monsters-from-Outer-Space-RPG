@@ -1,0 +1,17 @@
+{
+  "_note": "The setlist (engine/Setlist.js). Before a gig the player orders songs on a paper plate, and each song changes the round it is played in: round 1 is the first song, round 2 the second. `short` is how the song is written on the plate. After the last song the rounds are plain. `effect`: `toon` is added at the top of the round; `first` and `last` put the band at the front or the back of the round; `dealtPct` and `takenPct` change what the band deals and takes; `amp` comes back to everyone standing at the end of the round. A gig lists the songs the band has by then, in the order the plate offers them, and how many go on the plate. `opener` is written on the plate already.",
+  "songs": {
+    "monsters": { "title": "Monsters", "short": "MONSTERS", "tag": "THE ONE THEY KNOW", "line": "Monsters. Everybody knows this one.", "effect": { "toon": 6 } },
+    "inflation": { "title": "Inflation", "short": "INFLATION", "tag": "THE FAST ONE", "line": "Inflation. It is fast. The band is in first.", "effect": { "first": true } },
+    "vermis": { "title": "Vermis Aeternus", "short": "VERMIS", "tag": "THE LONG ONE", "line": "Vermis Aeternus. It is long. There is time to breathe.", "effect": { "amp": 3 } },
+    "spud": { "title": "Spud Nothin'", "short": "SPUD", "tag": "NOBODY PRACTICED IT", "line": "Spud Nothin'. Nobody has practiced it. It is loud.", "effect": { "dealtPct": -15, "toon": 10 } },
+    "eclipse": { "title": "The Eclipse of Liberation", "short": "ECLIPSE", "tag": "THE SLOW ONE", "line": "The Eclipse of Liberation. It is slow. It is heavy.", "effect": { "last": true, "dealtPct": 15 } },
+    "vanguard": { "title": "Red Star Vanguard", "short": "RED STAR", "tag": "THE ONE THEY SING", "line": "Red Star Vanguard. The room sings it back.", "effect": { "takenPct": -20 } }
+  },
+  "gigs": {
+    "ep0_palmers_set": { "chapter": 1, "name": "PALMER'S", "count": 3, "songs": ["monsters", "inflation", "vermis"] },
+    "ch02_monsters": { "chapter": 2, "name": "THE UNDERGROUND BARN", "count": 3, "opener": "monsters", "songs": ["monsters", "inflation", "vermis"] },
+    "ch04_bring_it_back": { "chapter": 4, "name": "THE SIDE STAGE", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] },
+    "ch04_great_big_thing": { "chapter": 4, "name": "THE MAIN STAGE", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] }
+  }
+}
