@@ -1,5 +1,5 @@
 // Crate digging (docs/STORY_BIBLE.md "The whole game"): the bin, one record at a time. Left and right flip. The
-// cover is on the left at twice its size, the title and who made it beside it, and a line about it underneath. One
+// cover is on the left at full size, 64 pixels, the title and who made it beside it, and a line about it underneath. One
 // record in a bin is worth having, and the page says so: confirm takes it. On any other record confirm flips on.
 // Cancel leaves the bin. Resolves with `{ take: record id or null, seen: [record ids] }`. What is in the bin comes
 // from engine/Crates.js.
@@ -9,7 +9,7 @@ import { smallText, smallPitch, SMALL_LINE_H } from './SmallType.js';
 
 export const COVER_SHEET = 'records';
 const BOX = { x: 8, y: 20, w: 240, h: 184 };
-const COVER = { x: BOX.x + 10, y: BOX.y + 26, size: 32, scale: 2 };
+const COVER = { x: BOX.x + 10, y: BOX.y + 26, size: 64, scale: 1 };
 const TEXT_X = COVER.x + COVER.size * COVER.scale + 10;
 const RIGHT = BOX.x + BOX.w - 8;
 const NOTE_Y = COVER.y + COVER.size * COVER.scale + 12;
