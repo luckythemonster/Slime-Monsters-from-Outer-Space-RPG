@@ -427,7 +427,7 @@ async function main() {
       return page;
     };
 
-    let page = await openPage('fast=1&mute=1');
+    let page = await openPage('fast=1&mute=1&ends=title');
     const ev = (fn, arg) => page.evaluate(fn, arg);
     const probe = () => ev(probeFn);
     const press = (action) => ev((a) => window.__slime.press(a), action);
@@ -524,6 +524,9 @@ async function main() {
         if (top.state === 'open') { seen.push({ text: `insert:${top.sprite}`, who: 'insert', map: p.snap.map }); await press('confirm'); } else await sleep(15);
       } else if (top.type === 'status') {
         await press('cancel'); // the pause menu's Status page
+      } else if (top.type === 'crate') {
+        if (top.state === 'open') await press(top.keeper ? 'confirm' : top.seen.length < top.count ? 'right' : 'cancel'); // a record bin: flip to the keeper and take it
+        await sleep(40);
       } else if (top.type === 'lyrics') {
         if (top.state === 'open') await press(top.mode === 'write' ? 'confirm' : 'cancel'); // the lyric sheet: the pen writes the line it is on
         await sleep(40);

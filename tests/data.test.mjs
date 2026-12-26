@@ -12,7 +12,7 @@ import { evaluate, evaluateWith, tokenize } from '../src/engine/Conditions.js';
 import { Party, levelStats, EQUIP_SLOTS } from '../src/engine/Party.js';
 import { Inventory } from '../src/engine/Inventory.js';
 import { GameState, SAVE_VERSION, migrateSave } from '../src/engine/GameState.js';
-import { CHAPTERS, nextChapterEntry } from '../src/engine/Chapters.js';
+import { CHAPTERS, chapterAhead, nextChapterEntry } from '../src/engine/Chapters.js';
 import { COMMANDS, EventRunner, PROMPT_COLS, isExpression, pathTo, resolveValue } from '../src/engine/EventRunner.js';
 import { services } from '../src/engine/services.js';
 import { PLATE_COLS, plateName, wrapWords } from '../src/ui/theme.js';
@@ -383,6 +383,24 @@ group('maps', (check) => {
   }
   check((allScripts.match(/"vars\.stats\.copsSpotted":1/g) || []).length === 6, 'cops: six counts in Disc 1');
 
+  // Crate digging (STORY_BIBLE.md "The whole game"): a bin in every shipped chapter, one record in it worth having,
+  // every cover drawn, and Lucky's seven records under the names Lucky gave them.
+  const crateData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'crates.json'), 'utf8'));
+  const coverNames = (manifest.records && manifest.records.names) || [];
+  check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6', 'crates: a bin for each of Chapters 1 to 6');
+  check(!!items[crateData.tape.item], 'crates: the tape a keeper is worth is an item');
+  const allRecords = Object.values(crateData.bins).flatMap((b) => b.records);
+  check(new Set(allRecords.map((r) => r.id)).size === allRecords.length, 'crates: no record is in two bins');
+  for (const [id, bin] of Object.entries(crateData.bins)) {
+    check(bin.records.length >= 3 && bin.records.filter((r) => r.keeper).length === 1, `crates: ${id} has three records or more, and one worth having`);
+    for (const r of bin.records) check(coverNames.includes(r.cover) && r.title.length <= 80 && r.note.length <= 110, `crates: ${id}/${r.id} has a drawn cover and text that fits`);
+    const at = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`{"crate":"${id}"}`));
+    check(at.length === 1, `crates: ${id} is in one place`);
+  }
+  for (const t of ['GUY PUNCHES MIRROR', 'BALLADS ABOUT LOVING', "LIEUTENANT PAPRIKA'S OVERSTIMULATED COKE HEAD BAND", "NEVER MIND THE SEX PISTOLS, HERE'S A MIXTAPE I STOLE FROM A TEENAGER", 'THE SCHWAG', 'STINKTON', 'WORM HEAD']) {
+    check(allRecords.filter((r) => r.title === t && !r.by && !r.keeper).length === 1, `crates: Lucky's record is in a bin, as Lucky named it: ${t}`);
+  }
+
   // The lyric sheet (STORY_BIBLE.md "The whole game"): each chapter that has lines has one quiet moment, in one script.
   const lyricDefs = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'lyrics.json'), 'utf8')).chapters;
   for (const c of lyricDefs) {
@@ -403,7 +421,7 @@ group('maps', (check) => {
     const taken = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`{"photo":${p.chapter}}`));
     const flat = taken.length === 1 ? taken[0][1] : [];
     const at = flat.findIndex((c) => c.photo === p.chapter);
-    check(taken.length === 1 && at >= 0 && flat[at + 1] && flat[at + 1].save && flat[at + 2] && flat[at + 2].title, `photo ${p.chapter}: taken once, right before the chapter's last save`);
+    check(taken.length === 1 && at >= 0 && flat[at + 1] && flat[at + 1].save && flat[at + 2] && flat[at + 2].nextChapter, `photo ${p.chapter}: taken once, right before the chapter's last save`);
   }
 
   // The merch table (STORY_BIBLE.md "The whole game"): three designs, and somebody in a later crowd wears each one.
@@ -1016,6 +1034,15 @@ group('chapters', (check) => {
   check(nextChapterEntry({ chapter: 1, flags: {} }) === null && nextChapterEntry({ chapter: 1, flags: { brianQuit: true } }) === null, 'a save in the middle of Chapter 1 resumes where it stands');
   check(nextChapterEntry({ chapter: 2, flags: { ch1Complete: true } }) === null, 'a save already in Chapter 2 is not sent back to its start');
   check(nextChapterEntry({ chapter: CHAPTERS.length, flags: { [CHAPTERS[CHAPTERS.length - 1].completeFlag]: true } }) === null, 'the last chapter in the table has nowhere to go yet');
+  // A finished chapter walks into the next one. The title is only where a chapter that is not built yet ends.
+  const ends = Object.entries(scripts).filter(([, cmds]) => Array.isArray(cmds) && cmds.some((c) => c.nextChapter));
+  for (const c of CHAPTERS.filter((x) => !x.stub)) {
+    const mine = ends.filter(([, cmds]) => cmds.some((x) => x.set && x.set[`flags.${c.completeFlag}`] === true));
+    check(mine.length === 1 && !!mine[0][1].at(-1).nextChapter, `chapter ${c.n}: the script that sets ${c.completeFlag} ends on nextChapter (${mine.map(([id]) => id).join() || 'none'})`);
+  }
+  const toTitle = Object.entries(scripts).filter(([id, cmds]) => !id.startsWith('dev_') && JSON.stringify(cmds).includes('{"title":')).map(([id]) => id);
+  check(toTitle.join() === CHAPTERS.filter((c) => c.stub).map((c) => c.entry).join(), `only an unbuilt chapter goes to the title: ${toTitle.join()}`);
+  check(chapterAhead({ chapter: 1, flags: { ch1Complete: true } }).n === 2 && chapterAhead({ chapter: 1, flags: {} }) === null && chapterAhead({ chapter: 6, flags: { ch6Complete: true } }) === null, 'a finished page names the chapter ahead, and never one that is not built');
   // The seeded Chapter 3 start: the save a real Chapter 2 playthrough ended on (tests/fixtures/make.mjs).
   const ch03Path = path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json');
   check(existsSync(ch03Path), 'tests/fixtures/ch03_start.json exists (CH2_SAVE_FIXTURE_OUT=tests/fixtures/ch03_start.json node tests/chapter2.mjs)');

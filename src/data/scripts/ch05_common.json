@@ -149,7 +149,7 @@
   ],
 
   "ch05_look_shelf": [
-    { "say": "A shelf. Some hair on it, not the usual hair.", "who": "narrator" }
+    { "say": "A shelf. Some hair on it, not the usual hair.", "who": "narrator" }, { "say": "A few records, leaning.", "who": "narrator" }, { "crate": "ch5" }
   ],
 
   "ch05_look_window": [

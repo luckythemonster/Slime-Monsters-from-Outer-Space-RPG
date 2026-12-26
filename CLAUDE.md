@@ -28,6 +28,7 @@ npm test -- --chapter 2     # the fast tests, the build, and one chapter's suite
 node tests/data.test.mjs    # fast: every id in every data file resolves
 node tests/battle.test.mjs  # fast: the battle model and every scripted battle
 node tests/field.test.mjs   # fast: the room's word, the deadline clock and the TABS page
+node tests/chapters.mjs     # browser: every chapter leads into the next one, no title screen between
 node tests/gear.mjs         # browser: equipment drawn on the map and battle sprites
 node tests/debug.mjs        # browser: the debug menu (ARCHITECTURE.md section 9.1)
 node tests/menus.mjs        # browser: the pause and debug menus keep their place

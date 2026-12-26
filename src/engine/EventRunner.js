@@ -4,6 +4,7 @@
 import { ensureCovers, setCover } from './Covers.js';
 import { ensurePhotos, takePhoto } from './Photos.js';
 import { ensureLyricVars, lyricChoices, lyricOf, writeLyric } from './Lyrics.js';
+import { crateView, sawRecords, keepRecord } from './Crates.js';
 import { services } from './services.js';
 import { evaluate, evaluateWith, contextFor, tokenize } from './Conditions.js';
 import { expandVars } from './TextVars.js';
@@ -13,6 +14,7 @@ import * as Deadline from './Deadline.js';
 import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { wornBeforeVar } from './Party.js';
 import { EMPTIED, applyCollision, isEmptied } from './Collision.js';
+import { nextChapterEntry } from './Chapters.js';
 import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 
@@ -23,7 +25,7 @@ export const COMMANDS = new Set([
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
-  'photo', 'lyric',
+  'photo', 'lyric', 'nextChapter', 'crate',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -605,6 +607,22 @@ export class EventRunner {
     if (index >= 0) writeLyric(this.state, data, n, index);
   }
 
+  /**
+   * {"crate": "ch1"}: a record bin (engine/Crates.js, ui/CrateBin.js). The player flips through it. Taking the one
+   * record worth having gives what it is worth and takes it out of the bin.
+   */
+  async cmd_crate(arg) {
+    const id = String(arg && typeof arg === 'object' ? arg.bin : arg);
+    const data = services.data || {};
+    const bin = crateView(this.state, data, id);
+    if (!bin || !bin.records.length || typeof this.ui.crate !== 'function') return;
+    const out = await this.ui.crate(bin);
+    if (!out) return;
+    sawRecords(this.state, data, id, out.seen);
+    const got = out.take ? keepRecord(this.state, data, id, out.take) : null;
+    if (got && got.item) await this.exec([{ give: { item: got.item, toast: got.toast } }], {});
+  }
+
   /** {"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"|"flyer"} (E8) */
   async cmd_caption(text, cmd) {
     await this.ui.caption(this.text(text), PARAMS.fast ? 100 : (cmd.ms || 1500), { style: cmd.style || 'plain' });
@@ -1002,9 +1020,22 @@ export class EventRunner {
   }
 
   /**
-   * {"title": true} / {"title": {"fade": 1000}} — chapter end: fade to black, leave Explore and return to
-   * the title with CONTINUE enabled (the page the preceding `save` initialed is the most recent save, so
-   * it is what CONTINUE loads). Ends the script.
+   * {"nextChapter": true} / {"nextChapter": {"fade": 1000}}: chapter end. Fade to black and open the next chapter on its
+   * entry script (Chapters.js), whether or not the clipboard was initialed. With no chapter to go to, and under
+   * `?ends=title` (the chapter tests stop there), it goes to the title. Ends the script.
+   */
+  async cmd_nextChapter(arg) {
+    const entry = PARAMS.endsOnTitle ? null : nextChapterEntry(this.state);
+    if (!entry || !this.scripts[entry]) return this.cmd_title(arg);
+    const ms = arg && typeof arg === 'object' && arg.fade !== undefined ? Math.max(0, Number(arg.fade) || 0) : 1000;
+    await this.ui.fade('out', scaleMs(ms));
+    this.explore.toChapter(entry);
+    return END;
+  }
+
+  /**
+   * {"title": true} / {"title": {"fade": 1000}}: fade to black, leave Explore and return to the title with
+   * CONTINUE enabled (it loads the most recent save). Only a chapter that is not built yet ends here. Ends the script.
    */
   async cmd_title(arg) {
     const ms = arg && typeof arg === 'object' && arg.fade !== undefined ? Math.max(0, Number(arg.fade) || 0) : 1000;

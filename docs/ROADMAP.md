@@ -6,33 +6,34 @@ gets built, what each chapter needs from the engine, and what has to be remember
 ## Where things stand
 
 - **Shipped:** Chapter 1, "Coagulation". Pod bay to the rubble of Palmer's, about 70 minutes. It ends on
-  `flags.ch1Complete`, a save, and a return to the title screen.
+  `flags.ch1Complete`, a save, and the next chapter.
 - **Shipped:** Chapter 2, "Gig in the Potato Belt". The morning after to the potato in the cup holder, about 65
-  minutes. It ends on `flags.ch2Complete`, a save, and a return to the title screen. The band is four.
+  minutes. It ends on `flags.ch2Complete`, a save, and the next chapter. The band is four.
 - **In place:** Foundations (below).
 - **Shipped:** Chapter 3, "The Merch Table Incident / Eat the Rich (Literally)", from its spec,
   `docs/chapters/CH03_DESIGN.md`. The van at the Library to the armchair in the apartment: the Library, the
-  midpoint save in the van, then the mansion. It ends on `flags.ch3Complete`, a save, and a return to the title
-  screen. The band is four again: Sticky in, Warner out. Shannon and Pete live in the apartment.
+  midpoint save in the van, then the mansion. It ends on `flags.ch3Complete`, a save, and the next
+  chapter. The band is four again: Sticky in, Warner out. Shannon and Pete live in the apartment.
 - **Shipped:** Chapter 4, "Battle of the Bands", from its spec, `docs/chapters/CH04_DESIGN.md`. The apartment
   to the guitar case: the Strip, the kitchen where the player is Bajonka, the grounds, the opening round against
   the poopoopeepee man and the save after it, then the lot, the final against Alibi's band and THE FINGER, the
-  night at home and the stinger. It ends on `flags.ch4Complete` and `flags.embargo`, a save, and a return to the
-  title screen.
+  night at home and the stinger. It ends on `flags.ch4Complete` and `flags.embargo`, a save, and the next
+  chapter.
 - **Shipped:** Chapter 5, "The Acoustic Embargo", from its spec, `docs/chapters/CH05_DESIGN.md`. Day 14 to Day 31: the
   harvest, the Cold War, the Sanctuary, the puddle run, Phoenix going Cyan, the audit and the save after it, then
   sprint planning, the stairs, the stand-up, the grievance, the Osmium Dozen, Pete at the window, the last minute and
-  the chord. It ends on `flags.ch5Complete`, a save, and a return to the title screen, with the room leaning. RIFF is
+  the chord. It ends on `flags.ch5Complete`, a save, and the next chapter, with the room leaning. RIFF is
   back.
 - **Shipped:** Chapter 6, "Planets Collide", from its spec, `docs/chapters/CH06_DESIGN.md`. Day 31, leaning, to the end
   of Disc 1: the stairs, the Claims Adjuster, the roof, the Sludge Duel, INTERMISSION and the asteroid. It ends on
-  `flags.ch6Complete` and `flags.disc2`, a save, and a return to the title screen. The band is four, with no guitar, no
+  `flags.ch6Complete` and `flags.disc2`, a save, and the next chapter. The band is four, with no guitar, no
   van, no planet and no money.
-- **Next:** Chapter 7, "The Luthier of Debris". CONTINUE on a finished Chapter 6 shows its card and TO BE CONTINUED.
+- **Next:** Chapter 7, "The Luthier of Debris". The end of Chapter 6 goes to its card and TO BE CONTINUED,
+  then the title.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
-  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track, the second tell, the closed exits, Phoenix's count, the words that stay where they land, and the ZINE page with Issues 1 to 6 of Δ TRANSMISSION (every Disc 1 act and gig, and Brian's letters from Issue 2), van talk on the two drives Disc 1 has, the COVER slot with the five covers of Chapters 2 to 6, the band's merch table at the Fest in Chapter 4 (Chapters 5 and 6 have no gig and no crowd, so no table), the band photo at the end of each of the six chapters, on the save pages and in the title screen's lineup, Mikes I to IV, the pit in the one Disc 1 fight with a CROWD meter, the lyric sheet for Chapters 1 to 5, and a cop to spot in each of the six chapters, with the fight in Lot C. The rest is not started.
+  owe each of them something. See "Whole-game systems". The counters are in (`src/engine/Stats.js`), and so are the LEDGER page, ringing, the click track, the second tell, the closed exits, Phoenix's count, the words that stay where they land, and the ZINE page with Issues 1 to 6 of Δ TRANSMISSION (every Disc 1 act and gig, and Brian's letters from Issue 2), van talk on the two drives Disc 1 has, the COVER slot with the five covers of Chapters 2 to 6, the band's merch table at the Fest in Chapter 4 (Chapters 5 and 6 have no gig and no crowd, so no table), the band photo at the end of each of the six chapters, on the save pages and in the title screen's lineup, Mikes I to IV, the pit in the one Disc 1 fight with a CROWD meter, the lyric sheet for Chapters 1 to 5, a cop to spot in each of the six chapters, with the fight in Lot C, and a record bin in each of the six chapters. The rest is not started.
 - **Target:** two discs of six chapters, about nine hours each by the bible's own estimate. That number is a
   ceiling, not a promise. See "Cutting" at the bottom.
 
@@ -60,7 +61,8 @@ Size is relative effort: how many new systems and bespoke scenes the chapter nee
 What every chapter after the first stands on. Details are in `docs/ARCHITECTURE.md`, sections 6.1 and 6.2.
 
 1. **Chapter boundaries.** `src/engine/Chapters.js` is the one table: each chapter's complete flag and entry
-   script. CONTINUE on a save with `flags.ch1Complete` runs `ch02_start`, one with `flags.ch2Complete` runs
+   script. A chapter ends by walking into the next one, with no title screen between. CONTINUE on a save with
+   `flags.ch1Complete` runs `ch02_start`, one with `flags.ch2Complete` runs
    `ch03_start`, and so on up to `flags.ch6Complete` and `ch07_start`. A chapter that is not built yet has a stub
    there: the chapter card and TO BE CONTINUED, then the title.
 2. **Save versioning.** The save is `version: 2`. `migrateSave` steps an older save up on load. An old save is

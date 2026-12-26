@@ -248,7 +248,7 @@
     { "caption": "NEXT: THE MERCH TABLE INCIDENT", "ms": 2200 },
     { "photo": 2 },
     { "save": { "prompt": "INITIAL HERE TO END CHAPTER 2" } },
-    { "title": true }
+    { "nextChapter": true }
   ],
 
   "ch02_breakup_line": [

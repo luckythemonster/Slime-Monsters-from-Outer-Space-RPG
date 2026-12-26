@@ -113,6 +113,7 @@
     { "id": "swap_a", "type": "object", "x": 2, "y": 3, "script": "ch02_barn_swap", "solid": true },
     { "id": "swap_b", "type": "object", "x": 3, "y": 3, "script": "ch02_barn_swap", "solid": true },
     { "id": "swap_c", "type": "object", "x": 4, "y": 3, "script": "ch02_barn_swap", "solid": true },
+    { "id": "swap_crate", "type": "object", "sprite": "obj_record_crate", "x": 5, "y": 3, "script": "ch02_barn_crate", "solid": true },
     { "id": "roof", "type": "object", "x": 14, "y": 11, "script": "ch02_barn_roof", "solid": false },
     { "id": "beam_a", "type": "object", "x": 6, "y": 6, "script": "ch02_barn_beam", "solid": true },
     { "id": "beam_b", "type": "object", "x": 6, "y": 16, "script": "ch02_barn_beam", "solid": true },

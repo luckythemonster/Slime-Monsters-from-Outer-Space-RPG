@@ -36,6 +36,7 @@ import PracticePanel from '../ui/PracticePanel.js';
 import TabsPage from '../ui/TabsPage.js';
 import ZinePage from '../ui/ZinePage.js';
 import LyricSheet from '../ui/LyricSheet.js';
+import CrateBin from '../ui/CrateBin.js';
 import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
@@ -336,6 +337,12 @@ export default class UIScene extends Phaser.Scene {
   lyricWrite(chapter, lines, title) {
     const sheet = new LyricSheet(this, { mode: 'write', title, chapter, lines });
     return this._runModal(sheet, () => sheet.show());
+  }
+
+  /** A record bin (engine/Crates.js crateView()). Resolves with `{ take, seen }` when the player leaves it. */
+  crate(bin) {
+    const page = new CrateBin(this, bin);
+    return this._runModal(page, () => page.show());
   }
 
   /** The Status page: one member to a page. Resolves when it is put away. */

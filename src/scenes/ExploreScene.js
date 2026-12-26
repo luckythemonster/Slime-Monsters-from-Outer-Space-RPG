@@ -137,13 +137,12 @@ export default class ExploreScene extends Phaser.Scene {
       this.debugText = this.add.text(2, 2, '', { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#39ff8a', resolution: 1 })
         .setScrollFactor(0).setDepth(DEPTH.OVER + 50);
     }
-    // A chapter that opens in silence (`{"music": null}` before its first map) never hears the old chapter's last one.
-    const opening = (d.chapterEntry && data.scripts[d.chapterEntry]) || [];
-    this.unheard = opening.slice(0, Math.max(0, opening.findIndex((c) => c.teleport))).some((c) => c.music === null);
+    // A new chapter opens in silence, and its first map brings the first song: the old chapter's last map is never heard.
+    this.unheard = !!(d.chapterEntry && data.scripts[d.chapterEntry]);
     this.loadMap(d.map || st.map, d.x ?? st.x, d.y ?? st.y, d.facing || st.facing);
     this.unheard = false;
     this.transitioning = true; // the fade-in is not play time: no steps, triggers, menu or encounters on a black screen
-    // A continued save whose chapter is complete (TitleScene, Chapters.js) starts on the next chapter's entry script,
+    // A finished chapter (`toChapter`, or CONTINUE on its save) starts on the next chapter's entry script,
     // under a black camera: the old chapter's last map is loaded but never shown, and its enter hooks do not run.
     const chapterEntry = d.chapterEntry && data.scripts[d.chapterEntry] ? d.chapterEntry : null;
     if (chapterEntry) this.cameras.main.fadeOut(1, 0, 0, 0);
@@ -266,7 +265,7 @@ export default class ExploreScene extends Phaser.Scene {
     const song = this.unheard ? null : mapMusic(def, this.state);
     if (song) audioCall('playMusic', song, { fade: 0.5, volume: mapMusicVolume(def) });
     else audioCall('stopMusic', { fade: 0.5 });
-    this.startAmbient(def.ambient);
+    this.startAmbient(this.unheard ? null : def.ambient);
     this.stepCount = 0;
     this.refreshDeadline();
     // The word: its letters go out when the band walks onto a map that is not listening.
@@ -1364,7 +1363,19 @@ export default class ExploreScene extends Phaser.Scene {
 
   gameOver(text) { this.leaveTo('GameOver', { text }); }
 
-  /** Chapter end ({"title"}): back to the title with CONTINUE enabled; the most recent save is what it loads. */
+  /**
+   * Chapter end ({"nextChapter"}): Explore starts over on the next chapter's entry script, as CONTINUE starts it. The
+   * state goes through its own save format first, so both ways in open on the same band.
+   */
+  toChapter(chapterEntry) {
+    if (this.leaving) return;
+    const { slot } = this.state; // not part of a save: the next autosave stays on the page this game is on
+    this.state.fromJSON(this.state.toJSON());
+    this.state.slot = slot;
+    this.leaveTo('Explore', { chapterEntry });
+  }
+
+  /** Back to the title ({"title"}) with CONTINUE enabled; the most recent save is what it loads. */
   toTitle() { this.leaveTo('Title'); }
 
   // ---- camera effects (E12) ----------------------------------------------------------------------

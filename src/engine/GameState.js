@@ -2,12 +2,14 @@
 // Pure module (no Phaser). Scenes never mutate state except through these APIs.
 import { Party } from './Party.js';
 import { Inventory } from './Inventory.js';
+import { chapterAhead } from './Chapters.js';
 import { SAVE_PREFIX, SAVE_SLOTS } from '../config.js';
 import { bump, ensureStats, logMoney, noteLine } from './Stats.js';
 import { ensureZine } from './Zine.js';
 import { ensureCoverVars } from './Covers.js';
 import { ensurePhotoVars, peekPhotos } from './Photos.js';
 import { ensureLyricVars } from './Lyrics.js';
+import { ensureCrateVars } from './Crates.js';
 
 export const SAVE_VERSION = 2;
 
@@ -143,6 +145,7 @@ export class GameState {
     ensureCoverVars(this);
     ensurePhotoVars(this);
     ensureLyricVars(this);
+    ensureCrateVars(this);
     if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     return this;
@@ -253,6 +256,7 @@ export class GameState {
     ensureCoverVars(this);
     ensurePhotoVars(this);
     ensureLyricVars(this);
+    ensureCrateVars(this);
     if (typeof this.vars.mikes !== 'number') this.vars.mikes = 0; // Mikes met, of eight (STORY_BIBLE.md "The Mikes")
     if (!this.vars.merch || typeof this.vars.merch !== 'object') this.vars.merch = {};
     this.party.fromJSON(obj.party, obj.roster);
@@ -308,6 +312,7 @@ export class GameState {
         level: lead ? lead.level : undefined,
         saveCount: o.vars ? o.vars.saveCount : undefined,
         disc2: !!(o.flags && o.flags.disc2),
+        ahead: chapterAhead(o), // the chapter CONTINUE opens, when this page finished its own
         photos: peekPhotos(o),
       };
     } catch { return null; }

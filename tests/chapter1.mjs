@@ -299,7 +299,6 @@ async function main() {
       { name: 'ch1_w_insert_itinerary', when: (p) => !!(p.ui && p.ui.kinds && p.ui.kinds.includes('insert') && say(p).state === 'complete' && p.snap.map === 'palmers_rubble') },
       { name: 'ch1_w_next_card', when: (p) => cap(p).style === 'flyer' },
       { name: 'ch1_gameover', when: (p) => p.scene === 'GameOver', delay: 250 },
-      { name: 'ch1_14_title_end', when: (p) => p.scene === 'Title' && p.snap.flags.ch1Complete === true && !!menu(p) },
     ];
     const takeWanted = async (p) => {
       for (const w of WANTS) {
@@ -372,6 +371,9 @@ async function main() {
       } else if (top.type === 'insert') {
         if (top.state === 'open') await press('confirm');
         else await sleep(20);
+      } else if (top.type === 'crate') {
+        if (top.state === 'open') await press(top.keeper ? 'confirm' : top.seen.length < top.count ? 'right' : 'cancel'); // a record bin: flip to the keeper and take it
+        await sleep(40);
       } else if (top.type === 'lyrics') {
         if (top.state === 'open') await press(top.mode === 'write' ? 'confirm' : 'cancel'); // the lyric sheet: the pen writes the line it is on
         await sleep(40);
@@ -851,29 +853,31 @@ async function main() {
     const quitCaps = seen.filter((l) => l.map === 'palmers_rubble' && l.who === 'ryan_caption').map((l) => l.text).filter((t, i, a) => i === 0 || t !== a[i - 1]); // recorded once per page: collapse repeats
     check('S13 the quit lands on complicity: [Every person… looking at me.] [The guy in denim…] [That wasn\'t the goo.] [That was me.], then "I quit."', quitCaps.join('|').includes("[Every person in this room was looking at me.]|[The guy in denim says we suck.]|[That wasn't the goo.]|[That was me.]") && seenLine('ryan', 'I quit.') && !seenLine('ryan_caption', "I didn't let go"), quitCaps);
     check('S13 PLEAD carries the complicity line after "One more show."', seen.findIndex((l) => l.who === 'narrator' && l.text === 'He already let go once. That was the show.') > seen.findIndex((l) => l.who === 'lucky' && l.text.includes('One more show')), seen.filter((l) => l.map === 'palmers_rubble').map((l) => `${l.who}: ${l.text}`));
-    const exploresBeforeEnd = p.exploreSeen; // CONTINUE starts a fresh Explore scene; the rubble teleport before the title did not
-    // The chapter ends on the title screen. Stop there first: the page Bajonka just took is the end of Chapter 1, and
-    // CONTINUE is about to walk it into Chapter 2 (ch02_start autosaves over it).
+    const exploresBeforeEnd = p.exploreSeen; // the next chapter starts a fresh Explore scene; the rubble teleport did not
+    // The chapter walks straight into Chapter 2 (Chapters.js, {"nextChapter"}): THE NEXT MORNING, then the apartment, and no
+    // title screen. ch02_start autosaves over the page Bajonka just took, so the end of Chapter 1 is kept as it is written.
+    await ev(() => {
+      const st = window.__slime.state;
+      const write = st.save.bind(st);
+      st.save = (slot) => { const obj = write(slot); if (obj.chapter === 1 && obj.flags.ch1Complete) window.__endSave = { slot, raw: JSON.stringify(obj) }; return obj; };
+    });
     const titlesBeforeEnd = p.titleSeen;
-    p = await drive('CS-17 stinger → NEXT → save → Title', (q) => q.scene === 'Title' && q.titleSeen >= titlesBeforeEnd + 1 && !!menu(q), { predFirst: true });
-    const endRaw = await page.evaluate(() => window.localStorage.getItem('smfos.save.2'));
-    const endSave = endRaw ? JSON.parse(endRaw) : { flags: {}, party: [], vars: {} };
-    check('S13 the save stands at the end of Chapter 1: PAGE 2, the rubble at (16,9), the band of two', endSave.map === 'palmers_rubble' && endSave.x === 16 && endSave.y === 9 && party(endSave) === 'lucky,phoenix' && endSave.chapter === 1 && endSave.flags.ch1Complete === true, { map: endSave.map, x: endSave.x, y: endSave.y, chapter: endSave.chapter });
-    check('S13 Lucky is still rage-locked in the save Chapter 2 will open on', endSave.flags.luckyRageLocked === true, endSave.flags.luckyRageLocked);
-    // CONTINUE on the finished chapter does not go back to the rubble: Chapters.js hands the save to Chapter 2's
-    // entry script (THE NEXT MORNING, then the apartment).
-    uiPlan.push({ match: (l) => l[0] === 'New Game', pick: 1 });
     const cardsSeen = [];
-    p = await drive('Title → CONTINUE → ch02_start → the apartment', (q) => {
+    p = await drive('CS-17 stinger → NEXT → save → ch02_start → the apartment', (q) => {
       const c = cap(q).text;
       if (c && !cardsSeen.includes(c)) cardsSeen.push(c);
       return idleOnMap(q) && q.exploreSeen > exploresBeforeEnd && q.snap.map === 'apartment' && q.snap.flags.ch2Started === true;
     }, { predFirst: true }); // the card is on screen while the UI is busy: the predicate has to see every frame
-    check('S13 CONTINUE on the finished chapter starts Chapter 2: THE NEXT MORNING, then the apartment', cardsSeen.includes('THE NEXT MORNING') && p.snap.chapter === 2 && p.snap.map === 'apartment', { cardsSeen, chapter: p.snap.chapter, map: p.snap.map });
+    const end = await ev(() => window.__endSave || null);
+    const endRaw = end && end.slot === 2 ? end.raw : null;
+    const endSave = endRaw ? JSON.parse(endRaw) : { flags: {}, party: [], vars: {} };
+    check('S13 the save stands at the end of Chapter 1: PAGE 2, the rubble at (16,9), the band of two', endSave.map === 'palmers_rubble' && endSave.x === 16 && endSave.y === 9 && party(endSave) === 'lucky,phoenix' && endSave.chapter === 1 && endSave.flags.ch1Complete === true, { map: endSave.map, x: endSave.x, y: endSave.y, chapter: endSave.chapter });
+    check('S13 Lucky is still rage-locked in the save Chapter 2 will open on', endSave.flags.luckyRageLocked === true, endSave.flags.luckyRageLocked);
+    check('S13 the end of Chapter 1 opens Chapter 2 with no title screen between: THE NEXT MORNING, then the apartment', p.titleSeen === titlesBeforeEnd && cardsSeen.includes('THE NEXT MORNING') && p.snap.chapter === 2 && p.snap.map === 'apartment', { cardsSeen, chapter: p.snap.chapter, map: p.snap.map });
     check('S13 ch1Complete, van keys + itinerary + the Tinny Ride he left', p.snap.flags.ch1Complete === true && has(p.snap, 'van_keys') && has(p.snap, 'tour_itinerary') && has(p.snap, 'tinny_ride_cymbal'), p.snap.inventory);
     check('S13 the honest road never tore a tab off the hydrant flyer', !p.snap.flags.noTabTaken && !has(p.snap, 'no_tab'), p.snap.inventory);
-    check('S13 the final clipboard page (saveCount 7) went to PAGE 2 and CONTINUE loaded it', p.snap.vars.saveCount === 7 && p.slot === 2, { vars: p.snap.vars, slot: p.slot });
-    check('S13 the title screen came up for the round trip, the chapter end and every retry', p.titleSeen === 2 + report.retries, { titleSeen: p.titleSeen, retries: report.retries });
+    check('S13 the final clipboard page (saveCount 7) went to PAGE 2', p.snap.vars.saveCount === 7 && p.slot === 2, { vars: p.snap.vars, slot: p.slot });
+    check('S13 the title screen came up for the round trip and every retry, not for the chapter end', p.titleSeen === 1 + report.retries, { titleSeen: p.titleSeen, retries: report.retries });
     check('S13 Chapter 2 opens with the band of two and the rage lock let go', party(p.snap) === 'lucky,phoenix' && p.snap.flags.luckyRageLocked === false, { party: party(p.snap), locked: p.snap.flags.luckyRageLocked });
     check('S13 carried into Chapter 2: the Pothole Invoice from the alley, and 80 in the crowd bank (Zerkel Pit and Palmer\'s)', has(p.snap, 'pothole_invoice') && p.snap.vars.crowdBank === 80, { inv: p.snap.inventory, vars: p.snap.vars });
     check('S13 the lyric sheet: Lucky wrote a line after Palmer\'s came down', !!p.snap.vars.lyrics && p.snap.vars.lyrics.ch1 === 0, p.snap.vars.lyrics);

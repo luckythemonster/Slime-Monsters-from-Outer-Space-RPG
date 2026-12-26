@@ -93,7 +93,7 @@ ch04_main_stage  ch04_tall_guitarist -> ch04_sawJudges -> backstage monitor: ch0
   -> ch04_the_finger -> ch04_thumb (vars.crowdBank += 40..60) -> ch04_approval (+rent_coupon; ch04_ledgerSeen)
 ch04_apartment  ch04_warzone -> ch04_transaction -> evictionCancelled (-rent_coupon; money falls to 4)
   -> the guitar case [Pick it up]: ch04_panopticon -> embargo (RIFF closed), EMBARGO: DAY 1 / 30
-  -> ch4Complete -save-> TITLE
+  -> ch4Complete -save-> ch05_start
 Side flags (never gate the spine): cleared_<enemyId>, trig_<map>_<id>, ch04_lotTaken, ch04_lotDone,
 ch04_lotFuelOut, ch04_watersTaken, ch04_watersDone, ch04_sessionBand (the silver wristband), ch04_linerNotes,
 ch04_tonnage (the honor box), ch04_askedConnection, ch04_sponsorTalked, ch04_fingerClean (vars), ch04_tinkered,
@@ -567,7 +567,7 @@ No gag here and no aside. Lucky does not talk to the machinery in this scene.
 9. `deadline` label EMBARGO, value DAY 1 / 30.
 10. Lucky leans back and looks at the ceiling. `wait 2000`.
 11. `caption` "END OF ARC 1". `caption` "NEXT: THE ACOUSTIC EMBARGO".
-12. `set flags.ch4Complete`. `save` prompt "INITIAL HERE TO END CHAPTER 4". `title`.
+12. `set flags.ch4Complete`. `save` prompt "INITIAL HERE TO END CHAPTER 4". `nextChapter`.
 
 ### Sidequest scripts
 

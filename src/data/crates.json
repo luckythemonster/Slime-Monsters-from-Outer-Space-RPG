@@ -1,0 +1,62 @@
+{
+  "tape": { "item": "mixtape", "toast": "Got a tape. Side B is the good side." },
+  "bins": {
+    "ch1": {
+      "chapter": 1,
+      "name": "DOLLAR BIN",
+      "records": [
+        { "id": "denim_boys", "title": "A NIGHT OF DENIM", "by": "THE DENIM BOYS", "note": "Still sealed. It will be sealed forever.", "cover": "denim_boys" },
+        { "id": "guy_punches_mirror", "title": "GUY PUNCHES MIRROR", "note": "Side one is the punch. Side two is the seven years.", "cover": "guy_punches_mirror" },
+        { "id": "ska_is_back", "title": "IT'S COMING BACK", "by": "VARIOUS", "note": "Eleven ska bands. One trombone between them.", "cover": "sleeve_red" },
+        { "id": "tape_ch1", "title": "NO LABEL (C60)", "note": "Somebody taped over a sermon. The sermon wins the last minute.", "cover": "cassette", "keeper": true }
+      ]
+    },
+    "ch2": {
+      "chapter": 2,
+      "name": "SWAP CRATE",
+      "records": [
+        { "id": "worm_head", "title": "WORM HEAD", "note": "Side one is one solo. The dirt has a writing credit.", "cover": "worm_head" },
+        { "id": "woo", "title": "WOO", "by": "THE BARN", "note": "A field recording. Forty minutes. One word.", "cover": "sleeve_green" },
+        { "id": "plow_songs", "title": "SONGS TO PLOW TO, VOL. 9", "by": "THE ROW CROPS", "note": "Volumes 1 to 8 were the same record.", "cover": "sleeve_orange" },
+        { "id": "tape_ch2", "title": "FEED STORE DEMO (C60)", "note": "Four songs and a price check on aisle two.", "cover": "cassette", "keeper": true }
+      ]
+    },
+    "ch3": {
+      "chapter": 3,
+      "name": "LOCAL MUSIC",
+      "records": [
+        { "id": "lieutenant_paprika", "title": "LIEUTENANT PAPRIKA'S OVERSTIMULATED COKE HEAD BAND", "note": "Everybody on the cover came to the session. Nobody left.", "cover": "lieutenant_paprika" },
+        { "id": "never_mind", "title": "NEVER MIND THE SEX PISTOLS, HERE'S A MIXTAPE I STOLE FROM A TEENAGER", "note": "The teenager's name is on the spine. In pen. Twice.", "cover": "never_mind" },
+        { "id": "tape_ch3", "title": "OVERDUE (C60)", "note": "A book on tape, taped over. Due back eleven years ago.", "cover": "cassette", "keeper": true }
+      ]
+    },
+    "ch4": {
+      "chapter": 4,
+      "name": "DISTRO CRATE",
+      "records": [
+        { "id": "the_schwag", "title": "THE SCHWAG", "note": "Mostly stems. The stems are also for sale.", "cover": "the_schwag" },
+        { "id": "lot_bootleg", "title": "THE FEST, FROM LOT C", "by": "VARIOUS", "note": "Recorded from the parking lot. It is mostly a generator.", "cover": "sleeve_cyan" },
+        { "id": "scooter_anthems", "title": "TWO STROKES", "by": "THE SCOOTERS", "note": "Both strokes are the same song.", "cover": "sleeve_red" },
+        { "id": "tape_ch4", "title": "SOUNDCHECK (C60)", "note": "\"Check. Check.\" For an hour. It gets good near the end.", "cover": "cassette", "keeper": true }
+      ]
+    },
+    "ch5": {
+      "chapter": 5,
+      "name": "THE SHELF",
+      "records": [
+        { "id": "stinkton", "title": "STINKTON", "note": "The sleeve smells. It is on purpose. It says so on the sleeve.", "cover": "stinkton" },
+        { "id": "the_wall", "title": "MUSIC FOR THE NEIGHBORS", "note": "Forty minutes of nothing, mastered very quiet.", "cover": "sleeve_green" },
+        { "id": "tape_ch5", "title": "QUIET HOURS (C60)", "note": "Somebody whispering a whole set. The crowd whispers back.", "cover": "cassette", "keeper": true }
+      ]
+    },
+    "ch6": {
+      "chapter": 6,
+      "name": "THE SHELF",
+      "records": [
+        { "id": "ballads_about_loving", "title": "BALLADS ABOUT LOVING", "note": "There are no ballads on it. There is some loving. It is loud.", "cover": "ballads_about_loving" },
+        { "id": "move_out_mix", "title": "SONGS FOR A DEPOSIT", "note": "The last track is a vacuum. It is the single.", "cover": "sleeve_orange" },
+        { "id": "tape_ch6", "title": "ONE CHORD (C60)", "note": "Both sides. It is the same chord. It resolves on side B.", "cover": "cassette", "keeper": true }
+      ]
+    }
+  }
+}

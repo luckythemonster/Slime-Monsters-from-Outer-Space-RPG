@@ -90,15 +90,17 @@ export const FADE_MS = 400;
 
 /**
  * URL params parsed once (`?debug=1&fast=1&mute=1&slot=N`). Safe in Node (returns empty).
- * @returns {{debug: boolean, fast: boolean, mute: boolean, slot: number|null}}
+ * `?ends=title` is for the chapter tests: a finished chapter stops on the title screen, not in the next chapter.
+ * @returns {{debug: boolean, fast: boolean, mute: boolean, slot: number|null, endsOnTitle: boolean}}
  */
 export function urlParams() {
-  const out = { debug: false, fast: false, mute: false, slot: null };
+  const out = { debug: false, fast: false, mute: false, slot: null, endsOnTitle: false };
   if (typeof window === 'undefined' || !window.location) return out;
   const p = new URLSearchParams(window.location.search);
   out.debug = p.get('debug') === '1';
   out.fast = p.get('fast') === '1';
   out.mute = p.get('mute') === '1';
+  out.endsOnTitle = p.get('ends') === 'title';
   out.slot = p.has('slot') ? Number(p.get('slot')) : null;
   return out;
 }
