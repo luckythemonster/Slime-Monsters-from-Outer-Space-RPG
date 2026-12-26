@@ -6,7 +6,8 @@
 // on a slip of paper and stamped. The paper is cut to its text, slides across from the right, and confirm takes it.
 import Window from './Window.js';
 import DialogueBox from './DialogueBox.js';
-import { DEPTH, SCREEN_W, COLORS, textStyle, sfx, wrapWords } from './theme.js';
+import { CHAR_W, DEPTH, SCREEN_W, COLORS, textStyle, sfx, wrapWords } from './theme.js';
+import { registerSmallType, smallText, SMALL_W } from './SmallType.js';
 
 export const INSERT = { w: 128, h: 72, y: 40 };
 /** The slip: up to 22 columns of 8 px type, 10 px of paper beside the text, a row at the foot for the stamp. */
@@ -145,7 +146,11 @@ export default class InsertWindow {
     const r = this.screenRect;
     const y0 = r.y + Math.max(0, Math.floor((r.h - page.length * 10) / 2));
     page.forEach((line, i) => {
-      const t = this.ui.add.text(Math.round(r.x + r.w / 2), y0 + i * 10, String(line), textStyle(this.color || COLORS.text)).setOrigin(0.5, 0).setDepth(DEPTH.DIALOGUE + 3);
+      // A line wider than the screen it is on (THE TOWERS, on the phone) is set in small type instead of over the case.
+      const str = String(line), ink = this.color || COLORS.text;
+      const tight = str.length * CHAR_W > r.w && registerSmallType(this.ui);
+      const t = (tight ? smallText(this.ui, Math.round(r.x + (r.w - str.length * SMALL_W) / 2), y0 + i * 10, str, ink)
+        : this.ui.add.text(Math.round(r.x + r.w / 2), y0 + i * 10, str, textStyle(ink)).setOrigin(0.5, 0)).setDepth(DEPTH.DIALOGUE + 3);
       this.lines.push(t);
     });
   }

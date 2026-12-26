@@ -258,6 +258,8 @@ export default class ListMenu {
       const hint = this.note || `${this.items[i].cut ? `${this.items[i].label}. ` : ''}${this.items[i].hint || ''}`;
       this.hintText.setColor(this.note ? COLORS.green : COLORS.text);
       this.hintText.setText(wrapWords(hint, this.hint.cols, this.hint.rows).join('\n'));
+      // A row with nothing to add has no box: an empty one reads as a question that did not load.
+      if (!this.hintBox && this.hintWin) this.hintWin.setVisible(!!hint);
     }
   }
 

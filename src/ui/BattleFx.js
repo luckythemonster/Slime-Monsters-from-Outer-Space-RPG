@@ -576,7 +576,8 @@ export default class BattleFx {
       await this.wait(i * (s.gap || 0));
       if (c.over) return;
       const o = this.make(s, c, i);
-      const x = R(b.x + (s.dx || 0)), y = R(b.y + (s.dy || 0));
+      const y = R(b.y + (s.dy || 0));
+      const x = this.clearOf(o, R(b.x + (s.dx || 0)), y);
       const off = { left: [-20, 0], right: [20, 0], top: [0, -14], below: [0, 12] }[s.enter] || [0, 3];
       o.setPosition(x + off[0], y + off[1]);
       await this.over(s.inMs || 80, (t) => o.active && o.setPosition(R(x + off[0] * (1 - t)), R(y + off[1] * (1 - t))), 'out');
@@ -589,6 +590,22 @@ export default class BattleFx {
       });
       this.drop(o, c);
     }));
+  }
+
+  /**
+   * Words come up over several heads at once and are wider than the band stands apart. A word that would print over
+   * one that is still up moves over until it does not; anything that is not a word goes where it was asked to.
+   */
+  clearOf(o, x, y) {
+    const wordy = (v) => String(v.texture ? v.texture.key : '').startsWith('word_') || v.type === 'Text';
+    if (!wordy(o)) return x;
+    this.wordsUp = (this.wordsUp || []).filter((w) => w.o.active);
+    for (const w of this.wordsUp) {
+      const gap = (o.displayWidth + w.o.displayWidth) / 2 + 2 - Math.abs(x - w.x);
+      if (gap > 0 && Math.abs(y - w.y) < (o.displayHeight + w.o.displayHeight) / 2) x += Math.ceil(gap) * (x < w.x ? -1 : 1);
+    }
+    this.wordsUp.push({ o, x, y });
+    return x;
   }
 
   /** Things go round somebody's head. */

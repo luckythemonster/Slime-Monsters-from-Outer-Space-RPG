@@ -117,7 +117,7 @@ export default class PaperworkScene extends Phaser.Scene {
       const y = top;
       const h = on ? 62 : 25;
       top += h + 4;
-      this.left.push(this.add.rectangle(BOOK.x + 4, y, BOOK.w - 12, h, on ? 0xf8f8f8 : 0xe0d4b0, 1).setOrigin(0, 0).setDepth(9).setStrokeStyle(1, on ? 0xff5fd2 : 0xb8a878));
+      this.left.push(this.add.rectangle(BOOK.x + 4, y, BOOK.w - 8, h, on ? 0xf8f8f8 : 0xe0d4b0, 1).setOrigin(0, 0).setDepth(9).setStrokeStyle(1, on ? 0xff5fd2 : 0xb8a878));
       const lines = wrapWords(c.title, 16, 2);
       lines.forEach((l, k) => this.small(this.left, BOOK.x + 8, y + 3 + k * 9, l, on ? INK : '#706850'));
       if (on) c.lines.flatMap((l) => wrapWords(l, 16, 2)).slice(0, 5 - lines.length + 1).forEach((l, k) => this.small(this.left, BOOK.x + 8, y + 5 + (lines.length + k) * 9, l, '#a02828'));
@@ -152,6 +152,7 @@ export default class PaperworkScene extends Phaser.Scene {
   /** The tray at the left: four stamps, and [File it]. */
   drawTray() {
     this.wipe(this.left);
+    if (this.count) this.count.destroy();
     [...TRAY, '[File it]'].forEach((label, i) => {
       const y = BOOK.y + 10 + i * 22 + (i === TRAY.length ? 6 : 0);
       if (i < TRAY.length) this.left.push(this.add.rectangle(BOOK.x + 18, y - 4, 84, 16, 0xe0d4b0, 1).setOrigin(0, 0).setDepth(9).setStrokeStyle(1, 0xa02828));
@@ -272,8 +273,10 @@ export default class PaperworkScene extends Phaser.Scene {
       await this.wait(PARAMS.fast ? 8 : 40);
     }
     audioCall('sfx', 'page_turn', { volume: 0.4 });
+    if (this.count) this.count.destroy(); // one count at a time, and none left over the tray
     const t = smallText(this, BOOK.x + 12, BOOK.y + 118, COUNTS[i], '#404058');
     t.setDepth(15);
+    this.count = t;
     this.time.delayedCall(700, () => t.destroy());
     await this.wait(200);
   }

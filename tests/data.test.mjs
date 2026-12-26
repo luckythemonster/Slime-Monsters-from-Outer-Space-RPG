@@ -771,7 +771,7 @@ group('scripts', (check) => {
   }
   // Captions have no wrap: each '\n'-separated line must fit its card (tape: 30 + 8n + 16 + the 6 px tape
   // overhang <= 256 -> 25 cols; flyer: 10 px pitch inside a 248 px card -> 23; plain: 8n <= 256 -> 32).
-  const CAPTION_COLS = { tape: 25, flyer: 23, plain: 32, corner: 30 };
+  const CAPTION_COLS = { tape: 25, flyer: 23, plain: 30, corner: 30 };
   const captions = (cmds, sid) => {
     for (const cmd of cmds || []) {
       if (cmd.caption !== undefined) {

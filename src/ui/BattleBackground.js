@@ -688,6 +688,12 @@ const SETS = {
   },
 };
 
+/**
+ * How far a background is dimmed, for a pattern bright or busy enough to hide who stands on it (0 is as painted).
+ * The shade goes with the pattern: at Toon 4 the room is gone and so is it.
+ */
+const SHADE = { trench: 0.4, barn: 0.2, barn_breach: 0.2, young_adult: 0.55 };
+
 export default class BattleBackground {
   /**
    * @param {Phaser.Scene} scene
@@ -706,6 +712,7 @@ export default class BattleBackground {
     this.sprite = null;
     this.strips = null;
     this.set = null;
+    this.shade = null;
     this.warp = 0;
     this.setId(id);
   }
@@ -741,6 +748,8 @@ export default class BattleBackground {
     } else {
       this.sprite = this.scene.add.tileSprite(0, 0, W, H, this.key, 'p0').setOrigin(0, 0).setDepth(this.depth);
     }
+    const dim = SHADE[this.effectiveId()];
+    if (dim) this.shade = this.scene.add.rectangle(0, 0, W, H, 0x141018, dim).setOrigin(0, 0).setDepth(this.depth);
     const set = SETS[this.effectiveId()];
     if (set) {
       const key = `bgset_${this.effectiveId()}`;
@@ -757,6 +766,7 @@ export default class BattleBackground {
 
   destroyObjects() {
     if (this.set) { this.set.destroy(); this.set = null; }
+    if (this.shade) { this.shade.destroy(); this.shade = null; }
     if (this.sprite) { this.sprite.destroy(); this.sprite = null; }
     if (this.strips) { for (const s of this.strips) s.destroy(); this.strips = null; }
   }

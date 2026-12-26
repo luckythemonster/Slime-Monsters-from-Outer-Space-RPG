@@ -246,6 +246,43 @@ async function main() {
           return { text: h.msgText.text, visible: h.msgText.visible, desc: it && it.desc, stripTop: h.msgBack.y, menuBottom: mnu.y + mnu.h };
         });
         check('battle: the message strip shows the whole item description, wrapped, below the submenu', strip.visible && strip.text.includes('\n') && strip.text.replace(/\n/g, ' ') === strip.desc && strip.menuBottom <= strip.stripTop, strip);
+        const feet = await ev(() => { const b = window.__slime.services.battle; const all = b.scene.actors || b.hud.scene.actors; return [...all.values()].filter((v) => v.c.side === 'enemy' && (v.c.size || 32) <= 32 && !v.c.talk).map((v) => v.root.y); });
+        check('battle: two rows of text stop short of a small enemy\'s feet', feet.length > 0 && feet.every((y) => y <= strip.stripTop), { feet, strip });
+        // The top left: the note, an announced list and two bars at once. Nothing is printed over anything else.
+        const corner = await ev(() => {
+          const h = window.__slime.services.battle.hud;
+          const foes = h.model.enemies().filter((c) => h.model.isAlive(c)).slice(0, 2);
+          const rect = (o) => { const b = o.getBounds(); return [b.x, b.y, b.right, b.bottom].map(Math.round); };
+          // A line of small type is 8 px of ink in a 10 px row.
+          const ink = (o) => { const r = rect(o); return [r[0], r[1], r[2], r[3] - 2]; };
+          const hit = (p, q) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
+          const look = () => {
+            const rects = [];
+            if (h.setlistNote) rects.push(['note', ink(h.setlistNote.text)]);
+            (h.scheduleObjs || []).filter((o) => o.text !== undefined).forEach((o, i) => rects.push([`move ${i}`, ink(o)]));
+            [...h.barPlates.values()].forEach((p, i) => rects.push([`bar ${i}`, rect(p.objs[0])]));
+            rects.push(['meter', [152, 4, 248, 22]]);
+            const over = [];
+            for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) if (hit(rects[i][1], rects[j][1])) over.push(`${rects[i][0]} / ${rects[j][0]}`);
+            return { over, off: rects.filter(([, r]) => r[0] < 0 || r[2] > 256).map(([n]) => n), rects };
+          };
+          const out = {};
+          const kept = foes.map((c) => c.bar);
+          foes.forEach((c, i) => { c.bar = { id: 'PRETENSION', value: 60 + i * 40, max: 100 }; });
+          h.setSetlistNote({ text: 'NEXT: AMUSE-BOUCHE' });
+          out.note = look();
+          h.setSchedule(foes[0].uid, [{ name: 'CALIBRATE' }, { name: 'QUANTIZED STR', struck: true }, { name: 'PRESSURE' }]);
+          out.list = look();
+          h.setSetlistNote({ text: 'NEXT: SORBET' });
+          out.short = look();
+          h.setSchedule(foes[0].uid, []);
+          h.setSetlistNote(null);
+          foes.forEach((c, i) => { c.bar = kept[i]; });
+          h.refreshBars();
+          out.bars = h.barPlates.size;
+          return { foes: foes.length, ...out };
+        });
+        check('battle: the note, the list and the bars at the top never overlap', corner.foes > 0 && [corner.note, corner.list, corner.short].every((l) => !l.over.length && !l.off.length) && corner.bars === 0, corner);
         const nameWin = await ev(() => { const h = window.__slime.services.battle.hud; h.showEnemyName('Fare Compliance'); const t = h.nameText.text; h.hideEnemyName(); return t; });
         check('battle: a 15-column enemy name is not cut', nameWin === 'Fare Compliance', nameWin);
         await press('confirm'); // Pizza Slice

@@ -716,13 +716,17 @@ The map stays behind it under a dark sheet. Everything fits one frame (`src/ui/M
 y   0 ┌──────────────────────────────────────────────────────┐
 y   4 │ SETLIST strip x8..136 y4..12 (8×8 icons, 8 px pitch)  TOON 2  (text x152 y4)
 y  14 │ [enemy name window x8..136 (to x144 for a 15-column name) y16..32, while targeting]   TOON bar x152..248 y14..22 (4 × 24 px segs)
+y  13 │ [note under the SETLIST, small type: one row to 13 characters, else its label over its value]
+      │ [an announced list of moves under the note, one a row]
+      │ [an enemy's bar 82×21 under the note, x8; a second one, or the first when a list is up, at x166 y25]
 y  24 │ THE STAGE (the band)                          [RIFF/ITEM/NOISE submenu x8..200 y24..84, over the stage]
 y  28 │ [Ryan caption x8..152 from y28, band fights only]
       │   drummer on the riser: x 160, feet y 64 (AUTO Ryan in Chapter 1, Warner from Chapter 2)
       │   front line, feet y 84. No drummer: 1 at x 128; 2 at 104/152; 3 at 128 (Lucky), 72, 184.
       │   With the drummer the line opens round the riser: 104 (Lucky), 48, 208.
 y  84 │ stage lip x0..256 y84..88 (wood, plank seams every 16 px, outline under)
-      │ THE AUDIENCE (the enemies), x 8..248, feet line y 144, centred on x 128:
+      │ THE AUDIENCE (the enemies), x 8..248, feet line y 144, centred on x 128. A 32px one stands 16 px further
+      │   back, feet y 128, clear of a second row of text, unless it can be talked to or a bar is on the lip:
       │   32px ×1: x 128   ×2: x 80, 176   ×3: x 62, 128, 194
       │   48px ×1: x 128;  48+32: x 104, 194;  64px: x 128;  64+48: x 92, 188; other mixes at most 64 px apart
 y 144 │ [message strip x8..248 y144..158: battle text and hover hints, 29 columns; a longer line wraps onto

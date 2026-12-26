@@ -4,6 +4,8 @@
 import { DEPTH, SCREEN_W, SCREEN_H, COLORS, textStyle } from './theme.js';
 import { PIXEL_FONT } from '../config.js';
 
+/** The strip a line said to the card goes in. */
+const ASIDE = { y: 184, h: 32 };
 const NEBULA = [0x1c0c2c, 0x3a1050, 0x6a2a8a, 0xb0308c];
 
 export default class Card {
@@ -28,7 +30,7 @@ export default class Card {
     return new Promise((resolve) => {
       this._resolve = resolve;
       this.state = 'open';
-      this.build({ lines, sub, pattern, sprite, tilt });
+      this.build({ lines, sub, pattern, sprite, tilt, aside: !!(aside && aside.text) });
       const ui = this.ui;
       const hold = ui.textInstant ? Math.min(ms, 120) : ms;
       this._timer = ui.time.delayedCall(hold, () => this._close());
@@ -42,13 +44,13 @@ export default class Card {
     if (this.state !== 'open') return;
     const ui = this.ui;
     const d = (DEPTH.CAPTION ?? DEPTH.DIALOGUE) + 4;
-    this.objects.push(ui.add.rectangle(8, 182, SCREEN_W - 16, 32, 0x141018, 0.92).setOrigin(0, 0).setDepth(d).setStrokeStyle(1, 0xf8f8f8, 1));
-    if (who) this.objects.push(ui.add.text(16, 186, who, { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ff5fd2', resolution: 1 }).setOrigin(0, 0).setDepth(d + 1));
-    this.objects.push(ui.add.text(16, 198, text, textStyle(COLORS.text)).setOrigin(0, 0).setDepth(d + 1));
+    this.objects.push(ui.add.rectangle(8, ASIDE.y, SCREEN_W - 16, ASIDE.h, 0x141018, 0.92).setOrigin(0, 0).setDepth(d).setStrokeStyle(1, 0xf8f8f8, 1));
+    if (who) this.objects.push(ui.add.text(16, ASIDE.y + 4, who, { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ff5fd2', resolution: 1 }).setOrigin(0, 0).setDepth(d + 1));
+    this.objects.push(ui.add.text(16, ASIDE.y + 16, text, textStyle(COLORS.text)).setOrigin(0, 0).setDepth(d + 1));
     this.aside = { who, text };
   }
 
-  build({ lines, sub, pattern, sprite, tilt = 0 }) {
+  build({ lines, sub, pattern, sprite, tilt = 0, aside = false }) {
     const ui = this.ui;
     const d = DEPTH.CAPTION ?? DEPTH.DIALOGUE;
     const add = (o) => { this.objects.push(o); return o; };
@@ -101,6 +103,7 @@ export default class Card {
     if (sub) {
       const t = add(ui.add.text(SCREEN_W / 2, 150, sub, { ...textStyle(COLORS.text), align: 'center', lineSpacing: 4 }).setOrigin(0.5, 0).setDepth(d + 3));
       t.setShadow(1, 1, '#141018', 0, false, true);
+      if (aside) t.y = Math.min(t.y, ASIDE.y - 6 - Math.ceil(t.height)); // clear of the strip that is coming
     }
     if (sprite && ui.textures.exists(sprite)) {
       this.ship = add(ui.add.sprite(-32, 122, sprite, 0).setOrigin(0.5, 0.5).setDepth(d + 2));

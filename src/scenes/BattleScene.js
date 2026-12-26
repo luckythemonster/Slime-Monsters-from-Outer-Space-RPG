@@ -43,6 +43,7 @@ const DEPTH = { bg: 0, word: 90, enemy: 100, party: 110, fx: 200, icons: 210, bu
 // The stage and the audience (DESIGN.md "Battle HUD pixel map"): the band plays on a stage across the top of the
 // screen and the enemies stand in the audience below it, the command windows under them.
 const FEET_Y = 144;          // the audience's feet line
+const LIFT = 16;             // a 32 px enemy with nothing to say stands this much further back: a second row of text clears its feet
 const STAGE_Y = 84;          // the front line of the stage: the band's feet, the lip under them
 const RISER_X = 160;         // the drummer's riser, upstage, clear of Ryan's caption (x 8..152)
 const RISER_Y = 64;
@@ -654,13 +655,19 @@ export default class BattleScene extends Phaser.Scene {
       const cx = centers[i];
       if (!view) return;
       // One who is too big for the room stands lower: his head is at the band's feet and his boots are off the screen.
-      const y = FEET_Y + ((c.traits && c.traits.sink) || 0);
+      const sink = (c.traits && c.traits.sink) || 0;
+      // Bars on the lip, or a set piece behind them, need the row the small ones would step back into.
+      const small = (c.size || 32) <= 32 && !c.talk && !sink && !this.lipBars();
+      const y = FEET_Y + sink - (small ? LIFT : 0);
       view.baseX = cx; view.baseY = y;
       if (instant) view.root.setPosition(cx, y);
       else this.tweens.add({ targets: view.root, x: cx, y, duration: scaleMs(150), onUpdate: () => { view.root.x = Math.round(view.root.x); } });
     });
     for (const view of this.actors.values()) if (view.c.side === 'party') this.placeActor(view);
   }
+
+  /** True while a bar sits on the lip of the stage, between the band and the audience. */
+  lipBars() { return Object.values((this.model && this.model.stageBars) || {}).some((b) => b && b.at !== 'top'); }
 
   setActiveActor(uid) {
     for (const v of this.actors.values()) {
@@ -687,7 +694,7 @@ export default class BattleScene extends Phaser.Scene {
       if (x1 > plate.x && x0 < plate.x + plate.w && ry + top < plate.y + plate.h + 1) top = plate.y + plate.h + 1 - ry;
     }
     ids.slice(0, 3).forEach((id, i) => {
-      const frame = (STATUS[id] || {}).icon;
+      const frame = id === 'TUNING' ? 'icon_tuning' : (STATUS[id] || {}).icon;
       const x = -8 + i * 9, y = top;
       let obj;
       if (frame && this.textures.exists(UI_KEY) && this.textures.get(UI_KEY).has(frame)) obj = this.add.image(x, y, UI_KEY, frame).setOrigin(0, 0);
@@ -1872,7 +1879,11 @@ export default class BattleScene extends Phaser.Scene {
         if (ev.n > 0) { this.sfx('buzzer', 'error'); this.shakeFor(2, scaleMs(160)); }
         break;
       case 'stageBar':
+      {
+        const had = this.lipBars();
         this.hud.setStageBar(ev.side, ev.bar);
+        if (had !== this.lipBars()) this.layoutEnemies();
+      }
         break;
       case 'bajonka':
         await this.playBajonka(ev);
@@ -2505,15 +2516,17 @@ export default class BattleScene extends Phaser.Scene {
   setBubble(v, text, { plain = false, small = false, beside = false } = {}) {
     this.clearBubble(v.uid);
     // Small type (a room full of readers asking under its breath): six pixels a letter, when the sheet is in.
-    const tiny = small && registerSmallType(this);
+    // Under bars on the lip there is a row less, so the line is set small there too.
+    const lip = this.lipBars();
+    const tiny = (small || lip) && registerSmallType(this);
     const pitch = tiny ? smallPitch(this) : 8;
     // Beside: between the left wall and the enemy, under the stage bars, for a face the bubble must not cover.
     const room = Math.round(v.root.x - v.w / 2) - 8;
-    const cols = beside ? Math.floor((room - 8) / pitch) : this.bubbles.size > 0 || this.model.targetable('enemy').filter((e) => e.talk).length > 1 ? 14 : 26;
+    const cols = beside ? Math.floor((room - 8) / pitch) : lip && !this.bubbles.size ? Math.floor((WIDTH - 20) / pitch) : Math.floor(((this.bubbles.size > 0 || this.model.targetable('enemy').filter((e) => e.talk).length > 1 ? 14 : 26) * 8) / pitch);
     const lines = wrapWords(String(text), cols, 3);
     const w = Math.max(...lines.map((l) => l.length)) * pitch + 8;
     const h = lines.length * 10 + 4;
-    const y = beside ? BUBBLE_TOP + 8 : Math.max(BUBBLE_TOP, Math.round(v.root.y - v.h - 2 - h));
+    const y = beside ? BUBBLE_TOP + 8 : Math.max(lip ? BUBBLE_TOP + 7 : BUBBLE_TOP, Math.round(v.root.y - v.h - 2 - h));
     const x = beside ? 4 + room - w : Math.max(4, Math.min(WIDTH - 4 - w, Math.round(v.root.x - w / 2)));
     const back = this.add.rectangle(x, y, w, h, 0x10101c, 0.92).setOrigin(0, 0).setDepth(DEPTH.icons + 1).setStrokeStyle(1, plain ? 0xf8f8f8 : PALE_GREEN);
     const ink = plain ? COLORS.text : '#a8f0b8';
