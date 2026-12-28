@@ -12,7 +12,7 @@
 //      group; WARP comes back to the last map.
 //   H. Closing takes every window with it, and a new save starts with fresh cursors.
 //   M. The Mikes: Mike I on the Blue Line counts once.
-//   N. The lyric sheet: Lucky writes a line, a held line is not offered, a bleeped line is a bar, and the LYRICS page reads back.
+//   N. The lyric sheet: Lucky writes a line, all three are offered, a bleeped line is a bar, and the LYRICS page reads back.
 //   L. The band photo: the shutter, the save, and the print on the save page.
 //   K. The merch table: three designs, and Lot C wears the one that was picked.
 //   J. The clipboard's COVER row: pick a cover, and the cursor comes back to the row.
@@ -344,12 +344,13 @@ async function main() {
     await write(4);
     p = await until('the notebook', (q) => q.top && q.top.type === 'lyrics' && q.top.state === 'open');
     check('N Chapter 4: the notebook opens to write, on the first line', p.top.mode === 'write' && p.top.chapter === 4 && p.top.cursor === 0, p.top);
-    check('N a held line is not on the page', p.top.lines.map((l) => l.index).join() === '0,2' && !p.top.lines.some((l) => /boogie/.test(l.text)), p.top.lines);
+    check('N all three of Chapter 4 are on the page', p.top.lines.map((l) => l.index).join() === '0,1,2' && p.top.lines.some((l) => /boogie/.test(l.text)), p.top.lines);
     await shot('menus_lyric_write');
     p = await key('KeyX');
     check('N cancel does not put it away', p.top && p.top.type === 'lyrics' && p.top.state === 'open', p.top);
     p = await key('ArrowDown');
     check('N down moves the pen', p.top.cursor === 1, p.top);
+    p = await key('ArrowDown');
     await key('KeyZ');
     check('N confirm writes the line under the pen', (await written()) && (await lyricVars()).ch4 === 2, await lyricVars());
     await write(4);
