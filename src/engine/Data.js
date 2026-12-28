@@ -16,6 +16,7 @@ import lyrics from '../data/lyrics.json';
 import crates from '../data/crates.json';
 import longbox from '../data/longbox.json';
 import setlist from '../data/setlist.json';
+import terms from '../data/terms.json';
 
 const mapModules = import.meta.glob('/src/data/maps/*.json', { eager: true, import: 'default' });
 const scriptModules = import.meta.glob('/src/data/scripts/*.json', { eager: true, import: 'default' });
@@ -38,6 +39,7 @@ const pngUrls = import.meta.glob('/assets/generated/*.png', { eager: true, query
  * @property {object} shops shops.json
  * @property {object} tabs tabs.json: the sidequest tabs and LINER NOTES credits the TABS page lists (engine/Tabs.js)
  * @property {object} riffs riffs.json: every riff, the covers among them (engine/Covers.js)
+ * @property {object} terms terms.json: the clauses Lucky can shout (engine/Terms.js)
  * @property {object} setlist setlist.json: the songs, what each does to its round, and the gigs that get a plate (engine/Setlist.js)
  * @property {object} longbox longbox.json: the comic covers, an issue a chapter (engine/Longbox.js)
  * @property {object} crates crates.json: the record bins, a chapter each (engine/Crates.js)
@@ -102,7 +104,7 @@ export function loadData() {
 
   const assetUrl = (file) => pngUrls[`/assets/generated/${file}`] || null;
 
-  registry = { characters, items, equipment, enemies, encounters, start, shops, tabs, zine, riffs, photos, lyrics, crates, longbox, setlist, npcs, speakers, maps, scripts, manifest, assetUrl };
+  registry = { characters, items, equipment, enemies, encounters, start, shops, tabs, zine, riffs, photos, lyrics, crates, longbox, setlist, terms, npcs, speakers, maps, scripts, manifest, assetUrl };
   return registry;
 }
 

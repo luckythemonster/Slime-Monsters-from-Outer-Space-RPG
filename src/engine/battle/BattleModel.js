@@ -25,6 +25,7 @@ import * as AI from './BattleAI.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficultyOf, scaleEnemyHp } from './difficulty.js';
 import { isBrainThinks } from '../Stats.js';
 import { setlistOf, songOfRound } from '../Setlist.js';
+import { BREATH, VOICE_ATK, bankOf, clauseOf, lineMax, lineOf, maxBreath, termsOn, voiceNodes } from '../Terms.js';
 
 export const EVENT_TYPES = [
   'start', 'round', 'setlist', 'turn', 'text', 'say', 'caption', 'toast', 'anim', 'damage', 'heal', 'amp', 'meter', 'toon',
@@ -43,6 +44,8 @@ export const EVENT_TYPES = [
   'letter', 'finale',
   // Toon 2 and 3: a word that bounces onto the next enemy; a knockout the meter paid for.
   'bounce', 'toonSave',
+  // Chapter 7: Lucky's Breath; a clause that has landed on the stage; ACCEPTED.
+  'breath', 'clause', 'accepted',
 ];
 /** A lean in a fight (docs/chapters/CH06_DESIGN.md E6-2): what PHYS does thrown downhill and thrown uphill. */
 export const LEAN_DOWN = 1.5;
@@ -63,7 +66,7 @@ const ENCORE_PCT = 25;
 export const TOON_ON_CRASH = 6;
 /** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
 /** What the cycle judge hears: the band actions that make a sound. TUNE, ITEM, TALK and BAJONKA are silent. */
-export const LOUD_CMDS = ['strum', 'riff', 'sync', 'noise'];
+export const LOUD_CMDS = ['strum', 'riff', 'sync', 'noise', 'terms'];
 export const PASSIVES = ['lock_in', 'second_opinion', 'sincerity', 'lean_into_it', 'dont_hug_him', 'glued_on', 'rhythm_guitar', 'lands_on_its_feet', 'bakers_dozen'];
 /** Rhythm Guitar (Diego, STRAT, tier 2): Lucky's GUITAR riffs while Diego stands. */
 export const RHYTHM_GUITAR_MULT = 1.15;
@@ -269,6 +272,13 @@ export class BattleModel {
     // Enemy entries are ids; `encounter.overrides[i]` (parallel array) and `encounter.scan` tweak them.
     const list = enemies || encounter.enemies || [];
     list.forEach((e, i) => this.combatants.push(this.makeEnemyCombatant(e, i, { scan: encounter.scan, ...((encounter.overrides || [])[i] || {}) })));
+    /** TERMS & CONDITIONS (engine/Terms.js): on from the first drone, or in the fight that teaches it. */
+    this.terms = termsOn(this.flags) || !!encounter.terms;
+    /** Clauses an enemy that `accepts` has heard this fight, and how many words of the fight counted. */
+    this.heard = new Set();
+    this.clauseWords = 0;
+    this.linesShouted = 0;
+    if (this.terms) this.openBreath();
     if (this.hush) this.hush.nextWave(this.hushMachines().map((c) => c.uid));
   }
 
@@ -433,6 +443,116 @@ export class BattleModel {
   /** True when a party member owns a PRACTICE node. */
   hasNode(c, id) { return !!(c && c.nodes && c.nodes.includes(id)); }
 
+  // ---- TERMS & CONDITIONS (docs/chapters/CH07_DESIGN.md) ----------------------------------------------------------
+
+  /** Whoever shouts gets their Breath, full. A guest or a stand-in without the trait gets none. */
+  openBreath() {
+    for (const c of this.party()) {
+      if (c.id !== 'lucky' || c.maxBreath) continue;
+      c.maxBreath = maxBreath(c.nodes, this.data.riffs);
+      c.breath = c.maxBreath;
+    }
+  }
+
+  /** True for a member who shouts clauses. */
+  hasTerms(c) { return !!(this.terms && c && c.maxBreath); }
+  /** True while a member who shouts has nothing in the INSTRUMENT slot: TERMS is where RIFF was. */
+  noGuitar(c) { return this.hasTerms(c) && !c.equip.instrument; }
+  /** Voice riffs run on Breath once there is any. */
+  usesBreath(c, r) { return !!(r && r.branch === 'voice' && this.hasTerms(c)); }
+  /** What a riff is paid from, and what is in it: `{ have, unit }`. */
+  poolFor(c, r) { return this.usesBreath(c, r) ? { have: c.breath, unit: 'Breath' } : { have: c.amp, unit: 'AMP' }; }
+  /** A riff with no instrument to play it on: anything of Lucky's that is not SLIME or VOICE. */
+  needsGuitar(c, r) { return this.noGuitar(c) && r.kind === 'riff' && !['slime', 'voice'].includes(r.branch); }
+
+  changeBreath(c, delta) {
+    if (!c || !c.maxBreath) return 0;
+    const before = c.breath;
+    c.breath = Math.max(0, Math.min(c.maxBreath, before + Math.trunc(delta)));
+    if (c.breath !== before) this.emit({ type: 'breath', who: c.uid, value: c.breath, max: c.maxBreath, delta: c.breath - before });
+    return c.breath - before;
+  }
+
+  /** True while anybody in the audience accepts what it has heard before (the salvage swarm). */
+  accepting() { return this.living('enemy').some((e) => e.traits && e.traits.accepts); }
+
+  /** The bank as the panel lists it: each clause with its numbers, and why it cannot go on this line (or null). */
+  termsMenu(uid, picked = []) {
+    const c = this.find(uid);
+    const max = lineMax(this.flags);
+    const line = lineOf(picked.map((id) => clauseOf(this.data, id)).filter(Boolean), this.stampedOf(picked));
+    const rows = bankOf(this.vars, this.data).map((cl) => {
+      let reason = this.lockFor(c, { cmd: 'riff' });
+      if (reason) { /* a lock says why */ }
+      else if (hasStatus(c, 'DEAF')) reason = 'DEAF';
+      else if (picked.includes(cl.id)) reason = 'Already said.';
+      else if (picked.length >= max) reason = `${max === 3 ? 'Three' : 'Two'} to a line.`;
+      else if (line.breath + cl.breath > (c.breath || 0)) reason = `needs ${line.breath + cl.breath} Breath`;
+      return { ...cl, kind: 'clause', label: cl.text, cost: cl.breath, accepted: this.accepting() && this.heard.has(cl.id), disabled: !!reason, reason };
+    });
+    return { rows, line, max, breath: c.breath || 0, maxBreath: c.maxBreath || 0 };
+  }
+
+  /** The clauses of a line that would count for nothing in this fight. */
+  stampedOf(ids) { return this.accepting() ? ids.filter((id) => this.heard.has(id)) : []; }
+
+  /**
+   * SHOUT: a line of clauses at one enemy. It is NOISE, its POW is its words, and the block it makes stays on the stage
+   * (the scene keeps it). What the swarm has heard before is stamped, and a line that is all stamps is worth nothing.
+   */
+  doTerms(actor, a) {
+    if (!this.hasTerms(actor)) { this.warn(`terms: ${actor.uid} has no Breath`); return false; }
+    if (hasStatus(actor, 'DEAF')) { this.text(`${actor.name} can't hear it.`); return false; }
+    const ids = [...new Set([].concat(a.clauses || []))];
+    const owned = bankOf(this.vars, this.data).map((c) => c.id);
+    if (!ids.length || ids.length > lineMax(this.flags) || !ids.every((id) => owned.includes(id))) { this.warn(`terms: not a line [${ids}]`); return false; }
+    const stamped = this.stampedOf(ids);
+    const line = lineOf(ids.map((id) => clauseOf(this.data, id)), stamped);
+    if (line.breath > actor.breath) { this.text('Not enough Breath.'); return false; }
+    const targets = this.resolveSingle(actor, a.target, 'enemy');
+    if (!targets.length) return false;
+    const target = targets[0];
+    if (this.accepting()) for (const id of ids) this.heard.add(id);
+    this.changeBreath(actor, -line.breath);
+    this.linesShouted += 1;
+    this.clauseWords += line.words;
+    this.emit({ type: 'anim', who: actor.uid, key: 'shout' });
+    this.text(`${actor.name}: ${line.text}!`);
+    this.emit({ type: 'clause', who: actor.uid, target: target.uid, ids, texts: line.clauses.map((c) => c.text), text: line.text, stamped, words: line.words });
+    for (const id of stamped) this.emit({ type: 'accepted', id, text: clauseOf(this.data, id).text });
+    this.riffedThisRound.add(actor.uid);
+    if (line.words) {
+      const kicks = line.live.map((c) => c.kicker).filter(Boolean);
+      const hit = this.voiced(actor, () => this.applyMove(actor, {
+        id: 'terms', name: 'TERMS', kind: 'riff', branch: 'voice', freq: 'NOISE', pow: line.pow, target: 'enemy',
+        ignoreDef: kicks.some((k) => k.ignoreDef),
+      }, [target], 'riff'));
+      if (hit.hits > 0) for (const k of kicks) this.kick(actor, target, k);
+      this.addToon(F.TOON_FILL.riff, 'riff');
+    }
+    this.hook('onClause', actor, line, stamped);
+    return true;
+  }
+
+  /** What a long memory is worth: the small thing a clause does besides hitting. */
+  kick(actor, target, k) {
+    if (k.toon) this.addToon(k.toon, 'riff');
+    if (!this.isAlive(target)) return;
+    if (k.status && this.rng.chance(k.status.chance ?? 100)) this.inflict(target, k.status.id, k.status.turns);
+    if (k.toBottom) this.toBottom(target);
+    if (k.removeBuff) {
+      const b = buffs(target)[0];
+      if (b) { removeStatus(target, b); this.emit({ type: 'status', target: target.uid, status: b, on: false }); }
+    }
+  }
+
+  /** Run something on Breath: with no instrument in the way each VOICE node adds to ATK. */
+  voiced(actor, fn) {
+    const add = this.noGuitar(actor) ? VOICE_ATK * voiceNodes(actor.nodes, this.data.riffs) : 0;
+    actor.atk += add;
+    try { return fn(); } finally { actor.atk -= add; }
+  }
+
   /** What a riff costs this member right now (This One's Called makes the next one free; a surcharge adds to it). */
   riffCost(c, r) { return (this.freeRiff || this.freeRiffs) && c.side === 'party' ? 0 : (r.amp || 0) + (c.side === 'party' ? (this.surcharge[c.id] || 0) : 0); }
 
@@ -561,7 +681,7 @@ export class BattleModel {
     const items = this.usableItems();
     const list = [
       { id: 'strum', label: this.quiet && c.quietStrum ? c.quietStrum.label : 'STRUM', disabled: this.targetable('enemy').length === 0, reason: 'Nothing to hit.' },
-      { id: 'riff', label: 'RIFF', disabled: deaf || this.knownRiffs(c).length + this.syncMenu(uid).length === 0, reason: deaf ? 'DEAF' : 'no riffs yet' },
+      this.noGuitar(c) ? { id: 'riff', label: 'TERMS', panel: 'terms', disabled: deaf, reason: 'DEAF' } : { id: 'riff', label: 'RIFF', disabled: deaf || this.knownRiffs(c).length + this.syncMenu(uid).length === 0, reason: deaf ? 'DEAF' : 'no riffs yet' },
       { id: 'noise', label: 'NOISE', disabled: !!c.traits.noNoise || deaf || this.toonLevel < 1, reason: c.traits.noNoise || (deaf ? 'DEAF' : 'needs Toon 1') },
       { id: 'item', label: 'ITEM', disabled: items.length === 0, reason: 'no items' },
       { id: 'tune', label: 'TUNE', disabled: false },
@@ -700,16 +820,17 @@ export class BattleModel {
       const cost = this.riffCost(c, r);
       let reason = this.lockFor(c, { riff: id });
       if (reason) { /* a lock says why */ }
+      else if (this.needsGuitar(c, r)) reason = 'No guitar.';
       else if (deaf) reason = 'DEAF';
       else if (this.onceReason(c, r)) reason = this.onceReason(c, r);
       else if (r.notSelf && this.living('party').length < 2) reason = 'nobody to reach';
       else if (r.notSlime && !this.living('party').some((m) => m !== c && !this.isSlime(m))) reason = 'Everyone is slime.';
       else if (r.target === 'fallen' && !this.fallen().length) reason = 'nobody is down';
-      else if (c.amp < cost) reason = `needs ${cost} AMP`;
+      else if (this.poolFor(c, r).have < cost) reason = `needs ${cost} ${this.poolFor(c, r).unit}`;
       else if (r.money && this.money - this.moneySpent < r.money) reason = `needs $${r.money}`;
       else if (r.timed && !this.drummer()) reason = 'needs a drummer';
       else if ((r.target || 'enemy') === 'enemy' && r.pow && this.targetable('enemy').length === 0) reason = 'Nothing to hit.';
-      return { id, kind: 'riff', label: r.name, cost, disabled: !!reason, reason, desc: r.desc || '', target: r.target || 'enemy', timed: !!r.timed, late: !!r.late, grid: !!r.grid, perDollar: r.perDollar || null, swapOrder: !!r.swapOrder };
+      return { id, kind: 'riff', label: r.name, cost, ...(this.usesBreath(c, r) ? { right: `${cost} BR`, breath: true } : {}), disabled: !!reason, reason, desc: r.desc || '', target: r.target || 'enemy', timed: !!r.timed, late: !!r.late, grid: !!r.grid, perDollar: r.perDollar || null, swapOrder: !!r.swapOrder };
     });
   }
 
@@ -1123,6 +1244,7 @@ export class BattleModel {
       }
       this.current = actor;
       this.emit({ type: 'turn', who: actor.uid });
+      if (actor.maxBreath) this.changeBreath(actor, BREATH.regen);
       if (removeStatus(actor, 'POURED')) this.emit({ type: 'status', target: actor.uid, status: 'POURED', on: false });
       this.hook('onTurnStart', actor);
       if (this.ended) return null;
@@ -1214,7 +1336,7 @@ export class BattleModel {
     this.actionGrid = null;
     // A locked command is refused with its reason. A script's own forced action is not a choice and is not asked.
     if (actor.side === 'party' && !a.scripted && a.cmd !== 'skill') {
-      const why = this.lockFor(actor, { cmd: a.cmd === 'sync' ? 'riff' : a.cmd }) || ((a.cmd === 'riff' || a.cmd === 'sync') ? this.lockFor(actor, { riff: a.riff || a.sync }) : null);
+      const why = this.lockFor(actor, { cmd: a.cmd === 'sync' || a.cmd === 'terms' ? 'riff' : a.cmd }) || ((a.cmd === 'riff' || a.cmd === 'sync') ? this.lockFor(actor, { riff: a.riff || a.sync }) : null);
       if (why) { this.text(why); return false; }
     }
     // Lock In (Phoenix, BASS): acting directly after the drummer is worth 30%. DRAGGING never locks in.
@@ -1225,6 +1347,7 @@ export class BattleModel {
       case 'strum': ok = this.doStrum(actor, a); break;
       case 'riff': ok = this.doRiff(actor, a); break;
       case 'sync': ok = this.doSync(actor, a); break;
+      case 'terms': ok = this.doTerms(actor, a); break;
       case 'noise': ok = this.doNoise(actor, a); break;
       case 'item': ok = this.doItem(actor, a); break;
       case 'tune': ok = this.doTune(actor); break;
@@ -1242,7 +1365,7 @@ export class BattleModel {
       default: this.warn(`act: unknown cmd ${a.cmd}`); ok = false;
     }
     if (!ok) { actor.lockedIn = false; return false; }
-    if (actor.lockedIn && ['strum', 'riff', 'sync', 'noise'].includes(a.cmd)) this.text(`${actor.name} locks in.`);
+    if (actor.lockedIn && ['strum', 'riff', 'sync', 'noise', 'terms'].includes(a.cmd)) this.text(`${actor.name} locks in.`);
     actor.lockedIn = false;
     // A riff that keeps the turn (Long Leg) leaves the member up; anything else ends it.
     if (this.extraTurn !== actor.uid) { actor.acted = true; this.lastActed = actor.uid; }
@@ -1291,7 +1414,7 @@ export class BattleModel {
     let n = 0;
     if (a.cmd === 'tune') return -1;
     if (a.cmd === 'strum') n = this.quiet && actor.quietStrum ? (actor.quietStrum.loud ?? 1) : 1;
-    else if (a.cmd === 'sync') n = 4;
+    else if (a.cmd === 'sync' || a.cmd === 'terms') n = 4;
     else if (a.cmd === 'noise') { const w = this.moveFor(actor, a.word); n = Math.min(z.max, WORD_LOUD[Math.max(1, Math.min(3, (w && w.level) || 1))]); }
     else if (a.cmd === 'riff' || a.cmd === 'skill') {
       const r = this.moveFor(actor, a.riff || a.skill);
@@ -1402,8 +1525,9 @@ export class BattleModel {
     if (r.node && actor.side === 'party' && !this.hasNode(actor, r.node)) { this.warn(`riff: ${actor.id} has not learned ${r.id}`); return false; }
     const once = this.onceReason(actor, r);
     if (once) { this.text(`${r.name}: ${once}.`); return false; }
+    if (actor.side === 'party' && this.needsGuitar(actor, r)) { this.text('No guitar.'); return false; }
     const cost = this.riffCost(actor, r);
-    if (actor.amp < cost) { this.text('Not enough AMP.'); return false; }
+    if (this.poolFor(actor, r).have < cost) { this.text(`Not enough ${this.poolFor(actor, r).unit}.`); return false; }
     if (r.timed && !this.drummer()) { this.text('Nobody is keeping time.'); return false; }
     if (r.notSelf && !this.living('party').some((c) => c !== actor)) return false;
     if (r.target === 'fallen' && !this.fallen().length) { this.text('Nobody is down.'); return false; }
@@ -1422,7 +1546,7 @@ export class BattleModel {
       a.dollars = dollars;
     }
     if (this.freeRiff && actor.side === 'party') { this.freeRiff = false; if (r.amp) this.text('That one is on the house.'); }
-    this.changeAmp(actor, -cost);
+    if (this.usesBreath(actor, r)) this.changeBreath(actor, -cost); else this.changeAmp(actor, -cost);
     if (r.once === 'fight') actor.usedOnce.add(r.id);
     if (r.once === 'round') this.usedThisRound.add(`${actor.uid}:${r.id}`);
     // A timed riff (docs/chapters/CH02_DESIGN.md "The beat"): the scene judged the press against the crash and
@@ -1483,7 +1607,10 @@ export class BattleModel {
         const one = this.applyMove(actor, move, [this.rng.pick(pool)], 'riff', { timing });
         res.hits += one.hits; res.crits += one.crits; res.kos += one.kos; res.best = Math.max(res.best, one.best);
       }
-    } else res = this.applyMove(actor, move, targets, 'riff', { timing, partner: partner && partner.present && this.isAlive(partner) ? partner : null });
+    } else {
+      const play = () => this.applyMove(actor, move, targets, 'riff', { timing, partner: partner && partner.present && this.isAlive(partner) ? partner : null });
+      res = this.usesBreath(actor, r) ? this.voiced(actor, play) : play();
+    }
     if (r.shed) {
       // Tupperware: every status comes off, MELTING included. A lock on Phoenix is the drone's, and stays.
       for (const id of clearStatuses(actor)) this.emit({ type: 'status', target: actor.uid, status: id, on: false });

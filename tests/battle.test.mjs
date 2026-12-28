@@ -5431,5 +5431,67 @@ group('the setlist', (check) => {
   check(order1.indexOf('party') > order1.lastIndexOf('enemy'), 'and the slow one puts the band in last');
 });
 
+group('TERMS & CONDITIONS', (check) => {
+  const terms = readJson(path.join(DATA, 'terms.json'));
+  const swarm = { ...enemies, t_lawyer: { ...enemies.drone, name: 'Lawyer', stats: { hp: 9000, atk: 1, def: 0, spd: 1 }, weak: [], resist: [], traits: { accepts: true }, ai: [] }, t_wall: { ...enemies.drone, name: 'Wall', stats: { hp: 9000, atk: 1, def: 0, spd: 1 }, weak: [], resist: [], traits: {}, ai: [] } };
+  const d7 = { ...data, terms, enemies: swarm };
+  d7.makeSeed = (id, member = {}, opts = {}) => partySeed(d7, id, member, opts);
+  const bank = ['void_where', 'all_rights', 'not_for_resale', 'resemblance', 'exact_change', 'violators', 'disturbing', 'late_fees'];
+  const bare = (extra = {}) => ({ ...seed('lucky', 19, extra), equip: { instrument: null, rig: null, wear: null, sticker: null }, atk: 40 });
+  const fight = ({ party = [bare()], enemyIds = ['t_wall', 't_wall'], flags = { ch07_termsOn: true }, encounter = {}, rng = calmRng } = {}) => {
+    const m = new BattleModel({ encounter: { enemies: enemyIds, ...encounter }, party, data: d7, rng, flags, vars: { terms: [...bank] }, money: 0 });
+    m.start();
+    return m;
+  };
+  const mine = (m) => playUntil(m, (mm, t) => t.needsInput && t.actor.id === 'lucky');
+  const off = fight({ flags: {} });
+  check(!off.find('lucky').maxBreath && off.commands('lucky').some((c) => c.label === 'RIFF'), 'before the drone there is no Breath, and RIFF is RIFF');
+  const m = fight(); mine(m);
+  const L = m.find('lucky');
+  check(L.maxBreath === 10 && L.breath === 10, 'Breath starts full at ten');
+  check(m.commands('lucky')[1].id === 'riff' && m.commands('lucky')[1].label === 'TERMS' && m.commands('lucky')[1].panel === 'terms', 'the second row says TERMS');
+  const rows = Object.fromEntries(m.riffMenu('lucky').map((r) => [r.id, r]));
+  check(rows.power_chord.disabled && rows.power_chord.reason === 'No guitar.' && !rows.pseudopod_slap.disabled && rows.headache.right === '7 BR' && !rows.headache.disabled, 'GUITAR riffs are gray, SLIME is on AMP, VOICE is on Breath');
+  check(m.act('lucky', { cmd: 'riff', riff: 'power_chord' }) === false, 'and a GUITAR riff is refused');
+  const menu = m.termsMenu('lucky', ['resemblance']);
+  check(menu.line.breath === 6 && menu.line.pow === 182 && menu.rows.find((r) => r.id === 'resemblance').reason === 'Already said.' && !menu.rows.find((r) => r.id === 'void_where').disabled, 'a line shows what it has come to');
+  check(m.termsMenu('lucky', ['void_where', 'all_rights']).rows.every((r) => r.disabled), 'two clauses to a line');
+  check(m.act('lucky', { cmd: 'terms', clauses: ['void_where', 'all_rights', 'not_for_resale'] }) === false, 'a third clause is refused');
+  const at = m.events.length;
+  const foe = m.enemies()[1];
+  check(m.act('lucky', { cmd: 'terms', clauses: ['resemblance', 'void_where'], target: foe.uid }), 'the line goes out');
+  const said = ofType(m, 'clause', at)[0];
+  check(L.breath === 1 && said.words === 16 && said.text.includes(' AND VOID WHERE') && ofType(m, 'damage', at)[0].target === foe.uid, `sixteen words at one enemy cost nine Breath (${L.breath} left)`);
+  mine(m);
+  check(L.breath === 4, 'three come back at the start of the next turn');
+  check(m.termsMenu('lucky').rows.find((r) => r.id === 'resemblance').reason === 'needs 6 Breath', 'a clause that costs too much says so');
+  const dmg = (ids, extra) => { const x = fight({ party: [bare(extra)] }); mine(x); const i = x.events.length; x.act('lucky', { cmd: 'terms', clauses: ids, target: x.enemies()[0].uid }); return ofType(x, 'damage', i)[0].amount; };
+  check(dmg(['resemblance']) > dmg(['void_where']) && dmg(['void_where']) > dmg(['not_for_resale']), 'longer is louder');
+  check(dmg(['void_where'], { nodes: ['banter', 'hum'] }) > dmg(['void_where']), 'a VOICE node makes all of it hit harder while the slot is empty');
+  const v = fight({ party: [bare({ nodes: ['banter', 'hum'] })] });
+  check(v.find('lucky').maxBreath === 12, 'and is a point of Breath');
+  const g = fight({ party: [{ ...bare(), equip: { ...bare().equip, instrument: 'beatup_guitar' } }] }); mine(g);
+  check(g.commands('lucky')[1].label === 'RIFF' && !g.riffMenu('lucky').find((r) => r.id === 'power_chord').disabled && g.act('lucky', { cmd: 'terms', clauses: ['void_where'] }), 'with a guitar RIFF is back, and Lucky can still shout');
+  // Kickers.
+  const k = fight(); mine(k);
+  const meter = k.meter;
+  k.act('lucky', { cmd: 'terms', clauses: ['late_fees', 'disturbing'], target: k.enemies()[0].uid });
+  check(hasStatus(k.enemies()[0], 'TEMPO_DOWN') && k.meter >= meter + 10, 'a PAST DUE clause does its small thing');
+  // ACCEPTED.
+  const s = fight({ enemyIds: ['t_lawyer'] }); mine(s);
+  s.act('lucky', { cmd: 'terms', clauses: ['void_where'] });
+  check(ofType(s, 'accepted').length === 0 && s.clauseWords === 5, 'the swarm hears it once');
+  mine(s);
+  let i = s.events.length;
+  s.act('lucky', { cmd: 'terms', clauses: ['void_where', 'not_for_resale'] });
+  check(ofType(s, 'accepted', i).length === 1 && ofType(s, 'clause', i)[0].words === 3 && s.clauseWords === 8, 'said again it is stamped, and only the new words count');
+  mine(s); i = s.events.length;
+  s.act('lucky', { cmd: 'terms', clauses: ['void_where'] });
+  check(ofType(s, 'damage', i).length === 0 && ofType(s, 'clause', i)[0].words === 0, 'a line that is all stamps does nothing');
+  const w = fight(); mine(w); w.act('lucky', { cmd: 'terms', clauses: ['void_where'] }); mine(w); i = w.events.length;
+  w.act('lucky', { cmd: 'terms', clauses: ['void_where'] });
+  check(ofType(w, 'damage', i).length > 0, 'anywhere else the player can shout the same thing all day');
+});
+
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);
 process.exit(failures === 0 ? 0 : 1);

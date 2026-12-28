@@ -1,0 +1,20 @@
+{
+  "clauses": {
+    "void_where": { "text": "VOID WHERE PROHIBITED BY LAW", "source": "THE DRONE" },
+    "all_rights": { "text": "ALL RIGHTS RESERVED", "source": "THE CARTRIDGE" },
+    "not_for_resale": { "text": "NOT FOR RESALE", "source": "THE CARTRIDGE" },
+    "resemblance": { "text": "ANY RESEMBLANCE TO REAL PERSONS, LIVING OR DEAD, IS PURELY COINCIDENTAL", "source": "THE CARTRIDGE" },
+    "liable": { "text": "LIABLE FOR ALL DAMAGES", "source": "THE POTHOLE INVOICE", "pastDue": { "item": "pothole_invoice" } },
+    "objects": { "text": "OBJECTS ARE CLOSER THAN THEY APPEAR", "source": "THE MIRROR" },
+    "other_restrictions": { "text": "OTHER RESTRICTIONS MAY APPLY", "source": "THE DOOR" },
+
+    "proof_of_payment": { "text": "PROOF OF PAYMENT REQUIRED", "source": "THE FARE CITATION", "pastDue": { "item": "fare_citation" }, "kicker": { "removeBuff": true }, "note": "Takes one buff off." },
+    "violators": { "text": "VIOLATORS WILL BE TOWED", "source": "THE TOLL BOOTH", "pastDue": { "flag": "tollClipped" }, "kicker": { "toBottom": true }, "note": "Bottom of the SETLIST." },
+    "late_fees": { "text": "SUBJECT TO LATE FEES", "source": "THE LIBRARY", "pastDue": { "item": "library_late_fee" }, "kicker": { "status": { "id": "TEMPO_DOWN", "turns": 2 } }, "note": "TEMPO DOWN for 2." },
+    "disturbing": { "text": "DISTURBING THE PEACE", "source": "THE NOISE COMPLAINT", "pastDue": { "item": "noise_complaint" }, "kicker": { "toon": 10 }, "note": "+10 Toon." },
+    "do_not_immerse": { "text": "DO NOT IMMERSE IN WATER", "source": "THE TOASTER", "kicker": { "status": { "id": "SLIMED", "turns": 3 } }, "note": "SLIMED." },
+    "maximum_load": { "text": "MAXIMUM LOAD 138 POUNDS", "source": "THE FOLDING TABLE", "kicker": { "status": { "id": "DAZED", "turns": 1, "chance": 30 } }, "note": "30% DAZED." },
+    "exact_change": { "text": "EXACT CHANGE ONLY", "source": "THE TOLL BOOTH", "kicker": { "ignoreDef": true }, "note": "Ignores DEF." },
+    "no_parking": { "text": "NO PARKING WITHIN TEN FEET", "source": "THE HYDRANT", "kicker": { "status": { "id": "STUCK", "turns": 1 } }, "note": "STUCK for a turn." }
+  }
+}
