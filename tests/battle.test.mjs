@@ -47,7 +47,10 @@ data.makeSeed = (id, member = {}, opts = {}) => partySeed(data, id, member, opts
 
 let failures = 0;
 let total = 0;
+/** `ONLY="Chapter 7" node tests/battle.test.mjs` runs the groups whose name holds that text. */
+const ONLY = process.env.ONLY || '';
 function group(name, fn) {
+  if (ONLY && !name.includes(ONLY)) return;
   const errors = [];
   const check = (cond, msg) => { total++; if (!cond) { errors.push(msg); failures++; } };
   try { fn(check); } catch (err) { errors.push(`threw: ${err && err.stack ? err.stack : err}`); failures++; }
@@ -236,7 +239,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 93, `riff entries (five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 96, `riff entries (Chapter 7's CYAN and Shannon's two + five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -5491,6 +5494,82 @@ group('TERMS & CONDITIONS', (check) => {
   const w = fight(); mine(w); w.act('lucky', { cmd: 'terms', clauses: ['void_where'] }); mine(w); i = w.events.length;
   w.act('lucky', { cmd: 'terms', clauses: ['void_where'] });
   check(ofType(w, 'damage', i).length > 0, 'anywhere else the player can shout the same thing all day');
+});
+
+group('Chapter 7: the pedalboard, Shannon, CYAN on and off', (check) => {
+  const circuits = readJson(path.join(DATA, 'circuits.json'));
+  const d7 = { ...data, circuits };
+  const make = (flags = {}, board = null, rng = calmRng, extra = []) => {
+    const gs = new GameState({ characters, items, equipment, start }, null).newGame();
+    Object.assign(gs.flags, flags);
+    for (const id of ['phoenix', ...extra]) if (!gs.party.has(id)) gs.party.add(id);
+    for (const m of gs.party.members) { m.level = 19; const s = gs.party.stats(m.id); m.hp = s.maxHp; m.amp = s.maxAmp; }
+    if (board) {
+      gs.vars.pedals = board.map((circuit, i) => ({ id: i + 1, circuit, parts: [] }));
+      gs.vars.board = { phoenix: [0, 1, 2].map((i) => (board[i] ? i + 1 : null)) };
+    }
+    const m = buildBattle({ state: gs, data: d7, encounterId: 'ch07_tow', rng });
+    m.start();
+    return { gs, m };
+  };
+  const mine = (m, id = 'phoenix') => playUntil(m, (mm, t) => t.needsInput && t.actor.id === id);
+  const hit = (board, a = { cmd: 'riff', riff: 'root_note' }, rng = calmRng) => {
+    const { m } = make({}, board, rng);
+    mine(m);
+    const at = m.events.length;
+    m.act('phoenix', { ...a, target: m.enemies()[0].uid });
+    return ofType(m, 'damage', at).map((e) => e.amount);
+  };
+  const plain = hit(null)[0];
+  check(!make().m.find('phoenix').pedals, 'an empty board is no board');
+  check(hit(['overdrive'])[0] > plain, `an overdrive is louder (${plain} to ${hit(['overdrive'])[0]})`);
+  check(hit(['boost', 'overdrive'])[0] > hit(['overdrive', 'boost'])[0], 'a boost in front of it is louder than the same boost behind it');
+  check(hit(['fuzz'], { cmd: 'strum' })[0] === hit(null, { cmd: 'strum' })[0], 'a fuzz is for riffs, not STRUM');
+  const quiet = make().m.find('phoenix');
+  const pre = make({}, ['preamp']);
+  check(pre.m.find('phoenix').maxAmp === quiet.maxAmp + 6 && pre.m.find('phoenix').amp === quiet.amp + 6, 'a preamp is six AMP');
+  pre.m.finish('win');
+  applyResults(pre.gs, pre.m);
+  check(pre.gs.party.get('phoenix').amp <= pre.gs.party.stats('phoenix').maxAmp && pre.gs.vars.circuits.preamp === true, 'the six stay on the board, and the pedal has a name');
+  const always = { ...calmRng, chance: () => true };
+  const twice = hit(['chorus'], undefined, always);
+  check(twice.length === 2 && twice[1] < twice[0], `a chorus lands a second time, small (${twice.join(', ')})`);
+  const warm = make({}, ['germanium_fuzz']).m;
+  check(warm.riffPct(warm.find('phoenix')) === 20, 'a germanium fuzz is warm at first');
+  warm.round = 4;
+  check(warm.riffPct(warm.find('phoenix')) === 5, 'and then it is not');
+  // CYAN.
+  const before = make().m;
+  check(!before.knownRiffs(before.find('phoenix')).includes('cyan'), 'before the door there is no CYAN row');
+  const { gs, m } = make({ ch07_cyanToggle: true });
+  mine(m);
+  const P = m.find('phoenix');
+  const row = (id) => m.riffMenu('phoenix').find((r) => r.id === id);
+  const plainSheet = P.sprite;
+  check(row('cyan').label === 'CYAN: OFF', 'it opens off');
+  check(m.act('phoenix', { cmd: 'riff', riff: 'cyan' }) && P.stance === 'cyan' && P.hit100 && P.sprite === 'phoenix_cyan_battle' && !P.acted, 'on: the sheet, the numbers, and it is still their turn');
+  m.heldTurn = null; // the turn that was kept comes back through advance()
+  check(mine(m).actor.id === 'phoenix' && m.round === 1 && row('cyan').disabled, 'once a round');
+  check(row('my_brain_thinks').disabled, 'BRAIN is not required at this time');
+  m.act('phoenix', { cmd: 'strum', target: m.enemies()[0].uid });
+  mine(m);
+  m.act('phoenix', { cmd: 'riff', riff: 'cyan' });
+  check(P.stance === null && !P.hit100 && P.sprite === plainSheet && !P.beige, `pressed again it stops (${P.stance}, ${P.hit100}, ${P.sprite}, ${P.beige}, round ${m.round}, ${m.log.slice(-3).join('|')})`);
+  check(!gs.flags.cyan, 'the save never hears about it');
+  // Shannon.
+  const s = make({}, null, calmRng, ['shannon']).m;
+  check(s.find('shannon').level === 19, 'Shannon plays at Lucky\'s level');
+  mine(s, 'shannon');
+  const order = ['shannon', 'phoenix', 'lucky'];
+  check(s.act('shannon', { cmd: 'riff', riff: 'block_the_scene', order }), 'Block the Scene');
+  playUntil(s, (mm) => mm.round === 2);
+  check(s.order.slice(0, 3).join() === order.join(), `next round the band goes first, in her order (${s.order.join()})`);
+  playUntil(s, (mm) => mm.round === 3);
+  check(s.order.slice(0, 3).join() !== order.join(), 'and the round after that it is anyone\'s');
+  mine(s, 'shannon');
+  const foe = s.enemies()[0];
+  s.act('shannon', { cmd: 'riff', riff: 'projection', target: foe.uid });
+  check(hasStatus(foe, 'HECKLED') || foe.ko, 'Projection heckles');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);

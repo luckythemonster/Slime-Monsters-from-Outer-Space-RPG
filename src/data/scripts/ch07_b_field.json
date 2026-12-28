@@ -5,7 +5,7 @@
     { "say": "A gray card, the size of a sandwich, turning in the dark. It says: PLEASE TURN THE CARTRIDGE OVER.", "who": "narrator" },
     { "say": "Fine.", "who": "lucky", "portrait": "lucky_resolve" },
     { "anim": { "who": "cartridge", "key": "still", "wait": false} },
-    { "sfx": "cardboard" },
+    { "sfx": "page_turn" },
     { "insert": { "sprite": "obj_cartridge_back", "text": "The back. Three lines of fine print." } },
     { "say": "\"ALL RIGHTS RESERVED.\"", "who": "narrator" },
     { "term": "all_rights" },
@@ -53,7 +53,7 @@
 
   "ch07_list": [
     { "say": "CLANK.", "who": "sticky" },
-    { "sfx": "paper" },
+    { "sfx": "page_turn" },
     { "insert": { "sprite": "obj_parts_list", "text": "A drawing of a guitar, by a robot with bread for a hand. Four arrows. OSMIUM NECK. PLASMA STRINGS. LASER PICKUPS. And a circle." } },
     { "say": "What's the circle, man?", "who": "diego" },
     { "say": "CLANK.", "who": "sticky" },
@@ -86,7 +86,7 @@
     { "refresh": true},
     { "spawn": { "id": "tow_a", "sprite": "salvage_map", "x": 27, "y": 3, "facing": "left", "solid": false} },
     { "spawn": { "id": "tow_b", "sprite": "salvage_map", "x": 27, "y": 6, "facing": "left", "solid": false} },
-    { "sfx": "scanner" },
+    { "sfx": "grid_scan" },
     { "face": { "who": "player", "dir": "right" } },
     { "move": { "who": "tow_a", "to": { "x": 22, "y": 3 }, "speed": 130, "wait": false} },
     { "move": { "who": "tow_b", "to": { "x": 22, "y": 5 }, "speed": 130} },

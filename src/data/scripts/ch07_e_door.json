@@ -18,7 +18,7 @@
       "else": [ { "say": "The joint is a little ugly. It works.", "who": "narrator" } ] },
     { "face": { "who": "phoenix", "dir": "down" } },
     { "wait": 400},
-    { "sfx": "fuzz_note" },
+    { "sfx": "fuzz_click" },
     { "wait": 1300},
     { "say": "One note. It sounds like a bee in a tin.", "who": "narrator" },
     { "say": "My brain thinks it's broken in the right place.", "who": "phoenix", "portrait": "phoenix_glasses_push" },
