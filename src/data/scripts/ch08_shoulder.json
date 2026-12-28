@@ -97,7 +97,7 @@
     { "wait": 700},
     { "set": { "flags.ch08_shannonGone": true} },
     { "teleport": { "map": "ch08_shoulder", "x": 14, "y": 10, "facing": "right", "fade": false} },
-    { "spawn": { "id": "bag_shannon", "sprite": "shannon", "x": 16, "y": 10, "facing": "left", "solid": false} },
+    { "spawn": { "id": "bag_shannon", "sprite": "shannon_bag", "x": 16, "y": 10, "facing": "left", "solid": false} },
     { "spawn": { "id": "escape", "type": "object", "sprite": "obj_pod_tether", "x": 19, "y": 9, "w": 2, "solid": false} },
     { "camera": { "pan": { "x": 256, "y": 112, "ms": 10} } },
     { "camera": { "fade": "in", "ms": 900} },

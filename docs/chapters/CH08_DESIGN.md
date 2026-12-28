@@ -410,7 +410,7 @@ count the skipped first handle or the record's double, which only make it kinder
 THE TELEVISION (620 HP, The News, everyone), THE MEAT RAFFLE (520, Ham), FOLDED ARMS (480, DEF 34, Not Impressed). 110
 XP and a jammy. Nine in the crowd.
 
-- **The mix.** A 12-pixel strip under the frame: a board, four faders, one hand. Each round one fader goes up and that
+- **The mix.** An 8-pixel strip under the windows: a board, four faders, one hand. Each round one fader goes up and that
   bandmate does 30% more. Another comes down and does 15% less. He turns up whoever did the least last round and turns
   down whoever did the most. Nobody explains it.
 - **Round 1.** `say lucky` "More guitar!" The vocal goes up. A voice from the dark: "Turn down." Diego looks behind him.
@@ -466,7 +466,7 @@ Stats are HP / ATK / DEF / SPD.
 | `the_television` | The Television | 64 | 620 / 52 / 20 / 18 | The News (NOISE 42, everyone). Weak: LOW |
 | `meat_raffle` | The Meat Raffle | 32 | 520 / 54 / 18 / 20 | Ham (PHYS 75) |
 | `folded_arms_vfw` | Folded Arms | 32 | 480 / 50 / 34 / 12 | Not Impressed (PHYS 60). Weak: HIGH |
-| `cop_regular` | The Tenth Regular | 32 | 900 / 52 / 22 / 14 | Small Talk (NOISE 60); Backup (ATK up) |
+| `cop_regular` | Tenth Regular | 32 | 900 / 52 / 22 / 14 | Small Talk (NOISE 60); Backup (ATK up) |
 
 Scan lines, in order, all *(new)*: "My brain thinks it's very sure where that line is." / "My brain thinks it doesn't own
 this either." / "My brain thinks nobody's home." / "My brain thinks it's never been cooked in." / "My brain thinks he's
@@ -481,6 +481,7 @@ none.
 - **Key items:** `brochure`, `matchbook` (Shannon's frequency), `wanted_poster`, `credit_ch08`, `tab_vfw`.
 - **The ham** (`ham`): a consumable. It heals the whole band by half. "ONE HAM. WON FAIRLY." *(new)*
 - **Gear:** `red_strat_welded` (Mark I, II, III); Mark III of the hubcap guitar and the synth.
+- **Sticker:** `sticker_vfw`, POST 13, AMP +3, from the VFW.
 - **The Pothole Invoice**: "LATE FEE" is added to its text from CS8-15. The amount is left blank.
 - **Drops:** half-ounces, coffee, parts.
 - **Money.** $0. The VFW pays 60 and costs 60. The chapter ends at $0, with a ham if the band played.
@@ -494,7 +495,7 @@ go.
 It can be played any time before the course is set. It cannot be reached afterward.
 
 - **The merch table.** The band sets one up by the pull tabs. A three-way choice: POST 13 / GRIEVING AIRSHIP / LATE FEE
-  *(new)*. The regulars buy it to be polite. It is written to `vars.merch[8]`.
+  *(new)*. The regulars buy it to be polite. It is written to `vars.merch.ch8`.
 - **LINER NOTES.** `credit_ch08` is on the wall of signed setlists. "BASS: DALE NIXON. HE FIXED THE FURNACE." *(new)* A
   save without `credit_ch07` finds that page beside it.
 
@@ -683,5 +684,5 @@ latches.
 | the torn page; the feed | CS8-15 | Ch 9: the clipping |
 | `slow_beat` and its input | the boss | Ch 10: the pour |
 | `ch08_travel` and its open slots | CS8-10 | Ch 9 to 12: a part each |
-| `vars.lyrics.ch8`, `vars.merch[8]`, `credit_ch08`, `flags.mike6`, `flags.cop8`, `flags.ch08_bird`, `sticker_vfw` | the chapter | their threads |
+| `vars.lyrics.ch8`, `vars.merch.ch8`, `credit_ch08`, `flags.mike6`, `flags.cop8`, `flags.ch08_bird`, `sticker_vfw` | the chapter | their threads |
 | $0, and a ham | CS8-14 | Ch 9 opens on it |
