@@ -69,7 +69,7 @@ export const TOON_ON_CRASH = 6;
 /** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
 /** What the cycle judge hears: the band actions that make a sound. TUNE, ITEM, TALK and BAJONKA are silent. */
 export const LOUD_CMDS = ['strum', 'riff', 'sync', 'noise', 'terms'];
-export const PASSIVES = ['sidechain', 'lock_in', 'second_opinion', 'sincerity', 'lean_into_it', 'dont_hug_him', 'glued_on', 'rhythm_guitar', 'lands_on_its_feet', 'bakers_dozen', 'boilerplate', 'angry_cat', 'root_fifth', 'low_end', 'its_a_mistake', 'load_bearing', 'luthier'];
+export const PASSIVES = ['sidechain', 'lock_in', 'second_opinion', 'sincerity', 'lean_into_it', 'dont_hug_him', 'glued_on', 'rhythm_guitar', 'lands_on_its_feet', 'bakers_dozen', 'boilerplate', 'angry_cat', 'root_fifth', 'low_end', 'its_a_mistake', 'load_bearing', 'luthier', 'stamped'];
 /** Rhythm Guitar (Diego, STRAT, tier 2): Lucky's GUITAR riffs while Diego stands. */
 export const RHYTHM_GUITAR_MULT = 1.15;
 /** PRACTICE, tier 3 (docs/PROGRESSION.md). */
@@ -207,6 +207,8 @@ export class BattleModel {
     this.freeRiff = false;
     /** A riff that keeps the turn (Long Leg) names its player here; `advance()` hands the turn back. */
     this.extraTurn = null;
+    /** COUNT IN: `{ uid, pct }`, who `advance()` hands the next turn to, and what the count is worth. */
+    this.countedIn = null;
     /** FOUR NOTES: how many Phoenix has played this fight. Nothing takes one back. */
     this.notes = 0;
     /** DRONE: `{ who, left, amp }` while Phoenix is holding a key down, or null. */
@@ -419,7 +421,7 @@ export class BattleModel {
   party() { return this.combatants.filter((c) => c.side === 'party' && c.present); }
   enemies() { return this.combatants.filter((c) => c.side === 'enemy' && c.present); }
   /** True while the TOON label is beige: Brian is on stage, or somebody is in a stance that has no use for it. */
-  toonBeige() { return this.hasBrian() || this.party().some((c) => c.beige); }
+  toonBeige() { return this.hasBrian() || this.party().some((c) => c.beige || this.equipped(c).some((g) => g.beige)); }
   hasBrian() { return this.combatants.some((c) => c.side === 'party' && c.present && c.traits && c.traits.marketAlignment); }
   warn(msg) { this.warnings.push(msg); }
 
@@ -738,7 +740,7 @@ export class BattleModel {
     ];
     // The part this fight wants from them, first in the window.
     const part = this.parts[c.uid];
-    if (part) list.unshift({ id: 'part', label: part.label, desc: part.desc || '', part: part.id, glow: !!part.glow, disabled: !!part.disabled, reason: part.reason || '' });
+    if (part) list.unshift({ id: 'part', label: part.label, desc: part.desc || '', part: part.id, glow: !!part.glow, tempt: !!part.tempt, disabled: !!part.disabled, reason: part.reason || '' });
     // A lock says why, and its reason wins over an ordinary one ("no items").
     for (const e of list) { const why = this.lockFor(c, { cmd: e.id }); if (why) { e.disabled = true; e.reason = why; } }
     // BAJONKA is a seventh entry, drawn as a legend on the edge of Lucky's window and opened with cancel.
@@ -878,6 +880,8 @@ export class BattleModel {
       else if (r.cord && this.ordinary().length < 2) reason = 'It takes two.';
       else if (deaf) reason = 'DEAF';
       else if (this.onceReason(c, r)) reason = this.onceReason(c, r);
+      else if (r.inStance && c.stance !== r.inStance) reason = 'Only on Cyan.';
+      else if (r.ordinary && !this.ordinary().length) reason = 'Nobody it works on.';
       else if (r.notSelf && this.living('party').length < 2) reason = 'nobody to reach';
       else if (r.notSlime && !this.living('party').some((m) => m !== c && !this.isSlime(m))) reason = 'Everyone is slime.';
       else if (r.target === 'fallen' && !this.fallen().length) reason = 'nobody is down';
@@ -886,7 +890,7 @@ export class BattleModel {
       else if (r.timed && !this.drummer()) reason = 'needs a drummer';
       else if ((r.target || 'enemy') === 'enemy' && r.pow && this.targetable('enemy').length === 0) reason = 'Nothing to hit.';
       const desc = r.note ? `${NOTES.count - this.notes} left. ${r.desc}` : own.again ? own.desc : r.branch === 'bass' && this.transposed(c) ? `(transposed) ${r.desc}` : r.desc || '';
-      return { id, kind: 'riff', label: own.again ? own.name : r.name, cost, ...(this.usesBreath(c, r) ? { right: `${cost} BR`, breath: true } : {}), disabled: !!reason, reason, desc, target: r.target || 'enemy', timed: !!r.timed, slow: !!r.slow, late: !!r.late, grid: !!r.grid, perDollar: r.perDollar || null, swapOrder: !!r.swapOrder, blockOrder: !!r.blockOrder };
+      return { id, kind: 'riff', label: own.again ? own.name : r.name, cost, ...(this.usesBreath(c, r) ? { right: `${cost} BR`, breath: true } : {}), disabled: !!reason, reason, desc, target: r.target || 'enemy', timed: !!r.timed, slow: !!r.slow, late: !!r.late, grid: !!r.grid, perDollar: r.perDollar || null, swapOrder: !!r.swapOrder, blockOrder: !!r.blockOrder, countIn: !!r.countIn };
     });
   }
 
@@ -1032,7 +1036,7 @@ export class BattleModel {
     }
     const move = this.verse(c, this.moveFor(c, entryId));
     if (!move) return { mode: 'none', targets: [] };
-    if (move.cord) return { mode: 'enemy', targets: this.ordinary().map((e) => e.uid) };
+    if (move.cord || move.ordinary) return { mode: 'enemy', targets: this.ordinary().map((e) => e.uid) };
     const mode = move.target || 'enemy';
     if (mode === 'enemy') return { mode, targets: this.targetable('enemy').map((e) => e.uid) };
     if (mode === 'allEnemies' || mode === 'all') return { mode: 'allEnemies', targets: this.targetable('enemy').map((e) => e.uid) };
@@ -1278,6 +1282,19 @@ export class BattleModel {
         this.current = last;
         return { actor: last, needsInput: true };
       }
+      if (this.countedIn) {
+        // COUNT IN (Lucky, Chapter 9): the bandmate plays now, inside Lucky's turn, whether or not they have been up yet.
+        const { uid, pct } = this.countedIn;
+        const next = this.find(uid);
+        this.countedIn = null;
+        if (next && this.isAlive(next)) {
+          next.counted = { pct, acted: next.acted };
+          next.acted = false;
+          this.current = next;
+          this.emit({ type: 'turn', who: next.uid, counted: pct });
+          return { actor: next, needsInput: next.controllable && !next.auto && !this.inputLocked };
+        }
+      }
       if (this.extraTurn) {
         // Long Leg does not end the turn: the same member chooses again.
         const again = this.find(this.extraTurn);
@@ -1359,6 +1376,9 @@ export class BattleModel {
 
   /** AI decision for enemies, AUTO allies, and locked-input party members (they STRUM). */
   decide(actor) {
+    // A script can decide for somebody (Dad only talks: scripts/ch09.js).
+    const told = this.script && typeof this.script.onDecide === 'function' ? this.script.onDecide(this, actor) : null;
+    if (told) return told;
     // A lock fires on the turn after it was set, at whoever it was set on (telegraphed skills).
     if (actor.lock) {
       const t = this.find(actor.lock.target);
@@ -1462,6 +1482,7 @@ export class BattleModel {
       case 'listen': ok = this.doListen(actor); break;
       case 'still': ok = this.doStill(actor, a); break;
       case 'part': ok = this.doPart(actor, a); break;
+      case 'balloon': this.hook('onBalloon', actor, a); break;
       case 'skill': ok = this.doSkill(actor, a); break;
       case 'flee': this.leave(actor, 'flee'); break;
       case 'wait': this.text(a.line ? a.line.replace('{name}', actor.name) : `${actor.name} waits.`); break;
@@ -1470,9 +1491,10 @@ export class BattleModel {
     if (!ok) { actor.lockedIn = false; return false; }
     if (actor.side === 'party') this.afterBand(actor, a);
     else {
-      if (hasStatus(actor, 'COMMUNED') && this.actionStats.hits + this.actionStats.misses > 0) {
-        removeStatus(actor, 'COMMUNED');
-        this.emit({ type: 'status', target: actor.uid, status: 'COMMUNED', on: false });
+      // COMMUNED and COWARD are one attack long. A balloon somebody slapped was still an attack.
+      for (const id of ['COMMUNED', 'COWARD']) if (hasStatus(actor, id) && (a.cmd === 'balloon' || this.actionStats.hits + this.actionStats.misses > 0)) {
+        removeStatus(actor, id);
+        this.emit({ type: 'status', target: actor.uid, status: id, on: false });
       }
       this.answerBack(actor);
     }
@@ -1482,6 +1504,8 @@ export class BattleModel {
     if (actor.encores > 0 && this.extraTurn !== actor.uid && this.isAlive(actor)) { actor.encores -= 1; this.extraTurn = actor.uid; }
     // A riff that keeps the turn (Long Leg) leaves the member up; anything else ends it.
     if (this.extraTurn !== actor.uid) { actor.acted = true; this.lastActed = actor.uid; }
+    // COUNT IN: the turn was Lucky's. Whoever was counted in still has their own, if they had not taken it.
+    if (actor.counted && this.extraTurn !== actor.uid) { actor.acted = actor.counted.acted; actor.counted = null; }
     // Walking Line counts uses in a row: any other action breaks the streak.
     if (actor.side === 'party' && this.extraTurn !== actor.uid) {
       const played = a.cmd === 'riff' ? a.riff : null;
@@ -1699,6 +1723,7 @@ export class BattleModel {
     if (once) { this.text(`${r.name}: ${once}.`); return false; }
     if (actor.side === 'party' && this.needsGuitar(actor, r)) { this.text('No guitar.'); return false; }
     if (r.stance) return this.toggleStance(actor, r);
+    if (r.inStance && actor.stance !== r.inStance) { this.text('Only on Cyan.'); return false; }
     const cost = this.riffCost(actor, r);
     if (this.poolFor(actor, r).have < cost) { this.text(`Not enough ${this.poolFor(actor, r).unit}.`); return false; }
     if (r.timed && !this.drummer()) { this.text('Nobody is keeping time.'); return false; }
@@ -1836,6 +1861,14 @@ export class BattleModel {
     if (r.freeNextRiff) this.freeRiff = true;
     if (r.echo && targets[0]) actor.echo = { riff: r.id, target: targets[0].uid, round: this.round + 1 };
     if (r.keepTurn) this.extraTurn = actor.uid;
+    // COUNT IN: the scene judged the press on the four.
+    if (r.countIn && targets[0]) {
+      const on = a.count !== 'off';
+      this.countedIn = { uid: targets[0].uid, pct: on ? r.countIn.on : r.countIn.off };
+      this.text(on ? `On the four. ${targets[0].name}!` : `Close. ${targets[0].name}!`);
+    }
+    // Pivot: what it cannot stand and what it shrugs off trade places.
+    if (r.pivot) for (const t of targets) { [t.weak, t.resist] = [[...(t.resist || [])], [...(t.weak || [])]]; this.text(`${t.name} has pivoted.`); }
     this.riffedThisRound.add(actor.uid);
     if (r.pow) this.rootFifth(actor, targets);
     if (timing === 'on') { this.onBeatCount += 1; this.addToon(TOON_ON_CRASH, 'crash'); }
@@ -2397,6 +2430,11 @@ export class BattleModel {
     let targets = (a.target || []).map((u) => this.find(u)).filter((t) => t && this.isAlive(t));
     if (!targets.length) targets = AI.resolveTargets(this, actor, a.mode || move.target || 'random', move);
     if (!targets.length && move.target !== 'self') return false;
+    // COWARD, SIR: whatever it was going to do to somebody, it does to Phoenix.
+    if (hasStatus(actor, 'COWARD') && move.pow) {
+      const px = this.living('party').find((c) => c.id === 'phoenix' && !hasFlag(c, 'untargetable'));
+      if (px) targets = [px];
+    }
     // A telegraphed skill spends this turn taking aim: the shot (`telegraph` names it) comes on the next one.
     if (move.telegraph && !a.locked) return this.setLock(actor, targets[0], move);
     // A reach (the button): this turn announces it, and the SETLIST shows what fires on the next one.
@@ -3065,6 +3103,12 @@ export class BattleModel {
     extraMult *= damageTakenMult(target);
     // COMMUNE: somebody said something to it, and it is thinking about that instead.
     if (hasStatus(actor, 'COMMUNED')) extraMult *= 0.5;
+    // COWARD, SIR: the same half, and it was meant for Phoenix (`doSkill` saw to that).
+    if (hasStatus(actor, 'COWARD')) extraMult *= 0.5;
+    // Counted in: a quarter more, or half again when the press was on the four.
+    if (actor.counted) extraMult *= 1 + actor.counted.pct / 100;
+    // A share more or less of everything that lands on them, while a script says so (Lucky, magenta, after the clipping).
+    if (target.takes) extraMult *= target.takes;
     // The setlist: the song this round is changes what the band deals and what it takes.
     if (this.song) {
       const fx = this.song.effect;
@@ -3357,7 +3401,7 @@ export class BattleModel {
   /** Add Toon points (party-only fills). Brian halves; player cap 99. */
   addToon(points, source = '') {
     if (points <= 0 || this.meter >= this.meterCap) return 0;
-    const gain = F.toonGain(points, { halved: this.hasBrian() || this.party().some((c) => c.halvesToon || hasFlag(c, 'halvesToon')) });
+    const gain = F.toonGain(points, { halved: this.hasBrian() || this.party().some((c) => c.halvesToon || hasFlag(c, 'halvesToon') || this.equipped(c).some((g) => g.halvesToon)) });
     if (gain <= 0) return 0;
     this.setMeter(this.meter + gain, { source });
     return gain;

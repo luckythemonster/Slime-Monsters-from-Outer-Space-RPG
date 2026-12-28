@@ -37,14 +37,15 @@ Everything story for Chapter 9 lives here: the beats, the build plan, the sidequ
 
 ## Build plan
 
-- **New:** Dad's fight. Intercom balloons grow while he talks, cover the battle UI, and must be slapped
-  mid-sentence. Rebuttals heal him. The roof: commands grey out one by one, then come back, and the count-in is
+- **New:** Laserstein's protection is a ribbon cutting, and the band plays it. Dad's fight. Intercom balloons grow while he talks, cover
+  the battle UI, and must be slapped mid-sentence. One that lands turns Lucky a step more beige, and a bandmate's riff or item takes it off.
+  Rebuttals heal him: ARGUE sits at the top of Lucky's list. The assistant hands over a $5 per diem, which is what the invoice takes. The roof: commands grey out one by one, then come back, and the count-in is
   the timing window. Bajonka's first invoice is debited on screen.
 - **Whole game:** Dad's balloons read `vars.stats`. The count-in is the part this chapter adds to Kurt's riff. Nobody covers Dad.
 - **Reads:** the pod-bay slap from Chapter 1. `vars.billboardsTagged` from the freefall, if it is cheap to honor.
   The tab from the hydrant flyer: with it, the line under LUCKY: COME HOME ("Under the billboard", in Story and in Sidequests).
 - **Never cut:** UNIT 3. NOW LEASING. The missing billboard and the four bolts. The clipping left on the carpet.
-- **Lucky decides:** whether invoices take real money (bible open question 4).
+- **Decided** *(canon, Lucky)*: invoices take real money, and they stop at $0. At full beige Lucky says "I agree." and loses a turn.
 - **Try before you can't buy.** *(canon, Lucky)* Planet California has the best gear in the game behind glass, at prices nobody can meet. The band can demo one piece for one fight. The deposit is not returned.
 
 ## Sidequests

@@ -60,5 +60,17 @@
   "sticker_nobody_driving": { "name": "NOBODY IS DRIVING", "slot": "sticker", "bonus": { "spd": 2 }, "price": 0, "desc": "Off a dashboard. It goes where it is going. SPD +2." },
   "executive": { "name": "The Executive", "slot": "instrument", "who": ["lucky"], "freq": "HIGH", "bonus": { "atk": 42 }, "price": 1250000, "loan": true, "desc": "No strings showing. ATK +42, HIGH. $1,250,000." },
   "quiet_kit": { "name": "The Quiet Kit", "slot": "rig", "who": ["sticky"], "bonus": {}, "defPct": 100, "tasteful": true, "price": 900000, "loan": true, "desc": "Drums behind glass, with the glass. DEF doubled. $900,000." },
-  "signature_cardigan": { "name": "The Signature Cardigan", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": {}, "regen": 10, "minHp": 1, "price": 64000, "loan": true, "desc": "10% HP back a round. The wearer cannot go below 1. $64,000." }
+  "signature_cardigan": { "name": "The Signature Cardigan", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": {}, "regen": 10, "minHp": 1, "price": 64000, "loan": true, "desc": "10% HP back a round. The wearer cannot go below 1. $64,000." },
+  "vanguard_badge": {
+    "name": "Vanguard Badge",
+    "slot": "wear",
+    "who": ["lucky", "phoenix", "diego", "sticky"],
+    "bonus": {"def": 12},
+    "regen": 5,
+    "halvesToon": true,
+    "beige": true,
+    "price": 0,
+    "sell": 0,
+    "desc": "DEF +12. 5% HP back a round. Dental."
+  }
 }

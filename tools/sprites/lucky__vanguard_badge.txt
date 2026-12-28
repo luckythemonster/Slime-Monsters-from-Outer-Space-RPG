@@ -1,0 +1,45 @@
+# Gear layer: the Vanguard Badge on Lucky's map sprite. A beige lanyard and a badge. Dental.
+name: lucky__vanguard_badge
+layer: lucky
+frame: 16x24
+palette:
+  . = transparent
+  c = #f0dcb0     # the lanyard, beige
+  B = #f0dcb0     # the badge, its top edge
+  b = #d83030     # the badge: a photo of somebody else
+
+piece front: 8x4
+..c..c..
+...cc...
+...BB...
+...bb...
+
+piece back: 8x4
+..cccc..
+........
+........
+........
+
+piece side: 8x4
+.c......
+c.......
+b.......
+........
+
+piece melt: 8x3
+..c..c..
+...cc...
+...BB...
+
+piece pop: 6x4
+..cc..
+..cc..
+..BB..
+..bb..
+
+place: frames: 0 1 2 12 13 14 15 16  piece: front  at: 4,14
+place: frames: 17                    piece: front  at: 4,15
+place: frames: 3 4 5                 piece: back   at: 4,14
+place: frames: 6 7 8                 piece: side   at: 5,14
+place: frames: 9                     piece: melt   at: 4,14
+place: frames: 11                    piece: pop    at: 5,14

@@ -2,7 +2,15 @@
   "id": "ch08_shoulder",
   "name": "Kurt's shoulder",
   "tileset": "shoulder",
-  "music": "ch08_travel",
+  "music": [
+    {
+      "if": "flags.ch09_shot",
+      "id": "ch09_travel"
+    },
+    {
+      "id": "ch08_travel"
+    }
+  ],
   "musicVolume": 0.6,
   "ambient": null,
   "battleBackground": "space",
@@ -16,7 +24,7 @@
   "overlay": {
     "color": "#0a1030",
     "alpha": 0.5,
-    "condition": "(flags.ch08_lyric && !flags.ch08_shannonGone) || flags.ch08_late"
+    "condition": "(flags.ch08_lyric && !flags.ch08_shannonGone) || flags.ch08_late && chapter < 9 || flags.ch09_night"
   },
   "encounters": {
     "rate": 0,
@@ -41,6 +49,10 @@
     "facing": "down"
   },
   "next": [
+    {
+      "if": "chapter >= 9",
+      "hint": null
+    },
     {
       "if": "!flags.ch08_lyric || flags.ch08_late",
       "hint": null
@@ -322,6 +334,27 @@
       "y": 10,
       "solid": true,
       "script": "ch08_look_little_guy"
+    },
+    {
+      "id": "dock",
+      "type": "object",
+      "sprite": "obj_billboard_dock",
+      "x": 8,
+      "y": 13,
+      "w": 6,
+      "solid": false,
+      "condition": "flags.ch09_docked && !flags.ch09_invoiced"
+    },
+    {
+      "id": "dock_morning",
+      "type": "object",
+      "sprite": "obj_billboard_dock",
+      "x": 8,
+      "y": 13,
+      "w": 6,
+      "pose": "morning",
+      "solid": false,
+      "condition": "flags.ch09_invoiced && !flags.ch11_keys"
     }
   ],
   "layers": {

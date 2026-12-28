@@ -52,7 +52,9 @@ import Dial from '../ui/Dial.js';
 import KnockWindow from '../ui/KnockWindow.js';
 import ShortSet from '../ui/ShortSet.js';
 import Jukebox from '../ui/Jukebox.js';
+import CountIn from '../ui/CountIn.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
+import RollCall from '../ui/RollCall.js';
 import { runPractice } from '../ui/Practice.js';
 import Window from '../ui/Window.js';
 import { smallText, SMALL_W } from '../ui/SmallType.js';
@@ -352,6 +354,20 @@ export default class UIScene extends Phaser.Scene {
   commandWindow(opts = {}) {
     const w = new FieldCommandWindow(this);
     return this._runModal(w, () => w.show(opts));
+  }
+
+  /** One count of four with a press on the last (ui/CountIn.js). Resolves 'on', 'early' or 'late'. */
+  countIn(opts = {}) {
+    const c = new CountIn(this, opts);
+    return this._runModal(c, () => c.show());
+  }
+
+  /** The roll call (ui/RollCall.js): `open`, then `take` a row, `close`, `relight`. The window stays up in between. */
+  rollCall(step, arg) {
+    if (step === 'close') { if (this._roll) this._roll.clear(); this._roll = null; return Promise.resolve(); }
+    if (!this._roll) this._roll = new RollCall(this);
+    const r = this._roll;
+    return this._runModal(r, () => r[step](arg));
   }
 
   /** The TABS page: the tabs and credits clipped to the Band Agreement. Resolves when it is put away. */

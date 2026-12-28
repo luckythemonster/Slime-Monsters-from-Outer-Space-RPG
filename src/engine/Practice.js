@@ -82,7 +82,7 @@ export function nodeState(practice, member, nodeId, chapter, flags = null) {
 }
 
 /**
- * Spend chops on a node. There is no respec: a node bought stays bought.
+ * Spend chops on a node. It stays bought, until Bajonka rearranges the branch (refundBranch).
  * @returns {{ok: boolean, reason: string, node?: object}}
  */
 export function buyNode(practice, member, nodeId, chapter, flags = null) {
@@ -93,6 +93,25 @@ export function buyNode(practice, member, nodeId, chapter, flags = null) {
   if (!Array.isArray(member.nodes)) member.nodes = [];
   member.nodes.push(nodeId);
   return { ok: true, reason: 'Learned.', node: findNode(practice, member.id, nodeId).node };
+}
+
+/** The nodes of a branch a member paid for, and what they paid. What the story gave them is not in it. */
+export function boughtIn(practice, member, branchId) {
+  const branch = branchesOf(practice, member.id).find((b) => b.id === branchId);
+  const nodes = ((branch && branch.nodes) || []).filter((n) => !n.story && (member.nodes || []).includes(n.id));
+  return { ids: nodes.map((n) => n.id), chops: nodes.reduce((sum, n) => sum + (tierDef(practice, n.tier) || { cost: 0 }).cost, 0) };
+}
+
+/**
+ * REARRANGEMENT (docs/PROGRESSION.md "A build is a setlist"): every jammy in one branch comes back and its bought
+ * nodes close. Story nodes stay.
+ * @returns {number} the jammies that came back
+ */
+export function refundBranch(practice, member, branchId) {
+  const { ids, chops } = boughtIn(practice, member, branchId);
+  member.nodes = (member.nodes || []).filter((id) => !ids.includes(id));
+  member.chops = (member.chops || 0) + chops;
+  return chops;
 }
 
 /**

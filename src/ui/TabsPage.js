@@ -121,7 +121,7 @@ export default class TabsPage {
         { kind: 'total', label: 'GROSS', amount: dollars(l.gross), h: SMALL_LINE_H },
         { kind: 'total', label: 'GONE', amount: dollars(l.spent), h: SMALL_LINE_H },
         { kind: 'total', label: 'NET', amount: dollars(l.net), rule: true, h: SMALL_LINE_H + 6 },
-        ...l.lines.map((line) => ({ kind: 'line', label: line.t, amount: dollars(line.a, true), gone: line.a < 0, h: SMALL_LINE_H })),
+        ...l.lines.map((line) => ({ kind: 'line', label: line.t, amount: dollars(line.a, true), gone: line.a < 0, by: line.by || null, h: SMALL_LINE_H })),
       ];
     }
     if (this.sheets[this.sheet] === 'section13') {
@@ -137,6 +137,12 @@ export default class TabsPage {
       const lines = wrapWords(t.line, cols, 2);
       return { kind: 'tab', tab: t, lines, from: wrapWords(t.from, cols, 1)[0], h: 12 + SMALL_LINE_H * (1 + lines.length) + 6 };
     });
+  }
+
+  /** Whose column it is. */
+  _paw(x, y) {
+    this._rect(x + 2, y + 3, 5, 4, INK);
+    for (const [dx, dy] of [[0, 1], [2, 0], [5, 0], [7, 1]]) this._rect(x + dx, y + dy, 2, 2, INK);
   }
 
   _drawSheet() {
@@ -187,6 +193,7 @@ export default class TabsPage {
       const cols = Math.floor((RIGHT - LEFT) / pitch) - b.amount.length - 1;
       this._small(LEFT, y, b.label.slice(0, cols), b.kind === 'total' ? INK : FAINT);
       this._small(RIGHT - b.amount.length * pitch, y, b.amount, b.gone ? RED_INK : INK);
+      if (b.by) this._paw(RIGHT - b.amount.length * pitch - 13, y + 1);
       if (b.rule) this._rect(LEFT, y + SMALL_LINE_H + 1, RIGHT - LEFT, 1, RULE);
       return;
     }

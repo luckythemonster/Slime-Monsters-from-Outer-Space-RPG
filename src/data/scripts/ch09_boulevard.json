@@ -105,17 +105,7 @@
     { "if": "!flags.ch09_bolts", "then": [
       {"say": "The Vanguard Lifestyle Tower. The sign is off. The doors open at five, for the ribbon.", "who": "narrator"},
       {"end": true}
-    ] },
-    {"say": "The Tower. The sign is on. The doors are open.", "who": "narrator"},
-    {"run": "ch09_part_one_end"}
-  ],
-
-  "ch09_part_one_end": [
-    {"save": {"auto": true}},
-    {"camera": {"fade": "out", "ms": 500}},
-    {"music": null},
-    {"caption": "TO BE CONTINUED", "ms": 2200, "style": "flyer"},
-    {"title": true}
+    ] }
   ],
 
   "ch09_cellar_1": [
@@ -201,6 +191,8 @@
     {"wait": 1100},
     {"say": "Up the street, the Tower's sign comes on.", "who": "narrator"},
     {"wait": 500},
-    {"run": "ch09_part_one_end"}
+    {"camera": {"follow": "player"}},
+    {"set": {"flags.ch09_quietStreet": false}},
+    {"save": {"auto": true}}
   ]
 }

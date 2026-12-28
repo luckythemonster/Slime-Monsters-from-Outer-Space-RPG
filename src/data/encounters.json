@@ -1036,5 +1036,61 @@
     "noFlee": true, "canFlee": false, "bailReason": "You are the headliner. All four of you.", "toonStart": 25, "fixedXp": 110, "fixedMoney": 0,
     "watchers": [{ "id": "kool_cool", "sprite": "kool_cool", "x": 24, "y": 96 }, { "id": "kool_sunny", "sprite": "kool_sunny", "x": 88, "y": 96 }, { "id": "kool_business", "sprite": "kool_business", "x": 168, "y": 96 }, { "id": "kool_scream", "sprite": "kool_scream", "x": 232, "y": 96 }],
     "script": "ch09_four_headliners", "countIn": "lucky"
+  },
+  "ch09_ribbon": {
+    "ringing": true,
+    "name": "THE RIBBON CUTTING",
+    "enemies": ["hold_music", "ceremonial_scissors", "big_check"],
+    "background": "tower_lobby",
+    "music": "ch09_ribbon",
+    "noFlee": true,
+    "canFlee": false,
+    "bailReason": "There is a ribbon.",
+    "fixedXp": 240,
+    "fixedMoney": 0,
+    "scrap": 6,
+    "watchers": [{"id": "holder_a", "sprite": "shareholder_a_sit", "x": 40, "y": 116}, {"id": "holder_b", "sprite": "shareholder_b_sit", "x": 128, "y": 122}, {"id": "holder_c", "sprite": "shareholder_c_sit", "x": 216, "y": 116}],
+    "script": "ch09_ribbon",
+    "countIn": "lucky"
+  },
+  "ch09_turnstiles": {
+    "name": "THE TURNSTILES",
+    "enemies": ["turnstile", "loyalty_kiosk", "turnstile"],
+    "background": "tower_floor",
+    "music": "ch09_mall_battle",
+    "noFlee": true,
+    "bailReason": "It only goes one way.",
+    "fixedXp": 85,
+    "fixedMoney": 0,
+    "scrap": 6,
+    "script": "ch09_turnstiles"
+  },
+  "ch09_open_plan": {
+    "name": "OPEN PLAN",
+    "enemies": ["standing_desk", "turnstile", "standing_desk"],
+    "background": "tower_floor",
+    "music": "ch09_mall_battle",
+    "noFlee": true,
+    "bailReason": "There are no doors. That is the plan.",
+    "fixedXp": 85,
+    "fixedMoney": 0,
+    "scrap": 6,
+    "script": "ch09_open_plan"
+  },
+  "ch09_dad": {
+    "name": "QUARTERLY PERFORMANCE REVIEW",
+    "enemies": ["dad"],
+    "boss": true,
+    "background": "tower_office",
+    "music": "ch09_dad",
+    "noFlee": true,
+    "canFlee": false,
+    "bailReason": "You are in a meeting.",
+    "toonStart": 25,
+    "fixedXp": 525,
+    "fixedMoney": 0,
+    "locks": [{"cmd": "talk", "reason": "He's still talking."}],
+    "noSting": true,
+    "script": "ch09_dad"
   }
 }

@@ -142,6 +142,10 @@ export const STATUS = {
   // Chapter 8 (docs/chapters/CH08_DESIGN.md "Party and progression"). COMMUNED: the holder's next attack does half, and that
   // spends it (BattleModel.act). FILTERED is Filter Sweep: what it resists, it does not resist for now.
   COMMUNED: { name: 'COMMUNED', turns: 0, tick: 'never', icon: 'icon_hold_space', bad: true },
+  // Chapter 9 (docs/chapters/CH09_DESIGN.md "Party and progression"). COWARD: the holder's next attack does half and goes to
+  // Phoenix. OFFLINE is Touch Base Offline: it is not in the room, and nothing reaches it.
+  COWARD: { name: 'COWARD', turns: 0, tick: 'never', icon: 'icon_heckled', bad: true },
+  OFFLINE: { name: 'OFFLINE', turns: 2, tick: 'round', icon: 'icon_hiding', bad: true, sticky: true, untargetable: true, keepsTurn: true },
   FILTERED: { name: 'FILTERED', turns: 2, tick: 'round', icon: 'icon_heckled', bad: true },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };

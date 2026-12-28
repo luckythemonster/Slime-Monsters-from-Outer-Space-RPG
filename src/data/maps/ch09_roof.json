@@ -1,0 +1,195 @@
+{
+  "id": "ch09_roof",
+  "name": "The roof",
+  "tileset": "tower",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "space",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "onEnter": [
+    {
+      "script": "ch09_roof_in",
+      "condition": "!flags.ch09_roofIn"
+    }
+  ],
+  "legend": {
+    "n": "night",
+    "N": "night_b",
+    "m": "night_c",
+    "l": "night_low",
+    "h": "night_glow",
+    "k": "skyline",
+    "K": "skyline_b",
+    "j": "skyline_c",
+    "a": "gravel",
+    "A": "gravel_b",
+    "o": "pad",
+    "e": "ledge",
+    "E": "ledge_front"
+  },
+  "spawn": {
+    "x": 3,
+    "y": 10,
+    "facing": "right"
+  },
+  "next": [
+    {
+      "if": "!flags.ch09_roofIn || flags.ch09_onMark",
+      "hint": null
+    },
+    {
+      "hint": "Walk right, up to the edge.",
+      "at": [
+        13,
+        8
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "stairs",
+      "type": "object",
+      "sprite": "obj_roof_stairs",
+      "x": 1,
+      "y": 10,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_stairs"
+    },
+    {
+      "id": "mark",
+      "type": "trigger",
+      "x": 11,
+      "y": 8,
+      "w": 5,
+      "h": 1,
+      "script": "ch09_beam",
+      "once": true,
+      "condition": "!flags.ch09_shot"
+    },
+    {
+      "id": "cruiser",
+      "type": "object",
+      "sprite": "obj_cruiser",
+      "x": 6,
+      "y": 3,
+      "w": 14,
+      "solid": false,
+      "condition": "flags.ch09_onMark && !flags.ch09_shot"
+    },
+    {
+      "id": "beam",
+      "type": "object",
+      "sprite": "obj_beam",
+      "x": 12,
+      "y": 9,
+      "w": 3,
+      "pose": "idle",
+      "solid": false,
+      "condition": "flags.ch09_beamOn && !flags.ch09_shot"
+    },
+    {
+      "id": "flyer_0",
+      "type": "object",
+      "sprite": "obj_billboard_flyer",
+      "x": 20,
+      "y": 6,
+      "w": 6,
+      "solid": false,
+      "condition": "vars.ch09_flyers >= 1"
+    },
+    {
+      "id": "flyer_1",
+      "type": "object",
+      "sprite": "obj_billboard_flyer",
+      "x": 0,
+      "y": 6,
+      "w": 6,
+      "solid": false,
+      "condition": "vars.ch09_flyers >= 2"
+    },
+    {
+      "id": "flyer_2",
+      "type": "object",
+      "sprite": "obj_billboard_flyer",
+      "x": 15,
+      "y": 6,
+      "w": 6,
+      "solid": false,
+      "condition": "vars.ch09_flyers >= 3"
+    },
+    {
+      "id": "flyer_3",
+      "type": "object",
+      "sprite": "obj_billboard_flyer",
+      "x": 5,
+      "y": 6,
+      "w": 6,
+      "solid": false,
+      "condition": "vars.ch09_flyers >= 4"
+    },
+    {
+      "id": "fly",
+      "type": "object",
+      "sprite": "obj_billboard_fly",
+      "x": 17,
+      "y": 9,
+      "w": 8,
+      "solid": false,
+      "condition": "flags.ch09_flyUp && !flags.ch09_shot"
+    },
+    {
+      "id": "intercom",
+      "type": "object",
+      "sprite": "obj_roof_intercom",
+      "x": 6,
+      "y": 8,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_intercom"
+    },
+    {
+      "id": "vent_a",
+      "type": "object",
+      "sprite": "obj_roof_vent",
+      "x": 21,
+      "y": 12,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_vent"
+    },
+    {
+      "id": "vent_b",
+      "type": "object",
+      "sprite": "obj_roof_vent",
+      "x": 7,
+      "y": 12,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_vent"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "nnnnnnnnmnNnnnnnnNNmmmnnnN",
+      "nnNnnNnNNNnnNmmnmnnnmmNNNm",
+      "NnnmnnnnnmNmNNmnNmmNmnnmmn",
+      "llllllllllllllllllllllllll",
+      "hhhhhhhhhhhhhhhhhhhhhhhhhh",
+      "hhhhhhhhhhhhhhhhhhhhhhhhhh",
+      "KKKkKkjKKjkkKKkKKkjKKjjjKK",
+      "eeeeeeeeeeeeeeeeeeeeeeeeee",
+      "aAAaaaaaaAaoooooaaaaaAAaaa",
+      "aAaaaaAaaaaoooooAaaaAaaaaa",
+      "aaAaAaAaaaaoooooaaaaAaAaaA",
+      "aaaaaaAaAaaoooooaaaAaaaAaA",
+      "aaaaaAaAaAaoooooaAaAAaAAaA",
+      "aaaaaAAAaAaAaAaAaaaaAaaaaa",
+      "eeeeeeeeeeeeeeeeeeeeeeeeee",
+      "EEEEEEEEEEEEEEEEEEEEEEEEEE"
+    ]
+  }
+}

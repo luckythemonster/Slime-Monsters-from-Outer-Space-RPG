@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Chapter 9's engine, on screen (docs/chapters/CH09_DESIGN.md "Engine extensions required" and "Tests"), part one. What the
+// Chapter 9's engine, on screen (docs/chapters/CH09_DESIGN.md "Engine extensions required" and "Tests"). What the
 // fast suites prove in Node is played here with the keys: the two short sets by hand, early, late and on TIMING: AUTO; the
 // three pieces out of the glass, drawn on whoever has them; the round with no damage and the round after it; and a dog that
-// walks beside Lucky. Every section starts from tests/fixtures/ch09_start.json.
+// walks beside Lucky; a sentence of Dad's slapped, missed and landed; the roll call; the count by hand; and a branch rearranged for
+// five dollars. Every section starts from tests/fixtures/ch09_start.json.
 //
 //   node tests/chapter9_engine.mjs              (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   ONLY=A,D node tests/chapter9_engine.mjs     runs some sections
@@ -179,6 +180,123 @@ async function main() {
       const p = await probe();
       await goTo(p.player.x + 1, p.player.y, 'E through her');
       check('E she is never in the way', (await probe()).player.x === p.player.x + 1);
+    });
+
+    const run = (cmds) => ev((c) => { window.__ran = false; window.__slime.explore().runner.run(c, { scriptId: 'dev_ch9' }).then(() => { window.__ran = true; }); return true; }, cmds);
+    const top = () => ev(() => window.__slime.services.ui.debugState().top || null);
+    /** Play on until something the page knows is true. */
+    const playOn = async (label, cond, timeout = 120_000) => {
+      let ok = false; let live = true;
+      const watch = (async () => { while (live && !ok) { ok = !!(await cond()); await sleep(12); } })();
+      try { await drive(label, () => ok, { predFirst: true, timeout }); } finally { live = false; await watch; }
+    };
+    const tap = (k) => ev((x) => { window.__slime.services.input.hold(x, 30); }, k);
+
+    await section('F', 'a sentence, slapped and not', async () => {
+      await fresh({ map: 'ch09_floor37', x: 14, y: 6, flags: on('ch09_bolts', 'ch09_ribbon', 'ch09_floorIn', 'ch09_noDog', 'cleared_ch09_turnstiles', 'cleared_ch09_open_plan') });
+      // By hand from here: the page presses on the breath, or a long way before it.
+      await ev(() => {
+        const g = window.__slime; g.slap = null;
+        const w = { said: [], how: 'on', results: [], mid: 0 }; window.__balloon = w;
+        w.tick = setInterval(() => {
+          const b = g.services.battle; const v = b && b.balloons; const o = v && v.open;
+          if (!o) { w.cur = null; return; }
+          if (w.cur !== o) { w.cur = o; w.done = false; w.said.push(o.b.text); const r = o.resolve; o.resolve = (x) => { w.results.push(x); r(x); }; }
+          const { phase } = o.judge.read(b.time.now - o.start);
+          if (!w.done && ((w.how === 'on' && phase === 'breath') || (w.how === 'early' && phase === 'grow' && b.time.now - o.start > 200))) { w.done = true; g.services.input.hold('confirm', 30); }
+        }, 4);
+      });
+      await run([{ battle: 'ch09_dad', onLose: [] }]);
+      const said = (n) => ev((k) => window.__balloon.results.length >= k, n);
+      await drive('F his first turn', (q) => !!(q.battle && q.battle.menu && q.battle.menu.kind === 'command' && q.battle.round >= 1), { predFirst: true });
+      await shot('f_dad');
+      await playOn('F two sentences', () => said(2));
+      let r = await ev(() => ({ ...window.__balloon, tick: 0, cur: 0 }));
+      check('F slapped on the breath', r.results.slice(0, 2).join() === 'on,on', r);
+      await drive('F round 2', (q) => !!(q.battle && q.battle.round >= 2 && q.battle.menu && q.battle.menu.kind === 'command'), { predFirst: true, timeout: 60_000 });
+      check('F nothing is left on anybody', (await ev(() => window.__slime.services.battle.balloons.rows.size)) === 0);
+      await ev(() => { window.__balloon.how = 'none'; });
+      await playOn('F a sentence nobody stops', () => ev(() => { const o = window.__balloon.cur; const b = window.__slime.services.battle; return !!o && b.time.now - o.start > 1100; }));
+      await shot('f_balloon');
+      await playOn('F it lands', () => said(4));
+      r = await ev(() => ({ results: window.__balloon.results, rows: window.__slime.services.battle.balloons.rows.size, beige: !!window.__slime.services.battle.balloons.drained }));
+      check('F it lands and it stays', r.results.slice(2, 4).join() === 'off,off' && r.rows >= 1, r);
+      check('F Lucky goes a little beige', r.beige, r);
+      await drive('F round 3', (q) => !!(q.battle && q.battle.round >= 3 && q.battle.menu && q.battle.menu.kind === 'command'), { predFirst: true, timeout: 60_000 });
+      await shot('f_landed');
+      await ev(() => { window.__balloon.how = 'early'; });
+      await playOn('F too early', () => said(5));
+      check('F early is a swing and a miss', (await ev(() => window.__balloon.results[4])) === 'off');
+      await ev(() => { clearInterval(window.__balloon.tick); window.__slime.slap = 'hit'; });
+    });
+
+    await section('G', 'the command window, taken away', async () => {
+      await fresh({ map: 'ch09_units', x: 12, y: 8, flags: on('ch09_unitsIn', 'ch09_unit3') });
+      await run([{ rollcall: { tip: 'Press Z to try one.', line: 'RIFF. STRUM. ITEM.' } }, { rollcall: { take: 'RUN' } }, { wait: 1 }]);
+      for (let i = 0; i < 100 && !((await top()) || {}).waiting; i++) await sleep(20);
+      await tap('down'); await sleep(120);
+      check('G the cursor moves', (await top()).at === 'STRUM', await top());
+      await tap('confirm'); await sleep(120); await tap('confirm'); await sleep(120);
+      let t = await top();
+      check('G each press takes a row', t.gray.length === 2 && t.waiting, t);
+      await tap('confirm');
+      let last = t;
+      for (let i = 0; i < 300 && !(await ev(() => window.__ran)); i++) { last = (await top()) || last; await sleep(20); }
+      const roll = await ev(() => { const r = window.__slime.services.ui._roll; return r && { rows: r.rows.length, gray: [...r.gray] }; });
+      check('G the rest go by themselves, and it stays up', roll && roll.rows === 6 && roll.gray.length === 6, roll);
+      await shot('g_gone');
+      await run([{ rollcall: 'relight' }, { rollcall: 'close' }]);
+      await sleep(900);
+      check('G it comes back with no RUN', ((await top()) || {}).rows && !(await top()).rows.includes('RUN') && (await top()).rows.length === 5, await top());
+      for (let i = 0; i < 300 && !(await ev(() => window.__ran)); i++) await sleep(20);
+    });
+
+    /** One count, with a press `off` ms from each four in turn. */
+    const count = async (offs, timing = 'normal') => {
+      await fresh({ map: 'ch09_units', x: 12, y: 8, flags: on('ch09_unitsIn', 'ch09_unit3'), timing });
+      await ev((times) => {
+        const w = { tips: [], cur: 0, done: false }; window.__count = w; let live = null;
+        w.tick = setInterval(() => {
+          const t = window.__slime.services.ui.debugState().top;
+          if (!t || t.type !== 'count' || t.state !== 'open') { live = null; return; }
+          if (!live) { live = { n: w.cur++, hit: false }; w.tips.push(t.tip); w.loose = t.loose; }
+          const off = times[live.n];
+          if (off !== undefined && off !== null && !live.hit && t.t >= t.four + off) { live.hit = true; window.__slime.services.input.hold('confirm', 30); }
+        }, 4);
+      }, offs);
+      await run([{ count: { tip: 'Press Z on FOUR.', line: 'One, two, three, four!', beatMs: 480, to: 'vars.dev_count', miss: [{ wait: 60 }] } }]);
+      for (let i = 0; i < 700 && !(await ev(() => window.__ran)); i++) await sleep(20);
+      return ev(() => { clearInterval(window.__count.tick); return { tips: window.__count.tips, loose: window.__count.loose, n: window.__slime.state.vars.dev_count, ran: window.__ran }; });
+    };
+    await section('H', 'the count, by hand', async () => {
+      let r = await count([0]);
+      check('H on the four', r.ran && r.n === 1 && r.tips.join() === 'Press Z on FOUR.', r);
+      r = await count([-300, null, 260]);
+      check('H early, then nothing, then anything will do', r.ran && r.n === 3 && r.tips[1].startsWith('Too early.') && r.tips[2].startsWith('Too late.') && r.loose, r);
+      r = await count([], 'auto');
+      check('H TIMING: AUTO does it', r.ran && r.n === 1, r);
+    });
+
+    await section('I', 'one branch, five dollars', async () => {
+      await fresh({ map: 'ch08_shoulder', x: 12, y: 10, flags: on('ch9Complete', 'ch09_shot', 'ch09_walked', 'ch09_docked', 'ch09_invoiced') });
+      const bought = await ev(() => { const s = window.__slime; s.state.money = 7; const ex = s.explore(); return ex.runner.rearrangeable().map((x) => [x.m.id, x.branch.id, x.chops]); });
+      let had = bought;
+      if (!had.length) had = await ev(() => { const s = window.__slime; const lucky = s.state.party.members[0]; const id = 'play_fast'; if (!lucky.nodes.includes(id)) lucky.nodes.push(id); return s.explore().runner.rearrangeable().map((x) => [x.m.id, x.branch.id, x.chops]); });
+      check('I there is a branch to move', had.length > 0, had);
+      const chops = await ev((id) => window.__slime.state.party.members.find((m) => m.id === id).chops || 0, had[0][0]);
+      await run([{ save: true }]);
+      for (let i = 0; i < 100 && !((await top()) || {}).items; i++) await sleep(20);
+      const labels = (t) => (t && t.labels) || [];
+      let t = await top();
+      check('I REARRANGEMENT is on the clipboard', labels(t).some((l) => /^REARRANGEMENT/.test(l)), t);
+      const at = labels(t).findIndex((l) => /^REARRANGEMENT/.test(l));
+      for (let i = 0; i < 14 && (await top()).selected !== at; i++) { await tap('down'); await sleep(90); }
+      await shot('i_clipboard');
+      await tap('confirm'); await sleep(250); await shot('i_branches'); await tap('confirm');
+      await sleep(1800);
+      const after = await ev((id) => ({ money: window.__slime.state.money, chops: window.__slime.state.party.members.find((m) => m.id === id).chops || 0, left: window.__slime.explore().runner.rearrangeable().length }), had[0][0]);
+      check('I five dollars, and the jammies are back', after.money === 2 && after.chops === chops + had[0][2] && after.left === had.length - 1, { after, had, chops });
+      await tap('cancel');
     });
 
     check('no errors in the game\'s own log', (await ev(() => window.__slime.lastErrors.length)) === 0);

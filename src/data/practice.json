@@ -92,6 +92,14 @@
         "kit": "Headache.",
         "nodes": [
           {
+            "id": "count_in",
+            "tier": 0,
+            "story": true,
+            "name": "Count In",
+            "riff": "count_in",
+            "help": "3 AMP. Lucky's turn is a bandmate's: they act at once, at +25%. Press on FOUR for +50%."
+          },
+          {
             "id": "this_ones_called",
             "tier": 1,
             "name": "This One's Called",
@@ -260,6 +268,14 @@
         "kit": "My Brain Thinks. Deadpan.",
         "nodes": [
           {
+            "id": "coward_sir",
+            "tier": 0,
+            "story": true,
+            "name": "Coward, Sir",
+            "riff": "coward_sir",
+            "help": "4 AMP. One enemy's next attack does half, and has to be for Phoenix."
+          },
+          {
             "id": "tupperware",
             "tier": 1,
             "name": "Tupperware",
@@ -350,6 +366,20 @@
             "name": "Sidechain",
             "passive": "sidechain",
             "help": "Always on. Each action the drummer lands is 30% on Phoenix's next riff, up to 90%."
+          },
+          {
+            "id": "touch_base_offline",
+            "tier": 3,
+            "name": "Touch Base Offline",
+            "riff": "touch_base_offline",
+            "help": "Cyan only. 12 AMP. One ordinary enemy leaves the fight for 2 rounds."
+          },
+          {
+            "id": "pivot",
+            "tier": 3,
+            "name": "Pivot",
+            "riff": "pivot",
+            "help": "Cyan only. 10 AMP. Swaps an enemy's weakness and its resistance."
           }
         ]
       }
@@ -462,6 +492,14 @@
         "kit": "TALK.",
         "opens": "talkUnlocked",
         "nodes": [
+          {
+            "id": "stamped",
+            "tier": 0,
+            "story": true,
+            "name": "Stamped",
+            "passive": "stamped",
+            "help": "Always on. It is a real visa. Diego never starts a fight behind the amp again."
+          },
           {
             "id": "complex_starch",
             "tier": 1,

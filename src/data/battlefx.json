@@ -63,6 +63,10 @@
     ]
   },
   "band": {
+    "coward_sir": [{"do": "prop", "at": "actor", "art": "bubble", "dy": -22, "ms": 260}, {"do": "waves", "at": "target", "shape": "zig", "color": ["white", "gray"], "n": 2, "gap": 70, "w": 2, "ms": 240}],
+    "count_in": [{"do": "link", "who": "pair", "color": ["yellow", "white"], "w": 2, "ms": 380, "with": true}, {"do": "body", "move": "hop", "px": 3, "ms": 120}, {"do": "ring", "at": "target", "color": "yellow", "r0": 4, "r1": 18, "ms": 220}],
+    "touch_base_offline": [{"do": "waves", "at": "target", "shape": "zig", "color": ["cyan", "light"], "n": 3, "gap": 70, "w": 2, "ms": 280}, {"do": "burst", "at": "target", "color": ["cyan", "white"], "n": 8, "speed": 40, "ms": 240}],
+    "pivot": [{"do": "ring", "at": "target", "color": "cyan", "r0": 18, "r1": 4, "ms": 200}, {"do": "ring", "at": "target", "color": "pink", "r0": 4, "r1": 18, "ms": 220}],
     "default": "strum.default",
     "power_chord": [
       {"do": "sfx", "name": "power_chord", "volume": 0.4, "with": true},
@@ -960,6 +964,7 @@
     ]
   },
   "cmd": {
+    "part_argue": [{"do": "prop", "at": "actor", "art": "bubble", "dy": -22, "ms": 240}],
     "tune": [
       {"do": "body", "move": "hop", "px": 2, "n": 2, "ms": 300, "with": true},
       {"do": "ring", "at": "actor", "color": "cyan", "r0": 16, "r1": 4, "n": 2, "gap": 100, "w": 1, "ms": 200, "with": true},
@@ -1035,6 +1040,8 @@
     ]
   },
   "status": {
+    "COWARD": [{"do": "prop", "at": "target", "art": "bubble", "dy": -20, "ms": 320}],
+    "OFFLINE": [{"do": "burst", "at": "target", "color": ["cyan", "light"], "n": 6, "speed": 30, "ms": 240}],
     "FRAYED": [
       {"do": "rise", "color": ["light", "gray"], "n": 5, "down": true, "size": 2, "ms": 300}
     ],
@@ -1204,6 +1211,17 @@
     ]
   },
   "foes": {
+    "turnstile": {"arm": [{"do": "body", "move": "shake", "px": 2, "ms": 160, "with": true}, {"do": "lunge", "ms": 160, "arc": 0, "then": [{"do": "slash", "color": ["light", "white"], "ms": 160}], "back": 160}]},
+    "standing_desk": {
+      "stand": [{"do": "body", "move": "shake", "px": 2, "ms": 160, "with": true}, {"do": "lunge", "ms": 160, "arc": 0, "then": [{"do": "slash", "color": ["cream", "brown"], "ms": 160}], "back": 160}],
+      "all_hands": [{"do": "body", "move": "shake", "px": 1, "ms": 300, "with": true}, {"do": "waves", "at": "party", "shape": "zig", "color": ["cream", "yellow"], "n": 3, "gap": 80, "w": 2, "ms": 300}]
+    },
+    "hold_music": {"hold": [{"do": "body", "move": "shake", "px": 1, "ms": 300, "with": true}, {"do": "waves", "at": "party", "shape": "zig", "color": ["cream", "light"], "n": 3, "gap": 80, "w": 2, "ms": 300}]},
+    "ceremonial_scissors": {
+      "snip": [{"do": "body", "move": "shake", "px": 2, "ms": 160, "with": true}, {"do": "lunge", "ms": 160, "arc": 0, "then": [{"do": "slash", "color": ["yellow", "white"], "ms": 160}], "back": 160}],
+      "opening": [{"do": "body", "move": "shake", "px": 1, "ms": 300, "with": true}, {"do": "waves", "at": "party", "shape": "zig", "color": ["yellow", "white"], "n": 3, "gap": 80, "w": 2, "ms": 300}]
+    },
+    "big_check": {"clear": [{"do": "body", "move": "shake", "px": 2, "ms": 160, "with": true}, {"do": "lunge", "ms": 160, "arc": 0, "then": [{"do": "slash", "color": ["cream", "green"], "ms": 160}], "back": 160}]},
     "default": "shared.spark",
     "survey_stake": {
       "poke": [

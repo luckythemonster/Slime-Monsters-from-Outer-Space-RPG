@@ -6,5 +6,8 @@
   "kool_cool": { "name": "Kool Thing", "portrait": "kool_cool", "blip": "E3" },
   "kool_sunny": { "name": "Kool Thing", "portrait": "kool_sunny", "blip": "A3" },
   "kool_business": { "name": "Kool Thing", "portrait": "kool_business", "blip": "D3" },
-  "kool_scream": { "name": "Kool Thing", "portrait": "kool_scream", "blip": "G3" }
+  "kool_scream": { "name": "Kool Thing", "portrait": "kool_scream", "blip": "G3" },
+  "assistant": { "name": "The assistant", "portrait": "dad_assistant", "blip": "F4" },
+  "operator": { "name": "A beam operator", "portrait": "beam_operator", "blip": "B4" },
+  "shareholder": { "name": "A shareholder", "blip": "C4" }
 }

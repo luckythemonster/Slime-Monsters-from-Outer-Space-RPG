@@ -5,6 +5,10 @@
   "musicVolume": 0.8,
   "music": [
     {
+      "if": "flags.ch09_shot",
+      "id": "ch09_travel"
+    },
+    {
       "if": "flags.ch09_quietStreet",
       "id": null
     },
@@ -83,11 +87,24 @@
       "hint": null
     },
     {
+      "if": "!flags.ch09_shot",
       "hint": "Walk up the street to the Tower's front doors.",
       "at": [
         42,
         8
       ]
+    },
+    {
+      "if": "!flags.ch09_walked",
+      "hint": "Walk left, to Kurt.",
+      "at": [
+        5,
+        11
+      ]
+    },
+    {
+      "if": "flags.ch09_walked",
+      "hint": null
     }
   ],
   "chatter": [
@@ -130,7 +147,53 @@
       "y": 9,
       "w": 9,
       "solid": true,
-      "script": "ch09_look_home"
+      "script": "ch09_look_home",
+      "condition": "!flags.ch09_underBillboard"
+    },
+    {
+      "id": "home_line",
+      "type": "object",
+      "sprite": "obj_billboard_home",
+      "x": 7,
+      "y": 9,
+      "w": 9,
+      "solid": true,
+      "script": "ch09_look_home",
+      "pose": "sharpie",
+      "condition": "flags.ch09_underBillboard"
+    },
+    {
+      "id": "landed",
+      "type": "object",
+      "sprite": "obj_billboard_fly",
+      "x": 25,
+      "y": 15,
+      "w": 8,
+      "solid": true,
+      "script": "ch09_look_landed",
+      "condition": "flags.ch09_shot && !flags.ch09_walked"
+    },
+    {
+      "id": "sharpie",
+      "type": "trigger",
+      "x": 18,
+      "y": 9,
+      "w": 1,
+      "h": 14,
+      "script": "ch09_sharpie",
+      "once": true,
+      "condition": "flags.ch09_shot && !flags.ch09_walked"
+    },
+    {
+      "id": "go_home",
+      "type": "trigger",
+      "x": 6,
+      "y": 9,
+      "w": 1,
+      "h": 14,
+      "script": "ch09_go_home",
+      "once": true,
+      "condition": "flags.ch09_shot && !flags.ch09_walked"
     },
     {
       "id": "board_more",
@@ -214,10 +277,38 @@
       "x": 39,
       "y": 8,
       "w": 7,
-      "solid": true,
-      "script": "ch09_tower_doors",
       "pose": "lit",
+      "solid": false,
       "condition": "flags.ch09_bolts"
+    },
+    {
+      "id": "to_tower",
+      "type": "exit",
+      "x": 41,
+      "y": 8,
+      "w": 3,
+      "h": 1,
+      "to": {
+        "map": "ch09_lobby",
+        "x": 13,
+        "y": 17,
+        "facing": "up"
+      },
+      "condition": "flags.ch09_bolts && !flags.ch09_shot"
+    },
+    {
+      "id": "tower_shut",
+      "type": "object",
+      "x": 41,
+      "y": 8,
+      "w": 3,
+      "footprint": [
+        3,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_tower_after",
+      "condition": "flags.ch09_shot"
     },
     {
       "id": "blue_bird",
@@ -320,7 +411,8 @@
       "w": 3,
       "solid": true,
       "script": "ch09_look_car",
-      "pose": "pink"
+      "pose": "pink",
+      "condition": "!flags.ch09_shot"
     },
     {
       "id": "car_c",
@@ -538,7 +630,7 @@
       "h": 3,
       "script": "ch09_quiet_on",
       "once": false,
-      "condition": "!flags.ch09_quietStreet"
+      "condition": "!flags.ch09_quietStreet && !flags.ch09_shot"
     },
     {
       "id": "home_loud_e",
@@ -606,7 +698,7 @@
       "~~~~~~~~~~~~~~~~SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
       "~~~~~~~~~~~~~~~~SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
       "~~~~~~~~~~~~~~~~SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
-      "~~~~~~~~~~~~~~~~SSSSSSSSSSDDSSSSSSSSSSSSSSSSSSSS",
+      "~~~~~~~~~~~~~~~~SSSSSSSSSSDDSSSSSSSSSSSSSDDDSSSS",
       "PwwwwwPwwwwwwWwWwWwwWwWWwwwwwwwwWwwwwWwwwwwWwwWw",
       "wwwkwwwwwwwwwWwwwwwwwwWwwwwwkkwwwwkwwwwwwwwwwwkw",
       "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",

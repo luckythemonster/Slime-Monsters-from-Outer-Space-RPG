@@ -1,0 +1,683 @@
+{
+  "id": "ch09_lobby",
+  "name": "The Vanguard Lifestyle Tower",
+  "tileset": "tower",
+  "music": [
+    {
+      "if": "flags.ch09_ribbon",
+      "id": null
+    },
+    {
+      "id": "ch09_hold"
+    }
+  ],
+  "ambient": null,
+  "battleBackground": "tower_lobby",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "onEnter": [
+    {
+      "script": "ch09_lobby_in",
+      "condition": "!flags.ch09_lobbyIn"
+    }
+  ],
+  "legend": {
+    "T": "lobby_wall_top",
+    "W": "lobby_wall",
+    "f": "floor",
+    "F": "floor_b",
+    "g": "floor_c",
+    "r": "runner_mid",
+    "G": "glass",
+    "D": "glass_door"
+  },
+  "spawn": {
+    "x": 13,
+    "y": 18,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "!flags.ch09_lobbyIn",
+      "hint": null
+    },
+    {
+      "if": "!flags.ch09_ribbon",
+      "hint": "Walk up and left, to the little stage. Press Z.",
+      "at": [
+        5,
+        5
+      ]
+    },
+    {
+      "hint": "Walk up into the elevator.",
+      "at": [
+        13,
+        2
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "out",
+      "type": "exit",
+      "x": 13,
+      "y": 19,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_boulevard",
+        "x": 42,
+        "y": 9,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "elevator",
+      "type": "object",
+      "sprite": "obj_elevator",
+      "x": 13,
+      "y": 2,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_elevator",
+      "condition": "!flags.ch09_ribbon"
+    },
+    {
+      "id": "elevator_open",
+      "type": "object",
+      "sprite": "obj_elevator",
+      "x": 13,
+      "y": 2,
+      "w": 2,
+      "pose": "open",
+      "solid": false,
+      "condition": "flags.ch09_ribbon"
+    },
+    {
+      "id": "up",
+      "type": "exit",
+      "x": 13,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_floor37",
+        "x": 14,
+        "y": 17,
+        "facing": "up"
+      },
+      "condition": "flags.ch09_ribbon"
+    },
+    {
+      "id": "ribbon",
+      "type": "object",
+      "sprite": "obj_ribbon",
+      "x": 11,
+      "y": 5,
+      "w": 6,
+      "solid": true,
+      "script": "ch09_look_ribbon",
+      "condition": "!flags.ch09_ribbon"
+    },
+    {
+      "id": "ribbon_cut",
+      "type": "object",
+      "sprite": "obj_ribbon",
+      "x": 11,
+      "y": 5,
+      "w": 6,
+      "pose": "cut",
+      "solid": false,
+      "floor": true,
+      "condition": "flags.ch09_ribbon"
+    },
+    {
+      "id": "stage",
+      "type": "object",
+      "sprite": "obj_lobby_stage",
+      "x": 4,
+      "y": 5,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_stage",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "podium",
+      "type": "object",
+      "sprite": "obj_podium",
+      "x": 8,
+      "y": 5,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_podium"
+    },
+    {
+      "id": "plant",
+      "type": "object",
+      "sprite": "obj_potted_plant",
+      "x": 5,
+      "y": 4,
+      "solid": true,
+      "script": "ch09_stage",
+      "condition": "!flags.ch09_plantMoved"
+    },
+    {
+      "id": "plant_moved",
+      "type": "object",
+      "sprite": "obj_potted_plant",
+      "x": 2,
+      "y": 6,
+      "solid": true,
+      "script": "ch09_look_plant",
+      "condition": "flags.ch09_plantMoved"
+    },
+    {
+      "id": "amp",
+      "type": "object",
+      "sprite": "obj_amp_bass",
+      "x": 3,
+      "y": 7,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_lobby_amp"
+    },
+    {
+      "id": "bajonka",
+      "type": "npc",
+      "sprite": "bajonka",
+      "x": 4,
+      "y": 8,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_dog_lobby",
+      "condition": "!flags.ch09_noDog && !flags.cleared_ch09_ribbon"
+    },
+    {
+      "id": "laserstein",
+      "type": "npc",
+      "sprite": "laserstein",
+      "x": 17,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_talk_laserstein",
+      "condition": "!flags.cleared_ch09_ribbon"
+    },
+    {
+      "id": "check",
+      "type": "object",
+      "sprite": "big_check_b",
+      "x": 18,
+      "y": 6,
+      "w": 4,
+      "solid": true,
+      "script": "ch09_look_check",
+      "footprint": [
+        4,
+        1
+      ],
+      "condition": "!flags.cleared_ch09_ribbon"
+    },
+    {
+      "id": "lost",
+      "type": "save",
+      "sprite": "obj_lost_found",
+      "x": 23,
+      "y": 3,
+      "script": "ch09_save_lost",
+      "w": 2,
+      "solid": true
+    },
+    {
+      "id": "window_a",
+      "type": "object",
+      "sprite": "obj_potted_plant",
+      "x": 26,
+      "y": 3,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_plant"
+    },
+    {
+      "id": "window_b",
+      "type": "object",
+      "sprite": "obj_potted_plant",
+      "x": 1,
+      "y": 3,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_plant"
+    },
+    {
+      "id": "holder_1",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 6,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_2",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 7,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_3",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 8,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_4",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 9,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_5",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 10,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_6",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 17,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_7",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 18,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_8",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 19,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_9",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 20,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_10",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 21,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_11",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 6,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_12",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 7,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_13",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 8,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_14",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 9,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_15",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 10,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_16",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 17,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_17",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 18,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_18",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 19,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_19",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 20,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_20",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 21,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_21",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 6,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_22",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 7,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_23",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 8,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_24",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 9,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_25",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 10,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_26",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 17,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_27",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 18,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_28",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 19,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_29",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 20,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_30",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 21,
+      "y": 13,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_31",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 6,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_32",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 7,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_33",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 8,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_34",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 9,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_35",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 10,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_36",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 17,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_37",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 18,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_38",
+      "type": "npc",
+      "sprite": "shareholder_b_sit",
+      "x": 19,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_39",
+      "type": "npc",
+      "sprite": "shareholder_c_sit",
+      "x": 20,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    },
+    {
+      "id": "holder_40",
+      "type": "npc",
+      "sprite": "shareholder_a_sit",
+      "x": 21,
+      "y": 15,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_look_holder"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWrrWWWWWWWWWWWWW",
+      "ffffffgfFfffgrrFFFfffgfffffF",
+      "fffffFfgffffFrrfffFfFfffgfff",
+      "fffffggfFffffrrfgFffgffgffff",
+      "fffffffffffffrrfffgfgFffffff",
+      "fffgffgfffffgrrffffffffFgfff",
+      "ffffffffFfgffrrgfffffffffgff",
+      "FfFfffffgfffgrrffffffgffffgF",
+      "ffgfFffFfffffrrgfffFffffgfff",
+      "fffffffggffFfrrfffffgfffffff",
+      "fFfffffgfffffrrfgFfffffffgff",
+      "ffffgfffffFffrrFfffgffffffff",
+      "fFFffffffffffrrffffFgffFffff",
+      "ffFfFffffffffrrfffffffgfffff",
+      "ffFfffffffgfgrrgFffffffffffg",
+      "FffFfFfgffffFrrffFfffffgffff",
+      "FffffFfFffffgrrFffffgffFfffF",
+      "GGGGGGGGGGGGGDDGGGGGGGGGGGGG"
+    ]
+  }
+}

@@ -16,6 +16,8 @@
     { "chapter": 7, "by": "A BADGE CAMERA, FOR A FILE", "caption": "NEW HIRES", "wall": "#c8ccd4", "floor": "#5c6068", "dog": true, "flash": "badge_flash",
       "who": [{ "id": "shannon", "sheet": "shannon", "frame": 4 }, { "id": "lucky" }, { "id": "phoenix" }, { "id": "diego" }, { "id": "sticky" }] },
     { "chapter": 8, "by": "A SATELLITE, FOR A POSTER", "caption": "WANTED", "wall": "#6c2828", "floor": "#a84838", "dog": true,
-      "who": [{ "id": "phoenix" }, { "id": "lucky" }, { "id": "diego" }, { "id": "sticky" }] }
+      "who": [{ "id": "phoenix" }, { "id": "lucky" }, { "id": "diego" }, { "id": "sticky" }] },
+    { "chapter": 9, "by": "A BEAM OPERATOR", "caption": "LUNCH BREAK", "wall": "#142050", "floor": "#30303c", "dog": true,
+      "who": [{ "id": "sticky", "frame": 2 }, { "id": "phoenix", "frame": 3 }, { "id": "diego", "frame": 2 }, { "id": "lucky", "frame": 3 }] }
   ]
 }

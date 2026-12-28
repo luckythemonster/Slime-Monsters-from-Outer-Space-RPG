@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// Chapter 9, the wrong-path twin of tests/chapter9.mjs (docs/chapters/CH09_DESIGN.md "Tests"). Part one: the landing to the
-// four bolts.
+// Chapter 9, the wrong-path twin of tests/chapter9.mjs (docs/chapters/CH09_DESIGN.md "Tests").
 //
 // (A) The glass with money, and the fight lost with the Executive on: CONTINUE, and it is on loan again. (B) The glass with
 // nothing, a page saved and loaded with it on, the kiosk in the food court bailed on, and one try is one try. (C) No circuit,
 // no tab, no food court, no window: straight from the lobby plan to the gate and out the other side. (D) Two short sets with
 // no press in them. (E) Her house: every "Think about it", the porch lied to, the third basement lost and played again.
-// (F) The ninth cop, and everything on the street that is not yet, or closed, or late.
+// (F) The ninth cop, and everything on the street that is not yet, or closed, or late. (G) The ribbon lost, the Tower left and
+// come back to, and thirty-seven with nothing to pay. (H) Dad: argued with and never slapped, lost to, and beaten from the page.
+// (I) The badge worn to the roof, the count missed three times, no tab to write on, and an invoice nobody can pay.
 //
 // Unlike the honest run this suite is allowed to arrange things. A section starts from tests/fixtures/ch09_start.json with
 // the flags of the place it needs. Inside a section every step is a key press.
@@ -28,6 +29,10 @@ const on = (...ids) => Object.fromEntries(ids.map((id) => [id, true]));
 const STREET = on('ch9Started', 'ch09_opened', 'visited_ch09_boulevard', 'ch09_arrived', 'ch09_clipboard');
 const MALL = { ...STREET, ...on('ch09_concourseWon', 'cleared_ch09_concourse', 'ch09_modelsSeen') };
 const PLAN = { ...MALL, ...on('ch09_escalatorWon', 'cleared_ch09_escalator', 'ch09_protected') };
+const TOWER = { ...PLAN, ...on('ch09_unitsIn', 'ch09_unit3', 'ch09_bolts', 'ch09_lobbyIn') };
+const FLOOR = { ...TOWER, ...on('ch09_plantMoved', 'ch09_noDog', 'cleared_ch09_ribbon', 'ch09_ribbon', 'ch09_floorIn') };
+const DOOR = { ...FLOOR, ...on('cleared_ch09_turnstiles', 'cleared_ch09_open_plan') };
+const BADGED = { ...DOOR, ...on('cleared_ch09_dad', 'ch09_afterDad', 'ch09_clippingRead', 'ch09_badged') };
 const CIRCUIT = { ...PLAN, ...on('ch09_house1', 'ch09_kid', 'ch09_house2', 'mike7', 'ch09_flyerSeen') };
 
 async function main() {
@@ -100,6 +105,7 @@ async function main() {
   const save = () => ev(() => localStorage.setItem('smfos.save.1', JSON.stringify(window.__slime.state.toJSON())));
   const wears = (p, id) => p.snap.party.find((m) => m.id === id).equip;
   const F = (p) => p.snap.flags;
+  const has = (p, id) => JSON.stringify(p.snap.inventory).includes(`"${id}"`);
   const inFight = (id) => (q) => !!(q.battle && q.battle.id === id && q.battle.menu && q.battle.menu.kind === 'command');
   /** The band at 1 HP, and nobody does anything about it. */
   const lose = async (label, id) => {
@@ -189,9 +195,8 @@ async function main() {
       check('C it still says it', since(n, 'narrator', 'UNIT 3. NOW LEASING.'));
       await goTo(1, 8, 'C out');
       await press('left');
-      await drive('C the bolts', (q) => q.scene === 'Title', { timeout: 120_000 });
-      const s = await ev(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.flags && o.flags.ch09_bolts) return o; } catch { /* not a save */ } } return null; });
-      check('C the end of the half, with no circuit and nothing in the bag', !!s && !s.flags.ch09_house1 && !JSON.stringify(s.inventory).includes('tab_circuit') && s.money === 0, s && s.money);
+      p = await drive('C the bolts', (q) => idleOnMap(q) && F(q).ch09_bolts === true, { timeout: 120_000 });
+      check('C the bolts, with no circuit and nothing in the bag', p.snap.map === 'ch09_boulevard' && !F(p).ch09_house1 && !JSON.stringify(p.snap.inventory).includes('tab_circuit') && p.snap.money === 0, p.snap.money);
       // The basements are still open on the other side of it.
       await setup('C after', { map: 'ch09_boulevard', x: 11, y: 21, flags: { ...PLAN, ...on('ch09_unitsIn', 'ch09_unit3', 'ch09_bolts') } });
       answer = { 'Go down': 0 };
@@ -274,6 +279,110 @@ async function main() {
       await touch('gate_late', 'F the gate, after');
       await touch('look_work', 'F the frame');
       check('F the light is off, and the street goes through it', since(n, 'narrator', 'The light over it is off.') && since(n, 'narrator', 'the street through it'), seen.slice(n).map((l) => l.text));
+    });
+
+    await section('G the ribbon lost, and nothing to pay with', async () => {
+      await setup('G', { map: 'ch09_lobby', x: 13, y: 12, flags: TOWER });
+      let n = seen.length;
+      await touch('ribbon', 'G the ribbon');
+      await touch('laserstein', 'G Laserstein, before');
+      answer = { 'Plug in': 1 };
+      let p = await touch('stage', 'G not yet');
+      check('G not yet is not yet', !F(p).cleared_ch09_ribbon && !!ent(p, 'ribbon') && since(n, 'narrator', 'The clipboard is in the lost and found'));
+      await goTo(13, 18, 'G to the doors');
+      await press('down');
+      p = await drive('G out', (q) => idleOnMap(q) && q.snap.map === 'ch09_boulevard');
+      await goTo(42, 10, 'G back'); await goTo(42, 8, 'G through the doors').catch(() => null);
+      p = await drive('G in again', (q) => idleOnMap(q) && q.snap.map === 'ch09_lobby');
+      await save();
+      answer = { 'Plug in': 0 };
+      const st = ent(p, 'stage');
+      await interact(st.x, st.y, 'G plug in', { settle: false });
+      await lose('G', 'ch09_ribbon');
+      p = await drive('G CONTINUE', (q) => q.scene === 'Explore' && idleOnMap(q) && q.snap.map === 'ch09_lobby', { allowGameOver: true, predFirst: true, timeout: 90_000 });
+      check('G the ribbon is still up and she is by the amp', !!ent(p, 'ribbon') && !!ent(p, 'bajonka') && !!ent(p, 'laserstein') && !F(p).ch09_noDog);
+      p = await touch('stage', 'G again', { until: (q) => idleOnMap(q) && F(q).ch09_ribbon === true, timeout: 420_000 });
+      check('G cut', !!ent(p, 'elevator_open') && !ent(p, 'laserstein'));
+      n = seen.length;
+      await touch('lost', 'G the lost and found, without her');
+      check('G nobody sneezes', !since(n, null, 'Bajonka'), seen.slice(n));
+      await setup('G thirty-seven', { map: 'ch09_floor37', x: 14, y: 17, flags: FLOOR });
+      n = seen.length;
+      await touch('door', 'G the door, early').catch(() => null);
+      p = await touch('turn_1', 'G the turnstiles', { until: (q) => idleOnMap(q) && F(q).cleared_ch09_turnstiles === true, timeout: 300_000 });
+      check('G it lets you in with nothing', p.snap.money === 0 && since(n, 'narrator', 'It lets you in anyway.') && !since(n, 'narrator', 'It takes all of it.'));
+    });
+
+    await section('H Dad, argued with', async () => {
+      await setup('H', { map: 'ch09_floor37', x: 14, y: 4, flags: DOOR });
+      answer = { Knock: 1 };
+      let p = await touch('door', 'H not yet');
+      check('H not yet', p.snap.map === 'ch09_floor37');
+      answer = { Knock: 0 };
+      await say('slap', 'miss');
+      let n = seen.length;
+      const argue = (b) => (b.commands.some((c) => c.id === 'part' && !c.disabled) ? { cmd: 'part' } : { cmd: 'tune' });
+      planFn = argue;
+      const door = ent(await probe(), 'door');
+      await interact(door.x, door.y, 'H knock', { settle: false });
+      await drive('H in it', inFight('ch09_dad'), { predFirst: true, timeout: 180_000 });
+      // What anybody says in a fight goes over the top of it, not in a box. The page keeps it.
+      await ev(() => { const m = window.__slime.services.battle.model; const out = window.__said = []; const { emit } = m; m.emit = function record(e) { if (e && e.type === 'say') out.push(`${e.who}: ${e.text}`); return emit.call(this, e); }; });
+      const spoke = (line) => ev((l) => window.__said.includes(l), line);
+      const beige = () => ev(() => window.__slime.services.battle.model.beige || 0);
+      p = await drive('H three comebacks', (q) => !!(q.battle && q.battle.round >= 4), { predFirst: true, timeout: 300_000 });
+      check('H he likes it', d.battleLog.filter((l) => l.id === 'ch09_dad' && l.cmd === 'part').length >= 2 && (await beige()) >= 2, { beige: await beige(), cmds: d.battleLog.filter((l) => l.id === 'ch09_dad').map((l) => l.cmd) });
+      const dad = p.battle.enemies.find((e) => e.id === 'dad');
+      check('H and he heals', dad.hp === dad.maxHp, dad);
+      await d.shot('ch9w_h_beige');
+      await drive('H all the way up', (q) => !!(q.battle && q.battle.round >= 6), { predFirst: true, timeout: 300_000 });
+      check('H I agree.', await spoke('lucky: I agree.'), await ev(() => window.__said));
+      await lose('H', 'ch09_dad');
+      p = await drive('H CONTINUE', (q) => q.scene === 'Explore' && idleOnMap(q) && q.snap.map === 'ch09_floor37', { allowGameOver: true, predFirst: true, timeout: 90_000 });
+      check('H back outside the door, before the knock', !F(p).cleared_ch09_dad && p.player.y <= 5, pos(p));
+      await say('slap', 'hit');
+      p = await touch('door', 'H knock again', { until: (q) => idleOnMap(q) && F(q).ch09_afterDad === true, timeout: 600_000 });
+      n = seen.length;
+      await touch('stairs_shut', 'H the stairs, early');
+      await touch('dad', 'H Dad, early');
+      check('H give me a minute', since(n, 'dad', 'Give me a minute.') && !F(await probe()).ch09_badged);
+      n = seen.length;
+      await goTo(9, 13, 'H the door out');
+      p = await driveIdle('H the way out');
+      check('H there is a paper to read first', p.snap.map === 'ch09_office' && since(n, 'narrator', 'The door is shut.') && !!ent(p, 'clipping') && !!ent(p, 'window_cracked'), pos(p));
+    });
+
+    await section('I the badge, the late count and no tab', async () => {
+      await setup('I', { map: 'ch09_roof', x: 4, y: 10, facing: 'right', flags: { ...BADGED, ...on('ch09_roofIn') } });
+      await ev(() => { const s = window.__slime.state; s.party.members.find((m) => m.id === 'lucky').equip.wear = 'vanguard_badge'; s.inventory.remove('no_tab'); });
+      const n = seen.length;
+      let p = await touch('stairs', 'I the way down');
+      check('I it is locked', p.snap.map === 'ch09_roof' && since(n, 'narrator', 'It is locked from the other side.'));
+      await goTo(13, 9, 'I to the edge').catch(() => null);
+      await press('up');
+      const counting = (q) => !!(q.ui && q.ui.top && q.ui.top.type === 'count' && q.ui.top.state === 'open');
+      await drive('I the count', counting, { predFirst: true, timeout: 300_000 });
+      const tips = [];
+      // Hands off. The driver plays whatever is between the counts and nothing on them.
+      for (let k = 0; k < 2; k++) {
+        tips.push((await probe()).ui.top.tip);
+        for (let i = 0; i < 400 && counting(await probe()); i++) await sleep(20);
+        await drive(`I count ${k + 2}`, counting, { predFirst: true, timeout: 120_000 });
+      }
+      const third = (await probe()).ui.top;
+      tips.push(third.tip);
+      check('I it says what went wrong', tips[0].startsWith('Press Z') && tips[1].startsWith('Too late.') && tips[2].startsWith('Too late.') && third.loose === true, tips);
+      p = await drive('I down', (q) => idleOnMap(q) && q.snap.map === 'ch09_boulevard' && F(q).ch09_shot === true, { timeout: 300_000 });
+      check('I three counts is enough', p.snap.vars.ch09_count === 3, p.snap.vars.ch09_count);
+      check('I nothing to write it on', !has(p, 'no_tab'), p.snap.inventory);
+      check('I the badge came along', wears(p, 'lucky').wear === 'vanguard_badge' && p.snap.money === 0);
+      await goTo(17, 17, 'I under the billboard', { settle: false }).catch(() => {});
+      p = await driveIdle('I walks on');
+      check('I the sign stays the way it was', !!ent(p, 'home') && !ent(p, 'home_line') && !F(p).ch09_underBillboard);
+      await goTo(7, 16, 'I to Kurt'); await press('left');
+      await drive('I the couch and the invoice', (q) => q.scene === 'Title', { timeout: 300_000 });
+      const s = await ev(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.flags && o.flags.ch9Complete) return o; } catch { /* not a save */ } } return null; });
+      check('I the invoice takes what there is, which is nothing', !!s && s.money === 0 && s.inventory.some((e) => e.id === 'invoice_beam'), s && s.money);
     });
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

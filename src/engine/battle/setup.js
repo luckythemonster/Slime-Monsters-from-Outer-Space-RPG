@@ -24,6 +24,7 @@ export { STAT_KEYS, levelStats };
  * closed all the same.
  */
 export const STATE_LOCKS = [
+  { flag: 'ch09_noDog', unless: 'ch09_shot', cmd: 'bajonka', reason: 'She was right here.' },
   { flag: 'embargo', unless: 'ch05_loophole', cmd: 'riff', reason: 'The contract.' },
   { flag: 'embargo', and: 'ch05_loophole', riff: 'hum', reason: 'Not again.' },
   { flag: 'embargo', and: 'ch05_loophole', sound: true, reason: 'The contract.' },

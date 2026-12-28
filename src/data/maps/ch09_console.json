@@ -1,0 +1,60 @@
+{
+  "id": "ch09_console",
+  "name": "The beam console",
+  "tileset": "tower",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "space",
+  "followers": false,
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "x": "console_wall",
+    "X": "console_floor"
+  },
+  "spawn": {
+    "x": 1,
+    "y": 11,
+    "facing": "right"
+  },
+  "entities": [
+    {
+      "id": "console",
+      "type": "object",
+      "sprite": "obj_beam_console_dog",
+      "x": 5,
+      "y": 6,
+      "w": 6,
+      "solid": true
+    },
+    {
+      "id": "operator",
+      "type": "npc",
+      "sprite": "beam_operator",
+      "x": 6,
+      "y": 8,
+      "facing": "right",
+      "behavior": "static"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "xxxxxxxxxxxxxxxx",
+      "xxxxxxxxxxxxxxxx",
+      "xxxxxxxxxxxxxxxx",
+      "xxxxxxxxxxxxxxxx",
+      "xxxxxxxxxxxxxxxx",
+      "xxxxxxxxxxxxxxxx",
+      "xxxxxxxxxxxxxxxx",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXXXXXXX"
+    ]
+  }
+}

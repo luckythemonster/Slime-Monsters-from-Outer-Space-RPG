@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Chapter 9, "Planet California", as far as it is built: the honest playthrough (docs/chapters/CH09_DESIGN.md "Tests").
+// Chapter 9, "Planet California": the honest playthrough (docs/chapters/CH09_DESIGN.md "Tests").
 // From tests/fixtures/ch09_start.json (a real end-of-Chapter-8 save) through CONTINUE on the title screen: the third newsreel,
 // the landing, the boulevard, the mall and its fights, a piece from behind the glass, the basement circuit and her house,
-// UNIT 3, and the frame with nothing in it. Every step is a key press and every map is walked.
+// UNIT 3, the frame with nothing in it, the ribbon cutting, the thirty-seventh floor, Lucky's dad, the roof, the count, the walk
+// back to Kurt and the invoice. Every step is a key press and every map is walked.
 //
 //   node tests/chapter9.mjs                     (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
-//   CH9_FROM=mall|circuit|house|units CH9_KEEP=dir   starts later, on the save a run with CH9_KEEP=dir left
+//   CH9_FROM=mall|circuit|house|units|lobby|floor|office|roof|walk CH9_KEEP=dir   starts later, on the save a run with CH9_KEEP=dir left
 //   CH9_TO=<any of them>                        stops there
+//   CH9_FIXTURE=1                               writes tests/fixtures/ch10_start.json from the end of the run
 //   CH9_DUMP=path                               also writes every line, card and battle decision
 //
 // Prints one JSON line and exits non-zero on any failure, console error included.
@@ -19,6 +21,8 @@ import { ROOT, openGame, makeDriver, ch2Plan, gridEarFn, idleOnMap, has, member,
 /** In the set, QUIET is for tuning up. Everywhere else it is a fight. */
 export function ch9Plan(b) {
   if (b.id === 'ch09_four_headliners' && b.round === 5 && b.commands.some((c) => c.id === 'tune' && !c.disabled)) return { cmd: 'tune' };
+  // Phoenix says it once, out loud, in the only fight where it matters.
+  if (b.id === 'ch09_dad' && b.actor === 'phoenix' && b.round === 2 && b.riffs.some((r) => r.id === 'coward_sir' && !r.disabled)) return { cmd: 'riff', entry: 'coward_sir', target: b.enemies[0].uid };
   return ch2Plan(b);
 }
 
@@ -95,6 +99,30 @@ async function main() {
     line('ch9_33_frame', 'narrator', 'nothing in it'),
     line('ch9_34_clinks', 'narrator', 'It clinks'),
     line('ch9_35_tower', 'narrator', 'sign comes on'),
+    line('ch9_52_stage', 'narrator', 'about the right height'),
+    line('ch9_53_vendor', 'dad', 'We have a vendor'),
+    line('ch9_54_yacht', 'shareholder', 'drawn on a yacht'),
+    line('ch9_55_delicious', 'laserstein', 'been delicious'),
+    line('ch9_56_four_feet', 'narrator', 'four feet away'),
+    line('ch9_57_coward', 'phoenix', 'a coward, sir'),
+    line('ch9_58_clip', 'phoenix', 'protecting the set'),
+    line('ch9_70_toes', 'narrator', 'up on their toes'),
+    line('ch9_71_run', 'lucky', 'They took RUN'),
+    line('ch9_72_retention', 'dad', 'retention'),
+    line('ch9_73_flyer', 'narrator', 'GIG TONIGHT'),
+    line('ch9_74_rises', 'narrator', 'Nobody is driving'),
+    line('ch9_75_dog', 'operator', 'is that a dog'),
+    line('ch9_76_stutters', 'narrator', 'beam stutters'),
+    line('ch9_78_core', 'narrator', 'the size of a car engine'),
+    line('ch9_79_driver', 'narrator', 'keys in her mouth'),
+    line('ch9_80_couch', 'narrator', 'between them'),
+    line('ch9_81_dock', 'narrator', 'docks against'),
+    line('ch9_82_morning', 'narrator', 'Morning.'),
+    line('ch9_83_rate', 'phoenix', 'a fair rate'),
+    line('ch9_84_asleep', 'narrator', 'asleep on top'),
+    ...['ribbon', 'turnstiles', 'open_plan', 'dad'].map((id) => ({ name: `ch9_59_${id}`, when: (p) => fighting(p, `ch09_${id}`, 2) })),
+    { name: 'ch9_71_rollcall', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'rollcall' && p.ui.top.gray.length === 2) },
+    { name: 'ch9_77_count', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'count' && p.ui.top.t > p.ui.top.four * 0.7) },
   ];
   const d = makeDriver(game, { defaultPick, makePlan: ch9Plan, wants: WANTS, notes });
   const { ev, probe, drive, driveIdle, goTo, pos, seenLine, seenIndex, press } = d;
@@ -128,7 +156,7 @@ async function main() {
   const fight = async (label, flag, timeout = 300000) => { const q = await drive(label, (r) => idleOnMap(r) && F(r)[flag] === true, { timeout }); await rest(label); return q; };
 
   const fixture = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch09_start.json'), 'utf8'));
-  const STAGES = ['start', 'mall', 'circuit', 'house', 'units'];
+  const STAGES = ['start', 'mall', 'circuit', 'house', 'units', 'lobby', 'floor', 'office', 'roof', 'walk'];
   const FROM = process.env.CH9_FROM || 'start';
   const from = STAGES.indexOf(FROM);
   const to = process.env.CH9_TO ? STAGES.indexOf(process.env.CH9_TO) : STAGES.length;
@@ -146,7 +174,7 @@ async function main() {
     await ev((save) => { localStorage.setItem('smfos.save.1', JSON.stringify(save)); }, fixture);
     let p = await d.boot();
     await ev(gridEarFn, [1, 1, 1, 1, 1]);
-    await ev(() => { window.__slime.beat = 'on'; });
+    await ev(() => { window.__slime.beat = 'on'; window.__slime.slap = 'hit'; });
     check('0 title up with the save', p.scene === 'Title', p.scene);
     let v = null;
     if (plays('start')) {
@@ -280,22 +308,103 @@ async function main() {
       check('9 she walks beside, not behind', dogs.every((n) => n === 1), dogs);
       await goTo(1, 8, 'to the gate');
       await press('left');
-      await drive('the lights', (q) => q.scene === 'Title', { timeout: 120000 });
+      p = await drive('the lights', (q) => on(q, 'ch09_boulevard') && idleOnMap(q) && F(q).ch09_bolts === true, { timeout: 120000 });
       check('10 four bolts', seenIndex('narrator', 'The frame has nothing in it.') < seenIndex('phoenix', 'My brain thinks somebody stole a billboard.') && seenIndex('narrator', 'It clinks.') < seenIndex('narrator', 'Everybody is looking at the frame.'));
-      check('10 to be continued', d.cards.some((c) => /TO BE CONTINUED/.test(JSON.stringify(c))));
-      const s = await ev(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.flags && o.flags.ch09_bolts) return o; } catch { /* not a save */ } } return null; });
-      check('10 it is written down', !!s && s.map === 'ch09_boulevard' && !s.flags.ch9Complete, s && { map: s.map });
+      await d.shot('ch9_50_frame');
+      check('10 the frame is empty and the Tower is lit', !!ent(p, 'board_gone') && !!ent(p, 'bolts') && !!ent(p, 'tower_lit') && !ent(p, 'to_units'));
+      await goTo(42, 10, 'to the Tower');
+      await d.shot('ch9_51_tower');
+      await leave(42, 8, 'ch09_lobby', 'through the Tower doors');
+      await keep('lobby');
+    }
+    if (plays('lobby')) {
+      // ==== the ribbon cutting =================================================================================
+      p = await drive('the lobby', (q) => idleOnMap(q) && F(q).ch09_lobbyIn === true);
+      await d.shot('ch9_60_lobby');
+      check('12 forty shareholders', p.entities.filter((e) => /^holder_/.test(e.id)).length === 40);
+      await touch('bajonka', 'she is by the amp');
+      await touch('laserstein', 'Laserstein');
+      p = await touch('stage', 'plug in', { until: (q) => idleOnMap(q) && F(q).ch09_ribbon === true, timeout: 420000 });
+      await rest('the ribbon');
+      check('12 a vendor and a harpist', seenIndex('dad', 'We have a vendor.') < seenIndex('laserstein', 'I asked for a harpist.'));
+      check('12 the arrest', seenIndex('shareholder', 'This is drawn on a yacht.') < seenIndex('dad', 'Jeffrey Laserstein is under arrest.') && seenIndex('dad', 'This is the other kind.') < seenIndex('phoenix', 'My brain thinks he took the quotation marks off.') && seenLine('laserstein', "You'd have been delicious."));
+      check('12 she does this', seenIndex('diego', "Where's Jonka?") < seenIndex('lucky', 'She does this.') && !ent(p, 'bajonka') && !ent(p, 'laserstein') && !!ent(p, 'elevator_open'));
+      check('12 nobody is in two places', (await twice()) === '', await twice());
+      await d.shot('ch9_61_cut');
+      await touch('lost', 'the lost and found');
+      await keep('floor');
+      await goTo(13, 4, 'to the elevator');
+      await leave(13, 2, 'ch09_floor37', 'up');
+    }
+    if (from === STAGES.indexOf('floor')) { await goTo(13, 4, 'to the elevator'); await leave(13, 2, 'ch09_floor37', 'up'); }
+    if (plays('floor')) {
+      // ==== the thirty-seventh floor ===========================================================================
+      p = await drive('thirty-seven', (q) => idleOnMap(q) && F(q).ch09_floorIn === true);
+      await d.shot('ch9_62_floor');
+      await touch('turn_1', 'the turnstiles', { until: (q) => idleOnMap(q) && F(q).cleared_ch09_turnstiles === true, timeout: 300000 });
+      p = await probe();
+      check('13 whatever you have', p.snap.money === 0 && !ent(p, 'turn_1'), p.snap.money);
+      await rest('the turnstiles');
+      await goTo(14, 11, 'between the desks');
+      p = await touch('stand_a', 'open plan', { until: (q) => idleOnMap(q) && F(q).cleared_ch09_open_plan === true, timeout: 300000 });
+      await rest('open plan');
+      await touch('cooler', 'the other water cooler');
+      await keep('office');
+    }
+    if (plays('office')) {
+      // ==== Lucky's dad ========================================================================================
+      p = await touch('door', 'knock', { until: (q) => idleOnMap(q) && on(q, 'ch09_office') && F(q).ch09_afterDad === true, timeout: 600000 });
+      check('14 onboarding', seenIndex('lucky', 'You wrote the tutorials.') < seenIndex('dad', 'Somebody had to onboard you.') && seenIndex('dad', 'Sit up.') < seenIndex('phoenix', "My brain thinks you're a coward, sir."));
+      check('14 every pane, still in its frame', !!ent(p, 'window_cracked') && !!ent(p, 'migraine') && !ent(p, 'window'));
+      check('14 Phoenix said it in the fight', d.battleLog.some((b) => b.entry === 'coward_sir'));
+      await d.shot('ch9_63_office');
+      p = await touch('clipping', 'the clipping', { until: (q) => idleOnMap(q) && F(q).ch09_badged === true, timeout: 180000 });
+      check('14 you knew', seenIndex('lucky', 'You knew.') < seenIndex('phoenix', 'My brain thinks I was protecting the set.') && has(p.snap, 'clipping'));
+      check('14 expense it', seenIndex('dad', "I'm proud of you, in a demographic sense.") < seenIndex('dad', 'Expense it.') && has(p.snap, 'vanguard_badge') && p.snap.money === 5, p.snap.money);
+      check('14 stamped', seenIndex('diego', "That's it, man?") < seenIndex('assistant', "That's it."));
+      await rest('Dad');
+      await keep('roof');
+    }
+    if (plays('roof')) {
+      // ==== the roof ===========================================================================================
+      await goTo(17, 3, 'to the stairs');
+      await leave(17, 2, 'ch09_roof', 'up the stairs');
+      p = await drive('the roof', (q) => idleOnMap(q) && F(q).ch09_roofIn === true);
+      await d.shot('ch9_64_roof');
+      await goTo(13, 9, 'to the edge');
+      await press('up');
+      p = await drive('the beam, the billboard and the count', (q) => idleOnMap(q) && on(q, 'ch09_boulevard') && F(q).ch09_shot === true, { timeout: 300000, predFirst: true });
+      const rolls = d.cards.filter((c) => c.type === 'rollcall');
+      check('15 six rows', rolls.length >= 1 && rolls[0].rows.length === 6, rolls);
+      check('15 they took RUN', seenIndex('lucky', 'They took RUN.') < seenIndex('phoenix', "My brain thinks we've never had RUN."));
+      check('15 bill it to retention', seenIndex('dad', 'Bill it to retention.') < seenIndex('phoenix', 'My brain thinks this is the part where we get re-podded.'));
+      check('15 is that a dog', seenIndex('narrator', 'GIG TONIGHT') < seenIndex('operator', 'Hey... is that a dog?'));
+      check('15 one count did it', (await vars()).ch09_count === 1, (await vars()).ch09_count);
+      check('15 nobody asks', seenLine('narrator', 'They do not ask.') && !!ent(p, 'landed') && (await twice()) === '', await twice());
+      await d.shot('ch9_65_landed');
+      await keep('walk');
+    }
+    if (plays('walk')) {
+      // ==== the walk, the couch and the invoice ================================================================
+      const tab = has((await probe()).snap, 'no_tab');
+      await goTo(19, 17, 'left, to Kurt');
+      await goTo(17, 17, 'under the billboard', { settle: false }).catch(() => {});
+      p = await driveIdle('under LUCKY: COME HOME');
+      check('16 the line under it', tab ? !!ent(p, 'home_line') && F(p).ch09_underBillboard === true : !!ent(p, 'home'), { tab });
+      await d.shot('ch9_66_home');
+      await goTo(7, 16, 'to Kurt');
+      await press('left');
+      await sleep(120);
+      await drive('the couch and the invoice', (q) => q.scene === 'Title', { timeout: 300000 });
+      check('17 the lyric', d.cards.some((c) => c.type === 'lyrics' && c.chapter === 9 && c.lines.length === 3));
+      check('17 a fair rate', seenLine('narrator', 'INVOICE. BEAM EXTRACTION. 1 @ $5.') && seenLine('phoenix', "My brain thinks that's a fair rate."));
+      const s = await ev(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.flags && o.flags.ch9Complete) return o; } catch { /* not a save */ } } return null; });
+      check('17 it is written down', !!s && s.money === 0 && s.map === 'ch08_shoulder' && s.inventory.some((e) => e.id === 'invoice_beam'), s && { money: s.money, map: s.map });
       if (s) {
+        const book = s.vars.ledger || (s.vars.stats && s.vars.stats.ledger) || [];
+        check('17 the first line in her column', JSON.stringify(s).includes('BEAM EXTRACTION'), book);
         levels.end = s.party.find((m) => m.id === 'lucky').level;
-        // CONTINUE: the street, the empty frame, and the Tower with its sign on.
-        await ev((save) => { localStorage.clear(); localStorage.setItem('smfos.save.1', JSON.stringify(save)); }, s);
-        await d.boot();
-        p = await drive('CONTINUE', (q) => on(q, 'ch09_boulevard') && idleOnMap(q), { timeout: 60000 });
-        await d.shot('ch9_50_frame');
-        check('11 the frame is empty and the Tower is lit', !!ent(p, 'board_gone') && !!ent(p, 'bolts') && !!ent(p, 'tower_lit') && !ent(p, 'to_units'));
-        await goTo(42, 10, 'to the Tower');
-        await d.shot('ch9_51_tower');
-        await touch('tower_lit', 'the Tower doors', { until: (q) => q.scene === 'Title' });
+        if (process.env.CH9_FIXTURE) writeFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch10_start.json'), `${JSON.stringify(s)}\n`);
       }
     }
     v = v || {};
