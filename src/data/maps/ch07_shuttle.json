@@ -132,15 +132,6 @@
       "script": "ch07_chair"
     },
     {
-      "id": "chair_3",
-      "type": "object",
-      "sprite": "obj_folding_chair",
-      "x": 9,
-      "y": 5,
-      "solid": true,
-      "script": "ch07_chair"
-    },
-    {
       "id": "chair_4",
       "type": "object",
       "sprite": "obj_folding_chair",
@@ -163,15 +154,6 @@
       "type": "object",
       "sprite": "obj_folding_chair",
       "x": 7,
-      "y": 8,
-      "solid": true,
-      "script": "ch07_chair"
-    },
-    {
-      "id": "chair_7",
-      "type": "object",
-      "sprite": "obj_folding_chair",
-      "x": 9,
       "y": 8,
       "solid": true,
       "script": "ch07_chair"

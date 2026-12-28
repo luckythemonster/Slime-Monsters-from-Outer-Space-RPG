@@ -2,8 +2,8 @@
 // Chapter 7, "The Luthier of Debris": the honest playthrough (docs/chapters/CH07_DESIGN.md "Tests").
 // From tests/fixtures/ch07_start.json (a real end-of-Disc-1 save) through CONTINUE on the title screen: the newsreel, the
 // first clause, the cartridge, the bridge, the list, the neck, the lane, LOST AND FOUND, the first pedal, Shannon, the
-// door, the armory, the vault, the four notes, SCENE STUDY, the Repo-Mech and the shuttle. It writes the save Chapter 8
-// starts from (tests/fixtures/ch08_start.json) when CH7_FIXTURE is set. Every step is a key press and every map is walked. A gap is crossed the way the tip says: face it and shout.
+// door, the armory, the vault, the four notes, SCENE STUDY, the Repo-Mech and the shuttle. With CH7_FIXTURE=1 it
+// writes the save Chapter 8 starts from (tests/fixtures/ch08_start.json) and ch07_repo.json for the wrong-path twin. Every step is a key press and every map is walked. A gap is crossed the way the tip says: face it and shout.
 //
 //   node tests/chapter7.mjs                     (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   CH7_FROM=north|west|drift|forge             starts later, on the same save moved on by flags
@@ -124,7 +124,7 @@ async function main() {
     line('ch7_64_a_piece', 'diego', "I'm a piece?"),
     { name: 'ch7_65_repo', when: (p) => fighting(p, 'ch07_repo_mech') },
     { name: 'ch7_66_repo_2', when: (p) => fighting(p, 'ch07_repo_mech', 3) },
-    { name: 'ch7_67_swing', when: (p) => !!(p.battle && p.battle.finale && p.battle.menu && p.battle.menu.kind === 'command') },
+    { name: 'ch7_67_swing', when: (p) => !!(p.battle && p.battle.menu && p.battle.menu.items && p.battle.menu.items.length === 1 && p.battle.menu.items[0].id === 'finale') },
     { name: 'ch7_68_guitar', when: (p) => insertUp(p, 'obj_hubcap_guitar') },
     line('ch7_69_perfect', 'lucky', "It's perfect"),
     line('ch7_70_shuttle', 'narrator', 'Lights come down'),
@@ -136,7 +136,6 @@ async function main() {
     { name: 'ch7_76_two_4as', when: (p) => insertUp(p, 'obj_two_4as') },
     line('ch7_77_knew', 'lucky', 'You knew where he was'),
     line('ch7_78_wrap', 'diego', "It's a wrap"),
-    { name: 'ch7_79_photo', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'photo') },
     { name: 'ch7_80_window', when: (p) => insertUp(p, 'obj_shuttle_window') },
     line('ch7_81_out_there', 'diego', "still out there"),
   ];
@@ -207,6 +206,8 @@ async function main() {
     Object.assign(fixture.vars, { terms: ['void_where', 'all_rights', 'not_for_resale', 'resemblance'], clauses: { ch07_field: laid } });
     fixture.inventory = [...(fixture.inventory || []), { id: 'cartridge_card', qty: 1 }, { id: 'tab_guitar', qty: 1 }];
   }
+  /** Saves other suites start from: tests/fixtures/ch07_repo.json (chapter7_wrong) and ch08_start.json (chapters). */
+  const fixtureOf = async (name, obj) => writeFileSync(path.join(ROOT, 'tests', 'fixtures', `${name}.json`), `${JSON.stringify(obj, null, 2)}\n`);
   /** The save as a stage opens, for a later run to start from. */
   const keep = async (name) => { if (KEEP) { await driveIdle(`keep ${name}`); writeFileSync(path.join(KEEP, `${name}.json`), JSON.stringify(await ev(() => window.__slime.state.toJSON()))); } };
   try {
@@ -400,6 +401,7 @@ async function main() {
     if (plays('repo')) {
     // ==== the Repo-Mech =======================================================================================
     await keep('repo');
+    if (process.env.CH7_FIXTURE) await fixtureOf('ch07_repo', await ev(() => window.__slime.state.toJSON()));
     await ev(() => window.__slime.state.party.healAll());
     await goTo(19, 13, 'to the forge');
     p = await touch('sticky_forge', 'is it done', { until: (q) => idleOnMap(q) && F(q).ch07_repoMech === true && q.scene === 'Explore', timeout: 600000 });
@@ -429,10 +431,10 @@ async function main() {
     check('20 Mike V', F(p).mike5 === true && seenLine('mike_v', 'Mike. The fifth.'));
     await goTo(13, 9, 'the dog');
     await touch('bajonka', 'the end of the chapter', { until: (q) => q.scene === 'Title', timeout: 240000 });
-    check('21 the badge photo, the letter, the end', cards.some((c) => c.type === 'photo') && seenLine('diego', "Man... he's still out there."));
+    check('21 the badge photo, the letter, the end', (await ev(() => (window.__slime.services.ui.lastPhoto || {}).chapter)) === 7 && seenLine('diego', "Man... he's still out there."));
     const s = await ev(() => { try { return JSON.parse(localStorage.getItem('smfos.save.1')); } catch { return null; } });
     check('21 the page is a finished Chapter 7, and broke', !!s && s.chapter === 7 && s.flags.ch7Complete === true && s.money === 0 && s.party.length === 4, s && { chapter: s.chapter, money: s.money });
-    if (s) { levels.end = s.party.find((m) => m.id === 'lucky').level; report.money = s.money; report.scrap = s.scrap; if (process.env.CH7_FIXTURE) writeFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch08_start.json'), `${JSON.stringify(s, null, 2)}\n`); }
+    if (s) { levels.end = s.party.find((m) => m.id === 'lucky').level; report.money = s.money; report.scrap = s.scrap; if (process.env.CH7_FIXTURE) await fixtureOf('ch08_start', s); }
     }
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

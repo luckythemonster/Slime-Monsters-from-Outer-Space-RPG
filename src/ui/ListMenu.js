@@ -123,12 +123,12 @@ export default class ListMenu {
     return this.top !== before;
   }
 
-  _firstEnabled(start) {
+  _firstEnabled(start, gray = true) {
     const n = this.items.length;
     start = ((start % n) + n) % n;
     for (let k = 0; k < n; k++) {
       const i = (start + k) % n;
-      if (!this.items[i].disabled) return i;
+      if (!this.items[i].disabled && (gray || !this.items[i].gray)) return i;
     }
     return start; // everything disabled: leave the cursor where it is
   }
@@ -179,7 +179,7 @@ export default class ListMenu {
     if (ui.autoAdvance) {
       this._auto = ui.time.delayedCall(AUTO_MS, () => {
         this._auto = null;
-        if (this.state === 'open') this._choose(this._firstEnabled(ui.chooseIndex | 0));
+        if (this.state === 'open') this._choose(this._firstEnabled(ui.chooseIndex | 0, false));
       });
     }
   }

@@ -341,7 +341,7 @@ Rules:
   stays there, the way `words` does.
 - `"drift": 3` on an entity sends it across the map at that many px a second (negative goes left), coming round again.
 - `"winSting": "quiet"` plays the four-chord win sting at a third of the volume on every fight started on the map (the Library).
-- `"next": [{ "if": "flags.ch04_midpoint && !flags.ch04_sawJudges", "hint": "Main Stage: the door top right.", "at": [30, 2] }, ...]` is the NEXT line (`src/engine/NextLine.js`): the first entry whose `if` holds is shown at the foot of the screen as NEXT: and its hint, and a yellow arrow bobs over `at`. It shows only while the player is in control and not while a `solo` is on. A hint fits two lines of 30 columns with NEXT: in front of it; `tests/data.test.mjs` checks that and that Chapter 4's route says something at every step. `"hint": null` says nothing on purpose.
+- `"next": [{ "if": "flags.ch04_midpoint && !flags.ch04_sawJudges", "hint": "Main Stage: the door top right.", "at": [30, 2] }, ...]` is the NEXT line (`src/engine/NextLine.js`): the first entry whose `if` holds (and, with `"gap": "<id>"`, while some of that gap is open) is shown at the foot of the screen as NEXT: and its hint, and a yellow arrow bobs over `at`. It shows only while the player is in control and not while a `solo` is on. A hint fits two lines of 30 columns with NEXT: in front of it; `tests/data.test.mjs` checks that and that Chapter 4's route says something at every step. `"hint": null` says nothing on purpose.
 - `"variants": [{ "if": "flags.ch05_day29", "legend": { "~": null, ".": "wood_floor_clean" } }]` is the same room on another day: while `if` holds when the map loads, those legend characters draw another tile, or nothing (`mapToday` in `MapLoader.js`).
 - `"slow": "<condition>"` is a map walked at half speed while it holds, with no running and no pouring.
 - `"overlay"` may be a list. The first whose `condition` holds is drawn, and `"keep": "player"` leaves the leader in their own color over it.
@@ -362,7 +362,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | Command | Meaning |
 |---|---|
 | `{"say": "text", "who": "phoenix", "portrait": "phoenix_tired"}` | Dialogue box. `who` = character id (name tag + default portrait) or `"narrator"` (caption-style box, no tag) or `"ryan_caption"` (Ryan's rigid square internal caption). `portrait` optional override. `"small": true` sets the line in small type (a speaker whose record says `small` always whispers, like PAGE); `"at": "pile"` hangs a whisper balloon over that entity's head wherever the camera is (the potatoes, whose speaker record has `"window": "whisper"`). A speaker whose record says `"face": "word"` (Sticky) speaks in the word face: the comic's sound-effect lettering, yellow on a dark edge, and no portrait. A worn piece's `portraitAs` and `portraitStrip` change the default portrait (section 8.3). `"window": "tip"` is the onboarding window: beige rule and text, no tag, no portrait, no blips; every tutorial and how-to line uses it (`"ff"` and `"caption"` force the other two families; `"subtitle"` is the caption box, wide and in the lower third, for a line said in a language only the player reads, and a speaker record can carry it: Pete). Text markup: `\n` newline, `{pause:300}`, `{speed:fast|slow|instant}`, `{color:pink}` … `{/color}`, `{shake}` … `{/shake}`. Box auto-paginates on overflow, and a page ends after a sentence or a clause when one fits, never with a word or two left for the last page. The box sits at the foot of the screen, or at the top (y 28) when the lower one would hide the speaker, the player or the band and the upper one would hide less (`EventRunner.placeFor`). With nobody on screen it sits at the foot; `"box": "top"` or `"bottom"` decides by hand. |
-| `{"choice": [{"text": "Yes", "then": [ … ]}, {"text": "No", "then": [ … ]}], "cancelIndex": 1}` | Choice menu under the dialogue box. An option may carry `"if"` (hidden when false), or `"disabled": true` with a `"hint"`: it is drawn gray and the cursor steps over it ([Read it]). `"loud": n` is what the option costs in a room that is listening: pips beside it, and the letters light before `then`. `cancelIndex` is the option `cancel` picks; without it the menu cannot be cancelled. |
+| `{"choice": [{"text": "Yes", "then": [ … ]}, {"text": "No", "then": [ … ]}], "cancelIndex": 1}` | Choice menu under the dialogue box. An option may carry `"if"` (hidden when false), or `"disabled": true` with a `"hint"`: it is drawn gray and the cursor steps over it ([Read it]). `"gray": true` with a `"hint"` is drawn the same way and the cursor stops on it, so its hint can be read; confirm does nothing there. `"loud": n` is what the option costs in a room that is listening: pips beside it, and the letters light before `then`. `cancelIndex` is the option `cancel` picks; without it the menu cannot be cancelled. |
 | `{"if": "<condition>", "then": [ … ], "else": [ … ]}` | Branch (section 5.3). |
 | `{"set": {"flags.metPhoenix": true, "vars.coffeeCount": 2}}` | Assign into GameState. Dotted paths. |
 | `{"inc": {"vars.coffeeCount": 1}}` | Increment. |
@@ -436,6 +436,10 @@ Chapter 7 adds these.
 | `{"newsreel": "start"}`, `{"newsreel": {"card": "THEY RODE FREE!", "ms": 1400}}`, `{"newsreel": {"shot": "rail_car", "at": [12, 7], "to": [18, 7], "ms": 2200, "without": []}}`, `{"newsreel": "burn"}` | The film: the game's own maps in gray, cards between, and the burn that ends it. A shot loads a map without entering it, so nothing on it counts as visited. |
 | `{"weld": true}` / `{"weld": {"guided": ["transistor", "transistor", "pot"], "to": "phoenix"}}` / `{"weld": {"mark": "phoenix"}}` | The forge page. / The first pedal: those parts and no others, then onto that member's board. `flags.ch07_cleanJoint` is whether SOLDER was on the hammer. / That member's instrument goes up a mark for nothing. |
 | `{"give": {"scrap": 4, "part": "diode"}}` | SCRAP and pedal parts. `part` can be `{ "blank": 2, "pot": 1 }`. |
+| `{"read": {"doc": "committee", "from": 1, "to": 4, "stage": {"2": "ch07_read_2"}}}` | A document from `src/data/agreement.json` as pages, read to the end. `stage` runs a script behind a page the first time it is turned to. `{"read": "agreement"}` is Bajonka's, which can be put down; `{"read": "hide"}` takes a held page away. |
+| `{"edge": "#d8c8a8"}` / `{"edge": null}` | A thin line of color around the screen, and off. |
+| `{"songThin": 2}` | The playing song gives up that many voices, from its `thin` list. 0 is all of them. |
+| `{"sfx": {"id": "page_turn", "semis": -3}}` | A sound, that many semitones up or down. |
 
 ### 5.2 Script hooks
 
@@ -925,6 +929,23 @@ sound. `tests/battlefx.mjs` plays them all. To watch one, open the debug menu in
   spaces, and `vars.circuits` is what has a name because it was played. `chainFx` works a board out left to right, once a fight, and
   `setup.js` puts it on the combatant (`pedals`). A RIG piece in the slot switches the board off. A pedal of the wrong parts is ATK +1
   and one of the thirteen, drawn again every fight.
+- **Tier 3.** A node of tier 3 costs three jammies and opens in Chapter 7. A branch with `tiersOpen` opens a tier later
+  (SYNTH: 2 in Chapter 8, 3 in 9, 4 in 10). FOUR NOTES (`four_notes`) is given: one
+  note a turn, each worth 5% to the band until the fight ends, four at most.
+- **A second sticker.** Equipment with `"stickers": 2` opens the slot `sticker2` on whoever plays it. Taking the instrument off puts
+  the second sticker back in the bag.
+- **Putting something on in the fight.** `model.equipNow(who, itemId)` puts a piece in an empty slot for the rest of the battle and
+  emits `equip`; the scene opens the EQUIP row over the fight (`BattleHUD.equipRow`). A battle never writes what anyone wears:
+  the map script does it after the win (`give` with `equip`).
+- **The swing.** `setFinale({ who, name, pow, style, word })` is the one-line window. `style` names the animation and `word` the
+  letters it lands on. A move with `"crit": true` is always a crit.
+- **A floor under the Toon.** `model.meterFloor` is the lowest the meter goes in that fight.
+- **`thin`** is an event: the battle song gives up voices, as `songThin` does on the map.
+- **ACCEPTED.** The trait `accepts` stamps a clause the enemy has heard before. `ch07_repo_mech` keeps the HUBCAP bar, the walker's
+  notices and the birth; `ch07_scene_study` keeps the slip (`vars.ch07_sceneOrder`) and reads who landed a hit from `target.lastBy`.
+- **Four on the front line** stand at x 100, 44, 156 and 212. A 96 px enemy stands at x 176 with its smaller company on its left.
+- **READ** (`Agreement.js`, `agreement.json`, `src/ui/AgreementPage.js`) is a row on the save clipboard once `flags.ch07_readIt` is set.
+  The pages are made from the save. The first time the last one is turned to, `ch07_rider` runs with the page held.
 - **WELD** is a row on the save clipboard while Sticky is in the band and `flags.ch07_weldOn` is set. A piece of equipment with
   `"weld": { "mark", "next", "cost" }` can go up. With no `next` it goes no higher yet.
 

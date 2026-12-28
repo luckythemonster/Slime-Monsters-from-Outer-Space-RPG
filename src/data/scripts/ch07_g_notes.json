@@ -157,6 +157,7 @@
     { "face": { "who": "diego", "toward": "player" } },
     { "say": "It's so ugly, man.", "who": "diego" },
     { "say": "It's perfect.", "who": "lucky", "portrait": "lucky_smile" },
+    { "give": { "item": "hubcap_guitar", "equip": "lucky", "toast": "Lucky has a guitar." } },
     { "wait": 500},
     { "fieldStatus": { "who": "lucky", "clear": true } },
     { "sprite": { "who": "player", "sheet": "lucky", "wipe": 5, "ms": 1600} },

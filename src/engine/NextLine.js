@@ -2,12 +2,14 @@
 //
 // A map may carry `"next": [{ "if": "<condition>", "hint": "<words>", "at": [x, y] }, ...]`. The first entry whose
 // condition holds (an entry with no `if` always holds) is shown as one line, NEXT: <hint>, and a yellow arrow bobs
-// over `at` when that tile is on the map. With no entry that holds, nothing shows. Like the interact hints it hides
+// over `at` when that tile is on the map. `"gap": "<id>"` is one more
+// condition: some of that gap is still open. With no entry that holds, nothing shows. Like the interact hints it hides
 // whenever the player is not in control. It is the game talking to the player, not anyone in the room, the same
 // voice as the kitchen's strip (engine/Solo.js), which owns the foot of the screen while it is up.
 import { TILE, DEPTH, WIDTH, HEIGHT } from '../config.js';
 import { COLORS, FONT_SIZE, LINE_H, textStyle } from '../ui/theme.js';
 import { evaluate } from './Conditions.js';
+import { gapOpen } from './Clause.js';
 
 /** Columns of the field font (8 px a letter) across the strip, after its margins. */
 const COLS = 30;
@@ -23,6 +25,7 @@ export function nextFor(mapDef, state) {
   for (const e of list) {
     let ok = true;
     if (e.if !== undefined) { try { ok = !!evaluate(e.if, state); } catch { ok = false; } }
+    if (ok && e.gap && !gapOpen(state, mapDef, e.gap)) ok = false;
     if (ok) return e.hint ? e : null; // `"hint": null` says nothing, on purpose
   }
   return null;

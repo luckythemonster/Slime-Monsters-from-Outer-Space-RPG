@@ -107,7 +107,7 @@
       { "say": "It does not say.", "who": "narrator" },
       { "wait": 700},
       { "set": { "flags.ch07_notwithstanding": true} },
-      { "sfx": "clause_land" },
+      { "sfx": "clause_solid" },
       { "say": "Lucky writes it down. It goes between things. A line can hold three clauses now, if you have the Breath.", "who": "narrator", "window": "tip" }
     ] },
     { "face": { "who": "phoenix", "dir": "up" } },

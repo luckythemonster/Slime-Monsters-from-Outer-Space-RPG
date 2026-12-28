@@ -324,15 +324,15 @@ export class EventRunner {
 
   /**
    * {"choice": [{"text", "then", "disabled": true, "hint": "...", "if": "<condition>"}]}. A `disabled` option is drawn
-   * gray and cannot be chosen; its `hint` shows under the menu ([Read it], on the clipboard). An option whose `if`
-   * is false is left out. `"loud": n` is what the option costs in letters while the room is listening (engine/Noise.js):
+   * gray and cannot be chosen; its `hint` shows under the menu ([Read it], on the clipboard). A `gray`
+   * one cannot be chosen either, but the cursor stops on it, so its hint is read. An option whose `if` is false is left out. `"loud": n` is what the option costs in letters while the room is listening (engine/Noise.js):
    * the price is drawn beside it, and the letters light before its `then` runs.
    */
   async cmd_choice(all, cmd, ctx) {
     const options = all.filter((o) => o.if === undefined || evaluate(o.if, this.state));
     const listening = typeof this.explore.noiseRec === 'function' && !!this.explore.noiseRec();
-    const rich = options.some((o) => o.disabled || o.hint || (listening && o.loud));
-    const rows = options.map((o) => (rich ? { label: this.text(o.text), disabled: !!o.disabled, hint: o.hint ? this.text(o.hint) : undefined, loud: listening ? o.loud : undefined } : this.text(o.text)));
+    const rich = options.some((o) => o.disabled || o.gray || o.hint || (listening && o.loud));
+    const rows = options.map((o) => (rich ? { label: this.text(o.text), disabled: !!o.disabled, gray: !!o.gray, hint: o.hint ? this.text(o.hint) : undefined, loud: listening ? o.loud : undefined } : this.text(o.text)));
     const idx = await this.ui.choice(rows, { cancelIndex: cmd.cancelIndex ?? -1 });
     const opt = options[idx];
     if (opt && opt.loud && listening) await this.explore.loudAct(opt.loud);

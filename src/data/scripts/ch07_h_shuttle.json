@@ -18,6 +18,9 @@
   ],
 
   "ch07_inside": [
+    { "move": { "who": "sticky", "to": { "x": 9, "y": 10 } } },
+    { "move": { "who": "diego", "to": { "x": 13, "y": 10 } } },
+    { "move": { "who": "phoenix", "to": { "x": 11, "y": 10 } } },
     { "wait": 400},
     { "camera": { "pan": { "x": 128, "y": 112, "ms": 700} } },
     { "say": "Inside: a Committee of two, and six empty chairs.", "who": "narrator" },
@@ -45,8 +48,8 @@
     { "wait": 700},
     { "say": "Everything stops. Lucky's hand goes up, the way it did before.", "who": "narrator" },
     { "choice": [
-      { "text": "Slap it", "disabled": true, "hint": "They're hungry." },
-      { "text": "Sign it", "disabled": true, "hint": "Not again." },
+      { "text": "Slap it", "gray": true, "hint": "They're hungry." },
+      { "text": "Sign it", "gray": true, "hint": "Not again." },
       { "text": "Read it", "then": [ { "run": "ch07_read" } ] }
     ], "cancelIndex": 2 }
   ],
@@ -87,6 +90,12 @@
       { "set": { "flags.ch07_readIt": true, "vars.ch07_saves": "vars.saveCount + 0" } },
       { "party": { "heal": true} },
       { "refresh": true},
+      { "move": { "who": "sticky", "to": { "x": 13, "y": 5 }, "speed": "run" } },
+      { "face": { "who": "sticky", "dir": "right" } },
+      { "move": { "who": "diego", "to": { "x": 15, "y": 5 }, "speed": "run" } },
+      { "face": { "who": "diego", "dir": "up" } },
+      { "move": { "who": "phoenix", "to": { "x": 14, "y": 6 }, "speed": "run" } },
+      { "face": { "who": "phoenix", "dir": "up" } },
       { "sfx": "cloth_pat" }
     ] },
     { "say": "The sandwiches are free. The band eats all of them, off to one side.", "who": "narrator" },

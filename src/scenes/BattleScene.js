@@ -592,16 +592,16 @@ export default class BattleScene extends Phaser.Scene {
   /**
    * The band on the stage. The drummer is on the riser upstage, x 160, feet y 64: AUTO Ryan in Chapter 1, Warner
    * from Chapter 2 whether the player has him or not. The others stand on the front line, feet y 84. With no
-   * drummer: one at x 128; two at 104 and 152; three with the first (Lucky) centre at 128, then 72 and 184. With the
-   * drummer, the front line opens around the riser so nobody stands in front of the kit: 104, then 48, then 208.
+   * drummer: one at x 128; two at 104 and 152; three with the first (Lucky) centre at 128, then 72 and 184;
+   * four at 100, 44, 156 and 212 (Shannon, in Chapter 7). With the drummer, the front line opens around the riser so nobody stands in front of the kit: 104, then 48, then 208.
    */
   partySlot(c) {
     const members = this.model.party().filter((m) => m.present);
     const atKit = (m) => m.auto || !!(m.traits && m.traits.drummer);
     if (atKit(c)) return { x: RISER_X, y: RISER_Y };
     const front = members.filter((m) => !atKit(m));
-    const n = Math.min(3, Math.max(1, front.length));
-    const xs = members.some(atKit) ? [104, 48, 208].slice(0, n) : { 1: [128], 2: [104, 152], 3: [128, 72, 184] }[n];
+    const n = Math.min(4, Math.max(1, front.length));
+    const xs = members.some(atKit) ? [104, 48, 208].slice(0, n) : { 1: [128], 2: [104, 152], 3: [128, 72, 184], 4: [100, 44, 156, 212] }[n];
     const i = Math.max(0, Math.min(xs.length - 1, front.indexOf(c)));
     return { x: xs[i], y: STAGE_Y };
   }
@@ -653,7 +653,7 @@ export default class BattleScene extends Phaser.Scene {
     }
     const list = standing.filter((c) => !(c.traits && (c.traits.offMenu || c.traits.backWall)));
     const sizes = list.map((c) => c.size || 32);
-    const known = { '32': [128], '32,32': [80, 176], '32,32,32': [62, 128, 194], '48': [128], '48,32': [104, 194], '64': [128], '64,48': [92, 188], '48,32,32': [68, 146, 206], '48,48,48': [56, 128, 200], '32,48,32': [50, 128, 206], '48,48': [80, 176] };
+    const known = { '32': [128], '32,32': [80, 176], '32,32,32': [62, 128, 194], '48': [128], '48,32': [104, 194], '64': [128], '64,48': [92, 188], '48,32,32': [68, 146, 206], '48,48,48': [56, 128, 200], '32,48,32': [50, 128, 206], '48,48': [80, 176], '96': [176], '96,32': [176, 72], '96,32,32': [176, 40, 92], '96,32,32,32': [184, 28, 68, 108] };
     let centers = known[sizes.join(',')];
     if (!centers) {
       const n = Math.max(1, list.length);

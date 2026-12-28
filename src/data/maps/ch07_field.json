@@ -149,15 +149,29 @@
       ]
     },
     {
-      "if": "!flags.ch07_neck && !flags.ch07_hubcap",
-      "hint": "The neck is north. The circle is west."
+      "if": "!flags.ch07_neck",
+      "gap": "north",
+      "hint": "The neck: cross east, go up, and SHOUT west.",
+      "at": [
+        36,
+        4
+      ]
     },
     {
       "if": "!flags.ch07_neck",
-      "hint": "The neck: the rock to the north.",
+      "hint": "The neck: on the rock up north.",
       "at": [
-        24,
+        20,
         4
+      ]
+    },
+    {
+      "if": "!flags.ch07_hubcap",
+      "gap": "home_w",
+      "hint": "The circle: SHOUT west, past the couch.",
+      "at": [
+        13,
+        15
       ]
     },
     {

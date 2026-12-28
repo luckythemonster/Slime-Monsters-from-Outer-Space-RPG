@@ -4719,7 +4719,7 @@
   "repo_mech": {
     "name": "THE REPO-MECH", "sprite": "repo_mech_map", "battleSprite": "repo_mech_b", "size": 96, "boss": true, "minHp": 1,
     "stats": {"hp": 3200, "atk": 46, "def": 20, "spd": 9}, "xp": 0, "money": 0, "weak": [], "resist": [],
-    "traits": {"accepts": true},
+    "traits": {"accepts": true, "sink": 32},
     "scan": "My brain thinks it's here for the couch.",
     "skills": {
       "stomp": {"name": "Stomp", "freq": "PHYS", "pow": 110, "text": "A foot the size of a van comes down on {target}."},

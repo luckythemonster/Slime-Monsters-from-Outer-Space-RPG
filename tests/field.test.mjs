@@ -32,7 +32,8 @@ import { lyricChoices, lyricOf, writeLyric, lyricsPage } from '../src/engine/Lyr
 import { longboxPage } from '../src/engine/Longbox.js';
 import { plateFor, defaultOrder, validOrder, writeSetlist, setlistOf, songOfRound } from '../src/engine/Setlist.js';
 import { bankOf, clauseOf, learnClause, pastDue, twoRows } from '../src/engine/Terms.js';
-import { BreathClock, blocksOf, breathNow, canShout, gapsOf, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../src/engine/Clause.js';
+import { BreathClock, blocksOf, breathNow, canShout, gapEnds, gapsOf, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../src/engine/Clause.js';
+import { nextFor } from '../src/engine/NextLine.js';
 import { mapSize } from '../src/engine/MapLoader.js';
 import { ensureCrateVars, crateView, sawRecords, keepRecord, crateCount } from '../src/engine/Crates.js';
 
@@ -729,6 +730,30 @@ group('terms: Breath on the map', (check) => {
   check(clock.tick(500, true, L, terms.riffs) && L.breath === 3, 'a second of standing still is a point');
   for (let i = 0; i < 20; i++) clock.tick(1000, true, L, terms.riffs);
   check(L.breath === null, 'up to full, and then it is null again');
+});
+
+group('terms: the field says which way to walk, a bridge at a time', (check) => {
+  const maps = Object.fromEntries(readdirSync(path.join(DATA, 'maps')).map((f) => [f.replace('.json', ''), { ...readJson(path.join('maps', f)), id: f.replace('.json', '') }]));
+  const map = maps.ch07_field;
+  const s = new GameState(gameData, null).newGame();
+  s.map = 'ch07_field';
+  for (const f of ['termsOn', 'saved', 'cartridge', 'across', 'list']) s.set(`flags.ch07_${f}`, true);
+  const next = () => nextFor(map, s);
+  check(/cross east, go up/.test(next().hint) && next().at.join() === '36,4', `the neck, by the way there (${next().hint})`);
+  s.vars.clauses = { ch07_field: { north: [{ id: 'resemblance', x: 26, n: 10, dir: 1 }] } };
+  check(next().at.join() === '20,4', `then the neck itself (${next().hint})`);
+  s.flags.ch07_neck = true;
+  check(next().at.join() === '13,15', `the circle: the edge to shout from (${next().hint})`);
+  s.vars.clauses.ch07_field.home_w = [{ id: 'void_where', x: 7, n: 6, dir: -1 }];
+  check(next().at.join() === '1,14', `then the lane (${next().hint})`);
+  for (const [id, m] of Object.entries(maps)) for (const e of m.next || []) if (e.gap) check(gapsOf(m).some((g) => g.id === e.gap), `${id}: NEXT names a gap that is there (${e.gap})`);
+  // The marks: both ends of what is open, and a pier moves one of them.
+  const ends = (g) => gapEnds(s, map).filter((q) => q.y === g.y && q.x >= g.x0 && q.x <= g.x1).map((q) => `${q.x}:${q.dir}`).join(' ');
+  const east = gapsOf(map).find((g) => g.id === 'home_e');
+  check(ends(east) === '29:1 35:-1', `an open gap is marked at both ends (${ends(east)})`);
+  s.vars.clauses.ch07_field.home_e = [{ id: 'not_for_resale', x: 29, n: 4, dir: 1 }];
+  check(ends(east) === '33:1 35:-1', `and from the end of a pier (${ends(east)})`);
+  check(ends(gapsOf(map).find((g) => g.id === 'north')) === '', 'a bridge is not marked');
 });
 
 group('terms: every gap can be crossed with the smallest bank', (check) => {
