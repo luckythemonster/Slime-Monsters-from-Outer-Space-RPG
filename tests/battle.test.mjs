@@ -239,7 +239,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 96, `riff entries (Chapter 7's CYAN and Shannon's two + five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 115, `riff entries (Chapter 7's CYAN, Shannon's two, seventeen on tier 3 and SYNTH, Fine Print and REPOSSESS + five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -1304,7 +1304,7 @@ group('ch2: PRACTICE (the fourteen tier 1 nodes)', (check) => {
       else check(PASSIVES.includes(n.passive), `${n.id}: passive ${n.passive} is one the model knows`);
     }
   }
-  check(nodes === 22, `twenty-two tier 1 nodes (the fourteen, TALK's two and Sticky's six from Chapter 3): ${nodes}`);
+  check(nodes === 24, `twenty-four tier 1 nodes (the fourteen, TALK's two and Sticky's six from Chapter 3, SYNTH's two): ${nodes}`);
 
   // A node riff is not in the RIFF list until its node is owned.
   const plain = model({ party: [seed('lucky', 9)], enemyIds: big, rng: calmRng });
@@ -5326,7 +5326,7 @@ group('ch6: what the fights cost', (check) => {
 
 group('covers: one slot, five moves (docs/PROGRESSION.md "Covers")', (check) => {
   const riffs = data.riffs;
-  check(allCovers(riffs).join() === 'siren,shhhh,swing,audit,deductible' && allCovers(riffs).every((id) => !riffs[id].level && !riffs[id].node && data.encounters[riffs[id].cover.from]), 'five covers, one a chapter from 2 to 6, each from a fight that exists, none in a tree');
+  check(allCovers(riffs).join() === 'siren,shhhh,swing,audit,deductible,repossess' && allCovers(riffs).every((id) => !riffs[id].level && !riffs[id].node && data.encounters[riffs[id].cover.from]), 'six covers, one a chapter from 2 to 7, each from a fight that exists, none in a tree');
   // The slot: the cover is on the list of whoever plays it, and nobody else's.
   const band = () => [seed('lucky', 12), seed('phoenix', 12), seed('diego', 12), ST(12)];
   const none = ch3({ party: band(), enemyIds: ['goose'] });
@@ -5570,6 +5570,148 @@ group('Chapter 7: the pedalboard, Shannon, CYAN on and off', (check) => {
   const foe = s.enemies()[0];
   s.act('shannon', { cmd: 'riff', riff: 'projection', target: foe.uid });
   check(hasStatus(foe, 'HECKLED') || foe.ko, 'Projection heckles');
+});
+
+group('Chapter 7: tier 3, SYNTH, FOUR NOTES, Fine Print, REPOSSESS', (check) => {
+  const terms = readJson(path.join(DATA, 'terms.json'));
+  const dummy = (over = {}) => ({ ...enemies.drone, name: 'Dummy', stats: { hp: 9000, atk: 30, def: 20, spd: 1 }, weak: [], resist: [], traits: {}, armored: false, ai: [{ do: 'poke', target: 'random' }], skills: { poke: { name: 'Poke', freq: 'PHYS', pow: 60 } }, ...over });
+  const d7 = { ...data, terms, enemies: { ...enemies, t_a: dummy(), t_boss: dummy({ boss: true }), t_fast: dummy({ stats: { hp: 9000, atk: 1, def: 0, spd: 200 } }) } };
+  d7.makeSeed = (id, member = {}, opts = {}) => partySeed(d7, id, member, opts);
+  const bank = ['void_where', 'all_rights', 'not_for_resale', 'resemblance'];
+  const who = (id, nodes = [], equip = {}) => { const x = partySeed(d7, id, { level: 21, nodes, equip }); x.amp = x.maxAmp = 60; return x; };
+  const fight = ({ party, enemyIds = ['t_a', 't_a'], flags = {}, rng = calmRng, vars = {} }) => {
+    const m = new BattleModel({ encounter: { enemies: enemyIds }, party, data: d7, rng, flags, vars: { terms: [...bank], ...vars }, money: 0 });
+    m.start();
+    return m;
+  };
+  const mine = (m, id) => playUntil(m, (mm, t) => t.needsInput && t.actor.id === id);
+  const riff = (m, id, name, target = m.enemies()[0].uid) => { mine(m, id); const at = m.events.length; const ok = m.act(id, { cmd: 'riff', riff: name, target }); return { ok, at, dmg: ofType(m, 'damage', at).filter((e) => !e.miss) }; };
+  // Lucky.
+  const guitar = { instrument: 'hubcap_guitar' };
+  let m = fight({ party: [who('lucky', ['plasma_strings', 'laser_bomb', 'coagulate'], guitar), who('phoenix')] });
+  riff(m, 'lucky', 'plasma_strings');
+  check(hasStatus(m.enemies()[0], 'FRAYED') && m.eff(m.enemies()[0]).def === 15, 'Plasma Strings takes a quarter of its DEF');
+  check(riff(m, 'lucky', 'laser_bomb').dmg.length === 2, 'a Laser Bomb is for everybody');
+  mine(m, 'lucky');
+  m.damage(m.find('phoenix'), 9999, { scripted: true });
+  m.act('lucky', { cmd: 'riff', riff: 'coagulate', target: 'phoenix' });
+  check(!m.find('phoenix').ko && m.find('phoenix').hp === Math.floor(m.find('phoenix').maxHp * 0.4) && hasStatus(m.find('phoenix'), 'COATED'), 'Coagulate: up at 40%, coated');
+  const T = { ch07_termsOn: true };
+  m = fight({ party: [who('lucky', ['boilerplate', 'banter', 'second_verse'], { instrument: null })], flags: T });
+  mine(m, 'lucky');
+  check(m.find('lucky').maxBreath === 13, `Boilerplate is a VOICE node, and a point of Breath (${m.find('lucky').maxBreath})`);
+  check(m.riffMenu('lucky').find((r) => r.id === 'second_verse').reason === 'There was no first one.', 'there is no Second Verse before a first');
+  let at = m.events.length;
+  m.act('lucky', { cmd: 'terms', clauses: ['void_where'], target: m.enemies()[1].uid });
+  check(ofType(m, 'damage', at).length === 2, 'Boilerplate: five words, everybody');
+  const b = riff(m, 'lucky', 'banter');
+  mine(m, 'lucky');
+  const verse = m.riffMenu('lucky').find((r) => r.id === 'second_verse');
+  check(b.ok && verse.cost === 2 && verse.target === 'enemy' && !verse.disabled, `Second Verse is Banter at half (${verse.cost})`);
+  const br = m.find('lucky').breath;
+  check(m.act('lucky', { cmd: 'riff', riff: 'second_verse', target: m.enemies()[1].uid }) && hasStatus(m.enemies()[1], 'HECKLED') && m.find('lucky').breath === br - 2, 'and it lands');
+  m = fight({ party: [who('lucky', ['angry_cat'])], enemyIds: ['t_a'] });
+  riff(m, 'lucky', 'bristle');
+  at = m.events.length;
+  mine(m, 'lucky');
+  check(ofType(m, 'damage', at).some((e) => e.source === 'counter' && e.target === m.enemies()[0].uid), 'Angry Cat: BRISTLING, Lucky hits back');
+  // Phoenix.
+  const bass = (equip) => { const x = fight({ party: [who('phoenix', [], equip)] }); x.find('phoenix').atk = 60; return riff(x, 'phoenix', 'root_note').dmg[0].amount; };
+  const [onBass, onSynth] = [bass({ instrument: 'bass_guitar' in equipment ? 'bass_guitar' : null }), bass({ instrument: 'salvaged_synth' })];
+  check(onSynth < onBass && onSynth >= Math.floor(onBass * 0.7), `BASS on the synth is three quarters (${onBass} to ${onSynth})`);
+  m = fight({ party: [who('phoenix', ['four_notes'], { instrument: 'salvaged_synth' }), who('diego')] });
+  mine(m, 'phoenix');
+  check(m.riffMenu('phoenix').find((r) => r.id === 'root_note').desc.startsWith('(transposed)'), 'and the menu says so');
+  for (let i = 0; i < 4; i++) check(riff(m, 'phoenix', 'four_notes').ok && m.notes === i + 1, `note ${i + 1}`);
+  mine(m, 'phoenix');
+  check(m.riffMenu('phoenix').find((r) => r.id === 'four_notes').reason === "That's all there is." && !m.act('phoenix', { cmd: 'riff', riff: 'four_notes' }), "that's all there is");
+  const strum = (notes) => { const x = fight({ party: [who('diego')] }); x.notes = notes; mine(x, 'diego'); const i = x.events.length; x.act('diego', { cmd: 'strum', target: x.enemies()[0].uid }); return ofType(x, 'damage', i)[0].amount; };
+  check(Math.abs(strum(4) / strum(0) - 1.2) < 0.04, `four notes are 20% for the whole band (${strum(0)} to ${strum(4)})`);
+  m = fight({ party: [who('phoenix', ['arpeggio', 'patch', 'overthink']), who('diego')], enemyIds: ['t_a', 't_a', 't_a'] });
+  check(new Set(riff(m, 'phoenix', 'arpeggio').dmg.map((e) => e.target)).size === 3, 'Arpeggio goes round them');
+  mine(m, 'phoenix'); m.find('diego').amp = 0; m.act('phoenix', { cmd: 'riff', riff: 'patch', target: 'diego' });
+  check(m.find('diego').amp === 6, 'Patch: six AMP');
+  riff(m, 'phoenix', 'overthink');
+  mine(m, 'phoenix');
+  const rd = m.round;
+  m.act('phoenix', { cmd: 'strum' });
+  const next = m.advance();
+  check(next.actor.id === 'phoenix' && next.needsInput && m.round === rd, 'Overthink: two turns');
+  m.act('phoenix', { cmd: 'strum' });
+  check(m.advance().actor.id !== 'phoenix', 'and not three');
+  m = fight({ party: [who('phoenix', ['root_fifth', 'low_end', 'its_a_mistake']), who('diego')] });
+  check(riff(m, 'diego', 'heavy').dmg.length === 2, 'Root, Fifth follows a riff');
+  mine(m, 'phoenix'); m.act('phoenix', { cmd: 'riff', riff: 'root_note', target: m.enemies()[0].uid });
+  check(m.enemies()[0].rumble === true, 'Low End leaves the floor moving');
+  mine(m, 'diego');
+  m.rng = failRng; const amp = m.find('diego').amp; const toon = m.meter;
+  m.act('diego', { cmd: 'riff', riff: 'heavy', target: m.enemies()[0].uid });
+  check(m.find('diego').amp === amp - 2 && m.meter >= toon + 6, "It's a Mistake: half the AMP and a laugh");
+  // Diego.
+  m = fight({ party: [who('diego', ['feedback_loop', 'wah', 'chill', 'real_estate', 'man', 'load_bearing']), who('phoenix')], enemyIds: ['t_a'] });
+  check(riff(m, 'diego', 'feedback_loop').dmg.length === 2, 'Feedback Loop: twice');
+  riff(m, 'diego', 'wah');
+  at = m.events.length;
+  mine(m, 'diego');
+  check(ofType(m, 'damage', at).filter((e) => e.source === 'skill').every((e) => e.miss) && !hasStatus(m.enemies()[0], 'WAH'), 'Wah: its next attack misses, once');
+  m.act('diego', { cmd: 'riff', riff: 'chill', target: m.enemies()[0].uid });
+  at = m.events.length;
+  mine(m, 'diego');
+  check(ofType(m, 'skip', at).some((e) => e.reason === 'CHILL'), 'Chill: it will get to it');
+  m.inflict(m.enemies()[0], 'BASS_UP', 3);
+  m.act('diego', { cmd: 'riff', riff: 'real_estate', target: m.enemies()[0].uid });
+  check(!hasStatus(m.enemies()[0], 'BASS_UP') && !m.inflict(m.enemies()[0], 'BASS_UP', 3), 'Real Estate: off the market');
+  mine(m, 'diego');
+  check(m.act('diego', { cmd: 'riff', riff: 'man', target: m.enemies()[0].uid }) && m.advance().actor.id === 'diego' && m.riffMenu('diego').find((r) => r.id === 'man').disabled, 'Man. It is still his turn');
+  m = fight({ party: [who('phoenix'), who('diego', ['load_bearing'])], enemyIds: ['t_fast', 't_fast'] });
+  mine(m, 'diego');
+  const first = ofType(m, 'damage').filter((e) => e.source === 'skill');
+  check(first[0].target === 'diego' && first[1].target === 'phoenix' && first[0].amount <= first[1].amount, 'Load-Bearing: the first hit is his');
+  // Sticky.
+  m = fight({ party: [who('sticky', ['fifteen_minutes', 'fill', 'rip', 'cordwood', 'spot_weld']), who('diego')] });
+  const one = (() => { mine(m, 'sticky'); const i = m.events.length; m.act('sticky', { cmd: 'strum', target: m.enemies()[0].uid }); return ofType(m, 'damage', i)[0].amount; })();
+  riff(m, 'sticky', 'fifteen_minutes'); riff(m, 'sticky', 'fifteen_minutes');
+  mine(m, 'sticky');
+  check(m.riffMenu('sticky').find((r) => r.id === 'fifteen_minutes').disabled, 'two turns is as long as it goes');
+  at = m.events.length;
+  m.act('sticky', { cmd: 'strum', target: m.enemies()[0].uid });
+  check(ofType(m, 'damage', at)[0].amount / one > 3.3 && m.find('sticky').waited === 0, `Fifteen Minutes: ${one} to ${ofType(m, 'damage', at)[0].amount}`);
+  m = fight({ party: [who('sticky', ['fill', 'rip', 'cordwood', 'spot_weld']), who('diego')] });
+  mine(m, 'sticky');
+  const cued = !m.find('diego').acted;
+  m.act('sticky', { cmd: 'riff', riff: 'fill' });
+  check(!cued || m.advance().actor.id === 'diego', 'Fill: the next bandmate goes at once');
+  const plain = riff(m, 'sticky', 'rip').dmg[0].amount;
+  riff(m, 'sticky', 'cordwood');
+  check(m.enemies().every((e) => hasStatus(e, 'STUCK')), 'Cordwood: both are STUCK');
+  m.find('sticky').acted = false; at = m.events.length;
+  m.act('sticky', { cmd: 'riff', riff: 'rip', target: m.enemies()[0].uid });
+  const tied = ofType(m, 'damage', at);
+  check(tied[0].amount / plain > 1.9 && tied.some((e) => e.source === 'cord' && e.amount === Math.floor(tied[0].amount / 2)), 'Rip is double against STUCK, and the other one feels half');
+  const lone = fight({ party: [who('sticky', ['cordwood'])], enemyIds: ['t_boss', 't_a'] }); mine(lone, 'sticky');
+  check(lone.riffMenu('sticky')[lone.riffMenu('sticky').length - 1].reason === 'It takes two.', 'a boss is not cordwood');
+  riff(m, 'sticky', 'spot_weld', 'diego');
+  check(hasStatus(m.find('diego'), 'WELDED'), 'Spot Weld');
+  // Fine Print.
+  const C = { ch07_termsOn: true, ch07_cyanToggle: true };
+  const { stances } = characters.characters.phoenix;
+  const pair = () => { const p = who('phoenix'); p.otherStance = { stance: 'cyan', hit100: true, locks: stances.cyan.locks }; return fight({ party: [who('lucky', [], { instrument: null }), p], flags: C }); };
+  m = pair(); mine(m, 'lucky');
+  let fp = m.syncMenu('lucky').find((x) => x.id === 'fine_print');
+  check(fp && fp.disabled && fp.reason === 'Phoenix has to read it.', 'Fine Print waits for Cyan');
+  Object.assign(m.find('phoenix'), { stance: 'cyan', locks: stances.cyan.locks });
+  fp = m.syncMenu('lucky').find((x) => x.id === 'fine_print');
+  check(!fp.disabled && !m.find('phoenix').acted, `and then it is there, through the lock on Syncs (${fp.reason})`);
+  const full = m.find('lucky').breath; at = m.events.length;
+  check(m.act('lucky', { cmd: 'sync', sync: 'fine_print', target: m.enemies()[0].uid }) && m.find('lucky').breath === full && ofType(m, 'clause', at)[0].ids[0] === 'resemblance' && m.find('phoenix').acted, 'the longest clause, no Breath, both turns');
+  mine(m, 'lucky');
+  check(m.syncMenu('lucky').find((x) => x.id === 'fine_print').reason === 'once a fight', 'once a fight');
+  // REPOSSESS.
+  m = fight({ party: [who('diego'), who('phoenix')], enemyIds: ['t_a'], vars: { covers: ['repossess'], cover: 'repossess' } });
+  m.inflict(m.enemies()[0], 'BASS_UP', 3);
+  riff(m, 'diego', 'repossess');
+  check(!hasStatus(m.enemies()[0], 'BASS_UP') && m.party().every((c) => hasStatus(c, 'BASS_UP')), 'REPOSSESS: it belongs to the band now');
+  check(riff(m, 'diego', 'repossess').dmg.length === 1, 'and with nothing to take it is a hit');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);

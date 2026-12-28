@@ -3,6 +3,8 @@
 // `{"take": {"collision": true}}` applies it once, in the dark: Lucky's and Phoenix's instruments, every RIG, every
 // WEAR that nobody has on, and the Folding Table. Everything else stays. The money goes in a scene of its own (CS6-09).
 
+import { SECOND_STICKER } from './Party.js';
+
 /** Whose instruments were on the planet. */
 export const LOST_INSTRUMENTS = ['lucky', 'phoenix'];
 /** Key items the planet keeps. */
@@ -44,9 +46,11 @@ export function applyCollision(state) {
       state.vars[emptiedVar(m.id, slot)] = true;
       gone.push(id);
       // A sticker was on the instrument. It is back on the sheet.
-      if (slot === 'instrument' && m.equip.sticker) {
-        inventory.add(m.equip.sticker, 1);
-        m.equip.sticker = null;
+      if (slot !== 'instrument') continue;
+      for (const at of ['sticker', SECOND_STICKER]) {
+        if (!m.equip[at]) continue;
+        inventory.add(m.equip[at], 1);
+        m.equip[at] = null;
       }
     }
   }

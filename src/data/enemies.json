@@ -4671,5 +4671,61 @@
     },
     "ai": [{"if": "!has('BASS_UP')", "do": "backup", "target": "self", "weight": 1}, {"do": "roll", "target": "random", "weight": 3}],
     "drops": [], "dog": false
+  },
+  "magnet": {
+    "name": "Magnet", "sprite": "magnet_map", "battleSprite": "magnet_b", "size": 32,
+    "stats": {"hp": 480, "atk": 52, "def": 20, "spd": 12}, "xp": 14, "money": 0, "weak": ["LOW"], "resist": ["PHYS"],
+    "scan": "My brain thinks it's just lonely.",
+    "skills": {
+      "pull": {"name": "Pull", "freq": "PHYS", "pow": 95, "text": "The Magnet would like {target} to come over."},
+      "hum": {"name": "Hum", "freq": "NOISE", "pow": 45, "target": "all", "text": "It hums. Every buckle in the band hums back."}
+    },
+    "ai": [{"do": "pull", "target": "random", "weight": 3}, {"do": "hum", "target": "all", "weight": 2}],
+    "drops": [], "dog": false
+  },
+  "claw": {
+    "name": "Claw", "sprite": "claw_map", "battleSprite": "claw_b", "size": 48,
+    "stats": {"hp": 900, "atk": 60, "def": 24, "spd": 13}, "xp": 14, "money": 0, "weak": ["HIGH"], "resist": [],
+    "scan": "My brain thinks it has never won anything.",
+    "skills": {
+      "crush": {"name": "Crush", "freq": "PHYS", "pow": 110, "text": "The Claw comes down on {target}. It lets go too early."},
+      "sweep": {"name": "Sweep", "freq": "PHYS", "pow": 50, "target": "all", "text": "The Claw swings along the whole shelf."}
+    },
+    "ai": [{"do": "crush", "target": "random", "weight": 3}, {"do": "sweep", "target": "all", "weight": 2}],
+    "drops": [], "dog": false
+  },
+  "loss_prevention": {
+    "name": "LOSS PREVENTION", "sprite": "suit_map", "battleSprite": "loss_prevention_b", "size": 48, "boss": true,
+    "stats": {"hp": 1400, "atk": 42, "def": 18, "spd": 44}, "xp": 0, "money": 0, "weak": [], "resist": [],
+    "scan": "My brain thinks it only respects a tie.",
+    "skills": {
+      "pat_down": {"name": "Pat Down", "freq": "PHYS", "pow": 60, "hits": 2, "text": "The suit pats {target} down. Twice, for policy."},
+      "bag_check": {"name": "Bag Check", "freq": "NOISE", "pow": 60, "target": "all", "text": "BAG CHECK. The alarm goes off before it looks in the bag."}
+    },
+    "ai": [{"if": "every(3)", "do": "bag_check", "target": "all", "weight": 1000}, {"do": "pat_down", "target": "random", "weight": 1}],
+    "drops": [], "dog": "Is that a service animal?"
+  },
+  "salvage_bit": {
+    "name": "Salvage Bit", "sprite": "salvage_map", "battleSprite": "salvage_bit_b", "size": 32,
+    "stats": {"hp": 260, "atk": 44, "def": 14, "spd": 18}, "xp": 0, "money": 0, "weak": [], "resist": [],
+    "traits": {"accepts": true},
+    "scan": "My brain thinks it agrees with everything.",
+    "skills": {
+      "nip": {"name": "Nip", "freq": "PHYS", "pow": 60, "text": "The Salvage Bit takes a sample of {target}."}
+    },
+    "ai": [{"do": "nip", "target": "random", "weight": 1}],
+    "drops": [], "dog": false
+  },
+  "repo_mech": {
+    "name": "THE REPO-MECH", "sprite": "repo_mech_map", "battleSprite": "repo_mech_b", "size": 96, "boss": true, "minHp": 1,
+    "stats": {"hp": 3200, "atk": 46, "def": 20, "spd": 9}, "xp": 0, "money": 0, "weak": [], "resist": [],
+    "traits": {"accepts": true},
+    "scan": "My brain thinks it's here for the couch.",
+    "skills": {
+      "stomp": {"name": "Stomp", "freq": "PHYS", "pow": 110, "text": "A foot the size of a van comes down on {target}."},
+      "notice": {"name": "Notice", "freq": "NOISE", "pow": 60, "target": "all", "text": "THE UNDERSIGNED IS THE GROUND YOU ARE STANDING ON."}
+    },
+    "ai": [{"if": "every(3)", "do": "notice", "target": "all", "weight": 1000}, {"do": "stomp", "target": "random", "weight": 1}],
+    "drops": [], "dog": "ITEM: ONE DOG.", "served": "It checks its list again. NOT OURS."
   }
 }

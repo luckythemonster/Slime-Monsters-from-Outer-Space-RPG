@@ -25,6 +25,11 @@
       { "text": "(something that's been bleeped out)", "bleep": true },
       { "text": "Workin' hard or hardly workin'?" },
       { "text": "I hate my dad." }
+    ] },
+    { "chapter": 7, "lines": [
+      { "text": "Monsters from the dirt!" },
+      { "text": "I ate an omelet of glass!" },
+      { "text": "Life is fucked, so do it fucked up!" }
     ] }
   ]
 }

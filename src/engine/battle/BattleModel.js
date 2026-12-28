@@ -18,6 +18,7 @@
 import { makeRng } from './rng.js';
 import * as F from './formulas.js';
 import { STATUS, applyStatus, removeStatus, clearStatuses, hasStatus, hasFlag, tickRound, statusMods, buffs, statusId, damageTakenMult, pinnedReason, statusDeductible, strongestBuff } from './statuses.js';
+import { slotsOf } from '../Party.js';
 import { coverFor } from '../Covers.js';
 import { CardHand } from './Cards.js';
 import { HushBar, HUSH } from './Hush.js';
@@ -45,7 +46,8 @@ export const EVENT_TYPES = [
   // Toon 2 and 3: a word that bounces onto the next enemy; a knockout the meter paid for.
   'bounce', 'toonSave',
   // Chapter 7: Lucky's Breath; a clause that has landed on the stage; ACCEPTED.
-  'breath', 'clause', 'accepted',
+  // An instrument put in somebody's hands in the middle of a fight; how many voices the song has given up.
+  'breath', 'clause', 'accepted', 'note', 'equip', 'thin',
 ];
 /** A lean in a fight (docs/chapters/CH06_DESIGN.md E6-2): what PHYS does thrown downhill and thrown uphill. */
 export const LEAN_DOWN = 1.5;
@@ -67,9 +69,17 @@ export const TOON_ON_CRASH = 6;
 /** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
 /** What the cycle judge hears: the band actions that make a sound. TUNE, ITEM, TALK and BAJONKA are silent. */
 export const LOUD_CMDS = ['strum', 'riff', 'sync', 'noise', 'terms'];
-export const PASSIVES = ['lock_in', 'second_opinion', 'sincerity', 'lean_into_it', 'dont_hug_him', 'glued_on', 'rhythm_guitar', 'lands_on_its_feet', 'bakers_dozen'];
+export const PASSIVES = ['lock_in', 'second_opinion', 'sincerity', 'lean_into_it', 'dont_hug_him', 'glued_on', 'rhythm_guitar', 'lands_on_its_feet', 'bakers_dozen', 'boilerplate', 'angry_cat', 'root_fifth', 'low_end', 'its_a_mistake', 'load_bearing', 'luthier'];
 /** Rhythm Guitar (Diego, STRAT, tier 2): Lucky's GUITAR riffs while Diego stands. */
 export const RHYTHM_GUITAR_MULT = 1.15;
+/** PRACTICE, tier 3 (docs/PROGRESSION.md). */
+export const TIER3 = {
+  boilerplate: { words: 3, share: 0.6 }, // Lucky: a line this long hits every enemy, at this share
+  angryCat: 100, rootFifth: 60, // the POW of what answers a hit, and of what follows a riff
+  lowEnd: 1.15, loadBearing: 0.5, mistakeToon: 6, cord: 0.5,
+};
+/** FOUR NOTES: how many there are, and what each is worth to the band's damage, in percent. */
+export const NOTES = { count: 4, pct: 5, lines: ['The first one.', 'The second one. It is lower.', 'The third one. It takes its time.', 'The fourth one. It stays.'], done: "That's all there is." };
 /** Baker's Dozen (Sticky, WORKSHOP, tier 2): every thirteenth item the band uses is not used up. */
 export const BAKERS_DOZEN = 13;
 /** Lock In: Phoenix's bonus when their action follows the drummer's. */
@@ -195,6 +205,14 @@ export class BattleModel {
     this.freeRiff = false;
     /** A riff that keeps the turn (Long Leg) names its player here; `advance()` hands the turn back. */
     this.extraTurn = null;
+    /** FOUR NOTES: how many Phoenix has played this fight. Nothing takes one back. */
+    this.notes = 0;
+    /** Cordwood: `{ uids: [a, b], until: round }`, two enemies stuck to each other. */
+    this.cord = null;
+    /** Load-Bearing: the last round the first hit on the band went to Diego. */
+    this.loadRound = 0;
+    /** Hits waiting for Lucky to answer them (Angry Cat), by the uid of whoever landed them. */
+    this.answers = [];
     /** Block the Scene: `{ round, order }`, the band's places for one round. */
     this.blocking = null;
     /** The last combatant to act (Lock In asks whether it was the drummer). */
@@ -311,6 +329,8 @@ export class BattleModel {
       present: true, guest: !!seed.guest, autoAi: seed.autoAi || null,
       /** PRACTICE: the nodes owned, the once-a-fight riffs spent, Walking Line's streak, Sustain's echo. */
       nodes: [...(seed.nodes || [])], usedOnce: new Set(), lastRiff: null, rampN: 0, rampUses: {}, echo: null,
+      /** Tier 3: the last VOICE riff (Second Verse), turns waited (Fifteen Minutes), and turns owed (Overthink). */
+      lastVoice: null, waited: 0, thinking: false, encores: 0,
     };
     if (c.ko) { c.hp = 0; c.status = c.status.filter((s) => s.id !== 'KO'); }
     if (c.form && c.forms && c.forms[c.form]) { c.sprite = c.forms[c.form].sheet || c.sprite; c.size = c.forms[c.form].size || c.size; }
@@ -528,10 +548,13 @@ export class BattleModel {
     this.riffedThisRound.add(actor.uid);
     if (line.words) {
       const kicks = line.live.map((c) => c.kicker).filter(Boolean);
+      // Boilerplate: a line of three words or more is for everybody, at three fifths. One enemy left gets all of it.
+      const crowd = this.targetable('enemy');
+      const all = this.hasNode(actor, 'boilerplate') && line.words >= TIER3.boilerplate.words && crowd.length > 1;
       const hit = this.voiced(actor, () => this.applyMove(actor, {
-        id: 'terms', name: 'TERMS', kind: 'riff', branch: 'voice', freq: 'NOISE', pow: line.pow, target: 'enemy',
+        id: 'terms', name: 'TERMS', kind: 'riff', branch: 'voice', freq: 'NOISE', pow: all ? Math.floor(line.pow * TIER3.boilerplate.share) : line.pow, target: 'enemy',
         ignoreDef: kicks.some((k) => k.ignoreDef),
-      }, [target], 'riff'));
+      }, all ? [target, ...crowd.filter((e) => e !== target)] : [target], 'riff'));
       if (hit.hits > 0) for (const k of kicks) this.kick(actor, target, k);
       this.addToon(F.TOON_FILL.riff, 'riff');
     }
@@ -558,6 +581,16 @@ export class BattleModel {
     try { return fn(); } finally { actor.atk -= add; }
   }
 
+  /** Second Verse: the last VOICE riff this member sang, at half its cost and under its own name. The row itself until then. */
+  verse(c, r) {
+    if (!r || !r.again) return r;
+    const last = c.lastVoice ? this.moveFor(c, c.lastVoice) : null;
+    return last ? { ...last, name: `${last.name}, again`, amp: Math.ceil((last.amp || 0) / 2), again: true } : r;
+  }
+
+  /** True while a member's BASS riffs play on something that is not a bass. */
+  transposed(c) { return this.equipped(c).some((g) => g.transposed); }
+
   /** What a riff costs this member right now (This One's Called makes the next one free; a surcharge adds to it). */
   riffCost(c, r) { return (this.freeRiff || this.freeRiffs) && c.side === 'party' ? 0 : (r.amp || 0) + (c.side === 'party' ? (this.surcharge[c.id] || 0) : 0); }
 
@@ -574,7 +607,7 @@ export class BattleModel {
       // A riff is closed by its own lock, by its branch's, by a lock on RIFF itself, and a Sync by a lock on Syncs.
       // `freq: true` closes everything that makes a sound: each riff and Sync with a frequency (SMALL PLATES).
       // `sound: true` reads the riff's own row closer: one marked silent stays open (the contract, once it is read).
-      if (r) return (!!l.riff && l.riff === riff) || (!!l.branch && l.branch === r.branch) || l.cmd === 'riff' || (l.cmd === 'sync' && r.kind === 'sync') || (l.freq === true && !!r.freq) || (l.sound === true && riffSounds(r));
+      if (r) return (!!l.riff && l.riff === riff) || (!!l.branch && l.branch === r.branch) || l.cmd === 'riff' || (l.cmd === 'sync' && r.kind === 'sync' && !r.clause) || (l.freq === true && !!r.freq) || (l.sound === true && riffSounds(r));
       return !!cmd && l.cmd === cmd;
     };
     for (const l of this.locks) if (hit(l)) return l.reason || 'Not now.';
@@ -821,12 +854,17 @@ export class BattleModel {
     const c = this.find(uid);
     const deaf = hasStatus(c, 'DEAF');
     return this.knownRiffs(c).map((id) => {
-      const r = { id, ...this.data.riffs[id] };
+      const own = { id, ...this.data.riffs[id] };
+      const r = this.verse(c, own);
       if (r.stance) r.name = c.stance === r.stance ? `${r.name}: ON` : `${r.name}: OFF`;
       const cost = this.riffCost(c, r);
       let reason = this.lockFor(c, { riff: id });
       if (reason) { /* a lock says why */ }
       else if (this.needsGuitar(c, r)) reason = 'No guitar.';
+      else if (own.again && !c.lastVoice) reason = 'There was no first one.';
+      else if (r.note && this.notes >= NOTES.count) reason = NOTES.done;
+      else if (r.hold && c.waited >= r.hold.length - 1) reason = 'That is as long as it goes.';
+      else if (r.cord && this.ordinary().length < 2) reason = 'It takes two.';
       else if (deaf) reason = 'DEAF';
       else if (this.onceReason(c, r)) reason = this.onceReason(c, r);
       else if (r.notSelf && this.living('party').length < 2) reason = 'nobody to reach';
@@ -836,9 +874,13 @@ export class BattleModel {
       else if (r.money && this.money - this.moneySpent < r.money) reason = `needs $${r.money}`;
       else if (r.timed && !this.drummer()) reason = 'needs a drummer';
       else if ((r.target || 'enemy') === 'enemy' && r.pow && this.targetable('enemy').length === 0) reason = 'Nothing to hit.';
-      return { id, kind: 'riff', label: r.name, cost, ...(this.usesBreath(c, r) ? { right: `${cost} BR`, breath: true } : {}), disabled: !!reason, reason, desc: r.desc || '', target: r.target || 'enemy', timed: !!r.timed, late: !!r.late, grid: !!r.grid, perDollar: r.perDollar || null, swapOrder: !!r.swapOrder, blockOrder: !!r.blockOrder };
+      const desc = r.note ? `${NOTES.count - this.notes} left. ${r.desc}` : own.again ? own.desc : r.branch === 'bass' && this.transposed(c) ? `(transposed) ${r.desc}` : r.desc || '';
+      return { id, kind: 'riff', label: own.again ? own.name : r.name, cost, ...(this.usesBreath(c, r) ? { right: `${cost} BR`, breath: true } : {}), disabled: !!reason, reason, desc, target: r.target || 'enemy', timed: !!r.timed, late: !!r.late, grid: !!r.grid, perDollar: r.perDollar || null, swapOrder: !!r.swapOrder, blockOrder: !!r.blockOrder };
     });
   }
+
+  /** Enemies Cordwood can tie: anything that is not a boss and not furniture. */
+  ordinary() { return this.targetable('enemy').filter((e) => !e.boss && !e.noHp && !(e.traits && e.traits.fixture)); }
 
   // ---- slime and Syncs (docs/chapters/CH03_DESIGN.md "SPLATTER, COATED and four Syncs") --------------------------
 
@@ -869,20 +911,29 @@ export class BattleModel {
     const pname = partner ? partner.name : (this.data.characters && this.data.characters[partnerId] ? this.data.characters[partnerId].name : partnerId);
     if (s.parts && (!this.ownsPart(c, s.parts[c.id]) || !partner || !partner.present || !this.ownsPart(partner, s.parts[partnerId]))) return { hidden: true };
     const dry = s.parts ? [c, partner].find((m) => m && !this.isSlime(m)) : null;
+    if (s.clause && (!this.terms || !this.flags.ch07_cyanToggle || !this.finePrint())) return { hidden: true };
+    const suit = s.clause ? [c, partner].find((m) => m && m.otherStance !== undefined && m.id !== 'lucky') : null;
     let reason = this.lockFor(c, { riff: id });
     if (reason) { /* a lock says why */ }
+    else if (this.onceReason(c, { ...s, id })) reason = this.onceReason(c, { ...s, id });
     else if (this.noSyncReason(c)) reason = this.noSyncReason(c);
     else if (!partner || !partner.present) reason = `needs ${pname}`;
     else if (!this.isAlive(partner)) reason = `${pname} is down`;
     else if (this.noSyncReason(partner)) reason = this.noSyncReason(partner);
     else if (hasFlag(partner, 'keepsTurn')) reason = `${pname} is listening.`;
-    else if ((partner.locks || []).some((l) => l.cmd === 'sync' || l.riff === id)) reason = partner.locks.find((l) => l.cmd === 'sync' || l.riff === id).reason; // their stance refuses it too
+    else if (s.clause && (!suit || suit.stance !== 'cyan')) reason = `${suit ? suit.name : pname} has to read it.`;
+    else if (!s.clause && (partner.locks || []).some((l) => l.cmd === 'sync' || l.riff === id)) reason = partner.locks.find((l) => l.cmd === 'sync' || l.riff === id).reason; // their stance refuses it too
     else if (dry) reason = `${dry.name} is dry.`;
     else if ((c.level || 1) < (s.level || 1) || (partner.level || 1) < (s.level || 1)) reason = `both need L${s.level}`;
     else if (hasStatus(c, 'DEAF') || hasStatus(partner, 'DEAF')) reason = 'DEAF';
     else if (partner.acted) reason = `${pname} already played`;
     else if (c.amp < (s.amp || 0) || partner.amp < (s.amp || 0)) reason = `needs ${s.amp} AMP`;
     return { reason, partnerId };
+  }
+
+  /** Fine Print's clause: the longest one in the bank, or null. Nobody has to pick it. Phoenix has read all of it. */
+  finePrint() {
+    return bankOf(this.vars, this.data).reduce((best, c) => (!best || c.words > best.words ? c : best), null);
   }
 
   /** RIFF submenu: SYNC entries (below the divider), grayed with reasons. */
@@ -966,14 +1017,15 @@ export class BattleModel {
       const mode = it && it.effect && (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll || it.effect.hush) ? 'party' : 'ally';
       return { mode, targets: this.itemTargets(entryId).map((t) => t.uid) };
     }
-    const move = this.moveFor(c, entryId);
+    const move = this.verse(c, this.moveFor(c, entryId));
     if (!move) return { mode: 'none', targets: [] };
+    if (move.cord) return { mode: 'enemy', targets: this.ordinary().map((e) => e.uid) };
     const mode = move.target || 'enemy';
     if (mode === 'enemy') return { mode, targets: this.targetable('enemy').map((e) => e.uid) };
     if (mode === 'allEnemies' || mode === 'all') return { mode: 'allEnemies', targets: this.targetable('enemy').map((e) => e.uid) };
     // An encounter can put an enemy on the ally cursor (`allyTargets`: Diego holds space for the Great Tuber).
     // SPLATTER (`notSlime`) reaches only a bandmate who is dry.
-    if (mode === 'ally') return { mode, targets: [...this.living('party').filter((e) => (!move.notSelf || e !== c) && (!move.notSlime || !this.isSlime(e))), ...this.allyTargets()].map((e) => e.uid) };
+    if (mode === 'ally') return { mode, targets: [...this.living('party').filter((e) => (!move.notSelf || e !== c) && (!move.notSlime || !this.isSlime(e)) && (!move.needsInstrument || e.equip.instrument)), ...this.allyTargets()].map((e) => e.uid) };
     if (mode === 'party') return { mode, targets: this.living('party').map((e) => e.uid) };
     // A revive riff (Pit Rule) picks from the band members who are down, the way a revive item does.
     if (mode === 'fallen') return { mode: 'ally', targets: this.fallen().map((e) => e.uid) };
@@ -1004,7 +1056,8 @@ export class BattleModel {
   /** Every piece of gear a combatant has on, whatever slot it sits in (instrument, rig, wear, sticker). */
   equipped(actor) {
     const table = this.data.equipment || {};
-    return Object.values((actor && actor.equip) || {}).map((id) => (id ? table[id] : null)).filter(Boolean);
+    const on = (actor && actor.equip) || {};
+    return slotsOf(on, table).map((slot) => (on[slot] ? table[on[slot]] : null)).filter(Boolean);
   }
 
   text(text) { return this.emit({ type: 'text', text }); }
@@ -1165,6 +1218,7 @@ export class BattleModel {
         if (!this.compounded && c.traits.compoundLine) { this.compounded = true; this.text(c.traits.compoundLine); }
       }
     }
+    if (this.cord && this.round >= this.cord.until) this.cord = null;
     this.ringRepeats();
     if (this.ended) return;
     // The end of every round puts letters out (the map's `decay`).
@@ -1257,6 +1311,7 @@ export class BattleModel {
       this.current = actor;
       this.emit({ type: 'turn', who: actor.uid });
       if (actor.maxBreath) this.changeBreath(actor, BREATH.regen);
+      if (actor.thinking) { actor.thinking = false; actor.encores = 1; this.text(`${actor.name} has thought about it.`); }
       if (removeStatus(actor, 'POURED')) this.emit({ type: 'status', target: actor.uid, status: 'POURED', on: false });
       this.hook('onTurnStart', actor);
       if (this.ended) return null;
@@ -1346,6 +1401,7 @@ export class BattleModel {
     this.log.push({ round: this.round, who: uid, action: a });
     this.actionStats = { hits: 0, misses: 0 };
     this.actionGrid = null;
+    this.ampPaid = 0;
     // A locked command is refused with its reason. A script's own forced action is not a choice and is not asked.
     if (actor.side === 'party' && !a.scripted && a.cmd !== 'skill') {
       const why = this.lockFor(actor, { cmd: a.cmd === 'sync' || a.cmd === 'terms' ? 'riff' : a.cmd }) || ((a.cmd === 'riff' || a.cmd === 'sync') ? this.lockFor(actor, { riff: a.riff || a.sync }) : null);
@@ -1377,8 +1433,12 @@ export class BattleModel {
       default: this.warn(`act: unknown cmd ${a.cmd}`); ok = false;
     }
     if (!ok) { actor.lockedIn = false; return false; }
+    if (actor.side === 'party') this.afterBand(actor, a);
+    else this.answerBack(actor);
     if (actor.lockedIn && ['strum', 'riff', 'sync', 'noise', 'terms'].includes(a.cmd)) this.text(`${actor.name} locks in.`);
     actor.lockedIn = false;
+    // Overthink: the turn after it is two turns.
+    if (actor.encores > 0 && this.extraTurn !== actor.uid && this.isAlive(actor)) { actor.encores -= 1; this.extraTurn = actor.uid; }
     // A riff that keeps the turn (Long Leg) leaves the member up; anything else ends it.
     if (this.extraTurn !== actor.uid) { actor.acted = true; this.lastActed = actor.uid; }
     // Walking Line counts uses in a row: any other action breaks the streak.
@@ -1410,6 +1470,55 @@ export class BattleModel {
     if (this.noise && this.noise.pending && !this.ended) this.shush();
     this.checkEnd();
     return true;
+  }
+
+  /** Tier 3, after something the band did: what a miss gives back, and what a wait is spent on. */
+  afterBand(actor, a) {
+    // It's a Mistake: a miss gives back half of what it cost, and it was funny.
+    const wise = this.living('party').find((c) => this.hasNode(c, 'its_a_mistake'));
+    if (wise && this.actionStats.misses > 0) {
+      this.text(`${wise.name}: "It's a mistake."`);
+      if (this.ampPaid > 1) this.changeAmp(actor, Math.floor(this.ampPaid / 2));
+      this.addToon(TIER3.mistakeToon, 'riff');
+    }
+    // Fifteen Minutes: whatever lands the blow, or misses with it, uses the wait up.
+    const r = a.cmd === 'riff' ? this.moveFor(actor, a.riff) : null;
+    if (actor.waited > 0 && (this.actionStats.hits > 0 || this.actionStats.misses > 0) && !(r && r.hold)) actor.waited = 0;
+  }
+
+  /** Angry Cat: while BRISTLING, Lucky answers every hit that landed on them. */
+  answerBack(foe) {
+    const waiting = this.answers;
+    this.answers = [];
+    for (const uid of waiting) {
+      const cat = this.find(uid);
+      if (this.ended || !this.isAlive(cat) || !this.isAlive(foe) || hasFlag(foe, 'untargetable')) return;
+      this.text(`${cat.name} hits back.`);
+      this.fx(cat, 'move', 'angry_cat', [foe]);
+      this.attack(cat, foe, { id: 'angry_cat', name: 'Angry Cat', kind: 'riff', branch: 'slime', freq: 'PHYS', pow: TIER3.angryCat }, { source: 'counter' });
+    }
+  }
+
+  /** Root, Fifth: once a round Phoenix adds a note after a bandmate's riff, at whoever it was for. */
+  rootFifth(actor, targets) {
+    const p = this.living('party').find((c) => c !== actor && this.hasNode(c, 'root_fifth'));
+    if (!p || this.ended || this.usedThisRound.has(`${p.uid}:root_fifth`) || hasStatus(p, 'DEAF') || hasStatus(p, 'HIDING') || hasStatus(p, 'CONFUSED')) return;
+    const t = (targets || []).find((x) => x && x.side === 'enemy' && this.isAlive(x));
+    if (!t) return;
+    this.usedThisRound.add(`${p.uid}:root_fifth`);
+    this.text(`${p.name} adds the fifth.`);
+    this.fx(p, 'move', 'root_fifth', [t]);
+    this.attack(p, t, { id: 'root_fifth', name: 'Root, Fifth', kind: 'riff', branch: 'bass', freq: 'LOW', pow: TIER3.rootFifth }, { source: 'riff' });
+  }
+
+  /** Fill: the next bandmate on the SETLIST goes now. */
+  cueNext(actor) {
+    const next = this.upNext().find((c) => c.side === 'party' && c !== actor);
+    if (!next) return;
+    this.order.splice(this.order.indexOf(next.uid), 1);
+    this.order.splice(this.order.indexOf(actor.uid) + 1, 0, next.uid);
+    this.emit({ type: 'setlist', order: this.getTurnOrder() });
+    this.text(`${next.name}, go.`);
   }
 
   // ---- the room's word (docs/chapters/CH03_DESIGN.md "The SHHH meter") -----------------------------------------
@@ -1530,8 +1639,12 @@ export class BattleModel {
   }
 
   doRiff(actor, a) {
-    const r = this.moveFor(actor, a.riff);
+    const r = this.verse(actor, this.moveFor(actor, a.riff));
     if (!r || r.kind !== 'riff') { this.warn(`riff: unknown ${a.riff}`); return false; }
+    if (r.again && !actor.lastVoice) { this.text('There was no first one.'); return false; }
+    if (r.note && this.notes >= NOTES.count) { this.text(NOTES.done); return false; }
+    if (r.hold && actor.waited >= r.hold.length - 1) { this.text('That is as long as it goes.'); return false; }
+    if (r.cord && this.ordinary().length < 2) { this.text('It takes two.'); return false; }
     if (hasStatus(actor, 'DEAF')) { this.text(`${actor.name} can't hear the riff.`); return false; }
     // A PRACTICE riff is only playable by the member who owns its node.
     if (r.node && actor.side === 'party' && !this.hasNode(actor, r.node)) { this.warn(`riff: ${actor.id} has not learned ${r.id}`); return false; }
@@ -1559,7 +1672,8 @@ export class BattleModel {
       a.dollars = dollars;
     }
     if (this.freeRiff && actor.side === 'party') { this.freeRiff = false; if (r.amp) this.text('That one is on the house.'); }
-    if (this.usesBreath(actor, r)) this.changeBreath(actor, -cost); else this.changeAmp(actor, -cost);
+    if (this.usesBreath(actor, r)) this.changeBreath(actor, -cost); else { this.changeAmp(actor, -cost); this.ampPaid = cost; }
+    if (r.branch === 'voice') actor.lastVoice = r.id;
     if (r.once === 'fight') actor.usedOnce.add(r.id);
     if (r.once === 'round') this.usedThisRound.add(`${actor.uid}:${r.id}`);
     // A timed riff (docs/chapters/CH02_DESIGN.md "The beat"): the scene judged the press against the crash and
@@ -1620,7 +1734,10 @@ export class BattleModel {
       for (let i = 0; i < r.scatter; i++) {
         const pool = this.targetable('enemy');
         if (!pool.length) break;
-        const one = this.applyMove(actor, move, [this.rng.pick(pool)], 'riff', { timing });
+        // An arpeggio goes round the enemies in order. Anything else lands where it lands.
+        const t = r.spread ? pool[i % pool.length] : this.rng.pick(pool);
+        targets = [t];
+        const one = this.applyMove(actor, move, [t], 'riff', { timing });
         res.hits += one.hits; res.crits += one.crits; res.kos += one.kos; res.best = Math.max(res.best, one.best);
       }
     } else {
@@ -1648,17 +1765,38 @@ export class BattleModel {
       this.text('Officially, nothing is wrong with anyone.');
     }
     // Polyrhythm: the hit comes round again when the round ends, at a share of its POW.
+    if (r.toonPerHit && res.hits) this.addToon(r.toonPerHit * res.hits, 'riff');
+    if (r.note) {
+      this.notes += 1;
+      this.emit({ type: 'note', who: actor.uid, n: this.notes, of: NOTES.count });
+      this.text(NOTES.lines[this.notes - 1]);
+      if (this.notes === NOTES.count) this.text(NOTES.done);
+    }
+    if (r.overthink) { actor.thinking = true; this.text(`${actor.name} is thinking about it.`); }
+    if (r.hold) { actor.waited += 1; this.text(actor.waited === 1 ? `${actor.name} waits.` : `${actor.name} is still waiting.`); }
+    if (r.cord) this.tie(targets[0]);
+    if (r.cueNext) this.cueNext(actor);
     if (r.repeatEnd && targets[0]) actor.repeat = { riff: r.id, target: targets[0].uid, mult: r.repeatEnd, round: this.round };
     if (r.freeNextRiff) this.freeRiff = true;
     if (r.echo && targets[0]) actor.echo = { riff: r.id, target: targets[0].uid, round: this.round + 1 };
     if (r.keepTurn) this.extraTurn = actor.uid;
     this.riffedThisRound.add(actor.uid);
+    if (r.pow) this.rootFifth(actor, targets);
     if (timing === 'on') { this.onBeatCount += 1; this.addToon(TOON_ON_CRASH, 'crash'); }
     if (r.id === 'guitar_swing' && res.best > this.bestSwing) this.bestSwing = res.best;
     if (r.scan) this.addToon(F.TOON_FILL.scan, 'scan');
     else this.addToon(F.TOON_FILL.riff, 'riff');
     if (r.toon && !r.scan) this.addToon(r.toon, 'riff');
     return true;
+  }
+
+  /** Cordwood: two ordinary enemies stuck to each other. Both lose their next turn, and each feels half of the other's hits. */
+  tie(first) {
+    const other = this.ordinary().filter((e) => e !== first).sort((a, b) => Math.abs(a.slot - first.slot) - Math.abs(b.slot - first.slot) || a.slot - b.slot)[0];
+    if (!other) return;
+    this.cord = { uids: [first.uid, other.uid], until: this.round + 1 };
+    for (const e of [first, other]) this.inflict(e, 'STUCK', 1);
+    this.text(`${first.name} and ${other.name} are one thing now.`);
   }
 
   /**
@@ -1700,6 +1838,10 @@ export class BattleModel {
       const r = this.syncReason(actor, s, s.id);
       if (r.hidden || r.reason) { if (r.reason) this.text(r.reason); return false; }
     }
+    if (s.clause && actor.side === 'party') {
+      const r = this.syncReason(actor, s, s.id);
+      if (r.hidden || r.reason) { if (r.reason) this.text(r.reason); return false; }
+    }
     if (s.minToon && this.meter < s.minToon) return false;
     this.changeAmp(actor, -(s.amp || 0));
     this.changeAmp(partner, -(s.amp || 0));
@@ -1713,6 +1855,7 @@ export class BattleModel {
       this.fxPair(actor, partner, s, []);
       this.playGrid(drummer, s, [], a.taps, 'sync', drummer === partner ? actor : partner);
     }
+    else if (s.clause) this.doFinePrint(actor, partner, s, a.target);
     else {
       const targets = s.target === 'party' ? [actor, partner] : this.targetsForMove(actor, s, a.target || null);
       this.applyMove(actor, s, targets, 'sync', { partner });
@@ -1721,6 +1864,22 @@ export class BattleModel {
     if (s.bandStatus) for (const m of this.living('party')) this.inflict(m, s.bandStatus.id, s.bandStatus.turns);
     this.addToon(F.TOON_FILL.sync + (s.toon || 0), 'sync');
     return true;
+  }
+
+  /** Fine Print: Phoenix finds the clause and Lucky shouts it. It costs no Breath, and nobody can say they have heard it. */
+  doFinePrint(actor, partner, s, chosen) {
+    for (const m of [actor, partner]) m.usedOnce.add(s.id);
+    const voice = actor.id === 'lucky' ? actor : partner;
+    const reader = voice === actor ? partner : actor;
+    const cl = this.finePrint();
+    const target = this.resolveSingle(voice, chosen, 'enemy')[0];
+    if (!cl || !target) return;
+    this.linesShouted += 1;
+    this.clauseWords += cl.words;
+    this.emit({ type: 'clause', who: voice.uid, target: target.uid, ids: [cl.id], texts: [cl.text], text: cl.text, stamped: [], words: cl.words, fine: true });
+    this.voiced(voice, () => this.applyMove(voice, { ...s, pow: cl.pow * 2, freq: 'NOISE' }, [target], 'sync', { partner: reader }));
+    this.riffedThisRound.add(voice.uid);
+    this.hook('onClause', voice, { clauses: [cl], live: [cl], words: cl.words, breath: 0, pow: cl.pow, text: cl.text }, []);
   }
 
   // ---- the 13-step grid (docs/chapters/CH03_DESIGN.md "The 13-step grid") ---------------------------------------
@@ -1802,15 +1961,31 @@ export class BattleModel {
 
   /**
    * The end of a fight that has one: no SETLIST, and one member's window with one line in it. `move` is a riff row the
-   * model plays when it is pressed; the script's `onFinale(m, actor, dealt)` decides what that means.
+   * model plays when it is pressed; the script's `onFinale(m, actor, dealt)` decides what that means. `style: 'swing'` is
+   * the first swing of the hubcap guitar (Chapter 7): the picture stays up, and `word` is the sound it makes.
    */
-  setFinale({ who = 'lucky', id = 'finale', label, desc = '', move } = {}) {
+  setFinale({ who = 'lucky', id = 'finale', label, desc = '', move, style = null, word = null } = {}) {
     const c = this.find(who);
     if (!c || !label) { this.warn(`finale: nobody to play "${label}"`); return false; }
-    this.finale = { who: c.uid, id, label, desc, move };
+    this.finale = { who: c.uid, id, label, desc, move, style, word };
     this.order = [];
     this.emit({ type: 'setlist', order: [] });
-    this.emit({ type: 'finale', who: c.uid, label });
+    this.emit({ type: 'finale', who: c.uid, label, style });
+    return true;
+  }
+
+  /**
+   * Put a piece of gear in a member's empty slot in the middle of a fight. Its numbers count from the next hit. The save
+   * is the map script's business: a battle never writes what anyone wears.
+   */
+  equipNow(who, id) {
+    const c = this.find(who);
+    const g = (this.data.equipment || {})[id];
+    if (!c || !g || c.equip[g.slot]) { this.warn(`equipNow: ${who} cannot put on ${id}`); return false; }
+    c.equip = { ...c.equip, [g.slot]: id };
+    for (const [k, n] of Object.entries(g.bonus || {})) if (typeof c[k] === 'number') c[k] += n;
+    if (g.freq) c.freq = g.freq;
+    this.emit({ type: 'equip', who: c.uid, id, slot: g.slot, name: g.name });
     return true;
   }
 
@@ -1819,7 +1994,8 @@ export class BattleModel {
     if (!f || f.who !== actor.uid) return false;
     this.finale = null;
     const before = this.dealt;
-    this.emit({ type: 'anim', who: actor.uid, key: 'finale' });
+    this.emit({ type: 'anim', who: actor.uid, key: f.style || 'finale' });
+    if (f.word) this.emit({ type: 'word', word: f.word, who: actor.uid, level: 4, scripted: true });
     const targets = this.targetable('enemy').slice(0, 1);
     const res = this.applyMove(actor, { id: f.id, name: f.label, kind: 'riff', alwaysHit: true, ...f.move }, targets, 'finale');
     this.hook('onFinale', actor, this.dealt - before || res.best);
@@ -2147,6 +2323,17 @@ export class BattleModel {
     if (actor.side === 'enemy' && move.freq === 'NOISE' && hasStatus(actor, 'HUSHED')) {
       if (a.locked) this.breakLock(actor, { silent: true });
       this.text(`${actor.name}: ${move.name || a.skill}. Nothing comes out.`);
+      return true;
+    }
+    // WAH: it swings at where the note was.
+    if (actor.side === 'enemy' && (move.pow || move.fixed) && hasStatus(actor, 'WAH')) {
+      removeStatus(actor, 'WAH');
+      this.emit({ type: 'status', target: actor.uid, status: 'WAH', on: false });
+      if (a.locked) this.clearLock(actor);
+      this.emit({ type: 'anim', who: actor.uid, key: move.anim || 'attack' });
+      this.text(`${actor.name}: ${move.name || a.skill}. It swings at where the note was.`);
+      for (const t of targets) this.emit({ type: 'damage', target: t.uid, amount: 0, miss: true, crit: false, source: 'skill' });
+      this.emit({ type: 'sfx', name: 'miss' });
       return true;
     }
     this.emit({ type: 'anim', who: actor.uid, key: move.anim || (actor.side === 'party' ? 'riff' : 'attack') });
@@ -2542,7 +2729,28 @@ export class BattleModel {
         this.updateMood(target);
         continue;
       }
-      if (move.revive) { if (target.ko) this.revive(target, Math.floor((target.maxHp * move.revive) / 100)); continue; }
+      if (move.revive) {
+        if (target.ko) {
+          this.revive(target, Math.floor((target.maxHp * move.revive) / 100));
+          if (move.reviveStatus) this.inflict(target, move.reviveStatus.id, move.reviveStatus.turns);
+        }
+        continue;
+      }
+      // REPOSSESS: what it was leaning on belongs to the band now. With nothing to take it is only a hit.
+      if (move.takeBuff) {
+        const took = strongestBuff(target);
+        if (took) {
+          removeStatus(target, took);
+          this.emit({ type: 'status', target: target.uid, status: took, on: false });
+          this.text(`${STATUS[took].name}: repossessed.`);
+          for (const m of this.living('party')) this.inflict(m, took, move.takeBuff);
+          continue;
+        }
+      }
+      if (move.stripStrongest) {
+        const best = strongestBuff(target);
+        if (best) { removeStatus(target, best); this.emit({ type: 'status', target: target.uid, status: best, on: false }); this.text(`${STATUS[best].name}: off the market.`); }
+      }
       if (move.heal) this.healHp(target, F.heal(move.heal, this.rng.int(0, 20)));
       if (move.allyHealPct) this.healHp(target, Math.floor((target.maxHp * move.allyHealPct) / 100));
       if (move.allyAmp) this.changeAmp(target, move.allyAmp);
@@ -2642,6 +2850,16 @@ export class BattleModel {
 
   /** One hit roll + damage + on-hit status. Returns { hit, crit, dmg, ko }. */
   attack(actor, target, move, { source = 'strum', extraMult = 1, isParty = actor.side === 'party', timing = null, grid = null } = {}) {
+    // Load-Bearing: the first hit on the band each round lands on Diego, at half.
+    if (actor.side === 'enemy' && target.side === 'party' && move.pow && !move.dodge && !move.volley && this.loadRound !== this.round) {
+      const beam = this.living('party').find((c) => this.hasNode(c, 'load_bearing') && !hasFlag(c, 'untargetable'));
+      if (beam) {
+        this.loadRound = this.round;
+        if (beam !== target) this.text(`${beam.name} is load-bearing.`);
+        target = beam;
+        extraMult *= TIER3.loadBearing;
+      }
+    }
     const ea = this.eff(actor);
     const et = this.eff(target);
     const gear = this.equipped(actor);
@@ -2692,6 +2910,11 @@ export class BattleModel {
       return { hit: false, crit: false, dmg: 0, ko: false };
     }
     if (actor.lockedIn) extraMult *= LOCK_IN_MULT;
+    // BASS riffs on something that is not a bass: a share of their POW.
+    if (isParty && move.branch === 'bass') for (const g of gear) if (g.transposed) extraMult *= g.transposed / 100;
+    // Fifteen Minutes: whatever Sticky was waiting to play.
+    if (isParty && actor.waited > 0) extraMult *= ((this.data.riffs || {}).fifteen_minutes || { hold: [1] }).hold[actor.waited] || 1;
+    if (move.vsStuck && hasStatus(target, 'STUCK')) extraMult *= move.vsStuck;
     // The pedalboard: what is plugged in changes the hits its player lands.
     const board = isParty ? actor.pedals : null;
     if (board) {
@@ -2701,7 +2924,7 @@ export class BattleModel {
     }
     // A hit with a dodge is not rolled either: the press decided it. A member who cannot dodge is hit.
     let dodgeAsked = false;
-    let forceCrit = false;
+    let forceCrit = !!move.crit;
     if (move.dodge && this.dodgeQueue && target.side === 'party') {
       dodgeAsked = true;
       const v = this.dodgeQueue.list[this.dodgeQueue.i++];
@@ -2763,8 +2986,13 @@ export class BattleModel {
     // DIFFICULTY: an enemy's attack on the band is scaled (EASY 70%, HARD 120%).
     if (actor.side === 'enemy' && target.side === 'party') extraMult *= difficultyOf(this.difficulty).enemyDmg / 100;
     // A sticker that makes the wearer hit harder (DISQUALIFIED: EXCESSIVE TONNAGE).
-    const dmgPct = isParty ? gear.reduce((n, g) => n + (g.damagePct || 0), actor.dmgPct || 0) : 0;
+    // FOUR NOTES: every one Phoenix has played this fight is worth 5% to the whole band.
+    const dmgPct = isParty ? gear.reduce((n, g) => n + (g.damagePct || 0), (actor.dmgPct || 0) + this.notes * NOTES.pct) : 0;
     if (dmgPct) extraMult *= 1 + dmgPct / 100;
+    // Low End: a LOW riff leaves the floor moving, and the next HIGH or NOISE hit has it under it.
+    const heard = [].concat(freq);
+    if (isParty && target.rumble && (heard.includes('HIGH') || heard.includes('NOISE'))) { extraMult *= TIER3.lowEnd; target.rumble = false; }
+    else if (isParty && source === 'riff' && heard.includes('LOW') && this.hasNode(actor, 'low_end')) target.rumble = true;
     let fm = F.freqMult(freq, target.side === 'enemy' ? target : {});
     if (target.side === 'enemy' && hasStatus(target, 'SLIMED') && [].concat(freq).some((f) => f === 'LOW' || f === 'HIGH')) fm *= 1.25;
     const dmg = F.damage({
@@ -2779,6 +3007,9 @@ export class BattleModel {
       this.inflict(target, 'SAGGING', 2, target.traits.sagLine || `${target.name} sags.`);
     }
     if (move.crack) this.addCrack(target);
+    if (actor.side === 'enemy' && target.side === 'party' && source === 'skill' && this.hasNode(target, 'angry_cat') && hasStatus(target, 'BRISTLING')) this.answers.push(target.uid);
+    // Rip: whatever it had on comes off with it.
+    if (move.stripDef) for (const st of [...(target.status || [])]) { const d = STATUS[st.id]; if (d && !d.bad && !d.sticky && d.mods && ((d.mods.defMult || 1) > 1 || (d.mods.defAdd || 0) > 0) && removeStatus(target, st.id)) this.emit({ type: 'status', target: target.uid, status: st.id, on: false }); }
     if (crit) this.emit({ type: 'sfx', name: 'crit' });
     else this.emit({ type: 'sfx', name: 'hit' });
     if (isParty && dmg > this.bestHit) this.bestHit = dmg;
@@ -2881,10 +3112,16 @@ export class BattleModel {
       dmg = target.hp - 1;
     }
     const before = target.hp;
+    target.lastBy = by;
     target.hp = Math.max(0, target.hp - dmg);
     if (by) this.dmgBy[by] = (this.dmgBy[by] || 0) + Math.min(dmg, before);
     this.emit({ type: 'damage', target: target.uid, amount: dmg, crit, miss: false, freq, source, by, scripted, armored, timing, grid });
     if (target.side === 'party' && dmg > 0 && !scripted) this.addToon(F.TOON_FILL.damaged, 'damaged');
+    // Cordwood: what hits one of them is felt by the other, by half.
+    if (this.cord && dmg > 1 && source !== 'cord' && this.cord.uids.includes(target.uid)) {
+      const other = this.find(this.cord.uids.find((u) => u !== target.uid));
+      if (other && this.isAlive(other)) this.damage(other, Math.floor(dmg * TIER3.cord), { source: 'cord', by });
+    }
     if (paid) {
       this.emit({ type: 'toonSave', who: target.uid });
       this.text(`${target.name} does not look down.`);
@@ -2993,6 +3230,8 @@ export class BattleModel {
         return false;
       }
     }
+    // Real Estate: nothing new goes up while it is off the market.
+    if (!STATUS[sid].bad && hasStatus(target, 'OFF_MARKET')) { this.text(`${target.name}: ${STATUS[sid].name}. No vacancy.`); return false; }
     const ok = applyStatus(target, sid, turns);
     if (ok) {
       this.emit({ type: 'status', target: target.uid, status: sid, on: true });
@@ -3032,7 +3271,7 @@ export class BattleModel {
     // Players never rise past 99; a scripted 100 is kept (never pulled back down by the cap).
     const cap = force ? F.METER_MAX : Math.max(this.meterCap, Math.min(this.meter, F.METER_MAX));
     const before = this.meter;
-    this.meter = Math.max(0, Math.min(cap, Math.floor(value)));
+    this.meter = Math.max(this.meterFloor || 0, Math.min(cap, Math.floor(value)));
     if (this.meter === before) return;
     this.emit({ type: 'meter', value: this.meter, level: this.toonLevel, delta: this.meter - before, source });
     const lvl = this.toonLevel;

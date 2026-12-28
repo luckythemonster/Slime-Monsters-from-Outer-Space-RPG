@@ -1,0 +1,145 @@
+{
+  "id": "ch07_vault",
+  "name": "The vault",
+  "tileset": "space",
+  "music": "ch07_armory",
+  "ambient": null,
+  "battleBackground": "armory",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge",
+    "f": "armory_floor",
+    "F": "armory_floor_b",
+    "i": "armory_sticker",
+    "h": "armory_half",
+    "E": "armory_edge",
+    "W": "armory_wall",
+    "w": "armory_wall_sign",
+    "v": "armory_wall_vent",
+    "T": "armory_wall_top",
+    "V": "vault_floor",
+    "y": "vault_line"
+  },
+  "layers": {
+    "ground": [
+      ".b...........a.a",
+      "b.TTTTTTTTTTTT..",
+      "..WWwWWWWWWwWW..",
+      "..VVVVVVVVVVVV..",
+      "..VVVVVVVVVVVV..",
+      "..VVVVVVVVVVVV..",
+      "b.VVVVVVVVVVVV..",
+      "..VVVVVVVVVVVV.c",
+      "..VVVyyyyyyVVV.c",
+      "..VVVVVVVVVVVVa.",
+      "..VVVVVVVVVVVV..",
+      ".bVVVVVVVVVVVV..",
+      "..VVVVVVVVVVVV..",
+      "..EEEEEEEEEEEE.."
+    ]
+  },
+  "spawn": {
+    "x": 7,
+    "y": 11,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "!flags.ch07_pickups",
+      "hint": "Six laser bombs, and somebody in front of them.",
+      "at": [
+        7,
+        8
+      ]
+    },
+    {
+      "hint": "Out, and back to the forge.",
+      "at": [
+        7,
+        12
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "to_armory",
+      "type": "exit",
+      "x": 7,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch07_armory",
+        "x": 19,
+        "y": 3,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "suit_line",
+      "type": "trigger",
+      "x": 2,
+      "y": 8,
+      "w": 12,
+      "h": 1,
+      "script": "ch07_vault",
+      "once": false,
+      "condition": "!flags.ch07_pickups"
+    },
+    {
+      "id": "bombs",
+      "type": "object",
+      "sprite": "obj_laser_bombs",
+      "x": 6,
+      "y": 4,
+      "solid": true,
+      "w": 3,
+      "script": "ch07_bombs",
+      "condition": "!flags.ch07_pickups"
+    },
+    {
+      "id": "bombs_four",
+      "type": "object",
+      "sprite": "obj_laser_bombs",
+      "x": 6,
+      "y": 4,
+      "solid": true,
+      "w": 3,
+      "pose": "four",
+      "script": "ch07_bombs",
+      "condition": "flags.ch07_pickups"
+    },
+    {
+      "id": "suit",
+      "type": "npc",
+      "sprite": "suit_map",
+      "x": 7,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "solid": true,
+      "script": "ch07_vault",
+      "condition": "!flags.ch07_pickups"
+    },
+    {
+      "id": "suit_down",
+      "type": "object",
+      "sprite": "suit_map",
+      "x": 9,
+      "y": 6,
+      "solid": true,
+      "pose": "down",
+      "script": "ch07_suit_down",
+      "condition": "flags.ch07_pickups"
+    }
+  ]
+}

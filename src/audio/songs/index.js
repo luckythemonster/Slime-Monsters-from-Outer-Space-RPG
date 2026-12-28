@@ -73,6 +73,10 @@ import ch06_resolve from './ch06_resolve.js';
 // Chapter 7
 import ch07_newsreel from './ch07_newsreel.js';
 import ch07_field from './ch07_field.js';
+import ch07_armory from './ch07_armory.js';
+import ch07_four_notes from './ch07_four_notes.js';
+import ch07_repo from './ch07_repo.js';
+import ch07_dirge from './ch07_dirge.js';
 
 export const SONGS = Object.freeze({
   title, snow, battle,
@@ -86,7 +90,7 @@ export const SONGS = Object.freeze({
   ch03_yachts, ch03_service, ch03_keynote, ch03_sticky_case, battle_138, win_sting_138, win_sting_open, win_sting_last, band_eclipse_of_liberation_138,
   ch04_strip, ch04_bajonka, ch04_backstage, ch04_bring_it_back, ch04_main_stage, ch04_quantized, band_monsters_138, ch04_lot,
   ch06_tuning, ch06_one_chord, ch06_resolve,
-  ch07_newsreel, ch07_field,
+  ch07_newsreel, ch07_field, ch07_armory, ch07_four_notes, ch07_repo, ch07_dirge,
 });
 
 export const ALIASES = Object.freeze({

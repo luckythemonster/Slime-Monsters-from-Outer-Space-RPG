@@ -28,6 +28,7 @@ import { HANDS, DIRS } from '../engine/battle/Hush.js';
 import { BAJONKA_LINES, GRID_WORDS, LOUD_CMDS } from '../engine/battle/BattleModel.js';
 import * as Deadline from '../engine/Deadline.js';
 import { dressedSheet } from '../engine/Gear.js';
+import { FOUR_NOTES_STEPS } from '../audio/songs/four_notes_stem.js';
 import { clauseBlock } from '../ui/ClauseArt.js';
 import { PART_COLORS } from '../ui/CardPanel.js';
 import BattleHUD, { PALE_GREEN, wordPlate } from '../ui/BattleHUD.js';
@@ -61,6 +62,8 @@ const WORD_SHEETS = {
   squelch: 'word_squelch', zap: 'word_zap', boom: 'word_boom', click: 'word_click', smash: 'word_smash',
   krraaanng: 'word_krraaanng', whack: 'word_whack', bzzzzt: 'word_bzzzzt', krrrraaannnggggg: 'word_krrrraaannnggggg',
   // Sticky's five accents, in the comic's order (docs/chapters/CH03_DESIGN.md "The 13-step grid").
+  // The first swing of the hubcap guitar (Chapter 7).
+  wraaang: 'word_wraaang',
   clang: 'word_clang', splat: 'word_splat', bam: 'word_bam', whirr: 'word_whirr', crash: 'word_crash',
 };
 /** How a word reads when its sheet is not drawn yet, where the id does not spell it (the comic's own spellings). */
@@ -79,8 +82,8 @@ const debugSeed = () => {
   return typeof v === 'number' ? v : undefined;
 };
 // Each NOISE word has its own recipe (sfx.js); `thud` is the caption-card thud, the word is `thud_word`.
-const WORD_SFX = { whack: 'table_clack', pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', bzzzzt: 'buzzer', krrrraaannnggggg: 'kraaang', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big' };
-const WORD_SFX_FALLBACK = { squelch: 'squelch', zap: 'crack', boom: 'krathoom', click: 'cursor', smash: 'cymbal' };
+const WORD_SFX = { whack: 'table_clack', pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', bzzzzt: 'buzzer', krrrraaannnggggg: 'kraaang', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big', wraaang: 'wraaang' };
+const WORD_SFX_FALLBACK = { squelch: 'squelch', zap: 'crack', boom: 'krathoom', click: 'cursor', smash: 'cymbal', wraaang: 'kraaang' };
 const STATUS_SHORT = {
   DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+',
   MELTING: 'ML', HIDING: 'HD', CONFUSED: '??', TARGETED: '<>', STUNNED: 'ST', BURROWED: 'UN', HOLD_SPACE: 'HS', YIELD_UP: 'Y+',
@@ -1887,6 +1890,13 @@ export default class BattleScene extends Phaser.Scene {
       case 'finale':
         await this.showFinale(ev);
         break;
+      case 'equip':
+        await this.showEquip(ev);
+        break;
+      case 'thin':
+        audioCall('setMusicThin', ev.n | 0);
+        this.thinned = ev.n > 0;
+        break;
       case 'scan':
         await this.hud.showScan(ev.info);
         break;
@@ -1925,6 +1935,10 @@ export default class BattleScene extends Phaser.Scene {
         break;
       case 'clause':
         await this.showClause(ev);
+        break;
+      case 'note':
+        this.sfx('synth_key', null, { pitch: 2 ** (FOUR_NOTES_STEPS[(ev.n - 1) % FOUR_NOTES_STEPS.length] / 12) });
+        await this.wait(420);
         break;
       case 'accepted':
         await this.stampClause(ev);
@@ -2053,6 +2067,13 @@ export default class BattleScene extends Phaser.Scene {
     if (ev.zero) { this.sfx('adjuster_stamp', 'cancel', { volume: 0.5 }); await Promise.race([spawnDamage(this, x, top, { amount: 0 }), this.wait(T.hit)]); return; }
     // The last number of Disc 1: six frames, and on the seventh there is no picture.
     if (ev.source === 'finale') {
+      if (this.swing) { // The first swing is a hit like any other, only more of it. The picture stays.
+        this.shakeFor(6, scaleMs(700));
+        this.spark('impact', 'crit', ev.target);
+        await spawnDamage(this, x, Math.max(40, top + 30), { amount: ev.amount, crit: true, big: true });
+        await this.wait(500);
+        return;
+      }
       this.shakeFor(6, 2000);
       spawnDamage(this, x, Math.max(40, top + 30), { amount: ev.amount, crit: true, big: true });
       await this.frames(6);
@@ -2420,6 +2441,8 @@ export default class BattleScene extends Phaser.Scene {
   async showFinale(ev) {
     this.hud.clearMessage();
     this.hud.setLegend(null);
+    this.swing = ev.style === 'swing';
+    if (this.swing) { this.hud.refresh(); return; }
     this.hud.setTear(2);
     this.hud.refresh();
     this.hud.showOneLine();
@@ -2432,6 +2455,34 @@ export default class BattleScene extends Phaser.Scene {
     for (let y = 0; y < STAGE_Y; y += 2) g.fillRect(150 + ((y * 7) % 11) - (y >> 2), y, 3, 2);
     this.split = g;
     await this.wait(400);
+  }
+
+  /**
+   * Somebody is handed an instrument in the middle of a fight (Chapter 7, the hubcap guitar). It comes over the SETLIST,
+   * spinning. The EQUIP row opens over the fight and fills in, and the gray word in the window goes pink a letter at a
+   * time until it says RIFF.
+   */
+  async showEquip(ev) {
+    const v = this.actors.get(ev.who);
+    this.hud.closeMenus();
+    this.hud.clearMessage();
+    const key = `obj_${ev.id}`;
+    if (v && this.textures.exists(key)) {
+      const spr = this.add.image(-16, 30, key, 0).setDepth(DEPTH.fx + 2);
+      this.sfx('whoosh', 'flee');
+      const to = { x: v.root.x, y: v.root.y - Math.round(v.h / 2) };
+      await new Promise((resolve) => this.tweens.add({
+        targets: spr, x: to.x, duration: scaleMs(900), ease: 'Linear',
+        onUpdate: (tw) => { const t = tw.progress; spr.x = Math.round(spr.x); spr.y = Math.round(30 + (to.y - 30) * t - Math.sin(Math.PI * t) * 24); spr.setAngle(Math.floor(t * 12) * 90); },
+        onComplete: resolve,
+      }));
+      spr.destroy();
+    }
+    if (v) { this.applySheet(v, this.resolveSheet(v.c)); if (v.c.ko) this.showKoFrame(v); }
+    this.sfx('hubcap_bell', 'level_up');
+    this.shakeFor(2, scaleMs(200));
+    await this.hud.equipRow(ev);
+    this.hud.refresh();
   }
 
   /** Rust comes off the big man in sheets, more of it for a bigger hit. */
@@ -2608,7 +2659,7 @@ export default class BattleScene extends Phaser.Scene {
   /** The swarm has heard it: ACCEPTED, in green, across the block that says it. */
   async stampClause(ev) {
     const last = [...(this.clauseBlocks || [])].reverse().find((b) => b.id === ev.id);
-    this.sfx('adjuster_stamp', 'cancel');
+    this.sfx('stamp_accepted', 'adjuster_stamp');
     if (!last || last.stamp) return;
     const box = last.box;
     last.stamp = this.add.text(Math.round(box.blockW / 2), Math.round(box.blockH / 2), 'ACCEPTED', textStyle('#0c5c30')).setOrigin(0.5, 0.5);

@@ -103,6 +103,12 @@
       "x": 25,
       "y": 18,
       "condition": "flags.ch07_termsOn"
+    },
+    {
+      "word": "wraaang",
+      "x": 31,
+      "y": 18,
+      "condition": "flags.ch07_guitarBorn"
     }
   ],
   "next": [
@@ -171,10 +177,42 @@
       ]
     },
     {
+      "if": "!flags.ch07_strings || !flags.ch07_pickups",
       "hint": "The armory door, east.",
       "at": [
         44,
         14
+      ]
+    },
+    {
+      "if": "flags.ch07_notesOn && !flags.ch07_fourNotes",
+      "hint": "Listen. Then talk to Phoenix.",
+      "at": [
+        17,
+        18
+      ]
+    },
+    {
+      "if": "!flags.ch07_fourNotes",
+      "hint": "All four parts. Take them to the forge.",
+      "at": [
+        18,
+        12
+      ]
+    },
+    {
+      "if": "!flags.ch07_guitarBorn",
+      "hint": "Ask Sticky if it's done.",
+      "at": [
+        18,
+        12
+      ]
+    },
+    {
+      "hint": "The shuttle. It is still signaling.",
+      "at": [
+        21,
+        10
       ]
     }
   ],
@@ -314,7 +352,7 @@
       "facing": "left",
       "behavior": "static",
       "script": "ch07_sticky",
-      "condition": "!flags.ch07_list || flags.ch07_split"
+      "condition": "(!flags.ch07_list || flags.ch07_split) && !flags.ch07_guitarBorn"
     },
     {
       "id": "shannon",
@@ -325,7 +363,7 @@
       "facing": "left",
       "behavior": "static",
       "script": "ch07_shannon",
-      "condition": "!flags.ch07_split"
+      "condition": "!flags.ch07_split || flags.ch07_guitarBorn"
     },
     {
       "id": "walk_w",
@@ -501,6 +539,95 @@
       "solid": true,
       "w": 2,
       "script": "ch07_door"
+    },
+    {
+      "id": "four_parts",
+      "type": "trigger",
+      "x": 13,
+      "y": 11,
+      "w": 16,
+      "h": 10,
+      "script": "ch07_four_notes",
+      "once": true,
+      "condition": "flags.ch07_split && flags.ch07_strings && flags.ch07_pickups && !flags.ch07_fourNotes"
+    },
+    {
+      "id": "mark_a",
+      "type": "object",
+      "sprite": "obj_tape_mark",
+      "x": 19,
+      "y": 19,
+      "solid": false,
+      "floor": true,
+      "script": "ch07_marks",
+      "condition": "flags.ch07_split && !flags.ch07_guitarBorn"
+    },
+    {
+      "id": "mark_b",
+      "type": "object",
+      "sprite": "obj_tape_mark",
+      "x": 21,
+      "y": 19,
+      "solid": false,
+      "floor": true,
+      "script": "ch07_marks",
+      "condition": "flags.ch07_split && !flags.ch07_guitarBorn"
+    },
+    {
+      "id": "mark_c",
+      "type": "object",
+      "sprite": "obj_tape_mark",
+      "x": 23,
+      "y": 19,
+      "solid": false,
+      "floor": true,
+      "script": "ch07_marks",
+      "condition": "flags.ch07_split && !flags.ch07_guitarBorn"
+    },
+    {
+      "id": "shuttle",
+      "type": "object",
+      "sprite": "obj_committee_shuttle",
+      "x": 18,
+      "y": 9,
+      "solid": false,
+      "w": 5,
+      "condition": "flags.ch07_guitarBorn"
+    },
+    {
+      "id": "to_shuttle",
+      "type": "trigger",
+      "x": 21,
+      "y": 10,
+      "w": 2,
+      "h": 1,
+      "script": "ch07_onboarding",
+      "once": false,
+      "condition": "flags.ch07_guitarBorn"
+    },
+    {
+      "id": "phoenix_couch",
+      "type": "npc",
+      "sprite": "phoenix_lap",
+      "x": 17,
+      "y": 18,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch07_phoenix_plays",
+      "condition": "flags.ch07_notesOn && !flags.ch07_fourNotes"
+    },
+    {
+      "id": "walker_down",
+      "type": "object",
+      "sprite": "repo_mech_map",
+      "x": 29,
+      "y": 20,
+      "solid": false,
+      "floor": true,
+      "w": 6,
+      "pose": "down",
+      "script": "ch07_look_walker",
+      "condition": "flags.ch07_guitarBorn"
     }
   ]
 }

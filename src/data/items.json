@@ -415,8 +415,11 @@
   "credit_ch06": {"name": "Credit: The Guest Book", "type": "key", "price": 0, "desc": "THE SANCTUARY. BASS: DALE NIXON. ONE SESSION. UNPAID."},
   "tab_guitar": {"name": "Tab (THE GUITAR)", "type": "key", "price": 0, "desc": "OSMIUM NECK. PLASMA STRINGS. LASER PICKUPS. AND A CIRCLE."},
   "tab_lost_and_found": {"name": "Tab (LOST AND FOUND)", "type": "key", "price": 0, "desc": "FOUR THINGS. FOUND."},
+  "tab_scene_study": {"name": "Tab (SCENE STUDY)", "type": "key", "price": 0, "desc": "THREE MARKS. ONE ORDER. FROM THE TOP."},
   "cartridge_card": {"name": "Gray Card", "type": "key", "price": 0, "desc": "PLEASE TURN THE CARTRIDGE OVER."},
   "osmium_neck": {"name": "Osmium Neck", "type": "key", "price": 0, "desc": "It was a drum machine. It has stopped counting."},
+  "plasma_strings": {"name": "Plasma Strings", "type": "key", "price": 0, "desc": "Eight. Tuned. Nobody has ever touched them."},
+  "laser_pickups": {"name": "Laser Pickups", "type": "key", "price": 0, "desc": "Two bombs. They only want to hear something."},
   "hubcap": {"name": "Hubcap", "type": "key", "price": 0, "desc": "Rusted. It did not get cleaner."},
   "credit_ch07": {"name": "Credit: The Empty Sleeve", "type": "key", "price": 0, "desc": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY."}
 }

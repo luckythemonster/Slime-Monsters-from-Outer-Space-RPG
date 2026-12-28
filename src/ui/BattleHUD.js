@@ -1121,6 +1121,26 @@ export default class BattleHUD {
     });
   }
 
+  /** The EQUIP row, over a fight: the slot's name, the dash, and the thing that takes its place. Then RIFF, in pink. */
+  async equipRow(ev) {
+    const s = this.scene;
+    const L = LAYOUT.command;
+    const win = new Window(s, 24, 92, 208, 40, { depth: DEPTH.menu + 10 });
+    const slot = s.add.text(34, 100, `${String(ev.slot).toUpperCase()}:`, textStyle(COLORS.disabled)).setDepth(DEPTH.menu + 11);
+    const what = s.add.text(34, 114, '\u2014', textStyle(COLORS.disabled)).setDepth(DEPTH.menu + 11);
+    await s.wait(700);
+    s.sfx('equip', 'confirm');
+    what.setText(String(ev.name).toUpperCase()).setColor(COLORS.yellow);
+    await s.wait(500);
+    const back = s.add.rectangle(L.x + 6, L.y + 6, L.w - 12, L.h - 12, 0x101018, 1).setOrigin(0, 0).setDepth(DEPTH.menu + 10);
+    const word = 'RIFF';
+    const letters = [...word].map((ch, i) => s.add.text(L.x + 16 + i * 8, L.y + 20, ch, textStyle(COLORS.disabled)).setDepth(DEPTH.menu + 11));
+    for (const o of letters) { await s.wait(180); o.setColor(COLORS.pink); s.sfx('letter_on', 'cursor'); }
+    await s.wait(700);
+    for (const o of [slot, what, back, ...letters]) o.destroy();
+    win.destroy();
+  }
+
   /** The end of the Sludge Duel: one window the width of the screen, one line in it, and nobody's HP. */
   showOneLine() {
     this.oneLine = true;

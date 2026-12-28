@@ -5,6 +5,7 @@ import { ensureCovers, setCover } from './Covers.js';
 import { ensurePhotos, takePhoto } from './Photos.js';
 import { clauseOf, learnClause, pastDue } from './Terms.js';
 import { ensureLyricVars, lyricChoices, lyricOf, writeLyric } from './Lyrics.js';
+import { ANSWERED_FLAG, agreementPages, canRead, documentPages } from './Agreement.js';
 import { crateView, sawRecords, keepRecord } from './Crates.js';
 import { plateFor, writeSetlist } from './Setlist.js';
 import { services } from './services.js';
@@ -29,6 +30,7 @@ export const COMMANDS = new Set([
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
   'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term', 'newsreel', 'clause', 'weld',
+  'read', 'edge', 'songThin',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -223,9 +225,9 @@ export class EventRunner {
     if (this.ui && typeof this.ui.toast === 'function') await this.ui.toast(line, readMs(line), opts);
   }
 
-  sfx(name) {
+  sfx(name, opts) {
     const a = this.audio;
-    if (a && typeof a.sfx === 'function') { try { a.sfx(name); } catch (err) { console.warn('[script] sfx failed', err); } }
+    if (a && typeof a.sfx === 'function') { try { a.sfx(name, opts); } catch (err) { console.warn('[script] sfx failed', err); } }
   }
 
   // ---- commands --------------------------------------------------------------------------------
@@ -713,6 +715,52 @@ export class EventRunner {
     }
   }
 
+  /**
+   * A clipboard is read (engine/Agreement.js, src/data/agreement.json).
+   *   {"read": "agreement"}                       the band agreement, the way READ on the save prompt opens it
+   *   {"read": {"doc": "committee", "from": 1, "to": 4, "stage": {"2": "<script>"}}}   pages of a document, in the bottom half
+   *                                               of the screen. `stage` runs a script the first time a page is turned to: what
+   *                                               the room does behind it (nobody can speak over a page)
+   *   {"read": "hide"} / {"read": "show"}         the page that is being talked about leaves the picture, and comes back
+   *                                               saying what the save says now
+   */
+  async cmd_read(arg, cmd, ctx) {
+    const { ui } = this;
+    if (typeof ui.agreement !== 'function') return;
+    if (arg === 'hide') { ui.agreementShow(false); return; }
+    if (arg === 'show') { ui.agreementRedraw(agreementPages(this.state, services.data)); return; }
+    if (arg === 'agreement') { await this.readAgreement(ctx); return; }
+    const pages = documentPages(services.data, arg.doc, arg.from, arg.to);
+    let behind = Promise.resolve();
+    const onPage = (no) => {
+      const id = (arg.stage || {})[no];
+      if (id) behind = behind.then(() => this.execScript(this.scripts[id], { ...ctx, scriptId: id }));
+    };
+    await ui.agreement(pages, { doc: arg.doc, onPage });
+    await behind;
+  }
+
+  /** The band agreement. The first time the last page is turned to, Lucky has something to say about it (`ch07_rider`). */
+  async readAgreement(ctx) {
+    const { state, ui } = this;
+    let at = 0;
+    for (;;) {
+      const pages = agreementPages(state, services.data);
+      const out = await ui.agreement(pages, { at, stopAt: state.flags[ANSWERED_FLAG] ? -1 : pages.length - 1 });
+      if (!out || !out.held) return;
+      await this.execScript(this.scripts.ch07_rider, { ...ctx, scriptId: 'ch07_rider' });
+      ui.agreementDrop();
+      if (!state.flags[ANSWERED_FLAG]) return;
+      at = pages.length - 1;
+    }
+  }
+
+  /** {"edge": "#e8c890"}: a thin line of color around the screen. {"edge": null} lets it fade. */
+  cmd_edge(color) { if (typeof this.ui.edge === 'function') this.ui.edge(color); }
+
+  /** {"songThin": 2}: the playing song gives up that many of its voices (its `thin` list); 0 is all of them. */
+  cmd_songThin(n) { if (this.audio && typeof this.audio.setMusicThin === 'function') this.audio.setMusicThin(Number(n) || 0); }
+
   /** {"setlist": "ch02_monsters"}: the paper plate before a gig. The order goes in `vars.setlist.<encounter>` (engine/Setlist.js). */
   async cmd_setlist(arg) {
     const gig = String(arg && typeof arg === 'object' ? arg.gig : arg);
@@ -785,7 +833,11 @@ export class EventRunner {
     else if (typeof a.playMusic === 'function') a.playMusic(id, { fade });
   }
 
-  cmd_sfx(name) { this.sfx(name); }
+  /** {"sfx": "squelch"}, or {"sfx": {"id": "synth_key", "semis": 7}}: that many semitones up. */
+  cmd_sfx(arg) {
+    if (arg && typeof arg === 'object') this.sfx(arg.id, { pitch: 2 ** ((arg.semis || 0) / 12) });
+    else this.sfx(arg);
+  }
 
   /**
    * {"battle": "id", "onWin": [...], "onLose": "gameover" | [...]}. A script started by an enemy touch
@@ -1047,6 +1099,8 @@ export class EventRunner {
     const coverRow = () => ({ label: `COVER: ${coverName(this.state.vars.cover)}`, hint: 'Somebody else\'s move, played badly on purpose.' });
     const rows = [...promptRows, ...this.slotRows(), { label: 'DECLINE', hint: 'Not today.' }, ...(covers.length > 1 ? [coverRow()] : [])];
     const coverAt = covers.length > 1 ? rows.length - 1 : -1;
+    // Lucky reads now (docs/chapters/CH07_DESIGN.md "READ").
+    const readAt = canRead(this.state) && typeof this.ui.agreement === 'function' ? rows.push({ label: 'READ', hint: 'Lucky does not read it.', struck: true }) - 1 : -1;
     // The forge is wherever Sticky is, from the first pedal on (engine/Weld.js).
     const weldAt = canWeld(this.state) && typeof this.ui.weld === 'function' ? rows.push({ label: 'WELD', hint: 'SCRAP, pedals, the boards.' }) - 1 : -1;
     // The clipboard is not play time: a live deadline holds while it is out.
@@ -1060,6 +1114,7 @@ export class EventRunner {
         print(at);
         idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: at, onMove: print });
         print(-1);
+        if (idx === readAt && readAt >= 0) { await this.readAgreement(ctx); at = readAt; continue; }
         if (idx === weldAt && weldAt >= 0) { await this.ui.weld({}); at = weldAt; continue; }
         if (idx !== coverAt || coverAt < 0) break;
         // Pick the cover, then back to the clipboard with the cursor where it was.

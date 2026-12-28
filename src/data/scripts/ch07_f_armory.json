@@ -1,0 +1,172 @@
+{
+  "ch07_armory_in": [
+    { "teleport": { "map": "ch07_armory", "x": 1, "y": 27, "facing": "right" } },
+    { "if": "!flags.ch07_armorySeen", "then": [
+      { "set": { "flags.ch07_armorySeen": true} },
+      { "wait": 400},
+      { "say": "It is bigger on the inside. There is not much outside to compare it to.", "who": "narrator" },
+      { "say": "It's all lobby, man.", "who": "diego" }
+    ] }
+  ],
+
+  "ch07_rack": [
+    { "say": "A rack. Most of it has been checked out. The sticker says it was inspected yesterday.", "who": "narrator" }
+  ],
+  "ch07_half_floor": [
+    { "say": "The floor stops here. There is a railing for it in the catalog.", "who": "narrator" }
+  ],
+
+  "ch07_racks": [
+    { "if": "flags.ch07_racksDone", "then": [ { "end": true} ] },
+    { "face": { "who": "player", "toward": "claw" } },
+    { "camera": { "pan": { "x": 296, "y": 416, "ms": 600} } },
+    { "say": "Something pink hangs from the ceiling. There is no ceiling.", "who": "narrator" },
+    { "anim": { "who": "claw", "key": "walk_left", "wait": false} },
+    { "sfx": "grid_scan" },
+    { "spawn": { "id": "rack_drone", "sprite": "salvage_map", "x": 22, "y": 28, "facing": "left", "solid": false} },
+    { "move": { "who": "rack_drone", "to": { "x": 20, "y": 28 }, "speed": 130} },
+    { "say": "I've seen this one. It lets go right before the slot.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "battle": "ch07_racks", "onWin": [ { "despawn": "rack_drone" } ], "onLose": "gameover" },
+    { "set": { "flags.ch07_racksDone": true} },
+    { "refresh": true},
+    { "camera": { "follow": "player" } },
+    { "say": "It opens one last time. There is nothing in it. There never was.", "who": "narrator" }
+  ],
+
+  "ch07_panel_b": [
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "PLEASE PRESENT A PROFESSIONAL.", "who": "panel_door" },
+    { "if": "!flags.ch07_racksDone", "then": [ { "say": "Something is moving behind the racks. This is not the time.", "who": "narrator" }, { "end": true} ] },
+    { "face": { "who": "phoenix", "dir": "up" } },
+    { "choice": [
+      { "text": "Be professional", "then": [
+        { "say": "Phoenix hands over the glasses.", "who": "narrator" },
+        { "sprite": { "who": "phoenix", "sheet": "phoenix_cyan" } },
+        { "sfx": "slime_pop" },
+        { "wait": 400},
+        { "say": "Good afternoon. Facilities.", "who": "phoenix", "portrait": "phoenix_cyan" },
+        { "sfx": "door" },
+        { "anim": { "who": "panel_b", "key": "open", "wait": false} },
+        { "say": "THANK YOU, FACILITIES.", "who": "panel_door" },
+        { "wait": 500},
+        { "say": "Eleven. Twelve.", "who": "lucky", "portrait": "lucky_resolve" },
+        { "sprite": { "who": "phoenix", "sheet": "phoenix" } },
+        { "sfx": "slime_pop" },
+        { "say": "My brain thinks I volunteered to fix something.", "who": "phoenix" },
+        { "set": { "flags.ch07_panelB": true} },
+        { "refresh": true}
+      ] },
+      { "text": "Not yet", "then": [] }
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch07_save_armory": [
+    { "sfx": "sneeze" },
+    { "if": "!flags.ch07_armorySaved", "then": [
+      { "set": { "flags.ch07_armorySaved": true} },
+      { "say": "Bajonka. There is one way into this room, and it was shut.", "who": "narrator" }
+    ], "else": [ { "say": "Bajonka holds out the clipboard.", "who": "narrator" } ] },
+    { "save": { "prompt": "INITIAL HERE: STILL ONE (1) ROCK", "pages": true} }
+  ],
+
+  "ch07_strings": [
+    { "camera": { "pan": { "x": 64, "y": 176, "ms": 500} } },
+    { "say": "Eight plasma strings, on a rack, tuned. Nobody has ever touched them. It says so.", "who": "narrator" },
+    { "face": { "who": "phoenix", "toward": "player" } },
+    { "say": "Eight.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "say": "My brain thinks the hubcap has five holes.", "who": "phoenix", "portrait": "phoenix_glasses_push" },
+    { "sfx": "sticky_spark" },
+    { "wait": 500},
+    { "say": "Lucky picks them up. One of them catches fire. It goes on being on fire.", "who": "narrator" },
+    { "give": { "item": "plasma_strings" } },
+    { "set": { "flags.ch07_strings": true} },
+    { "refresh": true},
+    { "camera": { "follow": "player" } },
+    { "say": "That's the good one, man.", "who": "diego" }
+  ],
+
+  "ch07_magnets": [
+    { "if": "flags.ch07_magnetsDone", "then": [ { "end": true} ] },
+    { "face": { "who": "player", "toward": "magnet" } },
+    { "spawn": { "id": "mag_a", "sprite": "salvage_map", "x": 22, "y": 6, "facing": "left", "solid": false} },
+    { "spawn": { "id": "mag_b", "sprite": "salvage_map", "x": 22, "y": 10, "facing": "left", "solid": false} },
+    { "say": "A magnet, holding two drones by the wrists.", "who": "narrator" },
+    { "sfx": "grid_scan" },
+    { "face": { "who": "diego", "toward": "magnet" } },
+    { "say": "It's got my belt, man.", "who": "diego" },
+    { "battle": "ch07_magnets", "onWin": [ { "despawn": "mag_a" }, { "despawn": "mag_b" } ], "onLose": "gameover" },
+    { "set": { "flags.ch07_magnetsDone": true} },
+    { "refresh": true}
+  ],
+
+  "ch07_vault_door": [
+    { "face": { "who": "player", "dir": "up" } },
+    { "if": "!flags.ch07_notwithstanding", "then": [
+      { "say": "NO ADMITTANCE, NOTWITHSTANDING.", "who": "panel_door" },
+      { "say": "Notwithstanding what?", "who": "lucky", "portrait": "lucky_resolve" },
+      { "say": "It does not say.", "who": "narrator" },
+      { "wait": 700},
+      { "set": { "flags.ch07_notwithstanding": true} },
+      { "sfx": "clause_land" },
+      { "say": "Lucky writes it down. It goes between things. A line can hold three clauses now, if you have the Breath.", "who": "narrator", "window": "tip" }
+    ] },
+    { "face": { "who": "phoenix", "dir": "up" } },
+    { "choice": [
+      { "text": "Be professional", "then": [
+        { "say": "Phoenix already has the glasses off.", "who": "narrator" },
+        { "sprite": { "who": "phoenix", "sheet": "phoenix_cyan" } },
+        { "sfx": "slime_pop" },
+        { "wait": 400},
+        { "say": "Good afternoon. Per my last door.", "who": "phoenix", "portrait": "phoenix_cyan" },
+        { "wait": 900},
+        { "sfx": "door" },
+        { "anim": { "who": "vault_door", "key": "open", "wait": false} },
+        { "say": "APOLOGIES. IT WENT TO JUNK.", "who": "panel_door" },
+        { "wait": 500},
+        { "say": "Hey.", "who": "lucky", "portrait": "lucky_resolve" },
+        { "wait": 1200},
+        { "sprite": { "who": "phoenix", "sheet": "phoenix" } },
+        { "sfx": "slime_pop" },
+        { "say": "My brain thinks nobody counted that one.", "who": "phoenix", "portrait": "phoenix_tired" },
+        { "say": "I was counting quiet.", "who": "lucky", "portrait": "lucky_resolve" },
+        { "set": { "flags.ch07_vaultOpen": true} },
+        { "refresh": true}
+      ] },
+      { "text": "Not yet", "then": [] }
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch07_vault": [
+    { "if": "flags.ch07_pickups", "then": [ { "end": true} ] },
+    { "face": { "who": "player", "dir": "up" } },
+    { "camera": { "pan": { "x": 128, "y": 88, "ms": 700} } },
+    { "say": "Six laser bombs in a rack. Each one has a tag: HANDLE WITH CARE.", "who": "narrator" },
+    { "say": "In front of them, a suit of armor, eight feet tall. It has a badge. Nobody is in it.", "who": "narrator" },
+    { "say": "Did you find everything you were looking for?", "who": "suit" },
+    { "say": "Those.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "say": "Do you have a receipt?", "who": "suit" },
+    { "wait": 700},
+    { "sfx": "page_turn" },
+    { "say": "Lucky looks in the bag. They hold up the Pothole Invoice.", "who": "narrator" },
+    { "wait": 500},
+    { "say": "That is not a receipt.", "who": "suit" },
+    { "battle": "ch07_loss_prevention", "onLose": "gameover" },
+    { "set": { "flags.ch07_lossPrevention": true, "flags.ch07_pickups": true } },
+    { "refresh": true},
+    { "wait": 500},
+    { "say": "The suit lies down in sections. The tie stays on.", "who": "narrator" },
+    { "give": { "item": "laser_pickups" } },
+    { "face": { "who": "diego", "toward": "player" } },
+    { "say": "Diego carries them at arm's length.", "who": "narrator" },
+    { "say": "Everybody be chill. I mean it this time, man.", "who": "diego" },
+    { "camera": { "follow": "player" } }
+  ],
+  "ch07_bombs": [
+    { "if": "flags.ch07_pickups", "then": [
+      { "say": "Four laser bombs. Four is plenty of bombs to leave alone.", "who": "narrator" }
+    ], "else": [ { "say": "HANDLE WITH CARE.", "who": "narrator" } ] }
+  ],
+  "ch07_suit_down": [
+    { "say": "The badge says LOSS PREVENTION. Under NAME, it says it again.", "who": "narrator" }
+  ]
+}

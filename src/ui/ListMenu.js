@@ -39,7 +39,8 @@ export default class ListMenu {
         ? { label: String(it), disabled: false, hint: null }
         : { label: String(it?.label ?? it?.text ?? ''), disabled: !!it?.disabled, hint: it?.hint ? String(it.hint) : null, loud: Math.max(0, it?.loud | 0),
           // `gray`: drawn like a disabled row, but the cursor stops on it. `onStop` runs when it does.
-          gray: !!it?.gray, value: it?.value === undefined || it?.value === null ? '' : String(it.value), valueColor: it?.valueColor || null, id: it?.id, group: it?.group ?? null, onStop: typeof it?.onStop === 'function' ? it.onStop : null },
+          // `struck`: its hint has a line through it.
+          gray: !!it?.gray, struck: !!it?.struck, value: it?.value === undefined || it?.value === null ? '' : String(it.value), valueColor: it?.valueColor || null, id: it?.id, group: it?.group ?? null, onStop: typeof it?.onStop === 'function' ? it.onStop : null },
     );
     if (this.items.length === 0) this.items.push({ label: '', disabled: false, hint: null });
     this.cols = Math.max(1, (opts.columns | 0) || 1);
@@ -258,6 +259,7 @@ export default class ListMenu {
       const hint = this.note || `${this.items[i].cut ? `${this.items[i].label}. ` : ''}${this.items[i].hint || ''}`;
       this.hintText.setColor(this.note ? COLORS.green : COLORS.text);
       this.hintText.setText(wrapWords(hint, this.hint.cols, this.hint.rows).join('\n'));
+      this._strikeHint(this.items[i].struck && !this.note ? hint : '');
       // A row with nothing to add has no box: an empty one reads as a question that did not load.
       if (!this.hintBox && this.hintWin) this.hintWin.setVisible(!!hint);
     }
@@ -375,10 +377,18 @@ export default class ListMenu {
     this.tagText = this.upMark = this.downMark = null;
     this.cursor?.destroy();
     this.cursor = null;
+    this.hintStrike?.destroy();
+    this.hintStrike = null;
     this.hintText?.destroy();
     this.hintText = null;
     this.hintWin?.destroy();
     this.hintWin = null;
+  }
+
+  /** A line through the hint: somebody has crossed it out. One row is all it is ever used on. */
+  _strikeHint(text) {
+    this.hintStrike?.destroy();
+    this.hintStrike = text ? this.ui.add.rectangle(this.hint.x + PAD - 2, this.hint.y + PAD + 3, text.length * CHAR_W + 3, 1, 0xf05050, 1).setOrigin(0, 0).setDepth(this.depth + 3) : null;
   }
 
   /** Change the value of one row where it stands: a kept list whose numbers move under the list it opened. */

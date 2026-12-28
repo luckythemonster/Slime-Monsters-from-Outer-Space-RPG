@@ -588,7 +588,7 @@ group('the band photo', (check) => {
   const peek = peekPhotos(raw);
   check(peek.ch1.wear.lucky.wear === 'x' && peek.ch2 && !peek.ch3, 'a page that is peeked at shows what it holds and what its flags say');
   check(new Set(data.photos.photos.map((p) => p.by)).size === data.photos.photos.length && data.photos.photos.every((p) => p.by && p.by.length <= 32 && !/lucky|phoenix|diego|sticky|bajonka|mom/i.test(p.by)), 'every photo is taken by a different stranger, never the band');
-  for (const p of data.photos.photos) check(p.caption.length <= 16 && p.who.length >= 1 && p.who.length <= 4, `photo ${p.chapter}: a caption that fits and four people at most`);
+  for (const p of data.photos.photos) check(p.caption.length <= 16 && p.who.length >= 1 && p.who.length <= 5, `photo ${p.chapter}: a caption that fits and five people at most`);
 });
 
 group('crate digging', (check) => {
@@ -634,13 +634,13 @@ group('the setlist', (check) => {
 group('the longbox', (check) => {
   const data = { ...gameData, longbox: readJson('longbox.json') };
   const st = state();
-  check(!longboxPage(st, data).any && longboxPage(st, data).issues.length === 0 && longboxPage(st, data).total === 6, 'a new game has an empty box, and six issues are drawn');
+  check(!longboxPage(st, data).any && longboxPage(st, data).issues.length === 0 && longboxPage(st, data).total === 7, 'a new game has an empty box, and seven issues are drawn');
   st.flags.ch1Complete = true;
   check(longboxPage(st, data).issues.map((i) => i.issue).join() === '1' && longboxPage(st, data).issues[0].title === 'COAGULATION', 'Chapter 1 ends and Issue 1 is in the box');
   st.flags.ch3Complete = true;
   check(longboxPage(st, data).issues.map((i) => i.issue).join() === '1,3', 'an issue is in the box by its own chapter, in order');
-  for (const n of [2, 4, 5, 6, 7]) st.flags[`ch${n}Complete`] = true;
-  check(longboxPage(st, data).issues.map((i) => i.cover).join() === 'longbox_1,longbox_2,longbox_3,longbox_4,longbox_5,longbox_6', 'six chapters, six covers, and none for a chapter that is not drawn');
+  for (const n of [2, 4, 5, 6, 7, 8]) st.flags[`ch${n}Complete`] = true;
+  check(longboxPage(st, data).issues.map((i) => i.cover).join() === 'longbox_1,longbox_2,longbox_3,longbox_4,longbox_5,longbox_6,longbox_7', 'seven chapters, seven covers, and none for a chapter that is not drawn');
   check(longboxPage(state(), {}).any === false, 'no data, no box');
 });
 

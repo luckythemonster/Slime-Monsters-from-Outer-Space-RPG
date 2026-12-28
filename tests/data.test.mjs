@@ -18,7 +18,7 @@ import { services } from '../src/engine/services.js';
 import { PLATE_COLS, plateName, wrapWords } from '../src/ui/theme.js';
 import { expandVars } from '../src/engine/TextVars.js';
 import { normalizeShop, stockFor, sellPrice, buyPrice } from '../src/engine/Shop.js';
-import { gearLayers, gearRoot, gearSignature } from '../src/engine/Gear.js';
+import { firstMark, gearLayers, gearRoot, gearSignature } from '../src/engine/Gear.js';
 import { PASSIVES } from '../src/engine/battle/BattleModel.js';
 import { STATUS } from '../src/engine/battle/statuses.js';
 import { tabsPage } from '../src/engine/Tabs.js';
@@ -278,8 +278,10 @@ group('gear', (check) => {
   for (const [cid, c] of dressed) {
     for (const [id, eq] of Object.entries(equipment)) {
       if (eq.locked || (eq.who && !eq.who.includes(cid)) || NO_LAYER[id]) continue;
-      check(!!manifest[`${c.battleSprite}__${id}`], `${cid} can equip ${id}: battle layer ${c.battleSprite}__${id}`);
-      if (eq.slot === 'wear') check(!!manifest[`${c.sprite}__${id}`], `${cid} can wear ${id}: map layer ${c.sprite}__${id}`);
+      // A mark up is drawn as the first mark until it has a drawing of its own.
+      const drawn = (sheet) => !!manifest[`${sheet}__${id}`] || !!manifest[`${sheet}__${firstMark(id)}`];
+      check(drawn(c.battleSprite), `${cid} can equip ${id}: battle layer ${c.battleSprite}__${id}`);
+      if (eq.slot === 'wear') check(drawn(c.sprite), `${cid} can wear ${id}: map layer ${c.sprite}__${id}`);
     }
     // What a character joins in is what the plain sheets already show.
     check(gearLayers(manifest, c.battleSprite, c.equip).length === 0 && gearLayers(manifest, c.sprite, c.equip).length === 0, `${cid}'s starting gear needs no layer`);
@@ -356,7 +358,7 @@ group('maps', (check) => {
   check(zine.issues.every((i) => Object.values(i.reviews).concat((i.shows || []).flatMap((x) => [x.great, x.fine, x.rough])).every((t) => !/\bjar\b/i.test(t))), 'no review says it either');
   // Covers (docs/PROGRESSION.md "Covers"): one a chapter, from a fight that exists, played by somebody in the band. None from Dad, Kurt or Pete.
   const covers = Object.entries(readJson(path.join(DATA, 'riffs.json'))).filter(([, r]) => r.cover);
-  check(covers.length === 5 && new Set(covers.map(([, r]) => r.cover.chapter)).size === 5, `five covers, one a chapter (${covers.map(([id]) => id).join()})`);
+  check(covers.length === 6 && new Set(covers.map(([, r]) => r.cover.chapter)).size === 6, `six covers, one a chapter (${covers.map(([id]) => id).join()})`);
   for (const [id, r] of covers) {
     const from = encounters[r.cover.from];
     check(!!from && r.kind === 'riff' && !r.level && !r.node && ['lucky', 'phoenix', 'diego', 'sticky'].includes(r.who) && /^Cover\. /.test(r.desc || ''), `cover ${id}: from a real fight, in no tree, and it says it is a cover`);
@@ -398,7 +400,7 @@ group('maps', (check) => {
     check(sl.gigs.ch02_monsters.opener === 'monsters', 'setlist: Monsters opens the Barn');
   }
   const longboxData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'longbox.json'), 'utf8'));
-  check(longboxData.issues.map((i) => i.issue).join() === '1,2,3,4,5,6' && longboxData.issues.every((i) => i.chapter === i.issue), 'longbox: an issue for each of Chapters 1 to 6');
+  check(longboxData.issues.map((i) => i.issue).join() === '1,2,3,4,5,6,7' && longboxData.issues.every((i) => i.chapter === i.issue), 'longbox: an issue for each of Chapters 1 to 7');
   for (const i of longboxData.issues) {
     const m = manifest[i.cover];
     check(!!m && m.frameWidth === 128 && m.frameHeight === 192 && i.title.length <= 40, `longbox: issue ${i.issue} has a drawn cover, 128 by 192, and a title that fits`);
@@ -433,7 +435,7 @@ group('maps', (check) => {
 
   // The band photo (STORY_BIBLE.md "The whole game"): one at the end of every shipped chapter, taken before its last save.
   const photoDefs = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'photos.json'), 'utf8')).photos;
-  check(photoDefs.map((p) => p.chapter).join() === '1,2,3,4,5,6', 'a photo for each of Chapters 1 to 6');
+  check(photoDefs.map((p) => p.chapter).join() === '1,2,3,4,5,6,7', 'a photo for each of Chapters 1 to 7');
   for (const p of photoDefs) {
     for (const w of p.who) {
       const c = characters.characters[w.id];
@@ -443,7 +445,9 @@ group('maps', (check) => {
     const taken = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`{"photo":${p.chapter}}`));
     const flat = taken.length === 1 ? taken[0][1] : [];
     const at = flat.findIndex((c) => c.photo === p.chapter);
-    check(taken.length === 1 && at >= 0 && flat[at + 1] && flat[at + 1].save && flat[at + 2] && flat[at + 2].nextChapter, `photo ${p.chapter}: taken once, right before the chapter's last save`);
+    // Chapter 7 has a short scene between the photo and the save (the stinger); nothing is saved in between.
+    const kept = flat.findIndex((c, i) => i > at && c.save);
+    check(taken.length === 1 && at >= 0 && (p.chapter === 7 ? kept > at : kept === at + 1) && flat[kept + 1] && flat[kept + 1].nextChapter, `photo ${p.chapter}: taken once, right before the chapter's last save`);
   }
 
   // The merch table (STORY_BIBLE.md "The whole game"): three designs, and somebody in a later crowd wears each one.
@@ -1159,10 +1163,15 @@ group('practice', (check) => {
       }
     }
   }
-  check(count === 44, `forty-four nodes are written (tier 1's twenty-two, and Chapter 4's twenty-two on tier 2): ${count}`);
-  for (const [who, branches] of Object.entries(practice.members)) for (const b of branches) if (!b.closed) check(b.nodes.filter((n) => n.tier === 2).length === practice.nodesPerTier[2] && b.nodes.every((n) => n.tier <= 2), `${who}/${b.id}: two tier 2 nodes, and nothing above tier 2 yet`);
+  check(count === 68, `sixty-eight nodes are written (twenty-two each on tiers 1, 2 and 3, and SYNTH's two on tier 1): ${count}`);
+  for (const [who, branches] of Object.entries(practice.members)) for (const b of branches) if (b.id !== 'synth') check([2, 3].every((t) => b.nodes.filter((n) => n.tier === t).length === practice.nodesPerTier[t]) && b.nodes.every((n) => n.tier <= 3), `${who}/${b.id}: two nodes on tier 2 and two on tier 3, and nothing above yet`);
   for (const [id, r] of Object.entries(riffs)) if (r.node) check(seen.has(r.node), `riff "${id}" belongs to a node that exists (${r.node})`);
-  check(practice.members.phoenix.find((b) => b.id === 'synth').closed === true, "Phoenix's SYNTH is a closed column");
+  // Phoenix's SYNTH opens at the forge (Chapter 7) with one tier; the rest open a chapter at a time after it.
+  const synth = practice.members.phoenix.find((b) => b.id === 'synth');
+  check(!synth.closed && synth.opens === 'ch07_weldOn' && synth.nodes.map((n) => `${n.id}${n.story ? '*' : ''}`).join() === 'four_notes*,arpeggio,patch' && JSON.stringify(synth.tiersOpen) === '{"2":8,"3":9,"4":10}', `Phoenix's SYNTH opens on the forge, one tier of it: ${JSON.stringify(synth.nodes.map((n) => n.id))}`);
+  const keys = { id: 'phoenix', chops: 9, nodes: [] };
+  check(nodeState(practice, keys, 'arpeggio', 7).state === 'locked' && nodeState(practice, keys, 'arpeggio', 7, { ch07_weldOn: true }).state === 'open' && buyNode(practice, keys, 'four_notes', 7, { ch07_weldOn: true }).ok === false, 'before the forge SYNTH is a padlock, after it Arpeggio is for sale, and FOUR NOTES never is');
+  check(grid(practice, keys, 7, { ch07_weldOn: true }).rows[2].cells[2].every((c) => c.state === 'locked' && c.help === 'Opens in Chapter 8.'), 'SYNTH tier 2 says Chapter 8');
   // Diego's TALK column is written, and the story opens it (CS3-11 sets flags.talkUnlocked).
   const talk = practice.members.diego.find((b) => b.id === 'talk');
   check(!talk.closed && talk.opens === 'talkUnlocked' && talk.nodes.filter((n) => n.tier === 1).map((n) => n.id).join() === 'complex_starch,sincerity', `Diego's TALK column opens on flags.talkUnlocked: ${JSON.stringify(talk.nodes.map((n) => n.id))}`);
@@ -1189,7 +1198,7 @@ group('practice', (check) => {
   check(g.rows[0].cells[0][0].kind === 'kit' && g.rows[0].cells[0][0].state === 'owned', 'tier 0 is the kit, owned');
   check(g.rows[1].cells[0].map((c) => `${c.id}:${c.state}`).join() === 'walking_line:open,lock_in:owned', `tier 1 BASS: ${g.rows[1].cells[0].map((c) => `${c.id}:${c.state}`).join()}`);
   check(g.rows[2].cells[0].map((c) => `${c.id}:${c.state}:${c.reason}`).join() === 'sub_drop:locked:Opens in Chapter 4.,security_deposit:locked:Opens in Chapter 4.', `tier 2 is written and locked until Chapter 4: ${g.rows[2].cells[0].map((c) => `${c.id}:${c.state}:${c.reason}`).join()}`);
-  check(g.rows[3].cells[0].length === 2 && g.rows[4].cells[0].length === 1 && g.rows[3].cells[0].every((c) => c.kind === 'future' && c.state === 'locked' && c.help === 'Opens in Chapter 7.'), 'tiers 3 and 4 are drawn locked, with the chapter that opens them');
+  check(g.rows[3].cells[0].length === 2 && g.rows[4].cells[0].length === 1 && g.rows[3].cells[0].every((c) => c.kind === 'node' && c.state === 'locked' && c.reason === 'Opens in Chapter 7.') && g.rows[4].cells[0].every((c) => c.kind === 'future' && c.state === 'locked'), 'tier 3 is written and locked until Chapter 7, and tier 4 is drawn locked');
   // Tier 2 (docs/chapters/CH04_DESIGN.md "Jammies and PRACTICE"): two jammies, and a tier 1 node on the branch.
   const p4 = { id: 'phoenix', chops: 4, nodes: [] };
   check(nodeState(practice, p4, 'sub_drop', 4).state === 'locked' && nodeState(practice, p4, 'sub_drop', 4).reason === 'Needs a tier 1 BASS node.', 'in Chapter 4 a tier 2 node needs a tier 1 node on its branch');
@@ -1720,7 +1729,7 @@ group('battle animations', (check) => {
   }
 
   // And nothing is left over for an action that is not in the game any more.
-  for (const id of Object.keys(fx.band)) if (id !== 'default') check(!!riffs[id], `band.${id} is a riff`);
+  for (const id of Object.keys(fx.band)) if (id !== 'default') check(!!riffs[id] || PASSIVES.includes(id), `band.${id} is a riff, or a passive that plays by itself`);
   for (const id of Object.keys(fx.items)) check(!!items[id], `items.${id} is an item`);
   for (const id of Object.keys(fx.status)) check(!!STATUS[id], `status.${id} is a status`);
   for (const [id, t] of Object.entries(fx.foes)) if (id !== 'default') for (const s of Object.keys(t)) check(!!(enemies[id] && (enemies[id].skills || {})[s]), `foes.${id}.${s} is a skill`);

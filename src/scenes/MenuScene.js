@@ -12,7 +12,7 @@
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { audioCall } from '../engine/Audio.js';
-import { EQUIP_SLOTS, isLocked } from '../engine/Party.js';
+import { SECOND_STICKER, isLocked, slotKind, slotsOf } from '../engine/Party.js';
 import { riffs as RIFFS } from '../engine/battle/data.js';
 import { coverFor, ensureCovers } from '../engine/Covers.js';
 import { isBenched } from '../engine/battle/setup.js';
@@ -37,8 +37,10 @@ const TOP_ITEMS = ['Items', 'Terms', 'Tabs', 'Zine', 'Lyrics', 'Longbox', 'Riffs
 const PRACTICE_FROM_CHAPTER = 2;
 /** Every row has a hint, so the hint window under the menu is never blank. Save's depends on the dog. */
 const TOP_HINTS = { Items: 'Use what is in the bag.', Terms: 'Fine print. Lucky says it out loud.', Tabs: 'Clipped to the agreement.', Zine: 'Out of Duluth. Free. Take one.', Lyrics: 'A line a chapter.', Longbox: 'An issue a chapter.', Riffs: 'What the band can play.', Practice: 'Spend jammies. Learn things.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Options: 'Timing, volume, text.', Quit: 'Back to the title.' };
-const SLOT_LABEL = { instrument: 'Inst', rig: 'Rig', wear: 'Wear', sticker: 'Stkr' };
-const SLOT_NAME = { instrument: 'INSTRUMENT', rig: 'RIG', wear: 'WEAR', sticker: 'STICKER' };
+const SLOT_LABEL = { instrument: 'Inst', rig: 'Rig', wear: 'Wear', sticker: 'Stkr', sticker2: 'Stk2' };
+const SLOT_NAME = { instrument: 'INSTRUMENT', rig: 'RIG', wear: 'WEAR', sticker: 'STICKER', sticker2: 'STICKER 2' };
+/** Five slots (a Mark II) sit a little closer than four. */
+const gearRowH = (rows) => (rows.length > 4 ? 10 : 12);
 const SLOT_COLS = 26; // the gear window, less its border and the cursor
 const STAT_ROWS = [['HP', 'maxHp'], ['AMP', 'maxAmp'], ['ATK', 'atk'], ['DEF', 'def'], ['SPD', 'spd'], ['LCK', 'lck']];
 
@@ -367,7 +369,7 @@ export default class MenuScene extends Phaser.Scene {
   /** A member's gear as rows. The hint says what the piece does, and carries the full name when the row was cut. */
   slotRows(m) {
     const eq = this.state.party.equipment;
-    return EQUIP_SLOTS.map((slot) => {
+    return slotsOf(m.equip, eq).map((slot) => {
       const id = m.equip[slot];
       const def = id ? eq[id] || { name: id } : null;
       const lost = isEmptied(this.state, m, slot);
@@ -377,12 +379,12 @@ export default class MenuScene extends Phaser.Scene {
   }
 
   /** The numbers beside the gear. With `tryOn` (an equipment id) each one shows where it would go. */
-  drawStats(m, tryOn = null) {
+  drawStats(m, tryOn = null, at = null) {
     const p = this.state.party;
     const now = p.stats(m.id);
     let then = now;
     if (tryOn) {
-      const { slot } = p.equipment[tryOn];
+      const slot = at || p.equipment[tryOn].slot;
       const worn = m.equip[slot];
       m.equip[slot] = tryOn;
       then = p.stats(m.id);
@@ -404,7 +406,8 @@ export default class MenuScene extends Phaser.Scene {
   /** The gear of the member the cursor is on, before they are picked. */
   drawGear(m) {
     this.frame.pane('gear', GEAR, (d) => {
-      this.slotRows(m).forEach((r, i) => d.text(GEAR.x + 18, GEAR.y + 10 + i * 12, r.label, COLORS.disabled));
+      const rows = this.slotRows(m);
+      rows.forEach((r, i) => d.text(GEAR.x + 18, GEAR.y + (rows.length > 4 ? 8 : 10) + i * gearRowH(rows), r.label, COLORS.disabled));
     });
   }
 
@@ -437,29 +440,32 @@ export default class MenuScene extends Phaser.Scene {
     let note = p.def(m.id).noEquip || '';
     while (!this.closed) {
       this.drawStats(m);
-      const si = await this.list('slot', this.slotRows(m), 1, { x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, note });
+      const rows = this.slotRows(m);
+      const si = await this.list('slot', rows, 1, { x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, note, ...(rows.length > 4 ? { rowH: gearRowH(rows), rows: rows.length } : {}) });
       if (this.closed || si < 0) return;
-      const slot = EQUIP_SLOTS[si];
+      const slot = rows[si].id;
       if (p.def(m.id).noEquip) { note = p.def(m.id).noEquip; continue; }
       const { flags } = this.state;
       const cur = m.equip[slot] ? eq[m.equip[slot]] : null;
       if (cur && isLocked(cur, flags)) { note = `${cur.name} stays on. It is not up for discussion.`; continue; }
-      const fits = inv.list().filter((e) => e.def.type === 'equipment' && e.def.slot === slot && !isLocked(e.def, flags) && (!e.def.who || e.def.who.includes(m.id)));
+      const fits = inv.list().filter((e) => e.def.type === 'equipment' && e.def.slot === slotKind(slot) && !isLocked(e.def, flags) && (!e.def.who || e.def.who.includes(m.id)));
       // Sticky's WEAR: "There was no turtleneck in his size. There was no size."
       const wearLine = slot === 'wear' && (p.def(m.id).traits || {}).wearLine;
-      if (!fits.length) { note = wearLine || `Nothing in the bag fits ${name}'s ${slot}.`; continue; }
+      if (!fits.length) { note = wearLine || `Nothing in the bag fits ${name}'s ${slotKind(slot)}.`; continue; }
       const ii = await this.list('piece', fits.map((e) => ({ id: e.id, label: e.def.name, value: e.qty > 1 ? `x${e.qty}` : '', hint: e.def.desc || '' })), 2, {
         x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, rows: 4, memory: this.memory(`piece.${slot}`),
-        onMove: (i) => this.drawStats(m, fits[i].id),
+        onMove: (i) => this.drawStats(m, fits[i].id, slot),
       });
       note = '';
       if (this.closed) return;
       if (ii < 0) continue;
       this.release('piece');
       const pick = fits[ii];
-      const prev = p.equip(m.id, pick.id);
+      const prev = p.equip(m.id, pick.id, slot);
       inv.remove(pick.id, 1);
       if (prev && eq[prev] && !isLocked(eq[prev], flags)) inv.add(prev, 1);
+      // The new instrument has no room for the second sticker: it is back in the bag.
+      if (m.equip[SECOND_STICKER] && !slotsOf(m.equip, eq).includes(SECOND_STICKER)) { inv.add(m.equip[SECOND_STICKER], 1); delete m.equip[SECOND_STICKER]; }
       audioCall('sfx', 'item');
       note = `${name}: ${pick.def.name} on.`;
       // Under autoAdvance (tests) a page answers itself: one pass, then out.
@@ -481,7 +487,7 @@ export default class MenuScene extends Phaser.Scene {
         id: m.id, name: p.def(m.id).name, level: p.levelOf(m.id), sprite: this.spriteOf(m),
         hp: m.hp, maxHp: s.maxHp, amp: m.amp, maxAmp: s.maxAmp,
         stats: [['ATK', s.atk], ['DEF', s.def], ['SPD', s.spd], ['LCK', s.lck]],
-        gear: EQUIP_SLOTS.map((slot) => {
+        gear: slotsOf(m.equip, p.equipment).map((slot) => {
           const def = m.equip[slot] ? p.equipment[m.equip[slot]] : null;
           return [SLOT_NAME[slot], isEmptied(this.state, m, slot) ? EMPTIED : def ? def.name : '-'];
         }),

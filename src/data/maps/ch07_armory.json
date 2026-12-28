@@ -1,0 +1,357 @@
+{
+  "id": "ch07_armory",
+  "name": "The armory",
+  "tileset": "space",
+  "music": "ch07_armory",
+  "ambient": null,
+  "battleBackground": "armory",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge",
+    "f": "armory_floor",
+    "F": "armory_floor_b",
+    "i": "armory_sticker",
+    "h": "armory_half",
+    "E": "armory_edge",
+    "W": "armory_wall",
+    "w": "armory_wall_sign",
+    "v": "armory_wall_vent",
+    "T": "armory_wall_top",
+    "V": "vault_floor",
+    "y": "vault_line"
+  },
+  "layers": {
+    "ground": [
+      "......a.ac...........a..",
+      "......a........TTTTVVTTT",
+      "...a...........WwWWVVWvW",
+      "...a........a..fffFfffff",
+      "..a.baa.......affFfffFff",
+      "cb........b....fffffffff",
+      "....b...c...ac.fffffffff",
+      "..b...........cffffffffF",
+      "TTTTTTTT.......fffifffff",
+      "WWvWWWwWa......ffFFFffff",
+      "fffffffF.....c.fffffFfff",
+      "fffFffff.c...a.ffffFffff",
+      "fFffffff...cb..fffffffff",
+      "ffffffff.......fffFfffff",
+      "FFfffFffc..b...EEEEEEEEE",
+      "ffffffff..a.............",
+      "ffffffffba....TTTTTTTTTT",
+      "fffffiff......WWvWWWWwWW",
+      "ffffffffc.....fffffFffff",
+      "ffffFfff....a.ffffffffFf",
+      "ffFfffff......ffffffFiff",
+      "Fffhhhhh......ffffFfffff",
+      "EEEEEEEE......TTTTffTTTT",
+      "TTTTTTTT......WwWWffWWvW",
+      "WWwWWvWW......fffffffFff",
+      "ffFfffffa.....fffFFfffff",
+      "ffffffff....c.fffiffffff",
+      "ffffffff.....bfFfFffffff",
+      "ffffiffF......ffffffffff",
+      "fFffffff......fFffffhhhh",
+      "hhhFffff.....bEEEEEEEEEE",
+      "EEEEEEEE......a........."
+    ]
+  },
+  "spawn": {
+    "x": 1,
+    "y": 27,
+    "facing": "right"
+  },
+  "gaps": [
+    {
+      "id": "first",
+      "y": 27,
+      "x0": 8,
+      "x1": 13
+    },
+    {
+      "id": "second",
+      "y": 19,
+      "x0": 8,
+      "x1": 13
+    },
+    {
+      "id": "third",
+      "y": 12,
+      "x0": 8,
+      "x1": 14
+    }
+  ],
+  "next": [
+    {
+      "if": "!flags.ch07_racksDone",
+      "hint": "The next room is across the gap.",
+      "at": [
+        18,
+        26
+      ]
+    },
+    {
+      "if": "!flags.ch07_panelB",
+      "hint": "A door with a panel. Be professional.",
+      "at": [
+        18,
+        24
+      ]
+    },
+    {
+      "if": "!flags.ch07_strings",
+      "hint": "Plasma strings, somewhere west.",
+      "at": [
+        3,
+        11
+      ]
+    },
+    {
+      "if": "!flags.ch07_magnetsDone",
+      "hint": "Across the top gap.",
+      "at": [
+        18,
+        7
+      ]
+    },
+    {
+      "if": "!flags.ch07_pickups",
+      "hint": "The vault.",
+      "at": [
+        19,
+        3
+      ]
+    },
+    {
+      "hint": "Back out, to the forge.",
+      "at": [
+        0,
+        27
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "to_field",
+      "type": "exit",
+      "x": 0,
+      "y": 27,
+      "w": 1,
+      "h": 2,
+      "to": {
+        "map": "ch07_field",
+        "x": 44,
+        "y": 15,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "rack_a",
+      "type": "object",
+      "sprite": "obj_armory_rack",
+      "x": 5,
+      "y": 25,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_rack"
+    },
+    {
+      "id": "rack_b",
+      "type": "object",
+      "sprite": "obj_armory_rack",
+      "x": 21,
+      "y": 25,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_rack",
+      "pose": "b"
+    },
+    {
+      "id": "rack_c",
+      "type": "object",
+      "sprite": "obj_armory_rack",
+      "x": 14,
+      "y": 18,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_rack",
+      "pose": "c"
+    },
+    {
+      "id": "rack_d",
+      "type": "object",
+      "sprite": "obj_armory_rack",
+      "x": 0,
+      "y": 10,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_rack",
+      "pose": "b"
+    },
+    {
+      "id": "rack_e",
+      "type": "object",
+      "sprite": "obj_armory_rack",
+      "x": 16,
+      "y": 3,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_rack"
+    },
+    {
+      "id": "rack_f",
+      "type": "object",
+      "sprite": "obj_armory_rack",
+      "x": 22,
+      "y": 3,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_rack",
+      "pose": "c"
+    },
+    {
+      "id": "half_floor",
+      "type": "object",
+      "x": 1,
+      "y": 30,
+      "solid": false,
+      "script": "ch07_half_floor"
+    },
+    {
+      "id": "racks",
+      "type": "trigger",
+      "x": 16,
+      "y": 24,
+      "w": 1,
+      "h": 6,
+      "script": "ch07_racks",
+      "once": false,
+      "condition": "!flags.ch07_racksDone"
+    },
+    {
+      "id": "claw",
+      "type": "npc",
+      "sprite": "claw_map",
+      "x": 19,
+      "y": 26,
+      "facing": "left",
+      "behavior": "static",
+      "solid": true,
+      "script": "ch07_racks",
+      "condition": "!flags.ch07_racksDone"
+    },
+    {
+      "id": "panel_b",
+      "type": "object",
+      "sprite": "obj_panel_door",
+      "x": 18,
+      "y": 23,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_panel_b",
+      "condition": "!flags.ch07_panelB"
+    },
+    {
+      "id": "panel_b_open",
+      "type": "object",
+      "sprite": "obj_panel_door",
+      "x": 18,
+      "y": 23,
+      "solid": false,
+      "w": 2,
+      "pose": "open",
+      "floor": true,
+      "condition": "flags.ch07_panelB"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 5,
+      "y": 14,
+      "facing": "left",
+      "script": "ch07_save_armory"
+    },
+    {
+      "id": "strings",
+      "type": "object",
+      "sprite": "obj_plasma_strings",
+      "x": 3,
+      "y": 10,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_strings",
+      "condition": "!flags.ch07_strings"
+    },
+    {
+      "id": "magnets",
+      "type": "trigger",
+      "x": 17,
+      "y": 4,
+      "w": 1,
+      "h": 10,
+      "script": "ch07_magnets",
+      "once": false,
+      "condition": "!flags.ch07_magnetsDone"
+    },
+    {
+      "id": "magnet",
+      "type": "npc",
+      "sprite": "magnet_map",
+      "x": 20,
+      "y": 8,
+      "facing": "left",
+      "behavior": "static",
+      "solid": true,
+      "script": "ch07_magnets",
+      "condition": "!flags.ch07_magnetsDone"
+    },
+    {
+      "id": "vault_door",
+      "type": "object",
+      "sprite": "obj_panel_door",
+      "x": 19,
+      "y": 2,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_vault_door",
+      "condition": "!flags.ch07_vaultOpen"
+    },
+    {
+      "id": "vault_door_open",
+      "type": "object",
+      "sprite": "obj_panel_door",
+      "x": 19,
+      "y": 2,
+      "solid": false,
+      "w": 2,
+      "pose": "open",
+      "floor": true,
+      "condition": "flags.ch07_vaultOpen"
+    },
+    {
+      "id": "to_vault",
+      "type": "exit",
+      "x": 19,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch07_vault",
+        "x": 7,
+        "y": 11,
+        "facing": "up"
+      },
+      "condition": "flags.ch07_vaultOpen"
+    }
+  ]
+}

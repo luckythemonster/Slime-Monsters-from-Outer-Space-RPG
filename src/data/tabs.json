@@ -78,6 +78,16 @@
       "held": "flags.ch07_lostTaken",
       "done": "flags.ch07_lostDone",
       "item": "tab_lost_and_found"
+    },
+    {
+      "id": "scene_study",
+      "chapter": 7,
+      "name": "SCENE STUDY",
+      "from": "Shannon.",
+      "line": "THREE EXITS. IN ORDER. BY THE RIGHT PEOPLE.",
+      "held": "flags.ch07_sceneStudy",
+      "done": "flags.ch07_sceneStudyDone",
+      "item": "tab_scene_study"
     }
   ],
   "credits": [

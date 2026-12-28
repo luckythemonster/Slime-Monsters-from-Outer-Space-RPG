@@ -7,6 +7,11 @@
     "liable": { "text": "LIABLE FOR ALL DAMAGES", "source": "THE POTHOLE INVOICE", "pastDue": { "item": "pothole_invoice" } },
     "objects": { "text": "OBJECTS ARE CLOSER THAN THEY APPEAR", "source": "THE MIRROR" },
     "other_restrictions": { "text": "OTHER RESTRICTIONS MAY APPLY", "source": "THE DOOR" },
+    "property": { "text": "PROPERTY OF THE VANGUARD", "source": "THE WALKER" },
+    "as_is": { "text": "AS IS", "source": "THE WALKER" },
+    "subject_to_change": { "text": "SUBJECT TO CHANGE WITHOUT NOTICE", "source": "THE WALKER" },
+    "no_refunds": { "text": "NO REFUNDS", "source": "THE WALKER" },
+    "offer_expired": { "text": "THIS OFFER HAS EXPIRED", "source": "THE WALKER" },
 
     "proof_of_payment": { "text": "PROOF OF PAYMENT REQUIRED", "source": "THE FARE CITATION", "pastDue": { "item": "fare_citation" }, "kicker": { "removeBuff": true }, "note": "Takes one buff off." },
     "violators": { "text": "VIOLATORS WILL BE TOWED", "source": "THE TOLL BOOTH", "pastDue": { "flag": "tollClipped" }, "kicker": { "toBottom": true }, "note": "Bottom of the SETLIST." },

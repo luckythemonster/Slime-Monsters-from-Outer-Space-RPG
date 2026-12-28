@@ -11,6 +11,7 @@
 //                             { "id": "talk", "name": "TALK", "opens": "talkUnlocked", "nodes": [ ... ] } ] } }
 // A node with `riff` teaches that riff (riffs.json carries the same id in its `node` field). A node with
 // `passive` is always on, and BattleModel knows it by name (PASSIVES). A branch with `closed` is not written yet.
+// A branch with `tiersOpen` opens a tier later than everybody else's (Phoenix's SYNTH: `{ "2": 8 }`).
 // A branch with `opens` is closed until the story sets that flag (Diego's TALK column, from CS3-11).
 // A node with `story: true` sits on tier 0 and cannot be bought: a script gives it (`{"give": {"node": "puddle"}}`),
 // and the page shows it beside the kit from then on.
@@ -29,6 +30,9 @@ export function branchClosed(branch, flags = null) {
 export function tierDef(practice, tier) {
   return ((practice && practice.tiers) || []).find((t) => t.tier === tier) || null;
 }
+
+/** The chapter that opens a tier on a branch: the tier's own, unless the branch comes later (`tiersOpen`: SYNTH). */
+const opensOn = (branch, tier) => Math.max(tier.opens, ((branch && branch.tiersOpen) || {})[tier.tier] || 0);
 
 /** The branches of a member's tree, in column order. Members with no tree (Warner) get an empty list. */
 export function branchesOf(practice, memberId) {
@@ -68,7 +72,7 @@ export function nodeState(practice, member, nodeId, chapter, flags = null) {
   const chops = member.chops || 0;
   if (owned.includes(nodeId)) return { state: 'owned', cost: tier.cost, affordable: true, reason: 'Learned.' };
   if (node.story || branchClosed(branch, flags)) return { state: 'locked', cost: tier.cost, affordable: false, reason: 'Not yet.' };
-  if (chapter < tier.opens) return { state: 'locked', cost: tier.cost, affordable: false, reason: `Opens in Chapter ${tier.opens}.` };
+  if (chapter < opensOn(branch, tier)) return { state: 'locked', cost: tier.cost, affordable: false, reason: `Opens in Chapter ${opensOn(branch, tier)}.` };
   // One node owned in the tier below, on the same branch. Tier 0 is the kit everybody starts with.
   if (node.tier > 1 && !(branch.nodes || []).some((n) => n.tier === node.tier - 1 && owned.includes(n.id))) {
     return { state: 'locked', cost: tier.cost, affordable: false, reason: `Needs a tier ${node.tier - 1} ${branch.name} node.` };
@@ -117,7 +121,7 @@ export function grid(practice, member, chapter, flags = null) {
         });
       }
       const n = per[t.tier] || 1;
-      return Array.from({ length: n }, () => ({ kind: 'future', state: 'locked', name: '???', help: `Opens in Chapter ${t.opens}.` }));
+      return Array.from({ length: n }, () => ({ kind: 'future', state: 'locked', name: '???', help: `Opens in Chapter ${opensOn(branch, t)}.` }));
     });
     rows.push({ tier: t.tier, opens: t.opens, cost: t.cost, cells });
   }

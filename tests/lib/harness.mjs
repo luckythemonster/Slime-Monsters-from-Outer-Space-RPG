@@ -377,6 +377,10 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     } else if (top.type === 'terms') {
       if (top.state === 'open') await press('cancel'); // the bank, opened over a gap: a sweep does not build bridges
       await sleep(40);
+    } else if (top.type === 'agreement') {
+      // A clipboard: a document is read to the end, the band agreement is put down.
+      if (top.state === 'open') await press(top.doc ? (top.last ? 'confirm' : 'right') : 'cancel');
+      await sleep(40);
     } else if (top.type === 'crate') {
       // A record bin: flip to the record worth having and take it. A bin without one is left alone.
       if (top.state === 'open') {
