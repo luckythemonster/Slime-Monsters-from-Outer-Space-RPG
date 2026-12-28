@@ -350,9 +350,9 @@ group('maps', (check) => {
   }
   const acts = Object.keys(enemies).filter((id) => !id.startsWith('dev_'));
   check(acts.every((id) => reviewed.has(id)), `the zine reviews every act the game has (${acts.filter((id) => !reviewed.has(id)).join()})`);
-  check((zine.issues || []).map((i) => i.chapter).join() === '1,2,3,4,5,6', 'an issue for each chapter that is built');
+  check((zine.issues || []).map((i) => i.chapter).join() === '1,2,3,4,5,6,7', 'an issue for each chapter that is built');
   const letters = (zine.issues || []).map((i) => (i.letters || []).length).join();
-  check(letters === '0,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
+  check(letters === '0,1,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
   check(zine.issues.every((i) => Object.values(i.reviews).concat((i.shows || []).flatMap((x) => [x.great, x.fine, x.rough])).every((t) => !/\bjar\b/i.test(t))), 'no review says it either');
   // Covers (docs/PROGRESSION.md "Covers"): one a chapter, from a fight that exists, played by somebody in the band. None from Dad, Kurt or Pete.
   const covers = Object.entries(readJson(path.join(DATA, 'riffs.json'))).filter(([, r]) => r.cover);
@@ -376,12 +376,12 @@ group('maps', (check) => {
   check(!/mike_?(9|ix)/i.test(Object.keys(manifest).join(' ')) && !/Eyehategod/i.test(allScripts), 'Mike IX has no sheet, and Disc 1 does not say his band');
 
   // Spot the cop (STORY_BIBLE.md "The whole game"): one in every shipped chapter, counted once, in one place.
-  for (let n = 1; n <= 6; n++) {
+  for (let n = 1; n <= 7; n++) {
     const at = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`"flags.cop${n}":true`));
     const body = at.length === 1 ? JSON.stringify(at[0][1]) : '';
     check(at.length === 1 && body.split(`"flags.cop${n}":true`).length === 2 && body.includes(`{"if":"!flags.cop${n}","then":[{"set":{"flags.cop${n}":true}},{"inc":{"vars.stats.copsSpotted":1}},{"toast":`), `cops: Chapter ${n} has one cop, counted once`);
   }
-  check((allScripts.match(/"vars\.stats\.copsSpotted":1/g) || []).length === 6, 'cops: six counts in Disc 1');
+  check((allScripts.match(/"vars\.stats\.copsSpotted":1/g) || []).length === 7, 'cops: seven counts so far');
 
   // Crate digging (STORY_BIBLE.md "The whole game"): a bin in every shipped chapter, one record in it worth having,
   // every cover drawn, and Lucky's seven records under the names Lucky gave them.
@@ -409,7 +409,7 @@ group('maps', (check) => {
   }
   const crateData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'crates.json'), 'utf8'));
   const coverNames = (manifest.records && manifest.records.names) || [];
-  check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6', 'crates: a bin for each of Chapters 1 to 6');
+  check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6,7', 'crates: a bin for each of Chapters 1 to 7');
   check(!!items[crateData.tape.item], 'crates: the tape a keeper is worth is an item');
   const allRecords = Object.values(crateData.bins).flatMap((b) => b.records);
   check(new Set(allRecords.map((r) => r.id)).size === allRecords.length, 'crates: no record is in two bins');
@@ -1063,7 +1063,7 @@ group('chapters', (check) => {
     check(mine.length === 1 && !!mine[0][1].at(-1).nextChapter, `chapter ${c.n}: the script that sets ${c.completeFlag} ends on nextChapter (${mine.map(([id]) => id).join() || 'none'})`);
   }
   const toTitle = Object.entries(scripts).filter(([id, cmds]) => !id.startsWith('dev_') && JSON.stringify(cmds).includes('{"title":')).map(([id]) => id);
-  check(toTitle.join() === CHAPTERS.filter((c) => c.stub).map((c) => c.entry).join(), `only an unbuilt chapter goes to the title: ${toTitle.join()}`);
+  check(toTitle.join() === CHAPTERS.filter((c) => c.stub).map((c) => c.ends || c.entry).join(), `only an unbuilt chapter goes to the title: ${toTitle.join()}`);
   check(chapterAhead({ chapter: 1, flags: { ch1Complete: true } }).n === 2 && chapterAhead({ chapter: 1, flags: {} }) === null && chapterAhead({ chapter: 6, flags: { ch6Complete: true } }) === null, 'a finished page names the chapter ahead, and never one that is not built');
   // The seeded Chapter 3 start: the save a real Chapter 2 playthrough ended on (tests/fixtures/make.mjs).
   const ch03Path = path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json');

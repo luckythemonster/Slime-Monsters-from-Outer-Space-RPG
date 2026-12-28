@@ -8,7 +8,8 @@ import { TILE } from '../config.js';
 export const CLAUSE_PINK = 0xff5fd2;
 const EDGE = 0xffd0f4;
 const SHADE = 0x9c1f78;
-const INK = '#3a0828';
+export const CLAUSE_INK = '#3a0828';
+const INK = CLAUSE_INK;
 export const CLAUSE_H = 22;
 const TOOTH = 6;
 

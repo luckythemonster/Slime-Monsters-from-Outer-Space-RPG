@@ -41,6 +41,7 @@ import Newsreel from '../ui/Newsreel.js';
 import LongboxPage from '../ui/LongboxPage.js';
 import SetlistPlate from '../ui/SetlistPlate.js';
 import CrateBin from '../ui/CrateBin.js';
+import WeldPage from '../ui/WeldPage.js';
 import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
@@ -371,6 +372,12 @@ export default class UIScene extends Phaser.Scene {
   /** A record bin (engine/Crates.js crateView()). Resolves with `{ take, seen }` when the player leaves it. */
   crate(bin) {
     const page = new CrateBin(this, bin);
+    return this._runModal(page, () => page.show());
+  }
+
+  /** The forge (ui/WeldPage.js). Resolves when it is put away; with `guided` parts, with the pedal they made. */
+  weld(opts) {
+    const page = new WeldPage(this, opts);
     return this._runModal(page, () => page.show());
   }
 

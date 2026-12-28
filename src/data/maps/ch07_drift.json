@@ -1,0 +1,214 @@
+{
+  "id": "ch07_drift",
+  "name": "Lost and found",
+  "tileset": "space",
+  "music": "ch07_field",
+  "ambient": null,
+  "battleBackground": "debris",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge"
+  },
+  "layers": {
+    "ground": [
+      "..............rrrr.b.......cb...",
+      "......a....ca.rrrrc.b..........b",
+      "...c.a........rrrr.......a...c..",
+      "...rrr........rrrR......b.rRrra.",
+      "...rrr...c....rrrRa.......rrrr.c",
+      "..rrrrrab....rrrrrr.a...crrRrRr.",
+      "..rrrrr......rrrrrr...c..rrrrrr.",
+      ".cerrrec.....rRrrrr......errRre.",
+      "...rrr...ca..errrre...c..aRrRr..",
+      "...eee.....b..rrrR........eeee..",
+      "...........a..Rrrr.....b........",
+      "..............rrrr.......c....b.",
+      ".......a......rrrr...c......c..a",
+      "..rRr......b..rrrr........cRrr..",
+      ".brrR.b......rrrrrR........Rrr..",
+      ".rrrrr..a....rrRRRr.......rrrrr.",
+      ".rRrrr.....a.rrrrrr.b.....rrrrrb",
+      ".rrrrr.....a.rrrrrr.......rrRrrc",
+      ".errre.......rrrRrr.a.....errRe.",
+      "..rrr........errrre........rRr..",
+      "..eeebba......rrrra...a....eee..",
+      "....c.a.......erre.....a........",
+      ".....a...a.....ee.......b.....c.",
+      "....c...........c........a......"
+    ]
+  },
+  "spawn": {
+    "x": 15,
+    "y": 1,
+    "facing": "down"
+  },
+  "gaps": [
+    {
+      "id": "toaster",
+      "y": 6,
+      "x0": 7,
+      "x1": 12
+    },
+    {
+      "id": "table",
+      "y": 6,
+      "x0": 19,
+      "x1": 24
+    },
+    {
+      "id": "booth",
+      "y": 16,
+      "x0": 6,
+      "x1": 12
+    },
+    {
+      "id": "hydrant",
+      "y": 16,
+      "x0": 19,
+      "x1": 25
+    }
+  ],
+  "next": [
+    {
+      "if": "vars.ch07_lost >= 4 && !flags.ch07_neck",
+      "hint": "The neck is north of the forge."
+    },
+    {
+      "if": "vars.ch07_lost < 4 || flags.ch07_neck",
+      "hint": null
+    }
+  ],
+  "entities": [
+    {
+      "id": "drift_a",
+      "type": "object",
+      "sprite": "obj_space_rock",
+      "x": 9,
+      "y": 11,
+      "solid": false,
+      "floor": true,
+      "drift": 2
+    },
+    {
+      "id": "drift_b",
+      "type": "object",
+      "sprite": "obj_space_rock",
+      "x": 22,
+      "y": 20,
+      "solid": false,
+      "floor": true,
+      "drift": -2,
+      "pose": "b"
+    },
+    {
+      "id": "drift_lamp",
+      "type": "object",
+      "sprite": "obj_space_lamp",
+      "x": 21,
+      "y": 2,
+      "solid": false,
+      "floor": true,
+      "drift": 2
+    },
+    {
+      "id": "to_field",
+      "type": "exit",
+      "x": 14,
+      "y": 0,
+      "w": 4,
+      "h": 1,
+      "to": {
+        "map": "ch07_field",
+        "x": 21,
+        "y": 28,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "toaster",
+      "type": "object",
+      "sprite": "obj_toaster_tally",
+      "x": 3,
+      "y": 5,
+      "solid": true,
+      "script": "ch07_lost_toaster",
+      "condition": "!flags.ch07_took_toaster"
+    },
+    {
+      "id": "table",
+      "type": "object",
+      "sprite": "obj_folding_table_side",
+      "x": 28,
+      "y": 5,
+      "solid": true,
+      "script": "ch07_lost_table",
+      "condition": "!flags.ch07_took_table"
+    },
+    {
+      "id": "booth",
+      "type": "object",
+      "sprite": "obj_toll_booth",
+      "x": 2,
+      "y": 15,
+      "solid": true,
+      "script": "ch07_lost_booth",
+      "condition": "!flags.ch07_took_booth"
+    },
+    {
+      "id": "hydrant",
+      "type": "object",
+      "sprite": "obj_hydrant",
+      "x": 29,
+      "y": 15,
+      "solid": true,
+      "script": "ch07_lost_hydrant",
+      "condition": "!flags.ch07_took_hydrant"
+    },
+    {
+      "id": "flyer",
+      "type": "object",
+      "sprite": "obj_flyer",
+      "x": 29,
+      "y": 16,
+      "solid": false,
+      "floor": true,
+      "script": "ch07_flyer_floor",
+      "condition": "flags.ch07_took_hydrant"
+    },
+    {
+      "id": "guard_table",
+      "type": "enemy",
+      "sprite": "salvage_map",
+      "x": 26,
+      "y": 6,
+      "facing": "left",
+      "encounter": "ch07_guard_table",
+      "behavior": "patrol",
+      "path": "DDUU",
+      "condition": "!flags.ch07_guardTable",
+      "setOnWin": "flags.ch07_guardTable"
+    },
+    {
+      "id": "guard_booth",
+      "type": "enemy",
+      "sprite": "salvage_map",
+      "x": 4,
+      "y": 16,
+      "facing": "right",
+      "encounter": "ch07_guard_booth",
+      "behavior": "patrol",
+      "path": "DDUU",
+      "condition": "!flags.ch07_guardBooth",
+      "setOnWin": "flags.ch07_guardBooth"
+    }
+  ]
+}

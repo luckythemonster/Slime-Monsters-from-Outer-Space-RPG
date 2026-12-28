@@ -57,6 +57,15 @@
         { "id": "move_out_mix", "title": "SONGS FOR A DEPOSIT", "note": "The last track is a vacuum. It is the single.", "cover": "sleeve_orange" },
         { "id": "tape_ch6", "title": "ONE CHORD (C60)", "note": "Both sides. It is the same chord. It resolves on side B.", "cover": "cassette", "keeper": true }
       ]
+    },
+    "ch7": {
+      "chapter": 7,
+      "name": "A CRATE ON A STRING",
+      "records": [
+        { "id": "songs_to_drift_to", "title": "SONGS TO DRIFT TO", "note": "It plays at whatever speed it is going past.", "cover": "sleeve_green" },
+        { "id": "a_field", "title": "FIELD RECORDINGS: A FIELD", "note": "The field is not there any more. This is the only copy.", "cover": "sleeve_orange" },
+        { "id": "empty_sleeve", "title": "A SLEEVE WITH NO RECORD", "note": "BASS: DALE NIXON. COURTESY OF NOBODY.", "cover": "sleeve_red", "keeper": true, "gives": { "item": "credit_ch07", "toast": "LINER NOTES: Chapter 7." } }
+      ]
     }
   }
 }

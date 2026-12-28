@@ -22,7 +22,7 @@ import { BeamField } from '../engine/Beams.js';
 import { Chatter, current as currentChatter } from '../engine/Chatter.js';
 import { BreathClock, blocksOf, breathMax, breathNow, canShout, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../engine/Clause.js';
 import { clauseOf, termsOn } from '../engine/Terms.js';
-import { clauseFloor, clauseRest } from '../ui/ClauseArt.js';
+import { CLAUSE_INK, clauseBlock, clauseFloor, clauseRest } from '../ui/ClauseArt.js';
 import { GapGlints, PUDDLE_FLAG, PUDDLE_SHEET, canPour, isGap, isPuddle } from '../engine/Puddle.js';
 import { readMs } from '../ui/theme.js';
 
@@ -676,6 +676,7 @@ export default class ExploreScene extends Phaser.Scene {
       }
     }
     this.refreshWords();
+    this.refreshLying();
     this.refreshOverlay();
     this.refreshPuddle();
     this.refreshClauses();
@@ -703,6 +704,70 @@ export default class ExploreScene extends Phaser.Scene {
         this.landed.delete(id);
       }
     }
+  }
+
+  /** A map's `"lying": [{ "id": "void_where", "x": 24, "y": 15, "condition": "…" }]`: clauses on the floor as scenery. */
+  refreshLying() {
+    for (const w of (this.mapDef && this.mapDef.lying) || []) {
+      const key = `clause:${w.id}@${w.x},${w.y}`;
+      const cur = this.landed.get(key);
+      const want = evaluate(w.condition, this.state);
+      if (want && !cur) this.landed.set(key, this.lyingClause(w));
+      else if (!want && cur && !cur.fell) { cur.destroy(); this.landed.delete(key); }
+    }
+  }
+
+  lyingClause({ id, x, y }) {
+    const c = clauseOf(this.gameData, id);
+    const box = clauseBlock(this, 0, 0, c ? c.text : id);
+    box.setPosition(Math.round(x * TILE + TILE / 2 - box.blockW / 2), y * TILE + TILE - box.blockH).setDepth(LANDED_DEPTH);
+    return box;
+  }
+
+  /** `{"clause": …}`: said on the open map. It hangs in front of Lucky, swings, hits, and lies where it lands. */
+  async showClause({ id, x, y, hit = null }) {
+    const c = clauseOf(this.gameData, id);
+    if (!c) return;
+    const p = this.player;
+    const tween = (cfg) => new Promise((resolve) => this.tweens.add({ ...cfg, onComplete: resolve }));
+    const pause = (ms) => new Promise((resolve) => this.time.delayedCall(scaleMs(ms), resolve));
+    const box = clauseBlock(this, 0, 0, c.text);
+    const w = box.blockW, h = box.blockH;
+    const view = this.cameras.main.worldView;
+    const sx = Math.round(Math.max(view.x + 4, Math.min(view.right - w - 4, p.x - w / 2)));
+    const sy = Math.round(Math.max(view.y + 4, p.y - 40 - h));
+    box.setPosition(sx, sy).setDepth(DEPTH.OVER + 5);
+    // The letters go solid one after another: the words first, and the block round them when they are all there.
+    const [slab, ...rows] = box.list;
+    slab.setVisible(false);
+    const full = rows.map((r) => r.text);
+    rows.forEach((r) => r.setText('').setColor('#ff5fd2'));
+    for (let i = 0; i < rows.length; i++) for (let k = 2; k <= full[i].length + 1; k += 2) {
+      rows[i].setText(full[i].slice(0, k));
+      audioCall('sfx', 'clause_solid', { volume: 0.25 });
+      await pause(45);
+    }
+    rows.forEach((r) => r.setColor(CLAUSE_INK));
+    slab.setVisible(true);
+    await pause(400);
+    const mark = hit ? this.entities.get(hit) : null;
+    if (mark) {
+      const mx = Math.round(mark.x - w / 2), my = Math.round(mark.y - 20 - h / 2);
+      audioCall('sfx', 'door_whoosh');
+      await tween({ targets: box, x: sx - (Math.sign(mx - sx) || 1) * 28, angle: -8, duration: scaleMs(220), ease: 'Quad.easeOut' });
+      await tween({ targets: box, x: mx, y: my, angle: 6, duration: scaleMs(150), ease: 'Quad.easeIn' });
+      audioCall('sfx', 'crash_big');
+      this.shake(scaleMs(300), 0.02);
+      const dir = Math.sign(mx - sx) || 1;
+      this.tweens.add({ targets: mark, x: mark.x + dir * 40, y: mark.y + 6, angle: dir * 200, duration: scaleMs(420), ease: 'Quad.easeOut', onComplete: () => { if (mark.active) mark.setVisible(false).setAngle(0); } });
+    }
+    const lx = Math.round(x * TILE + TILE / 2 - w / 2), ly = y * TILE + TILE - h;
+    await tween({ targets: box, x: lx, y: ly, angle: 0, duration: scaleMs(380), ease: 'Bounce.easeOut' });
+    box.setPosition(lx, ly).setDepth(LANDED_DEPTH);
+    audioCall('sfx', 'thud');
+    this.shake(scaleMs(160), 0.01);
+    const key = `clause:${id}@${x},${y}`;
+    if (((this.mapDef && this.mapDef.lying) || []).some((l) => l.id === id && l.x === x && l.y === y) && !this.landed.has(key)) { box.fell = true; this.landed.set(key, box); } else box.destroy();
   }
 
   spawnEntity(def) {
@@ -924,7 +989,9 @@ export default class ExploreScene extends Phaser.Scene {
     const p = this.player;
     const sheet = p.sheet;
     const facing = p.facing;
-    if (this.manifest && this.manifest[SCREAM_SHEET]) { p.setSheet(SCREAM_SHEET); p.face(facing); }
+    // The mood the map has them in comes along (`lucky_resolve` screams in `lucky_scream_resolve`).
+    const scream = [`${SCREAM_SHEET}${String(sheet).replace(/^lucky/, '')}`, SCREAM_SHEET].find((k) => this.manifest && this.manifest[k]);
+    if (scream) { p.setSheet(scream); p.face(facing); }
     const laid = layClause(this.state, this.mapDef, spot, c);
     const box = this.drawClause({ ...laid, y: spot.gap.y });
     this.clauseBlocks.push({ gap: spot.gap.id, y: spot.gap.y, ...laid, box });

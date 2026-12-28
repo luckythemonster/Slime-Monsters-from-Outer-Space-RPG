@@ -982,5 +982,13 @@
     "fixedXp": 0,
     "fixedMoney": 0,
     "script": "ch06_sludge_duel"
-  }
+  },
+  "ch07_first_drone": {
+    "name": "UNREGISTERED PROPERTY", "enemies": ["salvage_drone", "salvage_drone", "salvage_drone"], "background": "debris",
+    "terms": true, "noFlee": true, "bailReason": "To where?", "fixedXp": 35, "fixedMoney": 0, "scrap": 2, "script": "ch07_first_drone"
+  },
+  "ch07_tow": { "name": "ITEM: ONE BAR", "enemies": ["salvage_drone", "salvage_drone"], "canFlee": false, "bailReason": "It has the neck.", "fixedXp": 60, "fixedMoney": 0, "scrap": 4 },
+  "ch07_guard_table": { "name": "SALVAGE", "enemies": ["salvage_drone", "salvage_drone"], "canFlee": true, "fixedXp": 50, "fixedMoney": 0 },
+  "ch07_guard_booth": { "name": "SALVAGE", "enemies": ["salvage_drone", "salvage_drone"], "canFlee": true, "fixedXp": 50, "fixedMoney": 0 },
+  "ch07_cop": { "name": "A Rock", "enemies": ["cop_rock"], "canFlee": true, "fixedXp": 40, "fixedMoney": 0 }
 }

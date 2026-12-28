@@ -1,0 +1,119 @@
+{
+  "ch07_lost_tab": [
+    { "if": "!flags.ch07_lostTaken", "then": [
+      { "set": { "flags.ch07_lostTaken": true} },
+      { "give": { "item": "tab_lost_and_found", "toast": "Clipped to TABS: LOST AND FOUND." } }
+    ] }
+  ],
+  "ch07_lost_one": [
+    { "inc": { "vars.ch07_lost": 1} },
+    { "refresh": true},
+    { "if": "vars.ch07_lost >= 4 && !flags.ch07_lostDone", "then": [
+      { "set": { "flags.ch07_lostDone": true} },
+      { "wait": 600},
+      { "say": "Nobody lost them. Nobody was looking.", "who": "narrator" }
+    ] }
+  ],
+
+  "ch07_lost_toaster": [
+    { "if": "flags.ch07_read_toaster", "then": [ { "say": "The toaster. It is still right.", "who": "narrator" }, { "end": true} ] },
+    { "run": "ch07_lost_tab" },
+    { "insert": { "sprite": "obj_toaster_tally", "text": "The toaster. The scratches are still on the side. Thirty of them." } },
+    { "say": "...It's still right.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "choice": [
+      { "text": "Take it apart", "then": [
+        { "sfx": "crack" },
+        { "set": { "flags.ch07_took_toaster": true} },
+        { "give": { "scrap": 4, "part": "diode" } },
+        { "run": "ch07_lost_one" }
+      ] },
+      { "text": "Read the label", "then": [
+        { "set": { "flags.ch07_read_toaster": true} },
+        { "say": "\"DO NOT IMMERSE IN WATER.\"", "who": "narrator" },
+        { "term": "do_not_immerse" },
+        { "run": "ch07_lost_one" }
+      ] },
+      { "text": "Leave it" }
+    ], "cancelIndex": 2}
+  ],
+
+  "ch07_lost_table": [
+    { "if": "flags.ch07_read_table", "then": [ { "say": "The Folding Table. It is folded.", "who": "narrator" }, { "end": true} ] },
+    { "run": "ch07_lost_tab" },
+    { "say": "The Folding Table. Warner's library card is still taped to it.", "who": "narrator" },
+    { "choice": [
+      { "text": "Take it apart", "then": [
+        { "sfx": "crack" },
+        { "set": { "flags.ch07_took_table": true} },
+        { "give": { "scrap": 4, "part": "pot" } },
+        { "say": "Lucky puts the library card in the bag with the rest of the paper.", "who": "narrator" },
+        { "run": "ch07_lost_one" }
+      ] },
+      { "text": "Read the label", "then": [
+        { "set": { "flags.ch07_read_table": true} },
+        { "say": "\"MAXIMUM LOAD 138 POUNDS.\"", "who": "narrator" },
+        { "say": "Warner knew that, man.", "who": "diego" },
+        { "term": "maximum_load" },
+        { "run": "ch07_lost_one" }
+      ] },
+      { "text": "Leave it" }
+    ], "cancelIndex": 2}
+  ],
+
+  "ch07_lost_booth": [
+    { "if": "flags.ch07_read_booth", "then": [ { "say": "The Toll Booth. The gate is up.", "who": "narrator" }, { "end": true} ] },
+    { "run": "ch07_lost_tab" },
+    { "say": "The Toll Booth. The gate is up. The radio is on, to nothing.", "who": "narrator" },
+    { "choice": [
+      { "text": "Take it apart", "then": [
+        { "sfx": "crack" },
+        { "set": { "flags.ch07_took_booth": true} },
+        { "say": "There is an old transistor in the radio. It is warm.", "who": "narrator" },
+        { "give": { "scrap": 4, "part": "old_transistor" } },
+        { "run": "ch07_lost_one" }
+      ] },
+      { "text": "Read the label", "then": [
+        { "set": { "flags.ch07_read_booth": true} },
+        { "say": "\"EXACT CHANGE ONLY.\"", "who": "narrator" },
+        { "term": "exact_change" },
+        { "run": "ch07_lost_one" }
+      ] },
+      { "text": "Leave it" }
+    ], "cancelIndex": 2}
+  ],
+
+  "ch07_cat": [
+    { "insert": { "sprite": "obj_flyer", "text": "LOST: CAT. ANSWERS TO 'NO.'" } },
+    { "say": "Under it, in a second hand: SHE'S AT EXTREME NOISE. SHE'S FINE.", "who": "narrator" },
+    { "wait": 500},
+    { "say": "Under that, in the second hand again: STILL FINE.", "who": "narrator" },
+    { "if": "flags.noTabTaken && !flags.ch07_catFine", "then": [ { "wait": 700}, { "say": "Good.", "who": "lucky", "portrait": "lucky_resolve" } ] },
+    { "set": { "flags.ch07_catFine": true} }
+  ],
+  "ch07_lost_hydrant": [
+    { "if": "flags.ch07_read_hydrant", "then": [ { "say": "The hydrant. The flyer says STILL FINE.", "who": "narrator" }, { "end": true} ] },
+    { "run": "ch07_lost_tab" },
+    { "say": "The hydrant from Cedar. The flyer is still on it.", "who": "narrator" },
+    { "if": "!flags.ch07_catFine", "then": [ { "run": "ch07_cat" } ] },
+    { "choice": [
+      { "text": "Take it apart", "then": [
+        { "sfx": "crack" },
+        { "set": { "flags.ch07_took_hydrant": true} },
+        { "say": "Lucky takes the flyer off first and leaves it where the hydrant was.", "who": "narrator" },
+        { "give": { "scrap": 4, "part": "cap" } },
+        { "run": "ch07_lost_one" }
+      ] },
+      { "text": "Read the label", "then": [
+        { "set": { "flags.ch07_read_hydrant": true} },
+        { "say": "\"NO PARKING WITHIN TEN FEET.\"", "who": "narrator" },
+        { "say": "My brain thinks that was always the problem.", "who": "phoenix" },
+        { "term": "no_parking" },
+        { "run": "ch07_lost_one" }
+      ] },
+      { "text": "Leave it" }
+    ], "cancelIndex": 2}
+  ],
+  "ch07_flyer_floor": [
+    { "run": "ch07_cat" }
+  ]
+}

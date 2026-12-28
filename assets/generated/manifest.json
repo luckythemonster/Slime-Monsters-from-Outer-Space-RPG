@@ -43747,6 +43747,37 @@
       }
     ]
   },
+  "word_kronk": {
+    "type": "spritesheet",
+    "frameWidth": 48,
+    "frameHeight": 16,
+    "frames": 2,
+    "names": [
+      "idle",
+      "swing"
+    ],
+    "anims": [
+      {
+        "key": "word_kronk_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "word_kronk_swing",
+        "frames": [
+          1,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
   "word_krraaanng": {
     "type": "spritesheet",
     "frameWidth": 152,

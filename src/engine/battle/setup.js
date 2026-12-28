@@ -77,6 +77,7 @@ export function partySeed(data, id, member = {}, opts = {}) {
     fixedLevel: !!def.fixedLevel || !!def.levelFrom, form, forms: def.forms || null, autoAi: def.autoAi || null,
     sprite: def.battleSprite || `${id}_battle`, mapSprite: def.sprite || id, size: 32, portrait: def.portrait || id,
     moodSheets: def.moodSheets || null, altSheets: def.altSheets || null,
+    ...bareHands(def, equip),
     status: (member.status || []).filter((s) => s !== 'KO'), guest: !!opts.guest,
     nodes: [...(member.nodes || [])],
     /** What STRUM is while nobody may play (`flags.embargo`): `{ label, loud, anim }`. */
@@ -92,6 +93,16 @@ export function partySeed(data, id, member = {}, opts = {}) {
 export function stanceOf(def, flags) {
   for (const [id, s] of Object.entries((def && def.stances) || {})) if (flags && flags[s.flag]) return { id, ...s };
   return null;
+}
+
+/**
+ * Nothing in their hands (Lucky, from the roof to the hubcap): a member whose record has a `bareSheet` and whose
+ * INSTRUMENT slot is empty stands on stage in that one, with its own mood sheets beside it.
+ */
+function bareHands(def, equip) {
+  if (!def.bareSheet || equip.instrument) return {};
+  const moods = ['rage', 'resolve', ...Object.keys(def.moodSheets || {})];
+  return { sprite: def.bareSheet, moodSheets: Object.fromEntries(moods.map((m) => [m, `${def.bareSheet}_${m}`])) };
 }
 
 /** Put a seed in its stance, when the save has one for it. */
@@ -185,6 +196,7 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
     const look = String((state.vars || {})[fieldSheetVar(seed.id)] || '');
     if (/_rage$/.test(look)) seed.moodLock = 'rage';
     else if (/_deflated$/.test(look)) seed.moodLock = 'deflated';
+    else if (/_resolve$/.test(look)) seed.moodLock = 'resolve';
   }
   const inventory = state.inventory.list().filter((e) => (e.def.type || 'consumable') === 'consumable').map((e) => ({ id: e.id, qty: e.qty }));
   const script = enc.script && scripts[enc.script] ? scripts[enc.script]() : null;
@@ -260,6 +272,8 @@ export function applyResults(state, model) {
     const r = model.rewards;
     summary.xp = r.xp; summary.money = r.money;
     state.addMoney(r.money, 'SHOWS');
+    // SCRAP and parts (engine/Weld.js): what a fight in the debris leaves lying about.
+    if (r.scrap) { state.scrap = (state.scrap || 0) + r.scrap; summary.scrap = r.scrap; }
     for (const item of r.drops) {
       try { state.inventory.add(item, 1); summary.drops.push(item); } catch { /* unknown item id in data: skip */ }
     }

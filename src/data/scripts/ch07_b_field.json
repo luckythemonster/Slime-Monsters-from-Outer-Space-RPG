@@ -1,0 +1,170 @@
+{
+  "ch07_cartridge": [
+    { "face": { "who": "player", "dir": "right" } },
+    { "camera": { "pan": { "x": 456, "y": 232, "ms": 500} } },
+    { "say": "A gray card, the size of a sandwich, turning in the dark. It says: PLEASE TURN THE CARTRIDGE OVER.", "who": "narrator" },
+    { "say": "Fine.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "anim": { "who": "cartridge", "key": "still", "wait": false} },
+    { "sfx": "cardboard" },
+    { "insert": { "sprite": "obj_cartridge_back", "text": "The back. Three lines of fine print." } },
+    { "say": "\"ALL RIGHTS RESERVED.\"", "who": "narrator" },
+    { "term": "all_rights" },
+    { "say": "\"NOT FOR RESALE.\"", "who": "narrator" },
+    { "term": "not_for_resale" },
+    { "say": "\"ANY RESEMBLANCE TO REAL PERSONS, LIVING OR DEAD, IS PURELY COINCIDENTAL.\"", "who": "narrator" },
+    { "wait": 1800},
+    { "say": "\"ANY RESEMBLANCE TO REAL PERSONS, LIVING OR DEAD, IS PURELY COINCIDENTAL.\"", "who": "narrator" },
+    { "wait": 1400},
+    { "say": "Sure.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "term": "resemblance" },
+    { "give": { "item": "cartridge_card" } },
+    { "set": { "flags.ch07_cartridge": true} },
+    { "refresh": true},
+    { "say": "My brain thinks there's more of that in your bag. My brain thinks you've been collecting it.", "who": "phoenix", "portrait": "phoenix_glasses_push" },
+    { "term": "pastDue" },
+    { "camera": { "follow": "player" } },
+    { "say": "Face a gap and SHOUT. Longer clauses are longer bridges. They stay where they land.", "who": "narrator", "window": "tip" }
+  ],
+
+  "ch07_across": [
+    { "set": { "flags.ch07_across": true} },
+    { "wait": 300},
+    { "face": { "who": "phoenix", "dir": "down" } },
+    { "say": "My brain thinks we just walked on a sentence.", "who": "phoenix" },
+    { "say": "It held, man.", "who": "diego" },
+    { "sfx": "hammer" },
+    { "say": "WHIRRR! CLANK!", "who": "sticky" },
+    { "say": "Back at the forge, Sticky is waving a drawing.", "who": "narrator" }
+  ],
+
+  "ch07_sticky": [
+    { "if": "flags.ch07_split", "then": [
+      { "say": "WHIRR.", "who": "sticky" },
+      { "say": "He does not look up.", "who": "narrator" },
+      { "end": true}
+    ] },
+    { "if": "!flags.ch07_across", "then": [
+      { "say": "WHIRR.", "who": "sticky" },
+      { "say": "The hood of something, and a pole. They are not getting along.", "who": "narrator" },
+      { "end": true}
+    ] },
+    { "run": "ch07_list" }
+  ],
+
+  "ch07_list": [
+    { "say": "CLANK.", "who": "sticky" },
+    { "sfx": "paper" },
+    { "insert": { "sprite": "obj_parts_list", "text": "A drawing of a guitar, by a robot with bread for a hand. Four arrows. OSMIUM NECK. PLASMA STRINGS. LASER PICKUPS. And a circle." } },
+    { "say": "What's the circle, man?", "who": "diego" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "face": { "who": "phoenix", "dir": "left" } },
+    { "camera": { "pan": { "x": 120, "y": 232, "ms": 1200} } },
+    { "say": "Out west, something round is catching the light.", "who": "narrator" },
+    { "camera": { "pan": { "x": 296, "y": 216, "ms": 700} } },
+    { "say": "My brain thinks we'll know it when we see it.", "who": "phoenix", "portrait": "phoenix_glasses_push" },
+    { "give": { "item": "tab_guitar", "toast": "Clipped to TABS: THE GUITAR." } },
+    { "set": { "flags.ch07_list": true} },
+    { "refresh": true},
+    { "camera": { "follow": "player" } },
+    { "say": "WHIRR.", "who": "sticky" },
+    { "say": "He is coming too.", "who": "narrator" }
+  ],
+
+  "ch07_neck": [
+    { "if": "!flags.ch07_list", "then": [
+      { "say": "A drum machine, crushed to a bar the length of an arm. One light on it still blinks. It blinks in four.", "who": "narrator" },
+      { "end": true}
+    ] },
+    { "say": "An Osmium Unit. The drum machine from the apartment door, crushed to a bar the length of an arm. One light on it still blinks in four.", "who": "narrator" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "face": { "who": "sticky", "toward": "neck" } },
+    { "say": "He covers the light with two fingers until it stops.", "who": "narrator" },
+    { "anim": { "who": "neck", "key": "off", "wait": false} },
+    { "wait": 1200},
+    { "give": { "item": "osmium_neck" } },
+    { "set": { "flags.ch07_neck": true} },
+    { "refresh": true},
+    { "spawn": { "id": "tow_a", "sprite": "salvage_map", "x": 27, "y": 3, "facing": "left", "solid": false} },
+    { "spawn": { "id": "tow_b", "sprite": "salvage_map", "x": 27, "y": 6, "facing": "left", "solid": false} },
+    { "sfx": "scanner" },
+    { "face": { "who": "player", "dir": "right" } },
+    { "move": { "who": "tow_a", "to": { "x": 22, "y": 3 }, "speed": 130, "wait": false} },
+    { "move": { "who": "tow_b", "to": { "x": 22, "y": 5 }, "speed": 130} },
+    { "say": "ITEM: ONE BAR, OSMIUM. SURRENDER THE ITEM.", "who": "salvage_drone" },
+    { "battle": "ch07_tow", "onWin": [ { "despawn": "tow_a" }, { "despawn": "tow_b" } ], "onLose": "gameover" }
+  ],
+
+  "ch07_lane_shut": [
+    { "say": "A piece of road goes off into the dark. There is something round at the end of it.", "who": "narrator" },
+    { "say": "One thing at a time.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "move": { "who": "player", "path": "R", "band": true} }
+  ],
+
+  "ch07_look_couch": [
+    { "if": "!flags.ch07_couch", "then": [
+      { "set": { "flags.ch07_couch": true} },
+      { "say": "The couch. It has a rock now.", "who": "narrator" }
+    ], "else": [ { "say": "It still folds out. Nobody has tried it in here.", "who": "narrator" } ] }
+  ],
+  "ch07_look_pod": [
+    { "say": "The escape pod, on a rope. Seats four. It has never been asked to.", "who": "narrator" }
+  ],
+  "ch07_look_dog": [
+    { "say": "Bajonka has a bone. The bone is from Minneapolis.", "who": "narrator" }
+  ],
+  "ch07_look_forge": [
+    { "if": "flags.ch07_split", "then": [
+      { "say": "The neck and the hubcap, on the anvil. There is room for two more things.", "who": "narrator" },
+      { "end": true}
+    ] },
+    { "if": "flags.ch07_neck && flags.ch07_hubcap", "then": [ { "run": "ch07_solder" }, { "end": true} ] },
+    { "if": "flags.ch07_list", "then": [
+      { "say": "The jet from a pod, a slab of highway, and a vise. Sticky built it out of what was going past.", "who": "narrator" }
+    ], "else": [ { "say": "The jet from a pod, a slab of highway, and a vise. It is lit.", "who": "narrator" } ] }
+  ],
+
+  "ch07_shannon": [
+    { "if": "!flags.ch07_termsOn", "then": [ { "say": "Don't look at me. I'm the house.", "who": "shannon" }, { "end": true} ] },
+    { "if": "!flags.ch07_list", "then": [ { "say": "Read everything. Then say it like you mean it. You won't, but they won't know.", "who": "shannon" }, { "end": true} ] },
+    { "say": "Your hands keep doing that. Making the shape. Leave it in. It's good.", "who": "shannon" }
+  ],
+
+  "ch07_pawn": [
+    { "if": "!flags.ch07_pawnMet", "then": [
+      { "set": { "flags.ch07_pawnMet": true} },
+      { "say": "A window, with some wall still on it. The light is on. The sign says OPEN.", "who": "narrator" },
+      { "say": "Still here. Still open.", "who": "pawn_clerk" }
+    ] },
+    { "if": "flags.ch07_hubcap && !flags.ch07_pawnOffer", "then": [
+      { "set": { "flags.ch07_pawnOffer": true} },
+      { "say": "I can do forty on the hubcap.", "who": "pawn_clerk" },
+      { "say": "No.", "who": "lucky", "portrait": "lucky_resolve" },
+      { "end": true}
+    ] },
+    { "say": "Nothing in the window is for sale. It's all somebody's.", "who": "pawn_clerk" }
+  ],
+
+  "ch07_crate": [
+    { "say": "A milk crate on a string. Somebody tied it down.", "who": "narrator" },
+    { "crate": "ch7" }
+  ],
+
+  "ch07_cop": [
+    { "say": "A rock. It has sunglasses on.", "who": "narrator" },
+    { "if": "!flags.cop7", "then": [ { "set": { "flags.cop7": true } }, { "inc": { "vars.stats.copsSpotted": 1 } }, { "toast": "Cop spotted. That is {var:vars.stats.copsSpotted}." } ] },
+    { "say": "Hello, fellow debris.", "who": "cop_rock" },
+    { "choice": [
+      { "text": "Leave it" },
+      { "text": "Say something", "then": [
+        { "say": "How long have you been debris, officer?", "who": "lucky", "portrait": "lucky_resolve" },
+        { "say": "Since the academy.", "who": "cop_rock" },
+        { "battle": "ch07_cop", "onWin": [
+          { "set": { "flags.ch07_copDown": true } },
+          { "refresh": true },
+          { "say": "He rolls away. He leaves a blank pedal box and the sunglasses. The sunglasses are evidence.", "who": "narrator" },
+          { "give": { "part": "blank" } }
+        ], "onLose": "gameover" }
+      ] }
+    ], "cancelIndex": 0 }
+  ]
+}

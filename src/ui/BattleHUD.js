@@ -1289,6 +1289,7 @@ export default class BattleHUD {
     const push = (t, c) => { for (const row of wrapWords(t, cols)) lines.push({ t: row, c }); };
     // An encounter's own line under the money ("Nobody here carries cash.").
     if (model.encounter && model.encounter.rewardLine) push(model.encounter.rewardLine, COLORS.text);
+    if (summary.scrap) push(`SCRAP +${summary.scrap}`, COLORS.tip);
     for (const d of summary.drops) push(`Got ${(items[d] || equip[d] || { name: d }).name}`, COLORS.green);
     if (summary.cover) push(`Learned a cover: ${((model.data.riffs || {})[summary.cover] || { name: summary.cover }).name.toUpperCase()}`, COLORS.yellow);
     for (const up of summary.levelups) {

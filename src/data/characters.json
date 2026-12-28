@@ -6,6 +6,7 @@
       "sprite": "lucky",
       "portrait": "lucky",
       "battleSprite": "lucky_battle",
+      "bareSheet": "lucky_battle_bare",
       "moodSheets": {
         "rage": "lucky_battle_rage",
         "deflated": "lucky_battle_deflated",

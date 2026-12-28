@@ -2934,6 +2934,7 @@ export class BattleModel {
     if (c.ko || hasStatus(c, 'BRUISED')) mood = 'bruised';
     else if (hasStatus(c, 'BRISTLING') || hasStatus(c, 'RESOLVED') || this.flags.luckyRageLocked || c.moodLock === 'rage') mood = 'rage';
     else if (c.hp * 4 < c.maxHp || c.moodLock === 'deflated') mood = 'deflated';
+    else if (c.moodLock === 'resolve') mood = 'resolve';
     if (c.mood !== mood) {
       c.mood = mood;
       this.emit({ type: 'mood', who: c.uid, mood, sheet: mood === 'calm' ? c.sprite : (c.moodSheets[mood] || c.sprite) });
@@ -3137,6 +3138,6 @@ export class BattleModel {
         levelups.push({ who: c.uid, from: c.level, to: lvl, riffs: learned.concat(syncs) });
       }
     }
-    return { xp, money, drops, levelups };
+    return { xp, money, scrap: enc.scrap || 0, drops, levelups };
   }
 }

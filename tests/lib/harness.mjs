@@ -364,6 +364,17 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
         await press('confirm');
       }
       await sleep(40);
+    } else if (top.type === 'weld') {
+      // The forge: the guided pedal is made (down to the first part he nods at, confirm). Anything else is closed.
+      if (top.state === 'open') {
+        const key = `weld|${top.page}`;
+        if (key !== lastCard) { lastCard = key; cards.push({ type: 'weld', guided: top.guided, page: top.page, rows: top.rows.map((r) => r.label), map: p.snap.map }); }
+        await press(top.guided ? (top.row >= 0 && !top.rows[top.row].disabled ? 'confirm' : 'down') : 'cancel');
+      }
+      await sleep(40);
+    } else if (top.type === 'terms') {
+      if (top.state === 'open') await press('cancel'); // the bank, opened over a gap: a sweep does not build bridges
+      await sleep(40);
     } else if (top.type === 'crate') {
       // A record bin: flip to the record worth having and take it. A bin without one is left alone.
       if (top.state === 'open') {

@@ -227,6 +227,21 @@
           "from": "A CONCERNED REGULAR GUY"
         }
       ]
+    },
+    {
+      "n": 7,
+      "chapter": 7,
+      "shows": [],
+      "reviews": {
+        "salvage_drone": "Shows up after the show and takes the show. Good grip. Reads its own fine print out loud.",
+        "cop_rock": "A rock. Sunglasses. Asked us what time the debris starts."
+      },
+      "letters": [
+        {
+          "text": "To the editor. Pieces of a planet have been landing near my property. One is a hydrant. I moved here for the hydrants. What does this do to resale.",
+          "from": "A CONCERNED REGULAR GUY"
+        }
+      ]
     }
   ]
 }

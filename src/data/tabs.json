@@ -58,6 +58,26 @@
       "held": "flags.ch06_depositHeld",
       "done": "flags.ch06_depositDone",
       "item": "tab_deposit"
+    },
+    {
+      "id": "the_guitar",
+      "chapter": 7,
+      "name": "THE GUITAR",
+      "from": "Sticky, in pencil.",
+      "line": "NECK. STRINGS. PICKUPS. AND A CIRCLE.",
+      "held": "flags.ch07_list",
+      "done": "flags.ch07_guitarDone",
+      "item": "tab_guitar"
+    },
+    {
+      "id": "lost_and_found",
+      "chapter": 7,
+      "name": "LOST AND FOUND",
+      "from": "The drift, south of the forge.",
+      "line": "FOUR THINGS. TAKE THEM APART OR READ THE LABEL.",
+      "held": "flags.ch07_lostTaken",
+      "done": "flags.ch07_lostDone",
+      "item": "tab_lost_and_found"
     }
   ],
   "credits": [
@@ -65,6 +85,7 @@
     { "chapter": 2, "item": "credit_ch02", "text": "CROP ROTATION / (SIDE B IS BLANK). BASS (D. NIXON)." },
     { "chapter": 3, "item": "credit_ch03", "text": "GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON." }, { "chapter": 4, "item": "credit_ch04", "text": "THE ROOT CANALS, WITHDREW. BASS: DALE NIXON." },
     { "chapter": 5, "item": "credit_ch05", "text": "THE NOTICES. THIRTY DAYS (DEMO). BASS: DALE NIXON." },
-    { "chapter": 6, "item": "credit_ch06", "text": "THE SANCTUARY. BASS: DALE NIXON. ONE SESSION. UNPAID." }
+    { "chapter": 6, "item": "credit_ch06", "text": "THE SANCTUARY. BASS: DALE NIXON. ONE SESSION. UNPAID." },
+    { "chapter": 7, "item": "credit_ch07", "text": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY." }
   ]
 }

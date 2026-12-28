@@ -1701,6 +1701,24 @@
         {"do": "ring", "color": "yellow", "r0": 18, "r1": 8, "flat": true, "dy": 12, "ms": 180}
       ]
     },
+    "salvage_drone": {
+      "grab": [
+        {"do": "arm", "color": "gray", "w": 2, "art": "hook", "bow": 6, "ms": 380, "then": [{"do": "body", "who": "target", "move": "shake", "px": 2, "n": 3, "ms": 160}]}
+      ],
+      "tag": [
+        {"do": "throw", "art": "paper", "arc": 8, "spin": 1, "ms": 240},
+        {"do": "ring", "color": "yellow", "r0": 3, "r1": 12, "ms": 160, "with": true},
+        {"do": "text", "at": "target", "text": "LOT 1", "color": "yellow", "ms": 260}
+      ]
+    },
+    "cop_rock": {
+      "roll": [
+        {"do": "lunge", "wind": 140, "ms": 200, "arc": 0, "then": [{"do": "shake", "px": 3, "ms": 160, "with": true}, {"do": "burst", "color": ["gray", "light"], "n": 7, "speed": 45, "ms": 220}], "back": 220}
+      ],
+      "backup": [
+        {"do": "waves", "color": ["red", "blue", "red"], "n": 3, "gap": 120, "ms": 260, "r1": 20}
+      ]
+    },
     "tow_drone": {
       "hook": [
         {"do": "arm", "color": "gray", "w": 2, "art": "hook", "bow": 10, "ms": 420, "then": [{"do": "body", "who": "target", "move": "lift", "px": 8, "ms": 180}]}

@@ -1,0 +1,7 @@
+{
+  "salvage_drone": { "name": "Salvage Drone", "blip": "F3" },
+  "pawn_clerk": { "name": "The window", "blip": "E3" },
+  "cop_rock": { "name": "A rock", "blip": "D3" },
+  "blue_bird": { "name": "A blue bird", "blip": "C5" },
+  "panel_door": { "name": "The door", "blip": "A3" }
+}

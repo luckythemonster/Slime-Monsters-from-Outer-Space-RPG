@@ -374,6 +374,12 @@ async function main() {
       } else if (top.type === 'setlist') {
         if (top.state === 'open') await press('confirm'); // the paper plate: the songs in the order offered, then play it
         await sleep(40);
+      } else if (top.type === 'weld') {
+        if (top.state === 'open') await press(top.guided ? (top.row >= 0 && !top.rows[top.row].disabled ? 'confirm' : 'down') : 'cancel'); // the forge: the guided pedal is made, and anything else is left alone
+        await sleep(40);
+      } else if (top.type === 'terms') {
+        if (top.state === 'open') await press('cancel'); // the bank, opened over a gap: a sweep does not build bridges
+        await sleep(40);
       } else if (top.type === 'crate') {
         if (top.state === 'open') await press(top.keeper ? 'confirm' : top.seen.length < top.count ? 'right' : 'cancel'); // a record bin: flip to the keeper and take it
         await sleep(40);
