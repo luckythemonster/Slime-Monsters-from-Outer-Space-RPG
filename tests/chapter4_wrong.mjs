@@ -355,19 +355,24 @@ async function main() {
       x = await keys('RRR', 'B into her line through the doorway');
       check('B past the doorway, in Shannon\'s line', x.player.x === 13 && x.player.y === 4, x.player);
       // She turns her head to the room as she looks up, and the yellow is a wedge from her chair, cut by the walls.
-      await ev(() => { window.__slime.explore().solo.watchers[0].at = 0; return true; });
-      let look = null;
-      for (let t = 0; t < 100 && !look; t++) {
-        look = await ev(() => {
-          const ex = window.__slime.explore(); const w = ex.solo.watchers[0];
+      // The look is held for a moment, so the page itself watches every frame for it. Polling from here missed it.
+      const look = await ev(() => new Promise((resolve) => {
+        const game = window.__slime.game;
+        window.__slime.explore().solo.watchers[0].at = 0;
+        let frames = 0;
+        const watch = () => {
+          const ex = window.__slime.explore(); const w = ex && ex.solo && ex.solo.watchers[0];
           // The tint is drawn on the frame after the cone is computed: wait for it.
-          if (w.state !== 'hold' || !w.cone || !ex.solo.tints.length) return null;
+          const held = w && w.state === 'hold' && w.cone && ex.solo.tints.length;
+          if (!held && ++frames < 900) return;
+          game.events.off('postrender', watch);
+          if (!held) { resolve(null); return; }
           const sh = ex.entities.get('shannon');
           const on = (x, y) => w.cone.some((c) => c[0] === x && c[1] === y);
-          return { anim: sh.anims.getName(), tints: ex.solo.tints.length, cone: w.cone.length, me: on(13, 4), table: on(11, 7), behind: on(12, 7), kitchen: on(11, 3), back: w.cone.some((c) => c[0] <= 5) };
-        });
-        if (!look) await sleep(50);
-      }
+          resolve({ anim: sh.anims.getName(), tints: ex.solo.tints.length, cone: w.cone.length, me: on(13, 4), table: on(11, 7), behind: on(12, 7), kitchen: on(11, 3), back: w.cone.some((c) => c[0] <= 5) });
+        };
+        game.events.on('postrender', watch);
+      }));
       check('B the glance: she turns her head, and the yellow is her line', !!look && look.anim === 'shannon_chair_look_right' && look.tints === look.cone && look.cone > 30 && look.me && !look.table && !look.behind && !look.kitchen && !look.back, look);
       for (const t0 = Date.now(); ;) {
         await drive('B the first glance: reading', () => true, { timeout: 20_000 });
