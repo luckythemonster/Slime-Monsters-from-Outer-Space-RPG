@@ -10,6 +10,7 @@ import { meterCarryover } from './formulas.js';
 import { BATTLE_SCRIPTS } from './scripts/index.js';
 import { noteShow } from '../Zine.js';
 import { ensureCovers, learnCover } from '../Covers.js';
+import { chainOf, chainFx, notePlayed } from '../Weld.js';
 import { STAT_KEYS, EQUIP_SLOTS, levelStats } from '../Party.js';
 
 // The stat list and the level→base-stats rule live in Party.js (one source of truth); re-exported
@@ -77,6 +78,7 @@ export function partySeed(data, id, member = {}, opts = {}) {
     fixedLevel: !!def.fixedLevel || !!def.levelFrom, form, forms: def.forms || null, autoAi: def.autoAi || null,
     sprite: def.battleSprite || `${id}_battle`, mapSprite: def.sprite || id, size: 32, portrait: def.portrait || id,
     moodSheets: def.moodSheets || null, altSheets: def.altSheets || null,
+    ...bareHands(def, equip),
     status: (member.status || []).filter((s) => s !== 'KO'), guest: !!opts.guest,
     nodes: [...(member.nodes || [])],
     /** What STRUM is while nobody may play (`flags.embargo`): `{ label, loud, anim }`. */
@@ -92,6 +94,42 @@ export function partySeed(data, id, member = {}, opts = {}) {
 export function stanceOf(def, flags) {
   for (const [id, s] of Object.entries((def && def.stances) || {})) if (flags && flags[s.flag]) return { id, ...s };
   return null;
+}
+
+/**
+ * Nothing in their hands (Lucky, from the roof to the hubcap): a member whose record has a `bareSheet` and whose
+ * INSTRUMENT slot is empty stands on stage in that one, with its own mood sheets beside it.
+ */
+function bareHands(def, equip) {
+  if (!def.bareSheet || equip.instrument) return {};
+  const moods = ['rage', 'resolve', ...Object.keys(def.moodSheets || {})];
+  return { sprite: def.bareSheet, moodSheets: Object.fromEntries(moods.map((m) => [m, `${def.bareSheet}_${m}`])) };
+}
+
+/**
+ * A stance the player can turn on and off in a fight (CYAN, from the armory door on): `toggle` on the stance names the flag
+ * that gives it. The seed carries every field the stance would change, and the model swaps the two sets.
+ */
+function carryStance(seed, def, flags) {
+  if (seed.stance) return;
+  const found = Object.entries((def && def.stances) || {}).find(([, s]) => s.toggle && flags && flags[s.toggle]);
+  if (!found) return;
+  const on = { ...seed };
+  takeStance(on, { stances: { [found[0]]: { ...found[1], flag: 'on' } } }, { on: true });
+  const keys = ['stance', 'sprite', 'mapSprite', 'moodSheets', 'portrait', 'dmgPct', 'hit100', 'noCrit', 'halvesToon', 'beige', 'locks'];
+  seed.otherStance = Object.fromEntries(keys.map((k) => [k, on[k] ?? null]));
+}
+
+/** What is on a member's board, worked out for one fight. A pedal that works wrong picks its circuit here, every night. */
+function plugIn(seed, state, data, rng) {
+  if (!data.circuits) return;
+  const chain = chainOf(state, seed.id);
+  if (!chain.some(Boolean)) return;
+  const fx = chainFx(data, chain, (ids) => rng.pick(ids));
+  seed.pedals = fx;
+  seed.atk += fx.atk;
+  seed.maxAmp += fx.amp;
+  seed.amp += fx.amp;
 }
 
 /** Put a seed in its stance, when the save has one for it. */
@@ -170,6 +208,8 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
   // AI for this fight only (Warner in the Riot Solo), `minHp` floors their HP.
   for (const seed of party) {
     takeStance(seed, (data.characters || {})[seed.id], state.flags);
+    carryStance(seed, (data.characters || {})[seed.id], state.flags);
+    plugIn(seed, state, data, rng);
     if ((enc.auto || []).includes(seed.id)) { seed.auto = true; seed.controllable = false; }
     if (enc.minHp && enc.minHp[seed.id] !== undefined) seed.minHp = enc.minHp[seed.id];
     // A riff an encounter lends for the length of the fight (HEAVIER RIFF, in the Sludge Duel): first in the list.
@@ -185,6 +225,7 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
     const look = String((state.vars || {})[fieldSheetVar(seed.id)] || '');
     if (/_rage$/.test(look)) seed.moodLock = 'rage';
     else if (/_deflated$/.test(look)) seed.moodLock = 'deflated';
+    else if (/_resolve$/.test(look)) seed.moodLock = 'resolve';
   }
   const inventory = state.inventory.list().filter((e) => (e.def.type || 'consumable') === 'consumable').map((e) => ({ id: e.id, qty: e.qty }));
   const script = enc.script && scripts[enc.script] ? scripts[enc.script]() : null;
@@ -232,9 +273,11 @@ export function applyResults(state, model) {
     }
     if (!m) continue;
     m.hp = c.ko ? 0 : Math.max(1, c.hp);
-    m.amp = c.amp;
+    m.amp = c.pedals && c.pedals.amp ? Math.min(c.amp, party.stats(c.id).maxAmp) : c.amp;
     m.status = c.ko ? ['KO'] : [];
   }
+  // Whatever was plugged in has been played, so it has a name now (engine/Weld.js).
+  const heard = notePlayed(state, model.party().filter((c) => c.pedals).map((c) => c.id));
   // The number Lucky pockets (docs/chapters/CH02_BRIEF.md "It's a number"): the best GUITAR SWING the player has landed.
   if (model.bestSwing > (state.vars.bestSwing || 0)) state.set('vars.bestSwing', model.bestSwing);
   for (const id of model.itemsUsed) state.inventory.remove(id, 1);
@@ -250,7 +293,7 @@ export function applyResults(state, model) {
     encounterId: model.encounterId, enemies: (model.combatants || []).filter((c) => c.side === 'enemy').map((c) => c.id),
     result, down: model.party().filter((c) => !c.guest && c.ko).length, cuesHit: (model.stats || {}).cuesHit || 0, cuesMissed: (model.stats || {}).cuesMissed || 0,
   });
-  const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed], ringing: ringsAfter(state, model) };
+  const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed], ringing: ringsAfter(state, model), heard };
   // A cover (engine/Covers.js): beating the act it comes from teaches it.
   if (result === 'win') {
     const cover = learnCover(state, model.data.riffs, model.encounterId);
@@ -260,6 +303,8 @@ export function applyResults(state, model) {
     const r = model.rewards;
     summary.xp = r.xp; summary.money = r.money;
     state.addMoney(r.money, 'SHOWS');
+    // SCRAP and parts (engine/Weld.js): what a fight in the debris leaves lying about.
+    if (r.scrap) { state.scrap = (state.scrap || 0) + r.scrap; summary.scrap = r.scrap; }
     for (const item of r.drops) {
       try { state.inventory.add(item, 1); summary.drops.push(item); } catch { /* unknown item id in data: skip */ }
     }

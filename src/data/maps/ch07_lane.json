@@ -1,0 +1,163 @@
+{
+  "id": "ch07_lane",
+  "name": "The lane",
+  "tileset": "space",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "debris",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge",
+    "l": "lane",
+    "d": "lane_dash",
+    "n": "lane_edge_n",
+    "s": "lane_edge_s",
+    "g": "guardrail_h",
+    "o": "sign_closed_l",
+    "O": "sign_closed_r"
+  },
+  "layers": {
+    "ground": [
+      "..........a..b...a....a.",
+      ".c...........a..........",
+      "............ac..........",
+      ".......cb...............",
+      "..b..ggggg.gggggg.gggggg",
+      "...rnnnnnnnnnnnnnnnnnnnn",
+      "ccalllllllllllllllllllll",
+      "b..rldldldldldldldldldld",
+      "b..rrsssssssssssssssssss",
+      "...g.gggggggg.gggggggg.g",
+      "...a.....b....c.........",
+      "..................a...a.",
+      "a...a.c........b........",
+      "a.b....b...........bb..."
+    ],
+    "deco": [
+      "                        ",
+      "                        ",
+      "                        ",
+      "         oO     oO      ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        "
+    ]
+  },
+  "spawn": {
+    "x": 22,
+    "y": 7,
+    "facing": "left"
+  },
+  "next": [
+    {
+      "if": "!flags.ch07_hubcap",
+      "hint": null
+    },
+    {
+      "hint": "Back to the forge, east.",
+      "at": [
+        23,
+        6
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "omaha",
+      "type": "object",
+      "x": 9,
+      "y": 4,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_sign_omaha"
+    },
+    {
+      "id": "chicago",
+      "type": "object",
+      "x": 16,
+      "y": 4,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_sign_chicago"
+    },
+    {
+      "id": "bird",
+      "type": "object",
+      "sprite": "blue_bird",
+      "x": 17,
+      "y": 2,
+      "solid": false,
+      "condition": "!flags.ch07_birdSaid"
+    },
+    {
+      "id": "hubcap",
+      "type": "object",
+      "sprite": "obj_hubcap",
+      "x": 6,
+      "y": 7,
+      "solid": true,
+      "pose": "still",
+      "script": "ch07_hubcap",
+      "condition": "!flags.ch07_hubcap"
+    },
+    {
+      "id": "mirror",
+      "type": "object",
+      "sprite": "obj_mirror",
+      "x": 5,
+      "y": 6,
+      "solid": true,
+      "script": "ch07_mirror"
+    },
+    {
+      "id": "stripe",
+      "type": "object",
+      "x": 6,
+      "y": 7,
+      "solid": false,
+      "script": "ch07_stripe",
+      "condition": "flags.ch07_hubcap"
+    },
+    {
+      "id": "stop",
+      "type": "trigger",
+      "x": 9,
+      "y": 5,
+      "w": 1,
+      "h": 4,
+      "script": "ch07_lane_stop",
+      "once": true,
+      "condition": "!flags.ch07_laneStop"
+    },
+    {
+      "id": "to_field",
+      "type": "exit",
+      "x": 23,
+      "y": 5,
+      "w": 1,
+      "h": 4,
+      "to": {
+        "map": "ch07_field",
+        "x": 1,
+        "y": 14,
+        "facing": "right"
+      }
+    }
+  ]
+}

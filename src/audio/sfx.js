@@ -1304,11 +1304,54 @@ SFX.adjuster_stamp = function adjuster_stamp(s, { when, volume, pitch, dest }) {
   return 0.2;
 };
 
+/** A clause going solid: a run of letters setting like glass, then the weight of it. */
+SFX.clause_solid = function clause_solid(s, { when, volume, pitch, dest }) {
+  [1568, 1976, 2349, 2960].forEach((f, i) => s.tone({ wave: 'pulse', duty: 0.125, freq: f * pitch, when: when + i * 0.028, duration: 0.05, volume: 0.13 * volume, env: E(0.001, 0.03, 0.2, 0.02), dest }));
+  s.tone({ wave: 'triangle', freq: 196 * pitch, freqTo: 82 * pitch, when: when + 0.12, duration: 0.14, volume: 0.6 * volume, env: E(0.001, 0.1, 0.3, 0.04), dest });
+  s.noise({ when: when + 0.12, duration: 0.05, volume: 0.22 * volume, filter: { type: 'lowpass', freq: 2200 }, dest });
+  return 0.3;
+};
+
 /** A cloth on a cushion. */
 SFX.cloth_pat = function cloth_pat(s, { when, volume, dest }) {
   s.noise({ when, duration: 0.09, volume: 0.22 * volume, filter: { type: 'lowpass', freq: 900 }, env: E(0.008, 0.05, 0.3, 0.03), dest });
   s.noise({ when: when + 0.13, duration: 0.2, volume: 0.07 * volume, filter: { type: 'bandpass', freq: 1900, Q: 1 }, env: E(0.05, 0.08, 0.5, 0.06), dest });
   return 0.38;
+};
+
+/** A frame of film stops in front of a lamp. */
+SFX.film_burn = function film_burn(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sawtooth', freq: 40 * pitch, slideFrom: 180 * pitch, slideTime: 0.5, when, duration: 0.5, volume: 0.2 * volume, env: E(0.004, 0.2, 0.5, 0.1), dest });
+  s.noise({ when: when + 0.25, duration: 0.7, volume: 0.32 * volume, filter: { type: 'bandpass', freq: 700, freqTo: 3400, sweep: 0.6, Q: 0.8 }, env: E(0.2, 0.2, 0.6, 0.2), dest });
+  for (const dt of [0.4, 0.52, 0.58, 0.71]) s.noise({ when: when + dt, duration: 0.02, volume: 0.4 * volume, filter: { type: 'highpass', freq: 3000 }, dest });
+  return 1.1;
+};
+
+/** Two full seconds of somebody breathing in. */
+SFX.inhale = function inhale(s, { when, volume, dest }) {
+  s.noise({ when, duration: 1.9, volume: 0.3 * volume, filter: { type: 'bandpass', freq: 420, freqTo: 2600, sweep: 1.8, Q: 1.2 }, env: E(1.2, 0.2, 0.9, 0.08), dest });
+  s.noise({ when, duration: 0.5, volume: 0.12 * volume, filter: { type: 'bandpass', freq: 520, Q: 1 }, env: E(0.03, 0.3, 0.3, 0.2), dest }); // the mouth opening
+  return 2;
+};
+
+/** A road sign, hit with a hammer. */
+SFX.hammer = function hammer(s, { when, volume, pitch, dest }) {
+  [830, 1240, 2110].forEach((f, i) => s.tone({ wave: 'triangle', freq: f * pitch, when, duration: 0.3 - i * 0.07, volume: (0.34 - i * 0.08) * volume, env: E(0.001, 0.16, 0.12, 0.1), dest }));
+  s.noise({ when, duration: 0.03, volume: 0.35 * volume, filter: { type: 'bandpass', freq: 2600, Q: 1 }, dest });
+  return 0.36;
+};
+
+/** A joint takes: a hiss, and a tick as it sets. */
+SFX.solder = function solder(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.4, volume: 0.2 * volume, filter: { type: 'highpass', freq: 4200 }, env: E(0.01, 0.12, 0.5, 0.2), dest });
+  s.tone({ wave: 'pulse', duty: 0.125, freq: 2093 * pitch, when: when + 0.36, duration: 0.03, volume: 0.12 * volume, env: E(0.001, 0.02, 0.1, 0.01), dest });
+  return 0.46;
+};
+
+/** A hubcap, touched. It rings longer than it should. */
+SFX.hubcap_bell = function hubcap_bell(s, { when, volume, pitch, dest }) {
+  [392, 1011, 1623, 2370].forEach((f, i) => s.tone({ wave: 'sine', freq: f * pitch, when, duration: 1.5 - i * 0.28, volume: (0.3 - i * 0.06) * volume, env: E(0.002, 0.7, 0.2, 0.5), vibrato: { rate: 5 + i, depth: 9 }, dest }));
+  return 2.05;
 };
 
 // ---- The TOON meter's own ----
@@ -1367,7 +1410,7 @@ SFX.strike = function strike(s, { when, volume, pitch, dest }) {
   return 0.42;
 };
 
-/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then the TOON meter's. */
+/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then Chapter 7's, then the TOON meter's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
   'level_up', 'item', 'door', 'sneeze', 'feedback', 'drum_hit', 'cymbal', 'ko', 'flee', 'save',
@@ -1386,7 +1429,8 @@ export const SFX_NAMES = Object.freeze([
   'buzzer', 'glass_tap', 'latch', 'snore', 'generator', 'generator_die', 'ice',
   'iron_hiss', 'whir_138', 'tape_peel', 'hum_two_notes', 'grid_scan', 'glass_break', 'pen_drop', 'osmium_kick',
   'mail_slot', 'glass_cutter', 'grapple', 'kaclunk', 'krrrraaannnggggg',
-  'lean_low', 'lean_slide', 'cups', 'letter_land', 'rust_sheet', 'sticky_spark', 'yacht_jump', 'pod_air', 'adjuster_stamp', 'cloth_pat',
+  'lean_low', 'lean_slide', 'cups', 'letter_land', 'rust_sheet', 'sticky_spark', 'yacht_jump', 'pod_air', 'adjuster_stamp', 'clause_solid', 'cloth_pat',
+  'film_burn', 'inhale', 'hammer', 'solder', 'hubcap_bell',
   'boing', 'honk', 'slide_up', 'splat', 'piano_crash', 'moo', 'strike',
 ]);
 

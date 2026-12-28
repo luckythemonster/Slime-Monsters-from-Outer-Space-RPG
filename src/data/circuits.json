@@ -1,0 +1,29 @@
+{
+  "parts": {
+    "blank": { "name": "Blank", "short": "BLANK", "desc": "A pedal box with nothing in it." },
+    "transistor": { "name": "Transistor", "short": "TRANS", "desc": "Three legs. It makes things bigger." },
+    "old_transistor": { "name": "Old Transistor", "short": "OLD TR", "desc": "Germanium. It is warm for no reason." },
+    "diode": { "name": "Diode", "short": "DIODE", "desc": "One way only. It has a policy." },
+    "cap": { "name": "Cap", "short": "CAP", "desc": "It holds on to things for a while." },
+    "pot": { "name": "Pot", "short": "POT", "desc": "A knob. The other kind of pot." }
+  },
+  "board": { "spaces": 3, "who": ["lucky", "phoenix", "diego"] },
+  "circuits": {
+    "boost": { "name": "Boost", "parts": ["transistor", "pot"], "fx": { "atk": 3 }, "desc": "ATK +3." },
+    "crackly_boost": { "name": "Crackly Boost", "parts": ["transistor", "cap"], "fx": { "atk": 5, "crackle": 10 }, "desc": "ATK +5. One riff in ten: OUT OF TUNE." },
+    "preamp": { "name": "Preamp", "parts": ["transistor", "cap", "pot"], "fx": { "amp": 6 }, "desc": "+6 AMP." },
+    "fuzz": { "name": "Fuzz", "parts": ["transistor", "transistor", "pot"], "fx": { "riffPct": 12, "missPct": 5 }, "desc": "Riffs +12%. 5% less likely to hit." },
+    "germanium_fuzz": { "name": "Germanium Fuzz", "parts": ["old_transistor", "transistor", "pot"], "fx": { "riffPct": 5, "warmPct": 15, "warmRounds": 3 }, "desc": "Riffs +20% for three rounds, then +5%. It gets warm." },
+    "octave_fuzz": { "name": "Octave Fuzz", "parts": ["diode", "diode", "transistor"], "fx": { "riffPct": 8, "octave": true }, "desc": "Riffs +8%, and they count as HIGH too." },
+    "overdrive": { "name": "Overdrive", "parts": ["diode", "transistor", "pot"], "fx": { "riffPct": 8 }, "desc": "Riffs +8%." },
+    "transparent_overdrive": { "name": "Transparent Overdrive", "short": "Transparent OD", "parts": ["diode", "transistor", "cap"], "fx": { "riffPct": 8 }, "desc": "Riffs +8%. You can't hear it." },
+    "distortion": { "name": "Distortion", "parts": ["diode", "diode", "pot"], "fx": { "crit": 6 }, "desc": "Crits +6 in 100." },
+    "compressor": { "name": "Compressor", "parts": ["diode", "cap", "pot"], "fx": { "flat": true }, "desc": "Every hit does its average." },
+    "eq": { "name": "EQ", "parts": ["cap", "pot", "pot"], "fx": { "eq": true }, "desc": "STRUM is HIGH or LOW, whichever is better." },
+    "chorus": { "name": "Chorus", "parts": ["cap", "cap", "transistor"], "fx": { "echo": 20, "echoPow": 40 }, "desc": "One riff in five lands a second time." },
+    "vibrato": { "name": "Vibrato", "parts": ["cap", "cap", "pot"], "fx": { "wobble": 20 }, "desc": "One riff in five: TEMPO DOWN." }
+  },
+  "wrong": { "name": "Wrong", "fx": { "atk": 1, "random": true }, "desc": "It works wrong. ATK +1, and something else, every night." },
+  "doubles": ["boost", "crackly_boost"],
+  "doubled": ["fuzz", "germanium_fuzz", "octave_fuzz", "overdrive", "transparent_overdrive", "distortion"]
+}

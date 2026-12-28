@@ -1,0 +1,45 @@
+{
+  "ch07_lane_stop": [
+    { "set": { "flags.ch07_laneStop": true} },
+    { "wait": 2500}
+  ],
+
+  "ch07_hubcap": [
+    { "say": "One hubcap, rusted, lying on its face.", "who": "narrator" },
+    { "wait": 2500},
+    { "sfx": "cloth_pat" },
+    { "say": "Lucky picks it up and wipes it on their shirt. It does not get cleaner.", "who": "narrator" },
+    { "set": { "flags.ch07_hubcap": true} },
+    { "refresh": true},
+    { "give": { "item": "hubcap" } },
+    { "wait": 700},
+    { "say": "I left a burrito in there.", "who": "diego" },
+    { "wait": 1200},
+    { "say": "My brain thinks we know.", "who": "phoenix", "portrait": "phoenix_tired" },
+    { "wait": 900}
+  ],
+
+  "ch07_mirror": [
+    { "insert": { "sprite": "obj_mirror", "text": "A side mirror. It is not broken. OBJECTS ARE CLOSER THAN THEY APPEAR." } },
+    { "term": "objects" }
+  ],
+
+  "ch07_stripe": [
+    { "say": "The van keys are still in the bag. They fit something.", "who": "narrator" }
+  ],
+
+  "ch07_sign_omaha": [
+    { "say": "OMAHA. CLOSED.", "who": "narrator" }
+  ],
+  "ch07_sign_chicago": [
+    { "say": "CHICAGO. CLOSED.", "who": "narrator" },
+    { "if": "!flags.ch07_birdSaid", "then": [
+      { "say": "There is a blue bird on the sign.", "who": "narrator" },
+      { "say": "SAD!", "who": "blue_bird" },
+      { "set": { "flags.ch07_birdSaid": true} },
+      { "sfx": "cloth_pat" },
+      { "move": { "who": "bird", "path": "UUURRR", "speed": 90} },
+      { "refresh": true}
+    ] }
+  ]
+}

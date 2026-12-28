@@ -1,0 +1,127 @@
+# Sticky (16x24) at the forge, with the visor down. He is not going anywhere.
+name: sticky_weld
+frame: 16x24
+palette:
+  . = transparent
+  k = #141018     # outline
+  w = #f8f8f8     # white
+  L = #c8ccd4     # light gray
+  m = #9aa0a8     # gray
+  d = #5c6068     # dark gray
+  s = #30303c     # shadow
+  r = #a84838     # rust
+  R = #6c2828     # rust shade
+  y = #f8d820     # yellow
+  o = #e88830     # orange
+  c = #40e0f0     # cyan
+  N = #f0dcb0     # cream
+  n = #7c4c2c     # brown
+anim: idle  frames: 0 1 2 3  fps: 9
+anim: idle_down  frames: 0 1 2 3  fps: 9
+anim: idle_up  frames: 0 1 2 3  fps: 9
+anim: idle_left  frames: 0 1 2 3  fps: 9
+anim: idle_right  frames: 0 1 2 3  fps: 9
+
+frame 0: weld a
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kkkkkkkkkkkk..
+..ksssssssssdk..
+..kskcccckssdk..
+..ksssssssssdk..
+..kkssssssskkk..
+..kmmdkdkdkmdk..
+.kkkkkkkkkkkkkk.
+kmdkLmmmmmmdkmdk
+kdskLwcmmmmdkdsk
+kmdkLddddddskmdk
+kdskLmmdmrRdkdsk
+kmdkLmLmmcrdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNk.kdskkdskwkNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.
+
+frame 1: weld b
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kkkkkkkkkkkk..
+..ksssssssssdk..
+..kskwwwwkssdk..
+..ksssssssssdk..
+..kkssssssskkk..
+..kmmdkdkdkmdk..
+.kkkkkkkkkkkkkk.
+kmdkLmmmmmmdkmdk
+kdskLwcmmmmdkdsk
+kmdkLddddddskmdk
+kdskLmmdmrRdkdsk
+kmdkLmLmmcrdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNk.kdskkdsk.kNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.
+
+frame 2: weld c
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kkkkkkkkkkkk..
+..ksssssssssdk..
+..kskcccckssdk..
+..ksssssssssdk..
+..kkssssssskkk..
+..kmmdkdkdkmdk..
+.kkkkkkkkkkkkkk.
+kmdkLmmmmmmdkmdk
+kdskLwcmmmmdkdsk
+kmdkLddddddskmdk
+kdskLmmdmrRdkdsk
+kmdkLmLmmcrdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNk.kdskkdsk.kNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.
+
+frame 3: weld d
+................
+......kkkk......
+....kkLwLmkk....
+...kLwLmmmmdk...
+..kLLmmmmmmmdk..
+..kLmmmmdmmmdk..
+..kkkkkkkkkkkk..
+..ksssssssssdk..
+..kskwwwwkssdk..
+..ksssssssssdk..
+..kkssssssskkk..
+..kmmdkdkdkmdk..
+.kkkkkkkkkkkkkk.
+kmdkLmmmmmmdkmdk
+kdskLwcmmmmdkdsk
+kmdkLddddddskmdk
+kdskLmmdmrRdkdsk
+kmdkLmLmmcrdkmdk
+kdskLmmmmmmdkdsk
+kddkLddddddskddk
+kNkokdskkdsk.kNk
+kNk.kdskkdsk.kNk
+knkkLmmdLmmdkknk
+.k..kkkkkkkk..k.

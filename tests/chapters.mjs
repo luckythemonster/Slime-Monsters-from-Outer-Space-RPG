@@ -78,7 +78,7 @@ async function main() {
   try {
     for (const c of CHAPTERS) {
       const next = CHAPTERS[c.n];
-      if (!next || next.stub) continue;
+      if (!next || (next.stub && !next.ends)) continue;
       log(`chapter ${c.n} -> ${next.n}`);
       await finish(c.n);
       if (!(await until(`${c.n} -> ${next.n}: the next chapter opens`, settled, next.n))) continue;
@@ -106,7 +106,20 @@ async function main() {
 
     // The last built chapter: the next one's card, TO BE CONTINUED, then the title, once.
     const last = CHAPTERS.find((c) => CHAPTERS[c.n] && CHAPTERS[c.n].stub);
-    if (last) {
+    if (last && CHAPTERS[last.n].ends) {
+      // Half of it is built: it opens like any other, and TO BE CONTINUED is where the half ends.
+      const half = CHAPTERS[last.n];
+      await finish(last.n);
+      if (await until(`${half.n}: the half that is built opens`, settled, half.n)) {
+        await ev((id) => { window.__slime.explore().runner.run(id); }, half.ends);
+        if (await until(`${half.n}: the title comes up at the end of the half`, () => window.__titles >= 1)) {
+          await ev(() => window.__slime.autoAdvance(false));
+          const s = await ev(() => ({ titles: window.__titles, captions: window.__captions, page: window.__saves.at(-1) }));
+          check(`${half.n}: TO BE CONTINUED comes before the title, once`, s.titles === 1 && s.captions.some((t) => t.startsWith('TO BE CONTINUED')), s);
+          check(`${half.n}: the page is a Chapter ${half.n} page`, s.page && s.page.chapter === half.n && !s.page.flags[half.completeFlag]);
+        }
+      }
+    } else if (last) {
       await finish(last.n);
       if (await until(`${last.n}: the title comes up`, () => window.__titles >= 1)) {
         await ev(() => window.__slime.autoAdvance(false));

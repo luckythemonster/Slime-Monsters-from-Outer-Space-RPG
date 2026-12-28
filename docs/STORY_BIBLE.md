@@ -350,7 +350,9 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   docked billboard, the ham. Each chapter adds one object and one new line from whoever is standing near it.
 - **Newsreels.** Each Disc 2 chapter opens on a Vanguard newsreel cut like a 1950s monster-movie trailer. SLIME
   MONSTERS FROM OUTER SPACE. THEY CAME FROM THE SKY. TO LOWER YOUR PROPERTY VALUES. The footage is the player's own
-  Disc 1, described wrong. Lucky argues with the cards until Chapter 11, and then does not.
+  Disc 1, described wrong. Lucky argues with the cards until Chapter 11, and then does not. Chapter 7's has two
+  accusations picked from what the save has done (a citation held, a turnstile jumped, a book kept), then THEY
+  DESTROYED MINNESOTA!, and it asks for a report on any person who is pink *(new)*.
 - **The neighbors.** Six or eight small faces from the Chapter 1 hub each turn up once more, somewhere they should
   not be: the Completist, the pawn clerk, the neighbor downstairs with the hole in his ceiling. The credits say
   where each one ended up. None of them comes to a gig and none of them comes for the band. Ryan is not one of
@@ -364,7 +366,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   mohawk glued on in a line, a festival shirt with the creases from the bag still in it, writing down license
   plates. He is the one the player can say something to ("Nice hair, officer."), and that is the fight. He leaves
   the mohawk. Chapter 5 is Kevin, counted when he is seen through the peephole. Chapter 6 is a man in the corner
-  of the hallway *(new)*, gray with ceiling dust up to the sunglasses, being a wall. Nobody fights him.
+  of the hallway *(new)*, gray with ceiling dust up to the sunglasses, being a wall. Nobody fights him. Chapter 7 is a rock with
+  sunglasses on *(new)*: "Hello, fellow debris." He has been debris since the academy, and he can be fought.
 - **The route goes around.** Every state is a planet, so the road has exit signs for places the band never plays.
   The exits for Omaha and Chicago are always closed. Management routed around them. Nobody says why, and nobody
   is seen doing the routing.
@@ -391,7 +394,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   are in Chapters 1 to 4: the man in the hockey jersey on the Blue Line, the farmer who stands by his woo, the reader
   with the smoke alarm story, and somebody in four bands in Lot C. Mikes V to VIII are in Disc 2. Nobody remarks that they are all named Mike.
 - **Blue birds early.** One of Trunk's blue robotic birds is somewhere in each Disc 2 chapter, perched and
-  watching. It says one word if the player looks at it. By the Golden Throne the player has met five.
+  watching. It says one word if the player looks at it. By the Golden Throne the player has met five. Chapter 7's is
+  on the CHICAGO sign, over the lane: "SAD!" *(new)*
 - **Second pressing.** New game plus. Stickers, credits and tapes carry over. The fights are remixed. It is the
   way to see the other branch of the rider. The band still starts broke.
 - **Click track, and a second tell.** Two options in the menu. CLICK TRACK adds an audible click to every timed

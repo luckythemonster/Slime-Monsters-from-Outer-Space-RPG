@@ -7,7 +7,7 @@
 // the first map, `state.chapter`. From Chapter 2 on, data ids carry the chapter prefix (ch02_, ch03_, ...);
 // Chapter 1's data keeps ep0_.
 
-/** @type {{n: number, title: string, completeFlag: string, entry: string|null, stub?: boolean}[]} `stub`: not built yet, the entry is a card and TO BE CONTINUED */
+/** @type {{n: number, title: string, completeFlag: string, entry: string|null, stub?: boolean, ends?: string}[]} `stub`: not finished yet. The entry is a card and TO BE CONTINUED, or, when `ends` names a script, the chapter plays as far as that script and TO BE CONTINUED is there */
 export const CHAPTERS = [
   { n: 1, title: 'Coagulation', completeFlag: 'ch1Complete', entry: null },
   { n: 2, title: 'Gig in the Potato Belt', completeFlag: 'ch2Complete', entry: 'ch02_start' },
@@ -15,21 +15,21 @@ export const CHAPTERS = [
   { n: 4, title: 'Battle of the Bands', completeFlag: 'ch4Complete', entry: 'ch04_start' },
   { n: 5, title: 'The Acoustic Embargo', completeFlag: 'ch5Complete', entry: 'ch05_start' },
   { n: 6, title: 'Planets Collide', completeFlag: 'ch6Complete', entry: 'ch06_start' },
-  { n: 7, title: 'The Luthier of Debris', completeFlag: 'ch7Complete', entry: 'ch07_start', stub: true },
+  { n: 7, title: 'The Luthier of Debris', completeFlag: 'ch7Complete', entry: 'ch07_start', stub: true, ends: 'ch07_part_one' },
 ];
 
 /** The chapter record for a number, or undefined. */
 export function chapter(n) { return CHAPTERS.find((c) => c.n === n); }
 
 /**
- * The built chapter a save is about to walk into, or null: in the middle of a chapter, or at the end of the last one.
+ * The chapter a save is about to walk into, if there is any of it to play, or null: in the middle of a chapter, or at the end of the last one.
  * @param {{chapter: number, flags?: Record<string, any>}} save
  */
 export function chapterAhead(save) {
   const cur = chapter(save.chapter || 1);
   if (!cur || !save.flags || !save.flags[cur.completeFlag]) return null;
   const next = chapter(cur.n + 1);
-  return next && next.entry && !next.stub ? next : null;
+  return next && next.entry && (!next.stub || next.ends) ? next : null;
 }
 
 /**

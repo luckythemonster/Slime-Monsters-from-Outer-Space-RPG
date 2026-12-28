@@ -209,6 +209,22 @@ const PATTERNS = {
     }
     for (let x = 0; x < TILE; x += 2) px(ctx, ox + x, 40 + Math.round(3 * Math.sin(x / 9)), x % 4 === 0 ? '#6a2a8a' : '#3a1050', 2, 3);
   },
+  /** What is left of Minnesota: the stars, pieces going past at two speeds, and the top of the rock along the bottom. */
+  debris(ctx, phase, ox) {
+    px(ctx, ox, 0, '#0c0814', TILE, TILE);
+    const r = prng(71);
+    for (let i = 0; i < 20; i++) px(ctx, ox + Math.floor(r() * TILE), Math.floor(r() * TILE), ['#8ca4cc', '#6c7890', '#f4f4f4'][i % 3]);
+    // Far pieces go a pixel a phase and near ones two. Both land back on a tile edge after eight phases of 8 and 16.
+    const piece = (x, y, w, h, c, d) => { for (const k of [0, TILE]) { px(ctx, ox + ((x % TILE) + TILE) % TILE - k, y, c, w, h); px(ctx, ox + ((x % TILE) + TILE) % TILE - k, y + h, d, w, 1); } };
+    piece(6 + phase * 8, 9, 5, 2, '#30303c', '#1c0c2c');
+    piece(38 + phase * 8, 26, 3, 3, '#30303c', '#1c0c2c');
+    piece(22 + phase * 8, 40, 7, 1, '#30303c', '#1c0c2c');
+    for (let x = 0; x < TILE; x++) {
+      const top = 54 + ((x * 5) % 13 > 8 ? 1 : 0) + (x % 32 < 6 ? 1 : 0);
+      px(ctx, ox + x, top, '#5c6068');
+      px(ctx, ox + x, top + 1, (x * 7) % 11 < 3 ? '#5c6068' : '#30303c', 1, TILE - top - 1);
+    }
+  },
   /** Cedar Avenue at night (the hub, the curb outside the Towers): brick with a grid of windows, a few lit, one
    *  flicking on and off with the phase, and snow coming down at a slant. The overworld's brick, glass and snow. */
   cedar(ctx, phase, ox) {

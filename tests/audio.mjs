@@ -575,8 +575,8 @@ try {
   check('aliases: registerAlias validates its target and works at runtime', al.threw && al.added && al.aliases >= 18, al);
 
   // --- offline renders (most reliable path) ---
-  // Sparse cues (a hat and one held note every two bars) may be quiet at the seam; they only have to restart.
-  const SPARSE_LOOPS = new Set(['northern_garage']);
+  // Sparse cues (a hat and one held note every two bars; the debris field, with empty bars where a guitar goes) may be quiet at the seam; they only have to restart.
+  const SPARSE_LOOPS = new Set(['northern_garage', 'ch07_field']);
   for (const id of songIds) {
     const info = songInfos[id];
     if (!info.loop) {

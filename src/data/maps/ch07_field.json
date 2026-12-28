@@ -1,0 +1,506 @@
+{
+  "id": "ch07_field",
+  "name": "The debris field",
+  "tileset": "space",
+  "music": "ch07_field",
+  "ambient": null,
+  "battleBackground": "debris",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge"
+  },
+  "layers": {
+    "ground": [
+      "...b..b.a.bc.........b...c.......bb.............",
+      "...c....a.............b.......a..cb.....b.......",
+      "..........a.......rrrrRr..c.bb...ba.c.a.........",
+      "..rrr...a..rra...rrrrrRrr..........aa.rrrRrrrr..",
+      ".rRrrr..b..rr...rrrrrrrrrr.........arrrrrrRrrRrR",
+      "rrrRrrr...rrrr..errrrRrrrec.........RrrrRrRRrrRr",
+      "rrrrrrr.b.erre...eRrrrrRe......a..a.rrrrrrrrrrrr",
+      "Rrrrrrr.cb.rr...b.eeeeee....c.b.....rrrrRrrrrrrr",
+      "rrrrrrr....ee.b.b...b...............rrrrrrrrrrRR",
+      "rrrrrrr.........a................a..RrrrrrrrRrRr",
+      "rrrrrrr........rrrrrrrrrrRr......c..RrrrrrRRrrrr",
+      "Rrrrrrr....aa.rrrRrrrrrrrrRr.......brrrrrrrrrrrr",
+      "rrrrrrr....b.RrrrrRrrrRrrrrrr......crRrRrrrRrrrr",
+      "RrrrrrR......rrrRRrRrrrrrRrrr.......rrrrrrrrrRrr",
+      "RrrRrrra.....RrRrrrrrrrrRrrrr.......rrrrrrRRrRrr",
+      "rrRrrrrbb....rrrrrrrRrrrRrRrr.......RrrrRRrRrrRr",
+      "rrRrRrr......rrrrrrrrrrrRrrrr.......rrrrrrrrRrrR",
+      "rrRrrrr......rrrrrrrrrrrrrrrr......crrRrrrrrrrrr",
+      "rrrrrrr......rrrrrRrrrRrrrrrRc......rrrrrRrrrrrr",
+      "errrrre...c..erRrrrrRrrrrrrre.......rrrrrRrrrrrr",
+      "aerRre........errrrrrrrrRRrec..a.b..rrrrrrRrrrrR",
+      "..eee.b........eeeeeeeeeeee.c.......rrrrrRrrrrrr",
+      ".b.......aa........aa.c...........c.rRrrrrrrrrrr",
+      "..a...b.a..........rrrrrrr.....c.a..rrrrRrrrRrrr",
+      ".a................rrrRrRrrr..ac...aarrRRrrrRrrrr",
+      "..c.ca......cc...rrrrrrrrrrra.......rrRRrRrrrrrr",
+      "..........c.b....rrrrrrRrrRr........eerRrrrrrree",
+      "................cerrRrrrrrre.a........eeeeeeee..",
+      "........c.........errrrRrre.....c...............",
+      ".b..a..............eerreee................a....."
+    ]
+  },
+  "spawn": {
+    "x": 20,
+    "y": 15,
+    "facing": "down"
+  },
+  "gaps": [
+    {
+      "id": "home_e",
+      "y": 15,
+      "x0": 29,
+      "x1": 35
+    },
+    {
+      "id": "home_w",
+      "y": 15,
+      "x0": 7,
+      "x1": 12
+    },
+    {
+      "id": "north",
+      "y": 4,
+      "x0": 26,
+      "x1": 35
+    },
+    {
+      "id": "south",
+      "y": 25,
+      "x0": 28,
+      "x1": 35
+    },
+    {
+      "id": "pawn",
+      "y": 5,
+      "x0": 7,
+      "x1": 9
+    }
+  ],
+  "lying": [
+    {
+      "id": "void_where",
+      "x": 24,
+      "y": 16,
+      "condition": "flags.ch07_termsOn"
+    }
+  ],
+  "words": [
+    {
+      "word": "kronk",
+      "x": 25,
+      "y": 18,
+      "condition": "flags.ch07_termsOn"
+    }
+  ],
+  "next": [
+    {
+      "if": "!flags.ch07_termsOn",
+      "hint": null
+    },
+    {
+      "if": "!flags.ch07_saved",
+      "hint": "Save at the pod.",
+      "at": [
+        23,
+        14
+      ]
+    },
+    {
+      "if": "!flags.ch07_cartridge",
+      "hint": "Something is turning, east.",
+      "at": [
+        28,
+        15
+      ]
+    },
+    {
+      "if": "!flags.ch07_across",
+      "hint": "Face the gap and SHOUT.",
+      "at": [
+        28,
+        15
+      ]
+    },
+    {
+      "if": "!flags.ch07_list",
+      "hint": "Sticky is waving a drawing.",
+      "at": [
+        18,
+        12
+      ]
+    },
+    {
+      "if": "!flags.ch07_neck && !flags.ch07_hubcap",
+      "hint": "The neck is north. The circle is west."
+    },
+    {
+      "if": "!flags.ch07_neck",
+      "hint": "The neck: the rock to the north.",
+      "at": [
+        24,
+        4
+      ]
+    },
+    {
+      "if": "!flags.ch07_hubcap",
+      "hint": "Something round, in the lane west.",
+      "at": [
+        1,
+        14
+      ]
+    },
+    {
+      "if": "!flags.ch07_split",
+      "hint": "Take both parts to the forge.",
+      "at": [
+        18,
+        12
+      ]
+    },
+    {
+      "hint": "The armory door, east.",
+      "at": [
+        44,
+        14
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "drift_kraaang",
+      "type": "object",
+      "sprite": "obj_half_kraaang",
+      "x": 8,
+      "y": 9,
+      "solid": false,
+      "floor": true,
+      "drift": 3
+    },
+    {
+      "id": "drift_zs",
+      "type": "object",
+      "sprite": "obj_two_zs",
+      "x": 30,
+      "y": 21,
+      "solid": false,
+      "floor": true,
+      "drift": -2
+    },
+    {
+      "id": "drift_thud",
+      "type": "object",
+      "sprite": "word_thud",
+      "x": 31,
+      "y": 8,
+      "solid": false,
+      "floor": true,
+      "drift": 2
+    },
+    {
+      "id": "drift_a",
+      "type": "object",
+      "sprite": "obj_space_rock",
+      "x": 9,
+      "y": 24,
+      "solid": false,
+      "floor": true,
+      "drift": 2
+    },
+    {
+      "id": "drift_b",
+      "type": "object",
+      "sprite": "obj_space_rock",
+      "x": 33,
+      "y": 11,
+      "solid": false,
+      "floor": true,
+      "drift": -3,
+      "pose": "b"
+    },
+    {
+      "id": "drift_lamp",
+      "type": "object",
+      "sprite": "obj_space_lamp",
+      "x": 40,
+      "y": 28,
+      "solid": false,
+      "floor": true,
+      "drift": -2
+    },
+    {
+      "id": "drift_c",
+      "type": "object",
+      "sprite": "obj_space_rock_lane",
+      "x": 4,
+      "y": 1,
+      "solid": false,
+      "floor": true,
+      "drift": 3
+    },
+    {
+      "id": "couch",
+      "type": "object",
+      "sprite": "obj_couch",
+      "x": 16,
+      "y": 17,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_look_couch"
+    },
+    {
+      "id": "pod",
+      "type": "object",
+      "sprite": "obj_pod_tether",
+      "x": 24,
+      "y": 13,
+      "solid": true,
+      "w": 2,
+      "footprint": [
+        2,
+        2
+      ],
+      "script": "ch07_look_pod"
+    },
+    {
+      "id": "forge",
+      "type": "object",
+      "sprite": "obj_forge",
+      "x": 17,
+      "y": 12,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_look_forge"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 23,
+      "y": 14,
+      "facing": "down",
+      "script": "ch07_save",
+      "condition": "flags.ch07_termsOn"
+    },
+    {
+      "id": "bajonka_bone",
+      "type": "npc",
+      "sprite": "bajonka_bone",
+      "x": 23,
+      "y": 14,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch07_look_dog",
+      "condition": "!flags.ch07_termsOn"
+    },
+    {
+      "id": "sticky_forge",
+      "type": "npc",
+      "sprite": "sticky_weld",
+      "x": 19,
+      "y": 12,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch07_sticky",
+      "condition": "!flags.ch07_list || flags.ch07_split"
+    },
+    {
+      "id": "shannon",
+      "type": "npc",
+      "sprite": "shannon",
+      "x": 26,
+      "y": 14,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch07_shannon",
+      "condition": "!flags.ch07_split"
+    },
+    {
+      "id": "walk_w",
+      "type": "trigger",
+      "x": 15,
+      "y": 11,
+      "w": 1,
+      "h": 9,
+      "script": "ch07_void",
+      "once": true,
+      "condition": "flags.ch07_meanwhile && !flags.ch07_termsOn"
+    },
+    {
+      "id": "walk_e",
+      "type": "trigger",
+      "x": 25,
+      "y": 16,
+      "w": 1,
+      "h": 4,
+      "script": "ch07_void",
+      "once": true,
+      "condition": "flags.ch07_meanwhile && !flags.ch07_termsOn"
+    },
+    {
+      "id": "walk_n",
+      "type": "trigger",
+      "x": 16,
+      "y": 13,
+      "w": 10,
+      "h": 1,
+      "script": "ch07_void",
+      "once": true,
+      "condition": "flags.ch07_meanwhile && !flags.ch07_termsOn"
+    },
+    {
+      "id": "walk_s",
+      "type": "trigger",
+      "x": 16,
+      "y": 18,
+      "w": 10,
+      "h": 1,
+      "script": "ch07_void",
+      "once": true,
+      "condition": "flags.ch07_meanwhile && !flags.ch07_termsOn"
+    },
+    {
+      "id": "cartridge",
+      "type": "object",
+      "sprite": "obj_cartridge",
+      "x": 29,
+      "y": 14,
+      "solid": false,
+      "condition": "!flags.ch07_cartridge"
+    },
+    {
+      "id": "cartridge_edge",
+      "type": "trigger",
+      "x": 28,
+      "y": 14,
+      "w": 1,
+      "h": 3,
+      "script": "ch07_cartridge",
+      "once": true,
+      "condition": "flags.ch07_termsOn && !flags.ch07_cartridge"
+    },
+    {
+      "id": "across_e",
+      "type": "trigger",
+      "x": 36,
+      "y": 14,
+      "w": 1,
+      "h": 3,
+      "script": "ch07_across",
+      "once": true,
+      "condition": "flags.ch07_cartridge && !flags.ch07_across"
+    },
+    {
+      "id": "across_w",
+      "type": "trigger",
+      "x": 6,
+      "y": 14,
+      "w": 1,
+      "h": 3,
+      "script": "ch07_across",
+      "once": true,
+      "condition": "flags.ch07_cartridge && !flags.ch07_across"
+    },
+    {
+      "id": "neck",
+      "type": "object",
+      "sprite": "obj_osmium_neck",
+      "x": 20,
+      "y": 4,
+      "solid": true,
+      "script": "ch07_neck",
+      "condition": "!flags.ch07_neck"
+    },
+    {
+      "id": "to_lane",
+      "type": "exit",
+      "x": 0,
+      "y": 14,
+      "w": 1,
+      "h": 2,
+      "to": {
+        "map": "ch07_lane",
+        "x": 22,
+        "y": 7,
+        "facing": "left"
+      },
+      "condition": "flags.ch07_list"
+    },
+    {
+      "id": "lane_shut",
+      "type": "trigger",
+      "x": 1,
+      "y": 14,
+      "w": 1,
+      "h": 2,
+      "script": "ch07_lane_shut",
+      "once": false,
+      "condition": "!flags.ch07_list"
+    },
+    {
+      "id": "pawn",
+      "type": "object",
+      "sprite": "pawn_window",
+      "x": 10,
+      "y": 4,
+      "solid": true,
+      "w": 3,
+      "script": "ch07_pawn"
+    },
+    {
+      "id": "crate",
+      "type": "object",
+      "sprite": "obj_record_crate",
+      "x": 24,
+      "y": 24,
+      "solid": true,
+      "script": "ch07_crate"
+    },
+    {
+      "id": "cop_rock",
+      "type": "object",
+      "sprite": "cop_rock",
+      "x": 26,
+      "y": 26,
+      "solid": true,
+      "script": "ch07_cop",
+      "condition": "!flags.ch07_copDown"
+    },
+    {
+      "id": "to_drift",
+      "type": "exit",
+      "x": 21,
+      "y": 29,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch07_drift",
+        "x": 15,
+        "y": 1,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "door",
+      "type": "object",
+      "sprite": "obj_panel_door",
+      "x": 44,
+      "y": 14,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_door"
+    }
+  ]
+}

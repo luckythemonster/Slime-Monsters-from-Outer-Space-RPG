@@ -5,7 +5,7 @@ Everything story for Chapter 7 lives here: the beats, the build plan, the sidequ
 ## Story
 
 **Locations:** the debris field (the pod as hub) · the shattered Vanguard armory · the Eclipse's committee shuttle. ~1.5 h.
-**Party:** Lucky (no RIFF), Phoenix (synth; Cyan as a toggle), Diego, Sticky (welding — unavailable mid-chapter); Shannon (guest).
+**Party:** Lucky (no RIFF), Phoenix (synth; Cyan as a toggle), Diego, Sticky (at the forge from the first pedal until the boss); Shannon (guest, in his place: "I'll read in." *(new)*).
 
 **Beats**
 1. A frontperson with nothing to front. Shannon: "You said 'we're finding Laserstein.' That's a line. Now block the scene." *(new)*

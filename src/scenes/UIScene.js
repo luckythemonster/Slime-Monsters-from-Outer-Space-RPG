@@ -36,9 +36,12 @@ import PracticePanel from '../ui/PracticePanel.js';
 import TabsPage from '../ui/TabsPage.js';
 import ZinePage from '../ui/ZinePage.js';
 import LyricSheet from '../ui/LyricSheet.js';
+import TermsPage from '../ui/TermsPage.js';
+import Newsreel from '../ui/Newsreel.js';
 import LongboxPage from '../ui/LongboxPage.js';
 import SetlistPlate from '../ui/SetlistPlate.js';
 import CrateBin from '../ui/CrateBin.js';
+import WeldPage from '../ui/WeldPage.js';
 import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
@@ -335,6 +338,19 @@ export default class UIScene extends Phaser.Scene {
     return this._runModal(sheet, () => sheet.show());
   }
 
+  /** The film over the picture (ui/Newsreel.js): on, off, and the card it is showing. Not modal: windows open over it. */
+  newsreel(on) {
+    if (on && !this.reel) this.reel = new Newsreel(this);
+    else if (!on && this.reel) { this.reel.destroy(); this.reel = null; }
+    return this.reel;
+  }
+
+  /** The word bank (ui/TermsPage.js): to read, or to shout from. Resolves with a clause's id, or null. */
+  terms(opts) {
+    const page = new TermsPage(this, opts);
+    return this._runModal(page, () => page.show());
+  }
+
   /** The paper plate before a gig (engine/Setlist.js plateFor()). Resolves with the order, a list of song ids. */
   setlist(plate) {
     const page = new SetlistPlate(this, plate);
@@ -356,6 +372,12 @@ export default class UIScene extends Phaser.Scene {
   /** A record bin (engine/Crates.js crateView()). Resolves with `{ take, seen }` when the player leaves it. */
   crate(bin) {
     const page = new CrateBin(this, bin);
+    return this._runModal(page, () => page.show());
+  }
+
+  /** The forge (ui/WeldPage.js). Resolves when it is put away; with `guided` parts, with the pedal they made. */
+  weld(opts) {
+    const page = new WeldPage(this, opts);
     return this._runModal(page, () => page.show());
   }
 

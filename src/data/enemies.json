@@ -4649,5 +4649,27 @@
         }
       ]
     }
+  },
+  "salvage_drone": {
+    "name": "Salvage Drone", "sprite": "salvage_map", "battleSprite": "salvage_drone_b", "size": 32,
+    "stats": {"hp": 480, "atk": 50, "def": 15, "spd": 17}, "xp": 14, "money": 0, "weak": ["NOISE"], "resist": [],
+    "scan": "My brain thinks it has us down as furniture.",
+    "skills": {
+      "grab": {"name": "Grab", "freq": "PHYS", "pow": 70, "text": "The Salvage Drone takes hold of {target}."},
+      "tag": {"name": "Tag", "freq": "PHYS", "pow": 50, "status": {"id": "STUCK", "chance": 30, "turns": 1}, "text": "The Salvage Drone tags {target}. LOT 1."}
+    },
+    "ai": [{"do": "grab", "target": "random", "weight": 3}, {"do": "tag", "target": "random", "weight": 2}],
+    "drops": [], "dog": false
+  },
+  "cop_rock": {
+    "name": "A Rock", "sprite": "cop_rock", "battleSprite": "cop_rock_b", "size": 32,
+    "stats": {"hp": 900, "atk": 52, "def": 22, "spd": 8}, "xp": 14, "money": 0, "weak": ["NOISE"], "resist": ["PHYS"],
+    "scan": "My brain thinks rocks don't have a holster.",
+    "skills": {
+      "roll": {"name": "Roll", "freq": "PHYS", "pow": 80, "text": "The rock rolls at {target}. It is not subtle."},
+      "backup": {"name": "Backup", "target": "self", "selfStatus": {"id": "BASS_UP", "turns": 3}, "text": "The rock talks into its shoulder."}
+    },
+    "ai": [{"if": "!has('BASS_UP')", "do": "backup", "target": "self", "weight": 1}, {"do": "roll", "target": "random", "weight": 3}],
+    "drops": [], "dog": false
   }
 }

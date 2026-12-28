@@ -16,6 +16,7 @@ import { scaleMs, WIDTH } from '../config.js';
 import { jammies } from '../engine/Practice.js';
 import { smallText, hasSmallType, SMALL_W, SMALL_LINE_H } from './SmallType.js';
 import CardPanel from './CardPanel.js';
+import TermsPanel from './TermsPanel.js';
 import { toonDamagePct } from '../engine/battle/formulas.js';
 import { WORD_INK, letterInk } from '../engine/Noise.js';
 
@@ -35,7 +36,7 @@ export const LAYOUT = {
   command: { x: 8, y: 160, w: 112, h: 56, cols: 2, rowH: 16, pad: 8, colW: 54 }, // 8 px clear inside every edge
   // Three columns with air between them: a 7-letter name, HP now (three digits, over a bar of what is left
   // once any is gone) and AMP. Statuses are over the band's heads on the stage, not in here.
-  status: { x: 120, y: 160, w: 128, h: 56, rowH: 12, nameX: 128, hpX: 217, ampX: 240, bar: { dy: 8, w: 24, h: 2 } },
+  status: { x: 120, y: 160, w: 128, h: 56, rowH: 12, nameX: 128, hpX: 217, ampX: 240, breathX: 189, bar: { dy: 8, w: 24, h: 2 } },
   submenu: { x: 8, y: 24, w: 192, h: 60, rows: 4 }, // over the stage, so the audience stays in view while you pick
   rewards: { x: 40, y: 52, w: 176, h: 120 },
   // The beat lamp (docs/chapters/CH02_DESIGN.md "UI and presentation"): four 6x6 pips under the SETLIST strip,
@@ -454,6 +455,7 @@ export default class BattleHUD {
         name: s.add.text(S.nameX, y, '', textStyle(COLORS.text)).setDepth(DEPTH.text).setVisible(false),
         hp: s.add.text(S.hpX, y, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
         amp: s.add.text(S.ampX, y, '', textStyle(COLORS.blue)).setOrigin(1, 0).setDepth(DEPTH.text).setVisible(false),
+        breath: smallText(s, S.breathX, y, '', COLORS.pink).setDepth(DEPTH.text).setVisible(false), // TERMS: beside the name, only for whoever shouts
         track: bar(HP_BAR.track),
         fill: bar(HP_BAR.fill),
       });
@@ -881,7 +883,7 @@ export default class BattleHUD {
     for (const w of this.windows) w.setVisible(v);
     this.meterG.setVisible(v); this.meterLabel.setVisible(v); this.meterBonus.setVisible(v);
     for (const t of this.meterTiles) t.setVisible(v);
-    for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); r.track.setVisible(v && !!r.hasBar); r.fill.setVisible(v && !!r.hasBar); }
+    for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); r.breath.setVisible(v && r.breath.text !== ''); r.track.setVisible(v && !!r.hasBar); r.fill.setVisible(v && !!r.hasBar); }
     for (const c of this.setlistCells) { c.rect.setVisible(v); c.letter.setVisible(v); c.cross.setVisible(v && c.consumed); }
     if (this.setlistNote) { this.setlistNote.text.setVisible(v); this.setlistNote.strike.setVisible(v && !!(this.model.setlistNote && this.model.setlistNote.struck)); }
     for (const o of this.scheduleObjs || []) o.setVisible(v);
@@ -1103,7 +1105,7 @@ export default class BattleHUD {
       const c = this.oneLine ? null : members[i];
       row.hasBar = !!c && !c.ko && !this.model.hush && c.hp < c.maxHp; // nobody has HP in the silent bar: the word is the HP
       row.track.setVisible(row.hasBar); row.fill.setVisible(row.hasBar);
-      if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); return; }
+      if (!c) { row.name.setVisible(false); row.hp.setVisible(false); row.amp.setVisible(false); row.breath.setText('').setVisible(false); return; }
       // The name says whose turn it is, the number says how they are: a member can be both.
       const low = !c.ko && c.hp * 4 < c.maxHp;
       const ink = (color) => (c.ko ? COLORS.disabled : color);
@@ -1112,6 +1114,8 @@ export default class BattleHUD {
       row.name.setText(low && secondTell() ? `${name.slice(0, 6)}!` : name.slice(0, 7)).setColor(ink(c.uid === this.activeUid ? COLORS.yellow : COLORS.text)).setVisible(true);
       row.hp.setText(this.model.hush ? '--' : String(c.hp)).setColor(ink(low ? COLORS.pink : COLORS.text)).setVisible(true);
       row.amp.setText(c.auto ? 'AU' : String(c.amp)).setColor(ink(COLORS.blue)).setVisible(true);
+      const breath = this.model.hasTerms(c) && !c.ko ? String(c.breath) : '';
+      row.breath.setText(breath).setX(LAYOUT.status.breathX - breath.length * SMALL_W).setVisible(breath !== '');
       const w = LAYOUT.status.bar.w;
       row.fill.setFillStyle(low ? HP_BAR.low : HP_BAR.fill, 1).width = c.hp > 0 ? Math.max(1, Math.min(w, Math.floor((w * c.hp) / Math.max(1, c.maxHp)))) : 0;
     });
@@ -1248,6 +1252,16 @@ export default class BattleHUD {
     return panel.open();
   }
 
+  /**
+   * The word bank (ui/TermsPanel.js). Resolves `{ clauses }`, `{ entry }` (a riff row under them) or null. `opts` as the
+   * panel takes them.
+   */
+  async termsMenu(opts) {
+    const panel = new TermsPanel(this, this.model, { depth: DEPTH.menu, ...opts });
+    this.activeMenu = panel;
+    return panel.open();
+  }
+
   /** Target picker over sprites; resolves a uid or null. */
   async targetMenu(targets) {
     if (!targets.length) return null;
@@ -1275,6 +1289,7 @@ export default class BattleHUD {
     const push = (t, c) => { for (const row of wrapWords(t, cols)) lines.push({ t: row, c }); };
     // An encounter's own line under the money ("Nobody here carries cash.").
     if (model.encounter && model.encounter.rewardLine) push(model.encounter.rewardLine, COLORS.text);
+    if (summary.scrap) push(`SCRAP +${summary.scrap}`, COLORS.tip);
     for (const d of summary.drops) push(`Got ${(items[d] || equip[d] || { name: d }).name}`, COLORS.green);
     if (summary.cover) push(`Learned a cover: ${((model.data.riffs || {})[summary.cover] || { name: summary.cover }).name.toUpperCase()}`, COLORS.yellow);
     for (const up of summary.levelups) {

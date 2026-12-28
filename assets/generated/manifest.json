@@ -3281,6 +3281,33 @@
       }
     ]
   },
+  "blue_bird": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 2,
+    "names": [
+      "a",
+      "b"
+    ],
+    "anims": [
+      {
+        "key": "blue_bird_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 5,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "boiler_b": {
     "type": "spritesheet",
     "frameWidth": 64,
@@ -5194,6 +5221,86 @@
       },
       {
         "key": "cop_nomohawk_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "cop_rock": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 2,
+    "names": [
+      "a",
+      "b"
+    ],
+    "anims": [
+      {
+        "key": "cop_rock_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "cop_rock_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle a",
+      "idle b",
+      "attack a",
+      "attack b",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "cop_rock_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "cop_rock_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 7,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "cop_rock_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "cop_rock_b_ko",
         "frames": [
           5
         ],
@@ -13449,6 +13556,565 @@
     "layerOf": "lucky_battle",
     "anims": []
   },
+  "lucky_battle_bare": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "names": [
+      "idle a",
+      "idle b (bob)",
+      "attack a",
+      "attack b (a shove)",
+      "attack c",
+      "riff a (in)",
+      "riff b (out)",
+      "hurt",
+      "ko (puddle)",
+      "win a",
+      "win b",
+      "swing a",
+      "swing b",
+      "swing c",
+      "ready a",
+      "ready b"
+    ],
+    "anims": [
+      {
+        "key": "lucky_battle_bare_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_attack",
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_riff",
+        "frames": [
+          5,
+          5,
+          5,
+          6,
+          6,
+          6
+        ],
+        "fps": 7,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_hurt",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_ko",
+        "frames": [
+          8
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_win",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_swing",
+        "frames": [
+          11,
+          12,
+          13
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_ready",
+        "frames": [
+          14,
+          15
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "wears": "lucky_battle"
+  },
+  "lucky_battle_bare_bruised": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "names": [
+      "idle a",
+      "idle b (bob)",
+      "attack a",
+      "attack b (a shove)",
+      "attack c",
+      "riff a (in)",
+      "riff b (out)",
+      "hurt",
+      "ko (puddle)",
+      "win a",
+      "win b",
+      "swing a",
+      "swing b",
+      "swing c",
+      "ready a",
+      "ready b"
+    ],
+    "anims": [
+      {
+        "key": "lucky_battle_bare_bruised_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_bruised_attack",
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_bruised_riff",
+        "frames": [
+          5,
+          5,
+          5,
+          6,
+          6,
+          6
+        ],
+        "fps": 7,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_bruised_hurt",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_bruised_ko",
+        "frames": [
+          8
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_bruised_win",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_bruised_swing",
+        "frames": [
+          11,
+          12,
+          13
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_bruised_ready",
+        "frames": [
+          14,
+          15
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "wears": "lucky_battle",
+    "of": "lucky_battle_bare"
+  },
+  "lucky_battle_bare_deflated": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "names": [
+      "idle a",
+      "idle b (bob)",
+      "attack a",
+      "attack b (a shove)",
+      "attack c",
+      "riff a (in)",
+      "riff b (out)",
+      "hurt",
+      "ko (puddle)",
+      "win a",
+      "win b",
+      "swing a",
+      "swing b",
+      "swing c",
+      "ready a",
+      "ready b"
+    ],
+    "anims": [
+      {
+        "key": "lucky_battle_bare_deflated_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_deflated_attack",
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_deflated_riff",
+        "frames": [
+          5,
+          5,
+          5,
+          6,
+          6,
+          6
+        ],
+        "fps": 7,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_deflated_hurt",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_deflated_ko",
+        "frames": [
+          8
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_deflated_win",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_deflated_swing",
+        "frames": [
+          11,
+          12,
+          13
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_deflated_ready",
+        "frames": [
+          14,
+          15
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "wears": "lucky_battle",
+    "of": "lucky_battle_bare"
+  },
+  "lucky_battle_bare_rage": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "names": [
+      "idle a",
+      "idle b (bob)",
+      "attack a",
+      "attack b (a shove)",
+      "attack c",
+      "riff a (in)",
+      "riff b (out)",
+      "hurt",
+      "ko (puddle)",
+      "win a",
+      "win b",
+      "swing a",
+      "swing b",
+      "swing c",
+      "ready a",
+      "ready b"
+    ],
+    "anims": [
+      {
+        "key": "lucky_battle_bare_rage_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_rage_attack",
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_rage_riff",
+        "frames": [
+          5,
+          5,
+          5,
+          6,
+          6,
+          6
+        ],
+        "fps": 7,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_rage_hurt",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_rage_ko",
+        "frames": [
+          8
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_rage_win",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_rage_swing",
+        "frames": [
+          11,
+          12,
+          13
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_rage_ready",
+        "frames": [
+          14,
+          15
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "wears": "lucky_battle",
+    "of": "lucky_battle_bare"
+  },
+  "lucky_battle_bare_resolve": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "names": [
+      "idle a",
+      "idle b (bob)",
+      "attack a",
+      "attack b (a shove)",
+      "attack c",
+      "riff a (in)",
+      "riff b (out)",
+      "hurt",
+      "ko (puddle)",
+      "win a",
+      "win b",
+      "swing a",
+      "swing b",
+      "swing c",
+      "ready a",
+      "ready b"
+    ],
+    "anims": [
+      {
+        "key": "lucky_battle_bare_resolve_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_resolve_attack",
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "fps": 10,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_resolve_riff",
+        "frames": [
+          5,
+          5,
+          5,
+          6,
+          6,
+          6
+        ],
+        "fps": 7,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_resolve_hurt",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_resolve_ko",
+        "frames": [
+          8
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_resolve_win",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_resolve_swing",
+        "frames": [
+          11,
+          12,
+          13
+        ],
+        "fps": 12,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "lucky_battle_bare_resolve_ready",
+        "frames": [
+          14,
+          15
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "wears": "lucky_battle",
+    "of": "lucky_battle_bare"
+  },
   "lucky_battle_bruised": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -15374,6 +16040,115 @@
     ],
     "of": "lucky"
   },
+  "lucky_inhale": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 5,
+    "names": [
+      "down, in",
+      "down, more",
+      "left, in",
+      "left, more",
+      "up"
+    ],
+    "anims": [
+      {
+        "key": "lucky_inhale_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_inhale_idle_left",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_inhale_idle_right",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "lucky_inhale_idle_up",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "lucky_inhale_resolve": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 5,
+    "names": [
+      "down, in",
+      "down, more",
+      "left, in",
+      "left, more",
+      "up"
+    ],
+    "anims": [
+      {
+        "key": "lucky_inhale_resolve_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_inhale_resolve_idle_left",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_inhale_resolve_idle_right",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "lucky_inhale_resolve_idle_up",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "of": "lucky_inhale"
+  },
   "lucky_pale": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -16179,6 +16954,119 @@
       }
     ],
     "of": "lucky"
+  },
+  "lucky_scream": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 6,
+    "names": [
+      "down a",
+      "down b",
+      "left a",
+      "left b",
+      "up",
+      "up, shaking"
+    ],
+    "anims": [
+      {
+        "key": "lucky_scream_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_scream_idle_left",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_scream_idle_right",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "lucky_scream_idle_up",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "lucky_scream_resolve": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 6,
+    "names": [
+      "down a",
+      "down b",
+      "left a",
+      "left b",
+      "up",
+      "up, shaking"
+    ],
+    "anims": [
+      {
+        "key": "lucky_scream_resolve_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_scream_resolve_idle_left",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_scream_resolve_idle_right",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "lucky_scream_resolve_idle_up",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 10,
+        "repeat": -1,
+        "flipX": false
+      }
+    ],
+    "of": "lucky_scream"
   },
   "lucky_sofa": {
     "type": "spritesheet",
@@ -23377,6 +24265,68 @@
       }
     ]
   },
+  "obj_cartridge": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 5,
+    "names": [
+      "front",
+      "turning",
+      "edge",
+      "turning, back",
+      "back"
+    ],
+    "anims": [
+      {
+        "key": "obj_cartridge_idle",
+        "frames": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4,
+          4,
+          3,
+          2,
+          1
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_cartridge_still",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_cartridge_back": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 56,
+    "frames": 1,
+    "names": [
+      "a"
+    ],
+    "anims": [
+      {
+        "key": "obj_cartridge_back_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_cash_box": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -24684,6 +25634,26 @@
       }
     ]
   },
+  "obj_fine_print": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 48,
+    "frames": 1,
+    "names": [
+      "a"
+    ],
+    "anims": [
+      {
+        "key": "obj_fine_print_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_flyer": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -24749,6 +25719,32 @@
           0
         ],
         "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_forge": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 24,
+    "frames": 4,
+    "names": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "anims": [
+      {
+        "key": "obj_forge_idle",
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 8,
         "repeat": -1,
         "flipX": false
       }
@@ -24995,6 +25991,26 @@
       }
     ]
   },
+  "obj_half_kraaang": {
+    "type": "spritesheet",
+    "frameWidth": 48,
+    "frameHeight": 24,
+    "frames": 1,
+    "names": [
+      "a"
+    ],
+    "anims": [
+      {
+        "key": "obj_half_kraaang_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_hand_truck": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -25072,6 +26088,62 @@
           1
         ],
         "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_hubcap": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 2,
+    "names": [
+      "a",
+      "b"
+    ],
+    "anims": [
+      {
+        "key": "obj_hubcap_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_hubcap_still",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_hydrant": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 1,
+    "names": [
+      "a"
+    ],
+    "anims": [
+      {
+        "key": "obj_hydrant_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
         "repeat": -1,
         "flipX": false
       }
@@ -25411,6 +26483,26 @@
       }
     ]
   },
+  "obj_mirror": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "a"
+    ],
+    "anims": [
+      {
+        "key": "obj_mirror_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_mohawk": {
     "type": "spritesheet",
     "frameWidth": 8,
@@ -25679,6 +26771,43 @@
       }
     ]
   },
+  "obj_osmium_neck": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 2,
+    "names": [
+      "one",
+      "off"
+    ],
+    "anims": [
+      {
+        "key": "obj_osmium_neck_idle",
+        "frames": [
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "fps": 7,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_osmium_neck_off",
+        "frames": [
+          1
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_packing_slip": {
     "type": "spritesheet",
     "frameWidth": 96,
@@ -25690,6 +26819,56 @@
     "anims": [
       {
         "key": "obj_packing_slip_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_panel_door": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 40,
+    "frames": 2,
+    "names": [
+      "shut",
+      "open"
+    ],
+    "anims": [
+      {
+        "key": "obj_panel_door_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "obj_panel_door_open",
+        "frames": [
+          1
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_parts_list": {
+    "type": "spritesheet",
+    "frameWidth": 112,
+    "frameHeight": 64,
+    "frames": 1,
+    "names": [
+      "a"
+    ],
+    "anims": [
+      {
+        "key": "obj_parts_list_idle",
         "frames": [
           0
         ],
@@ -26984,6 +28163,26 @@
       }
     ]
   },
+  "obj_two_zs": {
+    "type": "spritesheet",
+    "frameWidth": 24,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "a"
+    ],
+    "anims": [
+      {
+        "key": "obj_two_zs_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_van": {
     "type": "spritesheet",
     "frameWidth": 48,
@@ -27945,6 +29144,34 @@
           10
         ],
         "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "pawn_window": {
+    "type": "spritesheet",
+    "frameWidth": 48,
+    "frameHeight": 40,
+    "frames": 2,
+    "names": [
+      "a",
+      "b (a blink)"
+    ],
+    "anims": [
+      {
+        "key": "pawn_window_idle",
+        "frames": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "fps": 4,
         "repeat": -1,
         "flipX": false
       }
@@ -29193,6 +30420,14 @@
     "anims": []
   },
   "phoenix_battle__reference_bass": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__salvaged_synth": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -30756,7 +31991,7 @@
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
-    "frames": 91,
+    "frames": 92,
     "names": [
       "lucky_neutral",
       "lucky_grin",
@@ -30848,7 +32083,8 @@
       "kevin_person",
       "phoenix_flicker",
       "lucky_resolve",
-      "adjuster"
+      "adjuster",
+      "lucky_scream"
     ],
     "anims": [
       {
@@ -34505,6 +35741,164 @@
       }
     ]
   },
+  "salvage_drone_b": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 6,
+    "names": [
+      "idle a",
+      "idle b (bob)",
+      "attack a (reach)",
+      "attack b (grab)",
+      "hurt",
+      "ko"
+    ],
+    "anims": [
+      {
+        "key": "salvage_drone_b_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salvage_drone_b_attack",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "salvage_drone_b_hurt",
+        "frames": [
+          4
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "salvage_drone_b_ko",
+        "frames": [
+          5
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "salvage_map": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4,
+    "names": [
+      "hover a",
+      "hover b",
+      "side a",
+      "side b"
+    ],
+    "anims": [
+      {
+        "key": "salvage_map_walk_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 5,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salvage_map_walk_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 5,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salvage_map_walk_left",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 5,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salvage_map_walk_right",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 5,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "salvage_map_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salvage_map_idle_up",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salvage_map_idle_left",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "salvage_map_idle_right",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "salvage_map_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 3,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "scarecrow_b": {
     "type": "spritesheet",
     "frameWidth": 48,
@@ -35876,6 +37270,86 @@
         ],
         "fps": 6,
         "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "shannon_battle": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "names": [
+      "idle a",
+      "idle b",
+      "slate up",
+      "slate down",
+      "slate held",
+      "riff a (a breath)",
+      "riff b (projection)",
+      "hurt",
+      "ko (she is not getting up for that)",
+      "win a",
+      "win b"
+    ],
+    "anims": [
+      {
+        "key": "shannon_battle_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_battle_attack",
+        "frames": [
+          2,
+          3,
+          4
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "shannon_battle_riff",
+        "frames": [
+          5,
+          6
+        ],
+        "fps": 4,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_battle_hurt",
+        "frames": [
+          7
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "shannon_battle_ko",
+        "frames": [
+          8
+        ],
+        "fps": 1,
+        "repeat": 0,
+        "flipX": false
+      },
+      {
+        "key": "shannon_battle_win",
+        "frames": [
+          9,
+          10
+        ],
+        "fps": 2,
+        "repeat": -1,
         "flipX": false
       }
     ]
@@ -38823,6 +40297,80 @@
       }
     ],
     "of": "sticky_apron"
+  },
+  "sticky_weld": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 4,
+    "names": [
+      "weld a",
+      "weld b",
+      "weld c",
+      "weld d"
+    ],
+    "anims": [
+      {
+        "key": "sticky_weld_idle",
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 9,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sticky_weld_idle_down",
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 9,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sticky_weld_idle_up",
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 9,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sticky_weld_idle_left",
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 9,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "sticky_weld_idle_right",
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 9,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
   },
   "stranger_tall": {
     "type": "spritesheet",
@@ -42197,6 +43745,37 @@
       },
       {
         "key": "word_krathoom_swing",
+        "frames": [
+          1,
+          0
+        ],
+        "fps": 8,
+        "repeat": 0,
+        "flipX": false
+      }
+    ]
+  },
+  "word_kronk": {
+    "type": "spritesheet",
+    "frameWidth": 48,
+    "frameHeight": 16,
+    "frames": 2,
+    "names": [
+      "idle",
+      "swing"
+    ],
+    "anims": [
+      {
+        "key": "word_kronk_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "word_kronk_swing",
         "frames": [
           1,
           0

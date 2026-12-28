@@ -412,5 +412,11 @@
   "credit_ch05": { "name": "Credit: The Notices", "type": "key", "price": 0, "desc": "THE NOTICES. THIRTY DAYS (DEMO). BASS: DALE NIXON." },
   "tab_deposit": {"name": "Tab (THE DEPOSIT)", "type": "key", "price": 0, "desc": "MOVE-OUT CHECKLIST. PATCH. SCRAPE. RECEIPT."},
   "deposit_receipt": {"name": "Deposit Receipt", "type": "key", "price": 0, "desc": "SECURITY DEPOSIT: $900. HELD."},
-  "credit_ch06": {"name": "Credit: The Guest Book", "type": "key", "price": 0, "desc": "THE SANCTUARY. BASS: DALE NIXON. ONE SESSION. UNPAID."}
+  "credit_ch06": {"name": "Credit: The Guest Book", "type": "key", "price": 0, "desc": "THE SANCTUARY. BASS: DALE NIXON. ONE SESSION. UNPAID."},
+  "tab_guitar": {"name": "Tab (THE GUITAR)", "type": "key", "price": 0, "desc": "OSMIUM NECK. PLASMA STRINGS. LASER PICKUPS. AND A CIRCLE."},
+  "tab_lost_and_found": {"name": "Tab (LOST AND FOUND)", "type": "key", "price": 0, "desc": "FOUR THINGS. FOUND."},
+  "cartridge_card": {"name": "Gray Card", "type": "key", "price": 0, "desc": "PLEASE TURN THE CARTRIDGE OVER."},
+  "osmium_neck": {"name": "Osmium Neck", "type": "key", "price": 0, "desc": "It was a drum machine. It has stopped counting."},
+  "hubcap": {"name": "Hubcap", "type": "key", "price": 0, "desc": "Rusted. It did not get cleaner."},
+  "credit_ch07": {"name": "Credit: The Empty Sleeve", "type": "key", "price": 0, "desc": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY."}
 }

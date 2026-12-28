@@ -3,6 +3,7 @@
 // interfaces, so tests/data.test.mjs can import `COMMANDS` in Node.
 import { ensureCovers, setCover } from './Covers.js';
 import { ensurePhotos, takePhoto } from './Photos.js';
+import { clauseOf, learnClause, pastDue } from './Terms.js';
 import { ensureLyricVars, lyricChoices, lyricOf, writeLyric } from './Lyrics.js';
 import { crateView, sawRecords, keepRecord } from './Crates.js';
 import { plateFor, writeSetlist } from './Setlist.js';
@@ -12,6 +13,7 @@ import { expandVars } from './TextVars.js';
 import { runShop } from './Shop.js';
 import { firstUnsigned, slotRows } from './SaveSlots.js';
 import * as Deadline from './Deadline.js';
+import { addPart, canWeld, partName, plug, weldFree } from './Weld.js';
 import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { wornBeforeVar } from './Party.js';
 import { EMPTIED, applyCollision, isEmptied } from './Collision.js';
@@ -26,7 +28,7 @@ export const COMMANDS = new Set([
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
-  'photo', 'lyric', 'nextChapter', 'crate', 'setlist',
+  'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term', 'newsreel', 'clause', 'weld',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -383,6 +385,16 @@ export class EventRunner {
       this.state.addMoney(arg.money, arg.label || 'FOUND'); // `label`: the line it goes under on the ledger
       await this.toast(arg.toast || `Got $${arg.money}!`);
     }
+    // {"give": {"scrap": 4, "part": "diode"}}: SCRAP and pedal parts (engine/Weld.js). Neither is ever bought.
+    if (arg.scrap || arg.part) {
+      const got = [];
+      if (arg.scrap) { this.state.scrap = (this.state.scrap || 0) + arg.scrap; got.push(`${arg.scrap} SCRAP`); }
+      for (const [id, n] of Object.entries(typeof arg.part === 'string' ? { [arg.part]: 1 } : arg.part || {})) {
+        addPart(this.state, id, n);
+        got.push(`${partName(services.data, id)}${n > 1 ? ` x${n}` : ''}`);
+      }
+      if (arg.toast !== false) await this.toast(arg.toast || `Got ${got.join(', ')}.`);
+    }
     // {"give": {"chops": 1, "who": ["lucky", "phoenix", "diego"]}}: skill points (docs/PROGRESSION.md), to members in the band.
     // The count may be an expression: Sticky joins with one for every level from 9 ("level('lucky') - 8").
     if (arg.chops) {
@@ -622,6 +634,83 @@ export class EventRunner {
     sawRecords(this.state, data, id, out.seen);
     const got = out.take ? keepRecord(this.state, data, id, out.take) : null;
     if (got && got.item) await this.exec([{ give: { item: got.item, toast: got.toast } }], {});
+  }
+
+  /**
+   * {"term": "void_where"}: Lucky has read a clause, and it is in the bank (engine/Terms.js). {"term": "pastDue"} is
+   * every clause the band's own citations hold, at once. A clause that is already there goes by. `"toast": false`
+   * says nothing, for a scene that has just said it out loud.
+   */
+  async cmd_term(arg) {
+    const data = services.data || {};
+    const id = String(arg && typeof arg === 'object' ? arg.id : arg);
+    const got = (id === 'pastDue' ? pastDue(this.state, data) : [id]).filter((c) => learnClause(this.state.vars, data, c));
+    const line = arg && typeof arg === 'object' ? arg.toast : undefined;
+    if (!got.length || line === false) return;
+    if (id === 'pastDue') { await this.toast(line || `PAST DUE. ${got.length === 1 ? 'One clause' : `${got.length} clauses`} from things that were already yours.`); return; }
+    const c = clauseOf(data, id);
+    await this.toast(line || `TERMS: ${c.text}`);
+  }
+
+  /**
+   * {"weld": true} opens the forge page (ui/WeldPage.js). {"weld": {"guided": ["transistor", "transistor", "pot"], "to":
+   * "phoenix"}} is the first pedal: those parts and no others, the last press on Sticky's hammer, and it goes on that
+   * member's board. `flags.ch07_cleanJoint` is whether the press was on the beat.
+   */
+  async cmd_weld(arg) {
+    if (typeof this.ui.weld !== 'function') return;
+    const opts = arg && typeof arg === 'object' ? arg : {};
+    // On the house: whatever that member is holding goes up a mark, with nothing taken for it.
+    if (opts.mark) {
+      const piece = weldFree(this.state, this.state.party.equipment, opts.mark);
+      if (piece) await this.toast(`${this.state.party.equipment[piece].name}. Mark ${'I'.repeat(this.state.party.equipment[piece].weld.mark)}.`);
+      return;
+    }
+    const made = await this.ui.weld({ guided: opts.guided || null });
+    if (!made) return;
+    this.state.set('flags.ch07_cleanJoint', made.clean);
+    this.state.vars.circuits = { ...(this.state.vars.circuits || {}), [made.circuit]: true };
+    if (opts.to) plug(this.state, opts.to, 0, made.id);
+  }
+
+  /**
+   * {"clause": {"id": "void_where", "x": 24, "y": 15, "hit": "drone_a"}}: a clause said on the open map, not into a gap.
+   * It leaves the player's mouth a letter at a time, swings round into `hit` if there is one, and lands with its
+   * middle on the tile. The map's `"lying"` list keeps it there (ExploreScene.refreshWords).
+   */
+  async cmd_clause(arg) { await this.explore.showClause(arg); }
+
+  /**
+   * The newsreel (ui/Newsreel.js): the game's own maps in gray, with grain on them and cards between.
+   *   {"newsreel": "start"}                                       the film runs; the map it is on goes gray
+   *   {"newsreel": {"card": "THEY RODE FREE!", "ms": 1400}}       a card, up until the next card or shot
+   *   {"newsreel": {"shot": "rail_car", "at": [12, 7], "to": [18, 7], "ms": 2200}}   footage: a shipped map, nobody
+   *                                                               plays in it, the camera going from `at` to `to`;
+   *                                                               `without` takes entities out of the picture
+   *   {"newsreel": "burn"}                                        the film burns through: white, then black, and it is over
+   * Footage loads a map without entering it: no hooks, no song, and nothing on it is marked as visited.
+   */
+  async cmd_newsreel(arg) {
+    if (arg === 'start') { this.explore.reel(true); this.ui.newsreel?.(true); return; }
+    if (arg === 'burn') {
+      if (typeof this.ui.fade === 'function') await this.ui.fade('out', scaleMs(500), 0xffffff);
+      this.ui.newsreel?.(false);
+      await this.explore.camera({ fade: 'out', ms: 10 });
+      this.explore.reel(false);
+      if (typeof this.ui.fade === 'function') await this.ui.fade('in', scaleMs(700));
+      return;
+    }
+    const film = this.ui.newsreel?.(true);
+    if (arg.card !== undefined) {
+      if (film) film.card(this.text(arg.card));
+      await this.delay(arg.ms ?? 1400);
+      return;
+    }
+    if (arg.shot) {
+      const done = this.explore.footage(arg);
+      if (film) film.card(null);
+      await done;
+    }
   }
 
   /** {"setlist": "ch02_monsters"}: the paper plate before a gig. The order goes in `vars.setlist.<encounter>` (engine/Setlist.js). */
@@ -958,6 +1047,8 @@ export class EventRunner {
     const coverRow = () => ({ label: `COVER: ${coverName(this.state.vars.cover)}`, hint: 'Somebody else\'s move, played badly on purpose.' });
     const rows = [...promptRows, ...this.slotRows(), { label: 'DECLINE', hint: 'Not today.' }, ...(covers.length > 1 ? [coverRow()] : [])];
     const coverAt = covers.length > 1 ? rows.length - 1 : -1;
+    // The forge is wherever Sticky is, from the first pedal on (engine/Weld.js).
+    const weldAt = canWeld(this.state) && typeof this.ui.weld === 'function' ? rows.push({ label: 'WELD', hint: 'SCRAP, pedals, the boards.' }) - 1 : -1;
     // The clipboard is not play time: a live deadline holds while it is out.
     const hold = typeof this.explore.holdClock === 'function';
     if (hold) this.explore.holdClock(true);
@@ -969,6 +1060,7 @@ export class EventRunner {
         print(at);
         idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: at, onMove: print });
         print(-1);
+        if (idx === weldAt && weldAt >= 0) { await this.ui.weld({}); at = weldAt; continue; }
         if (idx !== coverAt || coverAt < 0) break;
         // Pick the cover, then back to the clipboard with the cursor where it was.
         const pick = await this.ui.menu(covers.map((id) => ({ label: coverName(id), hint: `${(this.state.party.def((riffs[id] || {}).who) || { name: '' }).name}. ${riffs[id].desc || ''}`.trim() })), { x: 8, y: 96, width: 240, cancelable: true, selected: Math.max(0, covers.indexOf(this.state.vars.cover)) });

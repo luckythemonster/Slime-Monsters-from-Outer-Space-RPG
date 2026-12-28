@@ -52,6 +52,9 @@ src/
     Entities.js             Player / NPC / MapEnemy sprite classes (grid-aware movement)
     Lean.js                 a floor that leans: the clock, what slides where, walking speed (section 4). The rules are pure
     Collision.js            what the collision takes, once (section 5.1, `take`). Pure
+    Terms.js                the word bank: what a clause costs, hits for and reaches (section 8.8). Pure
+    Clause.js               a clause shouted into a gap on the map, and Breath coming back (section 4, `gaps`). Pure
+    Weld.js                 SCRAP, parts, pedals, the board and the marks (section 8.8). Pure
     Gear.js                 gear layers: what a party member has equipped, drawn on their sprite (section 3.1)
     Input.js                unified keyboard + gamepad → logical actions
     Audio.js                a silent shim with the AudioEngine method names, and a guarded call
@@ -90,6 +93,11 @@ src/
     Card.js                 a title card with a background and a moving sprite (the Chapter 2 card)
     InsertWindow.js         the insert window: a sprite, a narrator line, or pages on the sprite's own screen
     Options.js              the Options page (TIMING, DIFFICULTY, MUSIC, SFX, TEXT SPEED, CLICK, TELL)
+    TermsPanel.js           the word bank in a fight
+    TermsPage.js            the word bank over a gap, and the Terms row on the pause menu
+    ClauseArt.js            a clause as a block: on the battle stage and on the map
+    Newsreel.js             the newsreel's grain and its cards (section 5.1, `newsreel`)
+    WeldPage.js             the forge: WELD, SOLDER, PEDALS, BOARD
     Practice.js             runs the PRACTICE page
     PracticePanel.js        draws the PRACTICE grid
     BattleHUD.js
@@ -105,6 +113,8 @@ src/
   data/
     characters.json  riffs.json  items.json  equipment.json  enemies.json  encounters.json
     battlefx.json           the battle animations (section 8.7)
+    terms.json              the clauses, each with where it was read
+    circuits.json           the parts, the thirteen pedal circuits and what each does
     shops.json  practice.json  start.json (where a new game begins and what it holds)
     maps/<mapId>.json
     scripts/<file>.json     several scripts to a file (section 5)
@@ -136,7 +146,7 @@ tests/
   extensions.mjs            the engine and UI extensions, on the dev maps
   content_a.mjs  content_b.mjs  content_c.mjs    Chapter 1 walkthroughs, by section
   chapter1.mjs  chapter1_wrong.mjs               Chapter 1: the honest playthrough and its wrong-path twin
-  chapter2.mjs  chapter2_wrong.mjs               Chapter 2: the same pair. Chapters 3 to 6 have it too, with a chapterN_engine.mjs
+  chapter2.mjs  chapter2_wrong.mjs               Chapter 2: the same pair. Chapters 3 to 7 have it too, with a chapterN_engine.mjs
   battle.mjs                real battles through the command windows
   audio.mjs                 the audio engine (`audio-harness.html`)
   ui.mjs                    the UI service, with real key events (`ui-harness.html`)
@@ -321,6 +331,14 @@ Rules:
 - `"beams": { "condition", "lines": [{ "axis": "x", "from", "to", "span", "period", "phase" }], "start", "say", "counter" }` is the scan (`src/engine/Beams.js`): lines that sweep the floor and put a puddle back under the last gap it was in. A gap hides it, and so does an open live text box, over screen rows 10 to 13.
 - `"chatter": [{ "condition", "gap", "loop", "lines": [{ "who", "text" }] }]` is talk that does not stop the player (`src/engine/Chatter.js`): the first set whose condition holds is said, a box at a time. A set with `"once": "flags.vanTalk_bench"` is said through one time, ever: the flag is set when its last box closes, the set is skipped from then on, and the next set waits `rest` ms (5000). Van talk is made of these, and its flags are all `flags.vanTalk_*`. `"underBox": [{ "flag", "text" }]` is what is said, once each, when a puddle is under one of those boxes; with `"who"` it waits for that speaker, and `"script"` runs a script in place of the note.
 - `"lean": { "condition", "start": "right", "period": 12000, "warn": 2000 }` is a floor that leans (`src/engine/Lean.js`). `start` is the downhill side on arrival. Every `period` ms of play it turns round, `warn` ms after a low note and falling dust; the clock holds while a window or a script is open. Walking downhill takes two thirds of the time, uphill half again as long. An entity with `"loose": true` slides until something stops it, pushing the player and solid NPCs ahead of it, and `"onSlide"` names a script to run once it has moved. `"stays": true` on an NPC means nothing pushes it. `tests/data.test.mjs` proves that every map's route is open in one lean or the other. `__slime.lean = 'off'` stops the clock.
+- `"gaps": [{ "id": "home_e", "y": 15, "x0": 29, "x1": 35 }]` are rows of void a clause can bridge (`src/engine/Clause.js`), both ends
+  included. From the first drone on (`flags.ch07_termsOn`), confirm at the edge of one, facing along it, opens the word bank. A
+  clause covers a tile for every four letters. Too short is a pier: walk out and shout again. Too long breaks off at the far side. The
+  blocks are floor from then on and are in the save (`vars.clauses.<map>.<gap>`). An entity with `"floats": true` lives in the open
+  part of a gap, and a block is a wall to it (`"behavior": "pace"` goes the length of it and back). `tests/field.test.mjs` proves every
+  gap can be crossed with the smallest bank.
+- `"lying": [{ "id": "void_where", "x": 24, "y": 16, "condition": "flags.ch07_termsOn" }]` is a clause that landed on the ground in a scene and
+  stays there, the way `words` does.
 - `"drift": 3` on an entity sends it across the map at that many px a second (negative goes left), coming round again.
 - `"winSting": "quiet"` plays the four-chord win sting at a third of the volume on every fight started on the map (the Library).
 - `"next": [{ "if": "flags.ch04_midpoint && !flags.ch04_sawJudges", "hint": "Main Stage: the door top right.", "at": [30, 2] }, ...]` is the NEXT line (`src/engine/NextLine.js`): the first entry whose `if` holds is shown at the foot of the screen as NEXT: and its hint, and a yellow arrow bobs over `at`. It shows only while the player is in control and not while a `solo` is on. A hint fits two lines of 30 columns with NEXT: in front of it; `tests/data.test.mjs` checks that and that Chapter 4's route says something at every step. `"hint": null` says nothing on purpose.
@@ -408,6 +426,16 @@ Chapter 6 adds these.
 | `{"caption": "END OF DISC 1.", "style": "corner"}` | A caption in the bottom right corner, with the picture still up. |
 | `{"card": {"tilt": 4}}` | The title hangs crooked by that many degrees. The letters stay upright and step down the slope. |
 | `{"scene": "intermission", "data": {"from": "card"}}` | The end of Disc 1 (section 8.6). `from: "card"` skips the dark. |
+
+Chapter 7 adds these.
+
+| Command | Meaning |
+|---|---|
+| `{"term": "void_where"}` / `{"term": "pastDue"}` | Lucky has read a clause, and it is in the bank (`vars.terms`). `pastDue` is every clause the band's own citations hold. One that is already there goes by. `{"id", "toast": false}` says nothing. |
+| `{"clause": {"id": "void_where", "x": 24, "y": 15, "hit": "drone_a"}}` | A clause said on the open map: it swings into `hit` and lands on the tile. The map's `lying` keeps it there. |
+| `{"newsreel": "start"}`, `{"newsreel": {"card": "THEY RODE FREE!", "ms": 1400}}`, `{"newsreel": {"shot": "rail_car", "at": [12, 7], "to": [18, 7], "ms": 2200, "without": []}}`, `{"newsreel": "burn"}` | The film: the game's own maps in gray, cards between, and the burn that ends it. A shot loads a map without entering it, so nothing on it counts as visited. |
+| `{"weld": true}` / `{"weld": {"guided": ["transistor", "transistor", "pot"], "to": "phoenix"}}` / `{"weld": {"mark": "phoenix"}}` | The forge page. / The first pedal: those parts and no others, then onto that member's board. `flags.ch07_cleanJoint` is whether SOLDER was on the hammer. / That member's instrument goes up a mark for nothing. |
+| `{"give": {"scrap": 4, "part": "diode"}}` | SCRAP and pedal parts. `part` can be `{ "blank": 2, "pot": 1 }`. |
 
 ### 5.2 Script hooks
 
@@ -877,6 +905,28 @@ his drums wait on the riser. `tests/data.test.mjs` fails a team move with no `go
 
 A new riff, item, status or enemy skill needs a recipe: `tests/data.test.mjs` fails without one, and checks every step, frame, color and
 sound. `tests/battlefx.mjs` plays them all. To watch one, open the debug menu in a fight: ANIMATIONS (section 9.1).
+
+### 8.8 Chapter 7 in the model
+
+- **TERMS** (`Terms.js`, `terms.json`). A clause's words are every other number: Breath is half of them, rounded up, POW is 50 and 12 a
+  word, and a bridge is a tile for every four letters. The system is on with `flags.ch07_termsOn`, or in a fight that says
+  `"terms": true`. With no instrument in Lucky's hands TERMS is where RIFF was, and what needs no guitar is listed under the clauses.
+  With one, TERMS is the first row of RIFF. The action is `{ cmd: 'riff', id: 'terms', clauses: [ids] }`. Two clauses are joined by AND.
+- **Breath** is on the member (`member.breath`, null is full): 10, and one for each VOICE node. Three come back at the start of
+  Lucky's turn, and one a second on the map, standing still. Every VOICE riff runs on it once TERMS is on.
+- **Empty hands.** `bareSheet` on a character is the battle sheet for an empty INSTRUMENT slot.
+- **A stance with a toggle.** `"toggle": "<flag>"` on a stance puts it in RIFF as a row that reads ON or OFF (`cyan`), from that flag on.
+  It does not use the turn and goes once a round (`toggleStance`). It never leaves the fight.
+- **Block the Scene.** `"blockOrder": true` on a riff: the player picks the band's order for the next round, and in that round the band
+  acts first, in it (`blockScene`, `m.blocking`).
+- **A guest with their own things.** `noEquip` on a character is the line EQUIP shows in place of the slots.
+- **SCRAP.** `"scrap": n` on an encounter is a reward beside XP. It is `state.scrap`, a number, and nothing charges for it.
+- **The board** (`Weld.js`, `circuits.json`). `vars.parts` counts parts, `vars.pedals` is every pedal made, `vars.board.<member>` is three
+  spaces, and `vars.circuits` is what has a name because it was played. `chainFx` works a board out left to right, once a fight, and
+  `setup.js` puts it on the combatant (`pedals`). A RIG piece in the slot switches the board off. A pedal of the wrong parts is ATK +1
+  and one of the thirteen, drawn again every fight.
+- **WELD** is a row on the save clipboard while Sticky is in the band and `flags.ch07_weldOn` is set. A piece of equipment with
+  `"weld": { "mark", "next", "cost" }` can go up. With no `next` it goes no higher yet.
 
 ## 9. Debug API (required; tests depend on it)
 
