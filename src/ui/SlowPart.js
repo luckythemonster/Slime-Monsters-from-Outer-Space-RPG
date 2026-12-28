@@ -8,7 +8,7 @@
 import { WIDTH, scaleMs } from '../config.js';
 import { audioCall } from '../engine/Audio.js';
 import { services } from '../engine/services.js';
-import { SlowHold, armPose, chordOffset } from '../engine/SlowBeat.js';
+import { SLOW_MS, SlowHold, armPose, chordOffset } from '../engine/SlowBeat.js';
 import { textStyle } from './theme.js';
 
 /** Over the strips, under a menu, and beside him: he sits on the right of the audience. */
@@ -18,6 +18,8 @@ const PRESS_X = 60;
 const STEPS = 13;
 /** The press that chose REST cannot spoil it. */
 const REST_DEAF_MS = 400;
+/** A press with a clock of its own starts this far into the bar: nobody waits four seconds to be told to. */
+const OWN_HEAD_MS = 1400;
 /** This many chords go by with nothing held, and the turn is late. */
 const PATIENCE = 3;
 
@@ -42,19 +44,28 @@ function finish(scene, value) {
   p.resolve(value);
 }
 
-/** @returns {Promise<'on'|'early'|'late'>} */
-export function slowPress(scene, enemy) {
+/** The chord, with no song to keep it: a bar of four seconds from now. */
+function ownClock(scene) {
+  const t0 = scene.time.now - OWN_HEAD_MS;
+  return { read: () => { const at = scene.time.now - t0; return { bar: Math.floor(at / SLOW_MS), inBar: at % SLOW_MS, barMs: SLOW_MS }; } };
+}
+
+/**
+ * @param {object} [o] `own`: the song is not his (Lucky's SLOW BEAT in any other fight), so the press brings the beat with it
+ * @returns {Promise<'on'|'early'|'late'>}
+ */
+export function slowPress(scene, enemy, { own = false } = {}) {
   const f = forced('beat');
   if (f === 'on' || f === 'off') return Promise.resolve(f === 'on' ? 'on' : 'early');
   if (hands()) return Promise.resolve('on');
-  const clock = scene.songClock;
-  scene.hud.showMessage('Hold as his arm comes up. Let go when it lands.', { tip: true });
+  const clock = own ? ownClock(scene) : scene.songClock;
+  scene.hud.showMessage(own ? 'Hold when it says so. Let go on NOW.' : 'Hold as his arm comes up. Let go when it lands.', { tip: true });
   services.input?.consume?.();
   const back = scene.add.rectangle(PRESS_X, BAR_Y, 64, 13, 0x10101c, 0.92).setStrokeStyle(1, 0x5c6068).setDepth(DEPTH_PRESS);
   const word = scene.add.text(PRESS_X, BAR_Y - 4, 'WAIT', textStyle('#9aa0a8')).setOrigin(0.5, 0).setDepth(DEPTH_PRESS + 1);
   scene.clickTrack.reset();
   return new Promise((resolve) => {
-    scene.slowPart = { kind: 'slow', resolve, objs: [back, word], word, view: enemy ? scene.actors.get(enemy.uid) : null, clock, hold: new SlowHold({ mode: timing(), clock }), until: clock.read().bar + PATIENCE };
+    scene.slowPart = { kind: 'slow', resolve, objs: [back, word], word, view: enemy && !own ? scene.actors.get(enemy.uid) : null, clock, hold: new SlowHold({ mode: timing(), clock }), until: clock.read().bar + PATIENCE };
   });
 }
 

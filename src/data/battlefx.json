@@ -326,6 +326,25 @@
       {"do": "rise", "at": "target", "art": "bolt", "n": 3, "gap": 70, "ms": 300},
       {"do": "go", "who": "actor", "to": "home", "ms": 180}
     ],
+    "slow_beat": [
+      {"do": "body", "move": "sink", "px": 3, "ms": 360, "with": true},
+      {"do": "ring", "at": "target", "color": ["pink", "white"], "n": 2, "gap": 120, "r0": 6, "r1": 60, "ms": 420}
+    ],
+    "drone": [
+      {"do": "waves", "from": "actor", "at": "stage", "shape": "flat", "color": ["cyan", "gray"], "w": 1, "n": 3, "gap": 90, "ms": 420},
+      {"do": "rise", "at": "party", "art": "bolt", "n": 2, "gap": 70, "ms": 280}
+    ],
+    "commune": [
+      {"do": "body", "move": "lean", "px": 3, "ms": 300, "with": true},
+      {"do": "throw", "art": "bubble", "arc": 8, "ms": 300}
+    ],
+    "rest": [
+      {"do": "ring", "at": "actor", "color": "gray", "r0": 20, "r1": 3, "n": 1, "w": 1, "ms": 420}
+    ],
+    "filter_sweep": [
+      {"do": "bars", "at": "actor", "color": ["cyan", "denim"], "n": 5, "height": 16, "ms": 160, "with": true},
+      {"do": "waves", "from": "actor", "at": "target", "shape": "flat", "color": ["cyan", "white"], "w": 1, "n": 4, "gap": 70, "ms": 360}
+    ],
     "feedback_loop": [
       {"do": "sfx", "name": "feedback", "volume": 0.35, "with": true},
       {"do": "orbit", "at": "actor", "art": "notes", "n": 3, "rx": 22, "ms": 320, "with": true},
@@ -1022,6 +1041,12 @@
     ],
     "OFF_MARKET": [
       {"do": "prop", "at": "target", "art": "exit", "dy": -20, "ms": 320}
+    ],
+    "COMMUNED": [
+      {"do": "prop", "at": "target", "art": "bubble", "dy": -20, "ms": 320}
+    ],
+    "FILTERED": [
+      {"do": "rise", "color": ["cyan", "gray"], "n": 4, "down": true, "size": 2, "ms": 300}
     ],
     "WELDED": [
       {"do": "burst", "color": ["yellow", "orange", "white"], "n": 10, "speed": 55, "ms": 260}

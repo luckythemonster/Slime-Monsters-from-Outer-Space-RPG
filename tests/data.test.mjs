@@ -1164,15 +1164,16 @@ group('practice', (check) => {
       }
     }
   }
-  check(count === 68, `sixty-eight nodes are written (twenty-two each on tiers 1, 2 and 3, and SYNTH's two on tier 1): ${count}`);
+  check(count === 70, `seventy nodes are written (twenty-two each on tiers 1, 2 and 3, and SYNTH's two on tier 1 and two on tier 2): ${count}`);
   for (const [who, branches] of Object.entries(practice.members)) for (const b of branches) if (b.id !== 'synth') check([2, 3].every((t) => b.nodes.filter((n) => n.tier === t).length === practice.nodesPerTier[t]) && b.nodes.every((n) => n.tier <= 3), `${who}/${b.id}: two nodes on tier 2 and two on tier 3, and nothing above yet`);
   for (const [id, r] of Object.entries(riffs)) if (r.node) check(seen.has(r.node), `riff "${id}" belongs to a node that exists (${r.node})`);
-  // Phoenix's SYNTH opens at the forge (Chapter 7) with one tier; the rest open a chapter at a time after it.
+  // Phoenix's SYNTH opens at the forge (Chapter 7) with one tier; the rest open a chapter at a time after it. Tier 2 is Chapter 8's.
   const synth = practice.members.phoenix.find((b) => b.id === 'synth');
-  check(!synth.closed && synth.opens === 'ch07_weldOn' && synth.nodes.map((n) => `${n.id}${n.story ? '*' : ''}`).join() === 'four_notes*,arpeggio,patch' && JSON.stringify(synth.tiersOpen) === '{"2":8,"3":9,"4":10}', `Phoenix's SYNTH opens on the forge, one tier of it: ${JSON.stringify(synth.nodes.map((n) => n.id))}`);
+  check(!synth.closed && synth.opens === 'ch07_weldOn' && synth.nodes.map((n) => `${n.id}${n.story ? '*' : ''}`).join() === 'four_notes*,arpeggio,patch,filter_sweep,sidechain' && JSON.stringify(synth.tiersOpen) === '{"2":8,"3":9,"4":10}', `Phoenix's SYNTH opens on the forge, and is written two tiers deep: ${JSON.stringify(synth.nodes.map((n) => n.id))}`);
   const keys = { id: 'phoenix', chops: 9, nodes: [] };
   check(nodeState(practice, keys, 'arpeggio', 7).state === 'locked' && nodeState(practice, keys, 'arpeggio', 7, { ch07_weldOn: true }).state === 'open' && buyNode(practice, keys, 'four_notes', 7, { ch07_weldOn: true }).ok === false, 'before the forge SYNTH is a padlock, after it Arpeggio is for sale, and FOUR NOTES never is');
-  check(grid(practice, keys, 7, { ch07_weldOn: true }).rows[2].cells[2].every((c) => c.state === 'locked' && c.help === 'Opens in Chapter 8.'), 'SYNTH tier 2 says Chapter 8');
+  check(grid(practice, keys, 7, { ch07_weldOn: true }).rows[2].cells[2].every((c) => c.state === 'locked' && c.reason === 'Opens in Chapter 8.'), 'SYNTH tier 2 says Chapter 8');
+  check(nodeState(practice, { ...keys, nodes: ['arpeggio'] }, 'filter_sweep', 8, { ch07_weldOn: true }).state === 'open' && grid(practice, keys, 8, { ch07_weldOn: true }).rows[3].cells[2].every((c) => c.help === 'Opens in Chapter 9.'), 'and in Chapter 8 it is for sale, and tier 3 is not');
   // Diego's TALK column is written, and the story opens it (CS3-11 sets flags.talkUnlocked).
   const talk = practice.members.diego.find((b) => b.id === 'talk');
   check(!talk.closed && talk.opens === 'talkUnlocked' && talk.nodes.filter((n) => n.tier === 1).map((n) => n.id).join() === 'complex_starch,sincerity', `Diego's TALK column opens on flags.talkUnlocked: ${JSON.stringify(talk.nodes.map((n) => n.id))}`);

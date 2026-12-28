@@ -336,6 +336,20 @@
             "name": "Patch",
             "riff": "patch",
             "help": "3 AMP. An ally gains 6 AMP."
+          },
+          {
+            "id": "filter_sweep",
+            "tier": 2,
+            "name": "Filter Sweep",
+            "riff": "filter_sweep",
+            "help": "9 AMP. For 2 rounds no enemy resists anything."
+          },
+          {
+            "id": "sidechain",
+            "tier": 2,
+            "name": "Sidechain",
+            "passive": "sidechain",
+            "help": "Always on. Each action the drummer lands is 30% on Phoenix's next riff, up to 90%."
           }
         ]
       }

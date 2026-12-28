@@ -240,7 +240,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 115, `riff entries (Chapter 7's CYAN, Shannon's two, seventeen on tier 3 and SYNTH, Fine Print and REPOSSESS + five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 120, `riff entries (Chapter 8's four moves and Filter Sweep + Chapter 7's CYAN, Shannon's two, seventeen on tier 3 and SYNTH, Fine Print and REPOSSESS + five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -3840,7 +3840,7 @@ group('ch4: part two engine', (check) => {
 group('ch4: PRACTICE (the twenty-two tier 2 nodes)', (check) => {
   const practice = readJson(path.join(DATA, 'practice.json'));
   const tier2 = [];
-  for (const [who, branches] of Object.entries(practice.members)) for (const b of branches) for (const n of b.nodes) if (n.tier === 2) tier2.push({ who, ...n });
+  for (const [who, branches] of Object.entries(practice.members)) for (const b of branches) for (const n of b.nodes) if (n.tier === 2 && b.id !== 'synth') tier2.push({ who, ...n });
   check(tier2.length === 22, `twenty-two tier 2 nodes: ${tier2.length}`);
   const big = ['t_wall'];
   const wall = { t_wall: tEnemy({ name: 'Test Wall', stats: { hp: 9000, atk: 10, def: 6, spd: 1 }, weak: ['LOW'], resist: ['HIGH'] }), t_wall2: tEnemy({ name: 'Test Wall Two', stats: { hp: 9000, atk: 10, def: 6, spd: 1 } }) };
@@ -5955,6 +5955,45 @@ group('Chapter 8: slowest first', (check) => {
   check(slow.rollOrder().indexOf(h.uid) < before, 'TEMPO DOWN on it sends it to the front');
   const d = ch8Fight('ch08_duel', { rng: makeRng(9) }); d.start();
   check(d.order.at(-1) === 'kurt_grief', 'and Kurt is the last thing in a round, slow as he is');
+});
+
+group('Chapter 8: the four moves, SYNTH tier 2', (check) => {
+  const dummy = (over = {}) => ({ ...enemies.drone, name: 'Dummy', stats: { hp: 9000, atk: 60, def: 20, spd: 1 }, weak: [], resist: ['LOW'], traits: {}, armored: false, ai: [{ do: 'poke', target: 'random' }], skills: { poke: { name: 'Poke', freq: 'PHYS', pow: 100, alwaysHit: true } }, ...over });
+  const d8 = { ...data, enemies: { ...enemies, t_a: dummy() } };
+  const who = (id, nodes = [], equip = {}) => { const x = partySeed(d8, id, { level: 24, nodes, equip }); x.amp = 20; return x; };
+  const kit = () => [who('lucky', [], { instrument: 'hubcap_guitar' }), who('phoenix', ['filter_sweep', 'sidechain'], { instrument: 'salvaged_synth' }), who('diego', [], { instrument: 'red_strat_welded' }), who('sticky')];
+  const fight = (flags = { ch08_kneel: true }) => { const m = new BattleModel({ encounter: { enemies: ['t_a'] }, party: kit(), data: d8, rng: calmRng, flags, vars: {}, money: 0 }); m.start(); return m; };
+  const act = (m, id, a) => { playUntil(m, (mm, t) => t.needsInput && t.actor.id === id); const at = m.events.length; const ok = m.act(id, { target: m.enemies()[0].uid, ...a }); return { ok, dmg: ofType(m, 'damage', at).filter((e) => !e.miss).reduce((n, e) => n + e.amount, 0) }; };
+  const MOVES = { lucky: 'slow_beat', phoenix: 'drone', diego: 'commune', sticky: 'rest' };
+  for (const [id, r] of Object.entries(MOVES)) check(!fight({}).riffMenu(id).some((x) => x.id === r) && fight().riffMenu(id).some((x) => x.id === r && !x.disabled), `${r} is ${id}'s once Kurt has knelt, and not before`);
+  // SLOW BEAT: on the chord, and off it.
+  const on = fight(); const a = act(on, 'lucky', { cmd: 'riff', riff: 'slow_beat', slow: 'on' });
+  const off = fight(); const b = act(off, 'lucky', { cmd: 'riff', riff: 'slow_beat', slow: 'early' });
+  check(a.ok && b.ok && Math.abs(a.dmg - 2 * b.dmg) <= 2 && hasStatus(on.enemies()[0], 'TEMPO_DOWN') && !hasStatus(off.enemies()[0], 'TEMPO_DOWN'), `SLOW BEAT is double on the chord and slows them: ${a.dmg} / ${b.dmg}`);
+  // DRONE: two AMP each, three rounds running, and it stops when Phoenix goes down.
+  const dr = fight(); act(dr, 'phoenix', { cmd: 'riff', riff: 'drone' });
+  const paid = [];
+  for (let r = 2; r <= 5; r++) { const at = dr.events.length; playUntil(dr, (mm) => mm.round >= r); paid.push(ofType(dr, 'text', at).filter((x) => x.text === 'The key is still down.').length); }
+  const quiet = fight(); act(quiet, 'phoenix', { cmd: 'tune' }); playUntil(quiet, (mm) => mm.round >= 5);
+  check(paid.join() === '1,1,1,0' && dr.drone === null && dr.find('diego').amp === quiet.find('diego').amp + 6, `DRONE pays three rounds, two each: ${paid}, ${dr.find('diego').amp} / ${quiet.find('diego').amp}`);
+  const dk = fight(); act(dk, 'phoenix', { cmd: 'riff', riff: 'drone' }); dk.damage(dk.find('phoenix'), 9999); playUntil(dk, (mm) => mm.round >= 2);
+  check(dk.drone === null, 'nobody is holding the key');
+  // COMMUNE: once a fight, half of one attack.
+  const hit = (m) => { const at = m.events.length; m.act(m.enemies()[0].uid, { cmd: 'skill', skill: 'poke', target: ['lucky'] }); return ofType(m, 'damage', at)[0].amount; };
+  const c = fight(); act(c, 'diego', { cmd: 'riff', riff: 'commune' });
+  const half = hit(c); const whole = hit(c);
+  check(Math.abs(half * 2 - whole) <= 2 && !hasStatus(c.enemies()[0], 'COMMUNED') && !act(c, 'diego', { cmd: 'riff', riff: 'commune' }).ok, `COMMUNE halves one attack, once a fight: ${half} / ${whole}`);
+  // REST: AMP now, and half again on the next hit, once.
+  const p = fight(); const plain = act(p, 'sticky', { cmd: 'strum' }).dmg;
+  const s = fight(); const before = s.find('sticky').amp; act(s, 'sticky', { cmd: 'riff', riff: 'rest' });
+  const amp = s.find('sticky').amp; const loud = act(s, 'sticky', { cmd: 'strum' }).dmg; const again = act(s, 'sticky', { cmd: 'strum' }).dmg;
+  check(amp === Math.min(s.find('sticky').maxAmp, before + 6) && Math.abs(loud - plain * 1.5) <= 2 && again === plain, `REST: +6 AMP and one hit at half again: ${plain} ${loud} ${again}`);
+  // SYNTH, tier 2.
+  const f = fight(); const e = f.enemies()[0]; const low = act(f, 'phoenix', { cmd: 'riff', riff: 'root_note' }).dmg;
+  const g = fight(); act(g, 'phoenix', { cmd: 'riff', riff: 'filter_sweep' }); const open = act(g, 'phoenix', { cmd: 'riff', riff: 'root_note' }).dmg;
+  check(e.resist.includes('LOW') && open >= low * 2 - 2, `Filter Sweep: it does not resist anything: ${low} -> ${open}`);
+  const q = fight(); act(q, 'sticky', { cmd: 'strum' }); const n = q.find('phoenix').sidechain; const ducked = act(q, 'phoenix', { cmd: 'riff', riff: 'root_note' }).dmg;
+  check(n === 1 && Math.abs(ducked - low * 1.3) <= 2 && q.find('phoenix').sidechain === 0, `Sidechain: 30% for the drummer's hit, and it is spent: ${low} -> ${ducked}`);
 });
 
 group('Chapter 8: THE MODEL HOME', (check) => {

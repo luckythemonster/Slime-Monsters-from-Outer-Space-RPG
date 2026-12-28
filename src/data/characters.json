@@ -46,7 +46,8 @@
         "headache",
         "bristle",
         "guitar_swing",
-        "splatter"
+        "splatter",
+        "slow_beat"
       ],
       "syncs": [
         "shared_aura",
@@ -111,7 +112,8 @@
         "drone_note",
         "rent_is_due",
         "action_item",
-        "cyan"
+        "cyan",
+        "drone"
       ],
       "syncs": [
         "shared_aura",
@@ -336,7 +338,8 @@
         "nice_phrasing",
         "positive_vibration",
         "hold_space",
-        "pit_rule"
+        "pit_rule",
+        "commune"
       ],
       "syncs": [
         "no_guitar_solo",
@@ -425,7 +428,8 @@
       "riffs": [
         "thirteen_eight",
         "down_the_stairs",
-        "schluck"
+        "schluck",
+        "rest"
       ],
       "syncs": [
         "math_rock",
