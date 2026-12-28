@@ -88,6 +88,16 @@
       "held": "flags.ch07_sceneStudy",
       "done": "flags.ch07_sceneStudyDone",
       "item": "tab_scene_study"
+    },
+    {
+      "id": "put_it_back",
+      "chapter": 8,
+      "name": "PUT IT BACK",
+      "from": "Nobody. It was already on the board.",
+      "line": "SET DOWN: {var:ch08_down}. LET GO: {var:ch08_gone}. OF 7.",
+      "held": "inventory.has('tab_put_it_back')",
+      "done": "vars.ch08_down + vars.ch08_gone >= 7",
+      "item": "tab_put_it_back"
     }
   ],
   "credits": [

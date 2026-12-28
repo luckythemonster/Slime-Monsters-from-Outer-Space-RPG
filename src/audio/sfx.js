@@ -1454,7 +1454,66 @@ SFX.register = function register(s, { when, volume, pitch, dest }) {
   return 1.05;
 };
 
-/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then Chapter 7's, then the TOON meter's. */
+/** Kurt's chord, from a long way off (Chapter 8): a low D with nothing sharp left on it. */
+SFX.kurt_chord_far = function kurt_chord_far(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 73.4 * pitch, when, duration: 1.1, volume: 0.6 * volume, env: E(0.01, 0.6, 0.4, 0.6), dest });
+  s.tone({ wave: 'sawtooth', freq: 73.4 * pitch, when, duration: 0.7, volume: 0.14 * volume, env: E(0.01, 0.4, 0.3, 0.4), dest });
+  s.tone({ wave: 'sine', freq: 110 * pitch, when, duration: 1, volume: 0.22 * volume, env: E(0.03, 0.6, 0.3, 0.5), dest });
+  return 1.7;
+};
+
+/** Kurt, one note: he has heard something he knows. */
+SFX.kurt_note = function kurt_note(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 87.3 * pitch, when, duration: 1.3, volume: 0.6 * volume, env: E(0.05, 0.5, 0.7, 0.7), dest });
+  s.tone({ wave: 'sine', freq: 174.6 * pitch, when: when + 0.05, duration: 1.1, volume: 0.2 * volume, env: E(0.1, 0.5, 0.5, 0.6), dest });
+  return 2;
+};
+
+/** A building coming down where it belongs. */
+SFX.landmark_thud = function landmark_thud(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sine', freq: 38 * pitch, slideFrom: 110 * pitch, slideTime: 0.12, when, duration: 0.5, volume: 1 * volume, env: E(0.001, 0.3, 0.3, 0.3), dest });
+  s.noise({ when, duration: 0.18, volume: 0.6 * volume, filter: { type: 'lowpass', freq: 420 }, dest });
+  s.noise({ when: when + 0.12, duration: 0.5, volume: 0.16 * volume, filter: { type: 'lowpass', freq: 1400 }, dest });
+  return 0.9;
+};
+
+/** And one going back up. */
+SFX.landmark_lift = function landmark_lift(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 130 * pitch, slideFrom: 55 * pitch, slideTime: 0.5, when, duration: 0.5, volume: 0.4 * volume, env: E(0.05, 0.3, 0.5, 0.2), dest });
+  s.noise({ when, duration: 0.45, volume: 0.12 * volume, filter: { type: 'bandpass', freq: 700 }, dest });
+  return 0.7;
+};
+
+/** Late: it lands on a corner and slides. */
+SFX.landmark_scrape = function landmark_scrape(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sine', freq: 52 * pitch, slideFrom: 90 * pitch, slideTime: 0.08, when, duration: 0.2, volume: 0.6 * volume, env: E(0.001, 0.12, 0.3, 0.1), dest });
+  for (let i = 0; i < 5; i++) s.noise({ when: when + 0.06 + i * 0.06, duration: 0.05, volume: 0.26 * volume, filter: { type: 'bandpass', freq: (900 - i * 90) * pitch }, dest });
+  return 0.5;
+};
+
+/** One key goes down and stays down. */
+SFX.drone_on = function drone_on(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'pulse', duty: 0.5, freq: 220 * pitch, when, duration: 1, volume: 0.2 * volume, env: E(0.15, 0.3, 0.8, 0.5), dest });
+  s.tone({ wave: 'sine', freq: 110 * pitch, when, duration: 1, volume: 0.25 * volume, env: E(0.15, 0.3, 0.8, 0.5), dest });
+  return 1.5;
+};
+
+/** The slow beat, missed: a string that did not get to ring. */
+SFX.slow_miss = function slow_miss(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'sawtooth', freq: 98 * pitch, slideFrom: 110 * pitch, slideTime: 0.1, when, duration: 0.1, volume: 0.25 * volume, env: E(0.002, 0.06, 0.2, 0.05), dest });
+  s.noise({ when, duration: 0.05, volume: 0.2 * volume, filter: { type: 'bandpass', freq: 500 }, dest });
+  return 0.2;
+};
+
+/** The ground, going. */
+SFX.ground_crack = function ground_crack(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.07, volume: 0.7 * volume, filter: { type: 'highpass', freq: 900 }, dest });
+  s.tone({ wave: 'sine', freq: 34 * pitch, slideFrom: 80 * pitch, slideTime: 0.3, when: when + 0.04, duration: 0.7, volume: 0.8 * volume, env: E(0.004, 0.4, 0.4, 0.3), dest });
+  for (const [i, f] of [[0.16, 1200], [0.27, 700], [0.42, 420]]) s.noise({ when: when + i, duration: 0.06, volume: 0.3 * volume, filter: { type: 'lowpass', freq: f }, dest });
+  return 1;
+};
+
+/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then Chapter 7's, then Chapter 8's, then the TOON meter's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
   'level_up', 'item', 'door', 'sneeze', 'feedback', 'drum_hit', 'cymbal', 'ko', 'flee', 'save',
@@ -1478,6 +1537,7 @@ export const SFX_NAMES = Object.freeze([
   'synth_key', 'badge_flash', 'stamp_accepted', 'wraaang',
   'boing', 'honk', 'slide_up', 'splat', 'piano_crash', 'moo', 'strike',
   'register',
+  'kurt_chord_far', 'kurt_note', 'landmark_thud', 'landmark_lift', 'landmark_scrape', 'drone_on', 'slow_miss', 'ground_crack',
 ]);
 
 export default SFX;

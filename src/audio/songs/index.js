@@ -77,6 +77,9 @@ import ch07_armory from './ch07_armory.js';
 import ch07_four_notes from './ch07_four_notes.js';
 import ch07_repo from './ch07_repo.js';
 import ch07_dirge from './ch07_dirge.js';
+import ch08_dirge from './ch08_dirge.js';
+import ch08_core_battle from './ch08_core_battle.js';
+import ch08_duel from './ch08_duel.js';
 // The manual's secrets: what the blank Options row plays at 8:51
 import eight_fifty_one from './eight_fifty_one.js';
 
@@ -93,6 +96,7 @@ export const SONGS = Object.freeze({
   ch04_strip, ch04_bajonka, ch04_backstage, ch04_bring_it_back, ch04_main_stage, ch04_quantized, band_monsters_138, ch04_lot,
   ch06_tuning, ch06_one_chord, ch06_resolve,
   ch07_newsreel, ch07_field, ch07_armory, ch07_four_notes, ch07_repo, ch07_dirge,
+  ch08_dirge, ch08_core_battle, ch08_duel,
   eight_fifty_one,
 });
 

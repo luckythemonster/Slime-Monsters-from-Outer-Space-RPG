@@ -1,0 +1,138 @@
+{
+  "ch08_core": [
+    { "wait": 500},
+    { "say": "The ground is real, and it is warm.", "who": "narrator" },
+    { "set": { "flags.ch08_landed": true} },
+    { "refresh": true},
+    { "sfx": "kurt_chord_far" },
+    { "camera": { "shake": 500, "intensity": 0.006} },
+    { "say": "One chord. Everything on it moves an inch toward the north.", "who": "narrator" },
+    { "move": { "who": "player", "to": { "x": 24, "y": 36 } } },
+    { "wait": 500},
+    { "face": { "who": "player", "dir": "left" } }, { "wait": 400},
+    { "face": { "who": "player", "dir": "right" } }, { "wait": 400},
+    { "say": "Which way?", "who": "lucky", "portrait": "lucky_resolve" },
+    { "move": { "who": "diego", "to": { "x": 23, "y": 36, "first": "x" } } },
+    { "face": { "who": "diego", "dir": "up" } },
+    { "say": "Diego has his eyes shut.", "who": "narrator" },
+    { "say": "He's not saying it in words.", "who": "diego" },
+    { "leader": "diego" },
+    { "set": { "flags.ch08_diegoLeads": true} },
+    { "refresh": true},
+    { "camera": { "follow": "player" } },
+    { "say": "DIEGO is in front. [Listen] and the ground says which way.", "who": "narrator", "window": "tip" }
+  ],
+
+  "ch08_staking": [
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "String, across the whole road. Stakes. Little flags.", "who": "narrator" },
+    { "say": "My brain thinks somebody is selling this.", "who": "phoenix" },
+    { "sfx": "stick_click" },
+    { "emote": { "who": "stake_a", "type": "!" } },
+    { "say": "The first stake turns around.", "who": "narrator" },
+    { "battle": "ch08_staking", "onLose": "gameover" },
+    { "set": { "flags.cleared_ch08_staking": true} },
+    { "refresh": true},
+    { "say": "The string comes down. It was holding up nothing.", "who": "narrator" }
+  ],
+
+  "ch08_look_string": [ { "say": "String, with flags on it. It is somebody's idea of an edge.", "who": "narrator" } ],
+  "ch08_look_shuttle": [ { "say": "The shuttle. Shannon is waving at you to go.", "who": "narrator" } ],
+  "ch08_hydrant": [
+    { "say": "A hydrant, standing on bare ground. Nobody put it there.", "who": "narrator" },
+    { "say": "There is a flyer on it. LOST: CAT. ANSWERS TO 'NO.'", "who": "narrator" }
+  ],
+
+  "ch08_first_look": [
+    { "say": "The light rail platform. It is turning over, slowly, where the road was.", "who": "narrator" },
+    { "say": "We were removed from that.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "sfx": "thud" }, { "camera": { "shake": 160, "intensity": 0.006} },
+    { "say": "THUD.", "who": "sticky" },
+    { "wait": 1400},
+    { "sfx": "thud" }, { "camera": { "shake": 160, "intensity": 0.006} },
+    { "say": "THUD.", "who": "sticky" },
+    { "say": "HOLD as his arm comes up. LET GO when it lands.", "who": "narrator", "window": "tip" }
+  ],
+  "ch08_first_down": [
+    { "set": { "flags.ch08_firstDown": true} },
+    { "inc": { "vars.ch08_down": 1} },
+    { "refresh": true},
+    { "wait": 700},
+    { "say": "He felt that.", "who": "diego" },
+    { "sfx": "kurt_chord_far" },
+    { "wait": 500},
+    { "say": "The next one is very slightly less loud.", "who": "narrator" }
+  ],
+  "ch08_across_one": [
+    { "set": { "flags.ch08_acrossOne": true} },
+    { "say": "My brain thinks the next train is delayed.", "who": "phoenix" }
+  ],
+
+  "ch08_see_hard_luck": [
+    { "say": "The Hard Luck Café. The sign is still on.", "who": "narrator" },
+    { "say": "My brain thinks the coffee survived.", "who": "phoenix" }
+  ],
+  "ch08_see_extreme_noise": [
+    { "say": "Extreme Noise. All of it.", "who": "narrator" },
+    { "say": "The dollar bin's still in order.", "who": "lucky", "portrait": "lucky_resolve" }
+  ],
+  "ch08_see_city_sound": [
+    { "say": "City Sound, turning over. One of the doors is humming.", "who": "narrator" },
+    { "say": "Somebody's still practicing in there, man.", "who": "diego" }
+  ],
+  "ch08_see_zerkel_pit": [
+    { "say": "Zerkel Pit. It is a hole, and it is floating.", "who": "narrator" },
+    { "say": "It's a hole. How do you put down a hole?", "who": "lucky", "portrait": "lucky_resolve" }
+  ],
+  "ch08_see_apartment": [
+    { "say": "The apartment building. The dent is still in it.", "who": "narrator" },
+    { "say": "My brain thinks if we put that down we owe rent.", "who": "phoenix" }
+  ],
+  "ch08_see_billboard": [
+    { "say": "A billboard, lit. WORK IS LOVE.", "who": "narrator" },
+    { "say": "No.", "who": "lucky", "portrait": "lucky_resolve" }
+  ],
+  "ch08_set_one": [ { "inc": { "vars.ch08_down": 1} }, { "run": "ch08_put_tab" } ],
+  "ch08_let_one": [
+    { "inc": { "vars.ch08_gone": 1} },
+    { "say": "It goes north with everything else.", "who": "narrator" },
+    { "run": "ch08_put_tab" }
+  ],
+  "ch08_put_tab": [
+    { "if": "!inventory.has('tab_put_it_back')", "then": [
+      { "sfx": "tear" },
+      { "give": { "item": "tab_put_it_back", "toast": "Clipped to TABS: PUT IT BACK." } }
+    ] },
+    { "refresh": true}
+  ],
+
+  "ch08_open_house": [
+    { "face": { "who": "player", "dir": "up" } },
+    { "sfx": "click" },
+    { "say": "Two porch lights come on. There is no porch.", "who": "narrator" },
+    { "say": "Somebody's home, man.", "who": "diego" },
+    { "say": "My brain thinks nobody is home as hard as they can.", "who": "phoenix" },
+    { "battle": "ch08_open_house", "onLose": "gameover" },
+    { "set": { "flags.cleared_ch08_open_house": true} },
+    { "refresh": true}
+  ],
+  "ch08_garage": [
+    { "set": { "flags.ch08_garage": true} },
+    { "face": { "who": "lucky", "dir": "up" } },
+    { "passing": { "sprite": "obj_garage", "ms": 7000} },
+    { "wait": 1200}
+  ],
+  "ch08_across_three": [
+    { "set": { "flags.ch08_acrossThree": true} },
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "He's close. He's right there.", "who": "diego" },
+    { "save": { "auto": true} }
+  ],
+
+  "ch08_neighbor": [
+    { "if": "flags.ch08_neighbor", "then": [ { "say": "Don't touch the shelf.", "who": "completist" }, { "end": true} ] },
+    { "set": { "flags.ch08_neighbor": true} },
+    { "say": "You can't get this planet anymore. This is a repress.", "who": "completist" }
+  ],
+  "ch08_neighbor_shelf": [ { "say": "One shelf. Alphabetical. It is the only level thing out here.", "who": "narrator" } ]
+}

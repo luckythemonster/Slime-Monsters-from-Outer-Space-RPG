@@ -19,6 +19,7 @@ import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { wornBeforeVar } from './Party.js';
 import { EMPTIED, applyCollision, isEmptied } from './Collision.js';
 import { nextChapterEntry } from './Chapters.js';
+import { leaderOf } from './Party.js';
 import { SECTION_13_SAVES, SECTION_13_SCRIPT, KNOCK_BACK_STEP_MS, countSave } from './Secrets.js';
 import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
@@ -31,7 +32,7 @@ export const COMMANDS = new Set([
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
   'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term', 'newsreel', 'clause', 'weld',
-  'read', 'edge', 'songThin', 'dial', 'knock',
+  'read', 'edge', 'songThin', 'dial', 'knock', 'leader', 'passing',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -200,11 +201,12 @@ export class EventRunner {
 
   // ---- helpers ---------------------------------------------------------------------------------
 
-  /** Resolve a `who` to a live entity ('player' allowed; followers are addressed by member id). */
+  /** Resolve a `who` to a live entity ('player' allowed; anybody in the band answers to their member id, in front or behind). */
   entity(who) {
     const id = who === 'player' ? 'player' : who;
     let e = this.explore.entities.get(id);
     if (!e && typeof this.explore.follower === 'function') e = this.explore.follower(id);
+    if (!e && id === (leaderOf(this.state) || {}).id) e = this.explore.entities.get('player');
     if (!e) throw new Error(`no entity "${who}" on this map`);
     return e;
   }
@@ -711,13 +713,20 @@ export class EventRunner {
    */
   async cmd_clause(arg) { await this.explore.showClause(arg); }
 
+  /** {"leader": "diego"}: that member walks in front from here on. {"leader": null} puts the first one back. */
+  cmd_leader(id) { this.explore.setLeader(typeof id === 'string' ? id : null); }
+
+  /** {"passing": {"sprite": "obj_garage", "ms": 7000}}: something goes by, a long way up, going north. Nobody can touch it. */
+  async cmd_passing(arg) { if (this.explore.slow) await this.explore.slow.pass(arg); }
+
   /**
    * The newsreel (ui/Newsreel.js): the game's own maps in gray, with grain on them and cards between.
    *   {"newsreel": "start"}                                       the film runs; the map it is on goes gray
    *   {"newsreel": {"card": "THEY RODE FREE!", "ms": 1400}}       a card, up until the next card or shot
    *   {"newsreel": {"shot": "rail_car", "at": [12, 7], "to": [18, 7], "ms": 2200}}   footage: a shipped map, nobody
    *                                                               plays in it, the camera going from `at` to `to`;
-   *                                                               `without` takes entities out of the picture
+   *                                                               `without` takes entities out of the picture, `with`
+   *                                                               puts some in (spawn records)
    *   {"newsreel": "burn"}                                        the film burns through: white, then black, and it is over
    * Footage loads a map without entering it: no hooks, no song, and nothing on it is marked as visited.
    */

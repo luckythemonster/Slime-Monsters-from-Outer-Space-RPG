@@ -12,6 +12,16 @@
 //                                "riffs": [...], "onJoin": "scriptId" } } }
 // equipment.json shape: { "beatup_guitar": { "name", "slot", "bonus": { atk: 3 }, "price" } }
 
+/**
+ * Who walks in front. The first member, unless the story has put somebody else there (`vars.leader`, set by the script
+ * command `{"leader": "diego"}`). The band's own order does not change: menus and battles never read this.
+ */
+export function leaderOf(state) {
+  const list = (state && state.party && state.party.members) || [];
+  const id = state && state.vars && state.vars.leader;
+  return (id && list.find((m) => m.id === id)) || list[0] || null;
+}
+
 /** Every character stat; the one list the battle bridge (battle/setup.js) and the menus share. */
 export const STAT_KEYS = ['hp', 'amp', 'atk', 'def', 'spd', 'lck'];
 /**

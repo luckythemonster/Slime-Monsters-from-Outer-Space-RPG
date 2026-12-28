@@ -196,14 +196,14 @@ class CursorMenu {
     this.items.forEach((it, i) => {
       const c = i % this.cols;
       const r = Math.floor(i / this.cols) - this.offset;
-      if (r < 0 || r >= visibleRows) return;
+      if (r < 0 || r >= visibleRows || it.blank) return;
       const lx = this.x + this.pad + c * cw + 10;
       const ly = this.y + this.pad + r * this.rowH + this.textDy;
-      const color = it.divider ? COLORS.disabled : (it.disabled ? COLORS.disabled : COLORS.text);
+      const color = it.divider || it.disabled ? COLORS.disabled : it.glow ? COLORS.yellow : COLORS.text;
       // A divider with a name is a heading (-SYNC----); one with an empty name is a plain rule.
       const label = it.divider ? `-${String(it.label ?? 'SYNC').padEnd(cw / CHAR_W - 3, '-')}` : it.label;
       // A label too long for its column of the grid (LINT ROLL, SPATULA) is set in small type, a word a line.
-      const room = Math.min(cw - 10, this.x + this.w - 4 - lx);
+      const room = Math.min((this.items[i + 1] || {}).blank ? cw * 2 - 10 : cw - 10, this.x + this.w - 4 - lx);
       if (this.cols > 1 && String(label).length * CHAR_W > room && hasSmallType(this.scene)) {
         const words = String(label).split(' ');
         words.forEach((w, k) => this.labels.push(smallText(this.scene, lx, ly + (words.length > 1 ? k * 8 - 3 : 0), w, color).setDepth(this.depth + 2)));
@@ -848,16 +848,17 @@ export default class BattleHUD {
     const x = (L[side] || L.left).x;
     const y = bar.at === 'top' ? L.topY : L.y;
     if (!o) {
+      const barW = Math.min(L.barW, L.w - 28 - Math.min(10, String(bar.label || '').length) * 6); // a long name gets air before its bar
       const back = s.add.rectangle(x, y, L.w, L.h, 0x10101c, 1).setOrigin(0, 0).setDepth(DEPTH.strip); // opaque: the dome stands behind the lip
       const label = smallText(s, x + 2, y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
-      const frame = s.add.rectangle(x + L.w - L.barW - 22, y + 1, L.barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
-      const fill = s.add.rectangle(x + L.w - L.barW - 21, y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+      const frame = s.add.rectangle(x + L.w - barW - 22, y + 1, barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
+      const fill = s.add.rectangle(x + L.w - barW - 21, y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
       const num = smallText(s, x + L.w - 20, y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
-      o = this.stageBarObjs[side] = { objs: [back, label, frame, fill, num], label, fill, num, atTop: bar.at === 'top' };
+      o = this.stageBarObjs[side] = { objs: [back, label, frame, fill, num], label, fill, num, barW, atTop: bar.at === 'top' };
     }
     const max = Math.max(1, bar.max ?? 100);
     o.label.setText(String(bar.label || '').slice(0, 10));
-    o.fill.width = Math.max(0, Math.min(L.barW - 2, Math.round(((L.barW - 2) * (bar.value || 0)) / max)));
+    o.fill.width = Math.max(0, Math.min(o.barW - 2, Math.round(((o.barW - 2) * (bar.value || 0)) / max)));
     o.fill.setFillStyle(STAGE_BAR_COLORS[bar.color] ?? (typeof bar.color === 'number' ? bar.color : 0xf8f8f8), 1);
     o.num.setText(String(Math.round(bar.value || 0)));
     for (const x2 of o.objs) x2.setVisible(this.visible !== false);
@@ -884,6 +885,7 @@ export default class BattleHUD {
     this.meterG.setVisible(v); this.meterLabel.setVisible(v); this.meterBonus.setVisible(v);
     for (const t of this.meterTiles) t.setVisible(v);
     for (const r of this.statusRows) { r.name.setVisible(v && r.name.text !== ''); r.hp.setVisible(v && r.hp.text !== ''); r.amp.setVisible(v && r.amp.text !== ''); r.breath.setVisible(v && r.breath.text !== ''); r.track.setVisible(v && !!r.hasBar); r.fill.setVisible(v && !!r.hasBar); }
+    if (this.heavyTag) this.heavyTag.setVisible(v);
     for (const c of this.setlistCells) { c.rect.setVisible(v); c.letter.setVisible(v); c.cross.setVisible(v && c.consumed); }
     if (this.setlistNote) { this.setlistNote.text.setVisible(v); this.setlistNote.strike.setVisible(v && !!(this.model.setlistNote && this.model.setlistNote.struck)); }
     for (const o of this.scheduleObjs || []) o.setVisible(v);
@@ -959,9 +961,13 @@ export default class BattleHUD {
       if (entry.uid === current) rect.setStrokeStyle(1, 0xffe066);
       const letter = this.scene.add.text(x, LAYOUT.setlistY, (c.name[0] || '?').toUpperCase(), textStyle(c.side === 'party' ? COLORS.black : COLORS.text)).setDepth(DEPTH.strip + 1);
       const cross = this.scene.add.text(x, LAYOUT.setlistY, 'x', textStyle(COLORS.red)).setDepth(DEPTH.strip + 2).setVisible(!!entry.consumed);
+      if (this.model.heavy) letter.setFlipY(true);
       this.setlistCells.push({ rect, letter, cross, consumed: !!entry.consumed, uid: entry.uid });
       x += 10;
     }
+    // Slowest first: the list is upside down, and says so.
+    if (this.heavyTag) { this.heavyTag.destroy(); this.heavyTag = null; }
+    if (this.model.heavy) this.heavyTag = smallText(this.scene, x + 3, LAYOUT.setlistY + 1, 'HEAVY', '#f8d820').setDepth(DEPTH.strip + 1);
     this.setSetlistNote(this.model.setlistNote);
   }
 
@@ -1227,16 +1233,18 @@ export default class BattleHUD {
     const L = LAYOUT.command;
     // Two or three commands (the silent bar's HUSH and LISTEN) are one column, each with what it does.
     const short = commands.length < 6;
-    const order = short ? commands.map((_, i) => i) : [0, 3, 1, 4, 2, 5];
-    const items = order.map((i) => ({ ...commands[i] }));
+    // The part a fight wants from them has the first line to itself, over the usual six (the duel, Chapter 8).
+    const part = !short && commands[0].id === 'part';
+    const order = short ? commands.map((_, i) => i) : part ? [0, -1, 1, 4, 2, 5, 3, 6] : [0, 3, 1, 4, 2, 5];
+    const items = order.map((i) => (i < 0 ? { divider: true, blank: true } : { ...commands[i] }));
     // A seventh command is a legend on the window's edge, on the cancel key (Lucky's BAJONKA). Cancel does nothing
     // on anyone else's window. While she cannot be called it prints the reason.
     const legend = commands.find((c) => c.legend) || null;
     let viaCancel = null;
     const menu = new CursorMenu(this, {
-      x: L.x, y: L.y, w: this.oneLine ? this.commandWin.fullW : L.w, h: L.h, items, cols: short ? 1 : 2, rows: 3, selected: Math.max(0, order.indexOf(selected)), cancelable: false, win: this.commandWin,
-      rowH: L.rowH, colW: short ? null : L.colW, textDy: 1, // rows y 169 / 185 / 201, cursor columns x 16 / 70
-      onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else if (short && it.desc) this.showMessage(it.desc); else this.clearMessage(); },
+      x: L.x, y: L.y, w: this.oneLine ? this.commandWin.fullW : L.w, h: L.h, items, cols: short ? 1 : 2, rows: part ? 4 : 3, selected: Math.max(0, order.indexOf(selected)), cancelable: false, win: this.commandWin,
+      rowH: part ? 11 : L.rowH, colW: short ? null : L.colW, textDy: part ? -1 : 1, // rows y 169 / 185 / 201, cursor columns x 16 / 70
+      onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else if ((short || it.id === 'part') && it.desc) this.showMessage(it.desc); else this.clearMessage(); },
       onCancel: legend ? (m) => {
         if (legend.disabled) { sfx('cancel'); if (legend.reason) this.showMessage(legend.reason); return; }
         sfx('confirm'); viaCancel = legend.id; m.choose(-1);

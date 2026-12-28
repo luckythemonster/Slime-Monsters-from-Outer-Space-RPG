@@ -1,0 +1,329 @@
+{
+  "id": "ch08_lots",
+  "name": "Phase One",
+  "tileset": "space",
+  "music": "ch08_dirge",
+  "ambient": null,
+  "battleBackground": "ch08_lots",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge",
+    "g": "core_grass",
+    "G": "core_grass_b",
+    "k": "core_road",
+    "K": "core_road_dash",
+    "v": "core_gravel",
+    "d": "core_sod",
+    "w": "core_bowl",
+    "m": "core_rim"
+  },
+  "layers": {
+    "ground": [
+      "...c......c..vv..c......c...",
+      "agdddddddddddvvdddddddddddga",
+      "a.dddddddddddvvvvvvvvdddddca",
+      "bgdddddddddddvvvvvvvvdddddgb",
+      "bgdddddddddddddddddvvdddddgb",
+      "cgdddddddddddddddddvvdddddgc",
+      "cgdddddddddddddddddvvdddddgc",
+      ".bdddddddddddddddddvvddddda.",
+      ".gdddddddddddddddddvvdddddg.",
+      ".gdddddddddddvvvvvvvvdddddg.",
+      "agdddddddddddvvvvvvvvdddddga",
+      "agdddddddddddvvdddddddddddga",
+      "b.dddddddddddvvddddddddddd.b",
+      "bgdddddddddddvvdddddddddddgb",
+      "cgdddddddddddvvdddddddddddgc",
+      "cgdddddddddddvvdddddddddddgc",
+      ".gdddddddddddvvdddddddddddg.",
+      ".bdddddddddddvvdddddddddddb.",
+      ".gdddddddddddvvdddddddddddg.",
+      "agdddddddddddvvdddddddddddga",
+      "eeeeeeeeeeeeevveeeeeeeeeeeee"
+    ]
+  },
+  "spawn": {
+    "x": 14,
+    "y": 18,
+    "facing": "up"
+  },
+  "slowBeat": true,
+  "next": [
+    {
+      "if": "!flags.cleared_ch08_frontage",
+      "hint": "Up the gravel, north.",
+      "at": [
+        13,
+        14
+      ]
+    },
+    {
+      "if": "!flags.ch08_homeDown",
+      "hint": "The house with the light on.",
+      "at": [
+        13,
+        9
+      ]
+    },
+    {
+      "if": "vars.saveCount <= vars.ch08_homeSaves",
+      "hint": "Save at the mailbox.",
+      "at": [
+        21,
+        8
+      ]
+    },
+    {
+      "hint": "He's over the ridge. Around the house, north.",
+      "at": [
+        13,
+        0
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "to_core",
+      "type": "exit",
+      "x": 13,
+      "y": 20,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch08_core",
+        "x": 24,
+        "y": 1,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "lot_sign",
+      "type": "object",
+      "sprite": "obj_lot_sign",
+      "x": 10,
+      "y": 17,
+      "solid": true,
+      "w": 2,
+      "script": "ch08_lot_sign"
+    },
+    {
+      "id": "bird_sign",
+      "type": "object",
+      "sprite": "for_sale_sign",
+      "x": 5,
+      "y": 14,
+      "solid": true,
+      "script": "ch08_bird"
+    },
+    {
+      "id": "bird",
+      "type": "object",
+      "sprite": "blue_bird",
+      "x": 5,
+      "y": 13,
+      "solid": false,
+      "condition": "!flags.ch08_bird"
+    },
+    {
+      "id": "sign_c",
+      "type": "object",
+      "sprite": "for_sale_sign",
+      "x": 22,
+      "y": 16,
+      "solid": true,
+      "script": "ch08_look_sign"
+    },
+    {
+      "id": "string_0",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 3,
+      "y": 16,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string"
+    },
+    {
+      "id": "string_1",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 16,
+      "y": 18,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string"
+    },
+    {
+      "id": "string_2",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 3,
+      "y": 10,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string"
+    },
+    {
+      "id": "string_3",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 21,
+      "y": 13,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string"
+    },
+    {
+      "id": "string_4",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 7,
+      "y": 13,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string"
+    },
+    {
+      "id": "string_5",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 21,
+      "y": 4,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string"
+    },
+    {
+      "id": "f_stake_a",
+      "type": "object",
+      "sprite": "survey_stake",
+      "x": 11,
+      "y": 12,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_frontage"
+    },
+    {
+      "id": "f_porch",
+      "type": "object",
+      "sprite": "porch_light",
+      "x": 13,
+      "y": 11,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_frontage"
+    },
+    {
+      "id": "f_sign",
+      "type": "object",
+      "sprite": "for_sale_sign",
+      "x": 14,
+      "y": 11,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_frontage"
+    },
+    {
+      "id": "f_stake_b",
+      "type": "object",
+      "sprite": "survey_stake",
+      "x": 16,
+      "y": 12,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_frontage"
+    },
+    {
+      "id": "frontage",
+      "type": "trigger",
+      "x": 2,
+      "y": 14,
+      "w": 24,
+      "h": 1,
+      "script": "ch08_frontage",
+      "once": false,
+      "condition": "!flags.cleared_ch08_frontage"
+    },
+    {
+      "id": "home",
+      "type": "object",
+      "sprite": "obj_model_home",
+      "x": 11,
+      "y": 8,
+      "solid": true,
+      "w": 5,
+      "footprint": [
+        5,
+        3
+      ],
+      "script": "ch08_home_look",
+      "condition": "!flags.ch08_homeDown"
+    },
+    {
+      "id": "home_after",
+      "type": "object",
+      "sprite": "obj_model_home",
+      "x": 11,
+      "y": 8,
+      "solid": true,
+      "w": 5,
+      "footprint": [
+        5,
+        3
+      ],
+      "pose": "after",
+      "script": "ch08_home_after",
+      "condition": "flags.ch08_homeDown"
+    },
+    {
+      "id": "home_gate",
+      "type": "trigger",
+      "x": 2,
+      "y": 10,
+      "w": 24,
+      "h": 1,
+      "script": "ch08_model_home",
+      "once": false,
+      "condition": "flags.cleared_ch08_frontage && !flags.ch08_homeDown"
+    },
+    {
+      "id": "mailbox",
+      "type": "object",
+      "sprite": "obj_mailbox",
+      "x": 22,
+      "y": 7,
+      "solid": true,
+      "script": "ch08_mailbox"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka_sleep",
+      "x": 21,
+      "y": 8,
+      "facing": "down",
+      "script": "ch08_save_lots",
+      "condition": "flags.ch08_homeDown"
+    },
+    {
+      "id": "to_bowl",
+      "type": "exit",
+      "x": 13,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch08_bowl",
+        "x": 12,
+        "y": 35,
+        "facing": "up"
+      },
+      "condition": "flags.ch08_homeDown"
+    }
+  ]
+}

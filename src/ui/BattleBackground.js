@@ -225,6 +225,34 @@ const PATTERNS = {
       px(ctx, ox + x, top + 1, (x * 7) % 11 < 3 ? '#5c6068' : '#30303c', 1, TILE - top - 1);
     }
   },
+  /** Phase One: the black above, a line of the same roof over and over, and sod with string along the bottom. */
+  ch08_lots(ctx, phase, ox) {
+    px(ctx, ox, 0, '#0c0814', TILE, TILE);
+    const r = prng(81);
+    for (let i = 0; i < 18; i++) px(ctx, ox + Math.floor(r() * TILE), Math.floor(r() * 34), ['#8ca4cc', '#6c7890', '#f4f4f4'][i % 3]);
+    for (let i = 0; i < 2; i++) {
+      const x = ox + 4 + i * 32;
+      for (let k = 0; k < 8; k++) px(ctx, x + 11 - k, 30 + k, '#142050', 2 + k * 2, 1);
+      px(ctx, x + 6, 38, '#30303c', 12, 10);
+      px(ctx, x + 10, 41, (phase + i * 3) % 8 < 6 ? '#8c7820' : '#30303c', 3, 3);
+    }
+    for (let x = 0; x < TILE; x++) for (let y = 48; y < TILE; y++) px(ctx, ox + x, y, (Math.floor(x / 8) + (y > 56 ? 1 : 0)) % 2 ? '#14502c' : '#1c5c30');
+    px(ctx, ox, 53, '#6c7890', TILE, 1);
+    for (let x = 6; x < TILE; x += 16) { px(ctx, ox + x, 49, '#a08860', 2, 8); px(ctx, ox + x, 49, '#a05c20', 2, 2); }
+  },
+  /** The bowl: the crater's far wall, dark, and pieces of town coming down in front of it with the chord. */
+  ch08_bowl(ctx, phase, ox) {
+    px(ctx, ox, 0, '#0c0814', TILE, TILE);
+    const r = prng(88);
+    for (let i = 0; i < 14; i++) px(ctx, ox + Math.floor(r() * TILE), Math.floor(r() * 26), ['#6c7890', '#8ca4cc'][i % 2]);
+    for (let x = 0; x < TILE; x++) {
+      const top = 26 + ((x * 7) % 16 > 9 ? 2 : 0) + (x % 32 < 9 ? 2 : 0);
+      px(ctx, ox + x, top, '#48281c', 1, 2);
+      px(ctx, ox + x, top + 2, '#28181c', 1, TILE - top - 2);
+      if ((x * 11) % 17 < 3) px(ctx, ox + x, 40 + ((x * 5) % 20), '#48281c', 2, 1);
+    }
+    for (const [x, y, w, h, c] of [[8, 4, 3, 4, '#6c2828'], [30, 30, 5, 2, '#48281c'], [50, 14, 2, 5, '#5c6068']]) px(ctx, ox + x, (y + phase * 8) % TILE, c, w, h);
+  },
   /** The armory: steel racks with the lights on, a tag on everything, and a scanner line that goes down the wall. */
   armory(ctx, phase, ox) {
     px(ctx, ox, 0, '#30303c', TILE, TILE);

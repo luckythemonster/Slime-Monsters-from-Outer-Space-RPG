@@ -11,9 +11,10 @@
 //     "tabs":    [{ "id", "chapter", "name", "from", "line", "held": "<condition>", "done": "<condition>"?, "item"? }],
 //     "credits": [{ "chapter", "item", "text" }] }
 // A tab is held when its `held` condition is true, or when its `item` is in the bag. A credit is held when its
-// key item is in the bag.
+// key item is in the bag. A tab's `line` may count something (`{var:…}`, engine/TextVars.js).
 import { evaluate } from './Conditions.js';
 import { ledgerTotals } from './Stats.js';
+import { expandVars } from './TextVars.js';
 
 const truthy = (cond, state) => {
   if (cond === undefined || cond === null || cond === '') return false;
@@ -33,7 +34,7 @@ export function tabsPage(state, data) {
   const def = data || {};
   const tabs = (def.tabs || [])
     .filter((t) => truthy(t.held, state) || has(state, t.item))
-    .map((t) => ({ id: t.id, chapter: t.chapter || 0, name: String(t.name || t.id), from: String(t.from || ''), line: String(t.line || ''), done: truthy(t.done, state) }))
+    .map((t) => ({ id: t.id, chapter: t.chapter || 0, name: String(t.name || t.id), from: String(t.from || ''), line: expandVars(String(t.line || ''), state), done: truthy(t.done, state) }))
     .sort((a, b) => a.chapter - b.chapter);
   const total = Math.max(0, def.chapters | 0);
   const credits = [];

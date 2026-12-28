@@ -11,6 +11,7 @@
 // them in, and confirm on open floor stands them up again. Before that only a script turns it on and off.
 //
 // The rules are pure. `GapGlints` draws the twinkle on the gaps while the verb is Lucky's.
+import { leaderOf } from './Party.js';
 import { TILE, DEPTH } from '../config.js';
 
 /** The flag that says the leader is a puddle. */
@@ -24,7 +25,7 @@ export const isPuddle = (state) => !!(state && state.flags && state.flags[PUDDLE
 
 /** True when the leader can pour themself: Lucky, with the node. */
 export function canPour(state) {
-  const m = state && state.party ? state.party.members[0] : null;
+  const m = leaderOf(state);
   return !!m && m.id === 'lucky' && (m.nodes || []).includes(PUDDLE_NODE);
 }
 

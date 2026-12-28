@@ -9,6 +9,7 @@ Everything story for Chapter 8 lives here: the beats, the build plan, the sidequ
 
 **Beats**
 1. Kurt sits in the wreckage playing a dirge so dense it is pulling the planet back together. He does not look up. The planet is Minnesota: the half-planet forming around him is home, and what the band sets down on the slow beat is standing in Chapter 10 *(canon, Lucky)*.
+   Somebody is already subdividing it: stakes, signs and porch lights that fight, and THE MODEL HOME *(new)*. This close to him the slowest goes first.
 2. *Boss.*
 3. Kurt stops. "HE SAID. GOD WANTED." Diego: "Man, God doesn't do real estate." *(new)* Kurt's tooth-radio: Lucky's Dad announcing Laserstein's "arrest" and a "Laserstein–Slime conspiracy." The band is wanted.
 4. Kurt kneels. The band climbs onto his shoulder; the shuttle is bungeed to his back. His chord folds gravity around them: **he is the airship.**
@@ -37,7 +38,7 @@ Everything story for Chapter 8 lives here: the beats, the build plan, the sidequ
 
 | Ch | Sidequest | What you do | Pays |
 |---|---|---|---|
-| 8 | PUT IT BACK | The planet is re-forming around Kurt. Landmarks drift past. Set each one down on the slow beat, or let it go. What is set down is standing in Chapter 10. | what Chapter 10 looks like |
+| 8 | PUT IT BACK | The planet is re-forming around Kurt. Landmarks drift past. Set each one down on the slow beat, or let it go. What is set down is standing in Chapter 10. The seven *(canon, Lucky)*: the light rail platform, the Hard Luck Café, Extreme Noise, City Sound, the apartment building, Zerkel Pit and a WORK IS LOVE billboard. | what Chapter 10 looks like |
 | 8 | THE VFW | *(canon, Lucky)* Below. | the chop fight; crowd; David |
 
 **LINER NOTES.** This chapter's BASS: DALE NIXON credit, proposed: the VFW's wall of signed setlists. The thread is in the bible, "Sidequests".

@@ -312,6 +312,15 @@ export class AudioEngine {
 
   get musicThin() { return this._thin; }
 
+  /**
+   * Leave named voices out of whatever is playing now, whatever the room has thinned (the duel in Chapter 8: a voice for
+   * each part the band got right). It does not carry over to the next song.
+   */
+  setMusicMute(names = []) {
+    if (this.current && this.current.seq) this.current.seq.setMuted([...new Set([...this._thinned(this.current.seq.song), ...(names || [])])]);
+    return this;
+  }
+
   _thinned(song) {
     return song && Array.isArray(song.thin) ? song.thin.slice(0, this._thin) : [];
   }

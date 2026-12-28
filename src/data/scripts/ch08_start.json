@@ -1,8 +1,105 @@
 {
   "ch08_start": [
-    { "camera": { "fade": "out", "ms": 300 } },
-    { "caption": "CHAPTER 8\nTHE GOLEM'S\nGRIEF", "ms": 2400, "style": "flyer" },
-    { "caption": "TO BE CONTINUED", "ms": 1800 },
-    { "title": true }
+    { "camera": { "fade": "out", "ms": 300} },
+    { "music": null},
+    { "set": { "chapter": 8, "flags.ch8Started": true, "vars.ch08SaveBase": "vars.saveCount", "vars.ch08_down": 0, "vars.ch08_gone": 0 } },
+    { "party": { "heal": true} },
+    { "run": "ch08_newsreel" },
+    { "teleport": { "map": "ch08_shuttle", "x": 8, "y": 4, "facing": "up", "fade": false} },
+    { "run": "ch08_heading" }
+  ],
+
+  "ch08_newsreel": [
+    { "newsreel": "start" },
+    { "newsreel": { "card": "THE VANGUARD REEL.", "ms": 900} },
+    { "music": { "id": "ch07_newsreel", "cut": true} },
+    { "wait": 1100},
+    { "newsreel": { "card": "NUMBER TWO.", "ms": 1500} },
+    { "newsreel": { "card": "PLANET MINNESOTA: MISSING.", "ms": 1600} },
+    { "newsreel": { "shot": "ch07_field", "at": [20, 13], "to": [25, 13], "ms": 2400, "without": ["phoenix", "diego", "shannon", "sticky", "bajonka"]} },
+    { "say": "It's not missing. It's everywhere.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "newsreel": { "card": "OFFICIALS REPORT NO SURVIVORS OF NOTE.", "ms": 1600} },
+    { "newsreel": { "shot": "ch07_shuttle", "at": [10, 7], "to": [12, 7], "ms": 2600, "without": ["bajonka", "bajonka_waits", "sandwiches", "promoter", "mike"], "with": [
+      { "id": "eat_lucky", "sprite": "lucky", "x": 9, "y": 8, "facing": "down" },
+      { "id": "eat_phoenix", "sprite": "phoenix", "x": 11, "y": 8, "facing": "down" },
+      { "id": "eat_diego", "sprite": "diego", "x": 13, "y": 8, "facing": "down" },
+      { "id": "eat_tray", "sprite": "obj_sandwiches", "x": 11, "y": 9, "w": 2 }
+    ] } },
+    { "say": "Of note.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "if": "vars.ch08_noScrap", "then": [], "else": [
+      { "newsreel": { "card": "WANTED FOR THEFT OF PLANET: {var:scrap} COUNTS.", "ms": 1800} },
+      { "say": "That was on the ground.", "who": "lucky", "portrait": "lucky_resolve" },
+      { "say": "My brain thinks there was no ground.", "who": "phoenix" }
+    ] },
+    { "newsreel": { "card": "IN SPORTS.", "ms": 2600} },
+    { "music": { "id": null, "cut": true} },
+    { "sfx": "film_burn" },
+    { "newsreel": "burn" },
+    { "card": { "lines": ["CHAPTER 8", "THE GOLEM'S GRIEF"], "pattern": "space", "tilt": -4, "ms": 3600, "skipAfter": 1200} }
+  ],
+
+  "ch08_heading": [
+    { "setEntity": { "id": "diego", "x": 10, "y": 2, "facing": "up" } },
+    { "setEntity": { "id": "phoenix", "x": 7, "y": 5, "facing": "up" } },
+    { "setEntity": { "id": "sticky", "x": 12, "y": 10, "facing": "up" } },
+    { "camera": { "pan": { "x": 160, "y": 112, "ms": 10} } },
+    { "music": "ch08_dirge" },
+    { "camera": { "fade": "in", "ms": 900} },
+    { "wait": 900},
+    { "insert": { "sprite": "obj_window_core", "text": "The window. A mailbox. Half a bus shelter. A canoe. All of it is going left." } },
+    { "face": { "who": "player", "dir": "left" } },
+    { "say": "We're not steering.", "who": "shannon" },
+    { "say": "She has the wheel. She lets go of it. Nothing changes.", "who": "narrator" },
+    { "wait": 700},
+    { "say": "It's him. He's got one chord and he's pulling.", "who": "diego" },
+    { "face": { "who": "phoenix", "toward": "diego" } },
+    { "face": { "who": "player", "toward": "diego" } },
+    { "say": "Pulling what?", "who": "phoenix" },
+    { "face": { "who": "diego", "dir": "down" } },
+    { "say": "Home, man.", "who": "diego" },
+    { "wait": 1200},
+    { "face": { "who": "diego", "dir": "up" } },
+    { "insert": { "sprite": "obj_window_core", "frame": 1, "text": "A curve of ground, with a road on it. The road goes to the edge and stops." } },
+    { "move": { "who": "sticky", "to": { "x": 12, "y": 3, "first": "y" } } },
+    { "face": { "who": "sticky", "toward": "diego" } },
+    { "wait": 400},
+    { "say": "Sticky holds out a hand for the Strat.", "who": "narrator" },
+    { "face": { "who": "diego", "dir": "right" } },
+    { "wait": 1100},
+    { "say": "Diego looks at him. Then he looks at it. Then he gives it over.", "who": "narrator" },
+    { "move": { "who": "sticky", "to": { "x": 12, "y": 8, "first": "y" } } },
+    { "face": { "who": "sticky", "dir": "down" } },
+    { "sfx": "hammer" }, { "wait": 500},
+    { "sfx": "hammer" }, { "wait": 500},
+    { "sfx": "sparks" }, { "camera": { "flash": 90, "color": "#f8f8f8" } },
+    { "sfx": "hammer" }, { "wait": 700},
+    { "move": { "who": "sticky", "to": { "x": 12, "y": 3, "first": "y" } } },
+    { "face": { "who": "sticky", "toward": "diego" } },
+    { "say": "It comes back with a weld down the middle.", "who": "narrator" },
+    { "weld": { "mark": "diego" } },
+    { "say": "...It's heavier.", "who": "diego" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "set": { "flags.ch08_strat": true} },
+    { "refresh": true},
+    { "camera": { "follow": "player" } },
+    { "save": { "auto": true} }
+  ],
+
+  "ch08_save_shuttle": [
+    { "sfx": "sneeze" },
+    { "say": "Bajonka holds out the clipboard.", "who": "narrator" },
+    { "save": { "prompt": "INITIAL HERE. THE GALLEY IS CLOSED." } }
+  ],
+
+  "ch08_hatch_shut": [ { "say": "The hatch. It is still outside out there.", "who": "narrator" } ],
+  "ch08_window": [ { "say": "Everything is going the same way. So is the window.", "who": "narrator" } ],
+  "ch08_wheel": [ { "say": "The wheel. It turns fine. That is all it does.", "who": "narrator" } ],
+  "ch08_forge": [ { "say": "Sticky's forge. Still warm.", "who": "narrator" } ],
+  "ch08_chair": [ { "say": "A folding chair. The Committee is out of session.", "who": "narrator" } ],
+  "ch08_whiteboard": [ { "say": "AGENDA. 1: THE AGENDA. Somebody has added 2: LEFT.", "who": "narrator" } ],
+  "ch08_cork": [ { "say": "FALL SOFTBALL: CANCELED, PLANET. Under it, a sign-up sheet for spring.", "who": "narrator" } ],
+  "ch08_shannon_wheel": [
+    { "if": "!flags.ch08_strat", "then": [ { "say": "Don't look at me. Look at the window.", "who": "shannon" }, { "end": true} ] },
+    { "say": "I'll stay with the shuttle. Somebody has to pretend to drive it.", "who": "shannon" }
   ]
 }

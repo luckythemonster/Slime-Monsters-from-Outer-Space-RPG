@@ -1,0 +1,205 @@
+{
+  "id": "ch08_shuttle",
+  "name": "The Committee's shuttle",
+  "tileset": "space",
+  "music": "ch08_dirge",
+  "ambient": null,
+  "battleBackground": "space",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge",
+    "o": "shuttle_floor",
+    "q": "shuttle_wall",
+    "n": "shuttle_window",
+    "k": "shuttle_cork",
+    "u": "shuttle_counter"
+  },
+  "layers": {
+    "ground": [
+      "....................",
+      ".qqqnqqnqqnqqkkqqqq.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooouuuu.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".qqqqqqqqooqqqqqqqq.",
+      "...................."
+    ]
+  },
+  "spawn": {
+    "x": 10,
+    "y": 6,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "!flags.ch08_strat",
+      "hint": null
+    },
+    {
+      "if": "vars.saveCount <= vars.ch08SaveBase",
+      "hint": "Save at the galley, east.",
+      "at": [
+        15,
+        6
+      ]
+    },
+    {
+      "hint": "Down the ramp. The hatch is on the south wall.",
+      "at": [
+        9,
+        11
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "whiteboard",
+      "type": "object",
+      "sprite": "obj_whiteboard",
+      "x": 1,
+      "y": 3,
+      "solid": true,
+      "w": 2,
+      "script": "ch08_whiteboard"
+    },
+    {
+      "id": "cork",
+      "type": "object",
+      "x": 13,
+      "y": 1,
+      "solid": true,
+      "w": 2,
+      "script": "ch08_cork"
+    },
+    {
+      "id": "chair_0",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 3,
+      "y": 5,
+      "solid": true,
+      "script": "ch08_chair"
+    },
+    {
+      "id": "chair_4",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 3,
+      "y": 8,
+      "solid": true,
+      "script": "ch08_chair"
+    },
+    {
+      "id": "clock",
+      "type": "object",
+      "sprite": "obj_wall_clock",
+      "x": 12,
+      "y": 1,
+      "solid": true
+    },
+    {
+      "id": "window",
+      "type": "object",
+      "x": 10,
+      "y": 1,
+      "solid": true,
+      "script": "ch08_window"
+    },
+    {
+      "id": "window_b",
+      "type": "object",
+      "x": 7,
+      "y": 1,
+      "solid": true,
+      "script": "ch08_window"
+    },
+    {
+      "id": "window_c",
+      "type": "object",
+      "x": 4,
+      "y": 1,
+      "solid": true,
+      "script": "ch08_window"
+    },
+    {
+      "id": "shannon",
+      "type": "npc",
+      "sprite": "shannon",
+      "x": 5,
+      "y": 3,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch08_shannon_wheel",
+      "member": "shannon"
+    },
+    {
+      "id": "wheel",
+      "type": "object",
+      "x": 5,
+      "y": 2,
+      "solid": true,
+      "script": "ch08_wheel"
+    },
+    {
+      "id": "forge",
+      "type": "object",
+      "sprite": "obj_forge",
+      "x": 11,
+      "y": 9,
+      "solid": true,
+      "w": 2,
+      "script": "ch08_forge"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 15,
+      "y": 6,
+      "facing": "left",
+      "script": "ch08_save_shuttle",
+      "condition": "flags.ch08_strat"
+    },
+    {
+      "id": "to_core",
+      "type": "exit",
+      "x": 9,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch08_core",
+        "x": 24,
+        "y": 37,
+        "facing": "up"
+      },
+      "condition": "flags.ch08_strat"
+    },
+    {
+      "id": "shut_door",
+      "type": "object",
+      "x": 9,
+      "y": 12,
+      "solid": true,
+      "w": 2,
+      "script": "ch08_hatch_shut",
+      "condition": "!flags.ch08_strat"
+    }
+  ]
+}

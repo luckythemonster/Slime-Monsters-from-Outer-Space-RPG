@@ -207,7 +207,10 @@ export function pathFn({ tx, ty, adjacent = false }) {
   if (avoid && avoid.map === window.__slime.state.map) for (const t of avoid.tiles) solidEnt.add(t);
   // A clause that has landed in a gap is floor (Chapter 7).
   const laid = (x, y) => (ex.clauseBlocks || []).some((b) => b.y === y && x >= b.x && x < b.x + b.n);
-  const blocked = (x, y) => x < 0 || y < 0 || x >= w || y >= h || (ex.built.solid[y * w + x] && !laid(x, y)) || solidEnt.has(`${x},${y}`);
+  // So is a piece of town that has been set down over one (Chapter 8).
+  const set = window.__slime.state.vars.ch08_set || {};
+  const roof = (x, y) => ((ex.mapDef && ex.mapDef.landmarks) || []).some((l) => set[l.id] === 'down' && x >= l.x && x < l.x + l.w && y >= l.y && y < l.y + l.h);
+  const blocked = (x, y) => x < 0 || y < 0 || x >= w || y >= h || (ex.built.solid[y * w + x] && !laid(x, y) && !roof(x, y)) || solidEnt.has(`${x},${y}`);
   const goal = (x, y) => (adjacent ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty);
   if (goal(sx, sy)) return '';
   const prev = new Map();
@@ -426,14 +429,15 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   const battleLog = [];
   let onBattleMenu = null;
   const navGrid = async (idx) => {
-    for (let k = 0; k < 8; k++) {
+    let stuck = -1;
+    for (let k = 0; k < 10; k++) {
       const p = await probe();
       const m = p.battle && p.battle.menu;
       if (!m || m.kind !== 'command' || m.state !== 'open') return;
       if (m.selected === idx) { await press('confirm'); return; }
       const cols = m.cols || 2;
-      if (m.selected % cols !== idx % cols) await press('right');
-      else await press('down');
+      // A row with one thing in it (a duel's own command) has nothing to its right: change columns on the next one.
+      if (m.selected % cols !== idx % cols && !(m.selected === stuck)) { stuck = m.selected; await press('right'); } else { stuck = -1; await press('down'); }
     }
   };
   const navBattleList = async (idx) => {

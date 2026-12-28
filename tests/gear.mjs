@@ -184,9 +184,9 @@ async function main() {
     const equipRow = await ev(() => window.__slime.services.ui.debugState().top.labels.indexOf('Equip'));
     for (let i = 0; i < equipRow; i++) await press('down');
     await press('confirm');
-    await waitMenu(1);
+    await waitMenu(2);                                        // the band, and OPTIMIZE
     await press('confirm');                                   // Lucky
-    await waitMenu(4);
+    await waitMenu(5);                                        // four slots, and OPTIMIZE
     await press('down'); await press('down');                 // INSTRUMENT, RIG, WEAR
     await press('confirm');
     await waitMenu(1);

@@ -1,7 +1,7 @@
 # Slime Monsters from Outer Space: the RPG
 
 You are building a 12-chapter SNES-style JRPG with Lucky. Chapters 1 to 7 are shipped on `main`: all of Disc 1, and the first
-chapter of Disc 2. The job now is the rest of the game, one chapter at a time. Lucky calls you Clode.
+chapter of Disc 2. Chapter 8 is built as far as Kurt standing up. The job now is the rest of the game, one chapter at a time. Lucky calls you Clode.
 
 ## Read these first, in this order
 
@@ -171,3 +171,5 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   recurs, wait for the table's choice before pressing. Do not delete the check.
 - `tests/chapter5_engine.mjs` section F lost the Audit once ("F won: 150 XP each, no money"), then passed on the rerun. The
   card hand uses an unseeded RNG, and three suites were running. If it recurs, seed the hand. Do not delete the check.
+- `tests/chapter4.mjs` missed both of its title cards once ("the card, then TWENTY-NINE DAYS LATER"), then passed on the rerun.
+  Four suites were running: the driver polls for a card and a slow machine can miss it. Run at most three suites at once.

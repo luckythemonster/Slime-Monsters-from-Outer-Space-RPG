@@ -960,6 +960,21 @@
     ],
     "listen": [
       {"do": "waves", "from": "target", "at": "actor", "shape": "flat", "color": "cyan", "w": 1, "n": 2, "ms": 260}
+    ],
+    "part_rest": [
+      {"do": "ring", "at": "actor", "color": "gray", "r0": 20, "r1": 3, "n": 1, "w": 1, "ms": 420}
+    ],
+    "part_drone": [
+      {"do": "waves", "from": "actor", "at": "stage", "shape": "flat", "color": ["cyan", "gray"], "w": 1, "n": 3, "gap": 90, "ms": 420}
+    ],
+    "part_hold": "cmd.part_drone",
+    "part_commune": [
+      {"do": "body", "move": "lean", "px": 3, "ms": 300, "with": true},
+      {"do": "throw", "art": "bubble", "arc": 8, "ms": 300}
+    ],
+    "part_slow": [
+      {"do": "body", "move": "sink", "px": 3, "ms": 360, "with": true},
+      {"do": "ring", "at": "target", "color": ["pink", "white"], "n": 2, "gap": 120, "r0": 6, "r1": 60, "ms": 420}
     ]
   },
   "impact": {
@@ -1160,6 +1175,49 @@
   },
   "foes": {
     "default": "shared.spark",
+    "survey_stake": {
+      "poke": [
+        {"do": "lunge", "ms": 130, "arc": 14, "then": [{"do": "burst", "color": ["orange", "cream"], "n": 5, "speed": 50, "ms": 160}], "back": 130}
+      ],
+      "property_line": [
+        {"do": "body", "move": "spin", "ms": 300, "with": true},
+        {"do": "wrap", "color": ["white", "orange"], "ms": 360}
+      ]
+    },
+    "for_sale_sign": {
+      "swing": [
+        {"do": "lunge", "ms": 160, "arc": 6, "then": [{"do": "slash", "color": ["red", "white"], "ms": 160}], "back": 140}
+      ],
+      "motivated": [
+        {"do": "body", "move": "shake", "px": 2, "ms": 420, "with": true},
+        {"do": "waves", "at": "party", "shape": "zig", "color": ["red", "white"], "n": 3, "gap": 70, "w": 2, "ms": 280}
+      ]
+    },
+    "porch_light": {
+      "glare": [
+        {"do": "tint", "who": "actor", "color": "yellow", "ms": 200, "with": true},
+        {"do": "beam", "color": ["yellow", "white"], "w": 8, "ms": 320},
+        {"do": "burst", "color": ["yellow", "white"], "n": 6, "speed": 40, "ms": 160}
+      ]
+    },
+    "model_home": {
+      "front_door": [
+        {"do": "shake", "px": 2, "ms": 200, "with": true},
+        {"do": "sweep", "color": "red", "core": "cream", "of": "stage", "w": 14, "ms": 240},
+        {"do": "burst", "color": ["red", "cream"], "n": 8, "speed": 60, "ms": 200}
+      ],
+      "the_tour": [
+        {"do": "beam", "at": "party", "color": ["cream", "white"], "w": 10, "ms": 320, "with": true},
+        {"do": "rise", "at": "party", "art": "bubble", "n": 3, "gap": 60, "ms": 320}
+      ]
+    },
+    "kurt_grief": {
+      "dirge": [
+        {"do": "screen", "color": "orange", "alpha": 0.22, "ms": 460, "hold": true, "with": true},
+        {"do": "shake", "px": 2, "ms": 400, "with": true},
+        {"do": "ring", "at": "actor", "color": ["orange", "gray"], "n": 3, "gap": 110, "r0": 8, "r1": 130, "w": 3, "ms": 440}
+      ]
+    },
     "drone": {
       "taser_prod": [
         {"do": "lunge", "ms": 130, "arc": 0, "then": [{"do": "static", "color": ["yellow", "white", "cyan"], "n": 26, "ms": 160}], "back": 130}

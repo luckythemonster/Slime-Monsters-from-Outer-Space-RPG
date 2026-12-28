@@ -239,9 +239,7 @@ Numbered on their own; the roadmap and the briefs cite them as "sidequest open q
 
 1. **Which of the proposals live.** *Answered (Lucky):* all of them except VALIDATION and SIDE A. Each chapter's
    spec still settles staging and pay.
-2. **Is the VFW ever required.** *Default:* optional, as taken. *Alternative:* a short stop on the critical path,
-   so every player has met David. *What changes:* about ten minutes of Chapter 8, and the unmet branch of the
-   postcard and the airlock goes away.
+2. **Is the VFW ever required.** *Answered (Lucky):* no. It is an optional stop.
 3. **The frame.** *Default:* sidequests are flyers and the log is TABS. *Alternative:* no log; each sidequest is
    found by walking into it. *What changes:* one menu page, and whether the tab is a system or a keepsake.
 4. **The Zerkel Pit Tape after Chapter 1.** *Default:* a keepsake; nothing reads it. *Alternative:* one line
@@ -361,6 +359,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   Disc 1, described wrong. Lucky argues with the cards until Chapter 11, and then does not. Chapter 7's has two
   accusations picked from what the save has done (a citation held, a turnstile jumped, a book kept), then THEY
   DESTROYED MINNESOTA!, and it asks for a report on any person who is pink *(new)*.
+  Chapter 8's has PLANET MINNESOTA: MISSING, NO SURVIVORS OF NOTE, and the SCRAP the band is carrying as counts of theft *(new)*.
 - **The neighbors.** Six or eight small faces from the Chapter 1 hub each turn up once more, somewhere they should
   not be: the Completist, the pawn clerk, the neighbor downstairs with the hole in his ceiling. The credits say
   where each one ended up. None of them comes to a gig and none of them comes for the band. Ryan is not one of
@@ -404,7 +403,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   Committee's shuttle in Chapter 7 *(new)*. Mikes VI to VIII are later in Disc 2. Nobody remarks that they are all named Mike.
 - **Blue birds early.** One of Trunk's blue robotic birds is somewhere in each Disc 2 chapter, perched and
   watching. It says one word if the player looks at it. By the Golden Throne the player has met five. Chapter 7's is
-  on the CHICAGO sign, over the lane: "SAD!" *(new)*
+  on the CHICAGO sign, over the lane: "SAD!" *(new)* Chapter 8's is on a FOR SALE sign: "SOLD!" *(new)*
 - **Second pressing.** New game plus. Stickers, credits and tapes carry over. The fights are remixed. It is the
   way to see the other branch of the rider. The band still starts broke.
 - **Click track, and a second tell.** Two options in the menu. CLICK TRACK adds an audible click to every timed
