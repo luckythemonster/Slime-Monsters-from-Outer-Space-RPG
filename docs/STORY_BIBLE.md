@@ -261,7 +261,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   The sheet is a page from a spiral notebook. At the quiet moment it opens on the chapter's three lines, the player
   moves the pen and writes one, and nobody says anything about it. It cannot be put away without a line. The quiet
   moments: after Palmer's comes down, before the van's cup holder, after the rent clears, before the case closes
-  on the first night of the thirty days, and on Day 14 in the apartment. A line that is bleeped is a black bar on
+  on the first night of the thirty days, on Day 14 in the apartment, and in the debris before Lucky gets up. A line that is bleeped is a black bar on
   the page and a censor's tone when it is written. The second Chapter 4 line is held back until Lucky says it ships,
   so that chapter offers two.
   The lines so far *(canon, Lucky; verbatim)*:
@@ -270,8 +270,11 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   - Chapter 3: "DESTRUCTION!" / "I don't know you and, no, I don't owe you a goddamn thang." / "Here comes the tickle bug!"
   - Chapter 4: "Let's get fucked up!" / "Bawitdabadibangdibangdiggydiggydiggy said the boogie said up jumped the boogie!" / "Uh oh."
   - Chapter 5: "(something that's been bleeped out)" / "Workin' hard or hardly workin'?" / "I hate my dad."
+  - Chapter 6: "Your voice" / "a loaner" / "FUUUUUCK"
   - Chapter 7: "Monsters from the dirt!" / "I ate an omelet of glass!" / "Life is fucked, so do it fucked up!"
-  - Chapter 6 and Chapters 8 to 10: not written yet.
+  - Chapter 8: "you can't bring it back" / "oh, my back!" / "I am the stone that screams."
+  - Chapter 9: "get fucked" / "get fucked up" / "I'll leave you behind."
+  - Chapter 10: "Yeah, I'd shut my bitch mouth, too" / "You're nothing to look at anyway." / "LIAR"
 - **The setlist.** *(canon, Lucky: the songs carry the real band's titles, and these seven are them.)* Monsters,
   The Eclipse of Liberation, Red Star Vanguard, Vermis Aeternus, Inflation, Spud Nothin', They Came from the Sky!
   Before a gig the player orders three or four of them on a paper plate. Each song changes its round. Monsters is

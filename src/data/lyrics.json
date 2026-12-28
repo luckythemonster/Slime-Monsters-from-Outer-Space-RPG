@@ -25,6 +25,11 @@
       { "text": "(something that's been bleeped out)", "bleep": true },
       { "text": "Workin' hard or hardly workin'?" },
       { "text": "I hate my dad." }
+    ] },
+    { "chapter": 6, "lines": [
+      { "text": "Your voice" },
+      { "text": "a loaner" },
+      { "text": "FUUUUUCK" }
     ] }
   ]
 }
