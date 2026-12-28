@@ -355,9 +355,9 @@ group('maps', (check) => {
   }
   const acts = Object.keys(enemies).filter((id) => !id.startsWith('dev_'));
   check(acts.every((id) => reviewed.has(id)), `the zine reviews every act the game has (${acts.filter((id) => !reviewed.has(id)).join()})`);
-  check((zine.issues || []).map((i) => i.chapter).join() === '1,2,3,4,5,6,7,8', 'an issue for each chapter that is built');
+  check((zine.issues || []).map((i) => i.chapter).join() === '1,2,3,4,5,6,7,8,9', 'an issue for each chapter that is built');
   const letters = (zine.issues || []).map((i) => (i.letters || []).length).join();
-  check(letters === '0,1,1,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
+  check(letters === '0,1,1,1,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
   check(zine.issues.every((i) => Object.values(i.reviews).concat((i.shows || []).flatMap((x) => [x.great, x.fine, x.rough])).every((t) => !/\bjar\b/i.test(t))), 'no review says it either');
   // Covers (docs/PROGRESSION.md "Covers"): one a chapter, from a fight that exists, played by somebody in the band. None from Dad, Kurt or Pete.
   const covers = Object.entries(readJson(path.join(DATA, 'riffs.json'))).filter(([, r]) => r.cover);

@@ -18,6 +18,12 @@
     "rate": 0,
     "pool": []
   },
+  "onEnter": [
+    {
+      "script": "ch09_bolts",
+      "condition": "flags.ch09_unit3 && !flags.ch09_bolts"
+    }
+  ],
   "legend": {
     "~": "haze",
     "-": "haze_low",

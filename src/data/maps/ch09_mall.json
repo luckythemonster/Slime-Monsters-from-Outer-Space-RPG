@@ -322,6 +322,7 @@
       "behavior": "wander",
       "radius": 2,
       "encounter": "ch09_food_court",
+      "setOnWin": "flags.cleared_ch09_food_court",
       "condition": "!flags.cleared_ch09_food_court"
     },
     {
