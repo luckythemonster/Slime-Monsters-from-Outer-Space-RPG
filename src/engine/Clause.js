@@ -11,6 +11,7 @@
 //
 // The map uses the fight's Breath (engine/Terms.js), on the member: null is full. A point comes back a second, standing
 // still, so nobody is ever stuck. Pure module (no Phaser): the drawing is in ExploreScene and ui/ClauseArt.js.
+import { leaderOf } from './Party.js';
 import { bankOf, maxBreath, BREATH_REST_MS, termsOn } from './Terms.js';
 
 export const gapsOf = (mapDef) => (mapDef && Array.isArray(mapDef.gaps) ? mapDef.gaps : []);
@@ -60,7 +61,7 @@ export function gapEnds(state, mapDef) {
 
 /** Lucky is who shouts, from the first drone on. */
 export function canShout(state) {
-  const m = state && state.party ? state.party.members[0] : null;
+  const m = leaderOf(state);
   return !!m && m.id === 'lucky' && termsOn(state.flags);
 }
 

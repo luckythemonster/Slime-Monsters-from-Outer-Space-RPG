@@ -1005,5 +1005,20 @@
     "name": "THE REPO-MECH & SALVAGE SWARM", "enemies": ["repo_mech", "salvage_bit", "salvage_bit"], "boss": true, "only": ["lucky", "phoenix", "diego", "shannon"],
     "music": "ch07_repo", "toonStart": 50, "noFlee": true, "bailReason": "It has a lien on the exit.", "fixedXp": 400, "fixedMoney": 0, "scrap": 0,
     "ringing": true, "script": "ch07_repo_mech"
+  },
+  "ch08_staking": { "name": "PHASE ONE", "enemies": ["survey_stake", "for_sale_sign", "survey_stake"], "order": "heavy", "noFlee": true, "bailReason": "Every way is his way.", "fixedXp": 60, "fixedMoney": 0, "scrap": 6, "script": "ch08_heavy" },
+  "ch08_open_house": { "name": "OPEN HOUSE", "enemies": ["porch_light", "for_sale_sign", "porch_light"], "order": "heavy", "canFlee": false, "bailReason": "They have seen you.", "fixedXp": 60, "fixedMoney": 0, "scrap": 6, "script": "ch08_heavy" },
+  "ch08_frontage": { "name": "FRONTAGE", "enemies": ["survey_stake", "porch_light", "for_sale_sign", "survey_stake"], "order": "heavy", "canFlee": false, "bailReason": "It is a cul-de-sac.", "fixedXp": 60, "fixedMoney": 0, "scrap": 6, "script": "ch08_heavy" },
+  "ch08_easement": { "name": "EASEMENT", "enemies": ["survey_stake", "porch_light"], "order": "heavy", "fixedXp": 50, "fixedMoney": 0, "scrap": 6, "script": "ch08_heavy" },
+  "ch08_setback": { "name": "SETBACK", "enemies": ["for_sale_sign", "for_sale_sign"], "order": "heavy", "fixedXp": 50, "fixedMoney": 0, "scrap": 6, "script": "ch08_heavy" },
+  "ch08_model_home": {
+    "name": "THE MODEL HOME", "enemies": ["model_home"], "boss": true, "order": "heavy", "background": "ch08_lots",
+    "noFlee": true, "bailReason": "It is showing until five.", "fixedXp": 230, "fixedMoney": 0, "scrap": 6, "script": "ch08_model_home"
+  },
+  "ch08_duel": {
+    "name": "SLUDGE DUEL II", "enemies": ["kurt_grief"], "boss": true, "order": "heavy", "background": "ch08_bowl", "music": "ch08_duel",
+    "toonStart": 50, "noFlee": true, "bailReason": "There is nowhere that isn't him.", "fixedXp": 550, "fixedMoney": 0, "scrap": 0,
+    "locks": [{"cmd": "bajonka", "reason": "She is sitting this one out."}, {"cmd": "talk", "reason": "COMMUNE. It is at the top."}],
+    "noSting": true, "musicContinue": true, "script": "ch08_duel"
   }
 }

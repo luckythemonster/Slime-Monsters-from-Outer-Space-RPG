@@ -24,6 +24,10 @@ import { services } from '../src/engine/services.js';
 import { VIOLATIONS, PAGES, CASES, STAMPS, PAGES_PER_STAMP, COUNTS, stampPage } from '../src/engine/Paperwork.js';
 import { optionRows } from '../src/ui/Options.js';
 import { evaluate } from '../src/engine/Conditions.js';
+import { BeatClock } from '../src/engine/battle/BeatClock.js';
+import { SLOW_BPM, SLOW_MS, SlowHold, armAt, armPose, chordOffset } from '../src/engine/SlowBeat.js';
+import { facedLandmark, isRoof, landmarkState, setLandmark } from '../src/engine/Landmark.js';
+import { leaderOf } from '../src/engine/Party.js';
 import { GameState } from '../src/engine/GameState.js';
 import { LEDGER_MAX, LEDGER_EARLIER, favoriteRiff, ledgerTotals } from '../src/engine/Stats.js';
 import { tabsPage, ledgerPage, dollars } from '../src/engine/Tabs.js';
@@ -924,6 +928,56 @@ group("the manual's secrets", (check) => {
   const pg = tabsPage(got, data.tabs);
   check(pg.any && pg.section13.held && pg.section13.head === 'RETURNS' && pg.section13.head[pg.section13.pink] === 'N', 'with it, the sheet is RETURNS and the N is the pink letter');
   check(pg.section13.paragraphs.filter(Boolean).length === 5 && pg.section13.paragraphs.includes('Bring all eight mikes. A claim without all eight is not heard.') && pg.section13.paragraphs.every((p) => p.split(' ').every((w) => w.length <= 30)), 'five lines of the handbook\'s print, and every word fits across the sheet');
+});
+
+group('Chapter 8: the slow beat', (check) => {
+  let now = 0;
+  const clock = new BeatClock({ bpm: SLOW_BPM, beatsPerBar: 4, now: () => now });
+  check(clock.read().barMs === SLOW_MS, 'one chord every four seconds');
+  /** Press at `down`, let go at `up`, a frame at a time. */
+  const hold = (down, up, mode = 'normal') => {
+    const h = new SlowHold({ mode, clock });
+    now = down; h.press();
+    for (; now < up; now += 16) { const r = h.tick(); if (r) return r; }
+    now = up;
+    return h.release();
+  };
+  check(hold(2500, 4000) === 'on' && hold(2500, 4000 - 179) === 'on' && hold(2500, 4000 + 179) === 'on', 'inside 180 ms either way it lands');
+  check(hold(2500, 4000 - 200) === 'early' && hold(2500, 4000 + 200) === 'late', 'outside it, it is early or late');
+  check(hold(2500, 4000 - 300, 'wide') === 'on' && hold(2500, 4000 - 340, 'wide') === 'early' && hold(2500, 4000 + 300, 'wide') === 'on', 'TIMING WIDE is 320');
+  check(hold(2500, 9000) === 'late', 'holding through it is late');
+  check(hold(2500, 2600) === 'early', 'a tap is early');
+  check(hold(3900, 4000) === 'early' && hold(3900, 8000) === 'on', 'a press on top of a chord is for the next one');
+  check(hold(100, 9000, 'auto') === 'on', 'AUTO lets go by itself');
+  { const h = new SlowHold({ mode: 'auto', clock }); now = 1000; h.press(); now = 1100; check(h.release() === null && h.tick() === null, 'and a tap on AUTO is a whole hold'); now = 4010; check(h.tick() === 'on', 'answered on the chord'); }
+  check(armAt(0) === 0 && armAt(2000) === 0 && armAt(3000) > 0.3 && armAt(3000) < 0.8 && armAt(3650) === 1 && armAt(3999) < 0.02, 'the arm goes up, and comes down on the chord');
+  check(armPose(0) === 0 && armPose(2700) === 1 && armPose(3600) === 2, 'in three poses');
+  check(chordOffset(3900) === -100 && chordOffset(120) === 120, 'how far the nearest one is');
+});
+
+group('Chapter 8: landmarks', (check) => {
+  const map = { id: 'm', landmarks: [{ id: 'a', x: 4, y: 4, w: 4, h: 4 }, { id: 'b', x: 10, y: 4, w: 4, h: 4 }] };
+  const st = state();
+  check(facedLandmark(st, map, 5, 8, 'up').id === 'a' && facedLandmark(st, map, 5, 8, 'down') === null && facedLandmark(st, map, 9, 5, 'right').id === 'b' && facedLandmark(st, map, 9, 5, 'left') === null, 'faced from the edge, and only that one');
+  check(facedLandmark(st, map, 8, 5, 'left').id === 'a' && facedLandmark(st, map, 5, 8, 'up', () => false) === null, 'from any side, and not before its time');
+  const before = st.vars.ch08_set;
+  setLandmark(st, 'a', 'down'); setLandmark(st, 'b', 'gone');
+  check(st.vars.ch08_set !== before && landmarkState(st, 'a') === 'down' && landmarkState(st, 'b') === 'gone' && landmarkState(st, 'c') === null, 'kept in the save by name');
+  check(isRoof(st, map, 4, 4) && isRoof(st, map, 7, 7) && !isRoof(st, map, 8, 7) && !isRoof(st, map, 10, 4), 'one that is down is floor; one that was let go is not');
+  check(facedLandmark(st, map, 5, 8, 'up') === null, 'and it is not asked again');
+  const back = new GameState(gameData, null).fromJSON(JSON.parse(JSON.stringify(st.toJSON())));
+  check(landmarkState(back, 'a') === 'down', 'it is there after a load');
+});
+
+group('Chapter 8: who walks in front', (check) => {
+  const st = state();
+  const first = st.party.members[0].id;
+  check(leaderOf(st).id === first, 'the first member, as ever');
+  st.vars.leader = 'nobody';
+  check(leaderOf(st).id === first, 'somebody who is not here is not in front');
+  const other = st.party.members[1];
+  if (other) { st.vars.leader = other.id; check(leaderOf(st) === other && st.party.members[0].id === first, 'the story can put another one there, and the band is in its own order'); }
+  check(leaderOf(null) === null, 'and nobody is nobody');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

@@ -23,6 +23,9 @@ import { Chatter, current as currentChatter } from '../engine/Chatter.js';
 import { BreathClock, blocksOf, breathMax, breathNow, canShout, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../engine/Clause.js';
 import { clauseOf, termsOn } from '../engine/Terms.js';
 import { GapMarks } from '../ui/GapMarks.js';
+import { SlowGround } from '../ui/SlowGround.js';
+import { leaderOf } from '../engine/Party.js';
+import { isRoof } from '../engine/Landmark.js';
 import { CLAUSE_INK, clauseBlock, clauseFloor, clauseRest } from '../ui/ClauseArt.js';
 import { GapGlints, PUDDLE_FLAG, PUDDLE_SHEET, canPour, isGap, isPuddle } from '../engine/Puddle.js';
 import { readMs } from '../ui/theme.js';
@@ -117,6 +120,8 @@ export default class ExploreScene extends Phaser.Scene {
     this.chatter = null;
     /** The lean (engine/Lean.js), or null. */
     this.lean = null;
+    /** The slow beat and what turns over the gaps (ui/SlowGround.js), or null. */
+    this.slow = null;
   }
 
   get state() { return services.state; }
@@ -202,6 +207,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.chatter = null;
     if (this.lean) this.lean.gone = true;
     this.lean = null;
+    this.slow = null;
     this.gapGlints.imgs = [];
     this.clauseBlocks = [];
     this.fx = { shake: null, objects: [] };
@@ -220,6 +226,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.clearClauses();
     if (this.beams) { this.beams.destroy(); this.beams = null; }
     if (this.lean) { this.lean.destroy(); this.lean = null; }
+    if (this.slow) { this.slow.destroy(); this.slow = null; }
     this.chatter = null;
     if (services.ui && services.ui.closeLive) services.ui.closeLive();
     for (const w of this.landed.values()) w.destroy();
@@ -249,7 +256,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.built = buildMap(this, def, this.manifest);
     for (const e of def.entities || []) if (e.type === 'exit' || e.type === 'trigger') this.zones.push(e);
 
-    const leader = this.state.party.members[0];
+    const leader = leaderOf(this.state);
     const chars = this.gameData.characters.characters;
     // A vehicle map (`"playerSheet": "van_map"`) draws the band as what it is riding in: one tile of collision,
     // whatever the frame size. Such a map also sets `"followers": false`.
@@ -337,7 +344,7 @@ export default class ExploreScene extends Phaser.Scene {
 
   /** A script changed what a member carries (`{"fieldStatus": …}`): their map sprite changes now, mid-scene. */
   refreshFieldSheet(who) {
-    const leader = this.state.party.members[0];
+    const leader = leaderOf(this.state);
     const chars = this.gameData.characters.characters;
     if (leader && leader.id === who && this.player) {
       if (this.mapDef && this.mapDef.playerSheet) return;
@@ -589,7 +596,7 @@ export default class ExploreScene extends Phaser.Scene {
   dressSheet(sheet, who) {
     if (!sheet || !who || !this.state) return sheet;
     const party = this.state.party;
-    const m = who.type === 'player' ? party.members[0] : party.get(who.id);
+    const m = who.type === 'player' ? leaderOf(this.state) : party.get(who.id);
     return m ? dressedSheet(this, this.manifest, sheet, m.equip) : sheet;
   }
 
@@ -687,6 +694,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.refreshPuddle();
     this.refreshClauses();
     this.refreshLean();
+    this.refreshSlow();
     this.refreshFollowers();
     this.refreshDeadline();
     this.refreshNoise();
@@ -806,7 +814,7 @@ export default class ExploreScene extends Phaser.Scene {
 
   /** The map's own collision: its solid tiles and its edges. */
   mapBlocked(tx, ty) {
-    return !this.built || (isSolidAt(this.built, tx, ty) && !isCovered(this.state, this.mapDef, tx, ty));
+    return !this.built || (isSolidAt(this.built, tx, ty) && !isCovered(this.state, this.mapDef, tx, ty) && !isRoof(this.state, this.mapDef, tx, ty));
   }
 
   isBlocked(tx, ty, self) {
@@ -835,7 +843,7 @@ export default class ExploreScene extends Phaser.Scene {
     const on = isPuddle(this.state);
     if (this.player && on !== this.puddleForm) {
       this.puddleForm = on;
-      const m = this.state.party.members[0];
+      const m = leaderOf(this.state);
       if (m) this.refreshFieldSheet(m.id);
     }
     const scan = !!def.beams && (!def.beams.condition || evaluate(def.beams.condition, this.state));
@@ -859,6 +867,33 @@ export default class ExploreScene extends Phaser.Scene {
     if (on && !this.lean) this.lean = new LeanField(this, def);
     else if (on) this.lean.adopt();
     else if (this.lean) { this.lean.destroy(); this.lean = null; }
+  }
+
+  /** The map is on Kurt's beat (`"slowBeat"`), or it is not. */
+  refreshSlow() {
+    const def = this.mapDef.slowBeat;
+    const on = !!def && (def === true || !def.condition || evaluate(def.condition, this.state));
+    if (on && !this.slow) this.slow = new SlowGround(this, def === true ? {} : def);
+    else if (!on && this.slow) { this.slow.destroy(); this.slow = null; }
+    if (this.slow) this.slow.refresh();
+  }
+
+  /** `{"leader": "diego"}`: somebody else walks in front. The two of them trade places where they stand. */
+  setLeader(id) {
+    const was = leaderOf(this.state);
+    this.state.vars.leader = id || null;
+    const now = leaderOf(this.state);
+    if (!this.player || !now || now === was) return;
+    const f = this.follower(now.id);
+    const at = f && f.visible && !f.shadowed ? { x: f.tileX, y: f.tileY, facing: f.facing } : null;
+    const from = { x: this.player.tileX, y: this.player.tileY, facing: this.player.facing };
+    const chars = this.gameData.characters.characters;
+    if (!this.mapDef.playerSheet) this.player.setSheet(this.playerSheet(chars[now.id] ? chars[now.id].sprite : now.id, now.id));
+    if (at) { this.player.setTile(at.x, at.y); this.player.face(at.facing); }
+    this.refreshFollowers();
+    const back = was ? this.follower(was.id) : null;
+    if (back && at) { back.setTile(from.x, from.y); back.face(from.facing); }
+    this.state.setPosition(this.mapId, this.player.tileX, this.player.tileY, this.player.facing);
   }
 
   /** Pour, or stand up. */
@@ -1038,7 +1073,7 @@ export default class ExploreScene extends Phaser.Scene {
   refreshFollowers() {
     if (!this.player || !this.mapDef) return;
     // A benched member is in the band and not in the line (`{"party": {"bench": id}}`).
-    const want = this.followersEnabled ? this.state.party.members.slice(1).filter((m) => !isBenched(this.state, m.id)).map((m) => m.id) : [];
+    const want = this.followersEnabled ? this.state.party.members.filter((m) => m !== leaderOf(this.state) && !isBenched(this.state, m.id)).map((m) => m.id) : [];
     for (const f of [...this.followers]) {
       if (want.includes(f.memberId)) continue;
       if (this.entities.get(f.memberId) === f) this.entities.delete(f.memberId);
@@ -1167,6 +1202,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.updateUnderBox(inControl);
     if (this.beams) this.beams.update(delta, inControl);
     if (this.lean) this.lean.update(delta, inControl);
+    if (this.slow) this.slow.update(inControl);
     // A clock that has reached its floor runs its script, once the player is standing on a tile.
     if (this.floorScript && inControl && !this.inputLocked && !this.player.moving) { const id = this.floorScript; this.floorScript = null; this.runner.run(id); return; }
     const frozen = this.inputLocked;
@@ -1202,6 +1238,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (!only && isPuddle(this.state)) return this.puddleInteract(tx, ty);
     if (!only && this.pourInto(tx, ty)) return true;
     if (!only && this.shoutInto()) return true;
+    if (!only && this.slow && this.slow.take()) return true;
     for (const e of this.entities.values()) {
       if (e === this.player || e.type === 'follower' || !e.occupies(tx, ty)) continue;
       if (only === 'script') {
@@ -1213,6 +1250,7 @@ export default class ExploreScene extends Phaser.Scene {
       if (e.def.script) { this.answer(e); return true; }
       if (e.type === 'save') { this.runSave(e); return true; }
     }
+    if (!only && this.slow && this.slow.listen()) return true;
     return false;
   }
 
@@ -1489,7 +1527,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (!encounter) { console.error(`[explore] unknown encounter "${encounterId}"`); return 'win'; }
     services.ui.closeAll();
     // A puddle cannot fight. With the verb Lucky stands up first, if it is their fight.
-    const inIt = !encounter.only || encounter.only.includes((this.state.party.members[0] || {}).id);
+    const inIt = !encounter.only || encounter.only.includes((leaderOf(this.state) || {}).id);
     if (inIt && isPuddle(this.state) && canPour(this.state) && !this.inGap()) this.setPuddle(false);
     audioCall('sfx', 'kraaang');
     await services.ui.fade('out', scaleMs(200));

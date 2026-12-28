@@ -5883,5 +5883,224 @@ group('Chapter 7: what the fights cost', (check) => {
   }
 });
 
+// ---- Chapter 8 (docs/chapters/CH08_DESIGN.md "Battles") ------------------------------------------------------------
+const CH8_START = readJson(path.join(ROOT, 'tests', 'fixtures', 'ch08_start.json'));
+/** The Chapter 7 full-clear save at a level, with no pedals and only the nodes everybody is given. */
+function ch8State({ level = 23, flags = {}, vars = {} } = {}) {
+  const gs = new GameState({ characters, items, equipment, start }, null).newGame();
+  gs.fromJSON(JSON.parse(JSON.stringify(CH8_START)));
+  for (const c of gs.party.members) { c.level = level; c.xp = characters.xpTable[level - 1]; c.nodes = c.nodes.filter((n) => ['puddle', 'resolve', 'four_notes'].includes(n)); }
+  gs.vars.cover = null; gs.vars.board = {};
+  Object.assign(gs.flags, flags); Object.assign(gs.vars, vars);
+  gs.party.healAll();
+  return gs;
+}
+const ch8Fight = (id, { state = ch8State(), rng = makeRng(3), difficulty = 'normal' } = {}) => buildBattle({ state, data: ch8Data, encounterId: id, rng, difficulty });
+const ch8Data = { ...data, shops: {} };
+const ch8Weak = (m) => m.targetable('enemy').reduce((a, b) => (b.hp < a.hp ? b : a));
+/** Somebody under `at` of their HP is looked after, by Diego or out of the bag. */
+function ch8Care(m, actor, at = 0.4) {
+  const hurt = m.living('party').sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+  if (hurt.hp >= hurt.maxHp * at) return null;
+  if (actor.id === 'diego' && actor.amp >= 4) return { cmd: 'riff', riff: 'positive_vibration', target: hurt.uid };
+  const f = m.usableItems().find((x) => !x.disabled && x.effect && (x.effect.hp || x.effect.hpPct || x.effect.hpPctAll));
+  return f ? { cmd: 'item', item: f.id, target: hurt.uid } : null;
+}
+function ch8Riff(m, actor) {
+  const t = ch8Weak(m);
+  const all = data.riffs;
+  const r = m.riffMenu(actor.uid).filter((x) => !x.disabled && all[x.id] && all[x.id].pow && !all[x.id].grid && all[x.id].target === 'enemy' && !all[x.id].timed && x.id !== 'guitar_swing').sort((a, b) => all[b.id].pow - all[a.id].pow)[0];
+  return r ? { cmd: 'riff', riff: r.id, target: t.uid } : { cmd: 'strum', target: t.uid };
+}
+const ch8Strum = (m) => ({ cmd: 'strum', target: ch8Weak(m).uid });
+const ch8Big = (m, a) => ch8Care(m, a) || ch8Riff(m, a);
+/** The same player who has not noticed that TEMPO DOWN opens the door sooner: Phoenix never slows it. */
+const ch8NoSlow = (m, a) => ch8Care(m, a) || (a.id === 'phoenix' ? { cmd: 'strum', target: 'model_home' } : ch8Riff(m, a));
+/** The duel: `acc` of 100 slow beats land, `brute` of 100 turns are a riff instead, `slip` of 100 RESTs are played. */
+const ch8Parts = ({ acc = 80, brute = 0, slip = 5 } = {}) => (m, a) => {
+  if (brute && m.rng.chance(brute)) return ch8Big(m, a);
+  const c = a.id === 'sticky' ? null : ch8Care(m, a, 0.35);
+  if (c) return c;
+  return { cmd: 'part', timing: m.rng.chance(acc) ? 'on' : 'late', pressed: m.rng.chance(slip) };
+};
+function ch8Run(m, policy) {
+  if (m.round === 0) m.start();
+  for (let g = 0; g < 1500 && !m.ended && m.round < 50; g++) {
+    const t = m.advance();
+    if (!t) break;
+    if (t.prompt) { t.prompt.resolve(0); continue; }
+    if (!m.act(t.actor.uid, t.needsInput ? policy(m, t.actor) : m.decide(t.actor))) m.act(t.actor.uid, { cmd: 'tune' });
+  }
+  return m;
+}
+
+group('Chapter 8: slowest first', (check) => {
+  const speeds = (m) => m.order.map((u) => m.find(u));
+  const m = ch8Fight('ch08_staking', { rng: calmRng }); m.start();
+  const spd = speeds(m).map((c) => m.eff(c).spd);
+  check(spd.every((s, i) => i === 0 || s >= spd[i - 1]), `with no luck in it the order is slowest to fastest (${spd.join()})`);
+  check(m.heavy && speeds(m)[0].id !== 'lucky' && ofType(m, 'toast').some((e) => e.text === 'HEAVY. The slowest goes first.'), 'and the first fight says so');
+  const again = ch8Fight('ch08_frontage', { rng: calmRng, state: ch8State({ flags: { ch08_heavyTip: true } }) }); again.start();
+  check(!ofType(again, 'toast').some((e) => /HEAVY/.test(e.text)), 'once');
+  const ordinary = model({ party: [seed('lucky', 5), seed('phoenix', 5)], enemyIds: ['drone'], rng: calmRng }); ordinary.start();
+  const heavy = model({ party: [seed('lucky', 5), seed('phoenix', 5)], enemyIds: ['drone'], rng: calmRng, encounter: { order: 'heavy' } }); heavy.start();
+  check(!ordinary.heavy && ordinary.order[0] !== heavy.order[0] && ordinary.order.slice().sort().join() === heavy.order.slice().sort().join(), 'any other fight is as it was');
+  // A tie goes to the band, either way up.
+  const tie = (order) => { const t = model({ party: [seed('lucky', 5)], enemyIds: ['drone'], rng: calmRng, encounter: { order } }); t.find('drone').spd = t.find('lucky').spd; t.start(); return t.order[0]; };
+  check(tie(undefined) === 'lucky' && tie('heavy') === 'lucky', 'a tie goes to the band');
+  const slow = ch8Fight('ch08_model_home', { rng: calmRng }); slow.start();
+  const h = slow.find('model_home');
+  const before = slow.order.indexOf(h.uid);
+  slow.inflict(h, 'TEMPO_DOWN', 3);
+  check(slow.rollOrder().indexOf(h.uid) < before, 'TEMPO DOWN on it sends it to the front');
+  const d = ch8Fight('ch08_duel', { rng: makeRng(9) }); d.start();
+  check(d.order.at(-1) === 'kurt_grief', 'and Kurt is the last thing in a round, slow as he is');
+});
+
+group('Chapter 8: THE MODEL HOME', (check) => {
+  const m = ch8Fight('ch08_model_home', { rng: calmRng }); m.start();
+  const h = m.find('model_home');
+  check(h.def === 110 && !h.open, 'it starts shut');
+  let seen = null;
+  for (let g = 0; g < 40 && m.round === 1; g++) {
+    const t = m.advance();
+    if (t.actor.uid === h.uid) seen = [h.def, h.open];
+    m.act(t.actor.uid, t.needsInput ? { cmd: 'tune' } : m.decide(t.actor));
+  }
+  check(seen && seen[0] === 0 && seen[1] === true, 'on its own turn it opens');
+  while (m.round === 1) { const t = m.advance(); if (m.round > 1) break; m.act(t.actor.uid, { cmd: 'tune' }); }
+  check(h.def === 110 && !h.open, 'and at the top of the next round it is shut');
+  const sure = ch8Fight('ch08_model_home', { rng: failRng }); sure.start();
+  const never = model({ party: [seed('phoenix', 20)], enemyIds: ['drone'], rng: failRng }); never.start();
+  sure.applyMove(sure.find('phoenix'), { id: 'root_note', ...data.riffs.root_note }, [sure.find('model_home')], 'riff');
+  never.applyMove(never.find('phoenix'), { id: 'root_note', ...data.riffs.root_note }, [never.find('drone')], 'riff');
+  check(!hasStatus(never.find('drone'), 'TEMPO_DOWN'), 'on bad luck a Root Note slows nobody');
+  const hit = sure.events.filter((e) => e.type === 'damage').at(-1);
+  check(hit.miss || hasStatus(sure.find('model_home'), 'TEMPO_DOWN'), 'and still slows the house');
+});
+
+group('Chapter 8: SLUDGE DUEL II', (check) => {
+  const duel = (o = {}) => { const m = ch8Fight('ch08_duel', { rng: calmRng, ...o }); m.start(); return m; };
+  const turn = (m, who) => { m.order = [who, 'kurt_grief']; m.turnIndex = -1; m.find(who).acted = false; return m.advance(); };
+  const part = (m, who, a = {}) => { turn(m, who); return m.act(who, { cmd: 'part', ...a }); };
+  const planet = (m) => m.stageBars.right.value;
+  const said = (m, from = 0) => m.events.slice(from).filter((e) => e.type === 'say' || e.type === 'text').map((e) => e.text);
+  // What he starts with.
+  for (const [dealt, hp] of [[0, 6000], [1000, 5600], [9000, 4500]]) for (const difficulty of ['easy', 'normal', 'hard']) {
+    const m = duel({ difficulty, state: ch8State({ vars: { ch06_dealt: dealt } }) });
+    check(m.find('kurt_grief').hp === hp && m.find('kurt_grief').maxHp === 6000, `${dealt} dealt in Chapter 6: ${hp} on ${difficulty}`);
+    check(said(m).includes('That part was us, man.') === dealt > 0, 'and Diego says so, if there was any');
+  }
+  // The parts are first in each window and cost nothing.
+  {
+    const m = duel();
+    const labels = ['sticky', 'phoenix', 'diego', 'lucky'].map((w) => m.commands(w)[0].label);
+    check(labels.join() === 'REST,DRONE,COMMUNE,SLOW BEAT', `the parts are at the top (${labels.join()})`);
+    const amp = m.party().map((c) => c.amp).join();
+    part(m, 'sticky'); part(m, 'diego'); part(m, 'lucky', { timing: 'on' });
+    check(planet(m) === 2 + 6 + 7 && m.find('kurt_grief').hp === m.find('kurt_grief').hp && m.party().map((c) => c.amp).join() === amp, `2, 6 and 7, for no AMP (${planet(m)})`);
+    const dog = m.commands('lucky').find((c) => c.id === 'bajonka');
+    check(!dog || (dog.disabled && dog.reason === 'She is sitting this one out.'), 'BAJONKA is gray');
+  }
+  // REST grows, and a press undoes it.
+  {
+    const m = duel();
+    for (const want of [2, 6, 12, 18]) { part(m, 'sticky'); check(planet(m) === want, `REST in a row: ${planet(m)}`); }
+    const hp = m.find('kurt_grief').hp;
+    part(m, 'sticky', { pressed: true });
+    check(m.find('kurt_grief').hp < hp && planet(m) === 18, 'a press plays it: Kurt is hit and nothing is added');
+    part(m, 'sticky');
+    check(planet(m) === 20, 'and the row starts over at 2');
+  }
+  // DRONE.
+  {
+    const m = duel();
+    part(m, 'phoenix'); part(m, 'lucky', { timing: 'on' });
+    check(m.stageBars.right.value === Math.round(10.5), `half again under the drone (${planet(m)})`);
+    m.endRound(); m.beginRound();
+    check(m.commands('phoenix')[0].label === 'HOLD', 'the round after, the row reads HOLD');
+    for (let i = 0; i < 3; i++) { m.endRound(); m.beginRound(); }
+    check(m.commands('phoenix')[0].label === 'DRONE', 'and four rounds on it is DRONE again');
+  }
+  // COMMUNE hears nothing after a hit, and says each line once.
+  {
+    const m = duel();
+    turn(m, 'phoenix'); m.act('phoenix', { cmd: 'strum', target: 'kurt_grief' });
+    const at = m.events.length;
+    part(m, 'diego');
+    check(planet(m) === 0 && said(m, at).includes("He can't hear you. It's the volume."), 'somebody was too loud');
+    const lines = (o) => { const d = duel(o); const out = []; for (let i = 0; i < 6; i++) { const f = d.events.length; part(d, 'diego'); out.push(said(d, f)[0]); } return { out, d }; };
+    const a = lines({}), b = lines({ state: ch8State({ flags: { ch06_talkedKurt: true, ch08_hasRecord: true } }) });
+    check(a.out[0] === "Hey, man. It's us." && !a.out.includes('We have your record, man.') && a.out[3] === a.out[4], 'with nothing said before and no record');
+    check(b.out[0] === "It's a good chord. It's just carrying a lot." && b.out[1] === 'We have your record, man.' && planet(b.d) === 6 * 7, 'with both: a line shorter, a line longer, and the record counts twice');
+    check(b.out.at(-1) === "Nobody told you God wanted it, man. A guy with a yacht did.", 'the last one is about the yacht');
+  }
+  // The dirge falls by a fifth for each part, and four right mend him.
+  {
+    const pow = (n) => { const m = duel(); const go = [['sticky', {}], ['phoenix', {}], ['diego', {}], ['lucky', { timing: 'on' }]].slice(0, n); for (const [w, a] of go) part(m, w, a); m.hook('onTurnStart', m.find('kurt_grief')); return m.find('kurt_grief').skills.dirge.pow; };
+    check([0, 1, 2, 3, 4].map(pow).join() === '90,72,54,36,18', `the dirge: ${[0, 1, 2, 3, 4].map(pow).join()}`);
+    const m = duel({ state: ch8State({ vars: { ch06_dealt: 2000 } }) });
+    const hp = m.find('kurt_grief').hp;
+    for (const [w, a] of [['sticky', {}], ['phoenix', {}], ['diego', {}], ['lucky', { timing: 'on' }]]) part(m, w, a);
+    m.endRound();
+    check(m.find('kurt_grief').hp === hp + 180, 'all four right: 180 back');
+  }
+  // Two ways to lose and one to win.
+  {
+    const m = duel();
+    const k = m.find('kurt_grief'); k.hp = 1;
+    turn(m, 'lucky'); m.act('lucky', { cmd: 'strum', target: k.uid });
+    check(m.result === 'lose' && m.vars.ch08_lost === 'broke', 'his bar at nothing is a loss, and it is kept why');
+    const w = duel({ rng: makeRng(4) });
+    for (const c of w.party()) c.hp = 1;
+    ch8Run(w, () => ({ cmd: 'tune' }));
+    check(w.result === 'lose' && !w.vars.ch08_lost, 'a wiped band is an ordinary one');
+    const ok = ch8Run(duel({ rng: makeRng(5) }), ch8Parts({ acc: 100, slip: 0 }));
+    check(ok.result === 'win' && !ok.find('kurt_grief').ko && ok.rewards.xp === 550 && ok.meter === 0 && ok.vars.ch08_lost === null, `matched: won in ${ok.round}, he is still there, and Toon is at nothing`);
+    const toon = ok.events.filter((e) => e.type === 'meter').map((e) => e.value);
+    check(toon.every((v, i) => i === 0 || v <= toon[i - 1]), 'Toon only went down');
+  }
+  // What the fight says while it is being fought wrong.
+  {
+    const m = ch8Run(duel({ rng: makeRng(6) }), ch8Strum);
+    const all = said(m);
+    check(m.result === 'lose' && all.includes('My brain thinks the ground did that.') && all.includes("Man. We're standing on what you're hitting."), 'STRUM: the ground, and what they are standing on');
+  }
+});
+
+group('Chapter 8: what the fights cost', (check) => {
+  const RUNS = Number(process.env.MC_RUNS || 200);
+  const cell = (id, name, policy, { difficulty = 'normal', level = 23, vars = {} } = {}) => {
+    let wins = 0, rounds = 0, cost = 0, broke = 0;
+    for (let i = 0; i < RUNS; i++) {
+      const m = ch8Fight(id, { state: ch8State({ level, vars }), rng: makeRng(8000 + i), difficulty });
+      const pool = m.party().reduce((n, c) => n + c.maxHp, 0);
+      ch8Run(m, policy);
+      if (m.vars.ch08_lost === 'broke') broke++;
+      if (m.result !== 'win') continue;
+      wins++; rounds += m.round;
+      cost += ((pool - m.party().reduce((n, c) => n + (c.ko ? 0 : c.hp), 0)) * 100) / pool;
+    }
+    const out = { cell: `${id}: ${name} (${difficulty})`, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), brokePct: Math.round((broke * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, hpCostPct: wins ? Math.round(cost / wins) : null };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch8', ...out })}\n`);
+    return out;
+  };
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const hard = difficulty === 'hard';
+    for (const [id, level] of [['ch08_staking', 22], ['ch08_open_house', 22], ['ch08_easement', 22], ['ch08_setback', 22], ['ch08_frontage', 23]]) {
+      const a = cell(id, 'riffs', ch8Big, { difficulty, level }), b = cell(id, 'STRUM', ch8Strum, { difficulty, level });
+      check(a.winPct >= (hard ? 90 : 98) && b.winPct >= (hard ? 65 : 90), `${id} on ${difficulty}: ${a.winPct}%, ${b.winPct}%`);
+    }
+    const o = { difficulty };
+    const a = cell('ch08_model_home', 'riffs', ch8Big, o), b = cell('ch08_model_home', 'STRUM', ch8Strum, o), c = cell('ch08_model_home', 'riffs, never slows it', ch8NoSlow, o);
+    check(a.winPct >= 90 && b.winPct >= (hard ? 45 : 80) && c.winPct >= 90, `the Model Home on ${difficulty}: ${a.winPct}%, ${b.winPct}%, never slowed ${c.winPct}%`);
+    check(a.avgRound < c.avgRound && a.hpCostPct < c.hpCostPct, `and slowing it is worth it (${a.avgRound} rounds against ${c.avgRound})`);
+    const v = { difficulty, vars: { ch06_dealt: 3700 } };
+    const s = cell('ch08_duel', 'STRUM', ch8Strum, v), r = cell('ch08_duel', 'riffs', ch8Big, v), h = cell('ch08_duel', 'half', ch8Parts({ acc: 60, brute: 50, slip: 20 }), v), l = cell('ch08_duel', 'a riff in five', ch8Parts({ acc: 60, brute: 20, slip: 15 }), v), p = cell('ch08_duel', 'half on the beat', ch8Parts({ acc: 50, slip: 15 }), v), q = cell('ch08_duel', '80 on the beat', ch8Parts(), v);
+    check(s.winPct === 0 && r.winPct === 0, `nobody fights him and wins (${difficulty})`);
+    check(h.winPct < l.winPct && l.winPct >= (hard ? 60 : 80) && p.winPct >= (hard ? 92 : 97) && q.winPct >= 97, `matching him does (${difficulty}: ${h.winPct}, ${l.winPct}, ${p.winPct}, ${q.winPct})`);
+  }
+});
+
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);
 process.exit(failures === 0 ? 0 : 1);

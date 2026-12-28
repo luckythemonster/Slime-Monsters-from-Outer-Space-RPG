@@ -711,6 +711,12 @@ export class EventRunner {
    */
   async cmd_clause(arg) { await this.explore.showClause(arg); }
 
+  /** {"leader": "diego"}: that member walks in front from here on. {"leader": null} puts the first one back. */
+  cmd_leader(id) { this.explore.setLeader(typeof id === 'string' ? id : null); }
+
+  /** {"passing": {"sprite": "obj_garage", "ms": 7000}}: something goes by, a long way up, going north. Nobody can touch it. */
+  async cmd_passing(arg) { if (this.explore.slow) await this.explore.slow.pass(arg); }
+
   /**
    * The newsreel (ui/Newsreel.js): the game's own maps in gray, with grain on them and cards between.
    *   {"newsreel": "start"}                                       the film runs; the map it is on goes gray

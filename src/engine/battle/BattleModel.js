@@ -237,6 +237,10 @@ export class BattleModel {
     this.freeRiffs = !!encounter.freeRiffs;
     /** Locks: a command, a riff or a branch grayed for this fight, each with its reason (see `lockFor`). */
     this.locks = (encounter.locks || []).map((l) => ({ ...l }));
+    /** `"order": "heavy"` (CH08_DESIGN.md "Slowest first"): the running order is read from the bottom. */
+    this.heavy = encounter.order === 'heavy';
+    /** Fight-only commands a script puts at the top of a member's window, by uid (`setPart`). */
+    this.parts = {};
     /** Two bars on the lip of the stage that a script owns (the Dome's SHIELD and DONENESS), by side. */
     this.stageBars = {};
     // A line under the SETLIST a script owns: `{ text, struck }` (the Dome's next course), or null.
@@ -348,7 +352,7 @@ export class BattleModel {
     // A bar in place of HP (the Great Tuber's INSECURITY): nothing does damage, and a hit is an event for the script.
     // `traits.noHealth` (the Tall Guitarist): no HP and no bar. Hits show what they would have done, in gray.
     const noHp = !!def.bar || !!(def.traits && def.traits.noHealth);
-    stats.hp = noHp ? 1 : scaleEnemyHp(stats.hp, this.difficulty);
+    stats.hp = noHp ? 1 : def.traits && def.traits.sameHp ? stats.hp : scaleEnemyHp(stats.hp, this.difficulty);
     const dup = this.combatants.filter((c) => c.side === 'enemy' && c.id === id).length;
     const uid = over.uid || (dup === 0 ? id : `${id}_${dup + 1}`);
     // TALK works on the enemy's bar. An enemy with HP and a `talk` record gets a bar of its own (the Tomato's PRIDE).
@@ -728,6 +732,9 @@ export class BattleModel {
         ? { id: 'talk', label: 'TALK', disabled: this.targetable('enemy').length === 0, reason: 'Nobody to talk to.' }
         : { id: 'bail', label: 'BAIL', disabled: this.noFlee, reason: this.bailReason },
     ];
+    // The part this fight wants from them, first in the window.
+    const part = this.parts[c.uid];
+    if (part) list.unshift({ id: 'part', label: part.label, desc: part.desc || '', part: part.id, glow: !!part.glow, disabled: !!part.disabled, reason: part.reason || '' });
     // A lock says why, and its reason wins over an ordinary one ("no items").
     for (const e of list) { const why = this.lockFor(c, { cmd: e.id }); if (why) { e.disabled = true; e.reason = why; } }
     // BAJONKA is a seventh entry, drawn as a legend on the edge of Lucky's window and opened with cancel.
@@ -1111,7 +1118,9 @@ export class BattleModel {
   rollOrder() {
     const roster = (c) => (c.side === 'party' ? ROSTER_ORDER.indexOf(c.id) : 100 + c.slot);
     const rolled = this.living().filter((c) => !(c.traits && c.traits.noTurn)).map((c) => ({ c, init: F.initiative(this.eff(c).spd, this.rng.int(0, 3)) }));
-    rolled.sort((a, b) => (b.init - a.init) || ((a.c.side === 'party' ? 0 : 1) - (b.c.side === 'party' ? 0 : 1)) || (roster(a.c) - roster(b.c)));
+    // HEAVY: the same roll, slowest first. Ties still go to the band.
+    const way = this.heavy ? -1 : 1;
+    rolled.sort((a, b) => (way * (b.init - a.init)) || ((a.c.side === 'party' ? 0 : 1) - (b.c.side === 'party' ? 0 : 1)) || (roster(a.c) - roster(b.c)));
     // Touched from behind: the enemy gets round 1 first (DESIGN "Exploration & interaction").
     if (this.ambush && this.round === 1) rolled.sort((a, b) => (a.c.side === 'enemy' ? 0 : 1) - (b.c.side === 'enemy' ? 0 : 1));
     // DRAGGING: behind the beat. Whoever carries it plays last, whatever they rolled.
@@ -1429,6 +1438,7 @@ export class BattleModel {
       case 'hush': ok = this.doHush(actor, a); break;
       case 'listen': ok = this.doListen(actor); break;
       case 'still': ok = this.doStill(actor, a); break;
+      case 'part': ok = this.doPart(actor, a); break;
       case 'skill': ok = this.doSkill(actor, a); break;
       case 'flee': this.leave(actor, 'flee'); break;
       case 'wait': this.text(a.line ? a.line.replace('{name}', actor.name) : `${actor.name} waits.`); break;
@@ -2001,6 +2011,22 @@ export class BattleModel {
     const targets = this.targetable('enemy').slice(0, 1);
     const res = this.applyMove(actor, { id: f.id, name: f.label, kind: 'riff', alwaysHit: true, ...f.move }, targets, 'finale');
     this.hook('onFinale', actor, this.dealt - before || res.best);
+    return true;
+  }
+
+  /** Give a member a fight-only command (`{ id, label, desc, input, glow }`), or change the one they have. Null takes it back. */
+  setPart(who, part) {
+    const c = this.find(who);
+    if (!c) return;
+    if (!part) { delete this.parts[c.uid]; return; }
+    this.parts[c.uid] = { ...(this.parts[c.uid] || {}), ...part };
+  }
+
+  /** The part is the script's: what it does, and whether it was right, is in its `onPart(m, actor, part, action)`. */
+  doPart(actor, a) {
+    const part = this.parts[actor.uid];
+    if (!part || part.disabled) return false;
+    this.hook('onPart', actor, part, a);
     return true;
   }
 
@@ -2777,9 +2803,9 @@ export class BattleModel {
       // Sorry About Your Divorce: every buff comes off.
       if (move.stripBuffs) for (const id of buffs(target)) { removeStatus(target, id); this.emit({ type: 'status', target: target.uid, status: id, on: false }); }
       // Math Test: more than one status at once.
-      for (const st of move.statuses || []) if (this.statusFits(st, target) && this.rng.chance(st.chance ?? 100)) this.inflict(target, st.id, st.turns);
+      for (const st of move.statuses || []) if (this.statusFits(st, target) && this.statusRolls(st, target)) this.inflict(target, st.id, st.turns);
       if (!move.pow && !move.fixed) {
-        if (move.status && this.statusFits(move.status, target) && (move.status.chance !== undefined ? this.rng.chance(move.status.chance) : true)) this.inflict(target, move.status.id, move.status.turns);
+        if (move.status && this.statusFits(move.status, target) && (move.status.chance === undefined || this.statusRolls(move.status, target))) this.inflict(target, move.status.id, move.status.turns);
         // A move that only drains AMP (a canape's Pairing Note).
         if (move.ampLoss && target.side === 'party' && this.isAlive(target) && this.changeAmp(target, -move.ampLoss) < 0 && move.ampLine) this.text(move.ampLine);
         continue;
@@ -3026,7 +3052,7 @@ export class BattleModel {
     // On the crash, a hit knocks an enemy's aim off (a lock breaks).
     if (timing === 'on' && target.lock && this.isAlive(target)) this.breakLock(target);
     // On-hit statuses.
-    if (move.status && this.isAlive(target) && this.statusFits(move.status, target) && this.rng.chance(move.status.chance ?? 100)) this.inflict(target, move.status.id, move.status.turns);
+    if (move.status && this.isAlive(target) && this.statusFits(move.status, target) && this.statusRolls(move.status, target)) this.inflict(target, move.status.id, move.status.turns);
     // Don't Hug Him: an enemy that hits Sticky with PHYS stays stuck to him.
     if (target.side === 'party' && actor.side === 'enemy' && this.isAlive(actor) && this.hasNode(target, 'dont_hug_him') && [].concat(freq).includes('PHYS')) {
       this.inflict(actor, 'STUCK', 1, `${actor.name} is stuck to ${target.name}.`);
@@ -3045,7 +3071,7 @@ export class BattleModel {
       const collared = this.equipped(actor).some((g) => g.noCritSlime === true || g.noCritSlime === actor.id);
       if (crit && actor.traits.critSlimes && !collared && target.side === 'enemy') this.inflict(target, 'SLIMED', 4);
       const inst = (this.data.equipment || {})[actor.equip.instrument];
-      if (inst && inst.onHit && target.side === 'enemy' && this.rng.chance(inst.onHit.chance)) this.inflict(target, inst.onHit.status, inst.onHit.turns);
+      if (inst && inst.onHit && target.side === 'enemy' && this.statusRolls({ id: inst.onHit.status, chance: inst.onHit.chance }, target)) this.inflict(target, inst.onHit.status, inst.onHit.turns);
     }
     return { hit: true, crit, dmg, ko };
   }
@@ -3075,6 +3101,13 @@ export class BattleModel {
   }
 
   /** `status.only` limits an on-hit status to one member (the Feral Hose's Soak only melts Phoenix). */
+  /** Whether a status with a chance lands. A target with `traits.alwaysTakes` never shrugs that one off. */
+  statusRolls(status, target) {
+    const sure = target.traits && target.traits.alwaysTakes;
+    if (sure && sure.includes(statusId(status.id))) return true;
+    return this.rng.chance(status.chance ?? 100);
+  }
+
   statusFits(status, target) {
     return !status.only || status.only === target.id || status.only === target.uid;
   }
@@ -3405,6 +3438,8 @@ export class BattleModel {
   checkEnd() {
     if (this.ended) return this.result;
     if (this.suspendEnd || this.pendingPrompt) return null; // a script is mid-sequence (The Eternity) or waiting on a choice; it finishes itself
+    // Kurt, in Chapter 8: the one enemy whose bar is not for emptying.
+    if (this.enemies().some((c) => c.ko && c.traits && c.traits.losesAtZero)) return this.finish('lose');
     if (this.living('enemy').length === 0) return this.finish('win');
     // HIDING and CONFUSED members are not standing: a band whose only upright members are behind the amp has lost.
     const controllable = this.party().filter((c) => c.controllable && !c.auto);

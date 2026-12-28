@@ -4727,5 +4727,60 @@
     },
     "ai": [{"if": "every(3)", "do": "notice", "target": "all", "weight": 1000}, {"do": "stomp", "target": "random", "weight": 1}],
     "drops": [], "dog": "ITEM: ONE DOG.", "served": "It checks its list again. NOT OURS."
+  },
+  "survey_stake": {
+    "name": "Survey Stake", "sprite": "survey_stake", "battleSprite": "survey_stake_b", "size": 32,
+    "stats": {"hp": 500, "atk": 54, "def": 20, "spd": 23}, "xp": 20, "money": 0, "weak": ["LOW"], "resist": [],
+    "scan": "My brain thinks it's very sure where that line is.",
+    "skills": {
+      "poke": {"name": "Poke", "freq": "PHYS", "pow": 70, "text": "The stake finds the exact middle of {target}."},
+      "property_line": {"name": "Property Line", "freq": "PHYS", "pow": 45, "status": {"id": "STUCK", "chance": 30, "turns": 1}, "text": "String goes around {target}. Twice."}
+    },
+    "ai": [{"do": "poke", "target": "random", "weight": 3}, {"do": "property_line", "target": "random", "weight": 1}],
+    "drops": [{"item": "half_ounce", "chance": 0.15}], "dog": false
+  },
+  "for_sale_sign": {
+    "name": "For Sale Sign", "sprite": "for_sale_sign", "battleSprite": "for_sale_sign_b", "size": 32,
+    "stats": {"hp": 460, "atk": 54, "def": 16, "spd": 14}, "xp": 20, "money": 0, "weak": ["HIGH"], "resist": [],
+    "scan": "My brain thinks it doesn't own this either.",
+    "skills": {
+      "swing": {"name": "Swing", "freq": "PHYS", "pow": 80, "text": "The sign comes round on its chain at {target}."},
+      "motivated": {"name": "Motivated", "freq": "NOISE", "pow": 45, "target": "all", "text": "MOTIVATED. MOTIVATED. MOTIVATED."}
+    },
+    "ai": [{"do": "swing", "target": "random", "weight": 3}, {"do": "motivated", "target": "all", "weight": 2}],
+    "drops": [{"item": "coffee", "chance": 0.15}], "dog": false
+  },
+  "porch_light": {
+    "name": "Porch Light", "sprite": "porch_light", "battleSprite": "porch_light_b", "size": 32,
+    "stats": {"hp": 420, "atk": 52, "def": 14, "spd": 26}, "xp": 20, "money": 0, "weak": ["NOISE"], "resist": [],
+    "scan": "My brain thinks nobody's home.",
+    "skills": {
+      "glare": {"name": "Glare", "freq": "NOISE", "pow": 60, "status": {"id": "DAZED", "chance": 25, "turns": 1}, "text": "The porch light comes on. It is on {target}."}
+    },
+    "ai": [{"do": "glare", "target": "random", "weight": 1}],
+    "drops": [{"item": "coffee", "chance": 0.1}], "dog": false
+  },
+  "model_home": {
+    "name": "THE MODEL HOME", "sprite": "model_home_b", "battleSprite": "model_home_b", "size": 96,
+    "stats": {"hp": 2000, "atk": 52, "def": 24, "spd": 20}, "xp": 230, "money": 0, "weak": [], "resist": [], "boss": true,
+    "traits": {"alwaysTakes": ["TEMPO_DOWN"]},
+    "scan": "My brain thinks it's never been cooked in.",
+    "skills": {
+      "front_door": {"name": "Front Door", "freq": "PHYS", "pow": 95, "text": "The front door, at {target}."},
+      "the_tour": {"name": "The Tour", "freq": "NOISE", "pow": 65, "target": "all", "text": "\"And this is the half bath.\""}
+    },
+    "ai": [{"if": "every(3)", "do": "the_tour", "target": "all", "weight": 1000}, {"do": "front_door", "target": "random", "weight": 1}],
+    "drops": [], "dog": "NO PETS.", "served": "It says it once. Then it lets her in."
+  },
+  "kurt_grief": {
+    "name": "KURT BREEZESTEIN", "sprite": "kurt_grief_b", "battleSprite": "kurt_grief_b", "size": 96,
+    "stats": {"hp": 6000, "atk": 56, "def": 10, "spd": 6}, "xp": 0, "money": 0, "weak": [], "resist": [], "boss": true,
+    "traits": {"actsLast": true, "losesAtZero": true, "sameHp": true, "sink": 38},
+    "scan": "My brain thinks he's not fighting us.",
+    "skills": {
+      "dirge": {"name": "Dirge", "freq": "NOISE", "pow": 90, "target": "all", "text": "The chord. All of it."}
+    },
+    "ai": [{"do": "dirge", "target": "all", "weight": 1}],
+    "drops": [], "dog": false
   }
 }
