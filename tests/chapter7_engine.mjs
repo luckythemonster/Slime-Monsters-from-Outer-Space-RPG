@@ -395,6 +395,7 @@ async function main() {
       await ev(() => {
         const g = window.__slime;
         for (const id of ['diego', 'sticky']) g.state.party.add(id);
+        g.services.ui.textInstant = false; // or the print is up for a tenth of a second
         g.explore().runner.exec([{ photo: 7, ms: 60000 }], {});
         return true;
       });

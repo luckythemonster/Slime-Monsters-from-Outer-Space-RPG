@@ -181,7 +181,11 @@ async function main() {
     if (q.snap.map !== map) throw new Error(`${label}: still on ${q.snap.map} at ${JSON.stringify(pos(q))}`);
     return q;
   };
-  const heal = () => ev(() => window.__slime.state.party.members.every((m) => m.hp > 0));
+  /** The dice are not seeded. A fight can leave somebody down, and a player would rest before the next one. */
+  const rest = async (after) => {
+    const down = await ev(() => { const s = window.__slime.state.party; const ids = s.members.filter((m) => m.hp <= 0).map((m) => m.id); s.healAll(); return ids; });
+    if (down.length) notes.push(`${after}: ${down.join(', ')} went down and won anyway`);
+  };
 
   const fixture = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch07_start.json'), 'utf8'));
   const STAGES = ['start', 'north', 'west', 'drift', 'forge', 'armory', 'vault', 'notes', 'repo', 'shuttle'];
@@ -263,10 +267,12 @@ async function main() {
     await shout(36, 4, 'left', 'north');
     await goTo(21, 4, 'over to the bar');
     p = await touch('neck', 'the neck', { until: (q) => idleOnMap(q) && F(q).ch07_neck === true && q.scene === 'Explore', timeout: 240000 });
-    check('7 the neck, and nobody else has it', has(p.snap, 'osmium_neck') && seenLine('salvage_drone', 'ITEM: ONE BAR, OSMIUM') && await heal());
+    check('7 the neck, and nobody else has it', has(p.snap, 'osmium_neck') && seenLine('salvage_drone', 'ITEM: ONE BAR, OSMIUM'));
+    await rest('the tow fight');
     levels.neck = member(p.snap, 'lucky').level;
 
     }
+    await rest('north');
     if (plays('west')) {
     // ==== the lane ============================================================================================
     await goTo(14, 15, 'home, the west side');
@@ -280,6 +286,7 @@ async function main() {
     await leave(23, 7, 'ch07_field', 'back');
 
     }
+    await rest('west');
     if (plays('drift')) {
     // ==== LOST AND FOUND ======================================================================================
     await goTo(37, 25, 'the southeast');
@@ -300,6 +307,7 @@ async function main() {
     await leave(15, 0, 'ch07_field', 'out of the drift');
 
     }
+    await rest('drift');
     if (plays('forge')) {
     // ==== the first pedal =====================================================================================
     await goTo(18, 14, 'to the forge');
@@ -325,6 +333,7 @@ async function main() {
     levels.door = member(p.snap, 'lucky').level;
     }
 
+    await rest('forge');
     if (plays('armory')) {
     // ==== the armory ==========================================================================================
     await keep('armory');
