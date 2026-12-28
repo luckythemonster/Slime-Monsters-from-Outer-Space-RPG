@@ -331,6 +331,10 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `flags.ch07_readIt`, READ | Ch 7, the shuttle | every save after | the help line is struck through |
 | `flags.ch07_firstNo` | Ch 7 on, the last page of READ (optional) | Ch 10, the rider | a second line is on the page: ONE (1) NIGHT AS A LADY |
 | `hubcap_guitar` | Ch 7, the Repo-Mech | every chapter; Ch 12 (David carries it as it is) | |
+| `vars.ch08_set` (`down`, `gone`, or nothing) | Ch 8, PUT IT BACK | Ch 10: the map | nothing counts as gone |
+| `flags.ch08_kneel` | Ch 8, the bowl | every chapter after: Kurt is the vehicle | |
+| `wanted_poster` | Ch 8, the tooth | every corkboard after | $1,399, a dollar under the pothole |
+| `red_strat_welded` on Diego | Ch 8, the first scene | WELD, from Mark I | |
 | The zine quote | Ch 8 | Ch 9 | Phoenix hid it |
 | The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |
 | The rider: yes or no | Ch 10 | Ch 11 (the ring, the salute), Ch 12 (where Bajonka sits), the summon | |
@@ -366,7 +370,6 @@ These go in the ledger above when their sidequest is taken.
 | `flags.foundNo` | Ch 1, the dollar bin | Ch 5 (she knows the band, or does not) | built |
 | Citations held | Ch 1 on | Ch 7 (clauses), Ch 10 (the dowry), Ch 12 (Phase 2) | PAST DUE, if taken |
 | Mystery 7-inch | Ch 1 | Ch 8 (one COMMUNE line) | if taken |
-| Landmarks set down | Ch 8 | Ch 10 (the map) | if taken |
 | Dale Nixon credits (key items, one a chapter) | Ch 1 to 12 | Ch 12 (Greg's case) | all twelve for the reveal |
 
 ## Decisions Lucky owes, and by when
@@ -376,7 +379,6 @@ Use the bible's Default until Lucky answers. Ask again when the chapter's spec i
 | Before | Question | Where |
 |---|---|---|
 | Ch 3 | Whether sidequests are flyers (which ones live is answered) | bible, sidequest open question 3 |
-| Ch 8 | Whether the VFW is ever required | bible, sidequest open question 2 |
 | Ch 9 | Do invoices take real money | bible 4 |
 | Ch 10 | The second boss; Ryan's one caption; where STICKY-R happens | bible 1, 2, 5 |
 | Ch 10 | Trace of Mom; backing out mid-fight; the cymbal answer; the lady in the summon | Chapter 10 brief, the rider's open questions |

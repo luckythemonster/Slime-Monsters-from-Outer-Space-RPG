@@ -76,6 +76,20 @@ mirror of Alibi playing late on purpose in the same building. *(new)*
 
 **Skipped.** Warner opens as in the bible: tracks, no cut-out, "We were Rat Fight. This was our last show. Again."
 
+### The landmarks
+
+*(new)* What the band did with each one in Chapter 8's PUT IT BACK is in `vars.ch08_set`. One that nobody touched counts as let go.
+
+| Landmark | Set down | Let go |
+|---|---|---|
+| The light rail platform | the train, under snow, still charging | cannot be let go |
+| The Hard Luck Café | open; the same coffee | a counter with no walls. Also open |
+| Extreme Noise | the store, the crate, the cat | a sign on the lot: MOVED. CAT TOO. |
+| City Sound | the hall, one door humming | one door, standing by itself, humming |
+| The apartment building | rent is due | no rent. No couch spot either |
+| Zerkel Pit | the pit | a hole. It is still the pit |
+| A WORK IS LOVE billboard | it is there, in the snow, lit | a nice view |
+
 ### ANSWERS TO 'NO.': what it pays
 
 **Pays.** The sticker ANSWERS TO 'NO.', handed over at the hydrant in Chapter 10. Proposal: the wearer cannot be
