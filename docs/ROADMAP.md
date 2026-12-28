@@ -37,9 +37,11 @@ gets built, what each chapter needs from the engine, and what has to be remember
   core with Diego in front, the seven landmarks, the Model Home, Sludge Duel II, the wanted poster, the kneel, the sky with Kurt as the
   vehicle, his shoulder, the VFW and the mix, Shannon leaving, and the feed. It ends on `flags.ch8Complete`, a save, and the next chapter.
   The band is four, on Kurt. Shannon is a frequency on a matchbook, and there is no money.
-- **In progress:** Chapter 9, "Planet California", from its spec, `docs/chapters/CH09_DESIGN.md`. Built: part one, the third newsreel to the
-  four bolts (the boulevard, the mall and the glass, the basement circuit with Kool Thing, UNIT 3). It ends on the empty billboard frame and TO BE
-  CONTINUED, with `flags.ch09_bolts` and a save. **Next:** part two, the Tower, Dad, the roof and the stinger, once part one is merged.
+- **Shipped:** Chapter 9, "Planet California", from its spec, `docs/chapters/CH09_DESIGN.md`: the third newsreel, the boulevard, the
+  mall and the glass, the basement circuit with Kool Thing, UNIT 3, the four bolts, the Tower's lobby and the ribbon, floor 37, Dad, the
+  clipping, the roof, the billboard, the count, and the first invoice. It ends on `flags.ch9Complete`, a save, and the next chapter. The band is
+  four, on Kurt's shoulder, with a billboard docked against it and no money. **Next:** Chapter 10, "Because They Suck", from its brief,
+  when Lucky says go.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
@@ -141,11 +143,13 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | Win by matching, lose by damage | Ch 8 | |
 | A mix: one bandmate up and one down each round (`mix`, `src/ui/MixStrip.js`) | Ch 8, the VFW | Ch 12, David's MIX |
 | A map that is the player's vehicle, with a button to get off (`playerSheet`, `onConfirm`) | Ch 8, the sky | every chapter after |
-| Balloons that cover the UI and must be slapped | Ch 9 (the pod-bay slap from Ch 1, grown up) | |
+| Balloons that cover the UI and must be slapped (`src/engine/battle/Balloon.js`, `src/ui/BalloonView.js`) | Ch 9, Dad (the pod-bay slap from Ch 1, grown up) | |
+| The command window on the map, taken away and given back (`rollcall`, `src/ui/RollCall.js`) | Ch 9, the roof | |
+| The count-in as a press (`count`, `src/ui/CountIn.js`) | Ch 9, the roof, and Lucky's COUNT IN in any fight | Ch 10, CALL THE CHANGE |
 | A short set: presses on the beat with no fight around them (`shortset`, `src/ui/ShortSet.js`) | Ch 9, the first two basements | |
 | Gear lent for one fight (`vars.ch09_demo`) | Ch 9, the glass at the mall | |
 | Somebody who walks beside Lucky (`"behavior": "heel"`) | Ch 9, the units | |
-| Invoices debited on screen | Ch 9 stinger | Ch 10 MISSED CUE |
+| Invoices debited on screen (`moneyTick` with `by`) | Ch 9 stinger, and REARRANGEMENT at any save after it | Ch 10 MISSED CUE |
 | CALL THE CHANGE (Lucky sets the meter each round) | Ch 10 | Ch 12 |
 | A guest party member with a fixed kit | Ch 10, Alibi | Ch 11, Sledge; Ch 12, David |
 | A person you cannot attack | Ch 10, the rider | |
@@ -174,8 +178,8 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Covers | a COVER slot on the band (`src/engine/Covers.js`, `vars.covers`, `vars.cover`); one riff per boss or rival, marked `cover` in `riffs.json`; a COVER row on the clipboard at a save | built: SIREN, SHHHH, SWING, AUDIT, DEDUCTIBLE | Ch 7 gives REPOSSESS (built), and Ch 10 gives one |
 | The pedalboard | built: `src/engine/Weld.js`, `src/ui/WeldPage.js`, `src/data/circuits.json`; WELD on the clipboard while Sticky is in the band; thirteen circuits, three spaces, order on the board | nothing | Ch 7 on: more parts, and a mark a chapter. Mark II has a second sticker slot (built) |
 | The zine (Δ TRANSMISSION) | a ZINE page on the pause menu (`src/ui/ZinePage.js`); `src/data/zine.json`, an issue a chapter: one review per enemy id, a show review per gig in three grades, the letters; `vars.zine` (`src/engine/Zine.js`) | reviews for the 76 enemies that are not dev-room ones, and every gig; Brian's letters from Ch 2. Issues 1 to 6 are written: all 76 acts, ten gigs, five letters | an issue each; Issue 7 is written; Ch 8's has a page torn out |
-| Dad reads the numbers | counters under `vars.stats` | the counters, running | Ch 9 reads them; the credits can too |
-| Kurt's riff grows | song stems that can be switched on by flag | nothing | one part a chapter, Ch 7 to 12. The first part, the four notes, is written (`ch07_four_notes`) |
+| Dad reads the numbers | counters under `vars.stats` | the counters, running | built: Ch 9's Dad reads them (`src/engine/battle/scripts/ch09.js`); the credits can too |
+| Kurt's riff grows | song stems that can be switched on by flag | nothing | one part a chapter, Ch 7 to 12. Built: the four notes (`ch07_four_notes`), the drone (`ch08_travel`), the count-in (`ch09_travel`) |
 | Clauses you can stand on | built: a map's `gaps` (`src/engine/Clause.js`) and the word bank (`src/data/terms.json`) | nothing | Ch 7, and any map with a gap |
 | The merch table | a three-way `choice` that writes `vars.merch[n]`; a crowd sprite layer per design | Ch 4 has the table (`ch04_band_table`, on the grounds) and Lot C wears the pick; Ch 5 and 6 have no gig | one design each; Ch 12's crowd wears them all |
 | The ledger | a LEDGER page on the band agreement; `vars.stats` dollars, by line | every dollar earned and spent, logged | the invoices from Ch 9 are lines on it; the credits total it |
@@ -194,7 +198,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Click track, and a second tell | two options on the pause menu; a click voice on the timing bar; a word or pattern beside each HUD color | both work in every built fight | nothing more; new colors get a tell when they are added |
 | The Mikes | `flags.mike1` to `mike8` and the count in `vars.mikes`; a name on a speaker (`mike_i` to `mike_viii`); a ninth behind `vars.mikes == 8` | Mikes I to IV, in Chapters 1 to 4 (Chapters 5 and 6 have nobody minor to be one) | Mike V, with the minutes, on the shuttle (built); Mikes VI to VIII; the ninth, named and never drawn |
 | The handbook's secrets | built: the `dial` and `knock` commands, the save run, the machine's clock, heard songs, an item that sends an enemy away (`src/engine/Secrets.js`, `docs/MANUAL_SECRETS_DESIGN.md`) | built: the form number and the thirteen knock on the Blue Line (Ch 1), Section 13 at any save point, 8:51 in Options, the price gun and JUKEBOX on the title, the special order at Extreme Noise (Ch 1) | the claim and Mike IX, with the chapter that places Mike VIII; the special order's answer at Greg's case in Ch 12 |
-| The longbox | a menu page of covers; one cover as ASCII art per chapter | six covers, issues 1 to 6 | one cover each, issues 7 to 12. Issue 7 is drawn |
+| The longbox | a menu page of covers; one cover as ASCII art per chapter | six covers, issues 1 to 6 | one cover each, issues 7 to 12. Issues 7 to 9 are drawn |
 | Phoenix's count | a counter on every `say` of Phoenix's that opens "My brain thinks" | the count, running; the shipped lines counted from the data | the credits; "I think": 1 |
 | Zerkel Pit PunX Fest II | a bill screen; every act's fight callable outside its chapter; the lot as a map | nothing, if act fights stay self-contained | after the Ch 12 credits |
 
@@ -237,9 +241,9 @@ brief also holds the beats, the sidequests and the gags, so a chapter is planned
 | 4 | Battle of the Bands | Shipped |
 | 5 | The Acoustic Embargo (Days 14–30) | Shipped |
 | 6 | Planets Collide (MIDPOINT) | Shipped |
-| 7 | The Luthier of Debris | Part one built |
-| 8 | The Golem's Grief (Sludge Duel II) |  |
-| 9 | Planet California |  |
+| 7 | The Luthier of Debris | Shipped |
+| 8 | The Golem's Grief (Sludge Duel II) | Shipped |
+| 9 | Planet California | Shipped |
 | 10 | Because They Suck |  |
 | 11 | The Epstein Protocol |  |
 | 12 | The Elephant in the Room |  |
@@ -349,7 +353,9 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `flags.ch09_unit3`, `flags.ch09_bolts` | Ch 9, UNIT 3; the walk back | the billboard, on the roof | nobody looks at the dog |
 | `flags.ch09_house3`, `metKoolThing` (optional) | Ch 9, the third basement | the lobby's crowd | $11, on time |
 | `flags.ch08_lateFee` | Ch 8, the stinger | the invoice, on the TERMS page | the amount is blank |
-| The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |
+| `clipping`, and what Phoenix did about it | Ch 9, Dad's office | Ch 10: the toll, the fence | Lucky has not forgiven Phoenix |
+| The billboard on the shoulder, and its keys | Ch 9, the stinger | Ch 11: Diego leaves in it; Ch 12: he comes back in it | WORK IS LOVE |
+| The beam core | Ch 9 (Bajonka keeps it, under the billboard's deck) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |
 | The rider: yes or no | Ch 10 | Ch 11 (the ring, the salute), Ch 12 (where Bajonka sits), the summon | |
 | MIC CHECK done | Ch 11 | Ch 12 MIGRAINE | Lucky sings either way |
 | Jammies (`chops`) and owned nodes, per member | every chapter from Ch 2 | every chapter | see `docs/PROGRESSION.md` |

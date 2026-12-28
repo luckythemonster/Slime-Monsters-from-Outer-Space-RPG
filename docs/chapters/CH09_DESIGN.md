@@ -75,11 +75,11 @@ from the data. Every map has `"encounters": { "rate": 0, "pool": [] }`.
 | `ch09_house` | Her house, and its basement | 28x24 | `interiors` | the front door | no |
 | `ch09_units` | The storage units | 26x14 | `california` | W to the boulevard | no |
 | `ch09_newsroom` | An office, for the third newsreel | 16x14 | `california` | none. The film only | no |
-| `ch09_lobby` | The Vanguard Lifestyle Tower | 28x20 | new `tower` | W to the boulevard; the elevator, N | the lost and found |
+| `ch09_lobby` | The Vanguard Lifestyle Tower | 28x20 | new `tower` | S to the boulevard; the elevator, N, behind the ribbon | the lost and found |
 | `ch09_floor37` | The thirty-seventh floor | 30x20 | `tower` | the elevator, S; Dad's door, N | the water cooler |
 | `ch09_office` | Dad's office | 20x14 | `tower` | S; the stairs to the roof | no |
 | `ch09_roof` | The roof | 26x16 | `tower`, `space` sky | none until the shot | no |
-| `ch09_console` | The beam console | 12x8 | `tower` | none. Cutscenes only | no |
+| `ch09_console` | The beam console | 16x14 | `tower` | none. Cutscenes only | no |
 
 - **`ch09_boulevard`** is one long street with no weather. Everything on it is a store, and everything in the stores is
   the same store. Eight billboards stand over it in frames. The planet is bloated and cannot afford anything: every
@@ -108,13 +108,13 @@ can walk the wrong way.
 | at the units | Walk right to UNIT 3. Press Z at the door. | the door |
 | after UNIT 3 | Walk left, back out the gate. | the gate |
 | after the bolts | Walk up the street to the Tower's front doors. | the Tower doors |
-| in the lobby | Walk up to the little stage. Press Z to plug in. | the stage |
+| in the lobby | Walk up and left, to the little stage. Press Z. | the stage |
 | after the arrest | Walk up into the elevator. | the elevator |
 | on the 37th floor | Walk up to the turnstiles. | the turnstiles |
 | past them | Walk up, between the desks. | the second fight |
 | past the desks | Walk up to the beige door. Press Z to knock. | the door |
 | after the badge | Walk right, up the stairs to the roof. | the stairs |
-| on the roof | Walk up to the edge. | the mark |
+| on the roof | Walk right, up to the edge. | the mark |
 | after the shot | Walk left, to Kurt. | Kurt's foot |
 
 - Every line fits two rows of 30 columns with NEXT: in front of it.
@@ -352,7 +352,7 @@ No music, no fight, no enemy on this map, no joke, no choice.
 ### CS9-19 `ch09_stinger` Toon 1 to 0
 
 1. The billboard comes up beside Kurt and docks against his shoulder. SPROING, once.
-2. The band photo. From above, through glass: SOMEBODY'S LUNCH BREAK, by A BEAM OPERATOR. *(new)* Bajonka is looking at the
+2. The band photo. From above, through glass: LUNCH BREAK, by A BEAM OPERATOR. *(new)* Bajonka is looking at the
    sandwich.
 3. The mail: Issue 9. No page is missing. Phoenix hands it over first.
 4. Morning. A page comes down on Lucky's amp. `insert`: INVOICE. BEAM EXTRACTION. 1 @ $5. *(brief)*
@@ -407,7 +407,7 @@ The table beats all three. The songs are not in it. Tearing the check early is s
 
 ### `ch09_dad` BOSS: DAD, "QUARTERLY PERFORMANCE REVIEW" (Toon 1)
 
-3400 HP, ATK 58, DEF 24. L27. 525 XP. `boss`, `actsLast`. Nobody covers him, and TALK is gray: "He's still talking."
+4000 HP, ATK 58, DEF 24. L27. 525 XP. `boss`, `actsLast`. Nobody covers him, and TALK is gray: "He's still talking."
 *(new)*
 
 **He never takes a swing.** At the end of the round he talks. Two balloons a round while he is above half, three below
@@ -441,7 +441,7 @@ drops to 2.
 Lucky's row. TUNE peels the balloon off your own. Diego says it in round 2 if nobody has tried it: "They're going beige,
 man. Say something nice." *(new)*
 
-**ARGUE.** It sits at the top of Lucky's command list, free, with the comeback written on it. Every one of them is a
+**ARGUE.** It sits at the top of Lucky's command list, free, and the comeback is in the strip above it. The cursor starts on STRUM. Every one of them is a
 good line. Dad heals a tenth of his HP. The first time, the row's description changes to: "He likes it. He heals." After
 the third time Phoenix says: "My brain thinks he's enjoying this." *(new)* The row stays. It never stops being
 tempting.
@@ -489,19 +489,15 @@ suck." — R., former drummer.* "Retention pulled it from a zine in Duluth. Even
 possible until this whole empire gets a migraine." Pressing it is the whole fight's one loud thing. Every balloon still on
 the screen shakes loose. The word it makes stays on the office wall. The migraine arrives.
 
-| Player, L27 | EASY | NORMAL | HARD |
+| Player, L27, won | EASY | NORMAL | HARD |
 |---|---|---|---|
-| slaps none, best riffs, supports Lucky | 100% won, 6.0 rounds, cost 23% | 71%, 9.4, 44% | 28%, 11.1, 61% |
-| slaps half, best riffs, supports Lucky | 100%, 4.6, 12% | 99%, 6.9, 22% | 96%, 9.1, 25% |
-| slaps four in five, the same | 100%, 4.2, 6% | 100%, 5.7, 10% | 100%, 7.2, 11% |
-| slaps half, STRUM only, no support | 100%, 6.8, 29% | 83%, 10.0, 53% | 58%, 12.6, 64% |
-| slaps all, STRUM only | 100%, 6.1, 1% | 100%, 8.3, 1% | 100%, 10.4, 1% |
-| slaps half, argues one turn in three | 100%, 6.5, 16% | 95%, 10.8, 30% | 78%, 13.8, 36% |
-| slaps half, argues every turn | 94%, 19.4, 32% | 2%, 24.0, 47% | 1%, 22.0, 97% |
+| slaps none, best riffs, supports Lucky | 100% | 88% | 69% |
+| slaps half, the same | 100% | 100% | 98% |
+| slaps four in five, the same | 100% | 100% | 100% |
+| slaps half, argues every turn | 98% | 26% | 7% |
 
-A player who never slaps can still win on NORMAL. A player who only argues does not. The row that argues every turn was
-stopped at 40 rounds, and most of its NORMAL and HARD runs were still going. The magenta round, COWARD, SIR and the balloon
-that stays on a row are not in the model.
+A player who never slaps can still win. A player who only argues mostly does not. These are the built fight's own numbers,
+from `tests/battle.test.mjs`.
 
 A loss retries at the fight, with CS9-11 already said.
 
@@ -541,7 +537,7 @@ One Mannequin with a lanyard. 40 XP. [Leave it] / [Say something]. It was not mo
 | optional: food court 60, the set 110, the cop 40 | 210 | | |
 
 1,095 on the critical path, as PROGRESSION has it. A save that has cleared everything starts at 4,246 and ends at 5,551,
-which is level 29. PROGRESSION's full-clear column says 32. The build corrects it.
+which is level 29.
 
 **Given.**
 
@@ -574,7 +570,7 @@ Stats are HP / ATK / DEF / SPD.
 | `noise_complaint` | Noise Complaint | 32 | 520 / 48 / 18 / 24 | Serve (PHYS 55) |
 | `the_porch` | THE PORCH | 64 | 900 / 46 / 26 / 14 | Robe (NOISE 40, everyone) |
 | `cop_mannequin` | Mannequin | 48 | 940 / 54 / 24 / 14 | Hold Still (nothing); Badge (PHYS 80) |
-| `dad` | DAD | 64 | 3400 / 58 / 24 / last | Balloons. `boss`, `actsLast` |
+| `dad` | DAD | 64 | 4000 / 58 / 24 / last | Balloons. `boss`, `actsLast` |
 
 Scan lines, in order, all *(new)*: "My brain thinks nobody's that size." / "My brain thinks we have four points." / "My brain
 thinks it's bergamot." / "My brain thinks it goes both ways if you ask it." / "My brain thinks it's proud of itself." / "My
@@ -650,7 +646,7 @@ credit.
 | The ledger | the first invoice, in Bajonka's column |
 | The zine | Issue 9: ten reviews, the lobby and the third basement as gigs, and a letter from A CONCERNED REGULAR GUY, who has seen the billboards and would like to be on one |
 | The longbox | cover 9, 128x192: the billboard over the edge of the roof, the band looking up at it, the driver's seat turned away |
-| The band photo | SOMEBODY'S LUNCH BREAK, by A BEAM OPERATOR |
+| The band photo | LUNCH BREAK, by A BEAM OPERATOR |
 | Spot the cop | the store window has two Floor Models and a third one with a lanyard, breathing. `cop9` |
 | Crate digging | in her house, by the office: SONGS ABOUT HER (VOL. 4), HOLD MUSIC (LIVE), and a tape, FOUR OF ME (C60), the keeper *(new)* |
 | Blue bird 3 | on the Tower's sign. It says one word: "VALUE!" *(new)* |

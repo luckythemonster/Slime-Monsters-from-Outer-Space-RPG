@@ -20,6 +20,7 @@ import { wornBeforeVar } from './Party.js';
 import { EMPTIED, applyCollision, isEmptied } from './Collision.js';
 import { nextChapterEntry } from './Chapters.js';
 import { leaderOf } from './Party.js';
+import { boughtIn, branchesOf, jammies, refundBranch } from './Practice.js';
 import { SECTION_13_SAVES, SECTION_13_SCRIPT, KNOCK_BACK_STEP_MS, countSave } from './Secrets.js';
 import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
@@ -32,13 +33,18 @@ export const COMMANDS = new Set([
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
   'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term', 'newsreel', 'clause', 'weld',
-  'read', 'edge', 'songThin', 'dial', 'knock', 'leader', 'passing', 'shortset',
+  'read', 'edge', 'songThin', 'dial', 'knock', 'leader', 'passing', 'shortset', 'count', 'rollcall',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
 export const BENCH_NOTE = 'With the amp.';
 /** The var a benched member's note is kept under. */
 export const benchNoteVar = (id) => `benchNote_${id}`;
+
+/** What one line on Bajonka's invoice costs, in dollars. */
+const INVOICE = 5;
+/** How many times Lucky counts before anything will do (`count`). */
+const COUNTS = 3;
 
 const END = Symbol('end');
 
@@ -855,6 +861,38 @@ export class EventRunner {
     if (opts.to) this.state.set(opts.to, n);
   }
 
+  /**
+   * {"count": {"beatMs": 480, "tip": "Press Z on FOUR.", "line": "One, two, three, four!", "miss": [ … ], "to": "vars.x"}}:
+   * Lucky counts, and the player has the four (ui/CountIn.js). A miss runs `miss`, the tip says which way it went, and
+   * Lucky counts again. On the third count anything after three will do. `to` gets how many counts it took.
+   */
+  async cmd_count(arg, cmd, ctx) {
+    const o = arg && typeof arg === 'object' ? arg : {};
+    const tip = this.text(o.tip || '');
+    let said = tip;
+    let n = 0;
+    while (typeof this.ui.countIn === 'function') {
+      n += 1;
+      const r = await this.ui.countIn({ beatMs: o.beatMs, line: this.text(o.line || ''), tip: said, loose: n >= COUNTS });
+      if (r === 'on') break;
+      said = `${r === 'early' ? 'Too early.' : 'Too late.'} ${tip}`;
+      if (Array.isArray(o.miss)) await this.exec(o.miss, ctx);
+    }
+    if (o.to) this.state.set(o.to, n);
+  }
+
+  /**
+   * {"rollcall": {"tip": "Press Z to try one.", "line": "RIFF. STRUM. ITEM."}}: the command window on the map (ui/RollCall.js).
+   * Three presses take three rows and the others follow, all but the last. {"rollcall": {"take": "RUN"}} takes that one.
+   * {"rollcall": "close"} puts it away, and {"rollcall": "relight"} brings back what is left, from the bottom.
+   */
+  async cmd_rollcall(arg) {
+    if (typeof this.ui.rollCall !== 'function') return;
+    if (typeof arg === 'string') await this.ui.rollCall(arg);
+    else if (arg.take) await this.ui.rollCall('take', arg.take);
+    else await this.ui.rollCall('open', { tip: this.text(arg.tip || ''), line: arg.line || '' });
+  }
+
   /** {"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"|"flyer"} (E8) */
   async cmd_caption(text, cmd) {
     await this.ui.caption(this.text(text), PARAMS.fast ? 100 : (cmd.ms || 1500), { style: cmd.style || 'plain' });
@@ -968,7 +1006,7 @@ export class EventRunner {
 
   /**
    * {"moneyTick": {"to": 4, "label": "AUTOPAY"}}: the money counter is shown top right and ticks down to `to`,
-   * on screen. Nothing happens when the band already holds `to` or less.
+   * on screen. Nothing happens when the band already holds `to` or less. `"by": "bajonka"` writes it in her column of the ledger.
    */
   async cmd_moneyTick(arg) {
     const to = Math.max(0, Number(arg.to) || 0);
@@ -981,12 +1019,12 @@ export class EventRunner {
     const steps = Math.min(24, from - to);
     for (let i = 1; i <= steps; i++) {
       const n = Math.round(from - ((from - to) * i) / steps);
-      this.state.addMoney(n - this.state.money, arg.label || 'GONE');
+      this.state.addMoney(n - this.state.money, arg.label || 'GONE', arg.by || null);
       show(n);
       this.sfx('cursor');
       await this.delay(70);
     }
-    this.state.addMoney(to - this.state.money, arg.label || 'GONE');
+    this.state.addMoney(to - this.state.money, arg.label || 'GONE', arg.by || null);
     show(to);
     await this.delay(900);
     if (typeof ui.status === 'function') ui.status(null);
@@ -1166,7 +1204,7 @@ export class EventRunner {
    * the save point's own (`prompt` on the entity whose script this is), then the default.
    * `"pages": true` keeps the Band Agreement's page count true (`vars.contractPages`: three, one for every page
    * initialed and one for every page BAJONKA added). A save that is initialed signs BAJONKA's new page too when
-   * one is due (`flags.bajonkaPageDue`); DECLINE and an autosave leave it due.
+   * one is due (`flags.bajonkaPageDue`); DECLINE and an autosave leave it due. `"away": true` is a clipboard with no dog at it.
    */
   async cmd_save(arg, cmd, ctx) {
     if (arg && typeof arg === 'object' && arg.auto) { this.autosave(); return; }
@@ -1187,6 +1225,8 @@ export class EventRunner {
     const readAt = canRead(this.state) && typeof this.ui.agreement === 'function' ? rows.push({ label: 'READ', hint: 'Lucky does not read it.', struck: true }) - 1 : -1;
     // The forge is wherever Sticky is, from the first pedal on (engine/Weld.js).
     const weldAt = canWeld(this.state) && typeof this.ui.weld === 'function' ? rows.push({ label: 'WELD', hint: 'SCRAP, pedals, the boards.' }) - 1 : -1;
+    // From the first invoice on she rearranges a branch for five dollars, or for what there is (docs/PROGRESSION.md).
+    const moveAt = this.state.flags.ch09_invoiced && this.rearrangeable().length ? rows.push({ label: 'REARRANGEMENT', value: '1 @ $5', hint: 'One branch comes back as jammies. She invoices.' }) - 1 : -1;
     // The clipboard is not play time: a live deadline holds while it is out.
     const hold = typeof this.explore.holdClock === 'function';
     if (hold) this.explore.holdClock(true);
@@ -1200,6 +1240,7 @@ export class EventRunner {
         print(-1);
         if (idx === readAt && readAt >= 0) { await this.readAgreement(ctx); at = readAt; continue; }
         if (idx === weldAt && weldAt >= 0) { await this.ui.weld({}); at = weldAt; continue; }
+        if (idx === moveAt && moveAt >= 0) { await this.rearrange(); at = moveAt; continue; }
         if (idx !== coverAt || coverAt < 0) break;
         // Pick the cover, then back to the clipboard with the cursor where it was.
         const pick = await this.ui.menu(covers.map((id) => ({ label: coverName(id), hint: `${(this.state.party.def((riffs[id] || {}).who) || { name: '' }).name}. ${riffs[id].desc || ''}`.trim() })), { x: 8, y: 96, width: 240, cancelable: true, selected: Math.max(0, covers.indexOf(this.state.vars.cover)) });
@@ -1223,8 +1264,28 @@ export class EventRunner {
     const runs = countSave(this.state, { slot, map: this.state.map, at: `${this.state.x},${this.state.y}` });
     this.state.save(slot);
     this.sfx('save');
-    await this.toast(newPage ? `Saved to PAGE ${slot}. You initial the new page too. Bajonka sneezes.` : `Saved to PAGE ${slot}. Bajonka sneezes.`);
+    await this.toast(newPage ? `Saved to PAGE ${slot}. You initial the new page too. Bajonka sneezes.` : opts.away ? `Saved to PAGE ${slot}. Nobody sneezes.` : `Saved to PAGE ${slot}. Bajonka sneezes.`);
     if (runs >= SECTION_13_SAVES && !this.state.flags.section13 && this.scripts[SECTION_13_SCRIPT]) await this.cmd_run(SECTION_13_SCRIPT, {}, ctx);
+  }
+
+  /** Every branch somebody here has paid for: `{ m, name, branch, chops }`. */
+  rearrangeable() {
+    const practice = services.data && services.data.practice;
+    return this.state.party.members.flatMap((m) => branchesOf(practice, m.id)
+      .map((branch) => ({ m, name: (this.characters[m.id] || { name: m.id }).name, branch, chops: boughtIn(practice, m, branch.id).chops }))
+      .filter((r) => r.chops > 0));
+  }
+
+  /** Which one, then the invoice: 1 @ $5, on screen, down to what there is. */
+  async rearrange() {
+    const list = this.rearrangeable();
+    const i = await this.ui.menu(list.map((r) => ({ label: `${r.name.toUpperCase()}: ${r.branch.name}`, value: String(r.chops), hint: `${jammies(r.chops)} back. The branch closes.` })), { x: 8, y: 96, width: 240, cancelable: true });
+    if (i < 0 || !list[i]) return;
+    const { m, branch, chops } = list[i];
+    refundBranch(services.data.practice, m, branch.id);
+    await this.cmd_moneyTick({ to: Math.max(0, this.state.money - INVOICE), label: 'REARRANGEMENT', by: 'bajonka' });
+    this.sfx('save');
+    await this.toast(`${jammies(chops)} back. Bajonka sneezes.`);
   }
 
   async cmd_shop(shopId) {

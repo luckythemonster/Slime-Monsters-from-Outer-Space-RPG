@@ -1,0 +1,83 @@
+{
+  "ch09_floor_in": [
+    {"set": {"flags.ch09_floorIn": true}},
+    {"sfx": "bleep"},
+    {"wait": 500},
+    {"say": "Thirty-seven. The carpet starts before the elevator stops.", "who": "narrator"},
+    {"wait": 300},
+    {"say": "My brain thinks this is a color.", "who": "phoenix"},
+    {"wait": 200}
+  ],
+
+  "ch09_turnstiles": [
+    {"if": "flags.cleared_ch09_turnstiles", "then": [{"end": true}]},
+    {"sfx": "buzzer"},
+    {"face": {"who": "player", "dir": "up"}},
+    {"say": "Four turnstiles, and a slot. VISITORS: WHATEVER YOU HAVE.", "who": "narrator"},
+    {"wait": 300},
+    { "if": "money > 0", "then": [
+      {"moneyTick": {"to": 0, "label": "VISITORS"}},
+      {"wait": 500},
+      {"say": "It takes all of it. Then it asks for a badge.", "who": "narrator"}
+    ], "else": [
+      {"say": "It lets you in anyway. It seems let down.", "who": "narrator"},
+      {"wait": 400},
+      {"say": "Then it asks for a badge.", "who": "narrator"}
+    ] },
+    {"battle": "ch09_turnstiles", "onLose": "gameover"},
+    {"blackout": {"ms": 10, "hold": 200, "refresh": true}, "then": [{"set": {"flags.cleared_ch09_turnstiles": true}}, {"sfx": "kaclunk"}]},
+    {"say": "Two of them are open. The others have gone to lunch.", "who": "narrator"}
+  ],
+
+  "ch09_look_turnstile": [
+    {"say": "It turns if you ask it nicely. It turns if you do not.", "who": "narrator"}
+  ],
+
+  "ch09_open_plan": [
+    {"if": "flags.cleared_ch09_open_plan", "then": [{"end": true}]},
+    {"sfx": "lean_low"},
+    {"say": "Two desks stand up.", "who": "narrator"},
+    {"wait": 200},
+    {"battle": "ch09_open_plan", "onLose": "gameover"},
+    {"blackout": {"ms": 10, "hold": 200, "refresh": true}, "then": [{"set": {"flags.cleared_ch09_open_plan": true}}]},
+    {"wait": 200},
+    {"say": "The desks go back to being desks.", "who": "narrator"},
+    {"say": "The beige door is straight up from here.", "who": "narrator"}
+  ],
+
+  "ch09_look_desk": [
+    {"say": "A desk. The mug on it says ASK ME ABOUT MY MUG.", "who": "narrator"}
+  ],
+
+  "ch09_look_cooler": [
+    {"say": "A water cooler. The water is on hold.", "who": "narrator"}
+  ],
+
+  "ch09_save_cooler": [
+    {"say": "The other water cooler. There is a clipboard on it, on a nail.", "who": "narrator"},
+    {"save": {"prompt": "INITIAL HERE. SHE IS STILL OUT.", "away": true}}
+  ],
+
+  "ch09_look_clock37": [
+    {"say": "The clock says five. It has said five since they put it up.", "who": "narrator"}
+  ],
+
+  "ch09_door": [
+    {"if": "!flags.cleared_ch09_open_plan", "then": [{"say": "A beige door.", "who": "narrator"}, {"end": true}]},
+    {"if": "flags.cleared_ch09_dad", "then": [{"sfx": "door_soft"}, {"teleport": {"map": "ch09_office", "x": 9, "y": 11, "facing": "up"}}, {"end": true}]},
+    {"say": "A beige door in a beige wall. The nameplate says DAD.", "who": "narrator"},
+    {"wait": 400},
+    { "choice": [
+      {"text": "Knock"},
+      {"text": "Not yet", "then": [{"say": "There is a clipboard on the water cooler, down and to the right.", "who": "narrator"}, {"end": true}]}
+    ], "cancelIndex": 1 },
+    {"sfx": "thud_low"},
+    {"wait": 250},
+    {"sfx": "thud_low"},
+    {"wait": 900},
+    {"save": {"auto": true}},
+    {"party": {"heal": true}},
+    {"sfx": "door_soft"},
+    {"teleport": {"map": "ch09_office", "x": 9, "y": 11, "facing": "up"}}
+  ]
+}

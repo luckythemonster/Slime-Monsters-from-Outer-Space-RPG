@@ -176,7 +176,7 @@ class CursorMenu {
 
   /** Under autoAdvance (tests, the attract loop) the menu picks for itself: `chooseIndex`, or the first open entry. */
   scheduleAuto() {
-    this.auto = this.scene.time.delayedCall(AUTO_MS, () => { this.auto = null; if (this.state === 'open') this.choose(this.firstEnabled(services.ui.chooseIndex | 0)); });
+    this.auto = this.scene.time.delayedCall(AUTO_MS, () => { this.auto = null; if (this.state === 'open') this.choose(this.firstEnabled((services.ui.chooseIndex | 0) || (this.items[0].tempt ? 2 : 0))); });
   }
 
   colW() { return this.fixedColW || Math.floor((this.w - this.pad * 2) / this.cols); }

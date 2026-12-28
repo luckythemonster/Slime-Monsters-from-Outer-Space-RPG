@@ -39,6 +39,8 @@ import { COLORS, readMs, textStyle, wrapWords } from '../ui/theme.js';
 import { UI_KEY } from '../ui/atlas.js';
 import { CAPTION_BOX } from '../ui/DialogueBox.js';
 import MixStrip from '../ui/MixStrip.js';
+import { BalloonView } from '../ui/BalloonView.js';
+import CountIn from '../ui/CountIn.js';
 import { DuelGround, dropPress, restBar, slowPress, tick as tickPart } from '../ui/SlowPart.js';
 import { registerSmallType, smallPitch, smallText, SMALL_W } from '../ui/SmallType.js';
 
@@ -68,6 +70,7 @@ const WORD_SHEETS = {
   // Sticky's five accents, in the comic's order (docs/chapters/CH03_DESIGN.md "The 13-step grid").
   // The first swing of the hubcap guitar (Chapter 7).
   wraaang: 'word_wraaang',
+  migraine: 'word_migraine',
   clang: 'word_clang', splat: 'word_splat', bam: 'word_bam', whirr: 'word_whirr', crash: 'word_crash',
 };
 /** How a word reads when its sheet is not drawn yet, where the id does not spell it (the comic's own spellings). */
@@ -86,12 +89,12 @@ const debugSeed = () => {
   return typeof v === 'number' ? v : undefined;
 };
 // Each NOISE word has its own recipe (sfx.js); `thud` is the caption-card thud, the word is `thud_word`.
-const WORD_SFX = { whack: 'table_clack', pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', bzzzzt: 'buzzer', krrrraaannnggggg: 'kraaang', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big', wraaang: 'wraaang' };
+const WORD_SFX = { whack: 'table_clack', pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', bzzzzt: 'buzzer', krrrraaannnggggg: 'kraaang', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big', wraaang: 'wraaang', migraine: 'krrrraaannnggggg' };
 const WORD_SFX_FALLBACK = { squelch: 'squelch', zap: 'crack', boom: 'krathoom', click: 'cursor', smash: 'cymbal', wraaang: 'kraaang' };
 const STATUS_SHORT = {
   DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+',
   MELTING: 'ML', HIDING: 'HD', CONFUSED: '??', TARGETED: '<>', STUNNED: 'ST', BURROWED: 'UN', HOLD_SPACE: 'HS', YIELD_UP: 'Y+',
-  SHUSHED: 'SH', DRAGGING: 'DG', BRUISED: 'BZ', READING: 'RD', HECKLED: 'HK', TUNING: 'TU', HERITAGE: 'HE',
+  SHUSHED: 'SH', COWARD: 'CS', OFFLINE: 'OF', DRAGGING: 'DG', BRUISED: 'BZ', READING: 'RD', HECKLED: 'HK', TUNING: 'TU', HERITAGE: 'HE',
   REVERENT: 'RV', GRINDING: 'GR', COATED: 'CO', STUCK: 'SK', NOTED: 'NO', OPAQUE: 'OP',
 };
 // The enemy's line over its head (TALK): never higher than this, so it clears the stage lip and the list above it.
@@ -293,6 +296,8 @@ export default class BattleScene extends Phaser.Scene {
     this.lockLines.clear();
     this.timed = null;
     this.dodge = null;
+    if (this.balloons) this.balloons.drop();
+    this.balloons = null;
     if (this.fx) this.fx.destroy();
     this.fx = null;
     if (this.hud) this.hud.destroy();
@@ -334,6 +339,8 @@ export default class BattleScene extends Phaser.Scene {
         // A move with a dodge: one press a hit, collected before the model acts (CH04_DESIGN.md "Dodges").
         const plan = action ? this.model.dodgePlan(turn.actor.uid, action) : null;
         if (plan && plan.hits.length) action.dodges = await this.dodgePresses(turn.actor, action, plan);
+        // Somebody talking (Dad): the sentence is slapped, or it lands, before the model hears it.
+        if (action && action.cmd === 'balloon') action.slap = await this.balloonView().press(action.balloon);
       }
       if (this.finished) break;
       if (!this.model.act(turn.actor.uid, action)) this.model.act(turn.actor.uid, { cmd: 'tune' });
@@ -788,6 +795,17 @@ export default class BattleScene extends Phaser.Scene {
     return [];
   }
 
+  /** Lucky counts somebody in, at the song's own speed. @returns {Promise<'on'|'off'>} */
+  async pressCount() {
+    const info = this.clock.read();
+    const c = new CountIn(this, { beatMs: Math.round((info.barMs || 1920) / 4), tip: 'Press Z on FOUR.', depth: 420 });
+    services.input?.consume?.();
+    this.counting = c;
+    const r = await c.show();
+    this.counting = null;
+    return r === 'on' ? 'on' : 'off';
+  }
+
   updateHush() {
     const g = this.hushing;
     if (!g) return;
@@ -958,6 +976,8 @@ export default class BattleScene extends Phaser.Scene {
     return c;
   }
 
+  balloonView() { return this.balloons || (this.balloons = new BalloonView(this)); }
+
   updateSlap() {
     const g = this.slapping;
     if (!g) return;
@@ -983,7 +1003,8 @@ export default class BattleScene extends Phaser.Scene {
     const m = this.model;
     if (m.cards) return this.chooseCards();
     if (m.hush) return this.chooseHush(actor);
-    let selected = 0;
+    // A part that is only there to be tempting (ARGUE) does not get the cursor: it starts on STRUM, under it.
+    let selected = m.parts[actor.uid] && m.parts[actor.uid].tempt ? 1 : 0;
     let tries = 0;
     for (;;) {
       if (this.finished || m.ended) return { cmd: 'tune' };
@@ -1095,6 +1116,8 @@ export default class BattleScene extends Phaser.Scene {
           if (out) continue;
           return { cmd: 'riff', riff: e.id, target: t, order: [...said, ...left.map((c) => c.uid)] };
         }
+        // COUNT IN: the press is on the four, and the bandmate comes in on it.
+        if (e.countIn) return { cmd: 'riff', riff: e.id, target: t, count: await this.pressCount() };
         // A timed riff waits for one more confirm, and the press is judged against the crash.
         if (e.timed) {
           this.lastJudge = null;
@@ -1606,6 +1629,8 @@ export default class BattleScene extends Phaser.Scene {
       const pose = STATUS_POSE[s.id];
       if (pose && this.anims.exists(`${key}_${pose}`)) return `${key}_${pose}`;
     }
+    // Under a balloon and under a quarter: nobody can read the number, so they kneel.
+    if (this.model.covers && this.model.covers[c.uid] && c.hp * 4 < c.maxHp && this.anims.exists(`${key}_hurt`)) return `${key}_hurt`;
     if (c.lock && this.anims.exists(`${key}_lock`)) return `${key}_lock`;
     if (v.standing && this.anims.exists(`${key}_${v.standing}`)) return `${key}_${v.standing}`;
     if (v.sheet.kind === 'map') return `${key}_idle_left`;
@@ -1617,6 +1642,9 @@ export default class BattleScene extends Phaser.Scene {
 
   restPose(v) {
     if (!v || !v.sprite || v.c.ko) return;
+    // OFFLINE: it is not in the room.
+    const away = (v.c.status || []).some((s) => s.id === 'OFFLINE');
+    if (away !== !!v.away) { v.away = away; v.sprite.setAlpha(away ? 0.35 : 1); }
     const k = this.restKey(v);
     if (k && this.anims.exists(k)) v.sprite.play(k, true);
   }
@@ -1698,6 +1726,8 @@ export default class BattleScene extends Phaser.Scene {
     this.updateStill();
     this.updateSlap();
     this.updateDodge();
+    if (this.balloons) this.balloons.tick();
+    if (this.counting && services.input && services.input.justPressed('confirm')) this.counting.onAction('confirm');
     this.updateSwingPip();
     this.updateDeadline(delta);
     const input = services.input;
@@ -1968,6 +1998,16 @@ export default class BattleScene extends Phaser.Scene {
         break;
       case 'equip':
         await this.showEquip(ev);
+        break;
+      case 'balloon': {
+        const view = this.balloonView();
+        if (ev.act === 'land') view.land(ev.who, ev.text); else view.peel(ev.who);
+        for (const v of this.actors.values()) if (v.c.side === 'party') this.restPose(v);
+        break;
+      }
+      case 'beige':
+        this.balloonView().beige(ev.who, ev.value, ev.max);
+        await this.wait(200);
         break;
       case 'thin':
         audioCall('setMusicThin', ev.n | 0);

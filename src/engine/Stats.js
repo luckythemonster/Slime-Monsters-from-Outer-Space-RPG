@@ -2,7 +2,7 @@
 //   vars.stats    numbers: dollars earned and spent, shows, cues hit and missed, each riff's use count, and
 //                 `brainThinks`, every "My brain thinks" Phoenix has said on screen. Chapter 9 reads them
 //                 (Dad's balloons) and so do the credits.
-//   vars.ledger   every dollar the band made and where it went, a line per source: [{ t: label, a: amount }].
+//   vars.ledger   every dollar the band made and where it went, a line per source: [{ t: label, a: amount, by?: whose invoice }].
 //                 `stats.earned - stats.spent` is always the money in hand.
 // Game overs are not here: a game over throws the save away, so they are counted outside it (engine/Settings.js)
 // and copied into `vars.breakups` on the next load.
@@ -42,8 +42,11 @@ export function bump(state, key, by = 1) {
   return s[group];
 }
 
-/** One movement of money: positive is earned, negative is gone. It is totalled and written on the ledger. */
-export function logMoney(state, amount, label = 'MISC') {
+/**
+ * One movement of money: positive is earned, negative is gone. It is totalled and written on the ledger. `by` is whose
+ * column the line is in: Bajonka's invoices are in hers, and nobody else has one.
+ */
+export function logMoney(state, amount, label = 'MISC', by = null) {
   const a = Math.round(Number(amount) || 0);
   if (!a) return;
   const s = ensureStats(state);
@@ -52,7 +55,7 @@ export function logMoney(state, amount, label = 'MISC') {
   const t = String(label || 'MISC').toUpperCase();
   const last = ledger[ledger.length - 1];
   if (last && last.t === t && Math.sign(last.a) === Math.sign(a)) last.a += a;
-  else ledger.push({ t, a });
+  else ledger.push(by ? { t, a, by } : { t, a });
   // Past the cap the oldest line is folded into EARLIER (or EARLIER, GONE), which stay at the top.
   while (ledger.length > LEDGER_MAX) {
     const i = ledger.findIndex((l) => !LEDGER_EARLIER.includes(l.t));

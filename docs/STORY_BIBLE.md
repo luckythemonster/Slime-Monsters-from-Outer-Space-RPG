@@ -311,7 +311,9 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   three grades, and the one in print is how the player's last time through that gig went. *(the reviews are new)*
 - **Dad reads the numbers.** The Quarterly Performance Review is one. Dad's balloons quote the save: game overs,
   missed cues, the riff the player leans on, dollars earned against dollars kept. He wrote the tutorials, so he has
-  the metrics. The counters run from the first chapter. See `docs/chapters/CH09_BRIEF.md`.
+  the metrics. The counters run from the first chapter. As built *(new)*: each sentence is a balloon that covers somebody's numbers, and
+  a press on the breath slaps it. One that lands turns Lucky a little more beige. All the way beige, Lucky says "I agree." and
+  loses the turn *(canon, Lucky)*. See `docs/chapters/CH09_BRIEF.md`.
 - **Kurt's riff grows.** The Disc 2 travel music is Kurt playing. Each chapter the band adds one part on top:
   Phoenix's four notes in Chapter 7, the drone in 8, a count-in in 9, the changes in 10. Diego's part drops out in
   11. In Chapter 12 the parts add up to They Came from the Sky!
@@ -356,6 +358,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   docked billboard, the ham. Each chapter adds one object and one new line from whoever is standing near it. As built in
   Chapter 8 *(new)*: the player flies Kurt over a small sky, and a press puts the band down on the shoulder. Bajonka has the save
   clipboard there. The band writes its line, sleeps, and in the morning Shannon goes to a committee with a bag and one good cushion.
+  Chapter 9 docks WORK IS LOVE against it, with its seat, its keys and the beam core under the deck *(new)*. Bajonka sleeps on top.
 - **Newsreels.** Each Disc 2 chapter opens on a Vanguard newsreel cut like a 1950s monster-movie trailer. SLIME
   MONSTERS FROM OUTER SPACE. THEY CAME FROM THE SKY. TO LOWER YOUR PROPERTY VALUES. The footage is the player's own
   Disc 1, described wrong. Lucky argues with the cards until Chapter 11, and then does not. Chapter 7's has two
@@ -431,7 +434,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   ceiling mic, Kevin at the peephole (5); Lucky on the roof with the guitar in two, the other three dark against
   the planets meeting (6). Issue 7 *(new)*: Lucky with the hubcap guitar in full swing at the walker, Phoenix, Diego,
   Sticky and Shannon around it, and a pink block of type to stand on, AS IS. Issue 8 *(new)*: the band and Bajonka on Kurt's
-  shoulder, and the planet he put back behind them, with the cracks still in it. The words on a cover are the masthead, its number, its title, KRATHOOM! on the first,
+  shoulder, and the planet he put back behind them, with the cracks still in it. Issue 9 *(new)*: the band on the ledge of the
+  Tower at night, and WORK IS LOVE coming up behind them with nobody in the seat. The words on a cover are the masthead, its number, its title, KRATHOOM! on the first,
   QUIET on the third and SHHH on the fifth.
 - **Phoenix's count.** The game counts every "My brain thinks" Phoenix says on screen. The credits show the
   number, and under it: "I think": 1.
@@ -574,7 +578,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 43), whic
 1. **Ch 10's second boss.** *Default:* THE RETENTION UNIT — the Vanguard's quantized Eternity, beaten on Lucky's changes and Sticky's 13/8. *Alternative:* no second boss; the chapter's climax is the fence alone, and Brian is the only fight. *What changes:* ~20 minutes, the one Disc 2 Toon 4 frame before the finale, Alibi's reason to be in the chapter.
 2. **Ryan's one caption at the fence.** *Default:* a single square caption from the dark — [Tempo's good, though.] — no sprite, no line, and Lucky's "Yep." *Alternative:* nothing comes out of the woods at all, and the cymbal is the whole goodbye. *What changes:* one caption; whether "never comes back" includes his voice.
 3. **How Greg's bass reaches the yacht.** *Answered (Lucky):* Greg is Trunk's lounge bassist behind the Paywall and hands it to Phoenix between Phases 1 and 2 (decisions 7 and 12).
-4. **Bajonka's invoices as real money.** *Answered (Lucky):* yes. A missed cue debits $5 from the band's counter on screen, and it stops at $0.
+4. **Bajonka's invoices as real money.** *Answered (Lucky):* yes. An invoice debits $5 from the band's counter on screen, and it stops at $0. BEAM EXTRACTION is the first, at the end of Chapter 9. MISSED CUE starts in Chapter 10.
 5. **Where STICKY-R happens.** *Default:* the prison's gravity yard, on a 4/4 door lock neither of them can open alone. *Alternative:* inside the Retention Unit fight: the Unit swallows the XXX-666, Sticky goes in after it, and what comes out cannot be rounded. *What changes:* a Chapter 10 boss you already locked; whether STICKY-R exists for the prison.
 6. **The rascal's origin.** *Answered (Lucky):* it was Greg's bass all along, asleep since Chapter 4 (decision 12).
 7. **Diego's postcards.** *Default:* one per save point in Chapter 11, from the old tour stops, with Little Guy along for the ride. *Alternative:* silence until the airlock. *What changes:* whether the player misses him or just notices TALK is gone.

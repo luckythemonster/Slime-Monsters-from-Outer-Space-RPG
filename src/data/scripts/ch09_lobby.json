@@ -1,0 +1,185 @@
+{
+  "ch09_lobby_in": [
+    {"set": {"flags.ch09_lobbyIn": true}},
+    {"wait": 300},
+    {"camera": {"pan": {"x": 224, "y": 110, "ms": 1200}}},
+    {"wait": 1500},
+    {"say": "A ribbon. A podium. Forty shareholders in folding chairs, and all of them facing the ribbon.", "who": "narrator"},
+    {"wait": 300},
+    {"say": "The little stage has a potted plant on it. The speakers are playing hold music.", "who": "narrator"},
+    {"say": "It is almost a riff.", "who": "narrator"},
+    {"wait": 500},
+    {"camera": {"follow": "player"}},
+    {"wait": 300}
+  ],
+
+  "ch09_stage": [
+    {"if": "flags.ch09_ribbon", "then": [{"say": "The little stage. The plant is not on it.", "who": "narrator"}, {"end": true}]},
+    { "if": "flags.ch09_plantMoved", "then": [
+      {"say": "The little stage. The cable reaches the podium.", "who": "narrator"}
+    ], "else": [
+      {"say": "The stage is for the harpist. The harpist is not here.", "who": "narrator"},
+      {"wait": 300},
+      { "blackout": {"ms": 200, "hold": 300, "refresh": true}, "then": [
+        {"set": {"flags.ch09_plantMoved": true}},
+        {"sfx": "amp_drag"},
+        {"setEntity": {"id": "player", "x": 5, "y": 6, "facing": "down"}},
+        {"setEntity": {"id": "phoenix", "x": 3, "y": 6, "facing": "down"}},
+        {"setEntity": {"id": "diego", "x": 7, "y": 6, "facing": "down"}},
+        {"setEntity": {"id": "sticky", "x": 8, "y": 4, "facing": "down"}}
+      ] },
+      {"wait": 300},
+      {"say": "Lucky moves the plant.", "who": "narrator"},
+      {"say": "Sticky sits down behind the podium. It is about the right height.", "who": "narrator"},
+      {"wait": 400},
+      {"say": "We have a vendor.", "who": "dad"},
+      {"wait": 600},
+      {"face": {"who": "laserstein", "dir": "left"}},
+      {"say": "I asked for a harpist.", "who": "laserstein"},
+      {"wait": 500}
+    ] },
+    { "choice": [
+      {"text": "Plug in"},
+      {"text": "Not yet", "then": [{"say": "The clipboard is in the lost and found, on the right.", "who": "narrator"}, {"end": true}]}
+    ], "cancelIndex": 1 },
+    {"setlist": "ch09_ribbon"},
+    {"say": "Lucky plugs into the podium.", "who": "narrator"},
+    {"sfx": "feedback"},
+    {"camera": {"shake": 500, "intensity": 0.006}},
+    {"wait": 600},
+    {"blackout": {"ms": 60, "hold": 900, "refresh": true}, "then": [{"music": {"id": null, "cut": true}}, {"set": {"flags.ch09_noDog": true}}]},
+    {"wait": 300},
+    {"battle": "ch09_ribbon", "onLose": "gameover"},
+    { "blackout": {"ms": 10, "hold": 300, "refresh": true}, "then": [
+      {"set": {"flags.cleared_ch09_ribbon": true, "flags.ch09_plantMoved": true}},
+      {"setEntity": {"id": "player", "x": 5, "y": 6, "facing": "right"}},
+      {"setEntity": {"id": "phoenix", "x": 6, "y": 7, "facing": "right"}},
+      {"setEntity": {"id": "diego", "x": 4, "y": 7, "facing": "right"}},
+      {"setEntity": {"id": "sticky", "x": 9, "y": 6, "facing": "right"}},
+      {"spawn": {"id": "cuffed", "sprite": "laserstein_cuffs", "x": 17, "y": 6, "solid": false, "facing": "left"}},
+      {"anim": {"who": "holder_5", "key": "up", "wait": false}},
+      {"anim": {"who": "holder_6", "key": "up", "wait": false}},
+      {"anim": {"who": "holder_15", "key": "up", "wait": false}},
+      {"anim": {"who": "holder_16", "key": "up", "wait": false}}
+    ] },
+    {"run": "ch09_arrest"}
+  ],
+
+  "ch09_arrest": [
+    {"music": null},
+    {"wait": 500},
+    {"sfx": "tear"},
+    {"say": "The check is in two pieces.", "who": "narrator"},
+    {"wait": 300},
+    {"say": "This is drawn on a yacht.", "who": "shareholder"},
+    {"wait": 800},
+    {"sfx": "chair"},
+    {"anim": {"who": "holder_1", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_4", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_7", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_10", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_13", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_16", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_19", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_22", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_25", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_28", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_31", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_34", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_37", "key": "up", "wait": false}},
+    {"anim": {"who": "holder_40", "key": "up", "wait": false}},
+    {"say": "Forty shareholders look at the ceiling.", "who": "narrator"},
+    {"sfx": "intercom_buzz"},
+    {"wait": 1300},
+    {"say": "Jeffrey Laserstein is under arrest.", "who": "dad"},
+    {"wait": 300},
+    {"say": "I'm already under arrest.", "who": "laserstein"},
+    {"wait": 300},
+    {"say": "This is the other kind.", "who": "dad"},
+    {"wait": 700},
+    {"say": "My brain thinks he took the quotation marks off.", "who": "phoenix"},
+    {"wait": 400},
+    {"spawn": {"id": "guard_a", "sprite": "npc_guard", "x": 13, "y": 17, "solid": false, "facing": "up"}},
+    {"spawn": {"id": "guard_b", "sprite": "npc_guard", "x": 14, "y": 17, "solid": false, "facing": "up"}},
+    {"sfx": "door_whoosh"},
+    {"move": {"who": "guard_b", "to": {"x": 18, "y": 7, "first": "y"}, "wait": false}},
+    {"move": {"who": "guard_a", "to": {"x": 16, "y": 7, "first": "y"}, "wait": true}},
+    {"wait": 400},
+    {"move": {"who": "guard_a", "to": {"x": 11, "y": 7}, "wait": false}},
+    {"move": {"who": "guard_b", "to": {"x": 13, "y": 7}, "wait": false}},
+    {"move": {"who": "cuffed", "to": {"x": 12, "y": 7, "first": "y"}, "wait": true}},
+    {"wait": 300},
+    {"say": "You'd have been delicious.", "who": "laserstein"},
+    {"wait": 500},
+    {"move": {"who": "guard_a", "path": "DDDDDDDDDD", "wait": false}},
+    {"move": {"who": "guard_b", "path": "DDDDDDDDDD", "wait": false}},
+    {"move": {"who": "cuffed", "path": "DDDDDDDDDD", "wait": true}},
+    {"sfx": "van_keys"},
+    {"despawn": "guard_a"},
+    {"despawn": "guard_b"},
+    {"despawn": "cuffed"},
+    {"wait": 400},
+    {"say": "There is a van outside. MAXIMUM SECURITY is stenciled on the door.", "who": "narrator"},
+    {"wait": 700},
+    {"sfx": "intercom_buzz"},
+    {"say": "Lucky. My office. Thirty-seven. Bring your numbers.", "who": "dad"},
+    {"wait": 700},
+    {"sfx": "lock_on"},
+    {"set": {"flags.ch09_ribbon": true}},
+    {"refresh": true},
+    {"sfx": "bleep"},
+    {"wait": 600},
+    {"sfx": {"id": "hum_two_notes", "volume": 0.4}},
+    {"say": "The ringing goes on for a while after the ringing.", "who": "narrator"},
+    {"wait": 400},
+    {"say": "Where's Jonka?", "who": "diego"},
+    {"wait": 400},
+    {"say": "She does this.", "who": "lucky"},
+    {"wait": 300},
+    {"say": "The clipboard is hanging in the lost and found, on the right. The elevator is open.", "who": "narrator"}
+  ],
+
+  "ch09_look_holder": [
+    {"if": "flags.ch09_ribbon", "then": [{"say": "Is there another one?", "who": "shareholder"}], "else": [{"say": "We hold.", "who": "shareholder"}]}
+  ],
+
+  "ch09_look_elevator": [
+    {"say": "The elevator. There is a ribbon in front of it.", "who": "narrator"}
+  ],
+
+  "ch09_look_ribbon": [
+    {"say": "The ribbon. It is red, and it has a rope behind it.", "who": "narrator"}
+  ],
+
+  "ch09_look_podium": [
+    {"say": "The podium. It has a quarter-inch jack. Nobody has ever asked it why.", "who": "narrator"}
+  ],
+
+  "ch09_look_plant": [
+    {"say": "A potted plant. It is real. It would like to be plastic.", "who": "narrator"}
+  ],
+
+  "ch09_look_lobby_amp": [
+    {"if": "flags.ch09_noDog", "then": [{"say": "The amp. There is nobody by it.", "who": "narrator"}], "else": [{"say": "The amp. It is on.", "who": "narrator"}]}
+  ],
+
+  "ch09_dog_lobby": [
+    {"say": "Bajonka is by the amp. She is looking at the ceiling.", "who": "narrator"},
+    {"wait": 500},
+    {"say": "Lucky looks at the ceiling. It is a ceiling.", "who": "narrator"}
+  ],
+
+  "ch09_talk_laserstein": [
+    {"say": "It is a party. The quotation marks are on the invitation.", "who": "laserstein"},
+    {"say": "Eleven years I have wanted to cut something.", "who": "laserstein"}
+  ],
+
+  "ch09_look_check": [
+    {"say": "A novelty check, the size of a door. It is signed by a yacht.", "who": "narrator"}
+  ],
+
+  "ch09_save_lost": [
+    {"say": "The lost and found. One glove, one harp string, and a clipboard on a hook.", "who": "narrator"},
+    {"save": {"prompt": "INITIAL HERE. SHE IS OUT.", "away": true}}
+  ]
+}

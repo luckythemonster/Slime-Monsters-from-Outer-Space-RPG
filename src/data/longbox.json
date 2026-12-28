@@ -8,6 +8,7 @@
     { "issue": 5, "chapter": 5, "cover": "longbox_5", "title": "THE ACOUSTIC EMBARGO" },
     { "issue": 6, "chapter": 6, "cover": "longbox_6", "title": "PLANETS COLLIDE" },
     { "issue": 7, "chapter": 7, "cover": "longbox_7", "title": "THE LUTHIER OF DEBRIS" },
-    { "issue": 8, "chapter": 8, "cover": "longbox_8", "title": "THE GOLEM'S GRIEF" }
+    { "issue": 8, "chapter": 8, "cover": "longbox_8", "title": "THE GOLEM'S GRIEF" },
+    { "issue": 9, "chapter": 9, "cover": "longbox_9", "title": "PLANET CALIFORNIA" }
   ]
 }

@@ -1290,5 +1290,53 @@
   "commune": {"name": "Commune", "kind": "riff", "who": "diego", "flag": "ch08_kneel", "level": 1, "amp": 6, "target": "enemy", "once": "fight", "allyStatus": {"id": "COMMUNED", "turns": 0}, "desc": "One enemy's next attack does half. Once a fight."},
   "rest": {"name": "Rest", "kind": "riff", "who": "sticky", "flag": "ch08_kneel", "level": 1, "amp": 0, "target": "self", "rests": 1.5, "ampGain": 6, "silent": true, "desc": "Do not play. +6 AMP. His next hit does half again."},
   "filter_sweep": {"name": "Filter Sweep", "kind": "riff", "who": "phoenix", "node": "filter_sweep", "branch": "synth", "amp": 9, "target": "allEnemies", "allyStatus": {"id": "FILTERED", "turns": 2}, "desc": "All enemies. Nothing resists anything for 2."},
-  "repossess": {"name": "Repossess", "kind": "riff", "who": "diego", "cover": {"from": "ch07_repo_mech", "chapter": 7}, "amp": 5, "freq": "HIGH", "pow": 90, "target": "enemy", "takeBuff": 3, "desc": "Cover. Takes its best buff for the band, or hits."}
+  "repossess": {"name": "Repossess", "kind": "riff", "who": "diego", "cover": {"from": "ch07_repo_mech", "chapter": 7}, "amp": 5, "freq": "HIGH", "pow": 90, "target": "enemy", "takeBuff": 3, "desc": "Cover. Takes its best buff for the band, or hits."},
+  "coward_sir": {
+    "name": "Coward, Sir",
+    "kind": "riff",
+    "who": "phoenix",
+    "node": "coward_sir",
+    "branch": "brain",
+    "amp": 4,
+    "target": "enemy",
+    "allyStatus": {"id": "COWARD", "turns": 0},
+    "desc": "Its next attack is halved, and has to be for Phoenix."
+  },
+  "count_in": {
+    "name": "Count In",
+    "kind": "riff",
+    "who": "lucky",
+    "node": "count_in",
+    "branch": "voice",
+    "amp": 3,
+    "target": "ally",
+    "notSelf": true,
+    "countIn": {"on": 50, "off": 25},
+    "desc": "They play now, +25%. Press on FOUR: +50%."
+  },
+  "touch_base_offline": {
+    "name": "Touch Base Offline",
+    "kind": "riff",
+    "who": "phoenix",
+    "node": "touch_base_offline",
+    "branch": "synth",
+    "amp": 12,
+    "target": "enemy",
+    "ordinary": true,
+    "inStance": "cyan",
+    "allyStatus": {"id": "OFFLINE", "turns": 2},
+    "desc": "Cyan only. One ordinary enemy is gone for 2 rounds."
+  },
+  "pivot": {
+    "name": "Pivot",
+    "kind": "riff",
+    "who": "phoenix",
+    "node": "pivot",
+    "branch": "synth",
+    "amp": 10,
+    "target": "enemy",
+    "inStance": "cyan",
+    "pivot": true,
+    "desc": "Cyan only. Swaps what it hates and what it resists."
+  }
 }

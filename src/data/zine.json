@@ -278,6 +278,7 @@
       "n": 9,
       "chapter": 9,
       "shows": [
+        { "encounter": "ch09_ribbon", "name": "A LOBBY", "great": "It was a ribbon cutting. The ribbon got cut. The check also got cut. Forty people in folding chairs asked if there was another one.", "fine": "They moved a plant and played three songs. The hold music lost. Good sight lines for a lobby.", "rough": "Somebody had booked a harpist. For most of the first song you could tell. The ribbon got cut in the end." },
         {
           "encounter": "ch09_four_headliners",
           "name": "THE THIRD BASEMENT",
@@ -292,7 +293,13 @@
         "the_sample": "Small, fast, bergamot. You will be wearing it for a week and you did not agree to that.",
         "noise_complaint": "Shows up early, leaves, comes back, leaves, comes back. Knows every word because it wrote them down.",
         "the_porch": "Sat through the whole set with its arms folded. Brought chairs. That is more than most people do.",
-        "cop_mannequin": "Stood in a window with two dummies and was the only one breathing. Asked who made our shirts."
+        "cop_mannequin": "Stood in a window with two dummies and was the only one breathing. Asked who made our shirts.",
+        "ceremonial_scissors": "Four feet long. Only ever used once a year and very excited about it. Two hands. No follow-through.",
+        "big_check": "Biggest thing on the bill. Made out to nobody. It is drawn on a yacht and the yacht is not coming back.",
+        "hold_music": "We have heard this one. Everybody has heard this one. It was a riff before they took the riff out.",
+        "turnstile": "Lets you in for whatever you have. We had four dollars. Lets you in anyway.",
+        "standing_desk": "Stood the whole set. Would like you to know it stood the whole set.",
+        "dad": "All talk. Reads you your own numbers in a nice voice until you nod. Do not nod. Nobody touched the glass and all of it broke."
       },
       "letters": [ { "text": "To the editor. I have seen the billboards. They are very well made. I have a good face and I am available weekdays. Who do I speak to.", "from": "A CONCERNED REGULAR GUY" } ]
     }

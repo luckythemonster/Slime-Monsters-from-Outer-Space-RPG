@@ -402,6 +402,14 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       const next = top.cues.find((at, k) => !top.taken.includes(k));
       if (top.state === 'open' && next !== undefined && next - top.t < 60) await press('confirm');
       await sleep(20);
+    } else if (top.type === 'count') {
+      // One, two, three, and a press on the four.
+      if (top.state === 'open' && top.t >= top.four - 40) await press('confirm');
+      await sleep(12);
+    } else if (top.type === 'rollcall') {
+      // The command window on the map, being taken away: each press tries a row.
+      if (top.waiting) { const key = `rollcall|${top.rows.length}`; if (key !== lastCard) { lastCard = key; cards.push({ type: 'rollcall', rows: top.rows, map: p.snap.map }); } await press('confirm'); }
+      await sleep(60);
     } else if (top.type === 'dial' || top.type === 'knock' || top.type === 'jukebox') {
       // The manual's secrets (docs/MANUAL_SECRETS_DESIGN.md): a driver that has not read the booklet leaves them be.
       // One that has (tests/secrets.mjs) answers through `onSecret(top, p)`, which returns true when it did.

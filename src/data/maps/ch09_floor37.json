@@ -1,0 +1,537 @@
+{
+  "id": "ch09_floor37",
+  "name": "The thirty-seventh floor",
+  "tileset": "tower",
+  "music": "ch09_hold",
+  "musicVolume": 0.5,
+  "ambient": "tube_light",
+  "battleBackground": "tower_floor",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "onEnter": [
+    {
+      "script": "ch09_floor_in",
+      "condition": "!flags.ch09_floorIn"
+    }
+  ],
+  "legend": {
+    "B": "beige_wall_top",
+    "w": "beige_wall",
+    "c": "carpet",
+    "C": "carpet_b",
+    "s": "carpet_seam",
+    "p": "partition",
+    "v": "void"
+  },
+  "spawn": {
+    "x": 14,
+    "y": 17,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "!flags.ch09_floorIn",
+      "hint": null
+    },
+    {
+      "if": "!flags.cleared_ch09_turnstiles",
+      "hint": "Walk up to the turnstiles.",
+      "at": [
+        14,
+        14
+      ]
+    },
+    {
+      "if": "!flags.cleared_ch09_open_plan",
+      "hint": "Walk up, between the desks.",
+      "at": [
+        14,
+        9
+      ]
+    },
+    {
+      "hint": "Walk up to the beige door. Press Z to knock.",
+      "at": [
+        14,
+        2
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "down",
+      "type": "exit",
+      "x": 14,
+      "y": 19,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_lobby",
+        "x": 13,
+        "y": 4,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "lift",
+      "type": "object",
+      "sprite": "obj_elevator",
+      "x": 14,
+      "y": 19,
+      "w": 2,
+      "pose": "open",
+      "solid": false
+    },
+    {
+      "id": "turn_0",
+      "type": "object",
+      "sprite": "turnstile_map",
+      "x": 13,
+      "y": 14,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_turnstiles",
+      "condition": "!flags.cleared_ch09_turnstiles"
+    },
+    {
+      "id": "turn_1",
+      "type": "object",
+      "sprite": "turnstile_map",
+      "x": 14,
+      "y": 14,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_turnstiles",
+      "condition": "!flags.cleared_ch09_turnstiles"
+    },
+    {
+      "id": "turn_2",
+      "type": "object",
+      "sprite": "turnstile_map",
+      "x": 15,
+      "y": 14,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_turnstiles",
+      "condition": "!flags.cleared_ch09_turnstiles"
+    },
+    {
+      "id": "turn_3",
+      "type": "object",
+      "sprite": "turnstile_map",
+      "x": 16,
+      "y": 14,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_turnstiles",
+      "condition": "!flags.cleared_ch09_turnstiles"
+    },
+    {
+      "id": "turned_0",
+      "type": "object",
+      "sprite": "turnstile_map",
+      "x": 13,
+      "y": 14,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_turnstile",
+      "condition": "flags.cleared_ch09_turnstiles"
+    },
+    {
+      "id": "turned_1",
+      "type": "object",
+      "sprite": "turnstile_map",
+      "x": 16,
+      "y": 14,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_turnstile",
+      "condition": "flags.cleared_ch09_turnstiles"
+    },
+    {
+      "id": "turn",
+      "type": "trigger",
+      "x": 13,
+      "y": 15,
+      "w": 4,
+      "h": 1,
+      "script": "ch09_turnstiles",
+      "once": true,
+      "condition": "!flags.cleared_ch09_turnstiles"
+    },
+    {
+      "id": "plan",
+      "type": "trigger",
+      "x": 13,
+      "y": 9,
+      "w": 4,
+      "h": 1,
+      "script": "ch09_open_plan",
+      "once": true,
+      "condition": "flags.cleared_ch09_turnstiles && !flags.cleared_ch09_open_plan"
+    },
+    {
+      "id": "stand_a",
+      "type": "npc",
+      "sprite": "standing_desk_map",
+      "x": 13,
+      "y": 7,
+      "facing": "down",
+      "behavior": "static",
+      "w": 2,
+      "script": "ch09_open_plan",
+      "condition": "!flags.cleared_ch09_open_plan"
+    },
+    {
+      "id": "stand_b",
+      "type": "npc",
+      "sprite": "standing_desk_map",
+      "x": 15,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "w": 2,
+      "script": "ch09_open_plan",
+      "condition": "!flags.cleared_ch09_open_plan"
+    },
+    {
+      "id": "desk_0",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 2,
+      "y": 5,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_1",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 6,
+      "y": 5,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_2",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 10,
+      "y": 5,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ],
+      "pose": "on"
+    },
+    {
+      "id": "desk_3",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 17,
+      "y": 5,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_4",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 21,
+      "y": 5,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_5",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 25,
+      "y": 5,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_6",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 2,
+      "y": 8,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_7",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 6,
+      "y": 8,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ],
+      "pose": "on"
+    },
+    {
+      "id": "desk_8",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 10,
+      "y": 8,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_9",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 17,
+      "y": 8,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_10",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 21,
+      "y": 8,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_11",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 25,
+      "y": 8,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_12",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 2,
+      "y": 11,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_13",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 6,
+      "y": 11,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_14",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 10,
+      "y": 11,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_15",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 17,
+      "y": 11,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_16",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 21,
+      "y": 11,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "desk_17",
+      "type": "object",
+      "sprite": "obj_open_desk",
+      "x": 25,
+      "y": 11,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_desk",
+      "footprint": [
+        3,
+        1
+      ]
+    },
+    {
+      "id": "cooler_a",
+      "type": "object",
+      "sprite": "obj_water_cooler",
+      "x": 26,
+      "y": 16,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_cooler"
+    },
+    {
+      "id": "cooler",
+      "type": "save",
+      "sprite": "obj_water_cooler",
+      "x": 18,
+      "y": 17,
+      "script": "ch09_save_cooler",
+      "solid": true
+    },
+    {
+      "id": "plant",
+      "type": "object",
+      "sprite": "obj_potted_plant",
+      "x": 11,
+      "y": 16,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_plant"
+    },
+    {
+      "id": "plant_b",
+      "type": "object",
+      "sprite": "obj_potted_plant",
+      "x": 17,
+      "y": 3,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_plant"
+    },
+    {
+      "id": "clock",
+      "type": "object",
+      "sprite": "obj_wall_clock",
+      "x": 9,
+      "y": 2,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_clock37"
+    },
+    {
+      "id": "door",
+      "type": "object",
+      "sprite": "obj_beige_door",
+      "x": 14,
+      "y": 2,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_door"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "wwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwcwwwwwwwwwwwwwww",
+      "vcsccccccccccCCccccccscccccCcv",
+      "vcccccsCccccscccCCcccccscccccv",
+      "vcccccccCcCccccccccccccsCccccv",
+      "vccsscccccccCcccccccccccccCccv",
+      "vsccCccCcccCCcccccsCccccccCccv",
+      "vccccccccCCccccCccccscCCcccccv",
+      "vccccCcccccccccCccccccccccccCv",
+      "vccccCccccCcccccsccscccccccCcv",
+      "vcccCcccccccCccccccccccccssccv",
+      "vcccccccccccccccccccCcsCcccccv",
+      "vCccccsccccCCccCcccccCcccccccv",
+      "vppppppppppppccccppppppppppppv",
+      "vcccccccCcccccsccccccccsccccsv",
+      "vccCccccccccccccCcccccccCcccsv",
+      "vcccccccsccccCcccccccccccccccv",
+      "vCCcccccsssccccccccCccccccsccv",
+      "wwwwwwwwwwwwwwccwwwwwwwwwwwwww"
+    ]
+  }
+}

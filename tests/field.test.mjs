@@ -43,6 +43,9 @@ import { mapSize } from '../src/engine/MapLoader.js';
 import { ensureCrateVars, crateView, sawRecords, keepRecord, crateCount } from '../src/engine/Crates.js';
 import { DIAL_SETS, dialValue, KNOCK_STEP_MS, KNOCK_WINDOW, knockAt, knockMatches, SECTION_13_SAVES, countSave, breakSaveRun, parseClock, isEightFiftyOne, ITEM_NO, jukeboxRows, BASS_BAND, BASS_OTHER } from '../src/engine/Secrets.js';
 import { Settings } from '../src/engine/Settings.js';
+import { boughtIn, branchesOf, refundBranch } from '../src/engine/Practice.js';
+import { TIMING_WINDOWS } from '../src/engine/battle/BeatClock.js';
+import { judgeCount } from '../src/ui/CountIn.js';
 import { SONGS } from '../src/audio/songs/index.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
@@ -697,13 +700,13 @@ group('the setlist', (check) => {
 group('the longbox', (check) => {
   const data = { ...gameData, longbox: readJson('longbox.json') };
   const st = state();
-  check(!longboxPage(st, data).any && longboxPage(st, data).issues.length === 0 && longboxPage(st, data).total === 8, 'a new game has an empty box, and eight issues are drawn');
+  check(!longboxPage(st, data).any && longboxPage(st, data).issues.length === 0 && longboxPage(st, data).total === 9, 'a new game has an empty box, and nine issues are drawn');
   st.flags.ch1Complete = true;
   check(longboxPage(st, data).issues.map((i) => i.issue).join() === '1' && longboxPage(st, data).issues[0].title === 'COAGULATION', 'Chapter 1 ends and Issue 1 is in the box');
   st.flags.ch3Complete = true;
   check(longboxPage(st, data).issues.map((i) => i.issue).join() === '1,3', 'an issue is in the box by its own chapter, in order');
-  for (const n of [2, 4, 5, 6, 7, 8]) st.flags[`ch${n}Complete`] = true;
-  check(longboxPage(st, data).issues.map((i) => i.cover).join() === 'longbox_1,longbox_2,longbox_3,longbox_4,longbox_5,longbox_6,longbox_7,longbox_8', 'eight chapters, eight covers, and none for a chapter that is not drawn');
+  for (const n of [2, 4, 5, 6, 7, 8, 9]) st.flags[`ch${n}Complete`] = true;
+  check(longboxPage(st, data).issues.map((i) => i.cover).join() === 'longbox_1,longbox_2,longbox_3,longbox_4,longbox_5,longbox_6,longbox_7,longbox_8,longbox_9', 'nine chapters, nine covers, and none for a chapter that is not drawn');
   check(longboxPage(state(), {}).any === false, 'no data, no box');
 });
 
@@ -978,6 +981,35 @@ group('Chapter 8: who walks in front', (check) => {
   const other = st.party.members[1];
   if (other) { st.vars.leader = other.id; check(leaderOf(st) === other && st.party.members[0].id === first, 'the story can put another one there, and the band is in its own order'); }
   check(leaderOf(null) === null, 'and nobody is nobody');
+});
+
+group('Chapter 9: the count', (check) => {
+  const beat = 480; const four = beat * 3; const w = TIMING_WINDOWS.normal;
+  check(judgeCount(-1, beat, 'normal') === null, 'nothing has been counted yet');
+  check(judgeCount(four, beat, 'normal') === 'on' && judgeCount(four - w, beat, 'normal') === 'on' && judgeCount(four + w, beat, 'normal') === 'on', 'on the four, and either side of it');
+  check(judgeCount(four - w - 1, beat, 'normal') === 'early' && judgeCount(0, beat, 'normal') === 'early' && judgeCount(four + w + 1, beat, 'normal') === 'late', 'early and late');
+  check(judgeCount(four - beat - 1, beat, 'normal', true) === null && judgeCount(four - beat, beat, 'normal', true) === 'on' && judgeCount(four * 10, beat, 'normal', true) === 'on', 'the third count cannot be missed: anything after three');
+});
+
+group('Chapter 9: a branch, rearranged', (check) => {
+  const practice = readJson('practice.json');
+  const branch = branchesOf(practice, 'lucky').find((b) => b.id === 'guitar');
+  const paid = branch.nodes.filter((n) => !n.story && n.tier <= 2).slice(0, 3);
+  const given = branchesOf(practice, 'lucky').flatMap((b) => b.nodes).find((n) => n.story).id;
+  const cost = paid.reduce((n, x) => n + practice.tiers.find((t) => t.tier === x.tier).cost, 0);
+  const m = { id: 'lucky', chops: 2, nodes: [given, ...paid.map((n) => n.id)] };
+  check(boughtIn(practice, m, 'guitar').chops === cost && cost > 0, 'what it cost', cost);
+  check(refundBranch(practice, m, 'guitar') === cost && m.chops === 2 + cost, 'every jammy comes back');
+  check(m.nodes.join() === given, 'what the story gave stays', m.nodes);
+  check(refundBranch(practice, m, 'guitar') === 0 && m.chops === 2 + cost, 'and once is once');
+});
+
+group('Chapter 9: whose invoice it is', (check) => {
+  const st = state();
+  st.money = 5;
+  st.addMoney(-5, 'BEAM EXTRACTION', 'bajonka');
+  const line = ledgerPage(st).lines.find((l) => l.t === 'BEAM EXTRACTION');
+  check(st.money === 0 && line && line.a === -5 && line.by === 'bajonka', 'it is on the ledger with her mark', line);
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

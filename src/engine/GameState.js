@@ -200,11 +200,11 @@ export class GameState {
    * Money helpers (never negative). Every movement goes on the ledger under `why` (engine/Stats.js): what was
    * really gained or lost, so a debit the band could not cover is written at what it had.
    */
-  addMoney(n, why = 'MISC') {
+  addMoney(n, why = 'MISC', by = null) {
     ensureStats(this);
     const before = this.money;
     this.money = Math.max(0, this.money + n);
-    logMoney(this, this.money - before, why);
+    logMoney(this, this.money - before, why, by);
     return this.money;
   }
   spendMoney(n, why = 'MISC') {

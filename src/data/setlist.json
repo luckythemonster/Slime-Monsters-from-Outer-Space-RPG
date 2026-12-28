@@ -14,6 +14,7 @@
     "ch04_bring_it_back": { "chapter": 4, "name": "THE SIDE STAGE", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] },
     "ch04_great_big_thing": { "chapter": 4, "name": "THE MAIN STAGE", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] },
     "ch08_vfw_set": { "chapter": 8, "name": "POST 13", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] },
+    "ch09_ribbon": { "chapter": 9, "name": "THE RIBBON CUTTING", "count": 3, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] },
     "ch09_four_headliners": { "chapter": 9, "name": "THE THIRD BASEMENT", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] }
   }
 }

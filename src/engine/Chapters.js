@@ -17,7 +17,8 @@ export const CHAPTERS = [
   { n: 6, title: 'Planets Collide', completeFlag: 'ch6Complete', entry: 'ch06_start' },
   { n: 7, title: 'The Luthier of Debris', completeFlag: 'ch7Complete', entry: 'ch07_start' },
   { n: 8, title: 'The Golem\'s Grief', completeFlag: 'ch8Complete', entry: 'ch08_start' },
-  { n: 9, title: 'Planet California', completeFlag: 'ch9Complete', entry: 'ch09_start', stub: true, ends: 'ch09_part_one_end' },
+  { n: 9, title: 'Planet California', completeFlag: 'ch9Complete', entry: 'ch09_start' },
+  { n: 10, title: 'Because They Suck', completeFlag: 'ch10Complete', entry: 'ch10_start', stub: true },
 ];
 
 /** The chapter record for a number, or undefined. */

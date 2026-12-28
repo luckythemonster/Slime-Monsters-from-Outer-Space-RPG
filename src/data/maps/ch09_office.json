@@ -1,0 +1,243 @@
+{
+  "id": "ch09_office",
+  "name": "Lucky's dad's office",
+  "tileset": "tower",
+  "music": null,
+  "ambient": "tube_light",
+  "battleBackground": "tower_office",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "onEnter": [
+    {
+      "script": "ch09_coward",
+      "condition": "!flags.cleared_ch09_dad"
+    }
+  ],
+  "legend": {
+    "B": "beige_wall_top",
+    "w": "beige_wall",
+    "c": "carpet",
+    "C": "carpet_b",
+    "s": "carpet_seam",
+    "v": "void"
+  },
+  "spawn": {
+    "x": 9,
+    "y": 11,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "!flags.ch09_afterDad",
+      "hint": null
+    },
+    {
+      "if": "!flags.ch09_clippingRead",
+      "hint": "Walk left to the paper. Press Z right there.",
+      "at": [
+        7,
+        9
+      ]
+    },
+    {
+      "if": "!flags.ch09_badged",
+      "hint": null
+    },
+    {
+      "hint": "Walk right, up the stairs to the roof.",
+      "at": [
+        17,
+        2
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "out",
+      "type": "exit",
+      "x": 9,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_floor37",
+        "x": 14,
+        "y": 3,
+        "facing": "down"
+      },
+      "condition": "flags.ch09_badged"
+    },
+    {
+      "id": "out_shut",
+      "type": "trigger",
+      "x": 9,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "script": "ch09_look_out",
+      "once": true,
+      "condition": "flags.ch09_afterDad && !flags.ch09_badged"
+    },
+    {
+      "id": "window",
+      "type": "object",
+      "sprite": "obj_dad_window",
+      "x": 5,
+      "y": 2,
+      "w": 8,
+      "solid": false,
+      "condition": "!flags.cleared_ch09_dad"
+    },
+    {
+      "id": "window_cracked",
+      "type": "object",
+      "sprite": "obj_dad_window",
+      "x": 5,
+      "y": 2,
+      "w": 8,
+      "pose": "cracked",
+      "solid": false,
+      "condition": "flags.cleared_ch09_dad"
+    },
+    {
+      "id": "migraine",
+      "type": "object",
+      "sprite": "word_migraine",
+      "x": 6,
+      "y": 3,
+      "w": 5,
+      "solid": false,
+      "condition": "flags.cleared_ch09_dad"
+    },
+    {
+      "id": "dad",
+      "type": "npc",
+      "sprite": "dad_map",
+      "x": 9,
+      "y": 5,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_talk_dad"
+    },
+    {
+      "id": "desk",
+      "type": "object",
+      "sprite": "obj_dad_desk",
+      "x": 8,
+      "y": 6,
+      "w": 4,
+      "solid": true,
+      "script": "ch09_look_desk_dad",
+      "footprint": [
+        4,
+        1
+      ],
+      "condition": "!flags.cleared_ch09_dad"
+    },
+    {
+      "id": "desk_quiet",
+      "type": "object",
+      "sprite": "obj_dad_desk",
+      "x": 8,
+      "y": 6,
+      "w": 4,
+      "solid": true,
+      "script": "ch09_look_desk_dad",
+      "footprint": [
+        4,
+        1
+      ],
+      "pose": "quiet",
+      "condition": "flags.cleared_ch09_dad"
+    },
+    {
+      "id": "assistant",
+      "type": "npc",
+      "sprite": "dad_assistant",
+      "x": 13,
+      "y": 11,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_talk_assistant"
+    },
+    {
+      "id": "clipping",
+      "type": "object",
+      "sprite": "obj_clipping_floor",
+      "x": 7,
+      "y": 9,
+      "w": 1,
+      "solid": false,
+      "floor": true,
+      "script": "ch09_clipping",
+      "condition": "flags.cleared_ch09_dad && !flags.ch09_clippingRead"
+    },
+    {
+      "id": "stairs",
+      "type": "object",
+      "sprite": "obj_roof_stairs",
+      "x": 17,
+      "y": 2,
+      "solid": false
+    },
+    {
+      "id": "stairs_shut",
+      "type": "object",
+      "x": 17,
+      "y": 2,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_look_stairs",
+      "condition": "!flags.ch09_badged"
+    },
+    {
+      "id": "to_roof",
+      "type": "exit",
+      "x": 17,
+      "y": 2,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch09_roof",
+        "x": 3,
+        "y": 10,
+        "facing": "right"
+      },
+      "condition": "flags.ch09_badged"
+    },
+    {
+      "id": "plant",
+      "type": "object",
+      "sprite": "obj_potted_plant",
+      "x": 2,
+      "y": 4,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_plant"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "BBBBBBBBBBBBBBBBBBBB",
+      "wwwwwwwwwwwwwwwwwwww",
+      "wwwwwwwwwwwwwwwwwcww",
+      "vCccccscccscCccCccCv",
+      "vccCcscccccCcccsccCv",
+      "vCccccccCccssCccCccv",
+      "vsCCcsccccscccsCcCcv",
+      "vsccccsscsccccscCcsv",
+      "vsccCccccccccccccccv",
+      "vcCccssccccccccccccv",
+      "vcccCsccCCsccccccccv",
+      "vccscccscCcccccCsccv",
+      "vcCcccccccccccCccccv",
+      "wwwwwwwwwccwwwwwwwww"
+    ]
+  }
+}

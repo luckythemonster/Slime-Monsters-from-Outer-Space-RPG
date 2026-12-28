@@ -19,6 +19,8 @@ import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
 import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engine/battle/scripts/ch03.js';
 import { ANNOUNCEMENTS, THE_LIST, bannerFor } from '../src/engine/battle/scripts/ch04.js';
+import { dadLines } from '../src/engine/battle/scripts/ch09.js';
+import { BALLOON, Balloon, spoken, tail } from '../src/engine/battle/Balloon.js';
 import { SCENE_ORDERS } from '../src/engine/battle/scripts/ch07.js';
 import { PIT, PIT_LINES, makePit, pitRiffs } from '../src/engine/battle/Pit.js';
 import { AUDIT, AUDIT_SLIPS } from '../src/engine/battle/scripts/ch05.js';
@@ -240,7 +242,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 120, `riff entries (Chapter 8's four moves and Filter Sweep + Chapter 7's CYAN, Shannon's two, seventeen on tier 3 and SYNTH, Fine Print and REPOSSESS + five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 124, `riff entries (Chapter 9's COWARD, SIR, COUNT IN and SYNTH's two + Chapter 8's four moves and Filter Sweep + Chapter 7's CYAN, Shannon's two, seventeen on tier 3 and SYNTH, Fine Print and REPOSSESS + five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -5923,13 +5925,15 @@ const ch8Parts = ({ acc = 80, brute = 0, slip = 5 } = {}) => (m, a) => {
   if (c) return c;
   return { cmd: 'part', timing: m.rng.chance(acc) ? 'on' : 'late', pressed: m.rng.chance(slip) };
 };
-function ch8Run(m, policy) {
+function ch8Run(m, policy, slap = 0) {
   if (m.round === 0) m.start();
   for (let g = 0; g < 1500 && !m.ended && m.round < 50; g++) {
     const t = m.advance();
     if (!t) break;
     if (t.prompt) { t.prompt.resolve(0); continue; }
-    if (!m.act(t.actor.uid, t.needsInput ? policy(m, t.actor) : m.decide(t.actor))) m.act(t.actor.uid, { cmd: 'tune' });
+    const a = t.needsInput ? policy(m, t.actor) : m.decide(t.actor);
+    if (a && a.cmd === 'balloon') a.slap = m.rng.chance(slap) ? 'on' : 'off';
+    if (!m.act(t.actor.uid, a)) m.act(t.actor.uid, { cmd: 'tune' });
   }
   return m;
 }
@@ -6224,14 +6228,215 @@ group('Chapter 9: try before you can\'t buy', (check) => {
   check(p.hp === 1 + Math.floor(p.maxHp / 10), `and gets a tenth back a round (${p.hp})`);
 });
 
+// Part two: the lobby, floor 37 and Dad.
+/** Dad, with `stats` in the save, and a slapper who lands `slap` in 100. */
+const ch9Dad = ({ vars = {}, flags = {}, seed = 9, difficulty = 'normal', level = 27, nodes = {} } = {}) => {
+  const state = ch8State({ level, vars, flags });
+  for (const [id, n] of Object.entries(nodes)) state.party.get(id).nodes.push(...n);
+  return ch8Fight('ch09_dad', { state, rng: makeRng(seed), difficulty });
+};
+/** One whole round: `act` for the band, `slap` for each balloon ('on', 'off', or a function of its number in the round). */
+function ch9Round(m, act = () => ({ cmd: 'tune' }), slap = 'on') {
+  // `advance()` opens the next round and hands somebody the turn in one go, so that turn is kept for the next call.
+  let t = m.held || m.advance();
+  m.held = null;
+  const r = m.round;
+  const said = [];
+  for (let g = 0; g < 60 && t && !m.ended; g++, t = m.advance()) {
+    if (m.round !== r) { m.held = t; break; }
+    const a = t.needsInput ? act(m, t.actor) : m.decide(t.actor);
+    if (a.cmd === 'balloon') { a.slap = typeof slap === 'function' ? slap(said.length, a.balloon) : slap; said.push(a.balloon); }
+    if (!m.act(t.actor.uid, a)) m.act(t.actor.uid, { cmd: 'tune' });
+  }
+  return said;
+}
+/** Somebody at Dad's desk: `argue` of 100 turns are ARGUE, `strum` is no riffs and no support. */
+const ch9Player = ({ argue = 0, strum = false } = {}) => (m, a) => {
+  if (m.finale) return { cmd: m.commands(a.uid)[0].id };
+  if (a.id === 'lucky' && argue && m.rng.chance(argue)) return { cmd: 'part' };
+  if (strum) return { cmd: 'strum', target: 'dad' };
+  if (a.id === 'diego' && m.beige >= 2 && m.isAlive(m.find('lucky')) && a.amp >= 4) return { cmd: 'riff', riff: 'positive_vibration', target: 'lucky' };
+  return ch8Big(m, a);
+};
+const ch9Rounds = (m, n, act, slap) => { const out = []; for (let i = 0; i < n && !m.ended; i++) out.push(ch9Round(m, act, slap)); return out; };
+
+group('Chapter 9: a balloon', (check) => {
+  const { grow, breath, arm } = BALLOON;
+  for (const mode of ['normal', 'wide', 'auto']) {
+    const w = breath[mode] || breath.normal;
+    check(new Balloon({ mode }).press(grow) === 'slap' && new Balloon({ mode }).press(grow + w - 1) === 'slap' && new Balloon({ mode }).press(grow + w) === 'late', `${mode}: the breath is the window, all ${w} ms of it`);
+  }
+  const b = new Balloon();
+  check(b.press(grow - arm - 100) === 'early' && b.press(grow + 10) === 'slap' && b.early === 1, 'one early press can still be saved');
+  const mash = new Balloon();
+  let hit = false;
+  for (let t = 0; t < mash.end; t += 150) hit = hit || mash.press(t) === 'slap';
+  check(!hit, 'mashing cannot');
+  check(b.press(grow + 20) === 'late' && b.read(0).phase === 'grow' && b.read(grow).phase === 'breath' && b.read(b.end).phase === 'done', 'and one slap is one slap');
+  const s = 'You have disbanded 3 times this fiscal year.';
+  check(spoken(s, 0) === '' && s.startsWith(spoken(s, 1)) && spoken(s, 1).length < s.length && spoken(s, 1, true) === s, `he stops mid-sentence ("${spoken(s, 1)}")`);
+  check(tail(s, 14) === 'fiscal year.' && tail('WORK IS LOVE.', 20) === 'WORK IS LOVE.', 'what stays on the row is the end of it');
+});
+
+group('Chapter 9: what Dad reads', (check) => {
+  const read = (vars) => dadLines(vars, riffs).map((l) => l.text);
+  check(read({})[0] === 'WORK IS LOVE.' && read({})[1] === 'Your records are incomplete. Typical.' && read({}).length === 4, 'no counters: one line in place of all of them');
+  const stats = (o) => ({ stats: { riffs: { puddle: 3 }, earned: 0, cuesHit: 1, cuesMissed: 0, ...o } });
+  const zero = read(stats({}));
+  check(zero.includes("You have never disbanded. That's a failure to iterate.") && zero.includes('No missed cues. Nobody likes that.') && zero.includes('Gross: $0. Net: $0. I could not have planned it better.') && !zero.some((l) => /eye contact|has thought/.test(l)), 'at nothing');
+  const one = read({ breakups: 1, ...stats({ riffs: { puddle: 1 }, cuesMissed: 1, copsSpotted: 1, brainThinks: 1 }) });
+  check(one.includes('You have disbanded once this fiscal year.') && one.includes('1 missed cue.') && one.some((l) => / once\. That is not a repertoire\.$/.test(l)) && one.includes('Phoenix has thought once. We pay for zero.'), 'at one');
+  const many = read({ breakups: 4, ...stats({ riffs: { puddle: 31, strum: 2 }, cuesMissed: 58, earned: 12345, copsSpotted: 6, brainThinks: 212 }) });
+  check(many.join('|') === ['WORK IS LOVE.', 'You have disbanded 4 times this fiscal year.', '58 missed cues.', `You have played ${riffs.puddle.name} 31 times. That is not a repertoire.`, 'Gross: $12,345. Net: $0. I could not have planned it better.', 'You have made eye contact with 6 of our officers.', 'Phoenix has thought 212 times. We pay for zero.', "Sticky. I don't have a file on you. That's worse.", 'Diego. Is that a visa or a coaster?'].join('|'), 'at many, in his order');
+});
+
+group('Chapter 9: Dad', (check) => {
+  const hits = (m) => m.events.filter((e) => e.type === 'damage' && e.source !== 'script' && m.find(e.target).side === 'party');
+  {
+    const m = ch9Dad();
+    m.start();
+    check(m.commands('lucky')[0].label === 'ARGUE' && m.commands('lucky').find((c) => c.id === 'talk' || c.label === 'TALK')?.disabled !== false, 'ARGUE is the first row, and TALK is gray');
+    const said = ch9Round(m);
+    check(said.length === 2 && said[0].text === 'WORK IS LOVE.' && said[0].who === 'lucky', `two balloons above half, and the first is on Lucky's row (${said.map((b) => b.text).join(' / ')})`);
+    check(hits(m).length === 0 && m.beige === 0 && Object.keys(m.covers).length === 0, 'slapped: no damage, no beige, nothing on a row');
+    const mutes = ofType(m, 'music').filter((e) => e.mute).map((e) => e.mute.length);
+    check(mutes.join() === '4,3,2', `each slap puts a part back (${mutes})`);
+  }
+  {
+    const m = ch9Dad();
+    m.start();
+    ch9Round(m, undefined, 'off');
+    check(hits(m).length === 2 && m.beige === 2 && m.covers.lucky.text === 'WORK IS LOVE.' && m.find('lucky').mix === 0.8, `landed: damage, a cover and a step each (${m.beige})`);
+    check(m.events.some((e) => e.type === 'say' && e.text === "I can't see my health.") && m.commands('lucky').every((c) => c.reason !== 'covered'), 'it hides the numbers and locks nothing');
+    ch9Round(m, undefined, 'on');
+    check(!m.covers.lucky, 'TUNE peels your own, and it is gone by the end of the next round anyway');
+  }
+  {
+    // Support takes two steps off and peels Lucky's row.
+    const m = ch9Dad();
+    m.start();
+    ch9Round(m, undefined, 'off');
+    ch9Round(m, (mm, a) => (a.id === 'diego' ? { cmd: 'riff', riff: 'positive_vibration', target: 'lucky' } : a.id === 'lucky' ? { cmd: 'strum', target: 'dad' } : { cmd: 'tune' }));
+    check(m.beige === 0 && !m.covers.lucky, 'a riff on Lucky: two steps back');
+  }
+  {
+    const m = ch9Dad();
+    for (const c of m.party()) { c.maxHp = c.hp = 9000; }
+    m.start();
+    ch9Rounds(m, 2, (mm, a) => ({ cmd: 'strum', target: 'dad' }), 'off');
+    const steps = ofType(m, 'beige').map((e) => e.value);
+    check(steps.join() === '1,2,3,4,2' || steps.join() === '1,2,3,4', `four steps (${steps})`);
+    let lucky = 0;
+    ch9Round(m, (mm, a) => { if (a.id === 'lucky') lucky++; return { cmd: 'strum', target: 'dad' }; });
+    check(lucky === 0 && m.beige === 2 && m.events.some((e) => e.type === 'say' && e.who === 'lucky' && e.text === 'I agree.'), 'at four the turn is not the player\'s, and it leaves two');
+  }
+  {
+    const m = ch9Dad();
+    m.start();
+    const dad = m.find('dad');
+    dad.hp = 2000;
+    const labels = [];
+    ch9Rounds(m, 3, (mm, a) => { if (a.id !== 'lucky') return { cmd: 'tune' }; labels.push(mm.commands('lucky')[0].desc); return { cmd: 'part' }; });
+    check(dad.hp === 2000 + 3 * 400, `ARGUE heals him a tenth (${dad.hp})`);
+    check(!/heals/.test(labels[0]) && /He likes it. He heals./.test(labels[1]) && new Set(labels).size === 3, 'the row tells the truth after the first press');
+    check(m.events.some((e) => e.type === 'say' && e.text === "My brain thinks he's enjoying this."), 'and Phoenix after the third');
+  }
+  {
+    // He cannot fall before the clipping has come.
+    const m = ch9Dad();
+    m.start();
+    const dad = m.find('dad');
+    m.damage(dad, 99999, { by: 'lucky' });
+    check(!m.ended && dad.hp === 1, 'his last point waits');
+    const said = ch9Round(m);
+    check(said.length === 3 && said[0].paper && said[0].who === 'phoenix' && said[0].grow === BALLOON.grow / 2, 'three below half, and the newsprint is first, on Phoenix');
+    check(m.vars.ch09_clippingFell && ofType(m, 'stage').some((e) => e.id === 'clipping') && !m.covers.phoenix, 'it falls, slapped or not');
+    check(m.find('lucky').takes === 1.25 && m.find('lucky').mix === 1.25 && m.find('lucky').moodLock === 'rage', 'one magenta round');
+    const row = [];
+    ch9Rounds(m, 2, (mm, a) => { if (!mm.finale) return { cmd: 'strum', target: 'dad' }; row.push(...mm.commands(a.uid)); return { cmd: 'finale' }; });
+    check(row.length === 1 && row[0].label === 'NOISE' && /migraine/.test(row[0].desc), 'then nothing holds him up, and there is one row left');
+    check(m.result === 'win' && m.events.some((e) => e.type === 'text' && /Every pane/.test(e.text)), `the migraine (${m.result})`);
+  }
+  {
+    const m = ch9Dad({ nodes: { phoenix: ['coward_sir'] } });
+    m.start();
+    const before = hits(m).length;
+    const said = ch9Round(m, (mm, a) => (a.id === 'phoenix' ? { cmd: 'riff', riff: 'coward_sir', target: 'dad' } : { cmd: 'tune' }), 'off');
+    const [a, b] = hits(m).slice(before);
+    check(said[0].who === 'phoenix' && said[0].grow === 2 * BALLOON.grow && a.amount < b.amount && !hasStatus(m.find('dad'), 'COWARD'), `COWARD, SIR: the next one is Phoenix's, slow, and half (${a.amount} against ${b.amount})`);
+  }
+});
+
+group('Chapter 9: COUNT IN, COWARD, SIR, SYNTH tier 3, the badge', (check) => {
+  const st = ch8State({ level: 27 });
+  st.party.get('lucky').nodes.push('count_in'); st.party.get('phoenix').nodes.push('coward_sir', 'touch_base_offline', 'pivot');
+  const fight = (o = {}) => { const m = ch8Fight('ch09_open_plan', { state: o.state || st, rng: makeRng(o.seed || 3) }); m.start(); return m; };
+  const till = (m, id) => { for (let g = 0; g < 40; g++) { const t = m.advance(); if (t.actor.id === id) return t.actor; m.act(t.actor.uid, t.needsInput ? { cmd: 'tune' } : { cmd: 'wait' }); } return null; };
+  const dealt = (count) => {
+    const m = fight();
+    till(m, 'lucky');
+    for (const e of m.enemies()) e.hp = e.maxHp = 9000;
+    const had = m.find('sticky').acted;
+    m.act('lucky', { cmd: 'riff', riff: 'count_in', target: 'sticky', count });
+    const t = m.advance();
+    const at = m.events.length;
+    m.act('sticky', { cmd: 'strum', target: m.enemies()[0].uid });
+    return { who: t.actor.id, n: m.events.slice(at).filter((e) => e.type === 'damage')[0]?.amount, acted: m.find('sticky').acted, had, counted: m.find('sticky').counted };
+  };
+  const on = dealt('on'), off = dealt('off');
+  check(on.who === 'sticky' && off.who === 'sticky' && on.acted === on.had && on.counted === null, 'the bandmate plays now, and still has their own turn if it had not come');
+  check(!on.n || !off.n || on.n > off.n, `on the four is worth more (${on.n} against ${off.n})`);
+  const m = fight();
+  check(m.riffMenu('phoenix').find((r) => r.id === 'pivot').reason === 'Only on Cyan.', 'SYNTH tier 3 is gray on her own guitar');
+  const p = m.find('phoenix'); p.stance = 'cyan'; p.amp = p.maxAmp;
+  till(m, 'phoenix');
+  const desk = m.enemies()[0];
+  m.act('phoenix', { cmd: 'riff', riff: 'pivot', target: desk.uid });
+  check(desk.resist.join() === 'HIGH' && desk.weak.length === 0, 'Pivot swaps them');
+  const n = fight();
+  const q = n.find('phoenix'); q.stance = 'cyan'; q.amp = q.maxAmp;
+  till(n, 'phoenix');
+  n.act('phoenix', { cmd: 'riff', riff: 'touch_base_offline', target: n.enemies()[0].uid });
+  check(!n.targetable('enemy').includes(n.enemies()[0]) && n.living('enemy').length === 3, 'offline: still there, and nobody can reach it');
+  check(!ch9Dad({ nodes: { phoenix: ['touch_base_offline'] } }).targetsFor('phoenix', 'riff', 'touch_base_offline').targets.length, 'and never a boss');
+  const s2 = ch8State({ level: 27 });
+  s2.party.get('lucky').equip.wear = 'vanguard_badge';
+  const b = fight({ state: s2 }), bare = fight({ state: ch8State({ level: 27 }) });
+  check(b.toonBeige() && !bare.toonBeige(), 'the badge: the TOON label is beige');
+  b.setMeter(0); bare.setMeter(0);
+  check(b.addToon(10) === 5 && bare.addToon(10) === 10, 'and half the Toon');
+  // Diego behind the amp, until a beat or round 3, and never with a visa.
+  check(hasStatus(fight().find('diego'), 'HIDING'), 'no visa');
+  const s3 = ch8State({ level: 27 }); s3.party.get('diego').nodes.push('stamped');
+  check(!hasStatus(fight({ state: s3 }).find('diego'), 'HIDING'), 'STAMPED');
+  const h = fight(); playUntil(h, (mm) => mm.round >= 3 || mm.ended, () => ({ cmd: 'tune' }));
+  check(h.ended || !hasStatus(h.find('diego'), 'HIDING'), 'he is out by round 3 anyway');
+});
+
+group('Chapter 9: the ribbon cutting', (check) => {
+  const m = ch8Fight('ch09_ribbon', { state: ch8State({ level: 25 }), rng: makeRng(4) });
+  m.start();
+  check(m.stageBars.right.value === 0 && m.stageBars.right.max === 40, 'forty people, sitting down');
+  m.damage(m.enemies().find((e) => e.id === 'big_check'), 9999, { by: 'lucky' });
+  check(m.result === 'win' && m.vars.crowdBank >= 10, `the check tears and it is over (${m.result}, ${m.vars.crowdBank})`);
+  const n = ch8Fight('ch09_ribbon', { state: ch8State({ level: 25 }), rng: makeRng(4) });
+  n.start();
+  for (const id of ['hold_music', 'ceremonial_scissors']) n.damage(n.enemies().find((e) => e.id === id), 9999, { by: 'lucky' });
+  check(!n.ended, 'the other two first: the check is still there');
+  const gone = ch8Fight('ch09_ribbon', { state: ch8State({ level: 25, flags: { ch09_noDog: true } }), rng: makeRng(4) });
+  gone.start();
+  const row = gone.commands('lucky').find((c) => c.id === 'bajonka');
+  check(!row || (row.disabled && row.reason === 'She was right here.'), `BAJONKA is gray: ${row && row.reason}`);
+});
+
 group('Chapter 9: what the fights cost', (check) => {
   const RUNS = Number(process.env.MC_RUNS || 200);
-  const cell = (id, name, policy, { difficulty = 'normal', level = 25 } = {}) => {
+  const cell = (id, name, policy, { difficulty = 'normal', level = 25, slap = 0 } = {}) => {
     let wins = 0, rounds = 0, cost = 0;
     for (let i = 0; i < RUNS; i++) {
       const m = ch8Fight(id, { state: ch8State({ level }), rng: makeRng(8000 + i), difficulty });
       const pool = m.party().reduce((n, c) => n + c.maxHp, 0);
-      ch8Run(m, policy);
+      ch8Run(m, policy, slap);
       if (m.result !== 'win') continue;
       wins++; rounds += m.round;
       cost += ((pool - m.party().reduce((n, c) => n + (c.ko ? 0 : c.hp), 0)) * 100) / pool;
@@ -6247,6 +6452,22 @@ group('Chapter 9: what the fights cost', (check) => {
       check(a.winPct >= (hard ? 94 : 98) && b.winPct >= (hard ? 85 : 95) && a.hpCostPct <= b.hpCostPct, `${id} on ${difficulty}: ${a.winPct}%, ${b.winPct}%`);
       if (id === 'ch09_four_headliners') check(a.avgRound >= 6, `the set always reaches LOUD (${a.avgRound} rounds)`);
     }
+  }
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const hard = difficulty === 'hard';
+    for (const id of ['ch09_ribbon', 'ch09_turnstiles', 'ch09_open_plan']) {
+      const level = id === 'ch09_ribbon' ? 25 : 26;
+      const a = cell(id, 'riffs', ch8Big, { difficulty, level }), b = cell(id, 'STRUM', ch8Strum, { difficulty, level });
+      check(a.winPct >= (hard ? 94 : 98) && b.winPct >= (hard ? 85 : 95) && a.hpCostPct <= b.hpCostPct, `${id} on ${difficulty}: ${a.winPct}%, ${b.winPct}%`);
+    }
+    const dad = (name, o) => cell('ch09_dad', name, ch9Player(o), { difficulty, level: 27, slap: o.slap });
+    const none = dad('slaps none, supports', { slap: 0 }), half = dad('slaps half, supports', { slap: 50 }), most = dad('slaps 80, supports', { slap: 80 });
+    const plain = dad('slaps half, STRUM only', { slap: 50, strum: true }), all = dad('slaps all, STRUM only', { slap: 100, strum: true });
+    const some = dad('slaps half, argues 1 in 3', { slap: 50, argue: 33 }), lots = dad('slaps half, always argues', { slap: 50, argue: 100 });
+    check(most.winPct >= 98 && all.winPct >= 98 && half.winPct >= (hard ? 88 : 95), `Dad on ${difficulty}: slapping is enough (${half.winPct}, ${most.winPct}, ${all.winPct})`);
+    check(none.winPct <= half.winPct && none.winPct >= (hard ? 5 : 45), `never slapping can still win (${none.winPct})`);
+    check(plain.winPct >= (hard ? 35 : 65), `STRUM and half (${plain.winPct})`);
+    if (difficulty !== 'easy') check(lots.winPct <= 35 && some.winPct < 101, `only arguing does not (${some.winPct}, ${lots.winPct})`);
   }
 });
 

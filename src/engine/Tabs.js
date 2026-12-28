@@ -62,7 +62,7 @@ export function section13Page(state, data) {
 /** The LEDGER sheet for this save. It is held once the band has the agreement and a dollar has moved. */
 export function ledgerPage(state) {
   const vars = (state && state.vars) || {};
-  const lines = (Array.isArray(vars.ledger) ? vars.ledger : []).map((l) => ({ t: String(l.t), a: Number(l.a) || 0 }));
+  const lines = (Array.isArray(vars.ledger) ? vars.ledger : []).map((l) => ({ t: String(l.t), a: Number(l.a) || 0, ...(l.by ? { by: String(l.by) } : {}) }));
   const totals = vars.stats ? ledgerTotals(state) : { gross: 0, spent: 0, net: (state && state.money) || 0 };
   const agreed = has(state, 'band_agreement') || (Number(vars.contractPages) || 0) > 0;
   return { held: agreed && lines.length > 0, lines, ...totals };

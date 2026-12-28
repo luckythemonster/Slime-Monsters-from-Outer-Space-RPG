@@ -447,6 +447,31 @@ const PATTERNS = {
       px(ctx, ox + x - 1, 23, on ? '#f8d820' : '#7c4c2c', 3, 4);
     }
   },
+  /** The Tower's lobby: marble, a red carpet, and columns that go up past where anybody has checked. */
+  tower_lobby(ctx, phase, ox) {
+    px(ctx, ox, 0, '#f0dcb0', TILE, 42); px(ctx, ox, 42, '#c8ccd4', TILE, 22);
+    for (const x of [4, 36]) {
+      px(ctx, ox + x, 0, '#c89060', 12, 42); px(ctx, ox + x, 0, '#f8f8f8', 3, 42); px(ctx, ox + x + 11, 0, '#141018', 1, 42);
+      px(ctx, ox + x + 15, 8, '#141018', 14, 26); px(ctx, ox + x + 16, 9, '#c0d0ec', 12, 24);
+      for (let i = 0; i < 12; i++) if ((i + phase) % 8 < 2) px(ctx, ox + x + 16 + i, 9, '#f8f8f8', 1, 24);
+    }
+    px(ctx, ox, 41, '#141018', TILE, 1); px(ctx, ox, 52, '#d83030', TILE, 8); px(ctx, ox, 51, '#f8d820', TILE, 1); px(ctx, ox, 60, '#f8d820', TILE, 1);
+  },
+  /** The thirty-seventh floor: partitions to the horizon, and the light over each one takes its turn. */
+  tower_floor(ctx, phase, ox) {
+    px(ctx, ox, 0, '#f0dcb0', TILE, TILE);
+    for (let row = 0; row < 4; row++) for (let i = 0; i < 2; i++) {
+      const x = (i * 32 + (row % 2) * 16) % TILE, y = row * 16;
+      px(ctx, ox + x, y + 4, '#9aa0a8', 28, 11); px(ctx, ox + x, y + 4, '#c8ccd4', 28, 2); px(ctx, ox + x, y + 14, '#5c6068', 28, 1);
+      px(ctx, ox + x + 8, y + 7, '#141018', 9, 6); px(ctx, ox + x + 9, y + 8, (phase + row * 2 + i) % 8 < 2 ? '#40e0f0' : '#24386c', 7, 4);
+    }
+  },
+  /** Dad's office. It is beige. There is a pattern in the beige, and the pattern is beige. */
+  tower_office(ctx, phase, ox) {
+    px(ctx, ox, 0, '#f0dcb0', TILE, TILE);
+    for (let x = 0; x < TILE; x += 16) px(ctx, ox + ((x + phase * 2) % TILE), 0, '#ecd4a4', 8, TILE);
+    for (let y = 0; y < TILE; y += 16) for (let x = 0; x < TILE; x += 16) { px(ctx, ox + x + 7, y + 5, '#e4c898', 2, 6); px(ctx, ox + x + 5, y + 7, '#e4c898', 6, 2); }
+  },
   vfw(ctx, phase, ox) {
     px(ctx, ox, 0, '#48281c', TILE, TILE);
     for (let x = 0; x < TILE; x += 8) px(ctx, ox + x, 0, '#301810', 1, TILE);
@@ -705,7 +730,7 @@ function domeCrack(ctx, ox, phase, n) {
 }
 
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, armory: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, doorway: 4, stairwell: 2, boulevard: 4, concourse: 6, house_basement: 4, vfw: 4, ch06_sky_1: 6, ch06_sky_2: 6, ch06_sky_3: 6, ch06_sky_4: 8, ch06_sky_5: 8, ch06_sky_6: 10, main_stage: 8, lot: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, armory: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, doorway: 4, stairwell: 2, boulevard: 4, concourse: 6, house_basement: 4, tower_lobby: 4, tower_floor: 4, tower_office: 2, vfw: 4, ch06_sky_1: 6, ch06_sky_2: 6, ch06_sky_3: 6, ch06_sky_4: 8, ch06_sky_5: 8, ch06_sky_6: 10, main_stage: 8, lot: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 export const BACKGROUND_ALIASES = ALIASES;

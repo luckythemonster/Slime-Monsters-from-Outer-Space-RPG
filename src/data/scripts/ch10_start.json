@@ -1,0 +1,9 @@
+{
+  "ch10_start": [
+    {"camera": {"fade": "out", "ms": 300}},
+    {"music": null},
+    {"caption": "CHAPTER 10", "ms": 2000, "style": "flyer"},
+    {"caption": "TO BE CONTINUED", "ms": 1800},
+    {"title": true}
+  ]
+}

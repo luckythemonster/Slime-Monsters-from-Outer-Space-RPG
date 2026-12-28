@@ -1,0 +1,172 @@
+{
+  "ch09_coward": [
+    {"setEntity": {"id": "phoenix", "x": 10, "y": 11, "facing": "up"}},
+    {"setEntity": {"id": "diego", "x": 8, "y": 11, "facing": "up"}},
+    {"setEntity": {"id": "sticky", "x": 11, "y": 11, "facing": "up"}},
+    {"wait": 300},
+    {"move": {"who": "player", "path": "UUU", "wait": false}},
+    {"move": {"who": "phoenix", "path": "UUU", "wait": false}},
+    {"move": {"who": "diego", "path": "UUU", "wait": false}},
+    {"move": {"who": "sticky", "path": "UUU", "wait": true}},
+    {"wait": 500},
+    {"say": "The carpet is beige. The walls are beige. The window is beige.", "who": "narrator", "box": "bottom"},
+    {"wait": 700},
+    {"say": "Lucky's dad is in front of it. It takes a second to find him.", "who": "narrator", "box": "bottom"},
+    {"wait": 500},
+    {"say": "He is four feet away. He leans down and uses the intercom.", "who": "narrator", "box": "bottom"},
+    {"sfx": "intercom_buzz"},
+    {"say": "Send them in.", "who": "dad", "box": "bottom"},
+    {"wait": 800},
+    {"say": "They are in.", "who": "narrator", "box": "bottom"},
+    {"wait": 500},
+    {"toast": "TIP: You can sit down. There are no chairs.", "tip": true},
+    {"sfx": "bleep"},
+    {"wait": 1700},
+    {"say": "You wrote the tutorials.", "who": "lucky", "box": "bottom"},
+    {"wait": 300},
+    {"say": "Somebody had to onboard you.", "who": "dad", "portrait": "dad", "box": "bottom"},
+    {"wait": 700},
+    {"say": "Phoenix. You were on such a good track. Sit up.", "who": "dad", "portrait": "dad", "box": "bottom"},
+    {"wait": 500},
+    {"face": {"who": "phoenix", "dir": "up"}},
+    {"setEntity": {"id": "phoenix", "lift": 1}},
+    {"say": "Phoenix sits up straight. There are still no chairs.", "who": "narrator", "box": "bottom"},
+    {"wait": 1500},
+    {"say": "My brain thinks you're a coward, sir.", "who": "phoenix", "box": "bottom"},
+    {"sfx": "pen_drop"},
+    {"wait": 1100},
+    {"say": "Dad's pen stops.", "who": "narrator", "box": "bottom"},
+    {"wait": 400},
+    {"face": {"who": "player", "dir": "right"}},
+    {"wait": 300},
+    {"face": {"who": "player", "dir": "down"}},
+    {"wait": 300},
+    {"face": {"who": "player", "dir": "right"}},
+    {"say": "Lucky turns all the way around to look at Phoenix.", "who": "narrator", "box": "bottom"},
+    {"wait": 500},
+    {"give": {"node": "coward_sir", "who": "phoenix"}},
+    {"sfx": "level_up"},
+    {"toast": "Phoenix learned COWARD, SIR."},
+    {"wait": 1300},
+    {"face": {"who": "player", "dir": "up"}},
+    {"say": "Let's get into your numbers.", "who": "dad", "portrait": "dad", "box": "bottom"},
+    {"wait": 300},
+    {"battle": "ch09_dad", "onLose": "gameover"},
+    { "blackout": {"ms": 10, "hold": 500, "refresh": true}, "then": [
+      {"set": {"flags.cleared_ch09_dad": true}},
+      {"setEntity": {"id": "player", "x": 9, "y": 8, "facing": "up"}},
+      {"setEntity": {"id": "phoenix", "x": 11, "y": 8, "facing": "up"}},
+      {"setEntity": {"id": "diego", "x": 12, "y": 9, "facing": "down"}},
+      {"setEntity": {"id": "sticky", "x": 5, "y": 9, "facing": "right"}}
+    ] },
+    {"run": "ch09_after"}
+  ],
+
+  "ch09_after": [
+    {"music": null},
+    {"wait": 900},
+    {"say": "The noise is over. Every pane of the window is cracked. Every pane is still in its frame.", "who": "narrator", "box": "bottom"},
+    {"wait": 600},
+    {"say": "Dad is behind the desk with two fingers on his forehead.", "who": "narrator", "box": "bottom"},
+    {"say": "...", "who": "dad", "portrait": "dad_migraine", "box": "bottom"},
+    {"wait": 500},
+    {"say": "A piece of paper came off the desk. It is on the carpet.", "who": "narrator", "box": "bottom"},
+    {"set": {"flags.ch09_afterDad": true}},
+    {"refresh": true}
+  ],
+
+  "ch09_clipping": [
+    {"sfx": "page_turn"},
+    {"say": "Lucky picks it up.", "who": "narrator", "box": "bottom"},
+    {"give": {"item": "clipping"}},
+    {"wait": 300},
+    {"insert": {"sprite": "obj_clipping", "text": "\"I quit because they suck.\"\n— R., former drummer."}},
+    {"wait": 900},
+    {"set": {"flags.ch09_clippingRead": true}},
+    {"refresh": true},
+    {"face": {"who": "player", "dir": "up"}},
+    {"wait": 400},
+    {"face": {"who": "player", "toward": "phoenix"}},
+    {"face": {"who": "phoenix", "toward": "player"}},
+    {"wait": 500},
+    {"say": "You knew.", "who": "lucky", "portrait": "lucky_resolve", "box": "bottom"},
+    {"wait": 1100},
+    {"say": "My brain thinks I was protecting the set.", "who": "phoenix", "box": "bottom"},
+    {"wait": 1000},
+    {"face": {"who": "diego", "dir": "down"}},
+    {"say": "Diego looks at the carpet.", "who": "narrator", "box": "bottom"},
+    {"wait": 300},
+    {"say": "Sticky puts one stick down very quietly.", "who": "narrator", "box": "bottom"},
+    {"wait": 900},
+    {"say": "Lucky folds the clipping and puts it in their pocket.", "who": "narrator", "box": "bottom"},
+    {"wait": 1100},
+    {"run": "ch09_expense_it"}
+  ],
+
+  "ch09_expense_it": [
+    {"face": {"who": "player", "dir": "up"}},
+    {"say": "I'm proud of you, in a demographic sense.", "who": "dad", "portrait": "dad", "box": "bottom"},
+    {"wait": 300},
+    {"sfx": "book_slide"},
+    {"say": "He slides a badge across the desk.", "who": "narrator", "box": "bottom"},
+    {"say": "Expense it.", "who": "dad", "portrait": "dad", "box": "bottom"},
+    {"give": {"item": "vanguard_badge"}},
+    {"wait": 600},
+    {"say": "The assistant has been in the doorway for all of it.", "who": "narrator", "box": "bottom"},
+    {"move": {"who": "diego", "to": {"x": 13, "y": 8}, "wait": true}},
+    {"face": {"who": "diego", "dir": "down"}},
+    {"move": {"who": "assistant", "to": {"x": 13, "y": 9}, "wait": true}},
+    {"face": {"who": "assistant", "dir": "up"}},
+    {"wait": 300},
+    {"insert": {"sprite": "obj_visa", "text": "They stamp Diego's visa without looking up."}},
+    {"word": {"word": "thud", "text": "THUNK", "fill": true, "ms": 800, "sfx": "stamp", "shake": 300}},
+    {"wait": 300},
+    {"give": {"node": "stamped", "who": "diego"}},
+    {"toast": "Diego learned STAMPED."},
+    {"wait": 900},
+    {"say": "That's it, man?", "who": "diego", "box": "bottom"},
+    {"wait": 300},
+    {"say": "That's it.", "who": "assistant", "box": "bottom"},
+    {"wait": 500},
+    {"insert": {"sprite": "obj_per_diem", "text": "The assistant hands Lucky an envelope. PER DIEM."}},
+    {"give": {"money": 5, "label": "PER DIEM"}},
+    {"wait": 400},
+    {"camera": {"flash": 500, "color": "#30303c"}},
+    {"sfx": "lean_low"},
+    {"say": "A shadow crosses the boulevard, all of it, slowly.", "who": "narrator", "box": "bottom"},
+    {"wait": 400},
+    {"say": "Dad does not look at the window. He looks at his watch.", "who": "narrator", "box": "bottom"},
+    {"wait": 600},
+    {"say": "You'll want the stairs.", "who": "dad", "portrait": "dad", "box": "bottom"},
+    {"sfx": "latch"},
+    {"set": {"flags.ch09_badged": true}},
+    {"refresh": true}
+  ],
+
+  "ch09_talk_dad": [
+    {"if": "!flags.ch09_clippingRead", "then": [{"say": "Give me a minute.", "who": "dad", "portrait": "dad_migraine", "box": "bottom"}, {"end": true}]},
+    {"say": "My door is always open. It's in the mission.", "who": "dad", "portrait": "dad", "box": "bottom"}
+  ],
+
+  "ch09_look_desk_dad": [
+    {"say": "A desk. An intercom, a pen, and a photo in a frame, facing him.", "who": "narrator", "box": "bottom"},
+    {"wait": 300},
+    {"say": "It is a photo of the desk.", "who": "narrator", "box": "bottom"}
+  ],
+
+  "ch09_talk_assistant": [
+    {"say": "He has a five.", "who": "assistant", "box": "bottom"}
+  ],
+
+  "ch09_look_out": [
+    {"say": "The door is shut. There is a paper on the floor, up and to the left.", "who": "narrator", "box": "bottom"}
+  ],
+
+  "ch09_look_stairs": [
+    { "if": "flags.ch09_badged", "then": [
+      {"say": "The way down. It is locked from the other side. It was not locked a minute ago.", "who": "narrator", "box": "bottom"}
+    ], "else": [
+      {"say": "Stairs, going up. There is a rope across them.", "who": "narrator", "box": "bottom"}
+    ] }
+  ]
+}
