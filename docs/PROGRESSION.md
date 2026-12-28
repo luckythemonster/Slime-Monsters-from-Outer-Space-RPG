@@ -345,7 +345,7 @@ thirteen."
 |---|---|---|
 | Brian, Ryan | Ch 1 | as shipped |
 | Warner | Ch 2 to 3 | Fixed. **Crash** (the visible beat every later rhythm system inherits). **Hold the Beat**: the band cannot be TEMPO DOWNed while he stands. AUTO in the Riot Solo, as the brief proposes. |
-| Shannon | Ch 7 | Fixed. **Block the Scene**: the band acts in an order she picks. Her heckle from the Dome, now aimed at the enemy. |
+| Shannon | Ch 7 | Fixed. **Block the Scene**: the player puts the band in any order for the next round, and the band goes first. **Projection**: NOISE, and the enemy is HECKLED. No equipment: "She brought her own." Her heckle from the Dome, now aimed at the enemy. |
 | Alibi | Ch 10 | Fixed. QUANTIZED STRIKE, 88, always. |
 | David | Ch 12 | **MIX**: raise one bandmate's damage 30% and lower another's 15%, each round. Plus every GUITAR node Lucky owned, on the hubcap guitar with its welds and stickers. |
 | Bajonka | command | The BAJONKA command, live from Chapter 3: Lucky's cancel key, one band agreement page a call, and the page is initialed at a save point before the next. The rider's rules (Chapter 10's brief) change it: SPOUSAL PRIVILEGE, or the command struck through. No level, no tree. |
@@ -423,7 +423,8 @@ slot reads SYNTH. Lucky's reads a dash. *(canon, Lucky)*
   pedal is a blank board and two or three parts found as SCRAP: a pot, a cap, a diode, a transistor. The parts
   decide the circuit, by type and never by brand. The thirteen circuits are Lucky's *(canon, Lucky)*: fuzz, octave
   fuzz, germanium fuzz, overdrive, transparent overdrive, distortion, chorus, vibrato, boost, crackly boost,
-  compressor, preamp and EQ. The order on the board matters: a boost into a fuzz hits harder, and a fuzz into a
+  compressor, preamp and EQ. The circuits, their parts and their numbers are
+  in `docs/chapters/CH07_DESIGN.md`, "SCRAP, WELD and the board". The order on the board matters: a boost into a fuzz hits harder, and a fuzz into a
   boost is only louder. A wrong build still works. It works
   wrong, and the menu says what it does and not what it was meant to be. WELD is where pedals are built and moved.
   Mark and sticker rules are unchanged.

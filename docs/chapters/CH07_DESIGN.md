@@ -418,8 +418,8 @@ shouts.
 
 | Fight | Enemies | XP | SCRAP | NORMAL: HP cost, Terms / STRUM | Rounds |
 |---|---|---|---|---|---|
-| `ch07_first_drone` | three Salvage Drones | 35 | 2 | 19% / 28% | 2 to 3 |
-| `ch07_tow` | two Salvage Drones | 60 | 4 | 7% / 14% | 2 |
+| `ch07_first_drone` | three Salvage Drones | 35 | 2 | about 20% with Terms, on the built engine | 2 to 3 |
+| `ch07_tow` | two Salvage Drones | 60 | 4 | about 30% with Terms, on the built engine | 2 |
 | `ch07_racks` | a Claw and a Salvage Drone | 80 | 4 | 18% / 39% | 2 to 3 |
 | `ch07_magnets` | a Magnet and two Salvage Drones | 80 | 4 | 13% / 30% | 2 to 3 |
 
@@ -524,7 +524,7 @@ Beating it teaches the cover **REPOSSESS**.
 - **Diego.** Tier 3 as listed, with the TALK nodes Real Estate and Man.
 - **Sticky.** Tier 3 as listed. **WELD**, given.
 - **Shannon**, a guest at Lucky's level. STRUM is a slate, PHYS. **Block the Scene** (6 AMP): the player puts the whole
-  band in any order for the next round. **Projection** (4 AMP): NOISE, POW 130, HECKLED for three rounds, with a note
+  band in any order for the next round, and the band goes first in it. **Projection** (4 AMP): NOISE, POW 130, HECKLED for three rounds, with a note
   from the Dome in it, aimed at the enemy this time: "Your posture is a lie!" *(new)* No equipment, no jammies.
 - **Syncs.** Fine Print (Lucky and a Cyan Phoenix): one clause at no Breath that cannot be stamped, once a fight.
 - **REPOSSESS** (Diego's, 5 AMP): takes an enemy's strongest buff and gives it to the band for three rounds. With no buff
@@ -536,7 +536,8 @@ Beating it teaches the cover **REPOSSESS**.
   fights. It is never charged for and never lost.
 - **WELD** is a row on the clipboard whenever Sticky is in the party. It lists instruments. Mark I to Mark II costs 16
   SCRAP and this chapter goes no higher. The synth is Mark I from CS7-08 (ATK +17, NOISE). The Hubcap Guitar is born
-  Mark I (ATK +17, HIGH). Mark II is +19 and a second sticker slot. Diego's Strat is welded in Chapter 8.
+  Mark I (ATK +17, HIGH). Mark II is +19 and a second sticker slot, and it comes in part two, with the Hubcap Guitar.
+  Diego's Strat is welded in Chapter 8.
 - **The board.** RIG is a board with three spaces for Lucky, Phoenix and Diego. Sticky's RIG stays chassis parts. A pedal
   is a blank and two or three parts, and the same parts always make the same pedal. The page shows what is in it, what it
   does and a name field that stays "?" until it has been played once.
@@ -573,13 +574,13 @@ Stats are HP / ATK / DEF / SPD.
 
 | id | Name | Size | Stats | Moves |
 |---|---|---|---|---|
-| `salvage_drone` | Salvage Drone | 32 | 360 / 50 / 15 / 17 | Grab (PHYS 70); Tag (PHYS 50, 30% STUCK). Weak: NOISE |
+| `salvage_drone` | Salvage Drone | 32 | 480 / 50 / 15 / 17 | Grab (PHYS 70); Tag (PHYS 50, 30% STUCK). Weak: NOISE |
 | `magnet` | Magnet | 32 | 480 / 52 / 20 / 12 | Pull (PHYS 95); Hum (NOISE 45, everyone). Weak: LOW. Resists PHYS |
 | `claw` | Claw | 48 | 900 / 60 / 24 / 13 | Crush (PHYS 110); Sweep (PHYS 50, everyone). Weak: HIGH |
 | `loss_prevention` | LOSS PREVENTION | 48 | 1400 / 42 / 18 / 44 | Pat Down (PHYS 60, twice); Bag Check. `boss` |
 | `salvage_bit` | Salvage Bit | 32 | 260 / 44 / 14 / 18 | Nip (PHYS 60). `accepts` |
 | `repo_mech` | THE REPO-MECH | 96 | 3200 / 46 / 20 / 9 | Stomp; Notice. `boss`, `accepts`, stops at 1 HP |
-| `cop_rock` | A Rock | 32 | 520 / 48 / 22 / 8 | Roll (PHYS 80); Backup (ATK up) |
+| `cop_rock` | A Rock | 32 | 900 / 52 / 22 / 8 | Roll (PHYS 80); Backup (ATK up) |
 
 Scan lines, all *(new)*: "My brain thinks it has us down as furniture." / "My brain thinks it's just lonely." / "My brain
 thinks it has never won anything." / "My brain thinks it only respects a tie." / "My brain thinks it agrees with
@@ -815,7 +816,7 @@ Diego at the window.
 | `flags.ch07_firstNo` (optional) | the last page | Ch 10: the rider |
 | `flags.ch7Complete`; the shuttle; Shannon aboard | the stinger | Ch 8 opens on it; she leaves at the end |
 | `vars.terms` | the bank | Ch 8 on; Ch 12: NOT COINCIDENTAL, and the loans |
-| `vars.ch07_blocks` | [Shout] | the field, if anybody goes back |
+| `vars.clauses` | [Shout] | the field, if anybody goes back |
 | `four_notes` and its stem | CS7-11 | Ch 8, the travel music; Ch 12, the fifth note, on a bass |
 | `hubcap_guitar`, its mark | the boss; WELD | Ch 12: David carries it as it is |
 | SCRAP, parts, boards | the chapter | Ch 8 to 12 |

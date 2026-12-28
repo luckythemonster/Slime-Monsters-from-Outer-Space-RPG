@@ -28,8 +28,10 @@ gets built, what each chapter needs from the engine, and what has to be remember
   of Disc 1: the stairs, the Claims Adjuster, the roof, the Sludge Duel, INTERMISSION and the asteroid. It ends on
   `flags.ch6Complete` and `flags.disc2`, a save, and the next chapter. The band is four, with no guitar, no
   van, no planet and no money.
-- **Next:** Chapter 7, "The Luthier of Debris". The end of Chapter 6 goes to its card and TO BE CONTINUED,
-  then the title.
+- **In build:** Chapter 7, "The Luthier of Debris", from its spec, `docs/chapters/CH07_DESIGN.md`. Part one is playable: the
+  newsreel, the debris field, the first clause, the bridges, the lane, LOST AND FOUND, the forge and the first pedal, and
+  the armory door. It ends there on an autosave, TO BE CONTINUED and the title.
+- **Next:** Chapter 7, part two: the armory, the four notes, the Repo-Mech and the Hubcap Guitar, the shuttle and READ.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
@@ -124,7 +126,9 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | Form toggle (Cyan Phoenix) | Ch 5 | Disc 2 |
 | A fight that cannot be won, with honest numbers (`unmoved`, a bar the script owns, one last command) | Ch 6 | Ch 8, Sludge Duel II |
 | Disc flip: INTERMISSION, fake cartridge card, save relabel | Ch 6 | every save row after |
-| Terms and Conditions (build attacks from a word bank) | Ch 7 | Ch 12 |
+| Terms and Conditions (build attacks from a word bank; Breath) | Ch 7 | every chapter; Ch 12 |
+| [Shout]: a clause that is a bridge | Ch 7 | any map with a gap |
+| SCRAP, WELD, pedals and the board | Ch 7 | Ch 8 to 12 |
 | READ on the save prompt (Bajonka's clipboard has pages) | Ch 7 | Ch 10, the rider |
 | Win by matching, lose by damage | Ch 8 | |
 | Balloons that cover the UI and must be slapped | Ch 9 (the pod-bay slap from Ch 1, grown up) | |
@@ -155,11 +159,11 @@ backfill, and it waits for Lucky's go like a chapter does.
 | The setlist | a paper-plate page before a gig; three or four songs in the player's order; a round modifier per song; Lucky's seven titles | Palmer's, the Barn, the Side Stage, the Main Stage | every gig |
 | Van talk | `chatter` with `once` (`src/engine/Chatter.js`); the van maps, when the band is in them | two talks each on the drives that exist: `ch02_van` in orbit after the barn (the bench, the wheel), `ch03_van` the next night (the cheese pump, the floor). Chapters 4 to 6 have no drive | Kurt's shoulder from Ch 8 |
 | Covers | a COVER slot on the band (`src/engine/Covers.js`, `vars.covers`, `vars.cover`); one riff per boss or rival, marked `cover` in `riffs.json`; a COVER row on the clipboard at a save | built: SIREN, SHHHH, SWING, AUDIT, DEDUCTIBLE | Ch 7 and Ch 10 give one |
-| The pedalboard | parts as SCRAP; a board page in WELD; order on the board | nothing | Ch 7 on |
+| The pedalboard | built: `src/engine/Weld.js`, `src/ui/WeldPage.js`, `src/data/circuits.json`; WELD on the clipboard while Sticky is in the band; thirteen circuits, three spaces, order on the board | nothing | Ch 7 on: more parts, and a mark a chapter |
 | The zine (Δ TRANSMISSION) | a ZINE page on the pause menu (`src/ui/ZinePage.js`); `src/data/zine.json`, an issue a chapter: one review per enemy id, a show review per gig in three grades, the letters; `vars.zine` (`src/engine/Zine.js`) | reviews for the 76 enemies that are not dev-room ones, and every gig; Brian's letters from Ch 2. Issues 1 to 6 are written: all 76 acts, ten gigs, five letters | an issue each; Ch 8's has a page torn out |
 | Dad reads the numbers | counters under `vars.stats` | the counters, running | Ch 9 reads them; the credits can too |
 | Kurt's riff grows | song stems that can be switched on by flag | nothing | one part a chapter, Ch 7 to 12 |
-| Clauses you can stand on | a field verb that places a block for a Breath cost | nothing | Ch 7 |
+| Clauses you can stand on | built: a map's `gaps` (`src/engine/Clause.js`) and the word bank (`src/data/terms.json`) | nothing | Ch 7, and any map with a gap |
 | The merch table | a three-way `choice` that writes `vars.merch[n]`; a crowd sprite layer per design | Ch 4 has the table (`ch04_band_table`, on the grounds) and Lot C wears the pick; Ch 5 and 6 have no gig | one design each; Ch 12's crowd wears them all |
 | The ledger | a LEDGER page on the band agreement; `vars.stats` dollars, by line | every dollar earned and spent, logged | the invoices from Ch 9 are lines on it; the credits total it |
 | The band photo | a photo per chapter end, composed from the party sprites; `by` says which stranger took it, under the print; a slot on the save row; `blackout` with a shutter | one photo each, in `src/data/photos.json`; a save from before them gets one for every chapter it finished | one each; Ch 11's has Lucky as an outline; the credits |
@@ -167,7 +171,7 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Ringing | a low-pass and a ring tone on the music bus for a few seconds after a loud fight; a loudness flag on a battle; the earplugs the game already has | the loud fights flagged | the loud fights flagged |
 | Words stay where they land | a map's `words`: word sheets as floor scenery, placed by a flag when a boss ends | DOOM, CRACK and THUD (Palmer's), SMASH (the Riot Solo), WHACK (the Great Tuber), KRRR-CRACK! (the Dome), BZZZZT twice (the poopoopeepee man, Alibi's band), KRRRRAAANNNGGGGG (the embargo, and still there in Ch 6). The Judges' Table, Kevin, the Claims Adjuster and Kurt end without one | each boss; Disc 1's letters in the Ch 7 debris |
 | The shoulder | one hub map that gains an object and a line by chapter flag | none | one object and one line each |
-| Newsreels | a title-card cutscene style in black and white; cards that read the save's Disc 1 flags | none | one each, 7 to 12; Lucky's replies stop in 11 |
+| Newsreels | built: `{"newsreel": …}`, the game's own maps in gray with cards between, and cards that read the save's Disc 1 flags | none | one each, 7 to 12; Lucky's replies stop in 11 |
 | The neighbors | none new; one NPC and one line each, and a credits line | none | six or eight faces spread over 7 to 12 |
 | Spot the cop | one NPC a chapter with a choice that can start a fight; a cop enemy per disguise; `vars.stats.copsSpotted` | one cop each, and his fight | one each; Ch 11 flips it |
 | The route goes around | exit-sign props on the road maps; two that stay closed (`sign_closed_l`, `sign_closed_r`) | the two closed exits on Orbital Route 4 (Ch 2), the one road Disc 1 has | signs wherever there is a road |
@@ -219,7 +223,7 @@ brief also holds the beats, the sidequests and the gags, so a chapter is planned
 | 4 | Battle of the Bands | Shipped |
 | 5 | The Acoustic Embargo (Days 14–30) | Shipped |
 | 6 | Planets Collide (MIDPOINT) | Shipped |
-| 7 | The Luthier of Debris |  |
+| 7 | The Luthier of Debris | Part one built |
 | 8 | The Golem's Grief (Sludge Duel II) |  |
 | 9 | Planet California |  |
 | 10 | Because They Suck |  |
@@ -324,7 +328,10 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | MIC CHECK done | Ch 11 | Ch 12 MIGRAINE | Lucky sings either way |
 | Jammies (`chops`) and owned nodes, per member | every chapter from Ch 2 | every chapter | see `docs/PROGRESSION.md` |
 | The sticker sheet | Ch 2 on | every chapter | clipped to the Band Agreement; survives the collision |
-| SCRAP | Ch 7 on | Ch 7 to 12 (WELD) | not money; never invoiced |
+| SCRAP, `vars.parts`, `vars.pedals`, `vars.board` | Ch 7 on | Ch 7 to 12 (WELD) | not money; never invoiced |
+| `vars.terms`, `vars.clauses` | Ch 7 on | Ch 8 on; Ch 12 | the word bank; the bridges |
+| `flags.ch07_cyanToggle` | Ch 7, the armory door | every chapter Phoenix is in | CYAN is a row in RIFF |
+| `flags.ch07_catFine`, `flags.cop7`, `flags.ch07_birdSaid` | Ch 7, the drift, the field, the lane | their threads | optional |
 | Lucky's GUITAR nodes | Ch 2 to 10 | Ch 12 (David's kit) | jammies refunded the morning Lucky goes clear |
 | Phoenix's BASS nodes | Ch 2 on | Ch 12 (the rascal) | transposed to the synth in between |
 | Postcards read | Ch 11 | Ch 12 (Diego's jammies at the airlock) | |
