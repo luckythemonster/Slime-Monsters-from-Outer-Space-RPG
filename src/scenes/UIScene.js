@@ -37,6 +37,7 @@ import TabsPage from '../ui/TabsPage.js';
 import ZinePage from '../ui/ZinePage.js';
 import LyricSheet from '../ui/LyricSheet.js';
 import TermsPage from '../ui/TermsPage.js';
+import Newsreel from '../ui/Newsreel.js';
 import LongboxPage from '../ui/LongboxPage.js';
 import SetlistPlate from '../ui/SetlistPlate.js';
 import CrateBin from '../ui/CrateBin.js';
@@ -334,6 +335,13 @@ export default class UIScene extends Phaser.Scene {
   lyrics(page) {
     const sheet = new LyricSheet(this, { mode: 'read', title: page.title, rows: page.rows });
     return this._runModal(sheet, () => sheet.show());
+  }
+
+  /** The film over the picture (ui/Newsreel.js): on, off, and the card it is showing. Not modal: windows open over it. */
+  newsreel(on) {
+    if (on && !this.reel) this.reel = new Newsreel(this);
+    else if (!on && this.reel) { this.reel.destroy(); this.reel = null; }
+    return this.reel;
   }
 
   /** The word bank (ui/TermsPage.js): to read, or to shout from. Resolves with a clause's id, or null. */

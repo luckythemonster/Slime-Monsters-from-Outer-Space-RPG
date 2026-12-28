@@ -27,7 +27,7 @@ export const COMMANDS = new Set([
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
-  'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term',
+  'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term', 'newsreel',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -638,6 +638,39 @@ export class EventRunner {
     if (id === 'pastDue') { await this.toast(cmd.toast || `PAST DUE. ${got.length === 1 ? 'One clause' : `${got.length} clauses`} from things that were already yours.`); return; }
     const c = clauseOf(data, id);
     await this.toast(cmd.toast || `TERMS: ${c.text}`);
+  }
+
+  /**
+   * The newsreel (ui/Newsreel.js): the game's own maps in gray, with grain on them and cards between.
+   *   {"newsreel": "start"}                                       the film runs; the map it is on goes gray
+   *   {"newsreel": {"card": "THEY RODE FREE!", "ms": 1400}}       a card, up until the next card or shot
+   *   {"newsreel": {"shot": "rail_car", "at": [12, 7], "to": [18, 7], "ms": 2200}}   footage: a shipped map, nobody
+   *                                                               plays in it, the camera going from `at` to `to`;
+   *                                                               `without` takes entities out of the picture
+   *   {"newsreel": "burn"}                                        the film burns through: white, then black, and it is over
+   * Footage loads a map without entering it: no hooks, no song, and nothing on it is marked as visited.
+   */
+  async cmd_newsreel(arg) {
+    if (arg === 'start') { this.explore.reel(true); this.ui.newsreel?.(true); return; }
+    if (arg === 'burn') {
+      if (typeof this.ui.fade === 'function') await this.ui.fade('out', scaleMs(500), 0xffffff);
+      this.ui.newsreel?.(false);
+      await this.explore.camera({ fade: 'out', ms: 10 });
+      this.explore.reel(false);
+      if (typeof this.ui.fade === 'function') await this.ui.fade('in', scaleMs(700));
+      return;
+    }
+    const film = this.ui.newsreel?.(true);
+    if (arg.card !== undefined) {
+      if (film) film.card(this.text(arg.card));
+      await this.delay(arg.ms ?? 1400);
+      return;
+    }
+    if (arg.shot) {
+      const done = this.explore.footage(arg);
+      if (film) film.card(null);
+      await done;
+    }
   }
 
   /** {"setlist": "ch02_monsters"}: the paper plate before a gig. The order goes in `vars.setlist.<encounter>` (engine/Setlist.js). */

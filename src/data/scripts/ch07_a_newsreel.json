@@ -1,0 +1,57 @@
+{
+  "ch07_newsreel": [
+    { "camera": { "fade": "out", "ms": 300} },
+    { "music": null},
+    { "newsreel": "start" },
+    { "newsreel": { "card": "A VANGUARD NEWSREEL.", "ms": 600} },
+    { "music": { "id": "ch07_newsreel", "cut": true} },
+    { "wait": 1500},
+    { "newsreel": { "card": "SLIME MONSTERS FROM OUTER SPACE", "ms": 1500} },
+    { "say": "They got the name right.", "who": "lucky" },
+    { "newsreel": { "shot": "street_cedar", "at": [20, 12], "to": [24, 12], "ms": 2200} },
+    { "newsreel": { "card": "THEY CAME FROM THE SKY!", "ms": 1200} },
+    { "say": "First off, we are all slime. Second, yeah.", "who": "lucky" },
+    { "newsreel": { "card": "TO LOWER YOUR PROPERTY VALUES!", "ms": 1200} },
+    { "say": "My brain thinks we were renting.", "who": "phoenix" },
+    { "set": { "vars.ch07_reel": 0} },
+    { "if": "flags.tollClipped", "then": [
+      { "inc": { "vars.ch07_reel": 1} },
+      { "newsreel": { "shot": "ch02_lanes", "at": [30, 9], "to": [34, 9], "ms": 2000} },
+      { "newsreel": { "card": "THEY ATTACKED A PUBLIC SERVANT!", "ms": 1200} },
+      { "say": "It was a gate.", "who": "lucky" }
+    ] },
+    { "if": "inventory.has('fare_citation') && vars.ch07_reel < 2", "then": [
+      { "inc": { "vars.ch07_reel": 1} },
+      { "newsreel": { "shot": "rail_car", "at": [40, 6], "to": [46, 6], "ms": 2000} },
+      { "newsreel": { "card": "THEY RODE FREE!", "ms": 1200} },
+      { "say": "I took the ticket.", "who": "lucky" }
+    ] },
+    { "if": "inventory.has('library_late_fee') && vars.ch07_reel < 2", "then": [
+      { "inc": { "vars.ch07_reel": 1} },
+      { "newsreel": { "shot": "ch03_stacks", "at": [16, 9], "to": [20, 9], "ms": 2000} },
+      { "newsreel": { "card": "THEY HATE BOOKS!", "ms": 1200} },
+      { "say": "I still have the book.", "who": "lucky" }
+    ] },
+    { "if": "vars.ch07_reel < 2", "then": [
+      { "inc": { "vars.ch07_reel": 1} },
+      { "newsreel": { "shot": "ch02_barn", "at": [11, 10], "to": [17, 10], "ms": 2000, "without": ["bajonka"]} },
+      { "newsreel": { "card": "THEY RUINED A HARVEST!", "ms": 1200} },
+      { "say": "We were invited.", "who": "lucky" }
+    ] },
+    { "if": "vars.ch07_reel < 2", "then": [
+      { "inc": { "vars.ch07_reel": 1} },
+      { "newsreel": { "shot": "ch03_dining_hall", "at": [10, 8], "to": [16, 8], "ms": 2000} },
+      { "newsreel": { "card": "THEY ATE THE RICH!", "ms": 1200} },
+      { "say": "We did not eat anybody.", "who": "lucky" }
+    ] },
+    { "newsreel": { "shot": "ch06_roof", "at": [11, 8], "to": [11, 6], "ms": 2600, "without": ["kurt", "diego", "phoenix", "sticky"]} },
+    { "newsreel": { "card": "THEY DESTROYED MINNESOTA!", "ms": 2600} },
+    { "say": "That was you.", "who": "lucky", "portrait": "lucky_rage" },
+    { "newsreel": { "card": "DAMAGE THIS QUARTER: {var:ch06_dealt}", "ms": 1500} },
+    { "say": "Whoa. That's a good quarter, man.", "who": "diego" },
+    { "newsreel": { "card": "REPORT ANY PERSON WHO IS PINK.", "ms": 2200} },
+    { "music": { "id": null, "cut": true} },
+    { "sfx": "film_burn" },
+    { "newsreel": "burn" }
+  ]
+}

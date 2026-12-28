@@ -275,7 +275,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.queuedDir = null;
     const song = this.unheard ? null : mapMusic(def, this.state);
     if (song) audioCall('playMusic', song, { fade: 0.5, volume: mapMusicVolume(def) });
-    else audioCall('stopMusic', { fade: 0.5 });
+    else if (!this.gray) audioCall('stopMusic', { fade: 0.5 }); // a newsreel's footage keeps the newsreel's band
     this.startAmbient(this.unheard ? null : def.ambient);
     this.stepCount = 0;
     this.refreshDeadline();
@@ -1509,6 +1509,36 @@ export default class ExploreScene extends Phaser.Scene {
       else if (fx.mosaic !== undefined) this.mosaic(fx.mosaic || 10).then(done, (err) => { console.warn('[camera] mosaic failed', err); done(); });
       else done();
     });
+  }
+
+  /** A newsreel is running (ui/Newsreel.js): the camera sees in gray. */
+  reel(on) {
+    const cam = this.cameras.main;
+    if (on && !this.gray && cam.filters) {
+      this.gray = cam.filters.internal.addColorMatrix();
+      this.gray.colorMatrix.grayscale(1);
+      this.gray.colorMatrix.contrast(0.25, true);
+    } else if (!on && this.gray) {
+      cam.filters.internal.remove(this.gray);
+      this.gray = null;
+    }
+  }
+
+  /** A shot of a shipped map for the newsreel: nobody plays in it, nothing on it runs, and the camera moves once. */
+  async footage({ shot, at = null, to = null, ms = 2200, without = [] }) {
+    this.unheard = true;
+    try { this.loadMap(shot, at ? at[0] : undefined, at ? at[1] : undefined); } finally { this.unheard = false; }
+    for (const id of without) this.despawnEntity(id);
+    this.player.setVisible(false);
+    for (const f of this.followers || []) f.setVisible(false);
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    const px = ([x, y]) => [x * TILE + TILE / 2, y * TILE + TILE / 2];
+    const from = px(at || [this.player.tileX, this.player.tileY]);
+    cam.centerOn(from[0], from[1]);
+    cam.fadeIn(1);
+    if (to) { const [x, y] = px(to); cam.pan(x, y, scaleMs(ms), 'Linear', true); }
+    await new Promise((resolve) => this.time.delayedCall(scaleMs(ms), resolve));
   }
 
   /** Frames → ms at 60 fps, honouring ?fast=1. */

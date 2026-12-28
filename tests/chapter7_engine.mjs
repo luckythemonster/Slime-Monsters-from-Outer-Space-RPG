@@ -271,6 +271,38 @@ async function main() {
       await press('cancel');
     });
 
+    await section('E', 'the newsreel is about this save', async () => {
+      const reel = () => ev(() => { const s = window.__slime; const ui = s.services.ui; const ex = s.explore(); return { card: ui.reel ? ui.reel.cardText : null, on: !!ui.reel, gray: !!ex.gray, map: ex.mapId, music: s.services.audio.currentMusic, top: ui.debugState().top, visited: Object.keys(s.state.flags).filter((f) => f.startsWith('visited_')).length }; });
+      const show = async (name, over, vars, wanted, items = []) => {
+        await fresh(over);
+        await ev(({ v, it }) => { const g = window.__slime; Object.assign(g.state.vars, v); for (const i of it) g.state.inventory.add(i, 1); g.explore().runner.run('ch07_newsreel'); return true; }, { v: vars, it: items });
+        const cards = []; const maps = []; let was = null; let first = null; let shotAt = false;
+        for (let i = 0; i < 6000; i++) {
+          const r = await reel();
+          if (r.on) {
+            was = r;
+            if (first === null) first = r.visited;
+            if (r.card && cards[cards.length - 1] !== r.card) { cards.push(r.card); if (name === 'E1' && (cards.length === 3 || cards.length === 8)) { await sleep(120); await shot(`e_card${cards.length}`); } }
+            if (!r.card && r.map !== 'dev_shout' && maps[maps.length - 1] !== r.map) { maps.push(r.map); if (name === 'E1') await shot(`e_${r.map}`); shotAt = true; }
+            if (!r.gray) { check(`${name} the film is gray`, false, r); break; }
+            if (r.top && (r.top.type === 'dialogue' || r.top.type === 'say')) await press('confirm');
+          } else if (was) break;
+          await sleep(15);
+        }
+        await until(`${name} the script is over`, (x) => x.scene === 'Explore' && x.player);
+        for (let i = 0; i < 200 && (await reel()).gray; i++) await sleep(15);
+        const r = await reel();
+        check(`${name} the cards are the save's`, JSON.stringify(cards) === JSON.stringify(wanted), cards);
+        check(`${name} there is footage between them`, shotAt && maps.length === 4, maps);
+        check(`${name} it burned through, and the color is back`, !r.on && !r.gray, r);
+        check(`${name} and nobody has been anywhere`, r.visited === first, { was: first, now: r.visited });
+      };
+      const wrap = (two, n) => ['A VANGUARD NEWSREEL.', 'SLIME MONSTERS FROM OUTER SPACE', 'THEY CAME FROM THE SKY!', 'TO LOWER YOUR PROPERTY VALUES!', ...two, 'THEY DESTROYED MINNESOTA!', `DAMAGE THIS QUARTER: ${n}`, 'REPORT ANY PERSON WHO IS PINK.'];
+      await show('E1', {}, { ch06_dealt: 3722 }, wrap(['THEY RUINED A HARVEST!', 'THEY ATE THE RICH!'], 3722));
+      await show('E2', { 'flags.tollClipped': true }, { ch06_dealt: 41 }, wrap(['THEY ATTACKED A PUBLIC SERVANT!', 'THEY HATE BOOKS!'], 41), ['library_late_fee']);
+      await show('E3', {}, { ch06_dealt: 9 }, wrap(['THEY RODE FREE!', 'THEY RUINED A HARVEST!'], 9), ['fare_citation']);
+    });
+
     const last = await extra();
     check('no errors in the game\'s own log', last.errors === 0, last.errors);
   } catch (err) {
