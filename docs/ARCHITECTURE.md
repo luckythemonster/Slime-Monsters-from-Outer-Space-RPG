@@ -44,6 +44,7 @@ src/
     Data.js                 static data registry: every JSON under src/data and the generated art, bundled by Vite
     GameState.js            flags, party, inventory, money, playtime; save/load; migration; new game
     Party.js                character instances, stats, XP, level-ups, equipment effects
+    Optimize.js             OPTIMIZE on the EQUIP page: the best of the bag, for one member or the band (section 12.2)
     Inventory.js
     EventRunner.js          interprets event scripts (section 5)
     Conditions.js           tiny expression evaluator for "condition" strings (section 5.3)
@@ -1145,6 +1146,14 @@ ui.closeAll()                              // used by scene changes / game over
 | `sides: true` | Left and right answer the menu with `SIDE.LEFT` or `SIDE.RIGHT` (`ui/theme.js`). |
 | `onMove(i)` | Runs whenever the cursor lands on a row, the first one included. |
 | `height`, `depth`, `instant` | A fixed height, a render depth, no unfold animation. |
+
+**OPTIMIZE** (`src/engine/Optimize.js`) is the last row of the EQUIP page's slots (that member) and of its band list (everyone
+with `earnsChops`; a guest leaves with whatever they have on, so the band's OPTIMIZE gives them nothing). `optimizePlan(state,
+members)` returns `[{ who, slot, from, to }]` and changes nothing, which is how the page previews it; `applyOptimize(state, plan)`
+does it. It fills INSTRUMENT, RIG and WEAR and never touches a sticker. `gearScore` weighs a piece: ATK, DEF and SPD a point each,
+AMP and LCK half, an immunity one. A tie keeps what is on. It never puts on a piece with a catch (`selfOutOfTune`, `noCrit` or
+`locks`), never moves a locked one, and leaves an empty RIG empty while the member has a pedal on their board. A new piece whose
+worth is not in its `bonus` or `immune` scores nothing here: give it a line in `gearScore`, or leave it to the player.
 
 An item may carry `value` (drawn flush right, in `valueColor`); `debugState().labels` reads `"label value"`.
 

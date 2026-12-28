@@ -7,6 +7,7 @@
 //   C. Escape goes back one list; C closes the menu from inside a page.
 //   D. Riffs: left and right change the member, and each member's row is remembered.
 //   E. Equip: the numbers show what a piece would do; after equipping the cursor is still on the slot.
+//   O. Optimize: the row shows what it would do, one press does it, and the row goes gray. The one under the band does everybody.
 //   F. Practice opens where it was left. Status turns with left and right. Options: left and right change a value in place. Quit, then [Keep playing].
 //   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
 //      group; WARP comes back to the last map.
@@ -158,7 +159,42 @@ async function main() {
     check('E the Telecaster is on and the cursor is still on the instrument', p.party[0].equip.instrument === 'thrift_telecaster' && p.on.startsWith('Inst: Thrift') && /on\.$/.test(p.hint), p);
     p = await key('ArrowDown');
     check('E the note gives way to the hint when the cursor moves', !p.top.note && p.on.startsWith('Rig'), p.top);
-    await key('KeyX', 2);
+
+    // ---- O: Optimize ----
+    await key('KeyX');
+    await page.evaluate(() => {
+      const s = window.__slime;
+      for (const m of s.state.party.members) if (m.id !== 'diego') m.equip.wear = null;
+      for (const id of ['left_behind_offset', 'left_behind_thunderbird', 'feed_trough_cab', 'price_tag_jacket', 'denim_vest', 'fried_pedalboard']) s.give(id, 1);
+      s.state.party.get('lucky').equip.rig = null;
+      s.state.party.get('phoenix').equip.instrument = 'beatup_bass';
+    });
+    await key('KeyX');
+    await key('KeyZ');
+    const lucky = (q) => q.party.find((m) => m.id === 'lucky').equip;
+    await pick('Lucky');
+    p = await to('Optimize');
+    check('O the slots end in Optimize, and all five rows are on screen', p.top.labels.length === 5 && p.top.visible === 5 && /best of the bag/.test(p.hint), p);
+    await shot('menus_optimize');
+    p = await key('KeyZ');
+    check('O one press: the best guitar, a cab and the jacket, the cursor still on the row', lucky(p).instrument === 'left_behind_offset' && lucky(p).rig === 'feed_trough_cab' && lucky(p).wear === 'price_tag_jacket' && p.on === 'Optimize' && /^Lucky: 3 new pieces on\.$/.test(p.hint), p);
+    check('O the Telecaster went back in the bag', p.inv.thrift_telecaster === 1 && !p.inv.left_behind_offset, p.inv);
+    await shot('menus_optimize_done');
+    p = await key('ArrowDown');
+    p = await to('Optimize');
+    check('O and now there is nothing to do', /^Nothing in the bag beats/.test(p.hint), p.hint);
+    const same = JSON.stringify([p.party, p.inv]);
+    p = await key('KeyZ');
+    check('O so the row does nothing', JSON.stringify([p.party, p.inv]) === same, p.party);
+    await key('KeyX');
+    p = await to('Optimize');
+    await shot('menus_optimize_all');
+    p = await key('KeyZ');
+    const phoenix = p.party.find((m) => m.id === 'phoenix').equip;
+    check('O Optimize under the band: Phoenix has the Thunderbird, everybody has something on, Lucky keeps the lot', phoenix.instrument === 'left_behind_thunderbird' && p.party.every((m) => m.equip.wear) && lucky(p).wear === 'price_tag_jacket' && p.on === 'Optimize' && p.top.title === 'EQUIP' && /^The band: \d+ new pieces? on\.$/.test(p.hint), p);
+    check('O the Fried Pedalboard is still in the bag', p.inv.fried_pedalboard >= 1, p.inv);
+    await shot('menus_optimize_all_done');
+    await key('KeyX');
 
     // ---- F: Status, Options, Quit ----
     await pick('Status');
