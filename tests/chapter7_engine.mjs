@@ -385,7 +385,7 @@ async function main() {
       await press('confirm');
       t = await topIs('G Mark I', menuIs((q) => /^Inst/.test(q.labels[0])));
       w = await worn();
-      check('G Mark I has one, and the other is in the bag', t.labels.length === 4 && w.equip.instrument === 'hubcap_guitar' && !w.equip.sticker2 && stickers.some((id) => w.bag.includes(id)), w);
+      check('G Mark I has one, and the other is in the bag', t.labels.length === 5 && w.equip.instrument === 'hubcap_guitar' && !w.equip.sticker2 && stickers.some((id) => w.bag.includes(id)), w);
       for (let i = 0; i < 4; i++) { await press('cancel'); await sleep(150); }
       await d.driveIdle('G closed');
     });

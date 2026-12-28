@@ -57,9 +57,9 @@ const TIGHTEST_FROM = 12;
 const FULL_ROW_H = 9;
 const FULL_FROM = 13;
 const BAND = { x: 102, y: 6, w: 146, h: 158 };
-const WHO = { x: 8, y: 6, w: 104, h: 90 };
-const STATS = { x: 114, y: 6, w: 134, h: 90 };
-const GEAR = { x: 8, y: 98, w: 240, h: 66 };
+const WHO = { x: 8, y: 6, w: 104, h: 86 };
+const STATS = { x: 114, y: 6, w: 134, h: 86 };
+const GEAR = { x: 8, y: 94, w: 240, h: 70 };
 const PAGE_ROWS = 10;
 // Four slots and OPTIMIZE in the gear window. The pane behind it keeps the same pitch, so nothing jumps. A Mark II has a
 // second sticker, and six rows sit a pixel tighter.
