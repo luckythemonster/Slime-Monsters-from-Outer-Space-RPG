@@ -536,6 +536,24 @@ async function main() {
       await fresh(bases.four, 'F out');
     });
 
+    // ---- F2: the eternal worm turns behind Vermis Aeternus (BattleScene.showWorm) --------------------------------
+    await section('F2', 'the eternal worm turns behind the band for one song', async () => {
+      await fresh(bases.four, 'F2');
+      brain = 'tune';
+      await ev(() => { const s = window.__slime; s.dodge = 'all'; s.state.vars.setlist = { ...(s.state.vars.setlist || {}), ch04_bring_it_back: ['vermis', 'monsters', 'inflation', 'spud'] }; return true; });
+      await startFight('ch04_bring_it_back');
+      await toRound(1, 'F2 round 1');
+      const worm = () => ev(() => { const b = window.__slime.services.battle; return { on: !!b.wormView, song: b.model.song ? b.model.song.id : null, round: b.model.round }; });
+      let w = await worm();
+      check('F2 round 1 is Vermis Aeternus, and the worm is behind the band', w.on && w.song === 'vermis', w);
+      await sleep(400);
+      await shot('f2_worm');
+      await toRound(2, 'F2 round 2');
+      w = await worm();
+      check('F2 round 2 is Monsters, and the worm is gone', !w.on && w.song === 'monsters', w);
+      await fresh(bases.four, 'F2 out');
+    });
+
     // ---- G: spot the cop ------------------------------------------------------------------------------------------
     await section('G', 'spot the cop: the fan in Lot C can be left alone, or not', async () => {
       await fresh(bases.four, 'G');
