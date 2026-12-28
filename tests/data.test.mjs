@@ -1673,6 +1673,14 @@ group('canon (chapter 6)', (check) => {
   check(says.filter((l) => after.includes(l.id) && l.who === 'lucky').length === 2, 'Lucky speaks twice after the chord');
 });
 
+// An enemy that fights with no script has to write its own win down, or it is back the next time the map loads.
+group('enemies stay beaten', (check) => {
+  for (const [id, m] of Object.entries(maps)) {
+    if (id.startsWith('dev_')) continue;
+    for (const e of m.entities || []) if (e.type === 'enemy' && !e.script) check(!!e.setOnWin && String(e.condition || '').includes(`!${e.setOnWin}`), `${id}: ${e.id} is still there after it is beaten`);
+  }
+});
+
 // Chapter 8, as far as it is built (docs/chapters/CH08_DESIGN.md).
 group('canon (chapter 8)', (check) => {
   const says = [];

@@ -430,7 +430,8 @@
       "encounter": "ch08_easement",
       "behavior": "wander",
       "radius": 1,
-      "condition": "!flags.cleared_ch08_easement"
+      "condition": "!flags.cleared_ch08_easement",
+      "setOnWin": "flags.cleared_ch08_easement"
     },
     {
       "id": "porch_a",
@@ -489,7 +490,8 @@
       "y": 6,
       "encounter": "ch08_setback",
       "behavior": "static",
-      "condition": "!flags.cleared_ch08_setback"
+      "condition": "!flags.cleared_ch08_setback",
+      "setOnWin": "flags.cleared_ch08_setback"
     },
     {
       "id": "across_three",
