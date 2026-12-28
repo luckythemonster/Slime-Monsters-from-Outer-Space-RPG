@@ -17,8 +17,8 @@ export default {
       E: 'E3! . E3 . E3 . E3 . G3! . G3 . F#3 . D3 .', C: 'C3! . C3 . C3 . C3 . D3! . D3 . D3 . D3 .',
       A: 'A3! . A3 . A3 . A3 . G3! . G3 . G3 . G3 .', S: 'B3! . . B3 . . B3 . . B3 . . D4! . D4 .' } },
     bass: { wave: 'triangle', volume: 0.4, env: { attack: 0.004, decay: 0.12, sustain: 0.6, release: 0.05 }, patterns: {
-      E: 'E2! . E2 . B2 . E2 . G2! . G2 . F#2 . D2 .', C: 'C2! . C2 . G2 . C2 . D2! . D2 . A2 . D2 .',
-      A: 'A2! . A2 . E2 . A2 . G2! . G2 . D2 . G2 .', S: 'B2! . . B2 . . B2 . . B2 . . D2! . D2 .' } },
+      E: 'E2! = E2 = B2 = E2 = G2! = G2 = F#2 = D2 =', C: 'C2! = C2 = G2 = C2 = D2! = D2 = A2 = D2 =',
+      A: 'A2! = A2 = E2 = A2 = G2! = G2 = D2 = G2 =', S: 'B2! = = B2 = = B2 = = B2 = = D2! = D2 =' } },
     drums: { wave: 'noise', volume: 0.24, env: { attack: 0.001, decay: 0.07, sustain: 0.05, release: 0.05 }, patterns: {
       A: 'k! . h . s! . h . k . k . s! . h .', F: 'k! . h . s! . h . s . s s s! . s s', S: 'k! . . s . . k . . s . . k! . s .' } },
   },
