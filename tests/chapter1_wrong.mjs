@@ -1096,7 +1096,8 @@ async function main() {
       battlePlan = losePlan;
       go0 = p.gameOverSeen;
       choice.title = 1;
-      await press('right');
+      // One tap is one step onto the stage. A busy machine can miss the tap, so it is tapped until the step is taken.
+      for (let i = 0; i < 5; i++) { await press('right'); await sleep(150); const q = await probe(); if (!at(q, 19, 6) || !idleOnMap(q)) break; }
       p = await drive('CS-16 → THE SET lost → Game Over → CONTINUE', (q) => idleOnMap(q) && q.gameOverSeen > go0, { allowGameOver: true, timeout: 120_000 });
       const set1 = battleLog.filter((l) => l.id === 'ep0_palmers_set');
       await check('THE SET: BAIL grayed; lost before the Eternity → Game Over', p.gameOverSeen === go0 + 1 && set1.length > 0 && set1.every((l) => l.bail === true), { gameOverSeen: p.gameOverSeen, log: set1.slice(0, 3) });

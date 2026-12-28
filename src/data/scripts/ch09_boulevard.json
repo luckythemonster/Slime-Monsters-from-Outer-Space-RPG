@@ -111,6 +111,7 @@
   ],
 
   "ch09_part_one_end": [
+    {"save": {"auto": true}},
     {"camera": {"fade": "out", "ms": 500}},
     {"music": null},
     {"caption": "TO BE CONTINUED", "ms": 2200, "style": "flyer"},
@@ -200,7 +201,6 @@
     {"wait": 1100},
     {"say": "Up the street, the Tower's sign comes on.", "who": "narrator"},
     {"wait": 500},
-    {"save": {"auto": true}},
     {"run": "ch09_part_one_end"}
   ]
 }

@@ -140,7 +140,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   the test party's level. Do not delete the check.
 - `tests/chapter1_wrong.mjs` section S7 used to fail now and then on "the Chorus: BAIL grayed" with an empty battle log. The band
   walked in at 1 HP and could be wiped before anyone got a turn. It now walks in at full HP and drops to 1 HP at the first command
-  window. If it fails again it is something new. Do not delete the check.
+  window. If it fails again it is something new. Do not delete the check. The same section could also miss
+  its one tap onto the stage before THE SET. It now taps until the step is taken.
 - `tests/chapter2_wrong.mjs` section E used to time out now and then on "game over → CONTINUE → the breach autosave
   → the boss again → load out". When the off-the-crash Riot Solo is won, the section sets up a 1 HP band and loses
   the boss on purpose, and the breach autosave kept that 1 HP for the unseeded retry. The band now rests in that save
@@ -171,7 +172,7 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - `tests/chapter5_engine.mjs` section F lost the Audit once ("F won: 150 XP each, no money"), then passed on the rerun. The
   card hand uses an unseeded RNG, and three suites were running. If it recurs, seed the hand. Do not delete the check.
 - `tests/chapter4.mjs` missed both of its title cards once ("the card, then TWENTY-NINE DAYS LATER"), then passed on the rerun.
-  Four suites were running: the driver polls for a card and a slow machine can miss it. Run at most three suites at once.
+  It did it again with three running. The driver polls for a card and a slow machine can miss it. Run at most three suites at once.
 - `tests/chapter3_wrong.mjs` section W missed "BAJONKA is gray in it" once, then passed on the rerun (`CH3W_ONLY=W`). The section bails at
   the first window with an unseeded RNG, and the band can be out the door before Lucky has one. If it recurs, have only Lucky bail. Do not
   delete the check.
