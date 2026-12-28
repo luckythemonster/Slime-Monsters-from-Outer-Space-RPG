@@ -242,7 +242,7 @@ Numbered steps are script commands in order. `say` lines name their speaker.
 4. `say lucky` "He's a grieving airship." *(brief)*
 5. Kurt: one note, very low. *(brief)* The screen shakes by one pixel.
 6. The player can fly. Post 13 blinks, small and out of the way. Planet California is locked until the shoulder is done:
-   "Not tonight. Somebody has to sleep." *(new)* NEXT: "Down to the shoulder. Press the button."
+   "Not tonight. Somebody has to sleep." *(new)* NEXT: "Press Z right here to land on Kurt's shoulder."
 
 ### CS8-11 `ch08_lyric` Toon 1
 

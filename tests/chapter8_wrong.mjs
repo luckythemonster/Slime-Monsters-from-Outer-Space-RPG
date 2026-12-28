@@ -271,7 +271,7 @@ async function main() {
       let p = await touch('california', 'G California, too soon');
       check('G not tonight', p.snap.map === 'ch08_sky' && since(n, 'phoenix', 'Not tonight. Somebody has to sleep.'));
       await touch('sign_omaha', 'G the exit');
-      await goTo(20, 11, 'G open sky');
+      await goTo(18, 9, 'G open sky');
       await press('confirm');
       p = await drive('G down', (q) => q.snap.map === 'ch08_shoulder' && idleOnMap(q) && q.snap.flags.ch08_lyric === true, { timeout: 60_000 });
       // Into Post 13 and out again, with the band standing on its hands.
