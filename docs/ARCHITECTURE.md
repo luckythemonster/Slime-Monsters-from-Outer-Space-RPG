@@ -315,7 +315,7 @@ Rules:
 - Collision = tile `solid` flags from the tileset, OR'd across `ground` and `deco`, plus `solid` entities.
 - All coordinates are tile coordinates. Entities stand on a tile; sprites are drawn with the feet at the tile's bottom.
 - `condition` is evaluated when the map loads (and re-evaluated after every script ends); false ⇒ entity not present.
-- `behavior`: `idle` | `wander` (random steps within `radius`, default 2) | `patrol` (`path`: string of `UDLR`) | `chase` (enemy walks toward the player when within `sight` tiles, default 5) | `static`.
+- `behavior`: `idle` | `wander` (random steps within `radius`, default 2) | `patrol` (`path`: string of `UDLR`) | `chase` (enemy walks toward the player when within `sight` tiles, default 5) | `static` | `heel` (walks beside the leader, a step at a time with them, and never in the way; give it `"solid": false`. Bajonka at the storage units).
 - `pose`: an animation of the entity's sheet played in place of its idle, by its short name (`"pose": "sleep"` plays `pete_sleep`). Pete in the crater at night.
 - `floor`: the entity is a mark on the floor (scorch, a fallen door). It draws on the floor under every character and is never y-sorted. Pair it with `"solid": false`.
 - Touching an enemy of any behavior starts its encounter: the player stepping into its tile, the enemy stepping into the player's, a `chase` enemy reaching the tile next to the player, or `confirm` facing it. An enemy with a `script` fights through it (its flavor line, `{"battle"}` and the `onWin` flags); one without runs `encounter` directly and honours `setOnWin` / `onDefeat`. Touched from behind (the enemy's facing equals the player's when the enemy made contact) the battle launches with `ambush: true` (enemies act first in round 1). After BAIL the enemy idles 2 s.
@@ -462,6 +462,13 @@ Chapter 8 adds these.
 | `{"leader": "diego"}` / `{"leader": null}` | That member walks in front from here on (`vars.leader`, in the save), and everybody else follows in party order. `null` puts the first member back. A script's `who` finds a member by id, in front or behind. |
 | `{"passing": {"sprite": "obj_garage", "ms": 7000}}` | Something goes by overhead, going north, on a map with a `slowBeat`. |
 | `{"newsreel": {"shot": ..., "with": [{ "id", "sprite", "x", "y" }]}}` | `with` puts entities into a shot, the way `without` takes them out. |
+
+Chapter 9 adds these.
+
+| Command | Meaning |
+|---|---|
+| `{"shortset": {"presses": 3, "beatMs": 520, "cue": "heads", "line": "Press Z when the heads dip.", "to": "vars.ch09_set1"}}` | A short set (`src/ui/ShortSet.js`): presses on the beat with no fight around them. Four lamps count to each one, and the cue is on the fourth: `heads` (the front row's heads go down) or `flash` (the lights). `to` gets how many were on. A miss costs nothing. A press is judged in the battle's own timing windows, and TIMING: AUTO lands every one. `clock: ["9:58", "9:59"]` puts a time in the corner that changes at the end. `line` is at most 28 characters, so it fits the box. |
+| `{"take": {"scrap": 10}}` | SCRAP goes. `scrap` is also a name a condition can read (`"scrap >= 10"`). |
 
 The manual's secrets add these (section 6.3).
 
@@ -1037,6 +1044,19 @@ sound. `tests/battlefx.mjs` plays them all. To watch one, open the debug menu in
   own (`slowPress(..., { own: true })`), and the action carries `slow` (`on`, `early`, `late`). `m.drone` is the held key, `c.rested` the next hit after REST, and
   COMMUNED halves one attack.
 - **The retry.** `vars.resumeAt` is `ch08_retry` from the walk up to him until the duel is won.
+
+### 8.10 Chapter 9 in the model
+
+- **Lent gear.** `vars.ch09_demo` (`{ item, who }`) puts a piece of equipment on one member for one fight, over whatever is in that slot.
+  Only the fight's copy changes: what they own stays on in the save. `applyResults` clears it after a win, a loss or a bail and sets
+  `flags.ch09_tried`. A piece with `"loan": true` is never owned, sold or welded, and it needs a battle layer and no map layer.
+- **What equipment can do.** `defPct` adds that percent of DEF, `regen` gives back that percent of HP at the end of a round, `minHp` is a
+  floor the wearer cannot go below, and `tasteful` changes what a THUD says.
+- **A round with no damage.** While `m.nobodyHurt` is set, every hit on either side deals 0. Healing works.
+- **The third basement.** `ch09_four_headliners` runs a string a round: E takes one enemy's turn away, A raises CROWD, D pays back the
+  first riff, G hits everybody. Round 5 is QUIET and round 6 is LOUD. Until LOUD a beaten complaint comes back and the porch stays at 1
+  HP or more. The numbers are `HEADLINERS` in `src/engine/battle/scripts/ch09.js`. The four of her are `watchers` on the stage, and the stage effect `pluck`
+  is one of them playing. The song has a stem for each string (`bass_e`, `bass_a`, `bass_d`, `bass_g`), and the script mutes all but the one that is up.
 
 ## 9. Debug API (required; tests depend on it)
 

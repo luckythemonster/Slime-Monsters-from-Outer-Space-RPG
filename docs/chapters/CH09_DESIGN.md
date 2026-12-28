@@ -69,11 +69,12 @@ from the data. Every map has `"encounters": { "rate": 0, "pool": [] }`.
 
 | id | Name | W x H | Tileset | Exits | Save |
 |---|---|---|---|---|---|
-| `ch09_boulevard` | The boulevard | 48x26 | new `california` | Kurt, W; the mall, N; three basements, S; the units, SE; the Tower, E | Kurt's foot |
+| `ch09_boulevard` | The boulevard | 48x28 | new `california` | Kurt, W; the mall, N; three basements, S; the units, SE; the Tower, E | Kurt's foot |
 | `ch09_mall` | The concourse | 40x26 | the same | S to the boulevard; the food court, W | no |
 | `ch09_basement` | A basement | 18x14 | `interiors` | the stairs | no |
 | `ch09_house` | Her house, and its basement | 28x24 | `interiors` | the front door | no |
 | `ch09_units` | The storage units | 26x14 | `california` | W to the boulevard | no |
+| `ch09_newsroom` | An office, for the third newsreel | 16x14 | `california` | none. The film only | no |
 | `ch09_lobby` | The Vanguard Lifestyle Tower | 28x20 | new `tower` | W to the boulevard; the elevator, N | the lost and found |
 | `ch09_floor37` | The thirty-seventh floor | 30x20 | `tower` | the elevator, S; Dad's door, N | the water cooler |
 | `ch09_office` | Dad's office | 20x14 | `tower` | S; the stairs to the roof | no |
@@ -106,7 +107,7 @@ can walk the wrong way.
 | on the boulevard, UNIT 3 not seen | Walk right and down, to the gray roller doors. | the units' gate |
 | at the units | Walk right to UNIT 3. Press Z at the door. | the door |
 | after UNIT 3 | Walk left, back out the gate. | the gate |
-| after the bolts | Walk right to the Tower's front doors. | the Tower doors |
+| after the bolts | Walk up the street to the Tower's front doors. | the Tower doors |
 | in the lobby | Walk up to the little stage. Press Z to plug in. | the stage |
 | after the arrest | Walk up into the elevator. | the elevator |
 | on the 37th floor | Walk up to the turnstiles. | the turnstiles |
@@ -598,7 +599,7 @@ Three glass cases in the concourse. RESERVE COLLECTION. *(new)* Prices have comm
 |---|---|---|---|
 | **The Executive**, a guitar with no strings showing | Lucky | ATK +42, twice Mark III | $1,250,000 |
 | **The Quiet Kit**, drums behind glass, with the glass | Sticky | DEF doubled; every THUD is a tasteful thud | $900,000 |
-| **The Signature Cardigan** | anybody | regen 10% a round; the wearer is Protected and cannot go below 1 HP | $64,000 |
+| **The Signature Cardigan** | Lucky, Phoenix or Diego | regen 10% a round; the wearer cannot go below 1 HP | $64,000 |
 
 It is the best gear in the game so far and the player gets to miss it. The clerk never blinks. If it was worn into the
 ribbon cutting, Lucky afterward: "It was a good guitar." `say diego` "It wasn't, man." *(new)*
