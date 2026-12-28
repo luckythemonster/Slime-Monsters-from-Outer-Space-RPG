@@ -1078,7 +1078,8 @@ async function main() {
       await check('CONTINUE picks the newest page (2) outside Room 4, party standing', p.slot === 2 && p.snap.map === 'city_sound_hall' && at(p, 20, 6) && member(p.snap, 'lucky').hp > 0, { slot: p.slot, pos: pos(p) });
 
       // the Chorus wiped (cannot be lost): the forced KRAAANG ends it and the ultimatum follows
-      p = await setup({ flags: SPINE_MONTH, party: ['phoenix', 'brian', 'ryan'], level: XP_TABLE[3], hp1: true, items: { band_agreement: 1 }, set: { 'vars.saveCount': 1, 'vars.contractPages': 3 } });
+      // (full HP here too: a band that walks in at 1 HP can be wiped before anybody has a command window)
+      p = await setup({ flags: SPINE_MONTH, party: ['phoenix', 'brian', 'ryan'], level: XP_TABLE[3], items: { band_agreement: 1 }, set: { 'vars.saveCount': 1, 'vars.contractPages': 3 } });
       battlePlan = losePlan;
       await ev(() => { window.__slime.warp('room4', 5, 8, 'right').catch(() => {}); return true; });
       p = await drive('CS-13 → the Chorus wiped → CS-14', (q) => idleOnMap(q) && q.snap.flags.brianQuit === true, { timeout: 180_000 });
