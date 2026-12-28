@@ -265,14 +265,15 @@ group('gear', (check) => {
   };
   // Lucky and Phoenix show everything they put on. Diego shows only the costume the story locks on him
   // (the gala turtleneck); a piece he picks himself is not drawn on him, as with Warner, Brian and Sticky.
-  const COSTUME_ONLY = ['diego'];
+  // Sticky shows only what is lent to him out of the glass (`loan`, Chapter 9), which is worn in one fight and never on the map.
+  const COSTUME_ONLY = ['diego', 'sticky'];
   const dressedAll = Object.entries(chars).filter(([, c]) => layers.some(([, e]) => e.layerOf === c.battleSprite));
-  check(dressedAll.map(([id]) => id).sort().join(',') === 'diego,lucky,phoenix', `gear is drawn for Lucky, Phoenix and Diego (got ${dressedAll.map(([id]) => id)})`);
+  check(dressedAll.map(([id]) => id).sort().join(',') === 'diego,lucky,phoenix,sticky', `gear is drawn for Lucky, Phoenix, Diego and Sticky (got ${dressedAll.map(([id]) => id)})`);
   for (const cid of COSTUME_ONLY) {
     const c = chars[cid];
     for (const [key, e] of layers.filter(([, e]) => e.layerOf === c.sprite || e.layerOf === c.battleSprite)) {
       const id = key.slice(e.layerOf.length + 2);
-      check(!!equipment[id] && equipment[id].locked === true, `${cid}'s layer ${key} is a locked costume piece`);
+      check(!!equipment[id] && (equipment[id].locked === true || equipment[id].loan === true), `${cid}'s layer ${key} is a locked costume piece`);
     }
     check(gearLayers(manifest, c.battleSprite, c.equip).length === 0 && gearLayers(manifest, c.sprite, c.equip).length === 0, `${cid}'s starting gear needs no layer`);
   }
@@ -283,7 +284,7 @@ group('gear', (check) => {
       // A mark up is drawn as the first mark until it has a drawing of its own.
       const drawn = (sheet) => !!manifest[`${sheet}__${id}`] || !!manifest[`${sheet}__${firstMark(id)}`];
       check(drawn(c.battleSprite), `${cid} can equip ${id}: battle layer ${c.battleSprite}__${id}`);
-      if (eq.slot === 'wear') check(drawn(c.sprite), `${cid} can wear ${id}: map layer ${c.sprite}__${id}`);
+      if (eq.slot === 'wear' && !eq.loan) check(drawn(c.sprite), `${cid} can wear ${id}: map layer ${c.sprite}__${id}`);
     }
     // What a character joins in is what the plain sheets already show.
     check(gearLayers(manifest, c.battleSprite, c.equip).length === 0 && gearLayers(manifest, c.sprite, c.equip).length === 0, `${cid}'s starting gear needs no layer`);
@@ -354,9 +355,9 @@ group('maps', (check) => {
   }
   const acts = Object.keys(enemies).filter((id) => !id.startsWith('dev_'));
   check(acts.every((id) => reviewed.has(id)), `the zine reviews every act the game has (${acts.filter((id) => !reviewed.has(id)).join()})`);
-  check((zine.issues || []).map((i) => i.chapter).join() === '1,2,3,4,5,6,7,8', 'an issue for each chapter that is built');
+  check((zine.issues || []).map((i) => i.chapter).join() === '1,2,3,4,5,6,7,8,9', 'an issue for each chapter that is built');
   const letters = (zine.issues || []).map((i) => (i.letters || []).length).join();
-  check(letters === '0,1,1,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
+  check(letters === '0,1,1,1,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
   check(zine.issues.every((i) => Object.values(i.reviews).concat((i.shows || []).flatMap((x) => [x.great, x.fine, x.rough])).every((t) => !/\bjar\b/i.test(t))), 'no review says it either');
   // Covers (docs/PROGRESSION.md "Covers"): one a chapter, from a fight that exists, played by somebody in the band. None from Dad, Kurt or Pete.
   const covers = Object.entries(readJson(path.join(DATA, 'riffs.json'))).filter(([, r]) => r.cover);
@@ -385,7 +386,7 @@ group('maps', (check) => {
     const body = at.length === 1 ? JSON.stringify(at[0][1]) : '';
     check(at.length === 1 && body.split(`"flags.cop${n}":true`).length === 2 && body.includes(`{"if":"!flags.cop${n}","then":[{"set":{"flags.cop${n}":true}},{"inc":{"vars.stats.copsSpotted":1}},{"toast":`), `cops: Chapter ${n} has one cop, counted once`);
   }
-  check((allScripts.match(/"vars\.stats\.copsSpotted":1/g) || []).length === 8, 'cops: eight counts so far');
+  check((allScripts.match(/"vars\.stats\.copsSpotted":1/g) || []).length === 9, 'cops: nine counts so far');
 
   // Crate digging (STORY_BIBLE.md "The whole game"): a bin in every shipped chapter, one record in it worth having,
   // every cover drawn, and Lucky's seven records under the names Lucky gave them.
@@ -413,7 +414,7 @@ group('maps', (check) => {
   }
   const crateData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'crates.json'), 'utf8'));
   const coverNames = (manifest.records && manifest.records.names) || [];
-  check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6,7,8', 'crates: a bin for each of Chapters 1 to 8');
+  check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6,7,8,9', 'crates: a bin for each of Chapters 1 to 9');
   check(!!items[crateData.tape.item], 'crates: the tape a keeper is worth is an item');
   const allRecords = Object.values(crateData.bins).flatMap((b) => b.records);
   check(new Set(allRecords.map((r) => r.id)).size === allRecords.length, 'crates: no record is in two bins');
@@ -564,7 +565,7 @@ group('maps', (check) => {
       }
       if (e.type === 'trigger') check(!!e.script, `map ${id}/${e.id}: trigger needs script`);
       if (e.type === 'enemy') check(!!encounters[e.encounter], `map ${id}/${e.id}: encounter "${e.encounter}" exists`);
-      if (e.behavior) check(['idle', 'wander', 'patrol', 'chase', 'static', 'pace'].includes(e.behavior), `map ${id}/${e.id}: behavior "${e.behavior}"`);
+      if (e.behavior) check(['idle', 'wander', 'patrol', 'chase', 'static', 'pace', 'heel'].includes(e.behavior), `map ${id}/${e.id}: behavior "${e.behavior}"`);
       if (e.behavior === 'patrol') check(typeof e.path === 'string' && /^[UDLR.]+$/.test(e.path), `map ${id}/${e.id}: patrol path`);
       if (e.w !== undefined) check(Number.isInteger(e.w) && e.w >= 1 && e.x + e.w <= w, `map ${id}/${e.id}: w ${e.w} fits the map`);
       if (e.footprint !== undefined) check(Array.isArray(e.footprint) && e.footprint.length === 2 && e.footprint.every((n) => Number.isInteger(n) && n >= 1), `map ${id}/${e.id}: footprint [w,h]`);
@@ -1248,7 +1249,8 @@ group('nobody sees Bajonka do anything', (check) => {
   };
   // The exceptions are Lucky's. The first (docs/STORY_BIBLE.md, voice rules; docs/chapters/CH04_DESIGN.md "Decided by
   // Lucky", 1): PRINCESS BAJONKA VS. PETE. The second (docs/chapters/CH05_DESIGN.md "Decided by Lucky", 1): Chapter 5's Cold War and Pete's window. These scripts, and no others, may move her with the lights on.
-  const SEEN = new Set(['ch04_usurper', 'ch04_counter_offensive', 'ch04_friendly_fire', 'ch05_cold_war', 'ch05_blind_spot']);
+  // `ch09_unit3` is the amendment again (docs/chapters/CH09_DESIGN.md CS9-07): she walks over and sits down. Any dog does.
+  const SEEN = new Set(['ch04_usurper', 'ch04_counter_offensive', 'ch04_friendly_fire', 'ch05_cold_war', 'ch05_blind_spot', 'ch09_unit3']);
   for (const [sid, cmds] of Object.entries(scripts)) if (!/^dev(_|\.)/.test(scriptOwner[sid]) && !SEEN.has(sid)) scan(cmds, sid, false);
 });
 

@@ -397,6 +397,11 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       await sleep(40);
     } else if (top.type === 'status') {
       await press('cancel'); // the pause menu's Status page
+    } else if (top.type === 'shortset') {
+      // A short set: press on each cue. A driver that misses loses nothing.
+      const next = top.cues.find((at, k) => !top.taken.includes(k));
+      if (top.state === 'open' && next !== undefined && next - top.t < 60) await press('confirm');
+      await sleep(20);
     } else if (top.type === 'dial' || top.type === 'knock' || top.type === 'jukebox') {
       // The manual's secrets (docs/MANUAL_SECRETS_DESIGN.md): a driver that has not read the booklet leaves them be.
       // One that has (tests/secrets.mjs) answers through `onSecret(top, p)`, which returns true when it did.

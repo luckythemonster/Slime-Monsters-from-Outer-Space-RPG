@@ -207,6 +207,7 @@ export function contextFor(state) {
     flags: state.flags,
     vars: state.vars,
     money: state.money,
+    scrap: state.scrap || 0,
     chapter: state.chapter,
     map: state.map,
     party: {

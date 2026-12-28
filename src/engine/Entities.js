@@ -543,6 +543,7 @@ export class Entity extends Phaser.GameObjects.Sprite {
       case 'patrol': return this.thinkPatrol(time);
       case 'chase': return this.thinkChase(time);
       case 'pace': return this.thinkPace(time);
+      // 'heel' thinks when the leader steps, not on a timer (ExploreScene.heel).
       default: return undefined;
     }
   }

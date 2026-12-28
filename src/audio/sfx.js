@@ -1523,7 +1523,39 @@ SFX.ground_crack = function ground_crack(s, { when, volume, pitch, dest }) {
   return 1;
 };
 
-/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then Chapter 7's, then Chapter 8's, then the TOON meter's. */
+// ---------------------------------------------------------------------------
+// Chapter 9, Planet California (docs/chapters/CH09_DESIGN.md "Audio").
+// ---------------------------------------------------------------------------
+
+/** One turn of a ratchet: six dry clicks, and the seventh one that means it is tight. */
+SFX.ratchet = function ratchet(s, { when, volume, pitch, dest }) {
+  for (let i = 0; i < 6; i++) s.noise({ when: when + i * 0.055, duration: 0.018, volume: 0.32 * volume, filter: { type: 'bandpass', freq: (2300 + i * 90) * pitch, Q: 4 }, dest });
+  s.noise({ when: when + 0.38, duration: 0.04, volume: 0.5 * volume, filter: { type: 'bandpass', freq: 1300 * pitch, Q: 3 }, dest });
+  return 0.45;
+};
+
+/** A bolt lands in a palm with others: two small bells that do not agree. */
+SFX.bolt_clink = function bolt_clink(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 2093 * pitch, when, duration: 0.14, volume: 0.26 * volume, env: E(0.001, 0.12, 0, 0.02), dest });
+  s.tone({ wave: 'sine', freq: 3322 * pitch, when: when + 0.05, duration: 0.18, volume: 0.14 * volume, env: E(0.001, 0.15, 0, 0.02), dest });
+  return 0.28;
+};
+
+/** Somebody touched the car: two tones, four times, and nobody comes. */
+SFX.car_alarm = function car_alarm(s, { when, volume, pitch, dest }) {
+  for (let i = 0; i < 8; i++) s.tone({ wave: 'pulse', duty: 0.25, freq: (i % 2 ? 740 : 988) * pitch, when: when + i * 0.13, duration: 0.11, volume: 0.17 * volume, env: E(0.004, 0.03, 0.8, 0.01), dest });
+  return 1.1;
+};
+
+/** The tubes over the storage units (the map `ambient`): mains hum an octave up, and one tube that ticks. */
+SFX.tube_light = function tube_light(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'triangle', freq: 120 * pitch, when, duration: 1.6, volume: 0.05 * volume, env: E(0.2, 0.2, 0.8, 0.2), dest });
+  s.tone({ wave: 'sine', freq: 240 * pitch, when, duration: 1.6, volume: 0.025 * volume, env: E(0.2, 0.2, 0.8, 0.2), dest });
+  for (const t of [0.7, 0.78]) s.noise({ when: when + t, duration: 0.008, volume: 0.1 * volume, filter: { type: 'highpass', freq: 4000 }, dest });
+  return 1.8; // gate 1.6 s + 0.2 s release
+};
+
+/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then Chapter 7's, then Chapter 8's, then Chapter 9's, then the TOON meter's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
   'level_up', 'item', 'door', 'sneeze', 'feedback', 'drum_hit', 'cymbal', 'ko', 'flee', 'save',
@@ -1548,6 +1580,7 @@ export const SFX_NAMES = Object.freeze([
   'boing', 'honk', 'slide_up', 'splat', 'piano_crash', 'moo', 'strike',
   'register',
   'kurt_chord_far', 'kurt_note', 'landmark_thud', 'landmark_lift', 'landmark_scrape', 'drone_on', 'slow_miss', 'ground_crack', 'crank',
+  'ratchet', 'bolt_clink', 'car_alarm', 'tube_light',
 ]);
 
 export default SFX;

@@ -50,6 +50,7 @@ import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
 import Dial from '../ui/Dial.js';
 import KnockWindow from '../ui/KnockWindow.js';
+import ShortSet from '../ui/ShortSet.js';
 import Jukebox from '../ui/Jukebox.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
 import { runPractice } from '../ui/Practice.js';
@@ -333,6 +334,12 @@ export default class UIScene extends Phaser.Scene {
   knock(opts = {}) {
     const k = new KnockWindow(this, opts);
     return this._runModal(k, () => k.show());
+  }
+
+  /** A few presses on the beat (ui/ShortSet.js). Resolves with how many were on. */
+  shortSet(opts = {}) {
+    const s = new ShortSet(this, opts);
+    return this._runModal(s, () => s.show());
   }
 
   /** The JUKEBOX page (ui/Jukebox.js): the songs this machine has heard. Resolves when it is put away. */

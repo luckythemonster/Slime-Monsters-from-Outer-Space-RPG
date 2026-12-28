@@ -11,8 +11,9 @@ import { CH05_SCRIPTS } from './ch05.js';
 import { CH06_SCRIPTS } from './ch06.js';
 import { CH07_SCRIPTS } from './ch07.js';
 import { CH08_SCRIPTS } from './ch08.js';
+import { CH09_SCRIPTS } from './ch09.js';
 
-const CHAPTER_TABLES = [CH01_SCRIPTS, CH02_SCRIPTS, CH03_SCRIPTS, CH04_SCRIPTS, CH05_SCRIPTS, CH06_SCRIPTS, CH07_SCRIPTS, CH08_SCRIPTS];
+const CHAPTER_TABLES = [CH01_SCRIPTS, CH02_SCRIPTS, CH03_SCRIPTS, CH04_SCRIPTS, CH05_SCRIPTS, CH06_SCRIPTS, CH07_SCRIPTS, CH08_SCRIPTS, CH09_SCRIPTS];
 
 function merge(tables) {
   const out = {};

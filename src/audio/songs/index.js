@@ -81,6 +81,11 @@ import ch08_dirge from './ch08_dirge.js';
 import ch08_travel from './ch08_travel.js';
 import ch08_vfw from './ch08_vfw.js';
 import ch08_vfw_set from './ch08_vfw_set.js';
+import ch09_boulevard from './ch09_boulevard.js';
+import ch09_mall_battle from './ch09_mall_battle.js';
+import ch09_basements from './ch09_basements.js';
+import ch09_house from './ch09_house.js';
+import ch09_four_headliners from './ch09_four_headliners.js';
 import ch08_core_battle from './ch08_core_battle.js';
 import ch08_duel from './ch08_duel.js';
 // The manual's secrets: what the blank Options row plays at 8:51
@@ -100,6 +105,7 @@ export const SONGS = Object.freeze({
   ch06_tuning, ch06_one_chord, ch06_resolve,
   ch07_newsreel, ch07_field, ch07_armory, ch07_four_notes, ch07_repo, ch07_dirge,
   ch08_dirge, ch08_core_battle, ch08_duel, ch08_travel, ch08_vfw, ch08_vfw_set,
+  ch09_boulevard, ch09_mall_battle, ch09_basements, ch09_house, ch09_four_headliners,
   eight_fifty_one,
 });
 

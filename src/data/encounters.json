@@ -1026,5 +1026,15 @@
     "noFlee": true, "canFlee": false, "bailReason": "They would have to get up to let you out.", "toonStart": 25, "fixedXp": 110, "fixedMoney": 0,
     "script": "ch08_vfw_set", "countIn": "lucky"
   },
-  "ch08_tenth": { "name": "THE TENTH REGULAR", "enemies": ["cop_regular"], "music": "battle", "canFlee": true, "fixedXp": 40, "fixedMoney": 0, "script": null }
+  "ch08_tenth": { "name": "THE TENTH REGULAR", "enemies": ["cop_regular"], "music": "battle", "canFlee": true, "fixedXp": 40, "fixedMoney": 0, "script": null },
+  "ch09_concourse": { "name": "THE CONCOURSE", "enemies": ["floor_model", "the_sample", "floor_model"], "music": "ch09_mall_battle", "noFlee": true, "bailReason": "The exit is through the store.", "fixedXp": 80, "fixedMoney": 0, "scrap": 6, "script": null },
+  "ch09_escalator": { "name": "THE ESCALATOR", "enemies": ["loyalty_kiosk", "the_sample", "loyalty_kiosk"], "music": "ch09_mall_battle", "noFlee": true, "bailReason": "It only goes up.", "fixedXp": 80, "fixedMoney": 0, "scrap": 6, "script": null },
+  "ch09_food_court": { "name": "THE FOOD COURT", "enemies": ["loyalty_kiosk", "floor_model"], "music": "ch09_mall_battle", "canFlee": true, "fixedXp": 60, "fixedMoney": 0, "scrap": 6, "script": null },
+  "ch09_cop": { "name": "THE THIRD MANNEQUIN", "enemies": ["cop_mannequin"], "music": "battle", "canFlee": true, "fixedXp": 40, "fixedMoney": 0, "script": null },
+  "ch09_four_headliners": {
+    "ringing": true, "name": "FOUR HEADLINERS", "enemies": ["noise_complaint", "the_porch", "noise_complaint"], "background": "house_basement", "music": "ch09_four_headliners",
+    "noFlee": true, "canFlee": false, "bailReason": "You are the headliner. All four of you.", "toonStart": 25, "fixedXp": 110, "fixedMoney": 0,
+    "watchers": [{ "id": "kool_cool", "sprite": "kool_cool", "x": 24, "y": 96 }, { "id": "kool_sunny", "sprite": "kool_sunny", "x": 88, "y": 96 }, { "id": "kool_business", "sprite": "kool_business", "x": 168, "y": 96 }, { "id": "kool_scream", "sprite": "kool_scream", "x": 232, "y": 96 }],
+    "script": "ch09_four_headliners", "countIn": "lucky"
+  }
 }

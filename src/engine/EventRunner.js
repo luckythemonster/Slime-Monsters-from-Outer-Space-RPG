@@ -32,7 +32,7 @@ export const COMMANDS = new Set([
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
   'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term', 'newsreel', 'clause', 'weld',
-  'read', 'edge', 'songThin', 'dial', 'knock', 'leader', 'passing',
+  'read', 'edge', 'songThin', 'dial', 'knock', 'leader', 'passing', 'shortset',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -439,6 +439,7 @@ export class EventRunner {
     }
     if (arg.item) this.state.inventory.remove(arg.item, arg.qty || 1);
     if (arg.money) this.state.addMoney(-arg.money, arg.label || 'PAID');
+    if (arg.scrap) this.state.scrap = Math.max(0, (this.state.scrap || 0) - arg.scrap); // the deposit at the glass (CH09), and nothing else
   }
 
   /**
@@ -842,6 +843,16 @@ export class EventRunner {
     const to = opts.to || 'vars.knock';
     const out = typeof this.ui.knock === 'function' ? await this.ui.knock({ steps: opts.steps, want: opts.want, sfx: opts.sfx }) : null;
     this.state.set(to, out === undefined ? null : out);
+  }
+
+  /**
+   * {"shortset": {"presses": 3, "beatMs": 520, "cue": "heads", "line": "Press Z when the heads dip.", "to": "vars.x"}}:
+   * a few presses on the beat with no fight round them (ui/ShortSet.js). `to` gets how many were on. It cannot be failed.
+   */
+  async cmd_shortset(arg) {
+    const opts = arg && typeof arg === 'object' ? arg : {};
+    const n = typeof this.ui.shortSet === 'function' ? await this.ui.shortSet({ ...opts, line: this.text(opts.line || '') }) : 0;
+    if (opts.to) this.state.set(opts.to, n);
   }
 
   /** {"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"|"flyer"} (E8) */

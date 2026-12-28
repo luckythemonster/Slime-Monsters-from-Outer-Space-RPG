@@ -4813,5 +4813,68 @@
       "backup": {"name": "Backup", "status": {"id": "BASS_UP", "turns": 3}, "text": "He says something to his glass. The glass says ten-four."}
     },
     "ai": [{"do": "small_talk", "target": "random", "weight": 3}, {"if": "!has('BASS_UP')", "do": "backup", "target": "self", "weight": 1}], "drops": [], "dog": false
+  },
+  "floor_model": {
+    "name": "Floor Model", "sprite": "floor_model_map", "battleSprite": "floor_model_b", "size": 48,
+    "stats": {"hp": 520, "atk": 56, "def": 26, "spd": 16}, "xp": 30, "money": 0, "weak": ["LOW"], "resist": [],
+    "scan": "My brain thinks nobody's that size.",
+    "skills": {
+      "pose": {"name": "Pose", "freq": "PHYS", "pow": 75, "text": "It holds the pose at {target}."},
+      "arm": {"name": "Arm", "freq": "PHYS", "pow": 55, "status": {"id": "STUCK", "chance": 25, "turns": 1}, "text": "The arm comes off. It comes at {target}."}
+    },
+    "ai": [{"do": "pose", "target": "random", "weight": 3}, {"do": "arm", "target": "random", "weight": 2}],
+    "drops": [{"item": "coffee", "chance": 0.15}], "dog": false
+  },
+  "loyalty_kiosk": {
+    "name": "Loyalty Kiosk", "sprite": "loyalty_kiosk_map", "battleSprite": "loyalty_kiosk_b", "size": 48,
+    "stats": {"hp": 560, "atk": 54, "def": 30, "spd": 14}, "xp": 30, "money": 0, "weak": ["HIGH"], "resist": [],
+    "scan": "My brain thinks we have four points.",
+    "skills": {
+      "points": {"name": "Points", "freq": "NOISE", "pow": 70, "text": "{target} has earned points. They hurt."},
+      "member": {"name": "Are You A Member", "freq": "NOISE", "pow": 42, "target": "all", "text": "ARE YOU A MEMBER. ARE YOU A MEMBER."}
+    },
+    "ai": [{"do": "points", "target": "random", "weight": 3}, {"do": "member", "target": "all", "weight": 2}],
+    "drops": [{"item": "coffee", "chance": 0.15}], "dog": false
+  },
+  "the_sample": {
+    "name": "The Sample", "sprite": "the_sample_map", "battleSprite": "the_sample_b", "size": 32,
+    "stats": {"hp": 440, "atk": 54, "def": 16, "spd": 27}, "xp": 20, "money": 0, "weak": ["NOISE"], "resist": [],
+    "scan": "My brain thinks it's bergamot.",
+    "skills": {
+      "spritz": {"name": "Spritz", "freq": "NOISE", "pow": 62, "status": {"id": "DAZED", "chance": 25, "turns": 1}, "text": "A little of the new one, on {target}."}
+    },
+    "ai": [{"do": "spritz", "target": "random", "weight": 1}],
+    "drops": [{"item": "coffee", "chance": 0.15}], "dog": "Oh, who's a customer."
+  },
+  "noise_complaint": {
+    "name": "Noise Complaint", "sprite": "noise_complaint_b", "battleSprite": "noise_complaint_b", "size": 32,
+    "stats": {"hp": 520, "atk": 48, "def": 18, "spd": 24}, "xp": 25, "money": 0, "weak": [], "resist": [],
+    "scan": "My brain thinks somebody wrote that in pen.",
+    "skills": {
+      "serve": {"name": "Serve", "freq": "PHYS", "pow": 55, "text": "{target} has been served."}
+    },
+    "ai": [{"do": "serve", "target": "random", "weight": 1}],
+    "drops": [], "dog": false
+  },
+  "the_porch": {
+    "name": "THE PORCH", "sprite": "the_porch_b", "battleSprite": "the_porch_b", "size": 64,
+    "stats": {"hp": 900, "atk": 46, "def": 26, "spd": 14}, "xp": 60, "money": 0, "weak": [], "resist": [],
+    "scan": "My brain thinks they brought chairs.",
+    "skills": {
+      "robe": {"name": "Robe", "freq": "NOISE", "pow": 40, "target": "all", "text": "Everybody on the porch folds their arms at once."}
+    },
+    "ai": [{"do": "robe", "target": "all", "weight": 1}],
+    "drops": [], "dog": false
+  },
+  "cop_mannequin": {
+    "name": "Mannequin", "sprite": "cop_mannequin_b", "battleSprite": "cop_mannequin_b", "size": 48,
+    "stats": {"hp": 940, "atk": 54, "def": 24, "spd": 14}, "xp": 40, "money": 0, "weak": ["LOW"], "resist": [],
+    "scan": "My brain thinks he's breathing.",
+    "skills": {
+      "hold_still": {"name": "Hold Still", "text": "The mannequin holds still. It is very good at it."},
+      "badge": {"name": "Badge", "freq": "PHYS", "pow": 80, "text": "The lanyard comes round at {target}."}
+    },
+    "ai": [{"do": "hold_still", "target": "self", "weight": 1}, {"do": "badge", "target": "random", "weight": 2}],
+    "drops": [], "dog": false
   }
 }

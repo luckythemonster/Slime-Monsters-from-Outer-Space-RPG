@@ -1,0 +1,54 @@
+{
+  "ch09_units_in": [
+    {"set": {"flags.ch09_unitsIn": true}},
+    {"wait": 700},
+    {"move": {"who": "player", "path": "RRR", "wait": true}},
+    {"wait": 500},
+    {"say": "The band stops at the gate. The dog does not.", "who": "narrator"}
+  ],
+
+  "ch09_units_wait": [
+    {"say": "The gate. The band is standing in it.", "who": "narrator"}
+  ],
+
+  "ch09_wait_phoenix": [
+    {"say": "Phoenix is looking at the ground.", "who": "narrator"}
+  ],
+
+  "ch09_wait_diego": [
+    {"say": "Diego has taken his hat off.", "who": "narrator"}
+  ],
+
+  "ch09_wait_sticky": [
+    {"say": "Sticky is holding both sticks in one hand, so they don't click.", "who": "narrator"}
+  ],
+
+  "ch09_look_unit": [
+    {"say": "A gray roller door. It has been this gray for years.", "who": "narrator"}
+  ],
+
+  "ch09_dog_units": [
+    {"say": "Bajonka is here.", "who": "narrator"}
+  ],
+
+  "ch09_unit3": [
+    {"if": "flags.ch09_unit3", "then": [{"say": "UNIT 3. NOW LEASING.", "who": "narrator"}, {"end": true}]},
+    {"move": {"who": "player", "to": {"x": 18, "y": 5, "first": "y"}, "wait": true}},
+    {"face": {"who": "player", "dir": "up"}},
+    {"wait": 700},
+    {"insert": {"sprite": "obj_unit_sign", "text": "UNIT 3. NOW LEASING."}},
+    {"wait": 600},
+    {"sprite": {"who": "player", "sheet": "lucky_crouch"}},
+    {"wait": 500},
+    {"insert": {"sprite": "obj_unit_gap", "text": "Somebody else's boxes. KITCHEN. KITCHEN. MISC."}},
+    {"wait": 300},
+    {"sprite": {"who": "player", "sheet": "lucky"}},
+    {"face": {"who": "player", "dir": "up"}},
+    {"wait": 4000},
+    {"move": {"who": "bajonka", "to": {"x": 17, "y": 5, "first": "x"}, "wait": true}},
+    {"face": {"who": "bajonka", "dir": "down"}},
+    {"wait": 2000},
+    {"set": {"flags.ch09_unit3": true}},
+    {"refresh": true}
+  ]
+}

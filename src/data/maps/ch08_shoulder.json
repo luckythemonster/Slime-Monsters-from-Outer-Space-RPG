@@ -103,6 +103,48 @@
           "text": "At the stop sign."
         }
       ]
+    },
+    {
+      "condition": "flags.ch08_shannonGone && !flags.ch8Complete",
+      "once": "flags.vanTalk_dads_day",
+      "gap": 1400,
+      "lines": [
+        {
+          "who": "diego",
+          "text": "What does your dad do all day, man?"
+        },
+        {
+          "who": "lucky",
+          "text": "Meetings."
+        },
+        {
+          "who": "diego",
+          "text": "About what?"
+        },
+        {
+          "who": "lucky",
+          "text": "The next one."
+        }
+      ]
+    },
+    {
+      "condition": "flags.ch08_shannonGone && !flags.ch8Complete",
+      "once": "flags.vanTalk_mall_outside",
+      "gap": 1400,
+      "lines": [
+        {
+          "who": "phoenix",
+          "text": "My brain thinks a mall doesn't have an outside."
+        },
+        {
+          "who": "lucky",
+          "text": "It has a parking lot."
+        },
+        {
+          "who": "phoenix",
+          "text": "My brain thinks that's more mall."
+        }
+      ]
     }
   ],
   "words": [

@@ -1,0 +1,214 @@
+{
+  "ch09_house_in": [
+    {"set": {"flags.ch09_houseIn": true}},
+    {"wait": 500},
+    {"say": "The house is dark. There is a bill on the mat, and another bill under it.", "who": "narrator"},
+    {"toast": "She is in four rooms. Walk into a room and press Z to talk to her.", "tip": true},
+    {"wait": 300}
+  ],
+
+  "ch09_kool_next": [
+    { "if": "vars.ch09_kool == 1", "then": [
+      {"wait": 400},
+      {"sfx": "door_soft"},
+      {"say": "A door shuts upstairs. A different one opens.", "who": "narrator"},
+      {"end": true}
+    ] },
+    { "if": "vars.ch09_kool == 2", "then": [
+      {"wait": 400},
+      {"sfx": "door_soft"},
+      {"say": "A door shuts upstairs. A different one opens.", "who": "narrator"},
+      {"say": "My brain thinks you're a thing.", "who": "phoenix"},
+      {"run": "ch09_kool_thing"},
+      {"say": "My brain thinks you might be a pixie.", "who": "phoenix"},
+      {"run": "ch09_kool_pixie"},
+      {"end": true}
+    ] },
+    {"if": "vars.ch09_kool == 4", "then": [{"wait": 400}, {"sfx": "latch"}, {"say": "Down the hall, the cellar door unlocks.", "who": "narrator"}, {"end": true}]},
+    {"wait": 300},
+    {"sfx": "door_soft"}
+  ],
+
+  "ch09_kool_thing": [
+    { "if": "vars.ch09_koolNow == 'cool'", "then": [
+      {"say": "A cool one.", "who": "kool_cool"}
+    ], "else": [
+      { "if": "vars.ch09_koolNow == 'sunny'", "then": [
+        {"say": "A cool one.", "who": "kool_sunny"}
+      ], "else": [
+        {"if": "vars.ch09_koolNow == 'business'", "then": [{"say": "A cool one.", "who": "kool_business"}], "else": [{"say": "A cool one.", "who": "kool_scream"}]}
+      ] }
+    ] }
+  ],
+
+  "ch09_kool_pixie": [
+    { "if": "vars.ch09_koolNow == 'cool'", "then": [
+      {"say": "Two of me were.", "who": "kool_cool"}
+    ], "else": [
+      { "if": "vars.ch09_koolNow == 'sunny'", "then": [
+        {"say": "Two of me were.", "who": "kool_sunny"}
+      ], "else": [
+        { "if": "vars.ch09_koolNow == 'business'", "then": [
+          {"say": "Two of me were.", "who": "kool_business"}
+        ], "else": [
+          {"say": "Two of me were.", "who": "kool_scream"}
+        ] }
+      ] }
+    ] }
+  ],
+
+  "ch09_kool_cool": [
+    {"if": "flags.ch09_house3", "then": [{"run": "ch09_kool_after_cool"}, {"end": true}]},
+    {"if": "flags.ch09_kool_cool", "then": [{"say": "Go on first, then.", "who": "kool_cool"}, {"end": true}]},
+    {"set": {"flags.metKoolThing": true}},
+    {"face": {"who": "kool_cool", "toward": "player"}},
+    {"set": {"vars.ch09_koolNow": "cool"}},
+    {"say": "A woman with a bass, not playing it. The furniture is pointed at her.", "who": "narrator"},
+    {"say": "Somebody booked four headliners.", "who": "lucky"},
+    {"say": "Yeah. She does that.", "who": "kool_cool"},
+    {"say": "Where's your bass?", "who": "kool_cool"},
+    {"say": "My brain thinks it was in the van.", "who": "phoenix"},
+    {"say": "I didn't ask your brain.", "who": "kool_cool"},
+    {"wait": 400},
+    {"say": "Which one is you?", "who": "phoenix"},
+    {"say": "Whoever's holding the bass.", "who": "kool_cool"},
+    {"wait": 500},
+    {"say": "Phoenix is not holding one.", "who": "narrator"},
+    {"say": "I told everybody nobody has to go on first.", "who": "kool_cool"},
+    {"choice": [{"text": "We'll go on first", "then": [{"say": "Okay.", "who": "kool_cool"}]}, {"text": "Think about it", "then": [{"end": true}]}], "cancelIndex": 1},
+    {"set": {"flags.ch09_kool_cool": true}},
+    {"inc": {"vars.ch09_kool": 1}},
+    {"run": "ch09_kool_next"},
+    {"refresh": true}
+  ],
+
+  "ch09_kool_sunny": [
+    {"if": "flags.ch09_house3", "then": [{"run": "ch09_kool_after_sunny"}, {"end": true}]},
+    {"if": "flags.ch09_kool_sunny", "then": [{"say": "One big headliner! I love that. I love you guys.", "who": "kool_sunny"}, {"end": true}]},
+    {"set": {"flags.metKoolThing": true}},
+    {"face": {"who": "kool_sunny", "toward": "player"}},
+    {"set": {"vars.ch09_koolNow": "sunny"}},
+    {"say": "The kitchen, by candle. She is delighted. It is not clear by what.", "who": "narrator"},
+    {"say": "Somebody in the other room said you'd be like this.", "who": "lucky"},
+    {"say": "Yeah. She does that.", "who": "kool_sunny"},
+    {"say": "I gave everybody the headline slot! They were all so nice!", "who": "kool_sunny"},
+    { "choice": [
+      { "text": "Then everybody's headlining", "then": [
+        {"say": "Then everybody's headlining. It's one band.", "who": "lucky"},
+        {"say": "Oh, that's so EASY!", "who": "kool_sunny"}
+      ] },
+      {"text": "Think about it", "then": [{"end": true}]}
+    ], "cancelIndex": 1 },
+    {"set": {"flags.ch09_kool_sunny": true}},
+    {"inc": {"vars.ch09_kool": 1}},
+    {"run": "ch09_kool_next"},
+    {"refresh": true}
+  ],
+
+  "ch09_kool_business": [
+    {"if": "flags.ch09_house3", "then": [{"run": "ch09_kool_after_business"}, {"end": true}]},
+    {"if": "flags.ch09_kool_business", "then": [{"say": "One contract. The nineteenth. Net zero.", "who": "kool_business"}, {"end": true}]},
+    {"set": {"flags.metKoolThing": true}},
+    {"face": {"who": "kool_business", "toward": "player"}},
+    {"set": {"vars.ch09_koolNow": "business"}},
+    {"say": "An office. A ledger, a candle, and a tape gun.", "who": "narrator"},
+    {"say": "Somebody signed us for the wrong night.", "who": "lucky"},
+    {"say": "Yeah. She does that.", "who": "kool_business"},
+    {"say": "You cost me a customer. The jumpsuit.", "who": "kool_business"},
+    {"say": "You sold him a song about yourself?", "who": "lucky"},
+    {"say": "I sold him a song about *her*. The power was off.", "who": "kool_business"},
+    {"say": "The power's off now.", "who": "lucky"},
+    {"say": "I've never done anything annually.", "who": "kool_business"},
+    {"say": "Four contracts. All signed. All tonight. The nineteenth, eight o'clock.", "who": "kool_business"},
+    {"insert": {"sprite": "obj_booking", "text": "Lucky reads one, for once. It says THE BAND. All four say THE BAND."}},
+    { "choice": [
+      {"text": "That's us. All four.", "then": [{"say": "Then I owe you one fee.", "who": "kool_business"}]},
+      {"text": "Think about it", "then": [{"end": true}]}
+    ], "cancelIndex": 1 },
+    {"set": {"flags.ch09_kool_business": true}},
+    {"inc": {"vars.ch09_kool": 1}},
+    {"run": "ch09_kool_next"},
+    {"refresh": true}
+  ],
+
+  "ch09_kool_scream": [
+    {"if": "flags.ch09_house3", "then": [{"run": "ch09_kool_after_scream"}, {"end": true}]},
+    {"if": "flags.ch09_kool_scream", "then": [{"say": "They're bringing CHAIRS. Isn't that sweet.", "who": "kool_scream"}, {"end": true}]},
+    {"set": {"flags.metKoolThing": true}},
+    {"face": {"who": "kool_scream", "toward": "player"}},
+    {"set": {"vars.ch09_koolNow": "scream"}},
+    {"say": "The back porch. Next door there are people on theirs, in robes.", "who": "narrator"},
+    {"say": "Somebody keeps shutting doors.", "who": "lucky"},
+    {"say": "Yeah. She does that.", "who": "kool_scream"},
+    {"say": "I told the neighbors it would be a quiet one, and they were so LOVELY about it.", "who": "kool_scream"},
+    { "choice": [
+      { "text": "Tell them it will be", "then": [
+        {"set": {"flags.ch09_porchLied": true}},
+        {"say": "It'll be quiet!", "who": "lucky"},
+        {"say": "Next door, somebody opens a lawn chair. They are going to hold you to that.", "who": "narrator"}
+      ] },
+      { "text": "Tell them it won't", "then": [
+        {"set": {"flags.ch09_porchTold": true}},
+        {"say": "It won't be quiet!", "who": "lucky"},
+        {"say": "Next door, a light goes off. Some of them were only here to be polite.", "who": "narrator"}
+      ] },
+      {"text": "Think about it", "then": [{"end": true}]}
+    ], "cancelIndex": 2 },
+    {"set": {"flags.ch09_kool_scream": true}},
+    {"inc": {"vars.ch09_kool": 1}},
+    {"run": "ch09_kool_next"},
+    {"refresh": true}
+  ],
+
+  "ch09_jaw_box": [
+    {"say": "A box of jaws. They are sorted by mood.", "who": "narrator"},
+    { "if": "!flags.ch09_jawBox", "then": [
+      {"say": "Those are spares. The loud one goes through them.", "who": "kool_business"},
+      {"say": "My brain thinks we should close the box.", "who": "phoenix"},
+      {"set": {"flags.ch09_jawBox": true}}
+    ] }
+  ],
+
+  "ch09_cellar_door": [
+    { "if": "flags.ch09_house3", "then": [
+      {"say": "The cellar door. They are still down there, being paid.", "who": "narrator"},
+      { "choice": [
+        {"text": "Go down", "then": [{"set": {"vars.ch09_room": 3}}, {"sfx": "door_soft"}, {"teleport": {"map": "ch09_basement", "x": 8, "y": 11, "facing": "up"}}]},
+        {"text": "Not yet"}
+      ], "cancelIndex": 1 },
+      {"end": true}
+    ] },
+    { "if": "vars.ch09_kool >= 4", "then": [
+      {"say": "The cellar door. There is a light under it.", "who": "narrator"},
+      {"choice": [{"text": "Go down and play", "then": [{"sfx": "door_soft"}, {"run": "ch09_house3"}]}, {"text": "Not yet"}], "cancelIndex": 1},
+      {"end": true}
+    ] },
+    {"say": "The cellar door. It is locked. Somebody has to talk to all of her first.", "who": "narrator"}
+  ],
+
+  "ch09_fridge": [
+    { "if": "!inventory.has('credit_ch08')", "then": [
+      {"say": "A page on the fridge, under a magnet. A furnace manual, signed on the back. BASS: DALE NIXON. HE FIXED THE FURNACE.", "who": "narrator"},
+      {"give": {"item": "credit_ch08", "toast": "LINER NOTES: Chapter 8."}},
+      {"end": true}
+    ] },
+    {"say": "The fridge is off. It is full of tape.", "who": "narrator"}
+  ],
+
+  "ch09_crate": [
+    {"say": "By the office door, a box of records. PAID FOR, in marker.", "who": "narrator"},
+    {"crate": "ch9"}
+  ],
+
+  "ch09_look_couch": [
+    {"say": "A couch. It is facing the bass.", "who": "narrator"}
+  ],
+
+  "ch09_look_candle": [
+    {"say": "A candle on a saucer. The power is off.", "who": "narrator"}
+  ],
+
+  "ch09_look_chairs": [
+    {"say": "A lawn chair. It belongs to next door.", "who": "narrator"}
+  ]
+}

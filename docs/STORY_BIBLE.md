@@ -360,7 +360,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   MONSTERS FROM OUTER SPACE. THEY CAME FROM THE SKY. TO LOWER YOUR PROPERTY VALUES. The footage is the player's own
   Disc 1, described wrong. Lucky argues with the cards until Chapter 11, and then does not. Chapter 7's has two
   accusations picked from what the save has done (a citation held, a turnstile jumped, a book kept), then THEY
-  DESTROYED MINNESOTA!, and it asks for a report on any person who is pink *(new)*.
+  DESTROYED MINNESOTA!, and it asks for a report on any person who is pink *(new)*. Chapter 9's says Planet California is OPEN, and
+  Lucky asks for what *(new)*.
   Chapter 8's has PLANET MINNESOTA: MISSING, NO SURVIVORS OF NOTE, and the SCRAP the band is carrying as counts of theft *(new)*.
 - **The neighbors.** Six or eight small faces from the Chapter 1 hub each turn up once more, somewhere they should
   not be: the Completist, the pawn clerk, the neighbor downstairs with the hole in his ceiling. The credits say
@@ -377,6 +378,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   the mohawk. Chapter 5 is Kevin, counted when he is seen through the peephole. Chapter 6 is a man in the corner
   of the hallway *(new)*, gray with ceiling dust up to the sunglasses, being a wall. Nobody fights him. Chapter 7 is a rock with
   sunglasses on *(new)*: "Hello, fellow debris." He has been debris since the academy, and he can be fought.
+  Chapter 9 is the third mannequin in a store window *(new)*, the one that is breathing. Asked what size he is: "Regular." He can
+  be fought, and he leaves the lanyard.
 - **The route goes around.** Every state is a planet, so the road has exit signs for places the band never plays.
   The exits for Omaha and Chicago are always closed. Management routed around them. Nobody says why, and nobody
   is seen doing the routing.
@@ -397,16 +400,18 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   TWO STROKES), and the shelf in the apartment, twice (STINKTON and MUSIC FOR THE NEIGHBORS in Chapter 5, BALLADS
   ABOUT LOVING and SONGS FOR A DEPOSIT in Chapter 6). Lucky's seven have no band named on them. The LINER NOTES
   credits stay where they were. Chapter 8's bin is RAFFLE LEFTOVERS at the VFW (POLKAS FOR ONE, THE SOUND OF A FURNACE, and
-  the tape, VFW) *(new)*.
+  the tape, VFW) *(new)*. Chapter 9's is PAID FOR, a
+  box by an office door in Kool Thing's house (SONGS ABOUT HER, HOLD MUSIC, and the tape, FOUR OF ME) *(new)*.
 - **The Mikes.** Eight minor people in the game are named Mike: Mike I to Mike VIII. Each is somebody small who
   is easy to walk past, and each says his name and his number. The game keeps count. A player who has met all eight
   finds a ninth Mike somewhere else in the game: Mike IX of Eyehategod, who is heard and never seen. Mikes I to IV
   are in Chapters 1 to 4: the man in the hockey jersey on the Blue Line, the farmer who stands by his woo, the reader
   with the smoke alarm story, and somebody in four bands in Lot C. Mike V takes the minutes on the
-  Committee's shuttle in Chapter 7, and Mike VI tends bar at the VFW in Chapter 8 *(new)*. Mikes VII and VIII are later in Disc 2. Nobody remarks that they are all named Mike.
+  Committee's shuttle in Chapter 7, and Mike VI tends bar at the VFW in Chapter 8 *(new)*. Mike VII holds the watch in the second basement in Chapter 9, where every show is done by ten *(new)*. Mike VIII is later in Disc 2. Nobody remarks that they are all named Mike.
 - **Blue birds early.** One of Trunk's blue robotic birds is somewhere in each Disc 2 chapter, perched and
   watching. It says one word if the player looks at it. By the Golden Throne the player has met five. Chapter 7's is
-  on the CHICAGO sign, over the lane: "SAD!" *(new)* Chapter 8's is on a FOR SALE sign: "SOLD!" *(new)*
+  on the CHICAGO sign, over the lane: "SAD!" *(new)* Chapter 8's is on a FOR SALE sign: "SOLD!" *(new)* Chapter 9's is on the ledge
+  beside the Tower: "VALUE!" *(new)*
 - **Second pressing.** New game plus. Stickers, credits and tapes carry over. The fights are remixed. It is the
   way to see the other branch of the rider. The band still starts broke.
 - **Click track, and a second tell.** Two options in the menu. CLICK TRACK adds an audible click to every timed
@@ -569,7 +574,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 43), whic
 1. **Ch 10's second boss.** *Default:* THE RETENTION UNIT — the Vanguard's quantized Eternity, beaten on Lucky's changes and Sticky's 13/8. *Alternative:* no second boss; the chapter's climax is the fence alone, and Brian is the only fight. *What changes:* ~20 minutes, the one Disc 2 Toon 4 frame before the finale, Alibi's reason to be in the chapter.
 2. **Ryan's one caption at the fence.** *Default:* a single square caption from the dark — [Tempo's good, though.] — no sprite, no line, and Lucky's "Yep." *Alternative:* nothing comes out of the woods at all, and the cymbal is the whole goodbye. *What changes:* one caption; whether "never comes back" includes his voice.
 3. **How Greg's bass reaches the yacht.** *Answered (Lucky):* Greg is Trunk's lounge bassist behind the Paywall and hands it to Phoenix between Phases 1 and 2 (decisions 7 and 12).
-4. **Bajonka's invoices as real money.** *Default:* a missed cue debits $5 from the band's counter on screen, floored at $0. *Alternative:* cosmetic: the line is added to the agreement and never collected. *What changes:* whether "every chapter ends broke" is enforced by management; the Ch 9 stinger's $0.
+4. **Bajonka's invoices as real money.** *Answered (Lucky):* yes. A missed cue debits $5 from the band's counter on screen, and it stops at $0.
 5. **Where STICKY-R happens.** *Default:* the prison's gravity yard, on a 4/4 door lock neither of them can open alone. *Alternative:* inside the Retention Unit fight: the Unit swallows the XXX-666, Sticky goes in after it, and what comes out cannot be rounded. *What changes:* a Chapter 10 boss you already locked; whether STICKY-R exists for the prison.
 6. **The rascal's origin.** *Answered (Lucky):* it was Greg's bass all along, asleep since Chapter 4 (decision 12).
 7. **Diego's postcards.** *Default:* one per save point in Chapter 11, from the old tour stops, with Little Guy along for the ride. *Alternative:* silence until the airlock. *What changes:* whether the player misses him or just notices TALK is gone.

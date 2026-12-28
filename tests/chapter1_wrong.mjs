@@ -543,6 +543,11 @@ async function main() {
       } else if (top.type === 'lyrics') {
         if (top.state === 'open') await press(top.mode === 'write' ? 'confirm' : 'cancel'); // the lyric sheet: the pen writes the line it is on
         await sleep(40);
+      } else if (top.type === 'shortset') {
+        // A short set: press on each cue. A driver that misses loses nothing.
+        const next = top.cues.find((at, k) => !top.taken.includes(k));
+        if (top.state === 'open' && next !== undefined && next - top.t < 60) await press('confirm');
+        await sleep(20);
       } else if (top.type === 'dial' || top.type === 'knock' || top.type === 'jukebox') {
         if (top.state === 'open') await press('cancel'); // the manual's secrets: a driver that has not read the booklet leaves them be
         await sleep(40);
@@ -1073,7 +1078,8 @@ async function main() {
       await check('CONTINUE picks the newest page (2) outside Room 4, party standing', p.slot === 2 && p.snap.map === 'city_sound_hall' && at(p, 20, 6) && member(p.snap, 'lucky').hp > 0, { slot: p.slot, pos: pos(p) });
 
       // the Chorus wiped (cannot be lost): the forced KRAAANG ends it and the ultimatum follows
-      p = await setup({ flags: SPINE_MONTH, party: ['phoenix', 'brian', 'ryan'], level: XP_TABLE[3], hp1: true, items: { band_agreement: 1 }, set: { 'vars.saveCount': 1, 'vars.contractPages': 3 } });
+      // (full HP here too: a band that walks in at 1 HP can be wiped before anybody has a command window)
+      p = await setup({ flags: SPINE_MONTH, party: ['phoenix', 'brian', 'ryan'], level: XP_TABLE[3], items: { band_agreement: 1 }, set: { 'vars.saveCount': 1, 'vars.contractPages': 3 } });
       battlePlan = losePlan;
       await ev(() => { window.__slime.warp('room4', 5, 8, 'right').catch(() => {}); return true; });
       p = await drive('CS-13 → the Chorus wiped → CS-14', (q) => idleOnMap(q) && q.snap.flags.brianQuit === true, { timeout: 180_000 });
@@ -1090,7 +1096,8 @@ async function main() {
       battlePlan = losePlan;
       go0 = p.gameOverSeen;
       choice.title = 1;
-      await press('right');
+      // One tap is one step onto the stage. A busy machine can miss the tap, so it is tapped until the step is taken.
+      for (let i = 0; i < 5; i++) { await press('right'); await sleep(150); const q = await probe(); if (!at(q, 19, 6) || !idleOnMap(q)) break; }
       p = await drive('CS-16 → THE SET lost → Game Over → CONTINUE', (q) => idleOnMap(q) && q.gameOverSeen > go0, { allowGameOver: true, timeout: 120_000 });
       const set1 = battleLog.filter((l) => l.id === 'ep0_palmers_set');
       await check('THE SET: BAIL grayed; lost before the Eternity → Game Over', p.gameOverSeen === go0 + 1 && set1.length > 0 && set1.every((l) => l.bail === true), { gameOverSeen: p.gameOverSeen, log: set1.slice(0, 3) });

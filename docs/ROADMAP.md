@@ -37,7 +37,9 @@ gets built, what each chapter needs from the engine, and what has to be remember
   core with Diego in front, the seven landmarks, the Model Home, Sludge Duel II, the wanted poster, the kneel, the sky with Kurt as the
   vehicle, his shoulder, the VFW and the mix, Shannon leaving, and the feed. It ends on `flags.ch8Complete`, a save, and the next chapter.
   The band is four, on Kurt. Shannon is a frequency on a matchbook, and there is no money.
-- **Next:** Chapter 9, "Planet California", from its brief, `docs/chapters/CH09_BRIEF.md`. The spec comes first. `ch09_start` is a card and TO BE CONTINUED.
+- **In progress:** Chapter 9, "Planet California", from its spec, `docs/chapters/CH09_DESIGN.md`. Built: part one, the third newsreel to the
+  four bolts (the boulevard, the mall and the glass, the basement circuit with Kool Thing, UNIT 3). It ends on the empty billboard frame and TO BE
+  CONTINUED, with `flags.ch09_bolts` and a save. **Next:** part two, the Tower, Dad, the roof and the stinger, once part one is merged.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
@@ -140,6 +142,9 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | A mix: one bandmate up and one down each round (`mix`, `src/ui/MixStrip.js`) | Ch 8, the VFW | Ch 12, David's MIX |
 | A map that is the player's vehicle, with a button to get off (`playerSheet`, `onConfirm`) | Ch 8, the sky | every chapter after |
 | Balloons that cover the UI and must be slapped | Ch 9 (the pod-bay slap from Ch 1, grown up) | |
+| A short set: presses on the beat with no fight around them (`shortset`, `src/ui/ShortSet.js`) | Ch 9, the first two basements | |
+| Gear lent for one fight (`vars.ch09_demo`) | Ch 9, the glass at the mall | |
+| Somebody who walks beside Lucky (`"behavior": "heel"`) | Ch 9, the units | |
 | Invoices debited on screen | Ch 9 stinger | Ch 10 MISSED CUE |
 | CALL THE CHANGE (Lucky sets the meter each round) | Ch 10 | Ch 12 |
 | A guest party member with a fixed kit | Ch 10, Alibi | Ch 11, Sledge; Ch 12, David |
@@ -340,6 +345,9 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `red_strat_welded` on Diego | Ch 8, the first scene | WELD, from Mark I | |
 | The zine quote | Ch 8 | Ch 9 | Phoenix hid it |
 | `flags.ch08_shannonGone`, `matchbook` | Ch 8, the morning after | Ch 9 to 11: she is a voice on the radio | 104.1 |
+| `flags.ch09_protected` | Ch 9, the big screen | the gate to the units; the lobby | the plan is to play the lobby |
+| `flags.ch09_unit3`, `flags.ch09_bolts` | Ch 9, UNIT 3; the walk back | the billboard, on the roof | nobody looks at the dog |
+| `flags.ch09_house3`, `metKoolThing` (optional) | Ch 9, the third basement | the lobby's crowd | $11, on time |
 | `flags.ch08_lateFee` | Ch 8, the stinger | the invoice, on the TERMS page | the amount is blank |
 | The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |
 | The rider: yes or no | Ch 10 | Ch 11 (the ring, the salute), Ch 12 (where Bajonka sits), the summon | |
@@ -384,7 +392,6 @@ Use the bible's Default until Lucky answers. Ask again when the chapter's spec i
 | Before | Question | Where |
 |---|---|---|
 | Ch 3 | Whether sidequests are flyers (which ones live is answered) | bible, sidequest open question 3 |
-| Ch 9 | Do invoices take real money | bible 4 |
 | Ch 10 | The second boss; Ryan's one caption; where STICKY-R happens | bible 1, 2, 5 |
 | Ch 10 | Trace of Mom; backing out mid-fight; the cymbal answer; the lady in the summon | Chapter 10 brief, the rider's open questions |
 | Ch 10 | A cultural read of the ceremony | Chapter 10 brief, the rider's "Before this ships" |

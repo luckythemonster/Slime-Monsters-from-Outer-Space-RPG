@@ -1,0 +1,155 @@
+{
+  "ch09_concourse": [
+    {"face": {"who": "player", "dir": "up"}},
+    {"say": "Two Floor Models and a bottle, in the middle of the mall. The bottle turns round first.", "who": "narrator"},
+    {"if": "!flags.ch09_modelsSeen", "then": [{"say": "My brain thinks they have us in a size.", "who": "phoenix"}, {"set": {"flags.ch09_modelsSeen": true}}]},
+    {"battle": "ch09_concourse", "onLose": "gameover"},
+    {"set": {"flags.ch09_concourseWon": true, "flags.cleared_ch09_concourse": true}},
+    {"refresh": true}
+  ],
+
+  "ch09_escalator": [
+    {"face": {"who": "player", "dir": "up"}},
+    {"say": "Two kiosks roll in front of the escalator. THE ESCALATOR IS FOR MEMBERS.", "who": "narrator"},
+    {"say": "Of what?", "who": "lucky"},
+    {"say": "The kiosks look at each other. They have never been asked.", "who": "narrator"},
+    {"battle": "ch09_escalator", "onLose": "gameover"},
+    {"set": {"flags.ch09_escalatorWon": true, "flags.cleared_ch09_escalator": true}},
+    {"refresh": true}
+  ],
+
+  "ch09_screen": [
+    {"if": "flags.ch09_protected", "then": [{"say": "SALE. HALF OFF, FOR US. Then the WANTED poster. Then SALE.", "who": "narrator"}, {"end": true}]},
+    {"face": {"who": "player", "dir": "up"}},
+    {"music": {"volume": 0.15, "ramp": 0.4}},
+    {"sfx": "static_burst"},
+    {"anim": {"who": "screen", "key": "him", "wait": false}},
+    {"wait": 500},
+    {"say": "Laserstein, in his chef's coat. He is very comfortable. He is holding a card with his name on it.", "who": "narrator"},
+    {"say": "I am under arrest. It has a pool.", "who": "laserstein"},
+    {"say": "Tonight, in the Tower lobby, Jeffrey Laserstein becomes our first Protected Partner. There will be a ribbon.", "who": "dad"},
+    {"sfx": "static_burst"},
+    {"anim": {"who": "screen", "key": "idle", "wait": false}},
+    {"wait": 400},
+    {"say": "He's buying protection from my dad.", "who": "lucky"},
+    {"say": "My brain thinks your dad sells it.", "who": "phoenix"},
+    {"say": "Who's playing the lobby?", "who": "diego"},
+    {"wait": 900},
+    {"say": "Nobody is playing the lobby. Lucky smiles, for the first time on this planet.", "who": "narrator"},
+    {"say": "We are.", "who": "lucky", "portrait": "lucky_grin"},
+    {"wait": 700},
+    {"set": {"flags.ch09_protected": true}},
+    {"say": "I want to see something first.", "who": "lucky"},
+    {"say": "They do not say what.", "who": "narrator"},
+    {"music": {"volume": 1, "ramp": 0.6}},
+    {"refresh": true}
+  ],
+
+  "ch09_window": [
+    {"say": "A store window. Two Floor Models, and a third one with a lanyard. The third one is breathing.", "who": "narrator"},
+    { "if": "!flags.cop9", "then": [
+      {"set": {"flags.cop9": true}},
+      {"inc": {"vars.stats.copsSpotted": 1}},
+      {"toast": "Cop spotted. That is {var:vars.stats.copsSpotted}."}
+    ] },
+    { "choice": [
+      {"text": "Leave it"},
+      { "text": "Say something", "then": [
+        {"say": "What size are you?", "who": "lucky"},
+        {"say": "Regular.", "who": "cop_mannequin"},
+        { "battle": "ch09_cop", "onWin": [
+          {"set": {"flags.ch09_copDown": true, "flags.cleared_ch09_cop": true}},
+          {"refresh": true},
+          {"say": "It leaves the lanyard in the window. The lanyard has a price on it.", "who": "narrator"}
+        ], "onLose": "gameover" }
+      ] }
+    ], "cancelIndex": 0 }
+  ],
+
+  "ch09_window_after": [
+    {"say": "A store window. Two Floor Models, and a lanyard. LANYARD: $40.", "who": "narrator"}
+  ],
+
+  "ch09_look_model": [
+    {"say": "A Floor Model with a tray. The food is also a model.", "who": "narrator"}
+  ],
+
+  "ch09_look_court": [
+    {"say": "The food court. Nine counters, one menu. LUNCH. LUNCH. LUNCH (LITE).", "who": "narrator"}
+  ],
+
+  "ch09_clerk": [
+    {"if": "vars.ch09_out", "then": [{"say": "It suits you. We can see you.", "who": "clerk9"}, {"end": true}]},
+    {"if": "flags.ch09_tried", "then": [{"say": "One try. Per customer. Per planet.", "who": "clerk9"}, {"end": true}]},
+    {"say": "The Reserve Collection. You may try one piece, for one fight. The deposit is everything you have on you.", "who": "clerk9"},
+    {"say": "The clerk does not blink.", "who": "narrator"}
+  ],
+
+  "ch09_case_out": [
+    {"say": "A little sign in the case. OUT ON LOAN.", "who": "narrator"}
+  ],
+
+  "ch09_case_executive": [
+    { "if": "vars.ch09_out || flags.ch09_tried", "then": [
+      {"insert": {"sprite": "obj_case_executive", "text": "THE EXECUTIVE. $1,250,000."}},
+      {"say": "One try. Per customer. Per planet.", "who": "clerk9"},
+      {"end": true}
+    ] },
+    {"insert": {"sprite": "obj_case_executive", "text": "THE EXECUTIVE. $1,250,000."}},
+    {"say": "A guitar with no strings showing. It has more ATK than anything Lucky has ever held.", "who": "narrator"},
+    { "choice": [
+      {"text": "Try it", "then": [{"set": {"vars.ch09_pick": "executive", "vars.ch09_pickWho": "lucky"}}, {"run": "ch09_deposit"}]},
+      {"text": "Leave it"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_case_quiet": [
+    { "if": "vars.ch09_out || flags.ch09_tried", "then": [
+      {"insert": {"sprite": "obj_case_quiet", "text": "THE QUIET KIT. $900,000."}},
+      {"say": "One try. Per customer. Per planet.", "who": "clerk9"},
+      {"end": true}
+    ] },
+    {"insert": {"sprite": "obj_case_quiet", "text": "THE QUIET KIT. $900,000."}},
+    {"say": "Drums, behind glass, with the glass. Twice the DEF. Every THUD is a tasteful thud.", "who": "narrator"},
+    { "choice": [
+      {"text": "Try it", "then": [{"set": {"vars.ch09_pick": "quiet_kit", "vars.ch09_pickWho": "sticky"}}, {"run": "ch09_deposit"}]},
+      {"text": "Leave it"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_case_cardigan": [
+    { "if": "vars.ch09_out || flags.ch09_tried", "then": [
+      {"insert": {"sprite": "obj_case_cardigan", "text": "THE SIGNATURE CARDIGAN. $64,000."}},
+      {"say": "One try. Per customer. Per planet.", "who": "clerk9"},
+      {"end": true}
+    ] },
+    {"insert": {"sprite": "obj_case_cardigan", "text": "THE SIGNATURE CARDIGAN. $64,000."}},
+    {"say": "Whoever has it on gets a tenth of their HP back every round, and cannot be knocked out.", "who": "narrator"},
+    { "choice": [
+      {"text": "Lucky tries it", "then": [{"set": {"vars.ch09_pick": "signature_cardigan", "vars.ch09_pickWho": "lucky"}}, {"run": "ch09_deposit"}]},
+      {"text": "Phoenix tries it", "then": [{"set": {"vars.ch09_pick": "signature_cardigan", "vars.ch09_pickWho": "phoenix"}}, {"run": "ch09_deposit"}]},
+      {"text": "Diego tries it", "then": [{"set": {"vars.ch09_pick": "signature_cardigan", "vars.ch09_pickWho": "diego"}}, {"run": "ch09_deposit"}]},
+      {"text": "Leave it"}
+    ], "cancelIndex": 3 }
+  ],
+
+  "ch09_deposit": [
+    { "if": "money > 0", "then": [
+      {"say": "The deposit is everything you have on you.", "who": "clerk9"},
+      {"moneyTick": {"to": 0, "label": "DEPOSIT"}}
+    ], "else": [
+      { "if": "scrap >= 10", "then": [
+        {"say": "Then ten pieces of whatever that is.", "who": "clerk9"},
+        {"take": {"scrap": 10}},
+        {"toast": "Left 10 SCRAP."}
+      ], "else": [
+        {"say": "Just take it. We can see you.", "who": "clerk9"}
+      ] }
+    ] },
+    {"set": {"vars.ch09_out": "vars.ch09_pick", "vars.ch09_demo": {"item": "", "who": ""}}},
+    {"set": {"vars.ch09_demo.item": "vars.ch09_pick", "vars.ch09_demo.who": "vars.ch09_pickWho"}},
+    {"sfx": "glass_tap"},
+    {"toast": "On loan. It is worn in the next fight, and it goes back after."},
+    {"refresh": true}
+  ]
+}

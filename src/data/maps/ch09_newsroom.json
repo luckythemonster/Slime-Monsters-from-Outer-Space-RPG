@@ -1,0 +1,52 @@
+{
+  "id": "ch09_newsroom",
+  "name": "An office",
+  "tileset": "california",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "concourse",
+  "followers": false,
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "mall_wall_top",
+    "M": "stucco",
+    "m": "marble_b"
+  },
+  "spawn": {
+    "x": 7,
+    "y": 11,
+    "facing": "up"
+  },
+  "entities": [
+    {
+      "id": "desk",
+      "type": "object",
+      "sprite": "obj_award_desk",
+      "x": 5,
+      "y": 8,
+      "w": 6,
+      "solid": true
+    }
+  ],
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTT",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "mmmmmmmmmmmmmmmm",
+      "MMMMMMMMMMMMMMMM"
+    ]
+  }
+}

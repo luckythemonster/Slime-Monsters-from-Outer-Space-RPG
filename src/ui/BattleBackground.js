@@ -416,6 +416,37 @@ const PATTERNS = {
   },
   /** The Library's reading room: oak shelves of spines under green lamp light. One spine at a time slides out. */
   /** Post 13: paneling, a rail, framed lodge photographs, and the television's light moving on all of it. */
+  /** The boulevard: palms on wires, and a sunset somebody is running. */
+  boulevard(ctx, phase, ox) {
+    for (const [y, h, c] of [[0, 18, '#7a3a6a'], [18, 14, '#d83030'], [32, 12, '#e07040'], [44, 20, '#f0c8a0']]) px(ctx, ox, y, c, TILE, h);
+    for (let y = 0; y < 44; y += 4) px(ctx, ox + ((phase * 8 + y * 5) % TILE), y, '#f0dcb0', 6, 1);
+    for (const x of [12, 44]) {
+      px(ctx, ox + x, 22, '#301810', 3, 42);
+      for (const [dx, dy, w] of [[-9, 20, 10], [2, 20, 10], [-7, 16, 8], [3, 16, 8], [-3, 13, 9]]) px(ctx, ox + x + dx, dy, '#1c5c3c', w, 2);
+    }
+  },
+  /** The concourse: the same shop front, four times, and a floor that has been waxed. */
+  concourse(ctx, phase, ox) {
+    px(ctx, ox, 0, '#d8c8a8', TILE, 40); px(ctx, ox, 40, '#f0dcb0', TILE, 24);
+    for (const x of [2, 34]) {
+      px(ctx, ox + x, 8, '#141018', 28, 32); px(ctx, ox + x + 1, 9, '#3c5c9c', 26, 30); px(ctx, ox + x + 1, 9, '#f8f8f8', 26, 5);
+      for (let i = 0; i < 26; i += 1) if ((i + phase) % 8 < 2) px(ctx, ox + x + 1 + i, 14, '#8ea0c8', 1, 25);
+    }
+    for (let x = 0; x < TILE; x += 16) px(ctx, ox + x, 40, '#c8a878', 1, 24);
+    px(ctx, ox, 52, '#c8a878', TILE, 1);
+  },
+  /** Her basement: brick, a pipe, and three bulbs that take turns. */
+  house_basement(ctx, phase, ox) {
+    px(ctx, ox, 0, '#301810', TILE, TILE);
+    for (let row = 0; row < 8; row++) for (let x = 0; x < TILE; x += 16) px(ctx, ox + ((x + (row % 2) * 8) % TILE), row * 8, '#48281c', 14, 6);
+    px(ctx, ox, 10, '#141018', TILE, 5); px(ctx, ox, 11, '#5c6068', TILE, 3);
+    for (let i = 0; i < 3; i++) {
+      const on = Math.floor(phase / 2) % 3 === i, x = 10 + i * 21;
+      px(ctx, ox + x, 15, '#141018', 1, 8);
+      if (on) px(ctx, ox + x - 4, 21, '#7c4c2c', 9, 9);
+      px(ctx, ox + x - 1, 23, on ? '#f8d820' : '#7c4c2c', 3, 4);
+    }
+  },
   vfw(ctx, phase, ox) {
     px(ctx, ox, 0, '#48281c', TILE, TILE);
     for (let x = 0; x < TILE; x += 8) px(ctx, ox + x, 0, '#301810', 1, TILE);
@@ -674,7 +705,7 @@ function domeCrack(ctx, ox, phase, n) {
 }
 
 const ALIASES = { room4: 'sticker_wall', palmers: 'palmers_neon', citysound: 'sticker_wall', street_snow: 'street', apartment: 'apartment_posters', coffee_shop: 'corkboard', extreme_noise: 'record_bins', default: 'street' };
-const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, armory: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, doorway: 4, stairwell: 2, vfw: 4, ch06_sky_1: 6, ch06_sky_2: 6, ch06_sky_3: 6, ch06_sky_4: 8, ch06_sky_5: 8, ch06_sky_6: 10, main_stage: 8, lot: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
+const FPS = { zerkel: 6, street: 8, alley: 8, apartment_posters: 8, sticker_wall: 10, palmers_neon: 8, black_hole: 12, rupture: 15, vanguard_grid: 8, palmers_roof_peel: 10, train: 8, trench: 6, barn: 8, barn_breach: 10, space: 6, armory: 6, cedar: 6, lake_street: 8, corkboard: 4, record_bins: 6, pines: 6, rooftops: 6, library: 4, stacks: 6, young_adult: 4, mansion_service: 6, strip: 4, grounds: 6, backstage: 4, side_stage: 6, doorway: 4, stairwell: 2, boulevard: 4, concourse: 6, house_basement: 4, vfw: 4, ch06_sky_1: 6, ch06_sky_2: 6, ch06_sky_3: 6, ch06_sky_4: 8, ch06_sky_5: 8, ch06_sky_6: 10, main_stage: 8, lot: 6, gala: 4, dining_hall: 4, dining_hall_crack1: 4, dining_hall_crack2: 4 };
 
 export const BACKGROUND_IDS = Object.keys(PATTERNS);
 export const BACKGROUND_ALIASES = ALIASES;

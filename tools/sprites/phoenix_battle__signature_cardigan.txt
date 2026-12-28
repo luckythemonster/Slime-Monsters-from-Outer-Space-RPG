@@ -1,0 +1,24 @@
+# Gear layer: The Signature Cardigan on Phoenix's battle sprite. Cream cashmere, gold buttons. It has never been worn.
+name: phoenix_battle__signature_cardigan
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  j = #f0dcb0     # cashmere
+  D = #c89060     # its shadow
+  w = #f8d820     # buttons
+
+piece vest: 12x10
+.jjj.....jjj
+..jjj...jjj.
+..jjjj..jjjj
+Djjjjj..jjjD
+Djjjjj..jjjD
+Djjjjj..jwjD
+Djjjjj..jjjD
+Djjjjj..jjjD
+Djjjjj..jjjD
+.DDDDD..DDD.
+
+place: frames: 0 1 2 3 4 5 6 9 10  piece: vest  at: 8,18
+place: frames: 7                   piece: vest  at: 10,18

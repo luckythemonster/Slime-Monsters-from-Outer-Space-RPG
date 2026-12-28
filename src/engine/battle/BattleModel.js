@@ -1073,6 +1073,9 @@ export class BattleModel {
     return slotsOf(on, table).map((slot) => (on[slot] ? table[on[slot]] : null)).filter(Boolean);
   }
 
+  /** Somebody is playing the drums behind glass, with the glass (the Quiet Kit): every THUD is a tasteful one. */
+  get tasteful() { return this.party().some((c) => this.equipped(c).some((g) => g.tasteful)); }
+
   text(text) { return this.emit({ type: 'text', text }); }
   /**
    * What the scene draws for an action (ARCHITECTURE.md section 8.7). It changes nothing in the fight.
@@ -1240,6 +1243,9 @@ export class BattleModel {
         if (id === 'BRISTLING' || id === 'RESOLVED') this.updateMood(c);
       }
       if (c.bar && c.bar.held > 0) c.bar.held -= 1;
+      // A piece that gives some of it back (the Signature Cardigan): a share of max HP, at the end of every round.
+      const back = c.side === 'party' && this.isAlive(c) && c.hp < c.maxHp ? this.equipped(c).reduce((n, g) => n + (g.regen || 0), 0) : 0;
+      if (back > 0) this.healHp(c, Math.max(1, Math.floor((c.maxHp * back) / 100)));
       // Compound: an enemy with the trait is `compound` percent more of a problem for every round it has stood.
       if (c.side === 'enemy' && c.traits && c.traits.compound && this.isAlive(c)) {
         c.atkPct = (c.atkPct || 0) + c.traits.compound;
@@ -2089,6 +2095,7 @@ export class BattleModel {
     this.emit({ type: 'anim', who: actor.uid, key: 'riff' });
     this.emit({ type: 'word', word: n.word || n.id, who: actor.uid, level: n.level });
     this.text(`${actor.name}: ${n.name}!`);
+    if (n.id === 'thud' && this.tasteful) this.text('It is a tasteful thud.');
     const targets = this.targetsForMove(actor, n, a.target);
     this.applyMove(actor, n, targets, 'noise');
     this.wordToon = null;
@@ -3184,6 +3191,7 @@ export class BattleModel {
         return false;
       }
     }
+    if (this.nobodyHurt) dmg = 0; // QUIET (Chapter 9): for one round nobody on either side does any damage
     const floor = target.minHp || (target.side === 'party' && this.invincible ? 1 : 0);
     if (floor > 0) dmg = Math.min(dmg, Math.max(0, target.hp - floor));
     // Lands On Its Feet: once a fight, a killing hit leaves its owner at 1 HP.

@@ -429,6 +429,8 @@
   "matchbook": {"name": "Matchbook", "type": "key", "price": 0, "desc": "104.1, in pen. Shannon's committee. One match is gone."},
   "ham": {"name": "Ham", "type": "consumable", "effect": {"hpPctAll": 50}, "price": 0, "sell": 0, "mapUsable": true, "desc": "ONE HAM. WON FAIRLY. Heals everyone 50%."},
   "credit_ch08": {"name": "Credit: The Furnace", "type": "key", "price": 0, "desc": "POST 13, HOUSE BAND, ONE NIGHT. BASS: DALE NIXON. HE FIXED THE FURNACE."},
+  "tab_circuit": {"name": "Tab (BASEMENTS)", "type": "key", "price": 0, "desc": "THREE BASEMENT DOORS, BOTTOM OF THE BOULEVARD. WALK DOWN."},
+  "credit_ch09": {"name": "Credit: The Flyer", "type": "key", "price": 0, "desc": "HEADLINERS, ALL FOUR. THE LANDLORD IS UPSTAIRS. BASS: DALE NIXON."},
   "transfer": { "name": "Transfer", "type": "consumable", "battleOnly": true, "effect": { "dismiss": ["fare", "fare_senior"], "follow": ["fare_trainee"], "line": "{name} reads it twice. {name} leaves." }, "price": 0, "sell": 0, "desc": "Good for one ride. Not valid in 4/4." },
   "section_13": { "name": "Section 13", "type": "key", "price": 0, "desc": "It is warm." },
   "special_order_slip": { "name": "Special Order Slip", "type": "key", "price": 0, "desc": "READY: WHEN HE IS." }

@@ -1,0 +1,206 @@
+{
+  "ch09_save_street": [
+    {"sfx": "sneeze"},
+    {"say": "Bajonka is sitting under a palm that is not a tree. She has the clipboard. It is laminated.", "who": "narrator"},
+    {"save": {"prompt": "INITIAL HERE. WELCOME HOME."}},
+    {"set": {"flags.ch09_clipboard": true}}
+  ],
+
+  "ch09_quiet_on": [
+    {"set": {"flags.ch09_quietStreet": true}},
+    {"music": {"id": null}}
+  ],
+
+  "ch09_quiet_off": [
+    {"set": {"flags.ch09_quietStreet": false}},
+    {"music": "ch09_boulevard"}
+  ],
+
+  "ch09_flicker": [
+    {"camera": {"flash": 90, "color": "#1c0c2c"}},
+    {"sfx": "glitch"},
+    {"wait": 200},
+    {"camera": {"flash": 60, "color": "#1c0c2c"}},
+    {"say": "The street lights dip, all of them, and come back up.", "who": "narrator"}
+  ],
+
+  "ch09_look_kurt": [
+    { "if": "!flags.ch09_kurtLook", "then": [
+      {"say": "Kurt's foot. The rest of him goes up from here. His jaw is playing 104.1.", "who": "narrator"},
+      {"say": "Don't sign anything.", "who": "shannon"},
+      {"set": {"flags.ch09_kurtLook": true}}
+    ], "else": [
+      {"say": "Kurt's foot. Somebody has already put a parking ticket on it.", "who": "narrator"}
+    ] }
+  ],
+
+  "ch09_look_home": [
+    {"say": "LUCKY: COME HOME. Three eyes, all shut.", "who": "narrator"}
+  ],
+
+  "ch09_look_store": [
+    {"say": "EVERYTHING MUST STAY. The door says PULL. It does not mean it.", "who": "narrator"}
+  ],
+
+  "ch09_look_store_b": [
+    {"say": "STORE. It sells shirts that say STORE.", "who": "narrator"}
+  ],
+
+  "ch09_look_palm": [
+    {"say": "A palm. It is plastic. It says so on the base.", "who": "narrator"}
+  ],
+
+  "ch09_look_car": [
+    {"say": "A parked car. There is nobody in it, and the turn signal is on.", "who": "narrator"}
+  ],
+
+  "ch09_look_shoes": [
+    {"say": "A pile of shoes. There are no boots in it.", "who": "narrator"}
+  ],
+
+  "ch09_look_work": [
+    {"if": "flags.ch09_bolts", "then": [{"say": "A frame, and the street through it. Four holes where the bolts were.", "who": "narrator"}, {"end": true}]},
+    {"say": "WORK IS LOVE. Four bolts. Somebody comes by and tightens them.", "who": "narrator"}
+  ],
+
+  "ch09_look_boards": [
+    {"say": "Billboards, in frames. None of them say what they are for.", "who": "narrator"}
+  ],
+
+  "ch09_bird": [
+    {"if": "flags.ch09_bird", "then": [{"say": "There is a feather on the ledge.", "who": "narrator"}, {"end": true}]},
+    {"say": "VALUE!", "who": "blue_bird"},
+    {"set": {"flags.ch09_bird": true}},
+    {"refresh": true},
+    {"wait": 500},
+    {"say": "The bird is gone.", "who": "narrator"}
+  ],
+
+  "ch09_exits": [
+    {"say": "Two exit signs. OMAHA. CHICAGO. Both of them are closed.", "who": "narrator"},
+    { "if": "!flags.ch09_exits", "then": [
+      {"say": "Even here, man.", "who": "diego"},
+      {"say": "My brain thinks especially here.", "who": "phoenix"},
+      {"set": {"flags.ch09_exits": true}}
+    ] }
+  ],
+
+  "ch09_flyer": [
+    {"insert": {"sprite": "obj_flyer_pole", "text": "THE BASEMENT CIRCUIT. THREE HOUSES. ALL AGES. NO CHARGE. NO REFUNDS."}},
+    {"say": "Three basement doors, bottom of the boulevard. Walk down.", "who": "narrator"},
+    {"if": "!inventory.has('tab_circuit')", "then": [{"give": {"item": "tab_circuit", "toast": "SIDEQUESTS: THE BASEMENT CIRCUIT."}}]}
+  ],
+
+  "ch09_gate_early": [
+    {"say": "Gray roller doors, through a gate. Lucky looks at them for a while.", "who": "narrator"},
+    {"say": "Mall first.", "who": "lucky"},
+    {"say": "The big glass doors are up and to the left.", "who": "narrator"}
+  ],
+
+  "ch09_gate_late": [
+    {"say": "The gate. The light over it is off.", "who": "narrator"}
+  ],
+
+  "ch09_tower_doors": [
+    { "if": "!flags.ch09_bolts", "then": [
+      {"say": "The Vanguard Lifestyle Tower. The sign is off. The doors open at five, for the ribbon.", "who": "narrator"},
+      {"end": true}
+    ] },
+    {"say": "The Tower. The sign is on. The doors are open.", "who": "narrator"},
+    {"run": "ch09_part_one_end"}
+  ],
+
+  "ch09_part_one_end": [
+    {"save": {"auto": true}},
+    {"camera": {"fade": "out", "ms": 500}},
+    {"music": null},
+    {"caption": "TO BE CONTINUED", "ms": 2200, "style": "flyer"},
+    {"title": true}
+  ],
+
+  "ch09_cellar_1": [
+    {"say": "A basement door. The sign: SHOES OFF.", "who": "narrator"},
+    {"if": "!inventory.has('tab_circuit')", "then": [{"give": {"item": "tab_circuit", "toast": "SIDEQUESTS: THE BASEMENT CIRCUIT."}}]},
+    { "choice": [
+      {"text": "Go down", "then": [{"sfx": "door_soft"}, {"set": {"vars.ch09_room": 1}}, {"teleport": {"map": "ch09_basement", "x": 8, "y": 11, "facing": "up"}}]},
+      {"text": "Not yet"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_cellar_2": [
+    {"say": "A basement door. The sign: DONE BY TEN.", "who": "narrator"},
+    {"if": "!inventory.has('tab_circuit')", "then": [{"give": {"item": "tab_circuit", "toast": "SIDEQUESTS: THE BASEMENT CIRCUIT."}}]},
+    { "choice": [
+      {"text": "Go down", "then": [{"sfx": "door_soft"}, {"set": {"vars.ch09_room": 2}}, {"teleport": {"map": "ch09_basement", "x": 8, "y": 11, "facing": "up"}}]},
+      {"text": "Not yet"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_cellar_3": [
+    {"say": "A basement door. The sign: THE LANDLORD IS UPSTAIRS.", "who": "narrator"},
+    {"if": "!inventory.has('tab_circuit')", "then": [{"give": {"item": "tab_circuit", "toast": "SIDEQUESTS: THE BASEMENT CIRCUIT."}}]},
+    { "if": "!flags.ch09_house1 || !flags.ch09_house2", "then": [
+      {"say": "It is locked, and dark. There is music under the other two doors, to the left.", "who": "narrator"},
+      {"end": true}
+    ] },
+    { "if": "!flags.ch09_flyerSeen", "then": [
+      {"insert": {"sprite": "obj_four_flyer", "text": "One flyer. Four bands, and all four are in the top slot."}},
+      {"say": "My brain thinks we're one of those.", "who": "phoenix"},
+      {"set": {"flags.ch09_flyerSeen": true}}
+    ] },
+    { "choice": [
+      {"text": "Go in", "then": [{"sfx": "door_soft"}, {"teleport": {"map": "ch09_house", "x": 13, "y": 21, "facing": "up"}}]},
+      {"text": "Not yet"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_bolts": [
+    {"music": null},
+    {"setEntity": {"id": "phoenix", "x": 43, "y": 19, "facing": "right"}},
+    {"setEntity": {"id": "diego", "x": 42, "y": 20, "facing": "right"}},
+    {"setEntity": {"id": "sticky", "x": 43, "y": 21, "facing": "right"}},
+    {"wait": 900},
+    {"say": "The band is at the gate. Nobody asks.", "who": "narrator"},
+    {"wait": 500},
+    {"move": {"who": "player", "path": "L", "wait": true}},
+    {"face": {"who": "player", "dir": "left"}},
+    {"wait": 400},
+    { "blackout": {"ms": 60, "hold": 700, "refresh": true}, "then": [
+      {"set": {"flags.ch09_bolts": true}},
+      {"sfx": {"id": "ratchet", "volume": 0.5}},
+      {"wait": 420},
+      {"sfx": {"id": "ratchet", "volume": 0.5}},
+      {"wait": 420},
+      {"sfx": {"id": "ratchet", "volume": 0.5}},
+      {"wait": 420},
+      {"sfx": {"id": "ratchet", "volume": 0.5}},
+      {"wait": 500},
+      {"spawn": {"id": "bajonka_bolt", "sprite": "bajonka_bone", "x": 39, "y": 21, "facing": "down"}}
+    ] },
+    {"wait": 600},
+    {"camera": {"pan": {"x": 672, "y": 380, "ms": 900}}},
+    {"wait": 1100},
+    {"say": "The frame has nothing in it. There are four bolts on the pavement.", "who": "narrator"},
+    {"wait": 400},
+    {"face": {"who": "phoenix", "dir": "down"}},
+    {"say": "My brain thinks somebody stole a billboard.", "who": "phoenix"},
+    {"face": {"who": "diego", "dir": "down"}},
+    {"face": {"who": "sticky", "dir": "down"}},
+    {"face": {"who": "player", "dir": "down"}},
+    {"wait": 900},
+    {"sfx": "bolt_clink"},
+    {"wait": 500},
+    {"say": "Bajonka is lying on the pavement, chewing something. It clinks.", "who": "narrator"},
+    {"sfx": "bolt_clink"},
+    {"wait": 700},
+    {"say": "Everybody is looking at the frame.", "who": "narrator"},
+    {"wait": 600},
+    {"camera": {"follow": "player"}},
+    {"sfx": "lock_on"},
+    {"camera": {"pan": {"x": 672, "y": 90, "ms": 900}}},
+    {"wait": 1100},
+    {"say": "Up the street, the Tower's sign comes on.", "who": "narrator"},
+    {"wait": 500},
+    {"run": "ch09_part_one_end"}
+  ]
+}

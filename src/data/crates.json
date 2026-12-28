@@ -75,6 +75,15 @@
         { "id": "sound_of_a_furnace", "title": "THE SOUND OF A FURNACE", "note": "Side two is after it was fixed. Side one is better.", "cover": "sleeve_orange" },
         { "id": "tape_ch8", "title": "VFW (C60)", "note": "Somebody mixed it. You can hear everybody.", "cover": "cassette", "keeper": true }
       ]
+    },
+    "ch9": {
+      "chapter": 9,
+      "name": "PAID FOR",
+      "records": [
+        { "id": "songs_about_her", "title": "SONGS ABOUT HER (VOL. 4)", "note": "Eleven of them are about a different one of her.", "cover": "sleeve_red" },
+        { "id": "hold_music_live", "title": "HOLD MUSIC (LIVE)", "note": "You can hear somebody hang up.", "cover": "sleeve_orange" },
+        { "id": "tape_ch9", "title": "FOUR OF ME (C60)", "note": "One bass, four times. They do not agree. It is perfect.", "cover": "cassette", "keeper": true }
+      ]
     }
   }
 }

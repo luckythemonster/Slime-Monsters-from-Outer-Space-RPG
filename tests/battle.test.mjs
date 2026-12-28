@@ -6160,5 +6160,95 @@ group('Chapter 8: what the fights cost', (check) => {
   }
 });
 
+// ---- Chapter 9 (docs/chapters/CH09_DESIGN.md) --------------------------------------------------------------------------
+
+group('Chapter 9: the third basement', (check) => {
+  const fight = (opts = {}) => ch8Fight('ch09_four_headliners', { state: ch8State({ level: 25, ...opts }), rng: makeRng(9) });
+  const idle = () => ({ cmd: 'tune' });
+  const m = fight();
+  m.start();
+  const porch = m.enemies().find((e) => e.id === 'the_porch'), bills = m.enemies().filter((e) => e.id === 'noise_complaint');
+  const crowd = () => m.stageBars.right.value;
+  check(porch.hp === porch.maxHp && m.setlistNote.text === 'NEXT: A, SUNNY', 'round 1 is E, and the note says A is next');
+  // COOL, E: the first of them to have a turn does not.
+  playUntil(m, (mm) => mm.round >= 2, idle);
+  check(ofType(m, 'text').filter((e) => /thinks better of it/.test(e.text)).length === 1, 'E: one of them does not get its turn');
+  check(crowd() > 40 && m.setlistNote.text === 'NEXT: D, BUSINESS', `A: the crowd goes up (${crowd()})`);
+  // A beaten complaint is served again, and the porch will not fall.
+  m.damage(bills[0], 9999, { by: 'lucky' });
+  m.damage(porch, 9999, { by: 'lucky' });
+  check(bills[0].ko && porch.hp === 1 && !m.ended, 'before LOUD the porch cannot fall');
+  playUntil(m, (mm) => mm.round >= 3, idle);
+  check(!bills[0].ko && bills[0].hp === Math.round(bills[0].maxHp * 0.6), `it has been served again, at three fifths (${bills[0].hp})`);
+  // BUSINESS, D: the first riff of the round is covered, and only the first.
+  const spent = [];
+  playUntil(m, (mm) => mm.round >= 4, (mm, a) => { const r = mm.riffMenu(a.uid).find((e) => !e.disabled && e.cost > 0 && mm.targetsFor(a.uid, 'riff', e.id).targets.includes(porch.uid)); spent.push([a.id, a.amp]); return r ? { cmd: 'riff', riff: r.id, target: porch.uid } : { cmd: 'strum', target: porch.uid }; });
+  check(ofType(m, 'text').filter((e) => /BUSINESS covers it/.test(e.text)).length === 1, 'D: one riff is covered');
+  // SCREAM, G, was the start of round 4.
+  check(m.events.filter((e) => e.type === 'damage' && e.source === 'script' && e.amount > 0).length >= 2, 'G: one hit on everybody');
+  playUntil(m, (mm) => mm.round >= 5, idle);
+  const hp = m.combatants.map((c) => c.hp).join();
+  const at = m.events.length;
+  playUntil(m, (mm) => mm.round >= 5 && mm.current && mm.current.side === 'party' && mm.party().filter((c) => c.acted).length >= 3, (mm) => ({ cmd: 'strum', target: porch.uid }));
+  check(m.nobodyHurt && m.combatants.map((c) => c.hp).join() === hp, 'QUIET: nobody on either side does any damage');
+  check(m.events.slice(at - 40).some((e) => e.type === 'stage' && e.sprite === 'kool_pixie') || ofType(m, 'stage').filter((e) => e.sprite === 'kool_pixie').length === 2, 'two of her are pixies');
+  check(ofType(m, 'music').some((e) => e.mute && e.mute.length === 5 && !e.mute.includes('bass_e')), 'and one bass line is left');
+  playUntil(m, (mm) => mm.round >= 6 || mm.ended, idle);
+  check(!m.nobodyHurt && porch.ko && ofType(m, 'text').some((e) => /still a pixie/.test(e.text)), 'LOUD: everything comes back at once, and the porch can fall');
+  if (!m.ended) for (const e of m.living('enemy')) m.damage(e, 9999, { by: 'lucky' });
+  check(m.result === 'win' && m.vars.crowdBank > 0, `the night is worth something (${m.vars.crowdBank})`);
+  check(fight({ flags: { ch09_porchTold: true } }).start().enemies().find((e) => e.id === 'the_porch').hp === 675, 'told the truth, a quarter of the porch goes home');
+});
+
+group('Chapter 9: try before you can\'t buy', (check) => {
+  const lend = (item, who) => { const st = ch8State({ level: 25 }); st.vars.ch09_demo = { item, who }; st.vars.ch09_out = item; return st; };
+  const bare = ch8Fight('ch09_concourse', { state: ch8State({ level: 25 }), rng: makeRng(1) });
+  for (const how of ['win', 'lose', 'flee']) {
+    const st = lend('executive', 'lucky');
+    const own = JSON.stringify(st.party.get('lucky').equip);
+    const m = ch8Fight('ch09_concourse', { state: st, rng: makeRng(1) });
+    const mine = equipment[JSON.parse(own).instrument];
+    check(m.find('lucky').atk === bare.find('lucky').atk - ((mine && mine.bonus.atk) || 0) + 42 && m.find('lucky').equip.instrument === 'executive', `the Executive is ATK +42 (${m.find('lucky').atk})`);
+    m.start(); m.finish(how); applyResults(st, m);
+    check(JSON.stringify(st.party.get('lucky').equip) === own && !st.vars.ch09_demo && !st.vars.ch09_out && st.flags.ch09_tried === true && !st.inventory.has('executive'), `after a ${how} it is back in the glass`);
+  }
+  const kit = ch8Fight('ch09_concourse', { state: lend('quiet_kit', 'sticky'), rng: makeRng(1) });
+  check(kit.find('sticky').def === bare.find('sticky').def * 2 && kit.tasteful && !bare.tasteful, `the Quiet Kit doubles DEF (${kit.find('sticky').def}), and every THUD is a tasteful one`);
+  const st = lend('signature_cardigan', 'phoenix');
+  const c = ch8Fight('ch09_concourse', { state: st, rng: makeRng(1) });
+  c.start();
+  const p = c.find('phoenix');
+  c.damage(p, 9999, { by: c.enemies()[0].uid });
+  check(!p.ko && p.hp === 1, 'the Cardigan: the wearer cannot go below 1');
+  c.endRound();
+  check(p.hp === 1 + Math.floor(p.maxHp / 10), `and gets a tenth back a round (${p.hp})`);
+});
+
+group('Chapter 9: what the fights cost', (check) => {
+  const RUNS = Number(process.env.MC_RUNS || 200);
+  const cell = (id, name, policy, { difficulty = 'normal', level = 25 } = {}) => {
+    let wins = 0, rounds = 0, cost = 0;
+    for (let i = 0; i < RUNS; i++) {
+      const m = ch8Fight(id, { state: ch8State({ level }), rng: makeRng(8000 + i), difficulty });
+      const pool = m.party().reduce((n, c) => n + c.maxHp, 0);
+      ch8Run(m, policy);
+      if (m.result !== 'win') continue;
+      wins++; rounds += m.round;
+      cost += ((pool - m.party().reduce((n, c) => n + (c.ko ? 0 : c.hp), 0)) * 100) / pool;
+    }
+    const out = { cell: `${id}: ${name} (${difficulty})`, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, hpCostPct: wins ? Math.round(cost / wins) : null };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch9', ...out })}\n`);
+    return out;
+  };
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const hard = difficulty === 'hard';
+    for (const id of ['ch09_concourse', 'ch09_escalator', 'ch09_food_court', 'ch09_cop', 'ch09_four_headliners']) {
+      const a = cell(id, 'riffs', ch8Big, { difficulty }), b = cell(id, 'STRUM', ch8Strum, { difficulty });
+      check(a.winPct >= (hard ? 94 : 98) && b.winPct >= (hard ? 85 : 95) && a.hpCostPct <= b.hpCostPct, `${id} on ${difficulty}: ${a.winPct}%, ${b.winPct}%`);
+      if (id === 'ch09_four_headliners') check(a.avgRound >= 6, `the set always reaches LOUD (${a.avgRound} rounds)`);
+    }
+  }
+});
+
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);
 process.exit(failures === 0 ? 0 : 1);

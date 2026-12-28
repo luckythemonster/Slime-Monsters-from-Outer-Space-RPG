@@ -32,7 +32,7 @@ export const STATE_LOCKS = [
 
 /** Equipment bonuses and flags for an equip map { instrument, rig, wear, sticker }. */
 export function equipBonus(equipment, equip = {}) {
-  const out = { bonus: {}, immune: [], hit100: false, noCrit: false, freq: null, onHit: null, toonPerAction: 0, selfOutOfTune: 0 };
+  const out = { bonus: {}, immune: [], hit100: false, noCrit: false, freq: null, onHit: null, toonPerAction: 0, selfOutOfTune: 0, defPct: 0, minHp: 0 };
   for (const k of STAT_KEYS) out.bonus[k] = 0;
   for (const slot of slotsOf(equip, equipment)) {
     const eq = equip && equip[slot] ? equipment[equip[slot]] : null;
@@ -44,6 +44,8 @@ export function equipBonus(equipment, equip = {}) {
     if (slot === 'instrument' && eq.freq) out.freq = eq.freq;
     if (eq.onHit) out.onHit = eq.onHit;
     if (eq.toonPerAction) out.toonPerAction += eq.toonPerAction;
+    if (eq.defPct) out.defPct += eq.defPct;
+    if (eq.minHp) out.minHp = Math.max(out.minHp, eq.minHp);
     if (eq.selfOutOfTune) out.selfOutOfTune = Math.max(out.selfOutOfTune, eq.selfOutOfTune);
   }
   return out;
@@ -62,6 +64,8 @@ export function partySeed(data, id, member = {}, opts = {}) {
   const level = opts.level || member.level || def.startLevel || 1;
   const base = levelStats(def, level);
   const equip = { instrument: null, rig: null, wear: null, sticker: null, ...(def.equip || {}), ...(member.equip || {}) };
+  // A piece on loan for one fight (`{item, who}`, the glass cases of Chapter 9) goes on over whatever is worn there.
+  if (opts.loan && opts.loan.who === id && (data.equipment || {})[opts.loan.item]) equip[data.equipment[opts.loan.item].slot] = opts.loan.item;
   const eb = equipBonus(data.equipment || {}, equip);
   const stats = {};
   for (const k of STAT_KEYS) stats[k] = base[k] + eb.bonus[k];
@@ -69,11 +73,11 @@ export function partySeed(data, id, member = {}, opts = {}) {
   return {
     id, uid: id, name: def.name || id, level, xp: member.xp ?? ((data.xpTable || [0])[level - 1] || 0),
     maxHp: stats.hp, maxAmp: stats.amp, hp: member.hp ?? stats.hp, amp: member.amp ?? stats.amp,
-    atk: stats.atk, def: stats.def, spd: stats.spd, lck: stats.lck,
+    atk: stats.atk, def: Math.floor(stats.def * (1 + eb.defPct / 100)), spd: stats.spd, lck: stats.lck,
     equip, immune: [...eb.immune, ...(def.immune || []).filter((s) => !eb.immune.includes(s))], hit100: eb.hit100, noCrit: eb.noCrit, onHit: eb.onHit,
     toonPerAction: eb.toonPerAction, selfOutOfTune: eb.selfOutOfTune,
     freq: eb.freq || def.freq || 'PHYS', riffs: [...(def.riffs || [])], syncs: [...(def.syncs || [])],
-    traits: { ...(def.traits || {}) }, auto: !!def.auto, minHp: def.minHp || 0, controllable: !def.auto,
+    traits: { ...(def.traits || {}) }, auto: !!def.auto, minHp: def.minHp || eb.minHp, controllable: !def.auto,
     // A member pinned to someone else's level (Warner, to Lucky's) earns no XP of their own.
     fixedLevel: !!def.fixedLevel || !!def.levelFrom, form, forms: def.forms || null, autoAi: def.autoAi || null,
     sprite: def.battleSprite || `${id}_battle`, mapSprite: def.sprite || id, size: 32, portrait: def.portrait || id,
@@ -201,7 +205,7 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
   // Who is on stage: nobody on the bench, and only the members an encounter names (`"only": ["diego"]`). Everyone
   // else is still in the band, and applyResults pays them the fight's XP.
   const onStage = state.party.members.filter((m) => !isBenched(state, m.id) && (!Array.isArray(enc.only) || enc.only.includes(m.id)));
-  const party = onStage.map((m) => partySeed(data, m.id, m, { form: forms[m.id], level: levelOf(m) }));
+  const party = onStage.map((m) => partySeed(data, m.id, m, { form: forms[m.id], level: levelOf(m), loan: (state.vars || {}).ch09_demo }));
   const fields = [].concat(fieldStatus || []).filter((f) => f && f.id && f.who);
   for (const g of enc.guests || []) if (!party.some((p) => p.id === g)) party.push(partySeed(data, g, {}, { form: forms[g], guest: true }));
   // Per-encounter overrides (docs/chapters/CH02_DESIGN.md "Guests at Lucky's level"): `auto` hands a member to the
@@ -264,6 +268,12 @@ export function ringsAfter(state, model) {
 export function applyResults(state, model) {
   const result = model.result || 'flee';
   const party = state.party;
+  // What was on loan goes back in the glass, whoever won. One try.
+  if (state.vars.ch09_demo) {
+    delete state.vars.ch09_demo;
+    delete state.vars.ch09_out;
+    state.set('flags.ch09_tried', true);
+  }
   for (const c of model.party()) {
     if (c.guest) continue;
     let m = party.get(c.id);
