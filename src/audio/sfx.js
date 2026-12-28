@@ -1304,6 +1304,14 @@ SFX.adjuster_stamp = function adjuster_stamp(s, { when, volume, pitch, dest }) {
   return 0.2;
 };
 
+/** A clause going solid: a run of letters setting like glass, then the weight of it. */
+SFX.clause_solid = function clause_solid(s, { when, volume, pitch, dest }) {
+  [1568, 1976, 2349, 2960].forEach((f, i) => s.tone({ wave: 'pulse', duty: 0.125, freq: f * pitch, when: when + i * 0.028, duration: 0.05, volume: 0.13 * volume, env: E(0.001, 0.03, 0.2, 0.02), dest }));
+  s.tone({ wave: 'triangle', freq: 196 * pitch, freqTo: 82 * pitch, when: when + 0.12, duration: 0.14, volume: 0.6 * volume, env: E(0.001, 0.1, 0.3, 0.04), dest });
+  s.noise({ when: when + 0.12, duration: 0.05, volume: 0.22 * volume, filter: { type: 'lowpass', freq: 2200 }, dest });
+  return 0.3;
+};
+
 /** A cloth on a cushion. */
 SFX.cloth_pat = function cloth_pat(s, { when, volume, dest }) {
   s.noise({ when, duration: 0.09, volume: 0.22 * volume, filter: { type: 'lowpass', freq: 900 }, env: E(0.008, 0.05, 0.3, 0.03), dest });
@@ -1386,7 +1394,7 @@ export const SFX_NAMES = Object.freeze([
   'buzzer', 'glass_tap', 'latch', 'snore', 'generator', 'generator_die', 'ice',
   'iron_hiss', 'whir_138', 'tape_peel', 'hum_two_notes', 'grid_scan', 'glass_break', 'pen_drop', 'osmium_kick',
   'mail_slot', 'glass_cutter', 'grapple', 'kaclunk', 'krrrraaannnggggg',
-  'lean_low', 'lean_slide', 'cups', 'letter_land', 'rust_sheet', 'sticky_spark', 'yacht_jump', 'pod_air', 'adjuster_stamp', 'cloth_pat',
+  'lean_low', 'lean_slide', 'cups', 'letter_land', 'rust_sheet', 'sticky_spark', 'yacht_jump', 'pod_air', 'adjuster_stamp', 'clause_solid', 'cloth_pat',
   'boing', 'honk', 'slide_up', 'splat', 'piano_crash', 'moo', 'strike',
 ]);
 

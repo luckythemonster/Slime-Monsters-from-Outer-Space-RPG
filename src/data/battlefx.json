@@ -805,6 +805,10 @@
       {"do": "body", "move": "lean", "px": 3, "ms": 300, "with": true},
       {"do": "throw", "art": "bubble", "arc": 8, "ms": 260}
     ],
+    "terms": [
+      {"do": "burst", "at": "target", "color": ["pink", "white"], "n": 10, "speed": 70, "ms": 260, "with": true},
+      {"do": "ring", "at": "target", "color": ["pink", "white"], "n": 2, "r0": 4, "r1": 22, "ms": 200, "gap": 50}
+    ],
     "listen": [
       {"do": "waves", "from": "target", "at": "actor", "shape": "flat", "color": "cyan", "w": 1, "n": 2, "ms": 260}
     ]

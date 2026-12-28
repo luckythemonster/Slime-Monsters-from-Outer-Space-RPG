@@ -1,0 +1,221 @@
+#!/usr/bin/env node
+// Chapter 7's engine, on screen (docs/chapters/CH07_DESIGN.md "Engine extensions required" and "Tests"). What the fast
+// suites prove in Node is played here with the keys: the word bank in a fight, the blocks that stay on the stage, and
+// Breath on the status window. Every section starts from a save made here.
+//
+//   node tests/chapter7_engine.mjs              (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
+//   ONLY=A,C node tests/chapter7_engine.mjs     runs some sections
+//
+// Prints one JSON line and exits non-zero on any failure, console error included.
+
+import path from 'node:path';
+import { ROOT, SHOTS, openGame, makeDriver, idleOnMap, sleep } from './lib/harness.mjs';
+
+const ONLY = (process.env.ONLY || '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
+const BANK = ['void_where', 'all_rights', 'not_for_resale', 'resemblance', 'liable', 'exact_change'];
+
+/** What this suite reads that the shared probe does not. */
+function extraFn() {
+  const s = window.__slime;
+  const sv = s.services;
+  const ex = s.explore ? s.explore() : null;
+  const b = sv.battle;
+  const m = s.scene() === 'Battle' && b && b.model ? b.model : null;
+  const mnu = m && b.hud.activeMenu;
+  const L = m && m.find('lucky');
+  return {
+    scene: s.scene(), idle: s.idle(), errors: s.lastErrors.length, vars: JSON.parse(JSON.stringify(s.state.vars)), flags: { ...s.state.flags }, ui: sv.ui.debugState(),
+    player: ex && ex.player ? { x: ex.player.tileX, y: ex.player.tileY, sheet: ex.player.sheet, moving: ex.player.moving } : null,
+    b: m ? {
+      round: m.round, actor: m.current ? m.current.uid : null, breath: L ? L.breath : null, ended: m.ended,
+      menu: mnu && mnu.debugState ? { ...mnu.debugState(), state: mnu.state } : null,
+      items: mnu && mnu.items ? { state: mnu.state, labels: mnu.items.map((i) => i.label), sel: mnu.selected } : null,
+      targets: !!(mnu && mnu.targets && mnu.state === 'open'),
+      blocks: (b.clauseBlocks || []).map((c) => ({ id: c.id, x: c.box.x, y: c.box.y, w: c.box.blockW, depth: c.box.depth, stamped: !!c.stamp })),
+      row: b.hud.statusRows.filter((r) => r.breath.visible).map((r) => ({ text: r.breath.text, x: r.breath.x, right: r.breath.x + r.breath.width, hp: r.hp.x - r.hp.width, name: r.name.x + r.name.width })),
+    } : null,
+  };
+}
+
+async function main() {
+  const startedAt = Date.now();
+  const checks = [];
+  const failures = [];
+  const notes = [];
+  const report = { test: 'chapter7_engine', ok: false, checks: 0, failures, sections: {}, durationMs: 0, screenshots: [], notes, consoleErrors: [] };
+  const game = await openGame({ name: 'chapter7_engine' });
+  const { log, page } = game;
+  const check = (name, ok, detail) => {
+    checks.push({ name, ok: !!ok });
+    if (!ok) { failures.push(`${name}${detail !== undefined ? ` (${JSON.stringify(detail)})` : ''}`); log(`FAIL ${name} ${detail !== undefined ? JSON.stringify(detail) : ''}`); }
+  };
+  let pick = null;
+  const strumPlan = (b) => ({ cmd: 'strum', target: (b.enemies.find((e) => e.hp > 0) || {}).uid });
+  let policy = strumPlan;
+  const d = makeDriver(game, {
+    defaultPick: (labels) => { const i = labels.indexOf(pick); if (i < 0) notes.push(`menu with no policy: ${JSON.stringify(labels)}`); return i < 0 ? 'cancel' : i; },
+    makePlan: (b) => policy(b), notes,
+  });
+  const { ev, press, seen } = d;
+  const extra = () => ev(extraFn);
+  const shots = [];
+  const shot = async (name) => {
+    await ev(() => window.__slime.game.loop.sleep());
+    try { const p = path.join(SHOTS, `ch7e_${name}.png`); await page.screenshot({ path: p }); shots.push(path.relative(ROOT, p)); } finally { await ev(() => window.__slime.game.loop.wake()); }
+  };
+  const until = async (label, pred, timeout = 15000) => {
+    const t0 = Date.now();
+    let x = null;
+    while (Date.now() - t0 < timeout) { x = await extra(); if (pred(x)) return x; await sleep(15); }
+    throw new Error(`timeout: ${label}; last=${JSON.stringify(x && { scene: x.scene, player: x.player, b: x.b })}`);
+  };
+
+  const sections = {};
+  const section = async (name, title, fn) => {
+    if (ONLY.length && !ONLY.includes(name)) return;
+    const t0 = Date.now();
+    const before = failures.length;
+    log(`section ${name}: ${title}`);
+    try { await fn(); } catch (err) {
+      failures.push(`${name} threw: ${err && err.message ? err.message : String(err)}`);
+      log(`${name} threw: ${err && err.stack ? err.stack : err}`);
+      try { await shot(`fail_${name}`); } catch { /* the page may be gone */ }
+    } finally { sections[name] = { title, ok: failures.length === before, ms: Date.now() - t0 }; }
+  };
+
+  try {
+    await d.boot();
+    const base = await ev(() => {
+      const st = window.__slime.state;
+      st.newGame();
+      st.chapter = 7;
+      st.setPosition('dev_puddle', 3, 4, 'right');
+      st.party.add('phoenix');
+      for (const id of ['lucky', 'phoenix']) st.party.addXp(id, 4000);
+      st.party.healAll();
+      return st.toJSON();
+    });
+    const fresh = async (set = {}, { guitar = false, bank = BANK } = {}) => {
+      await ev(async ([b, s, g0, ids]) => {
+        const g = window.__slime;
+        g.services.input.releaseAll();
+        await g.loadSave(JSON.parse(JSON.stringify(b)));
+        for (const [k, v] of Object.entries(s)) g.state.set(k, v);
+        const L = g.state.party.get('lucky');
+        L.equip = { ...L.equip, instrument: g0 ? 'beatup_guitar' : null };
+        g.state.vars.terms = [...ids];
+        g.explore().refreshConditions();
+        g.textInstant(true);
+        g.autoAdvance(false);
+        return true;
+      }, [base, set, guitar, bank]);
+      seen.length = 0;
+      pick = null;
+      policy = strumPlan;
+      d.resetPlan();
+      await d.driveIdle('fresh');
+      return extra();
+    };
+    const fight = (id, seed = 7) => ev(([e, n]) => { window.__slime.seed = n; window.__slime.startBattle(e); return true; }, [id, seed]);
+    const luckyUp = (label) => until(label, (y) => y.b && y.b.actor === 'lucky' && y.b.items && y.b.items.state === 'open' && y.b.items.labels.includes('STRUM'), 40000);
+    /** Move a command window's cursor onto a label with the keys. */
+    const command = async (label) => {
+      for (let i = 0; i < 8; i++) {
+        const x = await extra();
+        if (x.b.items.labels[x.b.items.sel] === label) { await press('confirm'); return; }
+        const at = x.b.items.sel, to = x.b.items.labels.indexOf(label);
+        await press(at % 2 !== to % 2 ? 'right' : at < to ? 'down' : 'up');
+      }
+      throw new Error(`no ${label}`);
+    };
+    const bankOpen = (label) => until(label, (y) => y.b && y.b.menu && y.b.menu.type === 'terms' && y.b.menu.state === 'open');
+
+    await section('A', 'the word bank in a fight', async () => {
+      await fresh({ 'flags.ch07_termsOn': true });
+      await fight('ch04_scooters');
+      let x = await luckyUp('A Lucky is up');
+      check('A TERMS is where RIFF was', x.b.items.labels.includes('TERMS') && !x.b.items.labels.includes('RIFF'), x.b.items.labels);
+      const r = x.b.row[0];
+      check('A Breath is on one row, with air round it', x.b.row.length === 1 && r.text === String(x.b.breath) && r.right + 2 <= r.hp && r.name + 4 <= r.x, x.b.row);
+      await command('TERMS');
+      x = await bankOpen('A the bank');
+      check('A every clause is on the list, and the guitar is not lost, it is gray', BANK.every((id) => x.b.menu.rows.some((q) => q.id === id)) && x.b.menu.rows.find((q) => q.id === 'power_chord').reason === 'No guitar.', x.b.menu.rows.map((q) => q.id));
+      await shot('a_bank');
+      await press('confirm');
+      x = await extra();
+      check('A a clause goes on the line, and the cursor to SHOUT', x.b.menu.picked.join() === 'void_where' && x.b.menu.at === x.b.menu.shout, x.b.menu.picked);
+      await press('down');
+      await press('down'); await press('down'); await press('down');
+      await shot('a_line');
+      await press('confirm');
+      x = await extra();
+      check('A two of them, with AND', x.b.menu.picked.join() === 'void_where,resemblance' && x.b.menu.pow > 200, x.b.menu);
+      await shot('a_two');
+      await press('cancel');
+      x = await extra();
+      check('A cancel takes the last one back and stays on it', x.b.menu.picked.join() === 'void_where' && x.b.menu.rows[x.b.menu.at].id === 'resemblance', x.b.menu.picked);
+      await press('confirm');
+      await press('confirm');
+      x = await until('A who hears it', (y) => y.b && y.b.targets);
+      await press('cancel');
+      x = await bankOpen('A back to the line');
+      check('A backing out of the target keeps the line', x.b.menu.picked.join() === 'void_where,resemblance', x.b.menu.picked);
+      while ((await extra()).b.menu && (await extra()).b.menu.at !== x.b.menu.shout) await press('up');
+      await press('confirm');
+      await until('A again', (y) => y.b && y.b.targets);
+      await press('confirm');
+      x = await until('A both land', (y) => y.b && y.b.blocks.length === 2);
+      await sleep(250);
+      await shot('a_blocks');
+      x = await extra();
+      check('A nine Breath gone', x.b.breath === (12 - 9) || x.b.breath === (10 - 9) || x.b.breath < 6, x.b.breath);
+      policy = (b) => (b.actor === 'lucky' ? { cmd: 'riff', entry: 'terms' } : strumPlan(b));
+      x = await until('A it is still up there', (y) => y.b && y.b.blocks.length === 2 && y.b.blocks.every((q) => q.x >= 0 && q.x + q.w <= 256 && q.depth < 100));
+      check('A the blocks stay, behind everybody, on the screen', x.b.blocks.length === 2, x.b.blocks);
+      await d.drive('A the rest, by the driver', idleOnMap, { timeout: 120000 });
+      check('A and the fight can be won by shouting', (await extra()).scene === 'Explore');
+    });
+
+    await section('B', 'with a guitar', async () => {
+      await fresh({ 'flags.ch07_termsOn': true }, { guitar: true });
+      await fight('ch04_scooters');
+      let x = await luckyUp('B Lucky is up');
+      check('B RIFF is back', x.b.items.labels.includes('RIFF') && !x.b.items.labels.includes('TERMS'), x.b.items.labels);
+      await command('RIFF');
+      x = await until('B the list', (y) => y.b && y.b.items && y.b.items.state === 'open' && y.b.items.labels.includes('TERMS'));
+      check('B and TERMS is its first row', x.b.items.labels[0] === 'TERMS', x.b.items.labels);
+      await shot('b_riffs');
+      await press('confirm');
+      x = await bankOpen('B the bank');
+      check('B with only clauses in it', x.b.menu.rows.every((q) => q.kind === 'clause'), x.b.menu.rows.map((q) => q.id));
+      await fresh({}, { guitar: true });
+      await fight('ch04_scooters');
+      x = await luckyUp('B before the drone');
+      check('B a save that has not met the drone has no Breath at all', x.b.row.length === 0, x.b.row);
+    });
+
+    const last = await extra();
+    check('no errors in the game\'s own log', last.errors === 0, last.errors);
+  } catch (err) {
+    failures.push(`threw: ${err && err.message ? err.message : String(err)}`);
+    log(err && err.stack ? err.stack : String(err));
+  } finally {
+    const errs = game.consoleMessages.filter((m) => m.type === 'error').map((m) => m.text);
+    report.consoleErrors = errs;
+    for (const e of errs) failures.push(`console error: ${e}`);
+    for (const f of game.failures) failures.push(f);
+    report.sections = sections;
+    report.checks = checks.length;
+    report.ok = failures.length === 0;
+    report.durationMs = Date.now() - startedAt;
+    report.screenshots = shots;
+    await game.close();
+  }
+  process.stdout.write(`${JSON.stringify(report)}\n`);
+  process.exit(report.ok ? 0 : 1);
+}
+
+main().catch((err) => {
+  process.stdout.write(`${JSON.stringify({ test: 'chapter7_engine', ok: false, failures: [String(err && err.stack ? err.stack : err)] })}\n`);
+  process.exit(1);
+});

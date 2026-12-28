@@ -28,6 +28,7 @@ import { HANDS, DIRS } from '../engine/battle/Hush.js';
 import { BAJONKA_LINES, GRID_WORDS, LOUD_CMDS } from '../engine/battle/BattleModel.js';
 import * as Deadline from '../engine/Deadline.js';
 import { dressedSheet } from '../engine/Gear.js';
+import { clauseBlock } from '../ui/ClauseArt.js';
 import { PART_COLORS } from '../ui/CardPanel.js';
 import BattleHUD, { PALE_GREEN, wordPlate } from '../ui/BattleHUD.js';
 import BattleBackground from '../ui/BattleBackground.js';
@@ -100,6 +101,9 @@ const BACK_WALL = { x: 128, y: FEET_Y - 14 };
 const LETTERS = { x: 104, y: 24, step: 25 };
 /** A status that puts the sprite in a held pose instead of its idle loop: the animation suffix on the sheet. */
 const STATUS_POSE = { HIDING: 'hide', BURROWED: 'burrow', OPAQUE: 'opaque', REVERENT: 'reverent', GRINDING: 'grinding' };
+/** Where shouted clauses come to rest, in the order they land: behind the audience, a row at a time, wall to wall. */
+const CLAUSE_SLOTS = [{ y: 92 }, { y: 116, right: true }, { y: 104, right: true }, { y: 126 }, { y: 98, right: true }, { y: 110 }];
+const CLAUSE_OLD_ALPHA = 0.55;
 const HIT_WORDS = ['pow', 'thwap', 'bonk'];
 const T = { text: 420, textPerChar: 25, hit: 220, turn: 160, word: 520, wordHold: 700, ko: 260, status: 200, join: 400 };
 
@@ -151,6 +155,9 @@ export default class BattleScene extends Phaser.Scene {
     this.finished = false;
     this.actors = new Map();
     this.words = [];
+    /** Shouted clauses, for as long as the fight lasts, and the one the panel opens on. */
+    this.clauseBlocks = [];
+    this.lastClause = null;
     this.shake = null;
     this.letters = [];
     this.burst = null;
@@ -1009,8 +1016,23 @@ export default class BattleScene extends Phaser.Scene {
         const entries = [...m.riffMenu(actor.uid)];
         const syncs = m.syncMenu(actor.uid);
         if (syncs.length) entries.push({ divider: true, label: 'SYNC' }, ...syncs);
-        const e = await this.hud.listMenu(entries);
-        if (!e) continue;
+        let e;
+        if (cmds.some((c) => c.id === 'riff' && c.panel === 'terms')) {
+          // No instrument: the word bank is the window, and the riffs are under it, what needs a guitar last.
+          const pick = await this.chooseTerms(actor, this.termsExtras(actor, entries));
+          if (!pick) continue;
+          if (pick.cmd) return pick;
+          e = pick.entry;
+        } else {
+          if (m.hasTerms(actor)) entries.unshift({ id: 'terms', kind: 'terms', label: 'TERMS', right: `${actor.breath} BR`, desc: 'Say it instead.' });
+          e = await this.hud.listMenu(entries);
+          if (!e) continue;
+          if (e.kind === 'terms') {
+            const pick = await this.chooseTerms(actor, []);
+            if (!pick) continue;
+            return pick;
+          }
+        }
         if (e.kind === 'sync') {
           // A Sync on one enemy (Rhythm Section) picks it; a grid Sync (Math Rock) plays a bar on Sticky's lamp.
           const st = await this.pickTarget(m.targetsFor(actor.uid, 'riff', e.id));
@@ -1067,6 +1089,42 @@ export default class BattleScene extends Phaser.Scene {
         if (t === null) continue;
         return { cmd: 'item', item: e.id, target: t };
       }
+    }
+  }
+
+  /** The riff rows the TERMS panel lists under the clauses: what Lucky can do now, then the GUITAR branch, gray. */
+  termsExtras(actor, entries) {
+    const m = this.model;
+    const cut = entries.findIndex((e) => e.divider);
+    const riffs = cut < 0 ? entries : entries.slice(0, cut);
+    const syncs = cut < 0 ? [] : entries.slice(cut);
+    const gone = (e) => m.needsGuitar(actor, m.data.riffs[e.id] || {});
+    const out = [];
+    const open = riffs.filter((e) => !gone(e));
+    const shut = riffs.filter(gone);
+    if (open.length) out.push({ divider: true, label: 'NO GUITAR NEEDED' }, ...open);
+    out.push(...syncs);
+    if (shut.length) out.push({ divider: true, label: 'GUITAR' }, ...shut);
+    return out;
+  }
+
+  /**
+   * The word bank, then who hears it. Backing out of the target goes back to the line as it was. Resolves a `terms`
+   * action, `{ entry }` for a riff row, or null.
+   */
+  async chooseTerms(actor, extras) {
+    const m = this.model;
+    let picked = [];
+    for (;;) {
+      if (this.finished || m.ended) return null;
+      const pick = await this.hud.termsMenu({ uid: actor.uid, extras, picked, at: this.lastClause || null });
+      if (!pick) return null;
+      if (pick.entry) return { entry: pick.entry };
+      picked = pick.clauses;
+      this.lastClause = picked[0];
+      const t = await this.pickTarget(m.targetsFor(actor.uid, 'terms'));
+      if (t !== null && t !== undefined) return { cmd: 'terms', clauses: picked, target: t };
+      if (this.ui && this.ui.autoAdvance) return null;
     }
   }
 
@@ -1844,6 +1902,15 @@ export default class BattleScene extends Phaser.Scene {
       case 'cards':
         await this.showCards(ev);
         break;
+      case 'clause':
+        await this.showClause(ev);
+        break;
+      case 'accepted':
+        await this.stampClause(ev);
+        break;
+      case 'breath':
+        this.hud.refreshStatus();
+        break;
       case 'hush':
         // A bar played by hand has drawn its hits already. One a test answered is drawn here, a beat apart.
         if (ev.kind === 'hit' || ev.kind === 'miss') { this.drawHushNow(ev); this.drawMachines(); await this.wait(150); break; }
@@ -2480,6 +2547,54 @@ export default class BattleScene extends Phaser.Scene {
       y += 14;
     }
     await this.wait(ev.sentence ? 420 : 260);
+  }
+
+  /**
+   * A shouted line (CH07_DESIGN.md "In a fight"): each clause leaves Lucky's mouth, goes solid, hits, and comes to rest
+   * behind everybody, where it stays until the fight ends. The one that lands last is the brightest.
+   */
+  async showClause(ev) {
+    this.hud.clearMessage();
+    const from = this.actors.get(ev.who);
+    const to = this.actors.get(ev.target);
+    this.clauseBlocks = this.clauseBlocks || [];
+    for (let i = 0; i < ev.texts.length; i++) {
+      const text = ev.texts[i];
+      const dead = ev.stamped.includes(ev.ids[i]);
+      const box = clauseBlock(this, 0, 0, text).setDepth(DEPTH.fx - 1);
+      const inX = (x) => Phaser.Math.Clamp(Math.round(x - box.blockW / 2), 4, WIDTH - 4 - box.blockW);
+      box.setPosition(inX(from ? from.root.x : 200), Math.round((from ? from.root.y : STAGE_Y) - 34));
+      this.sfx('clause_solid', 'letter_on');
+      await this.slide(box, { x: inX(to ? to.root.x : 80), y: Math.round((to ? to.root.y - to.h / 2 : 120) - box.blockH / 2) }, 260, 'Cubic.easeIn');
+      this.sfx(dead ? 'adjuster_stamp' : 'table_clack', 'cancel');
+      if (!dead) this.shakeFor(2, scaleMs(100));
+      const slot = CLAUSE_SLOTS[this.clauseBlocks.length % CLAUSE_SLOTS.length];
+      for (const b of this.clauseBlocks) b.box.setAlpha(CLAUSE_OLD_ALPHA);
+      box.setDepth(DEPTH.word - 20 + this.clauseBlocks.length * 0.01);
+      this.clauseBlocks.push({ id: ev.ids[i], box });
+      const rest = { x: slot.right ? WIDTH - 4 - box.blockW : 4, y: slot.y };
+      const settled = this.slide(box, rest, 220, 'Quad.easeOut');
+      if (i === ev.texts.length - 1) break; // the hit does not wait for the last one to settle
+      await settled;
+    }
+  }
+
+  /** Move a block in whole pixels. */
+  slide(box, to, ms, ease) {
+    return new Promise((resolve) => this.tweens.add({ targets: box, ...to, duration: scaleMs(ms), ease, onUpdate: () => { box.x = Math.round(box.x); box.y = Math.round(box.y); }, onComplete: resolve }));
+  }
+
+  /** The swarm has heard it: ACCEPTED, in green, across the block that says it. */
+  async stampClause(ev) {
+    const last = [...(this.clauseBlocks || [])].reverse().find((b) => b.id === ev.id);
+    this.sfx('adjuster_stamp', 'cancel');
+    if (!last || last.stamp) return;
+    const box = last.box;
+    last.stamp = this.add.text(Math.round(box.blockW / 2), Math.round(box.blockH / 2), 'ACCEPTED', textStyle('#0c5c30')).setOrigin(0.5, 0.5);
+    const back = this.add.rectangle(last.stamp.x, last.stamp.y, last.stamp.width + 6, 12, 0x39ff8a, 1).setStrokeStyle(1, 0x0c5c30);
+    box.add([back, last.stamp]);
+    box.setAlpha(1);
+    await this.wait(260);
   }
 
   /**

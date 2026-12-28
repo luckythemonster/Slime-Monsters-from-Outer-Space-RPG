@@ -520,6 +520,7 @@ export class BattleModel {
     this.text(`${actor.name}: ${line.text}!`);
     this.emit({ type: 'clause', who: actor.uid, target: target.uid, ids, texts: line.clauses.map((c) => c.text), text: line.text, stamped, words: line.words });
     for (const id of stamped) this.emit({ type: 'accepted', id, text: clauseOf(this.data, id).text });
+    if (line.words) this.fx(actor, 'cmd', 'terms', [target]);
     this.riffedThisRound.add(actor.uid);
     if (line.words) {
       const kicks = line.live.map((c) => c.kicker).filter(Boolean);
@@ -936,7 +937,7 @@ export class BattleModel {
   /** Valid targets for a chosen command/entry (uids) and the targeting mode. */
   targetsFor(uid, cmd, entryId = null) {
     const c = this.find(uid);
-    if (cmd === 'strum') return { mode: 'enemy', targets: this.targetable('enemy').map((e) => e.uid) };
+    if (cmd === 'strum' || cmd === 'terms') return { mode: 'enemy', targets: this.targetable('enemy').map((e) => e.uid) };
     if (cmd === 'tune' || cmd === 'bail') return { mode: 'none', targets: [] };
     if (cmd === 'talk') {
       // Every enemy is on the cursor. One Diego cannot reach is gray, with the line that says why, unless Complex

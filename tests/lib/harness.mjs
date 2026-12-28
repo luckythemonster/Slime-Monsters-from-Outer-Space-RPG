@@ -149,7 +149,7 @@ export function probeFn() {
     const mnu = b.hud && b.hud.activeMenu;
     let menu = null;
     if (mnu) {
-      if (mnu.picked && mnu.debugState) menu = { kind: 'cards', state: mnu.state, ...mnu.debugState() };
+      if (mnu.picked && mnu.debugState) { const st = mnu.debugState(); menu = { kind: st.type, state: mnu.state, ...st }; }
       else if (mnu.targets) menu = { kind: 'target', state: mnu.state, i: mnu.i, targets: mnu.targets.map((t) => ({ uid: t.uid, name: t.name, side: t.side })) };
       else if (mnu.items) menu = { kind: mnu.cols > 1 ? 'command' : 'list', state: mnu.state, selected: mnu.selected, cols: mnu.cols, items: mnu.items.map((it) => ({ id: it.id, label: it.label, disabled: !!it.disabled, divider: !!it.divider, kind: it.kind, reason: it.reason || null })) };
       else menu = { kind: 'prompt', state: mnu.state };
@@ -446,12 +446,37 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     if (!x) return;
     if (await goTo(x.cards.length + x.buttons.findIndex((b) => b.id === (s.finisher ? 'finisher' : s.circle ? 'circle' : 'say')))) await press('confirm');
   };
+  /**
+   * The word bank, a key at a time. A plan's `clauses` are said (the panel's own best line when it names none), and an
+   * `entry` that is a riff is picked from the rows under them. With nothing to say it backs out.
+   */
+  const playTerms = async (m) => {
+    const now = async () => { const q = await probe(); const x = q.battle && q.battle.menu; return x && x.kind === 'terms' && x.state === 'open' ? x : null; };
+    const goTo = async (at) => { for (let i = 0; i < 40; i++) { const x = await now(); if (!x) return null; if (x.at === at) return x; await press(at > x.at ? 'down' : 'up'); } return null; };
+    if (plan && plan.entry && plan.entry !== 'terms') {
+      const at = m.rows.findIndex((r) => r.id === plan.entry && !r.disabled);
+      if (at >= 0 && await goTo(at)) { await press('confirm'); return; }
+    }
+    const say = plan && plan.clauses ? plan.clauses.filter((id) => m.rows.some((r) => r.id === id && !r.disabled)) : m.suggestion;
+    for (const id of say) {
+      const x = await now();
+      if (!x || x.picked.includes(id)) continue;
+      const at = x.rows.findIndex((r) => r.id === id);
+      if (x.rows[at].disabled) break;
+      if (await goTo(at)) await press('confirm');
+    }
+    const x = await now();
+    if (!x) return;
+    if (!x.picked.length) { plan = null; await press('cancel'); return; }
+    if (await goTo(x.shout)) await press('confirm');
+  };
   const handleBattle = async (p) => {
     const b = p.battle;
     const m = b.menu;
     if (!m || m.state !== 'open') return false;
     if (m.kind === 'prompt') { await press('confirm'); return true; }
     if (m.kind === 'cards') { await playCards(m); return true; }
+    if (m.kind === 'terms') { await playTerms(m); return true; }
     const key = `${b.id}:${b.round}:${b.actor}:${b.log}`;
     if (!plan || plan.key !== key) {
       if (onBattleMenu && m.kind === 'command') await onBattleMenu(p);
