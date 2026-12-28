@@ -6182,7 +6182,7 @@ group('Chapter 9: the third basement', (check) => {
   check(!bills[0].ko && bills[0].hp === Math.round(bills[0].maxHp * 0.6), `it has been served again, at three fifths (${bills[0].hp})`);
   // BUSINESS, D: the first riff of the round is covered, and only the first.
   const spent = [];
-  playUntil(m, (mm) => mm.round >= 4, (mm, a) => { const r = mm.riffMenu(a.uid).find((e) => !e.disabled && e.cost > 0 && mm.targetsFor(a.uid, 'riff', e.id).list.some((t) => String(t.uid || t) === porch.uid)); spent.push([a.id, a.amp]); return r ? { cmd: 'riff', riff: r.id, target: porch.uid } : { cmd: 'strum', target: porch.uid }; });
+  playUntil(m, (mm) => mm.round >= 4, (mm, a) => { const r = mm.riffMenu(a.uid).find((e) => !e.disabled && e.cost > 0 && mm.targetsFor(a.uid, 'riff', e.id).targets.includes(porch.uid)); spent.push([a.id, a.amp]); return r ? { cmd: 'riff', riff: r.id, target: porch.uid } : { cmd: 'strum', target: porch.uid }; });
   check(ofType(m, 'text').filter((e) => /BUSINESS covers it/.test(e.text)).length === 1, 'D: one riff is covered');
   // SCREAM, G, was the start of round 4.
   check(m.events.filter((e) => e.type === 'damage' && e.source === 'script' && e.amount > 0).length >= 2, 'G: one hit on everybody');

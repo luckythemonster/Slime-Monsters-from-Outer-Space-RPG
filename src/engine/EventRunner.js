@@ -846,7 +846,7 @@ export class EventRunner {
   }
 
   /**
-   * {"shortset": {"presses": 3, "beatMs": 520, "cue": "heads", "line": "Press Z when the heads go down.", "to": "vars.x"}}:
+   * {"shortset": {"presses": 3, "beatMs": 520, "cue": "heads", "line": "Press Z when the heads dip.", "to": "vars.x"}}:
    * a few presses on the beat with no fight round them (ui/ShortSet.js). `to` gets how many were on. It cannot be failed.
    */
   async cmd_shortset(arg) {

@@ -98,7 +98,7 @@ can walk the wrong way.
 | When | The line | Arrow on |
 |---|---|---|
 | landed | Walk right to the clipboard. Press Z to save. | the save point |
-| saved | Walk right, then up, into the big glass doors. | the mall doors |
+| saved | Walk up into the big glass doors, mid street. | the mall doors |
 | in the mall | Walk up the middle of the mall. | the first fight |
 | first fight won | Walk up to the escalator. | the escalator |
 | second fight won | Walk up to the big screen. Press Z to watch. | the screen |
@@ -164,7 +164,7 @@ Numbered steps are script commands in order. `say` lines name their speaker.
 1. A basement door with a pile of shoes. The sign: SHOES OFF. The kid at the door looks at Lucky's feet for a while.
    `say house_kid` "Those come off?" `say lucky` "They come in a bucket." *(new)*
 2. A short set: the crash cymbal's timing from Chapter 2, three presses. Sticky plays in socks, so there is no kick drum
-   and no pulse on the floor. The beat is the crowd's heads. On screen: "Press Z when the heads go down."
+   and no pulse on the floor. The beat is the crowd's heads. On screen: "Press Z when the heads dip."
 3. After. `say lucky` "There was a band here before us. From here. Years ago." `say house_kid` "There's a band here before
    everybody." *(new)*
 4. Crowd +4.

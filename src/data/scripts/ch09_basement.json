@@ -17,7 +17,7 @@
     {"music": null},
     {"camera": {"fade": "in", "ms": 300}},
     {"say": "Sticky plays in socks. There is nothing to count to but the heads.", "who": "narrator"},
-    {"shortset": {"presses": 3, "beatMs": 520, "cue": "heads", "line": "Press Z when the heads go down.", "to": "vars.ch09_set1"}},
+    {"shortset": {"presses": 3, "beatMs": 520, "cue": "heads", "line": "Press Z when the heads dip.", "to": "vars.ch09_set1"}},
     { "if": "vars.ch09_set1 >= 3", "then": [
       {"say": "All three. Somebody in the back says \"huh,\" which is a lot, here.", "who": "narrator"}
     ], "else": [

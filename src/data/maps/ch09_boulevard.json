@@ -64,7 +64,7 @@
     },
     {
       "if": "!flags.ch09_protected",
-      "hint": "Walk right, then up, into the big glass doors.",
+      "hint": "Walk up into the big glass doors, mid street.",
       "at": [
         26,
         8

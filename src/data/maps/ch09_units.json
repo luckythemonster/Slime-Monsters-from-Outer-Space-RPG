@@ -203,7 +203,7 @@
       "type": "npc",
       "sprite": "phoenix",
       "x": 1,
-      "y": 7,
+      "y": 6,
       "facing": "right",
       "behavior": "static",
       "member": "phoenix",

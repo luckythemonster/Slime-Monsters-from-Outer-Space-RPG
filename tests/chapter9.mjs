@@ -99,12 +99,12 @@ async function main() {
   const d = makeDriver(game, { defaultPick, makePlan: ch9Plan, wants: WANTS, notes });
   const { ev, probe, drive, driveIdle, goTo, pos, seenLine, seenIndex, press } = d;
   const vars = () => ev(() => JSON.parse(JSON.stringify(window.__slime.state.vars)));
-  const touch = async (id, label, { until = idleOnMap, timeout = 120000 } = {}) => {
+  const touch = async (id, label, { until = idleOnMap, timeout = 120000, predFirst = false } = {}) => {
     const q = await probe();
     const e = ent(q, id);
     if (!e) throw new Error(`${label}: no ${id} on ${q.snap.map}`);
     await d.interact(e.x, e.y, label, { settle: false });
-    return drive(label, until, { timeout });
+    return drive(label, until, { timeout, predFirst });
   };
   const leave = async (x, y, map, label) => {
     await goTo(x, y, label);
@@ -247,11 +247,11 @@ async function main() {
       await touch('jaw', 'the box of jaws');
       await touch('crate', 'the crate');
       check('7 somebody told the porch', F(p).ch09_porchTold === true || (await probe()).snap.flags.ch09_porchTold === true);
-      await touch('cellar', 'down to the third basement', { until: (q) => fighting(q, 'ch09_four_headliners'), timeout: 120000 });
+      await touch('cellar', 'down to the third basement', { until: (q) => fighting(q, 'ch09_four_headliners'), timeout: 120000, predFirst: true });
       let st = await ev(stageFn);
       check('8 four of her on stage', st.watchers.filter(([id]) => /^kool_/.test(id)).length === 4 && st.note === 'NEXT: A, SUNNY', st);
       const rounds = {};
-      p = await drive('the set', (q) => { if (q.battle && q.battle.round) rounds[q.battle.round] = true; return idleOnMap(q) && F(q).ch09_house3 === true; }, { timeout: 420000 });
+      p = await drive('the set', (q) => { if (q.battle && q.battle.round) rounds[q.battle.round] = true; return idleOnMap(q) && F(q).ch09_house3 === true; }, { timeout: 420000, predFirst: true });
       check('8 the set reaches LOUD', !!rounds[5] && !!rounds[6], Object.keys(rounds));
       check('8 the pretender', seenIndex('lucky', 'Which one of you is the pretender?') < seenIndex('narrator', 'Four hands.') && seenLine('the_porch', 'I moved four times.') && seenLine('kool_business', 'She does that.'));
       check('8 paid, on time', p.snap.money === 11 && seenLine('kool_business', 'On time.') && has(p.snap, 'credit_ch09'), p.snap.money);
@@ -278,7 +278,7 @@ async function main() {
       const dogs = [];
       for (const x of [15, 12, 9]) { await goTo(x, 6, 'back along the doors'); await sleep(250); const e = ent(await probe(), 'bajonka_by'); dogs.push(Math.abs(e.x - x) + Math.abs(e.y - 6)); }
       check('9 she walks beside, not behind', dogs.every((n) => n === 1), dogs);
-      await goTo(1, 7, 'to the gate');
+      await goTo(1, 8, 'to the gate');
       await press('left');
       await drive('the lights', (q) => q.scene === 'Title', { timeout: 120000 });
       check('10 four bolts', seenIndex('narrator', 'The frame has nothing in it.') < seenIndex('phoenix', 'My brain thinks somebody stole a billboard.') && seenIndex('narrator', 'It clinks.') < seenIndex('narrator', 'Everybody is looking at the frame.'));
