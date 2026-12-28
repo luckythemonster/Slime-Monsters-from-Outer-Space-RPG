@@ -1,0 +1,295 @@
+{
+  "id": "ch09_house",
+  "name": "The house",
+  "tileset": "interiors",
+  "music": "ch09_house",
+  "ambient": null,
+  "battleBackground": "house_basement",
+  "followers": true,
+  "onEnter": [
+    {
+      "script": "ch09_house_in",
+      "condition": "!flags.ch09_houseIn"
+    }
+  ],
+  "overlay": {
+    "color": "#0a0c28",
+    "alpha": 0.42
+  },
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "X": "dark",
+    "Y": "wall_plaster_top",
+    "W": "wall_plaster",
+    "n": "window_night",
+    "q": "wall_poster_b",
+    "h": "wood_floor_dark",
+    "w": "wood_floor",
+    "t": "linoleum",
+    "c": "carpet_stained",
+    "p": "plaster_floor",
+    "r": "stair_steps",
+    "D": "doorway",
+    "F": "fridge",
+    "C": "counter",
+    "e": "shelf"
+  },
+  "spawn": {
+    "x": 13,
+    "y": 21,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "!flags.ch09_houseIn",
+      "hint": null
+    },
+    {
+      "if": "!flags.ch09_kool_cool",
+      "hint": "Walk into the front room, down left.",
+      "at": [
+        4,
+        18
+      ]
+    },
+    {
+      "if": "!flags.ch09_kool_sunny",
+      "hint": "Walk into the kitchen, down right.",
+      "at": [
+        22,
+        18
+      ]
+    },
+    {
+      "if": "!flags.ch09_kool_business",
+      "hint": "Walk up the stairs, then left.",
+      "at": [
+        4,
+        6
+      ]
+    },
+    {
+      "if": "!flags.ch09_kool_scream",
+      "hint": "Walk up the stairs, then right.",
+      "at": [
+        22,
+        6
+      ]
+    },
+    {
+      "if": "!flags.ch09_house3",
+      "hint": "Walk up to the cellar door. Press Z.",
+      "at": [
+        13,
+        2
+      ]
+    },
+    {
+      "hint": "Walk down, back out the front door.",
+      "at": [
+        13,
+        23
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "out",
+      "type": "exit",
+      "x": 13,
+      "y": 23,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_boulevard",
+        "x": 27,
+        "y": 21,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "cellar",
+      "type": "object",
+      "sprite": "obj_closet_door",
+      "x": 13,
+      "y": 2,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_cellar_door"
+    },
+    {
+      "id": "kool_cool",
+      "type": "npc",
+      "sprite": "kool_cool",
+      "x": 4,
+      "y": 18,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_kool_cool"
+    },
+    {
+      "id": "kool_sunny",
+      "type": "npc",
+      "sprite": "kool_sunny",
+      "x": 22,
+      "y": 18,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_kool_sunny"
+    },
+    {
+      "id": "kool_business",
+      "type": "npc",
+      "sprite": "kool_business",
+      "x": 4,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_kool_business"
+    },
+    {
+      "id": "kool_scream",
+      "type": "npc",
+      "sprite": "kool_scream",
+      "x": 23,
+      "y": 6,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_kool_scream"
+    },
+    {
+      "id": "couch",
+      "type": "object",
+      "sprite": "obj_couch",
+      "x": 2,
+      "y": 20,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_couch"
+    },
+    {
+      "id": "amp",
+      "type": "object",
+      "sprite": "obj_amp_bass",
+      "x": 7,
+      "y": 16,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_amp"
+    },
+    {
+      "id": "candle_k",
+      "type": "object",
+      "sprite": "obj_candle",
+      "x": 24,
+      "y": 18,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_candle"
+    },
+    {
+      "id": "candle_f",
+      "type": "object",
+      "sprite": "obj_candle",
+      "x": 7,
+      "y": 20,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_candle"
+    },
+    {
+      "id": "candle_o",
+      "type": "object",
+      "sprite": "obj_candle",
+      "x": 6,
+      "y": 5,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_candle"
+    },
+    {
+      "id": "fridge",
+      "type": "object",
+      "x": 20,
+      "y": 14,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_fridge"
+    },
+    {
+      "id": "jaw",
+      "type": "object",
+      "sprite": "obj_jaw_box",
+      "x": 1,
+      "y": 8,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_jaw_box"
+    },
+    {
+      "id": "crate",
+      "type": "object",
+      "sprite": "obj_record_crate",
+      "x": 8,
+      "y": 5,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_crate"
+    },
+    {
+      "id": "chair_a",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 25,
+      "y": 8,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_chairs"
+    },
+    {
+      "id": "chair_b",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 20,
+      "y": 8,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_chairs"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "XXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "XXXXXXXXXXYYYYYYYYXXXXXXXXXX",
+      "YYYYYYYYYYXWqWWqWXYYYYYYYYYY",
+      "XWeeWWWWWXXhhhhhhXXnnnnnnnnX",
+      "XccccccccXXhhhhhhXXppppppppX",
+      "XccccccccXXhhhhhhXXppppppppX",
+      "XccccccccWWhhhhhhWWppppppppX",
+      "XcccccccchhhhhhhhhhppppppppX",
+      "XcccccccchhhhhhhhhhppppppppX",
+      "XccccccccXXhhhhhhXXppppppppX",
+      "XXXXXXXXXXXhhhhhhXXXXXXXXXXX",
+      "XXXXXXXXXXXhhhhhhXXXXXXXXXXX",
+      "XXXXXXXXXXXrrrrrrXXXXXXXXXXX",
+      "YYYYYYYYYYXhhhhhhXYYYYYYYYYY",
+      "XWWWWWWWWXXhhhhhhXXWFWWWWWWX",
+      "XwwwwwwwwXXhhhhhhXXtttttCCCX",
+      "XwwwwwwwwXXhhhhhhXXttttttttX",
+      "XwwwwwwwwWWhhhhhhWWttttttttX",
+      "XwwwwwwwwhhhhhhhhhhttttttttX",
+      "XwwwwwwwwhhhhhhhhhhttttttttX",
+      "XwwwwwwwwXXhhhhhhXXttttttttX",
+      "XwwwwwwwwXXhhhhhhXXttttttttX",
+      "XXXXXXXXXXXhhhhhhXXXXXXXXXXX",
+      "XXXXXXXXXXXXXDDXXXXXXXXXXXXX"
+    ]
+  }
+}

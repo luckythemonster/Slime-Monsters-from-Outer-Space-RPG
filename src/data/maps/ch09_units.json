@@ -1,0 +1,275 @@
+{
+  "id": "ch09_units",
+  "name": "The storage units",
+  "tileset": "california",
+  "music": null,
+  "ambient": "tube_light",
+  "battleBackground": "boulevard",
+  "followers": false,
+  "onEnter": [
+    {
+      "script": "ch09_units_in",
+      "condition": "!flags.ch09_unitsIn"
+    }
+  ],
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "~": "haze",
+    "-": "turf",
+    "R": "unit_roof",
+    "U": "unit_wall",
+    "c": "concrete",
+    "C": "concrete_b",
+    "F": "fence"
+  },
+  "spawn": {
+    "x": 1,
+    "y": 8,
+    "facing": "right"
+  },
+  "next": [
+    {
+      "if": "!flags.ch09_unit3",
+      "hint": "Walk right to UNIT 3. Press Z at the door.",
+      "at": [
+        18,
+        4
+      ]
+    },
+    {
+      "hint": "Walk left, back out the gate.",
+      "at": [
+        0,
+        8
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "unit_11",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 2,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u11"
+    },
+    {
+      "id": "unit_10",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 4,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u10"
+    },
+    {
+      "id": "unit_9",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 6,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u9"
+    },
+    {
+      "id": "unit_8",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 8,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u8"
+    },
+    {
+      "id": "unit_7",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 10,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u7"
+    },
+    {
+      "id": "unit_6",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 12,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u6"
+    },
+    {
+      "id": "unit_5",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 14,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u5"
+    },
+    {
+      "id": "unit_4",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 16,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u4"
+    },
+    {
+      "id": "unit_3",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 18,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_unit3",
+      "pose": "u3"
+    },
+    {
+      "id": "unit_2",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 20,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u2"
+    },
+    {
+      "id": "unit_1",
+      "type": "object",
+      "sprite": "obj_unit_door",
+      "x": 22,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_unit",
+      "pose": "u1"
+    },
+    {
+      "id": "to_street",
+      "type": "exit",
+      "x": 0,
+      "y": 7,
+      "w": 1,
+      "h": 3,
+      "to": {
+        "map": "ch09_boulevard",
+        "x": 45,
+        "y": 20,
+        "facing": "left"
+      },
+      "condition": "flags.ch09_unit3"
+    },
+    {
+      "id": "gate_shut",
+      "type": "object",
+      "x": 0,
+      "y": 9,
+      "w": 1,
+      "footprint": [
+        1,
+        3
+      ],
+      "solid": true,
+      "script": "ch09_units_wait",
+      "condition": "!flags.ch09_unit3"
+    },
+    {
+      "id": "phoenix",
+      "type": "npc",
+      "sprite": "phoenix",
+      "x": 1,
+      "y": 7,
+      "facing": "right",
+      "behavior": "static",
+      "member": "phoenix",
+      "script": "ch09_wait_phoenix"
+    },
+    {
+      "id": "diego",
+      "type": "npc",
+      "sprite": "diego",
+      "x": 1,
+      "y": 9,
+      "facing": "right",
+      "behavior": "static",
+      "member": "diego",
+      "script": "ch09_wait_diego"
+    },
+    {
+      "id": "sticky",
+      "type": "npc",
+      "sprite": "sticky",
+      "x": 2,
+      "y": 10,
+      "facing": "right",
+      "behavior": "static",
+      "member": "sticky",
+      "script": "ch09_wait_sticky"
+    },
+    {
+      "id": "bajonka",
+      "type": "npc",
+      "sprite": "bajonka",
+      "x": 5,
+      "y": 9,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_dog_units",
+      "condition": "!flags.ch09_unit3"
+    },
+    {
+      "id": "bajonka_by",
+      "type": "npc",
+      "sprite": "bajonka",
+      "x": 17,
+      "y": 6,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_dog_units",
+      "condition": "flags.ch09_unit3"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "RRRRRRRRRRRRRRRRRRRRRRRRRR",
+      "UUUUUUUUUUUUUUUUUUUUUUUUUU",
+      "UUUUUUUUUUUUUUUUUUUUUUUUUU",
+      "UUUUUUUUUUUUUUUUUUUUUUUUUU",
+      "FCcCCccccCccCccccccCccCccF",
+      "FcccccccccCCccccccCCccccCF",
+      "cCCccccccCccccCccccccccccF",
+      "CccccCcccccCCCccccCCccccCF",
+      "CCCccCCcccccccccccccCcccCF",
+      "FccCcccccccccccccccccCcccF",
+      "FFFFFFFFFFFFFFFFFFFFFFFFFF",
+      "--------------------------",
+      "--------------------------"
+    ]
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "id": "ch09_mall",
+  "name": "The concourse",
+  "tileset": "california",
+  "music": "ch09_boulevard",
+  "musicVolume": 0.6,
+  "ambient": null,
+  "battleBackground": "concourse",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "mall_wall_top",
+    "M": "mall_wall",
+    "l": "mall_rail",
+    "m": "marble",
+    "n": "marble_b",
+    "o": "marble_c",
+    "e": "escalator",
+    "z": "escalator_rail",
+    "f": "court_tile",
+    "u": "court_counter",
+    "U": "court_menu",
+    "a": "mat",
+    "D": "doors_glass",
+    "P": "planter"
+  },
+  "spawn": {
+    "x": 19,
+    "y": 23,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "!flags.ch09_concourseWon",
+      "hint": "Walk up the middle of the mall.",
+      "at": [
+        19,
+        18
+      ]
+    },
+    {
+      "if": "!flags.ch09_escalatorWon",
+      "hint": "Walk up to the escalator.",
+      "at": [
+        19,
+        12
+      ]
+    },
+    {
+      "if": "!flags.ch09_protected",
+      "hint": "Walk up to the big screen. Press Z to watch.",
+      "at": [
+        19,
+        4
+      ]
+    },
+    {
+      "hint": "Walk down, back out the glass doors.",
+      "at": [
+        19,
+        25
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "to_street",
+      "type": "exit",
+      "x": 19,
+      "y": 25,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_boulevard",
+        "x": 26,
+        "y": 9,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "model_a",
+      "type": "npc",
+      "sprite": "floor_model_map",
+      "x": 17,
+      "y": 18,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_concourse",
+      "condition": "!flags.ch09_concourseWon"
+    },
+    {
+      "id": "sample_a",
+      "type": "npc",
+      "sprite": "the_sample_map",
+      "x": 19,
+      "y": 17,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_concourse",
+      "condition": "!flags.ch09_concourseWon"
+    },
+    {
+      "id": "model_b",
+      "type": "npc",
+      "sprite": "floor_model_map",
+      "x": 22,
+      "y": 18,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_concourse",
+      "condition": "!flags.ch09_concourseWon"
+    },
+    {
+      "id": "concourse_line",
+      "type": "trigger",
+      "x": 1,
+      "y": 19,
+      "w": 38,
+      "h": 1,
+      "script": "ch09_concourse",
+      "once": false,
+      "condition": "!flags.ch09_concourseWon"
+    },
+    {
+      "id": "kiosk_a",
+      "type": "npc",
+      "sprite": "loyalty_kiosk_map",
+      "x": 18,
+      "y": 14,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_escalator",
+      "condition": "!flags.ch09_escalatorWon"
+    },
+    {
+      "id": "sample_b",
+      "type": "npc",
+      "sprite": "the_sample_map",
+      "x": 20,
+      "y": 12,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_escalator",
+      "condition": "!flags.ch09_escalatorWon"
+    },
+    {
+      "id": "kiosk_b",
+      "type": "npc",
+      "sprite": "loyalty_kiosk_map",
+      "x": 21,
+      "y": 14,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_escalator",
+      "condition": "!flags.ch09_escalatorWon"
+    },
+    {
+      "id": "escalator_line",
+      "type": "trigger",
+      "x": 18,
+      "y": 13,
+      "w": 4,
+      "h": 1,
+      "script": "ch09_escalator",
+      "once": false,
+      "condition": "!flags.ch09_escalatorWon"
+    },
+    {
+      "id": "screen",
+      "type": "object",
+      "sprite": "obj_mall_screen",
+      "x": 17,
+      "y": 4,
+      "w": 6,
+      "solid": true,
+      "script": "ch09_screen"
+    },
+    {
+      "id": "store_u1",
+      "type": "object",
+      "sprite": "obj_store",
+      "x": 8,
+      "y": 4,
+      "w": 6,
+      "solid": true,
+      "script": "ch09_look_store",
+      "pose": "stay"
+    },
+    {
+      "id": "store_u2",
+      "type": "object",
+      "sprite": "obj_store",
+      "x": 26,
+      "y": 4,
+      "w": 6,
+      "solid": true,
+      "script": "ch09_look_store_b"
+    },
+    {
+      "id": "store_d",
+      "type": "object",
+      "sprite": "obj_store",
+      "x": 11,
+      "y": 13,
+      "w": 6,
+      "solid": true,
+      "script": "ch09_look_store_b"
+    },
+    {
+      "id": "window",
+      "type": "object",
+      "sprite": "obj_mannequins",
+      "x": 23,
+      "y": 13,
+      "w": 5,
+      "solid": true,
+      "script": "ch09_window",
+      "condition": "!flags.ch09_copDown"
+    },
+    {
+      "id": "window_after",
+      "type": "object",
+      "sprite": "obj_mannequins",
+      "x": 23,
+      "y": 13,
+      "w": 5,
+      "solid": true,
+      "script": "ch09_window_after",
+      "condition": "flags.ch09_copDown"
+    },
+    {
+      "id": "case_executive",
+      "type": "object",
+      "sprite": "obj_glass_case",
+      "x": 29,
+      "y": 15,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_case_executive",
+      "pose": "executive",
+      "condition": "vars.ch09_out != 'executive'"
+    },
+    {
+      "id": "case_quiet",
+      "type": "object",
+      "sprite": "obj_glass_case",
+      "x": 32,
+      "y": 15,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_case_quiet",
+      "pose": "quiet",
+      "condition": "vars.ch09_out != 'quiet_kit'"
+    },
+    {
+      "id": "case_cardigan",
+      "type": "object",
+      "sprite": "obj_glass_case",
+      "x": 35,
+      "y": 15,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_case_cardigan",
+      "pose": "cardigan",
+      "condition": "vars.ch09_out != 'signature_cardigan'"
+    },
+    {
+      "id": "case_out_a",
+      "type": "object",
+      "sprite": "obj_glass_case",
+      "x": 29,
+      "y": 15,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_case_out",
+      "pose": "out",
+      "condition": "vars.ch09_out == 'executive'"
+    },
+    {
+      "id": "case_out_b",
+      "type": "object",
+      "sprite": "obj_glass_case",
+      "x": 32,
+      "y": 15,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_case_out",
+      "pose": "out",
+      "condition": "vars.ch09_out == 'quiet_kit'"
+    },
+    {
+      "id": "case_out_c",
+      "type": "object",
+      "sprite": "obj_glass_case",
+      "x": 35,
+      "y": 15,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_case_out",
+      "pose": "out",
+      "condition": "vars.ch09_out == 'signature_cardigan'"
+    },
+    {
+      "id": "clerk",
+      "type": "npc",
+      "sprite": "mall_clerk",
+      "x": 37,
+      "y": 14,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_clerk"
+    },
+    {
+      "id": "court_kiosk",
+      "type": "enemy",
+      "sprite": "loyalty_kiosk_map",
+      "x": 4,
+      "y": 16,
+      "facing": "down",
+      "behavior": "wander",
+      "radius": 2,
+      "script": "ch09_food_court",
+      "condition": "!flags.cleared_ch09_food_court"
+    },
+    {
+      "id": "court_model",
+      "type": "npc",
+      "sprite": "floor_model_map",
+      "x": 8,
+      "y": 15,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_look_model",
+      "condition": "!flags.cleared_ch09_food_court"
+    },
+    {
+      "id": "counter",
+      "type": "object",
+      "x": 1,
+      "y": 13,
+      "w": 10,
+      "footprint": [
+        10,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_look_court"
+    },
+    {
+      "id": "palm_0",
+      "type": "object",
+      "sprite": "obj_palm",
+      "x": 3,
+      "y": 23,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_palm"
+    },
+    {
+      "id": "palm_1",
+      "type": "object",
+      "sprite": "obj_palm",
+      "x": 36,
+      "y": 23,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_palm"
+    },
+    {
+      "id": "palm_2",
+      "type": "object",
+      "sprite": "obj_palm",
+      "x": 3,
+      "y": 7,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_palm"
+    },
+    {
+      "id": "palm_3",
+      "type": "object",
+      "sprite": "obj_palm",
+      "x": 36,
+      "y": 7,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_palm"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+      "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+      "MnmmnmmnnmmmmmmmmmmmmmmmmmmmmnmmnmnmnmmM",
+      "MmnmmmmmnmnnmmnmnmnmmnnmmnmmmmmmmnmmmmnM",
+      "MmnnmmmmmmmmnmmmmmmmmmnmmmmnnmmmnmmnmmmM",
+      "MmnmnnPPnmnnnnnmnnmmnmmmmmnnmmmmPPmmnmnM",
+      "MmmmmmmmnmmmmmnmmmmnmmnnnmmmnnnmmnnmmnmM",
+      "MnmnmnnmnnnnmmmmmmmmnmmmmnmmmnmmmmmnmmmM",
+      "MllllllllllllllllzeeeezllllllllllllllllM",
+      "MTTTTTTTTTTTTTTTTzeeeezTTTTTTTTTTTTTTTTM",
+      "MMMMMMMMMMMMMMMMMzeeeezMMMMMMMMMMMMMMMMM",
+      "MUUUUUUUUUUMMMMMMzeeeezMMMMMMMMMMMMMMMMM",
+      "MuuuuuuuuuunmmmnnzeeeezmmmmmmnmmnmmnmmmM",
+      "MffffffffffmmnmmmnmmmmnmnnmnnmmmmmnmmmmM",
+      "MffffffffffmnmmnnnomommnmmnnmnnmmmnmmmmM",
+      "MffffffffffnnmmmnmnomomnnmmmmnmmmnmmmnmM",
+      "MffffffffffmmmmmmnomonnmmmmmmmmmmmmmmnnM",
+      "MffffffffffmmnmmmnmomommnmnmmnmmmmmmmmmM",
+      "MffffffffffnmnmmmnomommmmmmnnmmmnmnmnmmM",
+      "MnmmmmmnnnnmmnmmmmmomonnmmmnnmmmmmmnmmmM",
+      "MmmnnmnnnmmnnmPPmmomomnnPPmmmmnmmmnnmnmM",
+      "MnmnnnmmPPmmmmmmmmmomommmnmmmnPPmnmmmnnM",
+      "MmnmmnmmnnmmmnmmnnonommmnmmnnmmmmnmmnmmM",
+      "MmmnnnmmmmmnnmnnnmmaanmmnmnmnmmnmmmnnmmM",
+      "MMMMMMMMMMMMMMMMMMMDDMMMMMMMMMMMMMMMMMMM"
+    ]
+  }
+}

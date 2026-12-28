@@ -1,0 +1,316 @@
+{
+  "id": "ch09_basement",
+  "name": "A basement",
+  "tileset": "interiors",
+  "music": [
+    {
+      "if": "vars.ch09_room == 3",
+      "id": null
+    },
+    {
+      "id": "ch09_basements"
+    }
+  ],
+  "ambient": null,
+  "battleBackground": "house_basement",
+  "followers": true,
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "variants": [
+    {
+      "if": "vars.ch09_room == 2",
+      "legend": {
+        ".": "tile_floor"
+      }
+    },
+    {
+      "if": "vars.ch09_room == 3",
+      "legend": {
+        ".": "wood_floor_dark"
+      }
+    }
+  ],
+  "legend": {
+    "T": "wall_black_top",
+    "B": "wall_black",
+    "f": "flyer_wall_a",
+    "h": "flyer_wall_b",
+    "j": "flyer_wall_c",
+    ".": "linoleum",
+    "s": "rug",
+    "k": "drum_riser",
+    "D": "stair_steps"
+  },
+  "spawn": {
+    "x": 8,
+    "y": 11,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "vars.ch09_room == 1 && !flags.ch09_house1",
+      "hint": "Walk up to the kid. Press Z to talk.",
+      "at": [
+        5,
+        9
+      ]
+    },
+    {
+      "if": "vars.ch09_room == 2 && !flags.ch09_house2",
+      "hint": "Walk up to the man with the watch. Press Z.",
+      "at": [
+        12,
+        9
+      ]
+    },
+    {
+      "if": "vars.ch09_room == 3",
+      "hint": null
+    },
+    {
+      "hint": "Walk down, up the stairs.",
+      "at": [
+        8,
+        13
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "out_1",
+      "type": "exit",
+      "x": 8,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_boulevard",
+        "x": 11,
+        "y": 21,
+        "facing": "down"
+      },
+      "condition": "vars.ch09_room == 1"
+    },
+    {
+      "id": "out_2",
+      "type": "exit",
+      "x": 8,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_boulevard",
+        "x": 19,
+        "y": 21,
+        "facing": "down"
+      },
+      "condition": "vars.ch09_room == 2"
+    },
+    {
+      "id": "out_3",
+      "type": "exit",
+      "x": 8,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_boulevard",
+        "x": 27,
+        "y": 21,
+        "facing": "down"
+      },
+      "condition": "vars.ch09_room == 3"
+    },
+    {
+      "id": "kit",
+      "type": "object",
+      "sprite": "obj_drumkit",
+      "x": 8,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_kit"
+    },
+    {
+      "id": "amp_a",
+      "type": "object",
+      "sprite": "obj_amp_guitar",
+      "x": 5,
+      "y": 4,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_amp"
+    },
+    {
+      "id": "amp_b",
+      "type": "object",
+      "sprite": "obj_amp_bass",
+      "x": 12,
+      "y": 4,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_amp"
+    },
+    {
+      "id": "house_kid",
+      "type": "npc",
+      "sprite": "house_kid",
+      "x": 5,
+      "y": 9,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_house1",
+      "condition": "vars.ch09_room == 1"
+    },
+    {
+      "id": "mike7",
+      "type": "npc",
+      "sprite": "mike_vii",
+      "x": 12,
+      "y": 9,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_house2",
+      "condition": "vars.ch09_room == 2"
+    },
+    {
+      "id": "clock",
+      "type": "object",
+      "sprite": "obj_wall_clock",
+      "x": 10,
+      "y": 2,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_look_clock",
+      "condition": "vars.ch09_room == 2"
+    },
+    {
+      "id": "table",
+      "type": "object",
+      "sprite": "obj_folding_table",
+      "x": 13,
+      "y": 11,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_merch",
+      "condition": "vars.ch09_room == 1"
+    },
+    {
+      "id": "shoes",
+      "type": "object",
+      "sprite": "obj_shoe_pile",
+      "x": 10,
+      "y": 11,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_shoes",
+      "condition": "vars.ch09_room == 1"
+    },
+    {
+      "id": "heads_a",
+      "type": "object",
+      "sprite": "obj_crowd_heads",
+      "x": 5,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_heads",
+      "condition": "!vars.ch09_room == 3"
+    },
+    {
+      "id": "heads_b",
+      "type": "object",
+      "sprite": "obj_crowd_heads",
+      "x": 9,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_look_heads",
+      "condition": "!vars.ch09_room == 3"
+    },
+    {
+      "id": "candle_a",
+      "type": "object",
+      "sprite": "obj_candle",
+      "x": 3,
+      "y": 5,
+      "w": 1,
+      "solid": true,
+      "condition": "vars.ch09_room == 3"
+    },
+    {
+      "id": "candle_b",
+      "type": "object",
+      "sprite": "obj_candle",
+      "x": 15,
+      "y": 5,
+      "w": 1,
+      "solid": true,
+      "condition": "vars.ch09_room == 3"
+    },
+    {
+      "id": "kool_cool",
+      "type": "npc",
+      "sprite": "kool_cool",
+      "x": 4,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_kool_after_cool",
+      "condition": "vars.ch09_room == 3 && flags.ch09_koolSigning"
+    },
+    {
+      "id": "kool_sunny",
+      "type": "npc",
+      "sprite": "kool_sunny",
+      "x": 7,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_kool_after_sunny",
+      "condition": "vars.ch09_room == 3 && flags.ch09_koolSigning"
+    },
+    {
+      "id": "kool_business",
+      "type": "npc",
+      "sprite": "kool_business",
+      "x": 10,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_kool_after_business",
+      "condition": "vars.ch09_room == 3 && flags.ch09_koolSigning"
+    },
+    {
+      "id": "kool_scream",
+      "type": "npc",
+      "sprite": "kool_scream",
+      "x": 13,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_kool_after_scream",
+      "condition": "vars.ch09_room == 3 && flags.ch09_koolSigning"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTT",
+      "BBBBBBBBBBBBBBBBBB",
+      "BBfhBBfBBBBhBBfjBB",
+      "BssssssskksssssssB",
+      "BssssssskksssssssB",
+      "BssssssssssssssssB",
+      "B................B",
+      "B................B",
+      "B................B",
+      "B................B",
+      "B................B",
+      "B................B",
+      "B................B",
+      "BBBBBBBBDDBBBBBBBB"
+    ]
+  }
+}
