@@ -39641,7 +39641,7 @@
       "walk left a",
       "walk left b",
       "sit (the armchair)",
-      "kick (a boot leaves her foot)"
+      "kick (a shoe leaves her foot)"
     ],
     "anims": [
       {
@@ -39762,6 +39762,126 @@
         "fps": 6,
         "repeat": 0,
         "flipX": false
+      }
+    ]
+  },
+  "shannon_bag": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 12,
+    "names": [
+      "down a",
+      "down b",
+      "up a",
+      "up b",
+      "left a",
+      "left b",
+      "walk down a",
+      "walk down b",
+      "walk up a",
+      "walk up b",
+      "walk left a",
+      "walk left b"
+    ],
+    "anims": [
+      {
+        "key": "shannon_bag_idle",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_bag_idle_down",
+        "frames": [
+          0,
+          1
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_bag_idle_up",
+        "frames": [
+          2,
+          3
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_bag_idle_left",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_bag_idle_right",
+        "frames": [
+          4,
+          5
+        ],
+        "fps": 2,
+        "repeat": -1,
+        "flipX": true
+      },
+      {
+        "key": "shannon_bag_walk_down",
+        "frames": [
+          0,
+          6,
+          0,
+          7
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_bag_walk_up",
+        "frames": [
+          2,
+          8,
+          2,
+          9
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_bag_walk_left",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "shannon_bag_walk_right",
+        "frames": [
+          4,
+          10,
+          4,
+          11
+        ],
+        "fps": 8,
+        "repeat": -1,
+        "flipX": true
       }
     ]
   },
@@ -40086,7 +40206,7 @@
       "walk left a",
       "walk left b",
       "sit (the armchair)",
-      "kick (a boot leaves her foot)"
+      "kick (a shoe leaves her foot)"
     ],
     "anims": [
       {
