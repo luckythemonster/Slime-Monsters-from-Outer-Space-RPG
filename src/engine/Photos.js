@@ -65,6 +65,7 @@ export function photoOf(photos, data, chapter) {
     wall: def.wall || '#24386c',
     floor: def.floor || '#141018',
     dog: !!def.dog,
+    flash: def.flash || null, // a white flash with this sound, where the others go dark for a shutter
     who: def.who.map((w) => ({
       id: w.id,
       sheet: w.sheet || (chars[w.id] && chars[w.id].sprite) || w.id,

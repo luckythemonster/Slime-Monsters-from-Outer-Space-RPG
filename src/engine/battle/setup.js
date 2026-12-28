@@ -11,7 +11,7 @@ import { BATTLE_SCRIPTS } from './scripts/index.js';
 import { noteShow } from '../Zine.js';
 import { ensureCovers, learnCover } from '../Covers.js';
 import { chainOf, chainFx, notePlayed } from '../Weld.js';
-import { STAT_KEYS, EQUIP_SLOTS, levelStats } from '../Party.js';
+import { STAT_KEYS, slotsOf, levelStats } from '../Party.js';
 
 // The stat list and the level→base-stats rule live in Party.js (one source of truth); re-exported
 // here because the battle tests and BattleScene import them from the bridge.
@@ -34,7 +34,7 @@ export const STATE_LOCKS = [
 export function equipBonus(equipment, equip = {}) {
   const out = { bonus: {}, immune: [], hit100: false, noCrit: false, freq: null, onHit: null, toonPerAction: 0, selfOutOfTune: 0 };
   for (const k of STAT_KEYS) out.bonus[k] = 0;
-  for (const slot of EQUIP_SLOTS) {
+  for (const slot of slotsOf(equip, equipment)) {
     const eq = equip && equip[slot] ? equipment[equip[slot]] : null;
     if (!eq) continue;
     for (const k of STAT_KEYS) out.bonus[k] += (eq.bonus && eq.bonus[k]) || 0;

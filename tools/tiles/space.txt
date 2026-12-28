@@ -1354,3 +1354,307 @@ eeeHHkeeeHHkeeee
 eeeekeeeeHHkeeee
 eeeeeweeeekeeeee
 eeeeeeeeeeeeeeee
+
+tile shuttle_floor:
+solid: false
+tCCCtCCCtCCCtCCt
+CCCCCCCCCCCCCCCt
+CCtCCCtCCCtCCCtt
+CCCCCCCCCCCCCCCt
+tCCCtCCCtCCCtCCt
+CCCCCCCCCCCCCCCt
+CCtCCCtCCCtCCCtt
+CCCCCCCCCCCCCCCt
+tCCCtCCCtCCCtCCt
+CCCCCCCCCCCCCCCt
+CCtCCCtCCCtCCCtt
+CCCCCCCCCCCCCCCt
+tCCCtCCCtCCCtCCt
+CCCCCCCCCCCCCCCt
+CCtCCCtCCCtCCCtt
+tttttttttttttttt
+
+tile shuttle_wall:
+solid: true
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+
+tile shuttle_window:
+solid: true
+wwwwwwwwwwwwwwww
+LLmmmmmmmmmmmmLL
+LLmaaaaaaaaaamLL
+LLmeeeeeeeNeemLL
+LLmeeweeeeeeemLL
+LLmeeeeeeeeeemLL
+LLmeeeeeeeeeNmLL
+LLmeeeeeweeeemLL
+LLmeeeeeeeeeemLL
+LLmmmmmmmmmmmmLL
+LLLLLLLLLLLLLLLL
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+
+tile shuttle_cork:
+solid: true
+wwwwwwwwwwwwwwww
+hhhhhhhhhhhhhhhh
+htttttttttttttth
+httwrwwtttttttth
+httwwwwttyryytth
+httwwwwttyyyytth
+httttttttyyyytth
+htttwwwttyyyytth
+htttwwwtttttttth
+htttttttttttttth
+hhhhhhhhhhhhhhhh
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+
+tile shuttle_counter:
+solid: true
+wwwwwwwwwwwwwwww
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+LLLLLLLLLLLLLLLL
+JJJJJJJJJJJJJJJJ
+jjjjjjjjjjjjjjjj
+jjjjjjjLLjjjjjjj
+jjjjjjjLLjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+
+tile armory_floor:
+solid: false
+ssssssssssssssss
+smddddddsmdddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+ssssssssssssssss
+smddddddsmdddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+
+tile armory_floor_b:
+solid: false
+ssssssssssssssss
+smddddddsmdddddd
+sdddddddsddddddd
+sddsssddsddddddd
+sdddddddsdddsddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+ssssssssssssssss
+smddddddsmdddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddmmddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+
+tile armory_sticker:
+solid: false
+ssssssssssssssss
+smddddddsmdddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddoooooooodddd
+sdddoyyyyyyodddd
+sdddokkkkkkodddd
+sdddoyyyyyyodddd
+ssssokkkkyyossss
+smddoyyyyyyodddd
+sdddoooooooodddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+
+tile armory_half:
+solid: false
+ssssssssssssssss
+smddddddsmdddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdddddddsddddddd
+sdsddddsssdddsdd
+ssesssseeesssess
+esedddeeeeddseed
+eeedsseeeesdeeed
+eeedeeeeeeeseees
+eeeseeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile armory_edge:
+solid: true
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+mmmmmmmmmmmmmmmm
+dddddddddddddddd
+dddddddddddddddd
+dddddddddddddddd
+ssssssssssssssss
+eeseeeeseeeeseee
+eeseeeeseeeeseee
+eeseeeeseeeeseee
+eeseeeeseeeeseee
+eeseeeeseeeeseee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeee
+
+tile armory_wall:
+solid: true
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+
+tile armory_wall_sign:
+solid: true
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mLLmmmmmmmmmmLLL
+mLLmwwwwwwwwmLLL
+mLLmwjjjjjjwmLLL
+mLLmwwwwwwwwmLLL
+mLLmwjjjjwwwmLLL
+mLLmmmmmmmmmmLLL
+mLLLLLLLLLLLLLLL
+mLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+
+tile armory_wall_vent:
+solid: true
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+mLLLLLLLLLLLLLLL
+mLLddddddddddLLL
+mLLdssssssssdLLL
+mLLddddddddddLLL
+mLLdssssssssdLLL
+mLLddddddddddLLL
+mLLdssssssssdLLL
+mLLddddddddddLLL
+mLLddddddddddLLL
+mLLLLLLLLLLLLLLL
+mmmmmmmmmmmmmmmm
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+jjjjjjjjjjjjjjjj
+
+tile armory_wall_top:
+solid: true
+dddddddddddddddd
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+kkkkkkkkkkkkkkkk
+kkkkkkkkkkkkkkkk
+
+tile vault_floor:
+solid: false
+JJJJJJJJJJJJJJJJ
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+JaaaaaaaJaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+Jaaaaaaaaaaaaaaa
+
+tile vault_line:
+solid: false
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+Jaaayyyyaaaayyyy
+yaaaayyyyaaaayyy
+yyaaaayyyyaaaayy
+yyyaaaayyyyaaaay
+yyyyaaaayyyyaaaa
+Jyyyyaaaayyyyaaa
+Jayyyyaaaayyyyaa
+Jaayyyyaaaayyyya
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa

@@ -35,6 +35,29 @@ export function isCovered(state, mapDef, x, y) {
 /** Open void inside a gap: where a drone can be, and nobody else. */
 export const isOpenGap = (state, mapDef, x, y) => !!gapAt(mapDef, x, y) && !isCovered(state, mapDef, x, y);
 
+/** True while some of a gap is still open. */
+export const gapOpen = (state, mapDef, id) => {
+  const g = gapsOf(mapDef).find((q) => q.id === id);
+  if (!g) return false;
+  for (let x = g.x0; x <= g.x1; x++) if (!isCovered(state, mapDef, x, g.y)) return true;
+  return false;
+};
+
+/** Both ends of every open stretch, `[{ x, y, dir }]`: the tile a clause would start in, and the way it would go. */
+export function gapEnds(state, mapDef) {
+  const ends = [];
+  for (const g of gapsOf(mapDef)) {
+    for (let x = g.x0; x <= g.x1; x++) {
+      if (isCovered(state, mapDef, x, g.y)) continue;
+      let to = x;
+      while (to < g.x1 && !isCovered(state, mapDef, to + 1, g.y)) to += 1;
+      ends.push({ x, y: g.y, dir: 1 }, { x: to, y: g.y, dir: -1 });
+      x = to;
+    }
+  }
+  return ends;
+}
+
 /** Lucky is who shouts, from the first drone on. */
 export function canShout(state) {
   const m = state && state.party ? state.party.members[0] : null;

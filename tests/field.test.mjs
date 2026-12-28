@@ -33,7 +33,8 @@ import { lyricChoices, lyricOf, writeLyric, lyricsPage } from '../src/engine/Lyr
 import { longboxPage } from '../src/engine/Longbox.js';
 import { plateFor, defaultOrder, validOrder, writeSetlist, setlistOf, songOfRound } from '../src/engine/Setlist.js';
 import { bankOf, clauseOf, learnClause, pastDue, twoRows } from '../src/engine/Terms.js';
-import { BreathClock, blocksOf, breathNow, canShout, gapsOf, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../src/engine/Clause.js';
+import { BreathClock, blocksOf, breathNow, canShout, gapEnds, gapsOf, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../src/engine/Clause.js';
+import { nextFor } from '../src/engine/NextLine.js';
 import { mapSize } from '../src/engine/MapLoader.js';
 import { ensureCrateVars, crateView, sawRecords, keepRecord, crateCount } from '../src/engine/Crates.js';
 import { DIAL_SETS, dialValue, KNOCK_STEP_MS, KNOCK_WINDOW, knockAt, knockMatches, SECTION_13_SAVES, countSave, breakSaveRun, parseClock, isEightFiftyOne, ITEM_NO, jukeboxRows, BASS_BAND, BASS_OTHER } from '../src/engine/Secrets.js';
@@ -646,7 +647,7 @@ group('the band photo', (check) => {
   const peek = peekPhotos(raw);
   check(peek.ch1.wear.lucky.wear === 'x' && peek.ch2 && !peek.ch3, 'a page that is peeked at shows what it holds and what its flags say');
   check(new Set(data.photos.photos.map((p) => p.by)).size === data.photos.photos.length && data.photos.photos.every((p) => p.by && p.by.length <= 32 && !/lucky|phoenix|diego|sticky|bajonka|mom/i.test(p.by)), 'every photo is taken by a different stranger, never the band');
-  for (const p of data.photos.photos) check(p.caption.length <= 16 && p.who.length >= 1 && p.who.length <= 4, `photo ${p.chapter}: a caption that fits and four people at most`);
+  for (const p of data.photos.photos) check(p.caption.length <= 16 && p.who.length >= 1 && p.who.length <= 5, `photo ${p.chapter}: a caption that fits and five people at most`);
 });
 
 group('crate digging', (check) => {
@@ -692,13 +693,13 @@ group('the setlist', (check) => {
 group('the longbox', (check) => {
   const data = { ...gameData, longbox: readJson('longbox.json') };
   const st = state();
-  check(!longboxPage(st, data).any && longboxPage(st, data).issues.length === 0 && longboxPage(st, data).total === 6, 'a new game has an empty box, and six issues are drawn');
+  check(!longboxPage(st, data).any && longboxPage(st, data).issues.length === 0 && longboxPage(st, data).total === 7, 'a new game has an empty box, and seven issues are drawn');
   st.flags.ch1Complete = true;
   check(longboxPage(st, data).issues.map((i) => i.issue).join() === '1' && longboxPage(st, data).issues[0].title === 'COAGULATION', 'Chapter 1 ends and Issue 1 is in the box');
   st.flags.ch3Complete = true;
   check(longboxPage(st, data).issues.map((i) => i.issue).join() === '1,3', 'an issue is in the box by its own chapter, in order');
-  for (const n of [2, 4, 5, 6, 7]) st.flags[`ch${n}Complete`] = true;
-  check(longboxPage(st, data).issues.map((i) => i.cover).join() === 'longbox_1,longbox_2,longbox_3,longbox_4,longbox_5,longbox_6', 'six chapters, six covers, and none for a chapter that is not drawn');
+  for (const n of [2, 4, 5, 6, 7, 8]) st.flags[`ch${n}Complete`] = true;
+  check(longboxPage(st, data).issues.map((i) => i.cover).join() === 'longbox_1,longbox_2,longbox_3,longbox_4,longbox_5,longbox_6,longbox_7', 'seven chapters, seven covers, and none for a chapter that is not drawn');
   check(longboxPage(state(), {}).any === false, 'no data, no box');
 });
 
@@ -787,6 +788,30 @@ group('terms: Breath on the map', (check) => {
   check(clock.tick(500, true, L, terms.riffs) && L.breath === 3, 'a second of standing still is a point');
   for (let i = 0; i < 20; i++) clock.tick(1000, true, L, terms.riffs);
   check(L.breath === null, 'up to full, and then it is null again');
+});
+
+group('terms: the field says which way to walk, a bridge at a time', (check) => {
+  const maps = Object.fromEntries(readdirSync(path.join(DATA, 'maps')).map((f) => [f.replace('.json', ''), { ...readJson(path.join('maps', f)), id: f.replace('.json', '') }]));
+  const map = maps.ch07_field;
+  const s = new GameState(gameData, null).newGame();
+  s.map = 'ch07_field';
+  for (const f of ['termsOn', 'saved', 'cartridge', 'across', 'list']) s.set(`flags.ch07_${f}`, true);
+  const next = () => nextFor(map, s);
+  check(/cross east, go up/.test(next().hint) && next().at.join() === '36,4', `the neck, by the way there (${next().hint})`);
+  s.vars.clauses = { ch07_field: { north: [{ id: 'resemblance', x: 26, n: 10, dir: 1 }] } };
+  check(next().at.join() === '20,4', `then the neck itself (${next().hint})`);
+  s.flags.ch07_neck = true;
+  check(next().at.join() === '13,15', `the circle: the edge to shout from (${next().hint})`);
+  s.vars.clauses.ch07_field.home_w = [{ id: 'void_where', x: 7, n: 6, dir: -1 }];
+  check(next().at.join() === '1,14', `then the lane (${next().hint})`);
+  for (const [id, m] of Object.entries(maps)) for (const e of m.next || []) if (e.gap) check(gapsOf(m).some((g) => g.id === e.gap), `${id}: NEXT names a gap that is there (${e.gap})`);
+  // The marks: both ends of what is open, and a pier moves one of them.
+  const ends = (g) => gapEnds(s, map).filter((q) => q.y === g.y && q.x >= g.x0 && q.x <= g.x1).map((q) => `${q.x}:${q.dir}`).join(' ');
+  const east = gapsOf(map).find((g) => g.id === 'home_e');
+  check(ends(east) === '29:1 35:-1', `an open gap is marked at both ends (${ends(east)})`);
+  s.vars.clauses.ch07_field.home_e = [{ id: 'not_for_resale', x: 29, n: 4, dir: 1 }];
+  check(ends(east) === '33:1 35:-1', `and from the end of a pier (${ends(east)})`);
+  check(ends(gapsOf(map).find((g) => g.id === 'north')) === '', 'a bridge is not marked');
 });
 
 group('terms: every gap can be crossed with the smallest bank', (check) => {

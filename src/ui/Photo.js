@@ -89,7 +89,7 @@ export class PhotoCard {
       const later = (delay, fn) => { this.timers.push(ui.time.delayedCall(delay, fn)); };
       const click = () => {
         if (this.state !== 'open') return;
-        sfx('shutter');
+        sfx(photo.flash || 'shutter');
         const { w, h } = photoSize(photo);
         const scale = w * 2 <= SCREEN_W - 16 ? 2 : 1;
         const print = drawPhoto(ui, Math.round((SCREEN_W - w * scale) / 2), Math.round((SCREEN_H - h * scale) / 2), photo, { scale, depth: DEPTH.CAPTION + 1 });
@@ -101,13 +101,13 @@ export class PhotoCard {
           this.parts.push(line);
         }
         this.shown = true;
-        if (!instant) ui.flash(120);
+        if (!instant) ui.flash(photo.flash ? 420 : 120);
         later(instant ? INSTANT_HOLD_MS : Math.max(0, ms | 0), () => this._close(instant ? 0 : FADE_MS));
       };
       if (instant) { click(); return; }
       rect.setAlpha(0);
       ui.tweens.add({ targets: rect, alpha: 1, duration: FADE_MS });
-      later(FADE_MS + DARK_MS, click);
+      later(photo.flash ? 0 : FADE_MS + DARK_MS, click); // a badge camera does not wait for anybody
     });
   }
 

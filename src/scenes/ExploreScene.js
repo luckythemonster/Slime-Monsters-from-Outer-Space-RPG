@@ -22,6 +22,7 @@ import { BeamField } from '../engine/Beams.js';
 import { Chatter, current as currentChatter } from '../engine/Chatter.js';
 import { BreathClock, blocksOf, breathMax, breathNow, canShout, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../engine/Clause.js';
 import { clauseOf, termsOn } from '../engine/Terms.js';
+import { GapMarks } from '../ui/GapMarks.js';
 import { CLAUSE_INK, clauseBlock, clauseFloor, clauseRest } from '../ui/ClauseArt.js';
 import { GapGlints, PUDDLE_FLAG, PUDDLE_SHEET, canPour, isGap, isPuddle } from '../engine/Puddle.js';
 import { readMs } from '../ui/theme.js';
@@ -37,6 +38,8 @@ const SHAKE_PX = [[0.01, 1], [0.02, 2], [0.03, 4], [0.04, 6]];
 /** What a word sounds like when it lands, unless the script names a sound (`sfx`). */
 /** A word lying on the floor: over the deco, under every pair of feet. */
 const LANDED_DEPTH = DEPTH.DECO + 0.5;
+/** A clause on the ground is scenery, and dimmer than one that is a bridge. */
+const LYING_ALPHA = 0.45;
 /** What Lucky looks like shouting, on the map. */
 const SCREAM_SHEET = 'lucky_scream';
 const landedId = (w) => `${w.word}@${w.x},${w.y}`;
@@ -104,6 +107,7 @@ export default class ExploreScene extends Phaser.Scene {
     /** The puddle (engine/Puddle.js): the shape the player's sheet shows, and the twinkle on the map's gaps. */
     this.puddleForm = false;
     this.gapGlints = new GapGlints(this);
+    this.gapMarks = new GapMarks(this);
     /** Clauses that have been shouted into the map's gaps (engine/Clause.js), and the clock Breath comes back on. */
     this.clauseBlocks = [];
     this.breathClock = new BreathClock();
@@ -212,6 +216,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.hints) this.hints.destroy();
     if (this.nextLine) this.nextLine.destroy();
     this.gapGlints.destroy();
+    this.gapMarks.destroy();
     this.clearClauses();
     if (this.beams) { this.beams.destroy(); this.beams = null; }
     if (this.lean) { this.lean.destroy(); this.lean = null; }
@@ -721,7 +726,7 @@ export default class ExploreScene extends Phaser.Scene {
   lyingClause({ id, x, y }) {
     const c = clauseOf(this.gameData, id);
     const box = clauseBlock(this, 0, 0, c ? c.text : id);
-    box.setPosition(Math.round(x * TILE + TILE / 2 - box.blockW / 2), y * TILE + TILE - box.blockH).setDepth(LANDED_DEPTH);
+    box.setPosition(Math.round(x * TILE + TILE / 2 - box.blockW / 2), y * TILE + TILE - box.blockH).setDepth(LANDED_DEPTH).setAlpha(LYING_ALPHA);
     return box;
   }
 
@@ -768,7 +773,7 @@ export default class ExploreScene extends Phaser.Scene {
     audioCall('sfx', 'thud');
     this.shake(scaleMs(160), 0.01);
     const key = `clause:${id}@${x},${y}`;
-    if (((this.mapDef && this.mapDef.lying) || []).some((l) => l.id === id && l.x === x && l.y === y) && !this.landed.has(key)) { box.fell = true; this.landed.set(key, box); } else box.destroy();
+    if (((this.mapDef && this.mapDef.lying) || []).some((l) => l.id === id && l.x === x && l.y === y) && !this.landed.has(key)) { box.fell = true; this.landed.set(key, box); this.tweens.add({ targets: box, alpha: LYING_ALPHA, delay: scaleMs(900), duration: scaleMs(900) }); } else box.destroy();
   }
 
   spawnEntity(def) {
@@ -949,12 +954,17 @@ export default class ExploreScene extends Phaser.Scene {
   /** CONFIRM at the edge of a gap, or at the end of a pier: the bank, and what is said goes solid. */
   shoutInto() {
     if (this.solo || !canShout(this.state)) return false;
-    const p = this.player;
-    const taken = (x, y) => [...this.entities.values()].some((e) => e !== p && e.solid && e.occupies(x, y));
-    const spot = shoutAt(this.state, this.mapDef, p.tileX, p.tileY, p.facing, taken);
+    const spot = this.shoutSpot();
     if (!spot) return false;
     this.shout(spot);
     return true;
+  }
+
+  /** Where a clause shouted from here would go, or null (engine/Clause.js `shoutAt`). */
+  shoutSpot() {
+    const p = this.player;
+    const taken = (x, y) => [...this.entities.values()].some((e) => e !== p && e.solid && e.occupies(x, y));
+    return shoutAt(this.state, this.mapDef, p.tileX, p.tileY, p.facing, taken);
   }
 
   async shout(spot) {
@@ -1143,6 +1153,8 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.nextLine) this.nextLine.update(time, inControl && !this.solo);
     this.breathClock.tick(delta, inControl && !this.player.moving, termsOn(this.state.flags) ? this.state.party.get('lucky') : null, this.gameData.riffs);
     this.gapGlints.update(time, inControl && !this.solo && !isPuddle(this.state) && canPour(this.state));
+    const shouts = inControl && !this.solo && canShout(this.state);
+    this.gapMarks.update(time, shouts, shouts && !this.player.moving && !!this.shoutSpot());
     if (this.chatter) this.chatter.update(delta, inControl);
     this.updateUnderBox(inControl);
     if (this.beams) this.beams.update(delta, inControl);

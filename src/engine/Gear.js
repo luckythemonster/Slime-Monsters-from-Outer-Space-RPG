@@ -16,6 +16,9 @@ export function gearRoot(manifest, sheet) {
   return (entry && (entry.wears || entry.of)) || sheet;
 }
 
+/** The same piece a mark up (`hubcap_guitar_ii`) is drawn as the first one until somebody draws it its own. */
+export const firstMark = (id) => String(id).replace(/_(ii|iii|iv)$/, '');
+
 /**
  * The layer sheets for an equip map on a sheet, in draw order.
  * @param {object} manifest assets/generated/manifest.json
@@ -28,7 +31,8 @@ export function gearLayers(manifest, sheet, equip) {
   const root = gearRoot(manifest, sheet);
   const out = [];
   for (const slot of DRAW_ORDER) {
-    const key = equip[slot] ? `${root}__${equip[slot]}` : null;
+    const own = equip[slot] ? `${root}__${equip[slot]}` : null;
+    const key = own && !manifest[own] ? `${root}__${firstMark(equip[slot])}` : own;
     if (key && manifest[key] && manifest[key].layerOf === root) out.push(key);
   }
   return out;

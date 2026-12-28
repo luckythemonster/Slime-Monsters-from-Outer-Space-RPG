@@ -1,0 +1,245 @@
+{
+  "id": "ch07_shuttle",
+  "name": "The Committee's shuttle",
+  "tileset": "space",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "space",
+  "overlay": {
+    "color": "#0a1030",
+    "alpha": 0.55,
+    "condition": "flags.ch07_dim"
+  },
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge",
+    "o": "shuttle_floor",
+    "q": "shuttle_wall",
+    "n": "shuttle_window",
+    "k": "shuttle_cork",
+    "u": "shuttle_counter"
+  },
+  "layers": {
+    "ground": [
+      "....................",
+      ".qqqnqqnqqnqqkkqqqq.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooouuuu.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".oooooooooooooooooo.",
+      ".qqqqqqqqooqqqqqqqq.",
+      "...................."
+    ]
+  },
+  "spawn": {
+    "x": 10,
+    "y": 11,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "!flags.ch07_readIt",
+      "hint": null
+    },
+    {
+      "hint": "Initial something you've read.",
+      "at": [
+        14,
+        9
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "shut_door",
+      "type": "object",
+      "x": 9,
+      "y": 12,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_shuttle_door"
+    },
+    {
+      "id": "whiteboard",
+      "type": "object",
+      "sprite": "obj_whiteboard",
+      "x": 1,
+      "y": 3,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_whiteboard"
+    },
+    {
+      "id": "cork",
+      "type": "object",
+      "x": 13,
+      "y": 1,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_corkboard"
+    },
+    {
+      "id": "sandwiches",
+      "type": "object",
+      "sprite": "obj_sandwiches",
+      "x": 16,
+      "y": 4,
+      "solid": true,
+      "w": 2,
+      "script": "ch07_sandwiches",
+      "condition": "!flags.ch07_readIt"
+    },
+    {
+      "id": "chair_0",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 3,
+      "y": 5,
+      "solid": true,
+      "script": "ch07_chair"
+    },
+    {
+      "id": "chair_1",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 5,
+      "y": 5,
+      "solid": true,
+      "script": "ch07_chair"
+    },
+    {
+      "id": "chair_2",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 7,
+      "y": 5,
+      "solid": true,
+      "script": "ch07_chair"
+    },
+    {
+      "id": "chair_4",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 3,
+      "y": 8,
+      "solid": true,
+      "script": "ch07_chair"
+    },
+    {
+      "id": "chair_5",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 5,
+      "y": 8,
+      "solid": true,
+      "script": "ch07_chair"
+    },
+    {
+      "id": "chair_6",
+      "type": "object",
+      "sprite": "obj_folding_chair",
+      "x": 7,
+      "y": 8,
+      "solid": true,
+      "script": "ch07_chair"
+    },
+    {
+      "id": "clock",
+      "type": "object",
+      "sprite": "obj_wall_clock",
+      "x": 12,
+      "y": 1,
+      "solid": true
+    },
+    {
+      "id": "shannon_in",
+      "type": "npc",
+      "sprite": "shannon",
+      "x": 17,
+      "y": 9,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch07_shannon_in"
+    },
+    {
+      "id": "promoter",
+      "type": "npc",
+      "sprite": "npc_promoter",
+      "x": 11,
+      "y": 4,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch07_promoter"
+    },
+    {
+      "id": "mike",
+      "type": "npc",
+      "sprite": "mike_v",
+      "x": 11,
+      "y": 7,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch07_mike"
+    },
+    {
+      "id": "window",
+      "type": "object",
+      "x": 10,
+      "y": 1,
+      "solid": true,
+      "script": "ch07_window"
+    },
+    {
+      "id": "window_b",
+      "type": "object",
+      "x": 7,
+      "y": 1,
+      "solid": true,
+      "script": "ch07_window"
+    },
+    {
+      "id": "window_c",
+      "type": "object",
+      "x": 4,
+      "y": 1,
+      "solid": true,
+      "script": "ch07_window"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 14,
+      "y": 9,
+      "facing": "left",
+      "script": "ch07_save_shuttle",
+      "condition": "flags.ch07_readIt"
+    },
+    {
+      "id": "bajonka_waits",
+      "type": "npc",
+      "sprite": "bajonka",
+      "x": 14,
+      "y": 9,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch07_dog_straight",
+      "condition": "!flags.ch07_readIt"
+    }
+  ]
+}

@@ -13,6 +13,8 @@ Everything story for Chapter 7 lives here: the beats, the build plan, the sidequ
    On the map it is the same: with no guitar, Lucky's field verb is to shout a clause across a gap and walk over it. A longer clause is a longer bridge and costs more Breath. The blocks stay where they land. *(canon, Lucky: clauses you can stand on; staging is proposal)*
 3. Sticky's parts list: an osmium neck (a crushed Alibi drum machine), plasma-jet strings, laser-bomb pickups, the rusted hubcap of the old van. The van is dead; nobody says it.
 4. Phoenix plays four synth notes that aren't a bassline. "That's a song, man." / "My brain thinks it's a mistake." They keep playing. *(new)* The song finishes in Chapter 12 — on a bass. *(canon, Lucky)*
+   The strings and the pickups are in the Vanguard's armory. Its door opens for a professional, so Phoenix is Cyan for one
+   minute, and Lucky counts. The vault is kept by LOSS PREVENTION, an empty suit of armor: "Do you have a receipt?" *(new)*
 5. *Boss.* The hubcap guitar is born mid-fight. It is ugly. Lucky loves it.
 6. The Promoter's shuttle: "This isn't a rescue. It's an onboarding." *(new)* With a crew to feed, Lucky takes the clipboard — and reads it. Every page. Shannon: "You read it this time." Intel: Laserstein's transponder — Planet California. From here Bajonka's save prompt has a fourth option: READ. *(canon, Lucky; see `docs/chapters/CH10_BRIEF.md`, "The rider")*
 
@@ -35,7 +37,7 @@ Everything story for Chapter 7 lives here: the beats, the build plan, the sidequ
 | Ch | Sidequest | What you do | Pays |
 |---|---|---|---|
 | 7 | LOST AND FOUND | Disc 1 is floating in the debris: the toaster with the tally, the merch table, the Toll Booth, the hydrant. Each one is SCRAP or a clause for the word bank. | SCRAP; clauses |
-| 7 | SCENE STUDY | Shannon blocks a fight and the band wins it in her order or not at all. She leaves in Chapter 8, so it goes here. | the chop fight |
+| 7 | SCENE STUDY | Shannon blocks a fight and the band wins it in her order or not at all. A slip by the SETLIST has the order; a drone stays down only for the next name on it. Losing it is "We lost the light. Again?" *(new)* She leaves in Chapter 8, so it goes here. | the chop fight |
 
 **ANSWERS TO 'NO.'** The cat's stop in this chapter. The thread is in the bible, "Sidequests".
 

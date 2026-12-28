@@ -62,9 +62,11 @@ export const termsOn = (flags) => !!(flags && flags[TERMS_FLAG]);
 /** How many clauses one line holds. */
 export const lineMax = (flags) => (flags && flags[NOTWITHSTANDING_FLAG] ? 3 : 2);
 
+/** VOICE nodes that are always on, and so have no riff to say which branch they are. */
+const VOICE_PASSIVES = ['boilerplate'];
 /** The VOICE nodes among a member's nodes. `riffs` is riffs.json: a riff on the voice branch names its node. */
 export function voiceNodes(nodes, riffs) {
-  return (nodes || []).filter((n) => Object.values(riffs || {}).some((r) => r.node === n && r.branch === 'voice')).length;
+  return (nodes || []).filter((n) => VOICE_PASSIVES.includes(n) || Object.values(riffs || {}).some((r) => r.node === n && r.branch === 'voice')).length;
 }
 export const maxBreath = (nodes, riffs) => BREATH.base + BREATH.perNode * voiceNodes(nodes, riffs);
 

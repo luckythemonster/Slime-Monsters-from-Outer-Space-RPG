@@ -80,7 +80,7 @@
   "next": [
     {
       "if": "vars.ch07_lost >= 4 && !flags.ch07_neck",
-      "hint": "The neck is north of the forge."
+      "hint": "The neck: from the forge, cross east, then go up."
     },
     {
       "if": "vars.ch07_lost < 4 || flags.ch07_neck",

@@ -15,7 +15,8 @@ export const CHAPTERS = [
   { n: 4, title: 'Battle of the Bands', completeFlag: 'ch4Complete', entry: 'ch04_start' },
   { n: 5, title: 'The Acoustic Embargo', completeFlag: 'ch5Complete', entry: 'ch05_start' },
   { n: 6, title: 'Planets Collide', completeFlag: 'ch6Complete', entry: 'ch06_start' },
-  { n: 7, title: 'The Luthier of Debris', completeFlag: 'ch7Complete', entry: 'ch07_start', stub: true, ends: 'ch07_part_one' },
+  { n: 7, title: 'The Luthier of Debris', completeFlag: 'ch7Complete', entry: 'ch07_start' },
+  { n: 8, title: 'The Golem\'s Grief', completeFlag: 'ch8Complete', entry: 'ch08_start', stub: true },
 ];
 
 /** The chapter record for a number, or undefined. */

@@ -19,6 +19,15 @@ export const STAT_KEYS = ['hp', 'amp', 'atk', 'def', 'spd', 'lck'];
  * instrument (docs/PROGRESSION.md "Equipment"). Saves made before save version 2 had one `accessory` slot.
  */
 export const EQUIP_SLOTS = ['instrument', 'rig', 'wear', 'sticker'];
+/** An instrument welded to Mark II has room for a second sticker (`"stickers": 2`). The key is on `equip` only then. */
+export const SECOND_STICKER = 'sticker2';
+/** The slots a member has with what they are holding: the four, and the second sticker on a Mark II. */
+export function slotsOf(equip, equipment) {
+  const inst = equip && equip.instrument ? (equipment || {})[equip.instrument] : null;
+  return inst && inst.stickers > 1 ? [...EQUIP_SLOTS, SECOND_STICKER] : EQUIP_SLOTS;
+}
+/** What goes in a slot: a piece's own `slot`. The second sticker takes a sticker. */
+export const slotKind = (slot) => (slot === SECOND_STICKER ? 'sticker' : slot);
 const EMPTY_EQUIP = () => ({ instrument: null, rig: null, wear: null, sticker: null });
 /** The first level that pays a chop (a skill point for the PRACTICE page). */
 export const CHOPS_FROM_LEVEL = 9;
@@ -151,7 +160,7 @@ export class Party {
   equipBonus(member) {
     const bonus = {};
     for (const k of STAT_KEYS) bonus[k] = 0;
-    for (const slot of EQUIP_SLOTS) {
+    for (const slot of slotsOf(member.equip, this.equipment)) {
       const eq = member.equip && member.equip[slot] ? this.equipment[member.equip[slot]] : null;
       if (!eq || !eq.bonus) continue;
       for (const k of STAT_KEYS) bonus[k] += eq.bonus[k] || 0;
@@ -264,12 +273,13 @@ export class Party {
   }
 
   /** Equip an item id into its slot (returns the previously equipped id or null). */
-  equip(id, itemId) {
+  equip(id, itemId, slot = null) {
     const m = this.get(id);
     const eq = this.equipment[itemId];
     if (!m || !eq) throw new Error(`Party.equip: bad member/equipment ${id}/${itemId}`);
-    const prev = m.equip[eq.slot] || null;
-    m.equip[eq.slot] = itemId;
+    const at = slot || eq.slot;
+    const prev = m.equip[at] || null;
+    m.equip[at] = itemId;
     return prev;
   }
 

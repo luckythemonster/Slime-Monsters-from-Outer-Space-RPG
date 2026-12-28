@@ -68,6 +68,20 @@
             "name": "Drop Tune",
             "riff": "drop_tune",
             "help": "7 AMP. POW 150. Counts as HIGH and LOW, whichever is better."
+          },
+          {
+            "id": "plasma_strings",
+            "tier": 3,
+            "name": "Plasma Strings",
+            "riff": "plasma_strings",
+            "help": "10 AMP. POW 180. The target's DEF is down a quarter for 3 rounds."
+          },
+          {
+            "id": "laser_bomb",
+            "tier": 3,
+            "name": "Laser Bomb",
+            "riff": "laser_bomb",
+            "help": "12 AMP. All enemies, POW 170, 30% DAZED."
           }
         ]
       },
@@ -104,6 +118,20 @@
             "name": "Hum",
             "riff": "hum",
             "help": "Free. POW 60 on all enemies, and Lucky gets 3 AMP. Makes no noise."
+          },
+          {
+            "id": "boilerplate",
+            "tier": 3,
+            "name": "Boilerplate",
+            "passive": "boilerplate",
+            "help": "Always on. A line of three words or more hits every enemy, at three fifths."
+          },
+          {
+            "id": "second_verse",
+            "tier": 3,
+            "name": "Second Verse",
+            "riff": "second_verse",
+            "help": "Repeats Lucky's last VOICE riff at half cost."
           }
         ]
       },
@@ -156,6 +184,20 @@
             "name": "Biomass",
             "riff": "biomass",
             "help": "7 AMP. Lucky heals 30% and sheds every status."
+          },
+          {
+            "id": "angry_cat",
+            "tier": 3,
+            "name": "Angry Cat",
+            "passive": "angry_cat",
+            "help": "Always on. While BRISTLING, Lucky answers every hit at POW 100."
+          },
+          {
+            "id": "coagulate",
+            "tier": 3,
+            "name": "Coagulate",
+            "riff": "coagulate",
+            "help": "12 AMP. Somebody who is down gets up at 40% HP, coated."
           }
         ]
       }
@@ -194,6 +236,20 @@
             "name": "Security Deposit",
             "riff": "security_deposit",
             "help": "6 AMP. Pay up to $5 for POW 60 a dollar."
+          },
+          {
+            "id": "root_fifth",
+            "tier": 3,
+            "name": "Root, Fifth",
+            "passive": "root_fifth",
+            "help": "Always on. Once a round, POW 60 after a bandmate's riff."
+          },
+          {
+            "id": "low_end",
+            "tier": 3,
+            "name": "Low End",
+            "passive": "low_end",
+            "help": "Always on. After a LOW riff, the next HIGH or NOISE hit does 15% more."
           }
         ]
       },
@@ -230,15 +286,58 @@
             "name": "Officially",
             "riff": "officially",
             "help": "8 AMP. Every status on everyone ends, friend and enemy."
+          },
+          {
+            "id": "its_a_mistake",
+            "tier": 3,
+            "name": "It's a Mistake",
+            "passive": "its_a_mistake",
+            "help": "Always on. A miss by the band gives back half its AMP, and 6 Toon."
+          },
+          {
+            "id": "overthink",
+            "tier": 3,
+            "name": "Overthink",
+            "riff": "overthink",
+            "help": "5 AMP. Nothing this turn. Two turns next time."
           }
         ]
       },
       {
         "id": "synth",
         "name": "SYNTH",
-        "tag": "",
-        "closed": true,
-        "nodes": []
+        "tag": "NOISE",
+        "kit": "STRUM is NOISE. BASS riffs are transposed.",
+        "opens": "ch07_weldOn",
+        "tiersOpen": {
+          "2": 8,
+          "3": 9,
+          "4": 10
+        },
+        "nodes": [
+          {
+            "id": "four_notes",
+            "tier": 0,
+            "story": true,
+            "name": "Four Notes",
+            "riff": "four_notes",
+            "help": "2 AMP. One note a turn, four in all. Each is 5% on the band's damage for the fight."
+          },
+          {
+            "id": "arpeggio",
+            "tier": 1,
+            "name": "Arpeggio",
+            "riff": "arpeggio",
+            "help": "6 AMP. Four hits at POW 50, spread across the enemies."
+          },
+          {
+            "id": "patch",
+            "tier": 1,
+            "name": "Patch",
+            "riff": "patch",
+            "help": "3 AMP. An ally gains 6 AMP."
+          }
+        ]
       }
     ],
     "diego": [
@@ -275,6 +374,20 @@
             "name": "Rhythm Guitar",
             "passive": "rhythm_guitar",
             "help": "Always on. Lucky's GUITAR riffs gain 15% while Diego stands."
+          },
+          {
+            "id": "feedback_loop",
+            "tier": 3,
+            "name": "Feedback Loop",
+            "riff": "feedback_loop",
+            "help": "9 AMP. Two hits at POW 100, +5 Toon each."
+          },
+          {
+            "id": "wah",
+            "tier": 3,
+            "name": "Wah",
+            "riff": "wah",
+            "help": "8 AMP. POW 160. The target's next attack misses."
           }
         ]
       },
@@ -311,6 +424,20 @@
             "name": "Brothers",
             "riff": "brothers",
             "help": "7 AMP. TEMPO UP on the band for 2 rounds."
+          },
+          {
+            "id": "load_bearing",
+            "tier": 3,
+            "name": "Load-Bearing",
+            "passive": "load_bearing",
+            "help": "Always on. The first hit on the band each round lands on Diego, at half."
+          },
+          {
+            "id": "chill",
+            "tier": 3,
+            "name": "Chill",
+            "riff": "chill",
+            "help": "9 AMP. One enemy's next action waits a round."
           }
         ]
       },
@@ -348,6 +475,20 @@
             "name": "Math Test",
             "riff": "math_test",
             "help": "7 AMP. OUT OF TUNE and TEMPO DOWN on one enemy."
+          },
+          {
+            "id": "real_estate",
+            "tier": 3,
+            "name": "Real Estate",
+            "riff": "real_estate",
+            "help": "10 AMP. Strips an enemy's strongest buff. No new ones for 3 rounds."
+          },
+          {
+            "id": "man",
+            "tier": 3,
+            "name": "Man.",
+            "riff": "man",
+            "help": "Free, once a round. One word. +8 Toon, 30% DAZED, and it is still his turn."
           }
         ]
       }
@@ -386,6 +527,20 @@
             "name": "Polyrhythm",
             "riff": "polyrhythm",
             "help": "7 AMP. POW 110, and it repeats at the end of the round at half POW."
+          },
+          {
+            "id": "fifteen_minutes",
+            "tier": 3,
+            "name": "Fifteen Minutes",
+            "riff": "fifteen_minutes",
+            "help": "Free. Wait a turn and the next hit is double. Wait two and it is three and a half times."
+          },
+          {
+            "id": "fill",
+            "tier": 3,
+            "name": "Fill",
+            "riff": "fill",
+            "help": "8 AMP. POW 150 on a random enemy. The next bandmate acts at once."
           }
         ]
       },
@@ -422,6 +577,20 @@
             "name": "Stomp",
             "riff": "stomp",
             "help": "6 AMP. POW 160. Silent."
+          },
+          {
+            "id": "rip",
+            "tier": 3,
+            "name": "Rip",
+            "riff": "rip",
+            "help": "9 AMP. POW 110, 220 against a STUCK enemy. Its DEF buffs come off."
+          },
+          {
+            "id": "cordwood",
+            "tier": 3,
+            "name": "Cordwood",
+            "riff": "cordwood",
+            "help": "10 AMP. Two ordinary enemies are STUCK to each other. Each takes half of what hits the other."
           }
         ]
       },
@@ -458,6 +627,20 @@
             "name": "Duct Tape",
             "riff": "duct_tape",
             "help": "5 AMP. The next hit on one ally is absorbed."
+          },
+          {
+            "id": "luthier",
+            "tier": 3,
+            "name": "Luthier",
+            "passive": "luthier",
+            "help": "Always on. The forge costs a quarter less SCRAP."
+          },
+          {
+            "id": "spot_weld",
+            "tier": 3,
+            "name": "Spot Weld",
+            "riff": "spot_weld",
+            "help": "8 AMP. An ally's instrument: ATK up a quarter for the fight."
           }
         ]
       }

@@ -990,5 +990,20 @@
   "ch07_tow": { "name": "ITEM: ONE BAR", "enemies": ["salvage_drone", "salvage_drone"], "canFlee": false, "bailReason": "It has the neck.", "fixedXp": 60, "fixedMoney": 0, "scrap": 4 },
   "ch07_guard_table": { "name": "SALVAGE", "enemies": ["salvage_drone", "salvage_drone"], "canFlee": true, "fixedXp": 50, "fixedMoney": 0 },
   "ch07_guard_booth": { "name": "SALVAGE", "enemies": ["salvage_drone", "salvage_drone"], "canFlee": true, "fixedXp": 50, "fixedMoney": 0 },
-  "ch07_cop": { "name": "A Rock", "enemies": ["cop_rock"], "canFlee": true, "fixedXp": 40, "fixedMoney": 0 }
+  "ch07_cop": { "name": "A Rock", "enemies": ["cop_rock"], "canFlee": true, "fixedXp": 40, "fixedMoney": 0 },
+  "ch07_racks": { "name": "AISLE NINE", "enemies": ["claw", "salvage_drone"], "canFlee": true, "fixedXp": 80, "fixedMoney": 0, "scrap": 4 },
+  "ch07_magnets": { "name": "ATTRACTIVE NUISANCE", "enemies": ["magnet", "salvage_drone", "salvage_drone"], "canFlee": true, "fixedXp": 80, "fixedMoney": 0, "scrap": 4 },
+  "ch07_loss_prevention": {
+    "name": "LOSS PREVENTION", "enemies": ["loss_prevention"], "noFlee": true,
+    "bailReason": "It is between you and the exit. It is always between you and the exit.", "fixedXp": 170, "fixedMoney": 0, "scrap": 8
+  },
+  "ch07_scene_study": {
+    "name": "SCENE STUDY", "enemies": ["salvage_drone", "salvage_drone", "salvage_drone"], "only": ["lucky", "phoenix", "diego"],
+    "noFlee": true, "bailReason": "You're in the scene.", "fixedXp": 90, "fixedMoney": 0, "script": "ch07_scene_study"
+  },
+  "ch07_repo_mech": {
+    "name": "THE REPO-MECH & SALVAGE SWARM", "enemies": ["repo_mech", "salvage_bit", "salvage_bit"], "boss": true, "only": ["lucky", "phoenix", "diego", "shannon"],
+    "music": "ch07_repo", "toonStart": 50, "noFlee": true, "bailReason": "It has a lien on the exit.", "fixedXp": 400, "fixedMoney": 0, "scrap": 0,
+    "ringing": true, "script": "ch07_repo_mech"
+  }
 }

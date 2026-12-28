@@ -42,7 +42,7 @@
   ],
 
   "ch07_door": [
-    { "if": "flags.ch07_doorOpen", "then": [ { "run": "ch07_part_one" }, { "end": true} ] },
+    { "if": "flags.ch07_doorOpen", "then": [ { "run": "ch07_armory_in" }, { "end": true} ] },
     { "if": "!flags.ch07_doorSeen", "then": [
       { "set": { "flags.ch07_doorSeen": true} },
       { "say": "A front door, with no wall on either side of it. Lucky walks around it. There is nothing back there.", "who": "narrator" },
@@ -93,12 +93,6 @@
     { "say": "I count fast.", "who": "lucky", "portrait": "lucky_resolve" },
     { "set": { "flags.ch07_cyanToggle": true, "flags.ch07_doorOpen": true } },
     { "say": "CYAN is in Phoenix's RIFF list. Press it again to stop.", "who": "narrator", "window": "tip" },
-    { "run": "ch07_part_one" }
-  ],
-
-  "ch07_part_one": [
-    { "save": { "auto": true} },
-    { "caption": "TO BE CONTINUED.", "ms": 2200 },
-    { "title": true}
+    { "run": "ch07_armory_in" }
   ]
 }

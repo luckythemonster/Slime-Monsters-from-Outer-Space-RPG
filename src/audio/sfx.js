@@ -1354,6 +1354,36 @@ SFX.hubcap_bell = function hubcap_bell(s, { when, volume, pitch, dest }) {
   return 2.05;
 };
 
+/** One key on a synth that came with a couch. `pitch` picks the note (audio/songs/four_notes_stem.js). A3 as it stands. */
+SFX.synth_key = function synth_key(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'pulse', duty: 0.25, freq: 220 * pitch, when, duration: 0.9, volume: 0.32 * volume, env: E(0.004, 0.4, 0.3, 0.4), dest });
+  s.tone({ wave: 'sine', freq: 110 * pitch, when, duration: 0.8, volume: 0.22 * volume, env: E(0.01, 0.4, 0.3, 0.3), dest });
+  return 1.35;
+};
+
+/** A badge camera. No shutter: a tick, and the light. */
+SFX.badge_flash = function badge_flash(s, { when, volume, pitch, dest }) {
+  s.tone({ wave: 'pulse', duty: 0.125, freq: 2637 * pitch, when, duration: 0.03, volume: 0.16 * volume, env: E(0.001, 0.02, 0.1, 0.01), dest });
+  s.noise({ when: when + 0.04, duration: 0.3, volume: 0.22 * volume, filter: { type: 'highpass', freq: 5200, freqTo: 900, sweep: 0.3 }, env: E(0.001, 0.12, 0.2, 0.15), dest });
+  return 0.5;
+};
+
+/** The swarm agrees: a rubber stamp and a small bright yes. */
+SFX.stamp_accepted = function stamp_accepted(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.05, volume: 0.5 * volume, filter: { type: 'lowpass', freq: 900 }, dest });
+  s.tone({ wave: 'triangle', freq: 90 * pitch, slideFrom: 180 * pitch, slideTime: 0.04, when, duration: 0.08, volume: 0.5 * volume, env: E(0.001, 0.05, 0.2, 0.03), dest });
+  for (const [dt, f] of [[0.09, 988], [0.16, 1319]]) s.tone({ wave: 'pulse', duty: 0.25, freq: f * pitch, when: when + dt, duration: 0.07, volume: 0.12 * volume, env: E(0.002, 0.03, 0.5, 0.03), dest });
+  return 0.3;
+};
+
+/** WRAAANG: eight strings and a hubcap, once, all of it. */
+SFX.wraaang = function wraaang(s, { when, volume, pitch, dest }) {
+  s.noise({ when, duration: 0.2, volume: 0.6 * volume, filter: { type: 'lowpass', freq: 3000, freqTo: 400, sweep: 0.2 }, dest });
+  [82.4, 123.5, 164.8, 207.7, 246.9, 329.6].forEach((f, i) => s.tone({ wave: 'sawtooth', freq: f * pitch, slideFrom: f * 0.7 * pitch, slideTime: 0.12, when: when + i * 0.012, duration: 1.6, volume: 0.13 * volume, env: E(0.002, 0.8, 0.4, 0.6), vibrato: { rate: 5, depth: 30, delay: 0.3 }, dest }));
+  [392, 1011, 1623].forEach((f, i) => s.tone({ wave: 'sine', freq: f * pitch, when: when + 0.05, duration: 2 - i * 0.4, volume: (0.2 - i * 0.05) * volume, env: E(0.002, 0.8, 0.25, 0.6), vibrato: { rate: 6 + i, depth: 14 }, dest }));
+  return 2.7;
+};
+
 // ---- The TOON meter's own ----
 
 /** A spring let go of. */
@@ -1445,6 +1475,7 @@ export const SFX_NAMES = Object.freeze([
   'mail_slot', 'glass_cutter', 'grapple', 'kaclunk', 'krrrraaannnggggg',
   'lean_low', 'lean_slide', 'cups', 'letter_land', 'rust_sheet', 'sticky_spark', 'yacht_jump', 'pod_air', 'adjuster_stamp', 'clause_solid', 'cloth_pat',
   'film_burn', 'inhale', 'hammer', 'solder', 'hubcap_bell',
+  'synth_key', 'badge_flash', 'stamp_accepted', 'wraaang',
   'boing', 'honk', 'slide_up', 'splat', 'piano_crash', 'moo', 'strike',
   'register',
 ]);

@@ -303,6 +303,108 @@ async function main() {
       await show('E3', {}, { ch06_dealt: 9 }, wrap(['THEY RODE FREE!', 'THEY RUINED A HARVEST!'], 9), ['fare_citation']);
     });
 
+    const pageTop = () => ev(() => window.__slime.services.ui.debugState().top);
+    const topIs = async (label, pred) => { let t; for (let i = 0; i < 300; i++) { t = await pageTop(); if (t && pred(t)) return t; await sleep(20); } throw new Error(`${label}: ${JSON.stringify(t)}`); };
+
+    await section('F', 'READ, with 26 pages', async () => {
+      await fresh({ 'flags.ch07_readIt': true });
+      await ev(() => {
+        const g = window.__slime;
+        Object.assign(g.state.vars, { saveCount: 20, contractPages: 26, bajonkaPages: 3, bajonkaLog: 'salvage_drone,claw,magnet*' });
+        g.explore().runner.exec([{ read: 'agreement' }], {});
+        return true;
+      });
+      const isPage = (at) => (q) => q.type === 'agreement' && q.state === 'open' && q.at === at;
+      let t = await topIs('F page one', isPage(0));
+      check('F 26 numbered pages, the ledger and the rider', t.count === 28 && t.no === 1, t);
+      await shot('f_one');
+      await sleep(250);
+      await press('left');
+      await sleep(60);
+      check('F there is nothing before page one', (await pageTop()).at === 0);
+      await press('right');
+      await topIs('F page two', isPage(1));
+      await sleep(250);
+      await press('down');
+      t = await topIs('F ten on', isPage(11));
+      await shot('f_saved');
+      check('F a save is a page, initialed and not read', t.kind === 'initialed' && !!t.mark, t);
+      await sleep(250);
+      await press('down');
+      await topIs('F ten more', isPage(21));
+      for (const at of [22, 23]) { await sleep(250); await press('right'); t = await topIs(`F page ${at + 1}`, isPage(at)); }
+      check('F a removal says who', t.kind === 'removal' && /SALVAGE DRONE/.test(t.lines.join(' ')), t);
+      await shot('f_removed');
+      for (const at of [24, 25, 26]) { await sleep(250); await press('right'); t = await topIs(`F page ${at + 1}`, isPage(at)); }
+      check('F the ledger is clipped to the back', t.kind === 'ledger' && t.no === null, t);
+      await shot('f_ledger');
+      await sleep(250);
+      await press('right');
+      for (let i = 0; i < 400; i++) { const q = await pageTop(); if (q && q.type === 'agreement' && q.state === 'open' && q.lines.length === 2) break; if (q && q.type !== 'agreement') await press('confirm'); await sleep(50); }
+      t = await topIs('F the rider', (q) => q.type === 'agreement' && q.state === 'open' && q.kind === 'rider');
+      check('F answered once, and there is a second line', (await extra()).flags.ch07_firstNo === true && t.lines[1] === 'ONE (1) NIGHT AS A LADY.', t);
+      await shot('f_rider');
+      await sleep(250);
+      await press('cancel');
+      await d.driveIdle('F put down');
+    });
+
+    await section('G', 'Mark II has room for two', async () => {
+      await fresh({}, { guitar: true });
+      const stickers = await ev(() => {
+        const s = window.__slime.state;
+        const ids = Object.entries(s.party.equipment).filter(([, e]) => e.slot === 'sticker' && (!e.who || e.who.includes('lucky'))).slice(0, 2).map(([id]) => id);
+        for (const id of [...ids, 'hubcap_guitar']) s.inventory.add(id, 1);
+        s.party.equip('lucky', 'hubcap_guitar_ii');
+        return ids;
+      });
+      const menuIs = (first) => (q) => q.type === 'menu' && q.state === 'open' && (typeof first === 'function' ? first(q) : q.labels[0] === first);
+      const row = async (label) => {
+        for (let i = 0; i < 14; i++) { const q = await pageTop(); if (q.labels[q.selected].startsWith(label)) { await press('confirm'); return; } await press('down'); await sleep(30); }
+        throw new Error(`G no ${label}`);
+      };
+      await press('menu');
+      await topIs('G the menu', menuIs('Items'));
+      await row('Equip');
+      await topIs('G the band', menuIs((q) => /^Lucky/i.test(q.labels[0])));
+      await press('confirm');
+      let t = await topIs('G the slots', menuIs((q) => /^Inst/.test(q.labels[0])));
+      check('G five slots, and OPTIMIZE', t.labels.length === 6 && /^Stk2/.test(t.labels[4]) && t.labels[5] === 'Optimize', t.labels);
+      for (const slot of ['Stkr', 'Stk2']) {
+        await row(slot);
+        await topIs(`G the bag for ${slot}`, menuIs((q) => !/^Inst/.test(q.labels[0])));
+        await press('confirm');
+        await topIs(`G ${slot} on`, menuIs((q) => /^Inst/.test(q.labels[0])));
+      }
+      const worn = () => ev(() => ({ equip: { ...window.__slime.state.party.get('lucky').equip }, bag: window.__slime.state.inventory.list().map((e) => e.id) }));
+      let w = await worn();
+      check('G two stickers on one guitar', [w.equip.sticker, w.equip.sticker2].sort().join() === [...stickers].sort().join(), w.equip);
+      await shot('g_two');
+      await row('Inst');
+      await topIs('G the instruments', menuIs((q) => !/^Inst/.test(q.labels[0])));
+      await press('confirm');
+      t = await topIs('G Mark I', menuIs((q) => /^Inst/.test(q.labels[0])));
+      w = await worn();
+      check('G Mark I has one, and the other is in the bag', t.labels.length === 5 && w.equip.instrument === 'hubcap_guitar' && !w.equip.sticker2 && stickers.some((id) => w.bag.includes(id)), w);
+      for (let i = 0; i < 4; i++) { await press('cancel'); await sleep(150); }
+      await d.driveIdle('G closed');
+    });
+
+    await section('H', 'the photo with five in it', async () => {
+      await fresh();
+      await ev(() => {
+        const g = window.__slime;
+        for (const id of ['diego', 'sticky']) g.state.party.add(id);
+        g.services.ui.textInstant = false; // or the print is up for a tenth of a second
+        g.explore().runner.exec([{ photo: 7, ms: 60000 }], {});
+        return true;
+      });
+      await sleep(1500);
+      await shot('h_photo');
+      const p = await ev(() => window.__slime.services.ui.lastPhoto);
+      check('H Shannon is in it, and the dog', p.chapter === 7 && p.who.length === 5 && p.who.some((s) => /shannon/.test(s)) && !!p.dog, p);
+    });
+
     const last = await extra();
     check('no errors in the game\'s own log', last.errors === 0, last.errors);
   } catch (err) {

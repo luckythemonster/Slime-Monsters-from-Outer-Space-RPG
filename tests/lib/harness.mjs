@@ -159,7 +159,7 @@ export function probeFn() {
     const mine = cur && cur.side === 'party' && cur.controllable && !cur.auto;
     const clock = b.clock ? b.clock.read() : null;
     out.battle = {
-      id: m.encounterId, round: m.round, toon: m.toonLevel, meter: m.meter, ended: m.ended, result: m.result, inputLocked: !!m.inputLocked,
+      id: m.encounterId, round: m.round, note: m.setlistNote ? m.setlistNote.text : null, finale: !!m.finale, bars: m.stageBars, toon: m.toonLevel, meter: m.meter, ended: m.ended, result: m.result, inputLocked: !!m.inputLocked,
       actor: cur ? cur.uid : null, menu, timed: !!b.timed, onBeat: m.onBeatCount, bestSwing: m.bestSwing,
       clock: clock ? { source: clock.source, barMs: Math.round(clock.barMs), inBar: Math.round(clock.inBar), beat: clock.beat } : null,
       lamp: b.hud && b.hud.lamp ? { shown: b.hud.lamp.shown, big: b.hud.lamp.big, groove: b.hud.lamp.grooveValue ?? null } : null,
@@ -377,6 +377,10 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       await sleep(40);
     } else if (top.type === 'terms') {
       if (top.state === 'open') await press('cancel'); // the bank, opened over a gap: a sweep does not build bridges
+      await sleep(40);
+    } else if (top.type === 'agreement') {
+      // A clipboard: a document is read to the end, the band agreement is put down.
+      if (top.state === 'open') await press(top.doc ? (top.last ? 'confirm' : 'right') : 'cancel');
       await sleep(40);
     } else if (top.type === 'crate') {
       // A record bin: flip to the record worth having and take it. A bin without one is left alone.

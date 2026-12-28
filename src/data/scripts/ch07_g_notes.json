@@ -1,0 +1,185 @@
+{
+  "ch07_four_notes": [
+    { "if": "flags.ch07_notesOn", "then": [ { "end": true} ] },
+    { "set": { "flags.ch07_notesOn": true} },
+    { "camera": { "pan": { "x": 296, "y": 224, "ms": 900} } },
+    { "say": "All four parts, on the anvil. Sticky does not look up.", "who": "narrator" },
+    { "sfx": "hammer" },
+    { "wait": 700},
+    { "sfx": "sticky_spark" },
+    { "say": "There is nothing for anybody to do.", "who": "narrator" },
+    { "party": { "bench": "phoenix", "note": "On the couch." } },
+    { "refresh": true},
+    { "music": null},
+    { "camera": { "pan": { "x": 280, "y": 272, "ms": 900} } },
+    { "wait": 700},
+    { "say": "Phoenix sits down on the couch with the synth on their knees. They press a key.", "who": "narrator" },
+    { "wait": 400},
+    { "music": "ch07_four_notes" },
+    { "songThin": 2},
+    { "wait": 5200},
+    { "say": "Four notes. It is not a bassline.", "who": "narrator" },
+    { "say": "They play them again, to see.", "who": "narrator" },
+    { "wait": 2000},
+    { "face": { "who": "diego", "toward": "phoenix_couch" } },
+    { "say": "That's a song, man.", "who": "diego" },
+    { "say": "My brain thinks it's a mistake.", "who": "phoenix", "portrait": "phoenix_glasses_push" },
+    { "say": "They keep playing.", "who": "narrator" },
+    { "songThin": 1},
+    { "wait": 1600},
+    { "say": "Diego finds one note under it, and stays there.", "who": "narrator" },
+    { "songThin": 0},
+    { "wait": 1600},
+    { "say": "Sticky's hammer is in thirteen. Somehow it fits.", "who": "narrator" },
+    { "camera": { "follow": "player" } }
+  ],
+
+  "ch07_phoenix_plays": [
+    { "face": { "who": "player", "toward": "phoenix_couch" } },
+    { "wait": 1800},
+    { "music": null},
+    { "sfx": { "id": "synth_key", "semis": 0 } },
+    { "wait": 550},
+    { "sfx": { "id": "synth_key", "semis": 7 } },
+    { "wait": 550},
+    { "sfx": { "id": "synth_key", "semis": 5 } },
+    { "wait": 550},
+    { "sfx": { "id": "synth_key", "semis": 2 } },
+    { "wait": 1500},
+    { "say": "It stops after the fourth note, where a fifth one should be. Their hand goes to it, and comes back.", "who": "narrator" },
+    { "say": "My brain thinks that's all there is.", "who": "phoenix", "portrait": "phoenix_tired" },
+    { "wait": 1200},
+    { "say": "Nobody gives a note. Not even Shannon.", "who": "narrator" },
+    { "lyric": 7 },
+    { "give": { "node": "four_notes", "who": "phoenix" } },
+    { "set": { "flags.ch07_fourNotes": true, "flags.ch07_ready": true } },
+    { "party": { "field": "phoenix" } },
+    { "refresh": true},
+    { "music": "ch07_field" },
+    { "sfx": "hammer" },
+    { "say": "At the forge, the hammering has slowed down.", "who": "narrator" }
+  ],
+
+  "ch07_marks": [
+    { "if": "flags.ch07_sceneStudyDone", "then": [
+      { "say": "Three marks, taped on a rock. Somebody has written STRUCK on the last one.", "who": "narrator" },
+      { "end": true}
+    ] },
+    { "say": "Three marks, taped on a rock.", "who": "narrator" },
+    { "if": "!flags.ch07_sceneStudy", "then": [
+      { "set": { "flags.ch07_sceneStudy": true} },
+      { "say": "I've been watching you work. You hit things in whatever order they're standing. It's upsetting.", "who": "shannon" },
+      { "give": { "item": "tab_scene_study", "toast": "Clipped to TABS: SCENE STUDY." } },
+      { "say": "She has borrowed three drones. She does not say from whom.", "who": "narrator" }
+    ], "else": [ { "say": "From the top.", "who": "shannon" } ] },
+    { "choice": [
+      { "text": "Places", "then": [
+        { "say": "There's a slip by the SETLIST. That's the order. An exit only counts if the right person gives it.", "who": "shannon" },
+        { "battle": "ch07_scene_study", "onWin": [
+          { "set": { "flags.ch07_sceneStudyDone": true} },
+          { "give": { "chops": 1, "who": ["lucky", "phoenix", "diego", "sticky"] } },
+          { "refresh": true}
+        ], "onLose": [
+          { "party": { "heal": 0.34 } },
+          { "say": "We lost the light. Again?", "who": "shannon" }
+        ] }
+      ] },
+      { "text": "Not now", "then": [ { "say": "They'll hold.", "who": "shannon" } ] }
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch07_is_it_done": [
+    { "say": "WHIRR. CLANK.", "who": "sticky" },
+    { "choice": [
+      { "text": "Is it done?", "then": [ { "run": "ch07_repo" } ] },
+      { "text": "Not yet", "then": [ { "say": "He nods. He was not going to stop either way.", "who": "narrator" } ] }
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch07_repo": [
+    { "save": { "auto": true} },
+    { "face": { "who": "player", "toward": "sticky_forge" } },
+    { "say": "Is it done?", "who": "lucky", "portrait": "lucky_resolve" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "say": "He holds up one hand, all five fingers: five more minutes.", "who": "narrator" },
+    { "wait": 900},
+    { "music": null},
+    { "camera": { "shake": 500, "intensity": 0.008 } },
+    { "sfx": "roof_boom" },
+    { "wait": 900},
+    { "camera": { "shake": 500, "intensity": 0.012 } },
+    { "sfx": "roof_boom" },
+    { "face": { "who": "player", "dir": "right" } },
+    { "face": { "who": "phoenix", "dir": "right" } },
+    { "face": { "who": "diego", "dir": "right" } },
+    { "face": { "who": "shannon", "dir": "right" } },
+    { "spawn": { "id": "walker", "sprite": "repo_mech_map", "x": 38, "y": 18, "facing": "left", "solid": false} },
+    { "camera": { "pan": { "x": 456, "y": 232, "ms": 900} } },
+    { "say": "A walker steps over the horizon. The horizon is close.", "who": "narrator" },
+    { "move": { "who": "walker", "to": { "x": 31, "y": 18 }, "speed": 60} },
+    { "camera": { "shake": 300, "intensity": 0.01 } },
+    { "sfx": "roof_boom" },
+    { "say": "On its hull: VANGUARD PROPERTY: FORMER PLANET. Around its legs, a cloud of small machines is picking things up.", "who": "narrator" },
+    { "say": "THIS IS A FORMER PLANET. ALL REMAINING PIECES ARE PROPERTY OF THE VANGUARD.", "who": "repo_mech" },
+    { "term": "property" },
+    { "anim": { "who": "walker", "key": "point", "wait": false} },
+    { "say": "It points at the couch. It points at the pod. It points at Diego.", "who": "narrator" },
+    { "say": "I'm a piece?", "who": "diego" },
+    { "camera": { "pan": { "x": 320, "y": 216, "ms": 600} } },
+    { "say": "ITEM: ONE GUITAR, PARTIAL.", "who": "repo_mech" },
+    { "sfx": "hammer" },
+    { "say": "WHIRRR.", "who": "sticky" },
+    { "say": "He does not stop.", "who": "narrator" },
+    { "face": { "who": "shannon", "toward": "player" } },
+    { "say": "You're on. And you have no props.", "who": "shannon" },
+    { "say": "I have the paperwork.", "who": "lucky", "portrait": "lucky_scream" },
+    { "battle": "ch07_repo_mech", "onLose": "REPOSSESSED." },
+    { "run": "ch07_guitar" }
+  ],
+
+  "ch07_guitar": [
+    { "set": { "flags.ch07_repoMech": true, "flags.ch07_guitarBorn": true, "flags.ch07_guitarDone": true, "flags.ch07_welding": false } },
+    { "take": { "item": "osmium_neck" } },
+    { "take": { "item": "plasma_strings" } },
+    { "take": { "item": "laser_pickups" } },
+    { "take": { "item": "hubcap" } },
+    { "despawn": "walker" },
+    { "refresh": true},
+    { "camera": { "pan": { "x": 480, "y": 288, "ms": 700} } },
+    { "say": "The walker is lying across two rocks. The word that did it is lying across the walker.", "who": "narrator" },
+    { "wait": 700},
+    { "camera": { "pan": { "x": 320, "y": 232, "ms": 700} } },
+    { "insert": { "sprite": "obj_hubcap_guitar", "text": "It turns, slowly, lit like a new car. It is a hubcap on a pole. One of the strings is on fire." } },
+    { "wait": 2500},
+    { "face": { "who": "phoenix", "toward": "player" } },
+    { "say": "My brain thinks it's...", "who": "phoenix" },
+    { "wait": 1000},
+    { "face": { "who": "diego", "toward": "player" } },
+    { "say": "It's so ugly, man.", "who": "diego" },
+    { "say": "It's perfect.", "who": "lucky", "portrait": "lucky_smile" },
+    { "give": { "item": "hubcap_guitar", "equip": "lucky", "toast": "Lucky has a guitar." } },
+    { "wait": 500},
+    { "fieldStatus": { "who": "lucky", "clear": true } },
+    { "sprite": { "who": "player", "sheet": "lucky", "wipe": 5, "ms": 1600} },
+    { "wait": 700},
+    { "party": { "field": "sticky", "remove": "shannon" } },
+    { "refresh": true},
+    { "wait": 300},
+    { "face": { "who": "player", "toward": "sticky" } },
+    { "face": { "who": "sticky", "toward": "player" } },
+    { "wait": 1200},
+    { "say": "Sticky holds out his fist. Lucky's sticks to it.", "who": "narrator" },
+    { "sfx": "squelch" },
+    { "say": "CLANK.", "who": "sticky" },
+    { "say": "I was only reading in.", "who": "shannon" },
+    { "wait": 700},
+    { "camera": { "pan": { "x": 336, "y": 144, "ms": 900} } },
+    { "say": "Lights come down from the north, very evenly. A shuttle docks with the rock, signals, waits, and signals again.", "who": "narrator" },
+    { "music": "ch07_field" },
+    { "camera": { "follow": "player" } }
+  ],
+
+  "ch07_look_walker": [
+    { "say": "It is still pointing at the couch.", "who": "narrator" }
+  ]
+}

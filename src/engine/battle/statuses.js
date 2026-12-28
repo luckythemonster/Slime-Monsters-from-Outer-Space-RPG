@@ -131,6 +131,14 @@ export const STATUS = {
   REVERENT: { name: 'REVERENT', turns: 0, tick: 'never', icon: 'icon_reverent', bad: true, sticky: true, keepsTurn: true },
   // GRINDING: Sticky, waiting for a snare hit fifteen minutes away (the 5% is in BattleModel.endRound).
   GRINDING: { name: 'GRINDING', turns: 0, tick: 'never', icon: 'icon_grinding', bad: true, sticky: true },
+  // PRACTICE, tier 3 (docs/PROGRESSION.md, Chapter 7). FRAYED is Plasma Strings. WAH: the holder's next attack misses, and
+  // that spends it (BattleModel.doSkill). CHILL: its next action waits a round, and a lock it holds waits with it.
+  // OFF THE MARKET (Real Estate): no new buffs (BattleModel.inflict). WELDED: Spot Weld, for the fight.
+  FRAYED: { name: 'FRAYED', turns: 3, tick: 'round', icon: 'icon_outoftune', bad: true, mods: { defMult: 0.75 } },
+  WAH: { name: 'WAH', turns: 0, tick: 'never', icon: 'icon_dazed', bad: true },
+  CHILL: { name: 'CHILL', turns: 1, tick: 'turn', icon: 'icon_tempo_down', bad: true, skipsTurn: true, keepsLock: true, skipLine: '{name} will get to it.' },
+  OFF_MARKET: { name: 'OFF THE MARKET', turns: 3, tick: 'round', icon: 'icon_leasing', bad: true },
+  WELDED: { name: 'WELDED', turns: 0, tick: 'never', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 

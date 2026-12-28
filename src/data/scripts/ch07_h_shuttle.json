@@ -1,0 +1,222 @@
+{
+  "ch07_onboarding": [
+    { "if": "flags.ch07_onboarded", "then": [
+      { "teleport": { "map": "ch07_shuttle", "x": 10, "y": 11, "facing": "up" } },
+      { "end": true}
+    ] },
+    { "face": { "who": "player", "dir": "up" } },
+    { "sfx": "door" },
+    { "spawn": { "id": "promoter_out", "sprite": "npc_promoter", "x": 22, "y": 9, "facing": "down", "solid": false} },
+    { "anim": { "who": "promoter_out", "key": "collared", "wait": false} },
+    { "say": "The shuttle's door opens. It is the Promoter, in a collar, with a clipboard.", "who": "narrator" },
+    { "say": "Are you rescuing us?", "who": "lucky" },
+    { "say": "This isn't a rescue. It's an onboarding.", "who": "promoter" },
+    { "wait": 900},
+    { "set": { "flags.ch07_onboarded": true} },
+    { "teleport": { "map": "ch07_shuttle", "x": 10, "y": 10, "facing": "up" } },
+    { "run": "ch07_inside" }
+  ],
+
+  "ch07_inside": [
+    { "move": { "who": "sticky", "to": { "x": 9, "y": 10 } } },
+    { "move": { "who": "diego", "to": { "x": 13, "y": 10 } } },
+    { "move": { "who": "phoenix", "to": { "x": 11, "y": 10 } } },
+    { "wait": 400},
+    { "camera": { "pan": { "x": 128, "y": 112, "ms": 700} } },
+    { "say": "Inside: a Committee of two, and six empty chairs.", "who": "narrator" },
+    { "camera": { "pan": { "x": 192, "y": 112, "ms": 900} } },
+    { "say": "On the galley counter there is a tray under plastic wrap, with a card. SANDWICHES. FOR SIGNATORIES.", "who": "narrator" },
+    { "face": { "who": "diego", "dir": "right" } },
+    { "face": { "who": "phoenix", "dir": "right" } },
+    { "face": { "who": "sticky", "dir": "right" } },
+    { "face": { "who": "player", "dir": "right" } },
+    { "wait": 700},
+    { "word": { "word": "squelch", "x": 11, "y": 12, "ms": 800 } },
+    { "say": "That was Diego's stomach.", "who": "narrator" },
+    { "face": { "who": "player", "toward": "phoenix" } },
+    { "wait": 600},
+    { "face": { "who": "player", "toward": "diego" } },
+    { "wait": 600},
+    { "face": { "who": "player", "toward": "sticky" } },
+    { "wait": 600},
+    { "say": "Sticky does not eat. Bajonka is sitting very straight.", "who": "narrator" },
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "Section 4A remains open.", "who": "promoter" },
+    { "sfx": "page_turn" },
+    { "insert": { "sprite": "obj_clipboard_dent", "text": "The same clipboard. There is a dent in it, from a dock in the Potato Belt." } },
+    { "music": null},
+    { "wait": 700},
+    { "say": "Everything stops. Lucky's hand goes up, the way it did before.", "who": "narrator" },
+    { "choice": [
+      { "text": "Slap it", "gray": true, "hint": "They're hungry." },
+      { "text": "Sign it", "gray": true, "hint": "Not again." },
+      { "text": "Read it", "then": [ { "run": "ch07_read" } ] }
+    ], "cancelIndex": 2 }
+  ],
+
+  "ch07_read": [
+    { "sprite": { "who": "player", "sheet": "lucky_read" } },
+    { "sfx": "cloth_pat" },
+    { "say": "Lucky takes it and sits down on the floor. They start at page one.", "who": "narrator" },
+    { "read": { "doc": "committee", "from": 1, "to": 4, "stage": { "2": "ch07_read_2", "3": "ch07_read_3", "4": "ch07_read_4" } } },
+    { "say": "Lucky takes the waiver out of the bag, the one from the Library, and puts it beside the page.", "who": "narrator" },
+    { "insert": { "sprite": "obj_two_4as", "text": "The waiver's Section 4A is blank. It always was." } },
+    { "wait": 2200},
+    { "read": { "doc": "committee", "from": 5, "to": 9, "stage": { "5": "ch07_read_5", "6": "ch07_read_6", "7": "ch07_read_7", "8": "ch07_read_8", "9": "ch07_read_9" } } },
+    { "wait": 1200},
+    { "face": { "who": "promoter", "dir": "down" } },
+    { "say": "...You knew where he was.", "who": "lucky" },
+    { "say": "It is in the documents. Nobody has ever reached the appendix.", "who": "promoter" },
+    { "wait": 900},
+    { "say": "Lucky goes back to 4A. They cross out one word, write two above it, and initial it.", "who": "narrator" },
+    { "sfx": "stamp" },
+    { "read": { "doc": "amended" } },
+    { "sprite": { "who": "player", "sheet": "lucky" } },
+    { "face": { "who": "player", "toward": "shannon_in" } },
+    { "say": "You read it this time.", "who": "shannon" },
+    { "say": "It was long.", "who": "lucky" },
+    { "wait": 700},
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "That is... in order. There is a signing bonus of forty dollars.", "who": "promoter" },
+    { "give": { "money": 40, "label": "SIGNING BONUS", "toast": "Got $40!" } },
+    { "say": "And an onboarding fee.", "who": "promoter" },
+    { "take": { "money": 40, "label": "ONBOARDING FEE" } },
+    { "toast": "Paid $40." },
+    { "wait": 500},
+    { "blackout": { "ms": 300, "hold": 500 }, "then": [
+      { "sprite": { "who": "phoenix", "sheet": "phoenix" } },
+      { "sprite": { "who": "diego", "sheet": "diego" } },
+      { "anim": { "who": "sticky", "key": "idle_right", "wait": false} },
+      { "set": { "flags.ch07_readIt": true, "vars.ch07_saves": "vars.saveCount + 0" } },
+      { "party": { "heal": true} },
+      { "refresh": true},
+      { "move": { "who": "sticky", "to": { "x": 13, "y": 5 }, "speed": "run" } },
+      { "face": { "who": "sticky", "dir": "right" } },
+      { "move": { "who": "diego", "to": { "x": 15, "y": 5 }, "speed": "run" } },
+      { "face": { "who": "diego", "dir": "up" } },
+      { "move": { "who": "phoenix", "to": { "x": 14, "y": 6 }, "speed": "run" } },
+      { "face": { "who": "phoenix", "dir": "up" } },
+      { "sfx": "cloth_pat" }
+    ] },
+    { "say": "The sandwiches are free. The band eats all of them, off to one side.", "who": "narrator" },
+    { "say": "There's a burrito in here, man. No. It's a wrap.", "who": "diego" },
+    { "wait": 500},
+    { "face": { "who": "player", "toward": "bajonka" } },
+    { "sfx": "sneeze" },
+    { "say": "Bajonka has carried her own clipboard over in her mouth. She puts it down beside the first one.", "who": "narrator" },
+    { "say": "The prompt has a new row. READ.", "who": "narrator", "window": "tip" },
+    { "music": "ch07_field" },
+    { "camera": { "follow": "player" } }
+  ],
+
+  "ch07_read_2": [ { "anim": { "who": "clock", "key": "two", "wait": false} }, { "face": { "who": "phoenix", "dir": "down" } } ],
+  "ch07_read_3": [ { "anim": { "who": "clock", "key": "three", "wait": false} }, { "face": { "who": "diego", "dir": "down" } } ],
+  "ch07_read_4": [ { "anim": { "who": "clock", "key": "four", "wait": false} } ],
+  "ch07_read_5": [ { "anim": { "who": "clock", "key": "five", "wait": false} }, { "sprite": { "who": "diego", "sheet": "diego_crawl" } } ],
+  "ch07_read_6": [ { "anim": { "who": "clock", "key": "six", "wait": false} }, { "emote": { "who": "diego", "type": "zzz" } } ],
+  "ch07_read_7": [ { "anim": { "who": "clock", "key": "seven", "wait": false} }, { "sprite": { "who": "phoenix", "sheet": "phoenix_puddle" } }, { "emote": { "who": "phoenix", "type": "zzz" } } ],
+  "ch07_read_8": [ { "anim": { "who": "clock", "key": "eight", "wait": false} }, { "anim": { "who": "sticky", "key": "off", "wait": false} } ],
+  "ch07_read_9": [ { "anim": { "who": "clock", "key": "nine", "wait": false} }, { "emote": { "who": "mike", "type": "zzz" } } ],
+
+  "ch07_rider": [
+    { "say": "MANAGEMENT REQUESTS THE HAND OF THE PARTY OF THE FIRST PART IN MARRIAGE.", "who": "narrator" },
+    { "edge": "#d8c8a8" },
+    { "say": "I can't marry a dog. I'm half human.", "who": "lucky" },
+    { "say": "My brain thinks that is new information.", "who": "phoenix" },
+    { "if": "party.has('diego')", "then": [ { "say": "Which half, man?", "who": "diego" } ] },
+    { "wait": 2200},
+    { "say": "...Dad's.", "who": "lucky" },
+    { "say": "My brain thinks your dad married a rainbow.", "who": "phoenix" },
+    { "wait": 1800},
+    { "edge": null},
+    { "blackout": { "ms": 300, "hold": 500 }, "then": [
+      { "read": "hide" },
+      { "sfx": "scribble" },
+      { "wait": 900},
+      { "set": { "flags.ch07_firstNo": true} },
+      { "read": "show" }
+    ] },
+    { "say": "The page has a second line. ONE (1) NIGHT AS A LADY.", "who": "narrator" },
+    { "sfx": "sneeze" },
+    { "wait": 700}
+  ],
+
+  "ch07_save_shuttle": [
+    { "sfx": "sneeze" },
+    { "say": "Bajonka holds out the clipboard. It is the thicker one now.", "who": "narrator" },
+    { "save": { "prompt": "INITIAL HERE. YOU MAY READ IT FIRST.", "pages": true} },
+    { "if": "vars.saveCount > vars.ch07_saves", "then": [ { "run": "ch07_stinger" } ] }
+  ],
+
+  "ch07_stinger": [
+    { "music": null},
+    { "say": "Everybody look at the light. This is for the badges.", "who": "promoter" },
+    { "photo": 7 },
+    { "wait": 400},
+    { "camera": { "fade": "out", "ms": 700} },
+    { "set": { "flags.ch07_dim": true} },
+    { "teleport": { "map": "ch07_shuttle", "x": 10, "y": 3, "facing": "up", "fade": false} },
+    { "camera": { "fade": "in", "ms": 900} },
+    { "wait": 700},
+    { "say": "The shuttle, dim. There is a sound under the engine, very low and very slow.", "who": "narrator" },
+    { "music": "ch07_dirge" },
+    { "wait": 1800},
+    { "insert": { "sprite": "obj_shuttle_window", "text": "The window. Debris goes past. All of it is going the same way, and it is not the way the shuttle is going." } },
+    { "wait": 500},
+    { "insert": { "sprite": "obj_shuttle_window", "frame": 1, "text": "Far off, the size of a fingernail: a letter. It is a D. It drifts toward the others." } },
+    { "wait": 700},
+    { "move": { "who": "diego", "to": { "x": 11, "y": 2 } } },
+    { "face": { "who": "diego", "dir": "up" } },
+    { "say": "Diego has a hand on the glass, and his eyes shut.", "who": "narrator" },
+    { "wait": 1200},
+    { "say": "Man... he's still out there.", "who": "diego" },
+    { "wait": 2200},
+    { "set": { "flags.ch7Complete": true} },
+    { "save": { "prompt": "INITIAL HERE TO END CHAPTER 7", "pages": true} },
+    { "nextChapter": true}
+  ],
+
+  "ch07_shuttle_door": [
+    { "say": "The door is shut. The shuttle is moving. It signals before it does anything.", "who": "narrator" }
+  ],
+  "ch07_whiteboard": [
+    { "say": "AGENDA. 1: THE AGENDA. 2: APPROVAL OF ITEM 1. 3: RESISTANCE (TIME PERMITTING).", "who": "narrator" }
+  ],
+  "ch07_chair": [
+    { "say": "A folding chair. There is a name tag on it. The name tag is blank.", "who": "narrator" }
+  ],
+  "ch07_corkboard": [
+    { "say": "FALL SOFTBALL: CANCELED, PLANET.", "who": "narrator" },
+    { "if": "flags.ch06_depositDone", "then": [
+      { "say": "There is mail for Phoenix. It has been forwarded. DEPOSIT REFUND: $0.00.", "who": "narrator" },
+      { "if": "!flags.ch07_refundSeen", "then": [
+        { "set": { "flags.ch07_refundSeen": true} },
+        { "say": "My brain thinks they rounded up.", "who": "phoenix", "portrait": "phoenix_droop" }
+      ] }
+    ] }
+  ],
+  "ch07_sandwiches": [
+    { "say": "FOR SIGNATORIES.", "who": "narrator" }
+  ],
+  "ch07_window": [
+    { "say": "Pieces of Minnesota. They are all going the same way.", "who": "narrator" }
+  ],
+  "ch07_promoter": [
+    { "say": "Your badges are being printed. Do not ask how long. There is a form for asking.", "who": "promoter" }
+  ],
+  "ch07_mike": [
+    { "say": "\"The band is present.\" He is writing it down.", "who": "narrator" },
+    { "say": "Mike. The fifth. Let the record show it.", "who": "mike_v" },
+    { "if": "!flags.mike5", "then": [
+      { "set": { "flags.mike5": true} },
+      { "inc": { "vars.mikes": 1} },
+      { "toast": "Mike V. That is {var:mikes} of 8." }
+    ] }
+  ],
+  "ch07_shannon_in": [
+    { "say": "They wanted me to sign something. I signed it 'Management.'", "who": "shannon" }
+  ],
+  "ch07_dog_straight": [
+    { "say": "Bajonka is sitting very straight. She is looking at the tray.", "who": "narrator" }
+  ]
+}

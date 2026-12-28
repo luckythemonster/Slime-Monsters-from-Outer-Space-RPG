@@ -1,7 +1,7 @@
 # Slime Monsters from Outer Space: the RPG
 
-You are building a 12-chapter SNES-style JRPG with Lucky. Chapters 1 to 6, all of Disc 1, are shipped on `main`. The job now is
-the rest of the game, one chapter at a time. Lucky calls you Clode.
+You are building a 12-chapter SNES-style JRPG with Lucky. Chapters 1 to 7 are shipped on `main`: all of Disc 1, and the first
+chapter of Disc 2. The job now is the rest of the game, one chapter at a time. Lucky calls you Clode.
 
 ## Read these first, in this order
 
@@ -159,10 +159,6 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - `tests/chapter4.mjs` lost the second scooter fight once ("game over: fight scooter_b2"), then passed on the rerun. The
   fight uses an unseeded RNG. If it recurs, seed the fight or heal before it. Do not delete the check. The hype fight
   did the same once ("game over: fight hype: blocked"), with three suites running at once.
-- `tests/chapter4_wrong.mjs` section B fails often on "the glance: she turns her head, and the yellow is her line (null)".
-  The check polls for five seconds of real time for Shannon's look to be held with its tint drawn, and on a slow
-  machine it misses the window. It passed one run in three alone. It is a timing fault in the test, not in the
-  kitchen. Step the game clock in the check instead of polling. Do not delete the check.
 - `tests/chapter6_wrong.mjs` section B failed once on "Diego said it, and he cannot hear anybody", then passed on the rerun.
   Diego can only shout from round 4, and the chord's hits use an unseeded RNG. The likely cause is that he went down before
   that turn. If it recurs, seed the duel. Do not delete the check.
@@ -171,3 +167,7 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - `tests/chapter4_wrong.mjs` section G timed out once on "G the set, gassed", with the band standing idle at the tailgate:
   the press at the tailgate did not start the set. Three suites were running. It passed twice alone (`CH4W_ONLY=G`). If it
   recurs, wait for the tailgate's choice before pressing. Do not delete the check.
+- `tests/menus.mjs` section K threw once on the merch table's menu, then passed on the rerun. Three suites were running. If it
+  recurs, wait for the table's choice before pressing. Do not delete the check.
+- `tests/chapter5_engine.mjs` section F lost the Audit once ("F won: 150 XP each, no money"), then passed on the rerun. The
+  card hand uses an unseeded RNG, and three suites were running. If it recurs, seed the hand. Do not delete the check.

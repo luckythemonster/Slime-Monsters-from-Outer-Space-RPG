@@ -3,5 +3,8 @@
   "pawn_clerk": { "name": "The window", "blip": "E3" },
   "cop_rock": { "name": "A rock", "blip": "D3" },
   "blue_bird": { "name": "A blue bird", "blip": "C5" },
-  "panel_door": { "name": "The door", "blip": "A3" }
+  "panel_door": { "name": "The door", "blip": "A3" },
+  "suit": { "name": "LOSS PREVENTION", "portrait": "suit", "blip": "G2" },
+  "repo_mech": { "name": "THE REPO-MECH", "portrait": "repo_mech", "blip": "C2" },
+  "mike_v": { "name": "Mike V", "portrait": "mike_v", "blip": "E4" }
 }

@@ -150,6 +150,9 @@ hits hardest. The player has to walk to read it.
 - With no guitar, Lucky's field verb at a marked edge is **[Shout]**. The bank opens with each clause's length in
   tiles beside it. The block leaves Lucky's mouth, lands in the gap a letter at a time, and stays there for the rest of
   the game.
+- Two pink chevrons sit at each end of what is still open and point the way a clause would go. When Lucky stands at one and
+  faces it, SHOUT is over their head. NEXT names the walk to the next edge, and its arrow is on that edge.
+- A clause on solid ground is scenery, and it is dimmer than a bridge.
 - All gaps run east and west, so the text can be read while it is walked on.
 - A clause that is too short is a pier. Walk out to the end and shout another one from there. Extra length breaks off at
   the far side and floats away.
@@ -236,7 +239,8 @@ grayscale: the shipped maps and sprites, no new art. Cards alternate with it. Lu
 1. Sticky holds up a drawing. It is a guitar as a robot with bread for a hand would draw it, with four arrows.
 2. `insert` `obj_parts_list`: OSMIUM NECK. PLASMA STRINGS. LASER PICKUPS. And a circle, with nothing written by it.
 3. `say diego` "What's the circle, man?" *(new)* `say sticky` "CLANK." Phoenix looks at the drawing and then out at the
-   lane, where something round is catching the light. They push their glasses up. `say phoenix` "My brain thinks we'll
+   lane, where something round is catching the light. The camera goes north to a light that blinks in four, and along the
+   gap to the rock in the east, which is the way to it. They push their glasses up. `say phoenix` "My brain thinks we'll
    know it when we see it." *(new)*
 4. `give tab_guitar`. The tab: THE GUITAR. NEXT: "Four parts. The neck and the circle are out here."
 
@@ -394,7 +398,8 @@ not read it.~~ *(brief)*, struck through.
 
 It opens the band agreement as pages. They are the save's own: the three originals, a page for each save ("INITIALED.
 NOT READ."), a page for each time BAJONKA was called, with the date and who was removed, and the LEDGER. The page count
-is `vars.contractPages`. Left and right turn one page, L and R turn ten, and the last page can be jumped to.
+is `vars.contractPages`. Left and right turn one page, up and
+down turn ten, and confirm goes to the last one. The LEDGER and the RIDER are attachments and have no page number.
 
 The last page is headed **RIDER**. This spec builds beats 2 to 4 of the Chapter 10 brief on it, from the first time the
 player turns to it, in any chapter from here on (**Lucky's answers**, 1). It is optional and nothing points to it.
@@ -408,10 +413,10 @@ player turns to it, in any chapter from here on (**Lucky's answers**, 1). It is 
 
 ## Battles
 
-The figures are 200 seeded fights a case, on the shipped `BattleModel` with this chapter's rules patched into a scratch
-copy: the party of the real Chapter 7 start save at the level each fight is met, starting equipment and no new nodes.
-Shannon is modeled on a fixed kit close to the one below. FOUR NOTES, pedals, clause kickers and Block the Scene are not
-modeled. They all help the player, so the real fights are a little kinder than the numbers.
+The figures are seeded fights on the built engine (`tests/battle.test.mjs`, "Chapter 7: what the fights cost"): the party of
+the real Chapter 7 start save at the level each fight is met, starting equipment and no new nodes. FOUR NOTES, pedals,
+clause kickers and Block the Scene are not used. They all help the player, so a real fight is a little kinder than the
+numbers.
 
 "Terms" is a player who shouts the longest clause they can pay for. "STRUM" is one who never opens a menu, heals or
 shouts.
@@ -420,10 +425,10 @@ shouts.
 |---|---|---|---|---|---|
 | `ch07_first_drone` | three Salvage Drones | 35 | 2 | about 20% with Terms, on the built engine | 2 to 3 |
 | `ch07_tow` | two Salvage Drones | 60 | 4 | about 30% with Terms, on the built engine | 2 |
-| `ch07_racks` | a Claw and a Salvage Drone | 80 | 4 | 18% / 39% | 2 to 3 |
-| `ch07_magnets` | a Magnet and two Salvage Drones | 80 | 4 | 13% / 30% | 2 to 3 |
+| `ch07_racks` | a Claw and a Salvage Drone | 80 | 4 | 20% / 37% | 2 to 3 |
+| `ch07_magnets` | a Magnet and two Salvage Drones | 80 | 4 | 15% / 38% | 2 to 3 |
 
-Every case is won 200 times in 200.
+Every case is won every time.
 
 ### `ch07_loss_prevention` LOSS PREVENTION
 
@@ -436,12 +441,10 @@ misses. It is where the toggle is worth its price for the first time, and My Bra
 
 | Wins in 100 | EASY | NORMAL | HARD |
 |---|---|---|---|
-| Terms, no Cyan | 100 | 100 | 94 |
-| Terms, Cyan | 100 | 100 | 98 |
-| STRUM, no Cyan | 100 | 79 | 32 |
-| STRUM, Cyan | 100 | 100 | 70 |
+| Terms | 100 | 100 | 98 |
+| STRUM | 100 | 83 | 48 |
 
-On NORMAL, Terms costs 33% of the party's HP without Cyan and 28% with it, in about four rounds.
+On NORMAL, Terms costs 43% of the party's HP, in about four rounds. Neither row goes Cyan.
 
 ### `ch07_scene_study` SCENE STUDY (optional)
 
@@ -452,13 +455,15 @@ it, in an order she picks from the save's seed: "DIEGO. PHOENIX. LUCKY."
   HP. `say shannon` "Back to one." *(new)*
 - So the player has to hold back, set up and hand off. AUTO is off. Status damage belongs to whoever caused it. Toon 2's
   bounce belongs to whoever threw the word.
+- If the next name on the slip is down, Shannon helps them up once, at a quarter: "You're on. Get up." *(new)*
 - The third one down in order: `say shannon` "...That was a scene." *(new)* 90 XP and a jammy for everyone.
 - It can be lost, and there is no game over: "We lost the light. Again?" *(new)*
 
 ### `ch07_repo_mech` BOSS: THE REPO-MECH & SALVAGE SWARM
 
 Lucky, Phoenix, Diego and Shannon. Sticky is behind them at the forge and cannot be hit. `noFlee` ("It has a lien on the
-exit." *(new)*). Toon starts at 2 and does not fall below it. The Repo-Mech, two Salvage Bits, and more on the way. 400
+exit." *(new)*). Toon starts at 2 and does not fall below it. The Repo-Mech, two Salvage Bits, and more on the way,
+three at most. 400
 XP, 0 SCRAP: there is nothing left of it but the word.
 
 **Phase 1: the paperwork.**
@@ -480,20 +485,19 @@ over the SETLIST. The EQUIP row opens over the fight: INSTRUMENT: `—` becomes 
 Lucky's window goes pink, letter by letter, and it says RIFF.
 
 **Phase 2: the first swing.** The turn is Lucky's. RIFF opens on one line: **GUITAR SWING**. It waits for as long as the
-player does. POW 1400, always a crit, and the number is real: about 4,000 on NORMAL, the biggest so far. The first
+player does. POW 1400, always a crit, and the number is real: about 4,700 on NORMAL, the biggest so far. The first
 swing ends it. The word is WRAAANG.
 
 **Modeled,** at level 21 with the critical-path bank, wins in 100, then the share of HP it costs, then rounds.
 
 | Player | EASY | NORMAL | HARD |
 |---|---|---|---|
-| Terms, always something new | 100, 22%, 6 | 100, 26%, 6 | 97, 32%, 6 |
-| one new clause at a time | 99, 26%, 7 | 98, 33%, 7 | 96, 45%, 8 |
-| VOID WHERE PROHIBITED BY LAW, every turn | 100, 32%, 10 | 94, 49%, 10 | 60, 67%, 10 |
-| STRUM only, no healing | 73, 68%, 11 | 36, 84%, 11 | 18, 87%, 11 |
+| Terms, always something new | 100, 23%, 5 | 100, 33%, 5 | 100, 42%, 5 |
+| VOID WHERE PROHIBITED BY LAW, every turn | 100, 47%, 9 | 98, 71%, 9 | 88, 77%, 9 |
+| STRUM only, no healing | 100, 71%, 10 | 88, 83%, 10 | 60, 84%, 10 |
 
-The last row is a player ignoring the chapter. The third is a player who has not understood the rule, and it costs them
-four rounds and half their HP, which is how they find out.
+The last row is a player ignoring the chapter. The second is a player who has not understood the rule, and it costs them
+four rounds and most of their HP, which is how they find out.
 
 Losing is an ordinary game over with its own card: REPOSSESSED. CONTINUE is the save before Sticky's [Is it done?].
 
@@ -731,7 +735,7 @@ shuttle, READ, the stinger. (8) Art and sound, the zine, the cover, the photo. (
    scene, in the order of the flow table, and only the first is needed to finish.
 2. **The word panel could be slow.** A line is two presses and a SHOUT. The cursor remembers the last clause and the line
    shows its cost before it is paid.
-3. **The boss can be brute-forced badly.** The third row of its table is on purpose.
+3. **The boss can be brute-forced badly.** The second row of its table is on purpose.
 4. **Nine pages of contract.** They are short, they are jokes, and the button can be held. The choice to read is the
    scene.
 5. **The guitar is gone for an hour.** GUITAR nodes do nothing until the boss. The panel says so, and tier 3 gives VOICE

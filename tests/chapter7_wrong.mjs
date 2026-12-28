@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Chapter 7, part one, the wrong-path twin of tests/chapter7.mjs (docs/chapters/CH07_DESIGN.md "Tests").
+// Chapter 7, the wrong-path twin of tests/chapter7.mjs (docs/chapters/CH07_DESIGN.md "Tests").
 //
 // (A) The first drone with nothing but TUNE: a game over, CONTINUE, and the fight again with no clause in it. (B) One short
 // clause all fight, until there is no Breath for it. (C) Piers: too short, off the end of one, every Breath spent on a map,
 // and a save made standing on a sentence. (D) Everything in the wrong order: the neck, the lane, the forge and the door
 // before anybody has asked for them, and the hubcap first. (E) LOST AND FOUND, read and never taken apart; the drones run
 // from; and the guided pedal done wrong first. (F) After the door: a pedal that is not one, a board, WELD with nothing to
-// spend, and CYAN on and off against a rock.
+// spend, and CYAN on and off against a rock. (G) Not yet, not now and not yet, then the Repo-Mech: lost, CONTINUE, and won on
+// one clause it has already accepted. (H) SCENE STUDY out of order: a drone gets back up, and the light is lost. (I) The
+// clipboard, which cannot be slapped or signed; and the band agreement read past the end, where the rider is.
 //
 // Unlike the honest run this suite is allowed to arrange things. A section starts from tests/fixtures/ch07_start.json with
 // the flags of the place it needs. Inside a section every step is a key press.
@@ -21,6 +23,8 @@ import path from 'node:path';
 import { ROOT, openGame, makeDriver, idleOnMap, has, ent, member, party, sleep, GameOverSignal } from './lib/harness.mjs';
 import { ch7Plan } from './chapter7.mjs';
 
+/** The honest run's save with everything done but the last thing (`CH7_FIXTURE=1 node tests/chapter7.mjs` writes it). */
+const REPO = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch07_repo.json'), 'utf8'));
 const START = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch07_start.json'), 'utf8'));
 const ONLY = process.env.CH7W_ONLY ? new Set(process.env.CH7W_ONLY.split(',').map((s) => s.trim())) : null;
 
@@ -56,6 +60,8 @@ async function main() {
     if (l0 === 'New Game') return labels.indexOf('Continue');
     if (/^INITIAL HERE/.test(l0)) return labels.findIndex((l) => /^(PAGE 1|DISC 2)/.test(l));
     if (l0 === 'Leave it') return 0;
+    if (l0 === 'Slap it') return 2;
+    if (['Be professional', 'Places', 'Is it done?'].includes(l0)) return 0;
     if (l0 === 'Take it apart') return labels.indexOf('Leave it');
     notes.push(`menu with no policy: ${JSON.stringify(labels)}; picked 0`);
     return 0;
@@ -128,10 +134,10 @@ async function main() {
   };
 
   /** Stand the band at a place in the chapter. `page` also writes it on page 1, for CONTINUE. */
-  const setup = async (label, { map = 'ch07_field', x, y, facing = 'down', flags = {}, terms = BANK, laid = {}, items = [], page = false }) => {
+  const setup = async (label, { map = 'ch07_field', x, y, facing = 'down', flags = {}, terms = BANK, laid = {}, items = [], page = false, from = null }) => {
     d.uiPlan.length = 0; answer = {};
     d.resetPlan();
-    const o = {
+    const o = from ? { ...from, map, x, y, facing, flags: { ...from.flags, ...flags } } : {
       ...START, chapter: 7, map, x, y, facing, flags: { ...START.flags, ...flags },
       vars: { ...START.vars, ch07SaveBase: START.vars.saveCount, terms, clauses: { ch07_field: laid } },
       inventory: [...(START.inventory || []), ...items.map((id) => ({ id, qty: 1 }))],
@@ -324,9 +330,11 @@ async function main() {
       await goTo(44, 15, 'F the door');
       let p = await probe();
       await interact(ent(p, 'door').x, ent(p, 'door').y, 'F the walkthrough', { settle: false });
-      await drive('F TO BE CONTINUED', (q) => q.scene === 'Title', { timeout: 120_000 });
-      p = await drive('F CONTINUE', idleOnMap, { timeout: 60_000 });
-      check('F the save goes on, with the door open', p.snap.map === 'ch07_field' && p.snap.flags.ch07_doorOpen === true && !p.snap.flags.cyan && party(p.snap).includes('shannon'), party(p.snap));
+      p = await drive('F the armory', (q) => q.snap.map === 'ch07_armory' && idleOnMap(q), { timeout: 120_000 });
+      await goTo(1, 27, 'F thinks again');
+      await goTo(0, 27, 'F straight back out', { until: (q) => q.snap.map === 'ch07_field' });
+      p = await driveIdle('F outside');
+      check('F out again, with the door open', p.snap.map === 'ch07_field' && p.snap.flags.ch07_doorOpen === true && !p.snap.flags.cyan && party(p.snap).includes('shannon'), party(p.snap));
       // The dog's clipboard: WELD is a row on it.
       const dog = ent(await probe(), 'bajonka');
       await interact(dog.x, dog.y, 'F the dog', { settle: false });
@@ -334,7 +342,7 @@ async function main() {
       await pickLabel('WELD');
       let t = await topWhen('F the forge', isOpen('weld'));
       check('F WELD is on the clipboard', t.page === 'weld' && !t.guided, t);
-      check('F the synth is as high as it goes, and Shannon brought her own', t.rows.map((r) => r.id).join() === 'phoenix' && t.rows[0].reason === 'No higher yet.', t.rows);
+      check('F Mark II takes more SCRAP than there is, and Shannon brought her own', t.rows.map((r) => r.id).join() === 'phoenix' && t.rows[0].disabled && t.rows[0].reason === 'It takes 16 SCRAP.', t.rows);
       await pickRow('F WELD on it anyway', 'row', (r) => r.id === 'phoenix');
       check('F and no is no', member((await probe()).snap, 'phoenix').equip.instrument === 'salvaged_synth');
       await press('cancel');
@@ -400,14 +408,111 @@ async function main() {
       check('F CYAN on, and CYAN off', labels.some((l) => /ON/.test(l)) && labels.some((l) => /OFF/.test(l)), labels);
       check('F Phoenix is Phoenix after it', !p.snap.flags.cyan && member(p.snap, 'phoenix').hp > 0, p.snap.flags.cyan);
       check('F the sunglasses are evidence', (await vars()).parts.blank === 2 && !p.entities.some((e) => e.id === 'cop_rock'), (await vars()).parts);
-      // The door again is the end of the part again, not the scene again.
+      // The door again is a door, not the scene again.
       await goTo(37, 25, 'F back east');
       await goTo(44, 15, 'F the door again');
       const n = seen.length;
       p = await probe();
       await interact(ent(p, 'door').x, ent(p, 'door').y, 'F the open door', { settle: false });
-      await drive('F TO BE CONTINUED, again', (q) => q.scene === 'Title', { timeout: 60_000 });
+      await drive('F the armory, again', (q) => q.snap.map === 'ch07_armory' && idleOnMap(q), { timeout: 60_000 });
       check('F one minute was one minute', !since(n, 'phoenix', "doesn't want to"));
+    });
+
+    await section('G the Repo-Mech, lost and won', async () => {
+      await setup('G', { from: REPO, map: 'ch07_field', x: 19, y: 13, facing: 'up', page: true });
+      answer = { 'Is it done?': 1 };
+      let n = seen.length;
+      let p = await touch('sticky_forge', 'G not yet');
+      check('G not yet is allowed', since(n, 'narrator', 'He was not going to stop either way.') && !p.snap.flags.ch07_repoMech);
+      answer = { 'Is it done?': 0 };
+      planFn = () => ({ cmd: 'tune' });
+      await ev(() => { for (const m of window.__slime.state.party.members) m.hp = 1; });
+      p = await touch('sticky_forge', 'G TUNE and nothing else', { until: (q) => q.scene === 'GameOver', timeout: 400_000, drive: { predFirst: true, allowGameOver: true } });
+      check('G it can be lost', p.scene === 'GameOver', p.scene);
+      // One clause, over and over. It is accepted, and accepted, and there are still three other people in the band.
+      const said = [];
+      planFn = (b) => {
+        const plan = ch7Plan(b);
+        const me = b.party.find((c) => c.uid === b.actor);
+        if (b.id !== 'ch07_repo_mech' || !me || me.id !== 'lucky' || plan.entry !== 'terms') return plan;
+        said.push(b.round);
+        return { ...plan, clauses: ['void_where'] };
+      };
+      p = await drive('G CONTINUE', idleOnMap, { allowGameOver: true, timeout: 60_000 });
+      check('G back at the forge, before it', p.snap.map === 'ch07_field' && !p.snap.flags.ch07_guitarBorn && party(p.snap).includes('shannon'), party(p.snap));
+      await ev(() => { for (const m of window.__slime.state.party.members) m.level = 26; window.__slime.state.party.healAll(); });
+      p = await touch('sticky_forge', 'G the same sentence', { until: (q) => idleOnMap(q) && q.snap.flags.ch07_guitarDone === true, timeout: 600_000 });
+      check('G one sentence is enough, slowly', said.length >= 3 && member(p.snap, 'lucky').equip.instrument === 'hubcap_guitar', said);
+      n = seen.length;
+      p = await touch('mark_a', 'G the marks are gone', { until: idleOnMap }).catch(() => probe());
+      check('G and the marks went with the walker', !ent(p, 'mark_a'), !!ent(p, 'mark_a'));
+    });
+
+    await section('H the scene, out of order', async () => {
+      let p = await setup('H', { from: REPO, map: 'ch07_field', x: 19, y: 20, facing: 'up', flags: { ch07_sceneStudyDone: false, ch07_sceneStudy: false } });
+      answer = { Places: 1 };
+      await touch('mark_a', 'H not now');
+      check('H not now is allowed', !(await probe()).snap.flags.ch07_sceneStudyDone);
+      answer = { Places: 0 };
+      // Lucky hits everything, whoever's line it is, and nobody else does anything.
+      let back = 0;
+      const was = {};
+      planFn = (b) => {
+        for (const e of b.enemies) { if (was[e.uid] === 0 && e.hp > 0) back += 1; was[e.uid] = e.hp; }
+        const me = b.party.find((c) => c.uid === b.actor);
+        const foe = b.enemies.filter((e) => e.present && !e.ko && e.hp > 0).sort((x, y) => x.hp - y.hp)[0] || {};
+        return me && me.id === 'lucky' ? { cmd: 'riff', entry: 'terms', target: foe.uid } : { cmd: 'tune' };
+      };
+      const n = seen.length;
+      p = await touch('mark_a', 'H one person does all of it', { until: (q) => idleOnMap(q) || q.scene === 'GameOver', timeout: 400_000, drive: { allowGameOver: true } });
+      check('H one person cannot', !p.snap.flags.ch07_sceneStudyDone && since(n, 'shannon', 'We lost the light. Again?'), { back, scene: p.scene });
+      check('H and it is only a scene', p.scene === 'Explore' && party(p.snap).length >= 4, p.scene);
+    });
+
+    await section('I the clipboard', async () => {
+      const after = REPO.party.filter((m) => m.id !== 'shannon').map((m) => (m.id === 'lucky' ? { ...m, equip: { ...m.equip, instrument: 'hubcap_guitar' } } : m));
+      await setup('I', { from: { ...REPO, party: after }, map: 'ch07_field', x: 21, y: 12, facing: 'up', flags: { ch07_repoMech: true, ch07_guitarBorn: true, ch07_guitarDone: true, ch07_welding: false, bench_sticky: false } });
+      await goTo(21, 11, 'I to the shuttle');
+      await press('up');
+      await drive('I the clipboard', (q) => isOpen('menu')(q.ui && q.ui.top) && q.ui.top.labels[0] === 'Slap it', { predFirst: true, timeout: 120_000 });
+      for (const label of ['Slap it', 'Sign it']) {
+        const t0 = await top();
+        for (let i = 0; i < 4 && (await top()).selected !== t0.labels.indexOf(label); i++) { await press('down'); await sleep(40); }
+        await press('confirm');
+        await sleep(250);
+        const t = await top();
+        check(`I ${label}: no`, isOpen('menu')(t) && t.labels[0] === 'Slap it', t);
+      }
+      const n = seen.length;
+      let p = await drive('I all nine pages', (q) => q.snap.map === 'ch07_shuttle' && idleOnMap(q) && q.snap.flags.ch07_readIt === true, { timeout: 300_000 });
+      check('I read, in the end', since(n, 'shannon', 'You read it this time.'));
+      // Her clipboard, past the last page.
+      const dog = ent(p, 'bajonka');
+      const read = async (label) => {
+        await interact(dog.x, dog.y, label, { settle: false });
+        await drive(label, (q) => isOpen('menu')(q.ui && q.ui.top), { predFirst: true, timeout: 30_000 });
+        await pickLabel('READ');
+        return topWhen(`${label}: open`, isOpen('agreement'));
+      };
+      let t = await read('I the thicker one');
+      check('I it opens on page one, and it is long', t.at === 0 && t.count > 10 && !t.doc, { at: t.at, count: t.count });
+      await d.shot('ch7w_read_one');
+      await press('left');
+      await sleep(80);
+      check('I nothing before page one', (await top()).at === 0);
+      const m = seen.length;
+      await sleep(200);
+      await press('confirm');
+      await sleep(200);
+      p = await drive('I the first no', (q) => isOpen('agreement')(q.ui && q.ui.top) && q.snap.flags.ch07_firstNo === true, { predFirst: true, timeout: 90_000 });
+      t = await top();
+      check('I the marriage rider, and the first no', since(m, 'lucky', "I can't marry a dog.") && t.kind === 'rider', t);
+      await d.shot('ch7w_rider');
+      await press('cancel');
+      await sleep(100);
+      answer = {};
+      p = await drive('I put away', idleOnMap, { timeout: 60_000 }).catch(() => probe());
+      check('I and it is said once', p.snap.flags.ch07_firstNo === true);
     });
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

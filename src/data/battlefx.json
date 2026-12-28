@@ -272,6 +272,129 @@
       {"do": "text", "text": "A LIE", "color": "yellow", "ms": 360, "with": true},
       {"do": "burst", "color": ["white", "yellow"], "n": 9, "speed": 70, "ms": 200}
     ],
+    "plasma_strings": [
+      {"do": "sfx", "name": "zap", "volume": 0.4, "with": true},
+      {"do": "beam", "color": ["pink", "white"], "w": 1, "n": 4, "jag": 3, "ms": 200},
+      {"do": "beam", "color": ["yellow", "white", "pink"], "w": 5, "edge": "pinkDark", "ms": 280, "with": true},
+      {"do": "burst", "at": "target", "color": ["pink", "yellow", "white"], "n": 12, "speed": 80, "ms": 260},
+      {"do": "rise", "at": "target", "color": ["light", "gray"], "n": 5, "down": true, "size": 2, "ms": 240}
+    ],
+    "laser_bomb": [
+      {"do": "sfx", "name": "fall_whistle", "volume": 0.3, "with": true},
+      {"do": "throw", "art": "bomb", "arc": 40, "spin": 1, "ms": 380},
+      {"do": "screen", "color": "white", "alpha": 0.4, "ms": 160, "with": true},
+      {"do": "shake", "px": 4, "ms": 320, "with": true},
+      {"do": "sfx", "name": "crash_big", "volume": 0.5, "with": true},
+      {"do": "burst", "at": "crowd", "color": ["red", "yellow", "white", "pink"], "n": 22, "speed": 120, "ms": 340}
+    ],
+    "second_verse": [
+      {"do": "text", "at": "actor", "text": "AGAIN", "color": "pink", "dy": -20, "ms": 240},
+      {"do": "waves", "at": "actor", "color": "pink", "n": 2, "gap": 60, "ms": 220}
+    ],
+    "coagulate": [
+      {"do": "go", "who": "actor", "to": "target", "gap": 20, "ms": 200},
+      {"do": "sfx", "name": "squelch", "volume": 0.4, "with": true},
+      {"do": "gather", "at": "target", "art": "pink_slime", "n": 8, "r": 30, "ms": 300},
+      {"do": "column", "at": "target", "color": "pink", "core": "white", "w": 22, "ms": 280, "with": true},
+      {"do": "body", "who": "target", "move": "lift", "px": 10, "ms": 260},
+      {"do": "go", "who": "actor", "to": "home", "ms": 180}
+    ],
+    "angry_cat": [
+      {"do": "lunge", "ms": 110, "arc": 14, "then": [{"do": "slash", "color": ["pink", "white"], "n": 3, "len": 26, "ms": 160}], "back": 130}
+    ],
+    "root_fifth": [
+      {"do": "waves", "shape": "low", "color": ["denim", "cyan"], "n": 2, "gap": 60, "ms": 240, "r1": 20}
+    ],
+    "overthink": [
+      {"do": "orbit", "at": "actor", "art": "question", "n": 4, "rx": 18, "ms": 520},
+      {"do": "prop", "at": "actor", "art": "zed", "dy": -24, "ms": 240}
+    ],
+    "four_notes": [
+      {"do": "go", "who": "party", "to": "center", "gap": 26, "face": "front", "ms": 220},
+      {"do": "prop", "at": "actor", "art": "bass_note", "dy": -24, "ms": 300, "with": true},
+      {"do": "ring", "at": "party", "color": ["cyan", "denim"], "n": 1, "r0": 4, "r1": 24, "flat": true, "ms": 380},
+      {"do": "go", "who": "party", "to": "home", "ms": 200}
+    ],
+    "arpeggio": [
+      {"do": "bars", "at": "actor", "color": ["cyan", "denim"], "n": 4, "height": 14, "ms": 100, "with": true},
+      {"do": "throw", "art": "note", "color": "cyan", "arc": 10, "ms": 150, "trail": "cyan"}
+    ],
+    "patch": [
+      {"do": "go", "who": "actor", "to": "target", "gap": 30, "ms": 200},
+      {"do": "link", "who": "pair", "color": ["orange", "yellow"], "w": 2, "ms": 420, "with": true},
+      {"do": "sfx", "name": "fuzz_click", "volume": 0.5, "with": true},
+      {"do": "rise", "at": "target", "art": "bolt", "n": 3, "gap": 70, "ms": 300},
+      {"do": "go", "who": "actor", "to": "home", "ms": 180}
+    ],
+    "feedback_loop": [
+      {"do": "sfx", "name": "feedback", "volume": 0.35, "with": true},
+      {"do": "orbit", "at": "actor", "art": "notes", "n": 3, "rx": 22, "ms": 320, "with": true},
+      {"do": "waves", "color": ["yellow", "orange"], "shape": "zig", "n": 2, "gap": 120, "ms": 260, "r1": 22},
+      {"do": "waves", "from": "target", "at": "actor", "color": ["orange", "red"], "shape": "zig", "n": 2, "gap": 120, "ms": 260, "r1": 22}
+    ],
+    "wah": [
+      {"do": "body", "move": "lean", "px": 6, "n": 2, "ms": 420, "with": true},
+      {"do": "text", "at": "actor", "text": "WAH", "color": ["yellow"], "dy": -20, "ms": 260},
+      {"do": "waves", "color": ["yellow", "green", "yellow"], "n": 3, "gap": 70, "r0": 4, "r1": 28, "ms": 280},
+      {"do": "body", "who": "target", "move": "lean", "px": 5, "ms": 240}
+    ],
+    "chill": [
+      {"do": "prop", "at": "actor", "art": "bubble", "dx": -14, "dy": -16, "ms": 220},
+      {"do": "sweep", "at": "target", "color": "denim", "core": "cyan", "ms": 320, "with": true},
+      {"do": "body", "who": "target", "move": "sink", "px": 4, "ms": 360},
+      {"do": "rise", "at": "target", "art": "zed", "n": 2, "gap": 90, "ms": 320}
+    ],
+    "real_estate": [
+      {"do": "sfx", "name": "table_clack", "volume": 0.5, "with": true},
+      {"do": "drop", "art": "exit", "scale": 2, "ms": 200, "hold": 160, "px": 2},
+      {"do": "text", "text": "SOLD", "color": "red", "ms": 360}
+    ],
+    "man": [
+      {"do": "text", "at": "actor", "text": "MAN.", "color": "yellow", "dy": -20, "ms": 320},
+      {"do": "body", "who": "target", "move": "back", "px": 3, "ms": 160}
+    ],
+    "repossess": [
+      {"do": "prop", "at": "actor", "art": "clipboard", "dx": 12, "tap": 2, "ms": 220},
+      {"do": "arm", "color": "denim", "bow": 0, "art": "hook", "ms": 340, "then": [{"do": "sfx", "name": "tin_clank", "volume": 0.5, "with": true}, {"do": "body", "who": "target", "move": "shake", "px": 3, "n": 3, "ms": 200}], "w": 3},
+      {"do": "throw", "from": "target", "at": "party", "art": "box", "arc": 26, "ms": 260},
+      {"do": "rise", "at": "party", "art": "up", "n": 1, "ms": 240}
+    ],
+    "fifteen_minutes": [
+      {"do": "prop", "at": "actor", "art": "metronome", "dy": -24, "wag": 3, "ms": 520},
+      {"do": "text", "at": "actor", "text": "...", "color": "light", "dy": -20, "ms": 260}
+    ],
+    "fill": [
+      {"do": "body", "move": "shake", "px": 2, "n": 5, "ms": 260, "with": true},
+      {"do": "throw", "art": "stick", "n": 4, "gap": 45, "arc": 16, "spin": 2, "ms": 180},
+      {"do": "ring", "color": ["light", "yellow"], "n": 2, "gap": 40, "r0": 2, "r1": 20, "ms": 160}
+    ],
+    "rip": [
+      {"do": "lunge", "ms": 180, "arc": 6, "then": [{"do": "sfx", "name": "tear", "volume": 0.6, "with": true}, {"do": "slash", "color": ["light", "white"], "n": 2, "len": 40, "ms": 200, "with": true}, {"do": "burst", "art": "box", "n": 3, "speed": 70, "ms": 240}], "back": 200}
+    ],
+    "cordwood": [
+      {"do": "sfx", "name": "tear", "volume": 0.4, "with": true},
+      {"do": "wrap", "color": ["light", "gray", "brown"], "n": 4, "ms": 420, "with": true},
+      {"do": "throw", "art": "tape_roll", "arc": 18, "spin": 2, "ms": 260},
+      {"do": "body", "who": "foes", "move": "shake", "px": 2, "n": 3, "ms": 220}
+    ],
+    "spot_weld": [
+      {"do": "go", "who": "actor", "to": "target", "gap": 22, "ms": 220},
+      {"do": "sfx", "name": "sticky_spark", "volume": 0.5, "with": true},
+      {"do": "burst", "at": "between", "color": ["yellow", "white", "orange"], "n": 12, "speed": 70, "ms": 260},
+      {"do": "burst", "at": "between", "color": ["yellow", "white"], "n": 8, "speed": 50, "ms": 200},
+      {"do": "rise", "at": "target", "art": "wrench", "n": 1, "ms": 240},
+      {"do": "go", "who": "actor", "to": "home", "ms": 180}
+    ],
+    "fine_print": [
+      {"do": "go", "who": "pair", "to": "between", "gap": 24, "face": "front", "ms": 240},
+      {"do": "prop", "at": "partner", "art": "page", "dy": -6, "tap": 2, "ms": 260},
+      {"do": "sweep", "at": "partner", "color": "cyan", "level": true, "ms": 260, "w": 1, "with": true},
+      {"do": "body", "who": "actor", "move": "hop", "px": 10, "ms": 220},
+      {"do": "sfx", "name": "adjuster_stamp", "volume": 0.4, "with": true},
+      {"do": "waves", "from": "actor", "color": ["pink", "cyan", "white"], "n": 4, "gap": 60, "ms": 300, "r0": 8, "r1": 30, "w": 3},
+      {"do": "burst", "at": "target", "art": "page", "n": 5, "speed": 80, "ms": 260, "with": true},
+      {"do": "go", "who": "pair", "to": "home", "ms": 200}
+    ],
     "officially": [
       {"do": "prop", "at": "actor", "art": "gavel", "dx": -12, "tap": 2, "ms": 220},
       {"do": "sfx", "name": "table_clack", "volume": 0.5, "with": true},
@@ -873,6 +996,21 @@
     ]
   },
   "status": {
+    "FRAYED": [
+      {"do": "rise", "color": ["light", "gray"], "n": 5, "down": true, "size": 2, "ms": 300}
+    ],
+    "WAH": [
+      {"do": "orbit", "art": "note", "n": 3, "rx": 14, "ms": 360}
+    ],
+    "CHILL": [
+      {"do": "rise", "art": "zed", "n": 2, "gap": 80, "ms": 340}
+    ],
+    "OFF_MARKET": [
+      {"do": "prop", "at": "target", "art": "exit", "dy": -20, "ms": 320}
+    ],
+    "WELDED": [
+      {"do": "burst", "color": ["yellow", "orange", "white"], "n": 10, "speed": 55, "ms": 260}
+    ],
     "DAZED": [
       {"do": "orbit", "art": "dizzy", "n": 2, "rx": 12, "ms": 420}
     ],
@@ -1743,6 +1881,50 @@
       ],
       "backup": [
         {"do": "waves", "color": ["red", "cyan", "red"], "n": 3, "gap": 120, "ms": 260, "r1": 20}
+      ]
+    },
+    "magnet": {
+      "pull": [
+        {"do": "waves", "from": "target", "to": "actor", "color": ["red", "cyan", "red"], "n": 3, "gap": 90, "ms": 260},
+        {"do": "body", "who": "target", "move": "shake", "px": 3, "n": 3, "ms": 160},
+        {"do": "burst", "color": ["white", "yellow"], "n": 6, "speed": 45, "ms": 180, "gravity": 0}
+      ],
+      "hum": [
+        {"do": "waves", "color": ["gray", "light", "gray"], "n": 4, "gap": 80, "ms": 320, "r1": 30}
+      ]
+    },
+    "claw": {
+      "crush": [
+        {"do": "drop", "art": "hook", "scale": 3, "px": 4, "ms": 260, "hold": 160, "dy": 4},
+        {"do": "ring", "color": "yellow", "r0": 18, "r1": 6, "flat": true, "dy": 12, "ms": 180}
+      ],
+      "sweep": [
+        {"do": "sweep", "of": "stage", "color": "gray", "core": "light", "n": 1, "w": 4, "ms": 420}
+      ]
+    },
+    "loss_prevention": {
+      "pat_down": [
+        {"do": "arm", "color": "light", "w": 3, "art": "glove", "bow": 4, "ms": 260, "then": [{"do": "body", "who": "target", "move": "shake", "px": 2, "n": 2, "ms": 120}]}
+      ],
+      "bag_check": [
+        {"do": "screen", "color": "red", "alpha": 0.25, "ms": 420, "with": true},
+        {"do": "waves", "color": ["red", "white", "red"], "n": 3, "gap": 110, "ms": 300, "r1": 34}
+      ]
+    },
+    "salvage_bit": {
+      "nip": [
+        {"do": "lunge", "ms": 110, "arc": 8, "then": [{"do": "burst", "color": ["yellow", "white"], "n": 4, "speed": 40, "ms": 120, "gravity": 0}], "back": 120}
+      ]
+    },
+    "repo_mech": {
+      "stomp": [
+        {"do": "body", "move": "lift", "px": 10, "ms": 240},
+        {"do": "shake", "px": 4, "ms": 240, "with": true},
+        {"do": "ring", "color": "yellow", "r0": 4, "r1": 24, "flat": true, "dy": 12, "ms": 220}
+      ],
+      "notice": [
+        {"do": "throw", "art": "paper", "n": 6, "gap": 50, "arc": 18, "spin": 1, "ms": 300},
+        {"do": "text", "at": "target", "text": "NOTICE", "color": "red", "ms": 260}
       ]
     },
     "tow_drone": {

@@ -54,7 +54,8 @@
         "wall_of_sound",
         "pocket",
         "no_guitar_solo",
-        "math_rock"
+        "math_rock",
+        "fine_print"
       ],
       "traits": {
         "critSlimes": true,
@@ -117,7 +118,8 @@
         "low_end_theory",
         "wall_of_sound",
         "rhythm_section",
-        "low_end_man"
+        "low_end_man",
+        "fine_print"
       ],
       "traits": {
         "confusedLine": "Phoenix's hands hover over the strings.",

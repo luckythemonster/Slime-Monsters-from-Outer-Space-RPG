@@ -174,14 +174,18 @@ export function notePlayed(state, ids) {
  */
 export function weldRows(state, equipment) {
   const rows = [];
+  // Luthier (Sticky, WORKSHOP, tier 3): the forge costs a quarter less.
+  const smith = state.party.get('sticky');
+  const share = smith && (smith.nodes || []).includes('luthier') ? 0.75 : 1;
   for (const m of state.party.members) {
     const id = m.equip && m.equip.instrument;
     const eq = id && equipment[id];
     if (!eq || !eq.weld) continue;
     const w = eq.weld;
     const next = w.next ? equipment[w.next] : null;
-    const reason = !next ? 'No higher yet.' : (state.scrap || 0) < w.cost ? `It takes ${w.cost} SCRAP.` : null;
-    rows.push({ who: m.id, id, name: eq.name, mark: w.mark, next: w.next || null, cost: w.cost || 0, reason, from: eq.bonus || {}, to: next ? next.bonus || {} : null });
+    const cost = Math.ceil((w.cost || 0) * share);
+    const reason = !next ? 'No higher yet.' : (state.scrap || 0) < cost ? `It takes ${cost} SCRAP.` : null;
+    rows.push({ who: m.id, id, name: eq.name, mark: w.mark, next: w.next || null, cost, reason, from: eq.bonus || {}, to: next ? next.bonus || {} : null });
   }
   return rows;
 }

@@ -38,6 +38,7 @@
   ],
 
   "ch07_sticky": [
+    { "if": "flags.ch07_fourNotes", "then": [ { "run": "ch07_is_it_done" }, { "end": true} ] },
     { "if": "flags.ch07_split", "then": [
       { "say": "WHIRR.", "who": "sticky" },
       { "say": "He does not look up.", "who": "narrator" },
@@ -60,6 +61,10 @@
     { "face": { "who": "phoenix", "dir": "left" } },
     { "camera": { "pan": { "x": 120, "y": 232, "ms": 1200} } },
     { "say": "Out west, something round is catching the light.", "who": "narrator" },
+    { "camera": { "pan": { "x": 336, "y": 112, "ms": 1100} } },
+    { "say": "Up north, a light is blinking in four. The way over to it is from the rock in the east.", "who": "narrator" },
+    { "camera": { "pan": { "x": 576, "y": 112, "ms": 1200} } },
+    { "wait": 700},
     { "camera": { "pan": { "x": 296, "y": 216, "ms": 700} } },
     { "say": "My brain thinks we'll know it when we see it.", "who": "phoenix", "portrait": "phoenix_glasses_push" },
     { "give": { "item": "tab_guitar", "toast": "Clipped to TABS: THE GUITAR." } },
@@ -113,6 +118,8 @@
     { "say": "Bajonka has a bone. The bone is from Minneapolis.", "who": "narrator" }
   ],
   "ch07_look_forge": [
+    { "if": "flags.ch07_guitarBorn", "then": [ { "say": "The anvil. YIELD, it says. It didn't.", "who": "narrator" }, { "end": true} ] },
+    { "if": "flags.ch07_strings && flags.ch07_pickups", "then": [ { "say": "All four parts, on the anvil. There is no room for anything else.", "who": "narrator" }, { "end": true} ] },
     { "if": "flags.ch07_split", "then": [
       { "say": "The neck and the hubcap, on the anvil. There is room for two more things.", "who": "narrator" },
       { "end": true}
@@ -124,6 +131,7 @@
   ],
 
   "ch07_shannon": [
+    { "if": "flags.ch07_guitarBorn", "then": [ { "say": "Go on. I'll get the lights.", "who": "shannon" }, { "end": true} ] },
     { "if": "!flags.ch07_termsOn", "then": [ { "say": "Don't look at me. I'm the house.", "who": "shannon" }, { "end": true} ] },
     { "if": "!flags.ch07_list", "then": [ { "say": "Read everything. Then say it like you mean it. You won't, but they won't know.", "who": "shannon" }, { "end": true} ] },
     { "say": "Your hands keep doing that. Making the shape. Leave it in. It's good.", "who": "shannon" }

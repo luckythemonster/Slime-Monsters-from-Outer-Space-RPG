@@ -194,6 +194,8 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
   built it. "What's it tuned to?" / "Loud." *(canon, Lucky: the refund)*
 - **VOICE** runs on AMP in Disc 1 and on **Breath** from Chapter 7. Breath is a second pool, Lucky's only: it
   starts at 10, gains 1 per VOICE node owned, and refills by 3 at the start of each of Lucky's turns.
+- **A clause's numbers come from its words.** It costs half its words in Breath, it hits at POW 50 plus 12 a word, and on
+  the map its bridge is a quarter of its letters in tiles.
 - **The voice has no instrument.** With the slot empty, each VOICE node owned adds 2 ATK to VOICE riffs. A Lucky
   with the branch finished and Hank's lesson sings at about the strength of a fully welded hubcap guitar. The
   weapon was in the tree the whole time.
@@ -231,7 +233,8 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
   goes under what a person cannot, has no hands and does not run, and [Confirm] stands Lucky up again.
 - **ACTION ITEM** (Phoenix, while Cyan) is one riff on loan with the stance: 4 AMP, silent, one ally NOTED for three
   rounds, ATK x1.2. It goes when Cyan goes.
-- **FOUR NOTES** (Ch 7) takes four turns. Each note is a small band-wide buff that stacks. It has no fifth note
+- **FOUR NOTES** (Ch 7) takes four turns, 2 AMP each. Each note is 5% on everything the band does to an enemy, until the
+  fight ends, and they stack. It has no fifth note
   and no finish for all of Disc 2. It finishes on a bass in Chapter 12.
 - **COWARD, SIR** (Ch 9): the tic aimed outward. One enemy's next attack is halved and has to target Phoenix.
 - **I THINK.** BRAIN has a fifth node that reads "???" from Chapter 1 and cannot be bought, the way DOOM, CRACK
@@ -415,7 +418,8 @@ slot reads SYNTH. Lucky's reads a dash. *(canon, Lucky)*
 - **SCRAP** is the Disc 2 currency. It drops from machines (the salvage swarm, drones, the Retention squad) and
   sits in debris. It is not money, it cannot be invoiced, and it does not go to zero at a stinger.
 - **WELD** (Ch 7 on, at any save where Sticky is in the party): spend SCRAP to raise an instrument or RIG one
-  mark. A mark keeps pace with about three levels and every second mark adds a sticker slot.
+  mark. A mark keeps pace with about three levels and every second mark adds a sticker slot. Mark II costs 16 SCRAP and is
+  as high as Chapter 7 goes.
 - The hubcap guitar is born at Mark I, +17 at level 22. Four marks take it to +24 by Chapter 10, which stays on
   the 35% line. The synth follows the same marks.
 - **The pedalboard.** *(canon, Lucky: the band builds its pedals. Parts, circuits and numbers are proposal, and

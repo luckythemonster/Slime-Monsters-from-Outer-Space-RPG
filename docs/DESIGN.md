@@ -722,7 +722,7 @@ y  13 │ [note under the SETLIST, small type: one row to 13 characters, else it
 y  24 │ THE STAGE (the band)                          [RIFF/ITEM/NOISE submenu x8..200 y24..84, over the stage]
 y  28 │ [Ryan caption x8..152 from y28, band fights only]
       │   drummer on the riser: x 160, feet y 64 (AUTO Ryan in Chapter 1, Warner from Chapter 2)
-      │   front line, feet y 84. No drummer: 1 at x 128; 2 at 104/152; 3 at 128 (Lucky), 72, 184.
+      │   front line, feet y 84. No drummer: 1 at x 128; 2 at 104/152; 3 at 128 (Lucky), 72, 184; 4 at 100, 44, 156, 212.
       │   With the drummer the line opens round the riser: 104 (Lucky), 48, 208.
 y  84 │ stage lip x0..256 y84..88 (wood, plank seams every 16 px, outline under)
       │ THE AUDIENCE (the enemies), x 8..248, feet line y 144, centred on x 128. A 32px one stands 16 px further

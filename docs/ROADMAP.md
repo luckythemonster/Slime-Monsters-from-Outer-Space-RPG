@@ -28,10 +28,12 @@ gets built, what each chapter needs from the engine, and what has to be remember
   of Disc 1: the stairs, the Claims Adjuster, the roof, the Sludge Duel, INTERMISSION and the asteroid. It ends on
   `flags.ch6Complete` and `flags.disc2`, a save, and the next chapter. The band is four, with no guitar, no
   van, no planet and no money.
-- **In build:** Chapter 7, "The Luthier of Debris", from its spec, `docs/chapters/CH07_DESIGN.md`. Part one is playable: the
-  newsreel, the debris field, the first clause, the bridges, the lane, LOST AND FOUND, the forge and the first pedal, and
-  the armory door. It ends there on an autosave, TO BE CONTINUED and the title.
-- **Next:** Chapter 7, part two: the armory, the four notes, the Repo-Mech and the Hubcap Guitar, the shuttle and READ.
+- **Shipped:** Chapter 7, "The Luthier of Debris", from its spec, `docs/chapters/CH07_DESIGN.md`. The first chapter of Disc 2:
+  the newsreel, the debris field, the first clause and the bridges, the lane, LOST AND FOUND, the forge and the first
+  pedal, the armory, the four notes, SCENE STUDY, the Repo-Mech and the Hubcap Guitar, the shuttle and READ. It ends on
+  `flags.ch7Complete`, a save, and the next chapter. The band is four with a guitar, Shannon is aboard, and there
+  is no money.
+- **Next:** Chapter 8, "The Golem's Grief". Its entry script, `ch08_start`, is a stub: the card, TO BE CONTINUED and the title.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
@@ -155,14 +157,14 @@ backfill, and it waits for Lucky's go like a chapter does.
 
 | Thing | Needs | Chapters 1 to 6 owe | Chapters 7 to 12 |
 |---|---|---|---|
-| The lyric sheet | built: `{"lyric": n}`, a notebook page with the chapter's three lines (`src/data/lyrics.json`), `vars.lyrics.ch<n>`, and a Lyrics row on the pause menu | built for Chapters 1 to 5 with Lucky's lines; Chapter 6 waits for its lines | one scene each; Ch 11's is blank; Ch 12 sings them |
+| The lyric sheet | built: `{"lyric": n}`, a notebook page with the chapter's three lines (`src/data/lyrics.json`), `vars.lyrics.ch<n>`, and a Lyrics row on the pause menu | built for Chapters 1 to 5 with Lucky's lines; Chapter 6 waits for its lines | one scene each; built for Ch 7; Ch 11's is blank; Ch 12 sings them |
 | The setlist | a paper-plate page before a gig; three or four songs in the player's order; a round modifier per song; Lucky's seven titles | Palmer's, the Barn, the Side Stage, the Main Stage | every gig |
 | Van talk | `chatter` with `once` (`src/engine/Chatter.js`); the van maps, when the band is in them | two talks each on the drives that exist: `ch02_van` in orbit after the barn (the bench, the wheel), `ch03_van` the next night (the cheese pump, the floor). Chapters 4 to 6 have no drive | Kurt's shoulder from Ch 8 |
-| Covers | a COVER slot on the band (`src/engine/Covers.js`, `vars.covers`, `vars.cover`); one riff per boss or rival, marked `cover` in `riffs.json`; a COVER row on the clipboard at a save | built: SIREN, SHHHH, SWING, AUDIT, DEDUCTIBLE | Ch 7 and Ch 10 give one |
-| The pedalboard | built: `src/engine/Weld.js`, `src/ui/WeldPage.js`, `src/data/circuits.json`; WELD on the clipboard while Sticky is in the band; thirteen circuits, three spaces, order on the board | nothing | Ch 7 on: more parts, and a mark a chapter |
-| The zine (Δ TRANSMISSION) | a ZINE page on the pause menu (`src/ui/ZinePage.js`); `src/data/zine.json`, an issue a chapter: one review per enemy id, a show review per gig in three grades, the letters; `vars.zine` (`src/engine/Zine.js`) | reviews for the 76 enemies that are not dev-room ones, and every gig; Brian's letters from Ch 2. Issues 1 to 6 are written: all 76 acts, ten gigs, five letters | an issue each; Ch 8's has a page torn out |
+| Covers | a COVER slot on the band (`src/engine/Covers.js`, `vars.covers`, `vars.cover`); one riff per boss or rival, marked `cover` in `riffs.json`; a COVER row on the clipboard at a save | built: SIREN, SHHHH, SWING, AUDIT, DEDUCTIBLE | Ch 7 gives REPOSSESS (built), and Ch 10 gives one |
+| The pedalboard | built: `src/engine/Weld.js`, `src/ui/WeldPage.js`, `src/data/circuits.json`; WELD on the clipboard while Sticky is in the band; thirteen circuits, three spaces, order on the board | nothing | Ch 7 on: more parts, and a mark a chapter. Mark II has a second sticker slot (built) |
+| The zine (Δ TRANSMISSION) | a ZINE page on the pause menu (`src/ui/ZinePage.js`); `src/data/zine.json`, an issue a chapter: one review per enemy id, a show review per gig in three grades, the letters; `vars.zine` (`src/engine/Zine.js`) | reviews for the 76 enemies that are not dev-room ones, and every gig; Brian's letters from Ch 2. Issues 1 to 6 are written: all 76 acts, ten gigs, five letters | an issue each; Issue 7 is written; Ch 8's has a page torn out |
 | Dad reads the numbers | counters under `vars.stats` | the counters, running | Ch 9 reads them; the credits can too |
-| Kurt's riff grows | song stems that can be switched on by flag | nothing | one part a chapter, Ch 7 to 12 |
+| Kurt's riff grows | song stems that can be switched on by flag | nothing | one part a chapter, Ch 7 to 12. The first part, the four notes, is written (`ch07_four_notes`) |
 | Clauses you can stand on | built: a map's `gaps` (`src/engine/Clause.js`) and the word bank (`src/data/terms.json`) | nothing | Ch 7, and any map with a gap |
 | The merch table | a three-way `choice` that writes `vars.merch[n]`; a crowd sprite layer per design | Ch 4 has the table (`ch04_band_table`, on the grounds) and Lot C wears the pick; Ch 5 and 6 have no gig | one design each; Ch 12's crowd wears them all |
 | The ledger | a LEDGER page on the band agreement; `vars.stats` dollars, by line | every dollar earned and spent, logged | the invoices from Ch 9 are lines on it; the credits total it |
@@ -179,9 +181,9 @@ backfill, and it waits for Lucky's go like a chapter does.
 | Blue birds early | one bird sprite; one examine line a chapter | none | one bird each in 7 to 11, five before the Golden Throne |
 | Second pressing | a new save seeded from a finished one; a remix table per fight | a remix for each fight | a remix for each fight; built last, after Fest II |
 | Click track, and a second tell | two options on the pause menu; a click voice on the timing bar; a word or pattern beside each HUD color | both work in every built fight | nothing more; new colors get a tell when they are added |
-| The Mikes | `flags.mike1` to `mike8` and the count in `vars.mikes`; a name on a speaker (`mike_i` to `mike_viii`); a ninth behind `vars.mikes == 8` | Mikes I to IV, in Chapters 1 to 4 (Chapters 5 and 6 have nobody minor to be one) | Mikes V to VIII; the ninth, named and never drawn |
+| The Mikes | `flags.mike1` to `mike8` and the count in `vars.mikes`; a name on a speaker (`mike_i` to `mike_viii`); a ninth behind `vars.mikes == 8` | Mikes I to IV, in Chapters 1 to 4 (Chapters 5 and 6 have nobody minor to be one) | Mike V, with the minutes, on the shuttle (built); Mikes VI to VIII; the ninth, named and never drawn |
 | The handbook's secrets | built: the `dial` and `knock` commands, the save run, the machine's clock, heard songs, an item that sends an enemy away (`src/engine/Secrets.js`, `docs/MANUAL_SECRETS_DESIGN.md`) | built: the form number and the thirteen knock on the Blue Line (Ch 1), Section 13 at any save point, 8:51 in Options, the price gun and JUKEBOX on the title, the special order at Extreme Noise (Ch 1) | the claim and Mike IX, with the chapter that places Mike VIII; the special order's answer at Greg's case in Ch 12 |
-| The longbox | a menu page of covers; one cover as ASCII art per chapter | six covers, issues 1 to 6 | one cover each, issues 7 to 12 |
+| The longbox | a menu page of covers; one cover as ASCII art per chapter | six covers, issues 1 to 6 | one cover each, issues 7 to 12. Issue 7 is drawn |
 | Phoenix's count | a counter on every `say` of Phoenix's that opens "My brain thinks" | the count, running; the shipped lines counted from the data | the credits; "I think": 1 |
 | Zerkel Pit PunX Fest II | a bill screen; every act's fight callable outside its chapter; the lot as a map | nothing, if act fights stay self-contained | after the Ch 12 credits |
 
@@ -322,7 +324,10 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `flags.ch06_depositDone`, `deposit_receipt` (key item, optional) | Ch 6, THE DEPOSIT | Disc 2 mail: DEPOSIT REFUND: $0.00 | |
 | `credit_ch06` (key item, optional) | Ch 6, the guest book | LINER NOTES; Ch 12 | |
 | `flags.ch06_sawRecords` (optional) | Ch 6, the parapet | Ch 9 or 11, one line about Laserstein's evidence | nobody in the band mentions the sign |
-| Phoenix's four notes | Ch 7 | Ch 12 | |
+| Phoenix's four notes (`four_notes`) | Ch 7, `flags.ch07_fourNotes` | Ch 8, the travel music; Ch 12, the fifth note, on a bass | |
+| `flags.ch07_readIt`, READ | Ch 7, the shuttle | every save after | the help line is struck through |
+| `flags.ch07_firstNo` | Ch 7 on, the last page of READ (optional) | Ch 10, the rider | a second line is on the page: ONE (1) NIGHT AS A LADY |
+| `hubcap_guitar` | Ch 7, the Repo-Mech | every chapter; Ch 12 (David carries it as it is) | |
 | The zine quote | Ch 8 | Ch 9 | Phoenix hid it |
 | The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |
 | The rider: yes or no | Ch 10 | Ch 11 (the ring, the salute), Ch 12 (where Bajonka sits), the summon | |
@@ -333,6 +338,7 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `vars.terms`, `vars.clauses` | Ch 7 on | Ch 8 on; Ch 12 | the word bank; the bridges |
 | `flags.ch07_cyanToggle` | Ch 7, the armory door | every chapter Phoenix is in | CYAN is a row in RIFF |
 | `flags.ch07_catFine`, `flags.cop7`, `flags.ch07_birdSaid` | Ch 7, the drift, the field, the lane | their threads | optional |
+| `flags.mike5` | Ch 7, the shuttle | the ninth Mike | optional |
 | Lucky's GUITAR nodes | Ch 2 to 10 | Ch 12 (David's kit) | jammies refunded the morning Lucky goes clear |
 | Phoenix's BASS nodes | Ch 2 on | Ch 12 (the rascal) | transposed to the synth in between |
 | Postcards read | Ch 11 | Ch 12 (Diego's jammies at the airlock) | |

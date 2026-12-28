@@ -400,7 +400,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   is easy to walk past, and each says his name and his number. The game keeps count. A player who has met all eight
   finds a ninth Mike somewhere else in the game: Mike IX of Eyehategod, who is heard and never seen. Mikes I to IV
   are in Chapters 1 to 4: the man in the hockey jersey on the Blue Line, the farmer who stands by his woo, the reader
-  with the smoke alarm story, and somebody in four bands in Lot C. Mikes V to VIII are in Disc 2. Nobody remarks that they are all named Mike.
+  with the smoke alarm story, and somebody in four bands in Lot C. Mike V takes the minutes on the
+  Committee's shuttle in Chapter 7 *(new)*. Mikes VI to VIII are later in Disc 2. Nobody remarks that they are all named Mike.
 - **Blue birds early.** One of Trunk's blue robotic birds is somewhere in each Disc 2 chapter, perched and
   watching. It says one word if the player looks at it. By the Golden Throne the player has met five. Chapter 7's is
   on the CHICAGO sign, over the lane: "SAD!" *(new)*
@@ -421,7 +422,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   potato (2); Shannon Crackers over the stacks, the table and the shirts in the air, Diego behind the cabinet (3);
   the four on the stage with the bracket behind and the crowd in front (4); the four keeping quiet under the red
   ceiling mic, Kevin at the peephole (5); Lucky on the roof with the guitar in two, the other three dark against
-  the planets meeting (6). The words on a cover are the masthead, its number, its title, KRATHOOM! on the first,
+  the planets meeting (6). Issue 7 *(new)*: Lucky with the hubcap guitar in full swing at the walker, Phoenix, Diego,
+  Sticky and Shannon around it, and a pink block of type to stand on, AS IS. The words on a cover are the masthead, its number, its title, KRATHOOM! on the first,
   QUIET on the third and SHHH on the fifth.
 - **Phoenix's count.** The game counts every "My brain thinks" Phoenix says on screen. The credits show the
   number, and under it: "I think": 1.
@@ -492,7 +494,7 @@ Each chapter's gags are in its brief, under "Fourth wall". David in the sound bo
 - **"Is that a dog?"** A gag until it is the plan.
 - **Phoenix's glasses.** They shatter when Phoenix goes Cyan (Ch 5). There is a spare pair in the Tupperware. Diego hands them over when the color comes back and does not say anything. *(new)*
 - **The crater.** The claymore hole in the kitchen floor goes all the way through. The cat uses it as a door, and from the apartment downstairs it is a hole in the ceiling: "That is your kitchen." *(new)*
-- **The clipboard.** Slapped away (Ch 2), signed blind (Ch 3), weaponized (Ch 5), read (Ch 7). Lucky's growth is literally paperwork.
+- **The clipboard.** Slapped away (Ch 2), signed blind (Ch 3), weaponized (Ch 5), read (Ch 7). Lucky's growth is literally paperwork. In Chapter 7 the Committee's section 4A says the undersigned joins. Lucky crosses out one word, writes two above it, KNOWS ABOUT, and initials that. Laserstein is in the appendix, which nobody has ever reached *(new)*.
 - **SFX as objects.** CRASH tips dumpsters; KRAAANG knocks over a coffee; DOOM has gravity; Terms & Conditions are bricks; tweets are birds; scat syllables are thrown.
 - **13/8.** A defect, a win, a loaf of challah, an assassination, a rounding error that tears a Vanguard Eternity open, an earthquake, and one downbeat in thirteen bars where it agrees with a machine.
 - **Suck.** "I thought we'd suck" (Ryan, after Zerkel Pit; Lucky lets it go). "You guys suck!" (the Denim Boy, at Palmer's). "Because they suck" (the zine in Duluth). The mug in the Palmer's II gift shop. One word, four owners. *(canon, Lucky)*

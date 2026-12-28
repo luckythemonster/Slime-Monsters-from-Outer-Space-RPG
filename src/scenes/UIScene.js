@@ -42,6 +42,7 @@ import LyricSheet from '../ui/LyricSheet.js';
 import TermsPage from '../ui/TermsPage.js';
 import Newsreel from '../ui/Newsreel.js';
 import LongboxPage from '../ui/LongboxPage.js';
+import AgreementPage from '../ui/AgreementPage.js';
 import SetlistPlate from '../ui/SetlistPlate.js';
 import CrateBin from '../ui/CrateBin.js';
 import WeldPage from '../ui/WeldPage.js';
@@ -389,6 +390,36 @@ export default class UIScene extends Phaser.Scene {
     return this._runModal(sheet, () => sheet.show());
   }
 
+  /**
+   * A clipboard to read (engine/Agreement.js, ui/AgreementPage.js). Resolves with `{ at, held }`. A page that is `held`
+   * stays drawn under the dialogue until agreementDrop(); agreementRedraw() changes what it says, agreementShow(false)
+   * takes it out of the picture for a moment.
+   */
+  agreement(pages, opts) {
+    this.agreementDrop();
+    const page = new AgreementPage(this, pages, opts);
+    this._agreement = page;
+    return this._runModal(page, () => page.show());
+  }
+
+  agreementRedraw(pages) { if (this._agreement) this._agreement.redraw(pages); }
+
+  agreementShow(on) { if (this._agreement) for (const o of [...this._agreement.objs, ...this._agreement.frame]) o.setVisible(on); }
+
+  agreementDrop() { if (this._agreement) { this._agreement.drop(); this._agreement = null; } }
+
+  /** A thin line of color around the whole screen, under every window (Lucky's Dad's side: beige). null takes it off, slowly. */
+  edge(color) {
+    const old = this._edge;
+    this._edge = null;
+    if (old) this.tweens.add({ targets: old, alpha: 0, duration: 500, onComplete: () => old.destroy() });
+    if (!color) return;
+    const g = this.add.graphics().setDepth(DEPTH.WINDOW - 5);
+    g.lineStyle(3, Number.parseInt(String(color).replace('#', ''), 16), 1);
+    g.strokeRect(1.5, 1.5, SCREEN_W - 3, SCREEN_H - 3);
+    this._edge = g;
+  }
+
   /** Lucky writes a line: the chapter's three on the notebook page. Resolves with the line's place in its list, or -1. */
   lyricWrite(chapter, lines, title) {
     const sheet = new LyricSheet(this, { mode: 'write', title, chapter, lines });
@@ -582,6 +613,8 @@ export default class UIScene extends Phaser.Scene {
     this.closeLive();
     if (this._toast) this._toast.forceClose();
     this.slotPhoto(null);
+    this.agreementDrop();
+    if (this._edge) { this._edge.destroy(); this._edge = null; }
     this._toast = null;
     this.status(null);
     this._held.clear();
