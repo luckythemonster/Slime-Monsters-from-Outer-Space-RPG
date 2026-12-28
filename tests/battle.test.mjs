@@ -19,6 +19,7 @@ import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
 import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engine/battle/scripts/ch03.js';
 import { ANNOUNCEMENTS, THE_LIST, bannerFor } from '../src/engine/battle/scripts/ch04.js';
+import { SCENE_ORDERS } from '../src/engine/battle/scripts/ch07.js';
 import { PIT, PIT_LINES, makePit, pitRiffs } from '../src/engine/battle/Pit.js';
 import { AUDIT, AUDIT_SLIPS } from '../src/engine/battle/scripts/ch05.js';
 import { CardHand, DECK, HAND, PARTS, TOPICS, suggest } from '../src/engine/battle/Cards.js';
@@ -5712,6 +5713,143 @@ group('Chapter 7: tier 3, SYNTH, FOUR NOTES, Fine Print, REPOSSESS', (check) => 
   riff(m, 'diego', 'repossess');
   check(!hasStatus(m.enemies()[0], 'BASS_UP') && m.party().every((c) => hasStatus(c, 'BASS_UP')), 'REPOSSESS: it belongs to the band now');
   check(riff(m, 'diego', 'repossess').dmg.length === 1, 'and with nothing to take it is a hit');
+});
+
+/** The band at a point in Chapter 7: the real save from the end of Chapter 6, at a level, with Shannon in Sticky's row. */
+const ch7Gear = { characters, items, equipment, start: readJson(path.join(DATA, 'start.json')) };
+const CH7_BANK = ['void_where', 'all_rights', 'not_for_resale', 'resemblance', 'objects', 'other_restrictions', 'liable'];
+const ch7State = ({ level = 21, shannon = true, bank = CH7_BANK, flags = {} } = {}) => {
+  const st = new GameState(ch7Gear, null).newGame();
+  st.fromJSON(JSON.parse(readFileSync(new URL('./fixtures/ch07_start.json', import.meta.url), 'utf8')));
+  Object.assign(st.flags, { ch07_termsOn: true, ...flags });
+  st.vars.terms = bank.filter((id) => readJson(path.join(DATA, 'terms.json')).clauses[id]);
+  if (shannon) { st.flags[benchFlag('sticky')] = true; st.party.add('shannon'); }
+  for (const m of st.party.members) { m.level = level; m.xp = characters.xpTable[level - 1]; }
+  st.party.healAll();
+  return st;
+};
+const ch7Data = { ...data, terms: readJson(path.join(DATA, 'terms.json')), circuits: readJson(path.join(DATA, 'circuits.json')) };
+const ch7Fight = (encounterId, { state = ch7State(), rng = calmRng, difficulty } = {}) => {
+  const m = buildBattle({ state, data: ch7Data, encounterId, rng, difficulty });
+  m.start();
+  return m;
+};
+/** Shout the longest lines the breath will pay for: `fresh` skips what the swarm has heard. */
+const ch7Shout = (m, { fresh = true, only = null, max = 2 } = {}) => {
+  const picked = [];
+  for (const c of [...m.termsMenu('lucky').rows].sort((a, b) => b.words - a.words)) {
+    if (picked.length >= max || (only && c.id !== only) || (fresh && c.accepted)) continue;
+    const row = m.termsMenu('lucky', picked).rows.find((r) => r.id === c.id);
+    if (row && !row.disabled) picked.push(c.id);
+  }
+  return picked.length ? { cmd: 'terms', clauses: picked, target: lowestEnemy(m).uid } : { cmd: 'strum', target: lowestEnemy(m).uid };
+};
+/** A player who heals when it matters and hits with what they have. */
+const ch7Play = (shout) => (m, actor) => {
+  if (m.finale) return { cmd: 'finale' };
+  if (shout) {
+    const hurt = [...m.living('party')].sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+    const food = hurt.hp < hurt.maxHp * 0.4 && m.usableItems().find((e) => !e.disabled && e.effect && (e.effect.hp || e.effect.hpPct));
+    if (food) return { cmd: 'item', item: food.id, target: hurt.uid };
+    if (actor.id === 'lucky' && m.noGuitar(actor)) return shout(m);
+    const r = m.riffMenu(actor.uid).filter((x) => !x.disabled && m.data.riffs[x.id] && m.data.riffs[x.id].pow && !m.data.riffs[x.id].grid && m.data.riffs[x.id].target === 'enemy').sort((a, b) => m.data.riffs[b.id].pow - m.data.riffs[a.id].pow)[0];
+    if (r) return { cmd: 'riff', riff: r.id, target: lowestEnemy(m).uid };
+  }
+  return { cmd: 'strum', target: lowestEnemy(m).uid };
+};
+
+group('Chapter 7: SCENE STUDY and the Repo-Mech', (check) => {
+  // SCENE STUDY: the wrong exit, the right ones, and the order is the save's.
+  {
+    const st = ch7State();
+    const m = ch7Fight('ch07_scene_study', { state: st });
+    check(m.party().map((c) => c.id).sort().join() === 'diego,lucky,phoenix', 'Shannon does not fight. She blocks.');
+    const order = SCENE_ORDERS[st.vars.ch07_sceneOrder];
+    check(m.setlistNote && m.setlistNote.text === order.map((n) => `${n.toUpperCase()}.`).join(' '), `the slip: ${m.setlistNote && m.setlistNote.text}`);
+    const end = (id) => { const t = m.living('enemy')[0]; m.damage(t, 9999, { by: id }); return t; };
+    let t = end(order[2]);
+    check(!t.ko && t.hp === Math.floor(t.maxHp / 3) && ofType(m, 'say').some((e) => e.text === 'Back to one.'), 'the wrong name: it gets up at a third');
+    t = end(order[0]);
+    check(t.ko && m.setlistNote.text === order.slice(1).map((n) => `${n.toUpperCase()}.`).join(' '), 'the right name: it stays down, and the slip is shorter');
+    end(order[0]);
+    check(m.living('enemy').length === 2, 'the same name again is the wrong name');
+    end(order[1]); end(order[2]);
+    m.checkEnd();
+    check(m.result === 'win' && m.rewards.xp === 90 && ofType(m, 'say').some((e) => e.text === '...That was a scene.'), 'three exits, in order');
+    check(ch7Fight('ch07_scene_study', { state: st }).setlistNote.text === order.map((n) => `${n.toUpperCase()}.`).join(' '), 'losing does not change the order');
+  }
+  // The walker.
+  {
+    const st = ch7State();
+    const m = ch7Fight('ch07_repo_mech', { state: st });
+    check(m.party().map((c) => c.id).join() === 'lucky,phoenix,diego,shannon' && m.noFlee, 'Lucky, Phoenix, Diego and Shannon, and no exit');
+    check(m.toonLevel === 2 && ofType(m, 'thin')[0].n === 2 && m.stageBars.left.label === 'HUBCAP', 'Toon 2, a hole in the music, and the forge bar');
+    m.setMeter(0); check(m.toonLevel === 2, 'Toon does not fall below 2');
+    const mech = m.find('repo_mech');
+    playUntil(m, (mm, x) => x.needsInput && x.actor.id === 'lucky');
+    const bar = m.stageBars.left.value;
+    m.act('lucky', { cmd: 'terms', clauses: ['void_where'], target: 'repo_mech' });
+    check(m.stageBars.left.value === bar + 6, 'five new words are six points');
+    playUntil(m, (mm, x) => x.needsInput && x.actor.id === 'lucky');
+    check(st.vars.terms.includes('property') && ofType(m, 'say').some((e) => e.who === 'repo_mech' && e.text === 'PROPERTY OF THE VANGUARD.'), 'the walker reads a notice, and Lucky keeps it');
+    const v = m.stageBars.left.value, bits = m.living('enemy').length;
+    m.act('lucky', { cmd: 'terms', clauses: ['void_where'], target: 'repo_mech' });
+    check(m.stageBars.left.value === v && m.living('enemy').length === bits + 1 && ofType(m, 'say').some((e) => e.text === 'THE TERMS ARE ACCEPTABLE.'), 'said again: ACCEPTED, no bar, and another Bit');
+    m.damage(mech, 99999, { by: 'diego' });
+    check(mech.hp === 1 && !mech.ko, 'it stops at 1 HP');
+    m.find('lucky').hp = 1; m.damage(m.find('lucky'), 50, { scripted: true });
+    for (let g = 0; g < 200 && !m.finale && !m.ended; g++) {
+      for (const c of m.living('party')) c.hp = Math.max(c.hp, 200);
+      const t = m.advance();
+      if (t && t.actor && !m.finale) m.act(t.actor.uid, t.needsInput ? { cmd: 'tune' } : m.decide(t.actor));
+    }
+    const L = m.find('lucky');
+    check(!L.ko && L.equip.instrument === 'hubcap_guitar' && L.freq === 'HIGH' && ofType(m, 'equip').length === 1, 'the bar is full: the guitar is in their hands, and they are up for it');
+    check(m.commands('lucky').map((c) => c.label).join() === 'GUITAR SWING' && m.advance().needsInput && !m.ended, 'one line, and it waits');
+    mech.hp = mech.maxHp;
+    const at = m.events.length;
+    m.act('lucky', { cmd: 'finale' });
+    const n = ofType(m, 'damage', at).find((e) => e.source === 'finale');
+    check(m.result === 'win' && n.crit && n.amount > mech.maxHp && ofType(m, 'word', at)[0].word === 'wraaang' && ofType(m, 'thin', at)[0].n === 0, `the first swing ends it from full (${n.amount})`);
+    applyResults(st, m);
+    check(st.vars.covers.includes('repossess'), 'and the band has learned REPOSSESS');
+  }
+});
+
+group('Chapter 7: what the fights cost', (check) => {
+  const RUNS = Number(process.env.MC_RUNS || 200);
+  const cell = (id, name, policy, { difficulty = 'normal', level = 21, shannon = true, flags = {} } = {}) => {
+    let wins = 0, rounds = 0, cost = 0;
+    for (let i = 0; i < RUNS; i++) {
+      const m = ch7Fight(id, { state: ch7State({ level, shannon, flags }), rng: makeRng(9000 + i), difficulty });
+      const pool = m.party().reduce((n, c) => n + c.maxHp, 0);
+      for (let g = 0; g < 600 && !m.ended; g++) {
+        const t = m.advance();
+        if (!t || !t.actor) break;
+        if (!t.needsInput) { m.act(t.actor.uid, m.decide(t.actor)); continue; }
+        if (!m.act(t.actor.uid, policy(m, t.actor))) m.act(t.actor.uid, { cmd: 'tune' });
+      }
+      if (m.result !== 'win') continue;
+      wins++; rounds += m.round;
+      cost += ((pool - m.party().reduce((n, c) => n + (c.ko ? 0 : c.hp), 0)) * 100) / pool;
+    }
+    const out = { cell: `${id}: ${name} (${difficulty})`, runs: RUNS, winPct: Math.round((wins * 100) / RUNS), avgRound: wins ? +(rounds / wins).toFixed(1) : null, hpCostPct: wins ? Math.round(cost / wins) : null };
+    process.stdout.write(`${JSON.stringify({ test: 'monte-carlo-ch7', ...out })}\n`);
+    return out;
+  };
+  const terms = ch7Play((m) => ch7Shout(m)), strum = ch7Play(null), same = ch7Play((m) => ch7Shout(m, { fresh: false, only: 'void_where' })), loud = ch7Play((m) => ch7Shout(m, { fresh: false }));
+  for (const id of ['ch07_racks', 'ch07_magnets']) {
+    const a = cell(id, 'Terms', loud, { level: 20 }), b = cell(id, 'STRUM', strum, { level: 20 });
+    check(a.winPct === 100 && b.winPct >= 95 && a.hpCostPct < b.hpCostPct, `${id}: won, and shouting is cheaper (${a.hpCostPct}%, ${b.hpCostPct}%)`);
+  }
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const hard = difficulty === 'hard';
+    const a = cell('ch07_loss_prevention', 'Terms', loud, { difficulty, level: 20 }), b = cell('ch07_loss_prevention', 'STRUM', strum, { difficulty, level: 20 });
+    check(a.winPct >= (hard ? 85 : 97) && b.winPct >= (hard ? 10 : 60), `Loss Prevention on ${difficulty}: ${a.winPct}%, ${b.winPct}%`);
+    const c = cell('ch07_repo_mech', 'always something new', terms, { difficulty }), d = cell('ch07_repo_mech', 'the same clause', same, { difficulty }), e = cell('ch07_repo_mech', 'STRUM', strum, { difficulty });
+    check(c.winPct >= (hard ? 85 : 97) && c.avgRound < d.avgRound && c.hpCostPct < d.hpCostPct, `the Repo-Mech on ${difficulty}: new clauses win (${c.winPct}%), and beat one clause (${d.winPct}%, ${d.avgRound} rounds against ${c.avgRound})`);
+    if (difficulty !== 'easy') check(e.winPct < c.winPct, `ignoring the chapter is worse (${e.winPct}%)`);
+  }
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'battle.test', ok: failures === 0, checks: total, failures })}\n`);

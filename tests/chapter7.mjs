@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// Chapter 7, "The Luthier of Debris", part one: the honest playthrough (docs/chapters/CH07_DESIGN.md "Tests").
+// Chapter 7, "The Luthier of Debris": the honest playthrough (docs/chapters/CH07_DESIGN.md "Tests").
 // From tests/fixtures/ch07_start.json (a real end-of-Disc-1 save) through CONTINUE on the title screen: the newsreel, the
-// first clause, the cartridge, the bridge, the list, the neck, the lane, LOST AND FOUND, the first pedal, Shannon, and the
-// door. Every step is a key press and every map is walked. A gap is crossed the way the tip says: face it and shout.
+// first clause, the cartridge, the bridge, the list, the neck, the lane, LOST AND FOUND, the first pedal, Shannon, the
+// door, the armory, the vault, the four notes, SCENE STUDY, the Repo-Mech and the shuttle. It writes the save Chapter 8
+// starts from (tests/fixtures/ch08_start.json) when CH7_FIXTURE is set. Every step is a key press and every map is walked. A gap is crossed the way the tip says: face it and shout.
 //
 //   node tests/chapter7.mjs                     (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
 //   CH7_FROM=north|west|drift|forge             starts later, on the same save moved on by flags
-//   CH7_TO=north|west|drift|forge               stops there
+//   CH7_FROM=armory|vault|notes|repo|shuttle    starts later, on the save a run with CH7_KEEP left (CH7_KEEP=dir)
+//   CH7_TO=<any of them>                        stops there
 //   CH7_DUMP=path                               also writes every line, card and battle decision
 //
 // Prints one JSON line and exits non-zero on any failure, console error included.
@@ -16,11 +18,26 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, openGame, makeDriver, ch2Plan, gridEarFn, idleOnMap, has, party, member, ent, say, sleep, GameOverSignal } from './lib/harness.mjs';
 
+/** SCENE STUDY, played as written: whoever is next on the slip finishes one, and nobody else hits a drone that would fall. */
+function scenePlan(b, me, base) {
+  const next = String(b.note || '').split('.')[0].toLowerCase();
+  const up = b.enemies.filter((c) => c.present && !c.ko && c.hp > 0).sort((x, y) => x.hp - y.hp);
+  if (!up.length) return base;
+  if (me.id === next) return ch7Hit(b, me, up[0]);
+  return up[0].hp > 330 ? { cmd: 'strum', target: up[0].uid } : up.at(-1).hp > 330 ? { cmd: 'strum', target: up.at(-1).uid } : { cmd: 'tune' };
+}
+const ch7Hit = (b, me, foe) => {
+  if (me.id === 'lucky') return { cmd: 'riff', entry: 'terms', target: foe.uid };
+  const riff = ['root_note', 'heavy', 'body_check'].find((id) => b.riffs.some((e) => e.id === id && !e.disabled));
+  return riff ? { cmd: 'riff', entry: riff, target: foe.uid } : { cmd: 'strum', target: foe.uid };
+};
+
 /** Lucky shouts, everybody else is themselves, and Shannon reads in. */
 export function ch7Plan(b) {
   const base = ch2Plan(b);
   const me = b.party.find((c) => c.uid === b.actor);
   if (!me || base.cmd === 'item' || (base.cmd === 'riff' && ['positive_vibration', 'shared_aura'].includes(base.entry))) return base;
+  if (b.id === 'ch07_scene_study') return scenePlan(b, me, base);
   const foe = b.enemies.filter((c) => c.present && !c.ko && c.hp > 0).sort((x, y) => x.hp - y.hp)[0];
   if (me.id === 'lucky' && foe) return { cmd: 'riff', entry: 'terms', target: foe.uid };
   if (me.id === 'shannon' && foe && b.riffs.some((e) => e.id === 'projection' && !e.disabled)) return { cmd: 'riff', entry: 'projection', target: foe.uid };
@@ -47,6 +64,8 @@ async function main() {
     if (/^INITIAL HERE/.test(l0)) return labels.findIndex((l) => /^(PAGE 1|DISC 2)/.test(l));
     if (l0 === 'Take it apart') return 0;
     if (l0 === 'Leave it') return 0;
+    if (['Be professional', 'Places', 'Is it done?'].includes(l0)) return 0;
+    if (l0 === 'Slap it') return 2;
     notes.push(`menu with no policy: ${JSON.stringify(labels)}; picked 0`);
     return 0;
   };
@@ -88,6 +107,38 @@ async function main() {
     line('ch7_29_want_to', 'phoenix', "doesn't want to"),
     line('ch7_30_cyan', 'phoenix', 'Good afternoon'),
     line('ch7_31_fast', 'lucky', 'I count fast'),
+    { name: 'ch7_50_armory', when: (p) => on(p, 'ch07_armory') && idleOnMap(p) },
+    line('ch7_51_claw', 'lucky', 'lets go right before'),
+    { name: 'ch7_52_racks', when: (p) => fighting(p, 'ch07_racks') },
+    line('ch7_53_strings', 'narrator', 'Eight plasma strings'),
+    { name: 'ch7_54_magnets', when: (p) => fighting(p, 'ch07_magnets') },
+    line('ch7_55_notwithstanding', 'panel_door', 'NOTWITHSTANDING'),
+    line('ch7_56_suit', 'suit', 'receipt'),
+    { name: 'ch7_57_loss_prevention', when: (p) => fighting(p, 'ch07_loss_prevention') },
+    line('ch7_58_on_the_anvil', 'narrator', 'All four parts'),
+    line('ch7_59_a_song', 'diego', "That's a song"),
+    line('ch7_60_all_there_is', 'phoenix', "that's all there is"),
+    { name: 'ch7_61_lyric', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'lyrics') },
+    { name: 'ch7_62_marks', when: (p) => fighting(p, 'ch07_scene_study') },
+    line('ch7_63_horizon', 'narrator', 'steps over the horizon'),
+    line('ch7_64_a_piece', 'diego', "I'm a piece?"),
+    { name: 'ch7_65_repo', when: (p) => fighting(p, 'ch07_repo_mech') },
+    { name: 'ch7_66_repo_2', when: (p) => fighting(p, 'ch07_repo_mech', 3) },
+    { name: 'ch7_67_swing', when: (p) => !!(p.battle && p.battle.finale && p.battle.menu && p.battle.menu.kind === 'command') },
+    { name: 'ch7_68_guitar', when: (p) => insertUp(p, 'obj_hubcap_guitar') },
+    line('ch7_69_perfect', 'lucky', "It's perfect"),
+    line('ch7_70_shuttle', 'narrator', 'Lights come down'),
+    line('ch7_71_onboarding', 'promoter', "isn't a rescue"),
+    line('ch7_72_inside', 'narrator', 'a Committee of two'),
+    { name: 'ch7_73_clipboard', when: (p) => insertUp(p, 'obj_clipboard_dent') },
+    { name: 'ch7_74_slap', when: (p) => !!(p.ui && p.ui.top && p.ui.top.items && String((p.ui.top.items[0] || {}).label || p.ui.top.items[0]) === 'Slap it') },
+    { name: 'ch7_75_read', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'agreement') },
+    { name: 'ch7_76_two_4as', when: (p) => insertUp(p, 'obj_two_4as') },
+    line('ch7_77_knew', 'lucky', 'You knew where he was'),
+    line('ch7_78_wrap', 'diego', "It's a wrap"),
+    { name: 'ch7_79_photo', when: (p) => !!(p.ui && p.ui.top && p.ui.top.type === 'photo') },
+    { name: 'ch7_80_window', when: (p) => insertUp(p, 'obj_shuttle_window') },
+    line('ch7_81_out_there', 'diego', "still out there"),
   ];
   const d = makeDriver(game, { defaultPick, makePlan: ch7Plan, wants: WANTS, notes });
   const { ev, probe, drive, driveIdle, goTo, pos, seenLine, seenIndex, cards, press } = d;
@@ -134,14 +185,18 @@ async function main() {
   const heal = () => ev(() => window.__slime.state.party.members.every((m) => m.hp > 0));
 
   const fixture = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch07_start.json'), 'utf8'));
-  const STAGES = ['start', 'north', 'west', 'drift', 'forge'];
+  const STAGES = ['start', 'north', 'west', 'drift', 'forge', 'armory', 'vault', 'notes', 'repo', 'shuttle'];
   const FROM = process.env.CH7_FROM || 'start';
   const from = STAGES.indexOf(FROM);
   const to = process.env.CH7_TO ? STAGES.indexOf(process.env.CH7_TO) : STAGES.length;
   if (from < 0 || to < 0) throw new Error('CH7_FROM and CH7_TO name a stage');
   /** True when the run plays this stage. */
   const plays = (name) => STAGES.indexOf(name) >= from && STAGES.indexOf(name) < to;
-  if (from > 0) {
+  const KEEP = process.env.CH7_KEEP;
+  if (from > 4) {
+    for (const k of Object.keys(fixture)) delete fixture[k];
+    Object.assign(fixture, JSON.parse(readFileSync(path.join(KEEP || '.', `${FROM}.json`), 'utf8')));
+  } else if (from > 0) {
     const at = (map, x, y) => Object.assign(fixture, { map, x, y, facing: 'down', chapter: 7 });
     const flags = ['ch7Started', 'ch07_meanwhile', 'ch07_termsOn', 'ch07_saved', 'ch07_discJoke', 'ch07_cartridge', 'ch07_across', 'ch07_doorSeen', 'ch07_list'];
     const laid = { home_e: [{ id: 'resemblance', x: 29, n: 7, dir: 1 }] };
@@ -152,6 +207,8 @@ async function main() {
     Object.assign(fixture.vars, { terms: ['void_where', 'all_rights', 'not_for_resale', 'resemblance'], clauses: { ch07_field: laid } });
     fixture.inventory = [...(fixture.inventory || []), { id: 'cartridge_card', qty: 1 }, { id: 'tab_guitar', qty: 1 }];
   }
+  /** The save as a stage opens, for a later run to start from. */
+  const keep = async (name) => { if (KEEP) { await driveIdle(`keep ${name}`); writeFileSync(path.join(KEEP, `${name}.json`), JSON.stringify(await ev(() => window.__slime.state.toJSON()))); } };
   try {
     // ==== boot: the end of Disc 1 is on page 1 ================================================================
     await d.boot();
@@ -260,13 +317,122 @@ async function main() {
     await press('up');
     await sleep(100);
     await press('confirm');
-    p = await drive('the walkthrough', (q) => q.scene === 'Title', { timeout: 120000 });
+    p = await drive('the walkthrough', (q) => on(q, 'ch07_armory') && idleOnMap(q) && F(q).ch07_armorySeen === true, { timeout: 120000 });
     check('11 the panel says no three times', d.seen.filter((l) => l.who === 'panel_door' && l.text === 'NO.').length >= 2 && seenLine('panel_door', 'NO LONGER.') && seenLine('shannon', "That's fair."));
     check('11 one minute, counted fast', seenIndex('phoenix', "doesn't want to") < seenIndex('lucky', "You don't have to.") && seenIndex('phoenix', 'Good afternoon.') < seenIndex('lucky', 'I count fast.') && seenLine('phoenix', 'that was forty'));
-    check('11 TO BE CONTINUED, and the title', cards.some((c) => c.type === 'caption' && c.text === 'TO BE CONTINUED.'));
-    const s = await ev(() => Object.keys(localStorage).filter((k) => /smfos/.test(k)).map((k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }).filter((x) => x && x.flags && x.flags.ch07_doorOpen));
-    check('11 the save is at the open door', s.length > 0 && s[0].map === 'ch07_field' && s[0].flags.ch07_cyanToggle === true && !s[0].flags.cyan, s.length);
-    if (s[0]) { levels.end = s[0].party.find((m) => m.id === 'lucky').level; report.money = s[0].money; }
+    check('11 and the band goes in', F(p).ch07_doorOpen === true && F(p).ch07_cyanToggle === true && !F(p).cyan && !cards.some((c) => /TO BE CONTINUED/.test(c.text || '')));
+    levels.door = member(p.snap, 'lucky').level;
+    }
+
+    if (plays('armory')) {
+    // ==== the armory ==========================================================================================
+    await keep('armory');
+    await shout(7, 27, 'right', 'first gap');
+    await goTo(15, 27, 'over the first gap');
+    p = await goTo(17, 26, 'into the racks');
+    p = await drive('the claw', (q) => idleOnMap(q) && F(q).ch07_racksDone === true, { timeout: 240000 });
+    check('12 the claw lets go', seenLine('lucky', 'right before the slot') && F(p).ch07_racksDone === true);
+    await goTo(18, 24, 'the second panel');
+    p = await touch('panel_b', 'the second panel', { until: (q) => idleOnMap(q) && F(q).ch07_panelB === true });
+    check('12 facilities', seenLine('phoenix', 'Facilities') && seenLine('lucky', 'Eleven. Twelve.'));
+    await goTo(14, 20, 'through it');
+    await shout(14, 19, 'left', 'second gap');
+    await goTo(6, 19, 'over the second gap');
+    p = await driveIdle('the second gap');
+    await goTo(6, 14, 'the shelf');
+    p = await touch('bajonka', 'save in the armory', { until: (q) => idleOnMap(q) && F(q).ch07_armorySaved === true });
+    check('12 there is one way into this room', seenLine('narrator', 'There is one way into this room'));
+    p = await touch('strings', 'the strings', { until: (q) => idleOnMap(q) && F(q).ch07_strings === true });
+    check('13 eight strings', has(p.snap, 'plasma_strings') && seenLine('phoenix', 'the hubcap has five holes') && seenLine('diego', "That's the good one"));
+    await shout(7, 12, 'right', 'third gap');
+    await goTo(16, 12, 'over the third gap');
+    p = await goTo(18, 9, 'to the magnet');
+    p = await drive('the magnet', (q) => idleOnMap(q) && F(q).ch07_magnetsDone === true, { timeout: 240000 });
+    check('13 the magnet', seenLine('diego', "It's got my belt"));
+    }
+
+    if (plays('vault')) {
+    await keep('vault');
+    await ev(() => window.__slime.state.party.healAll());
+    await goTo(19, 3, 'the vault door');
+    p = await touch('vault_door', 'the vault door', { until: (q) => idleOnMap(q) && F(q).ch07_vaultOpen === true });
+    check('14 NOTWITHSTANDING is a word now', F(p).ch07_notwithstanding === true && seenLine('narrator', 'A line can hold three clauses') && seenLine('panel_door', 'IT WENT TO JUNK'));
+    await leave(19, 2, 'ch07_vault', 'into the vault');
+    p = await goTo(7, 9, 'to the suit');
+    p = await goTo(7, 8, 'to the suit');
+    p = await drive('Loss Prevention', (q) => idleOnMap(q) && F(q).ch07_pickups === true, { timeout: 300000 });
+    check('14 that is not a receipt', seenLine('suit', 'That is not a receipt.') && has(p.snap, 'laser_pickups') && seenLine('diego', 'I mean it this time'));
+    await leave(7, 12, 'ch07_armory', 'out of the vault');
+    await shout(14, 12, 'left', 'third gap, back').catch(() => {});
+    }
+
+    if (plays('notes')) {
+    await keep('notes');
+    p = await probe();
+    if (p.snap.map !== 'ch07_field') {
+      await goTo(6, 12, 'back over the third gap');
+      await goTo(15, 19, 'back over the second');
+      await goTo(18, 24, 'through the panel');
+      await goTo(1, 27, 'back over the first');
+      await leave(0, 27, 'ch07_field', 'out of the armory');
+    }
+    // ==== the four notes ======================================================================================
+    p = await goTo(28, 15, 'home');
+    p = await drive('the four notes begin', (q) => idleOnMap(q) && F(q).ch07_notesOn === true, { timeout: 120000 });
+    check('15 nothing for anybody to do', seenLine('narrator', 'There is nothing for anybody to do.') && seenLine('diego', "That's a song, man.") && p.music === 'ch07_four_notes', p.music);
+    check('15 Phoenix is on the couch', F(p).bench_phoenix === true && !!ent(p, 'phoenix_couch'));
+    p = await touch('phoenix_couch', 'sit with them', { until: (q) => idleOnMap(q) && F(q).ch07_fourNotes === true });
+    v = await vars();
+    check('15 it stops after the fourth', seenLine('narrator', 'where a fifth one should be') && seenLine('phoenix', "that's all there is"));
+    check('15 one line on the lyric sheet, and it is one of Lucky\'s', cards.some((c) => c.type === 'lyrics' && c.chapter === 7) && v.lyrics && Number.isInteger(v.lyrics.ch7), v.lyrics);
+    check('15 FOUR NOTES is Phoenix\'s', member(p.snap, 'phoenix') && (await ev(() => window.__slime.state.party.get('phoenix').nodes)).includes('four_notes') && !F(p).bench_phoenix);
+
+    // ==== SCENE STUDY =========================================================================================
+    await ev(() => window.__slime.state.party.healAll());
+    for (let takes = 0; takes < 4 && !F(p).ch07_sceneStudyDone; takes++) {
+      await goTo(19, 20, 'the marks');
+      p = await touch('mark_a', `the scene, take ${takes + 1}`, { until: idleOnMap, timeout: 400000 });
+      notes.push(`SCENE STUDY take ${takes + 1}: ${F(p).ch07_sceneStudyDone ? 'done' : 'lost the light'}`);
+    }
+    check('16 that was a scene', F(p).ch07_sceneStudyDone === true && has(p.snap, 'tab_scene_study') && d.battleLog.some((l) => l.id === 'ch07_scene_study'));
+    }
+
+    if (plays('repo')) {
+    // ==== the Repo-Mech =======================================================================================
+    await keep('repo');
+    await ev(() => window.__slime.state.party.healAll());
+    await goTo(19, 13, 'to the forge');
+    p = await touch('sticky_forge', 'is it done', { until: (q) => idleOnMap(q) && F(q).ch07_repoMech === true && q.scene === 'Explore', timeout: 600000 });
+    v = await vars();
+    check('17 a former planet', seenLine('repo_mech', 'THIS IS A FORMER PLANET.') && seenLine('diego', "I'm a piece?") && seenLine('shannon', 'you have no props'));
+    check('17 the walker reads, and Lucky keeps it', ['property', 'as_is', 'subject_to_change'].every((id) => v.terms.includes(id)), v.terms);
+    check('17 the cover', v.covers.includes('repossess'), v.covers);
+    check('18 the hubcap guitar', member(p.snap, 'lucky').equip.instrument === 'hubcap_guitar' && !['osmium_neck', 'plasma_strings', 'laser_pickups', 'hubcap'].some((id) => has(p.snap, id)), member(p.snap, 'lucky').equip);
+    check('18 ugly, then perfect', seenIndex('diego', "It's so ugly") < seenIndex('lucky', "It's perfect.") && !F(p).bench_sticky && !party(p.snap).includes('shannon') && party(p.snap).includes('sticky'), party(p.snap));
+    check('18 Lucky is pink again', p.player.sheet === 'lucky', p.player.sheet);
+    levels.repo = member(p.snap, 'lucky').level;
+    }
+
+    if (plays('shuttle')) {
+    // ==== the shuttle, and READ ===============================================================================
+    await keep('shuttle');
+    await goTo(21, 12, 'to the shuttle');
+    await goTo(21, 11, 'to the shuttle');
+    await press('up');
+    p = await drive('the onboarding, to the end of the reading', (q) => on(q, 'ch07_shuttle') && idleOnMap(q) && F(q).ch07_readIt === true, { timeout: 400000 });
+    v = await vars();
+    check('19 not a rescue', seenLine('promoter', "It's an onboarding.") && seenLine('promoter', 'Section 4A remains open.'));
+    check('19 Lucky reads all of it', seenLine('lucky', '...You knew where he was.') && seenLine('shannon', 'You read it this time.') && seenLine('lucky', 'It was long.'));
+    check('19 forty dollars, and the fee', p.snap.money === 0 && v.ledger && JSON.stringify(v.ledger).includes('ONBOARDING FEE'), { money: p.snap.money });
+    await goTo(11, 8, 'the minutes');
+    p = await touch('mike', 'Mike V');
+    check('20 Mike V', F(p).mike5 === true && seenLine('mike_v', 'Mike. The fifth.'));
+    await goTo(13, 9, 'the dog');
+    await touch('bajonka', 'the end of the chapter', { until: (q) => q.scene === 'Title', timeout: 240000 });
+    check('21 the badge photo, the letter, the end', cards.some((c) => c.type === 'photo') && seenLine('diego', "Man... he's still out there."));
+    const s = await ev(() => { try { return JSON.parse(localStorage.getItem('smfos.save.1')); } catch { return null; } });
+    check('21 the page is a finished Chapter 7, and broke', !!s && s.chapter === 7 && s.flags.ch7Complete === true && s.money === 0 && s.party.length === 4, s && { chapter: s.chapter, money: s.money });
+    if (s) { levels.end = s.party.find((m) => m.id === 'lucky').level; report.money = s.money; report.scrap = s.scrap; if (process.env.CH7_FIXTURE) writeFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch08_start.json'), `${JSON.stringify(s, null, 2)}\n`); }
     }
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);
