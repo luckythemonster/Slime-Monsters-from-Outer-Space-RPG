@@ -315,7 +315,7 @@ door and takes it off. No line repeats. This is the end of part one.
    give a note. Four times around, about forty seconds, and the player can walk about in it.
 7. It stops after the fourth note, every time, where a fifth one should be. Phoenix's hand goes to it and comes back.
    `say phoenix` "My brain thinks that's all there is." *(new)*
-8. The lyric sheet opens here if Chapter 7 has lines (**Questions for Lucky**, 3). With none, Lucky hums. `give` node
+8. The lyric sheet opens here if Chapter 7 has lines (**Lucky's answers**, 3). With none, Lucky hums. `give` node
    `four_notes`, no toast.
 9. NEXT: "Ask Sticky if it's done." Talking to him is the point of no return, and he says so: "WHIRR. CLANK." with the
    choice [Is it done?] / [Not yet].
@@ -397,7 +397,7 @@ NOT READ."), a page for each time BAJONKA was called, with the date and who was 
 is `vars.contractPages`. Left and right turn one page, L and R turn ten, and the last page can be jumped to.
 
 The last page is headed **RIDER**. This spec builds beats 2 to 4 of the Chapter 10 brief on it, from the first time the
-player turns to it, in any chapter from here on (**Questions for Lucky**, 1). It is optional and nothing points to it.
+player turns to it, in any chapter from here on (**Lucky's answers**, 1). It is optional and nothing points to it.
 
 1. "MANAGEMENT REQUESTS THE HAND OF THE PARTY OF THE FIRST PART IN MARRIAGE."
 2. `say lucky` "I can't marry a dog. I'm half human." A beige edge on the HUD. `say phoenix` "My brain thinks that is new
@@ -544,8 +544,8 @@ Beating it teaches the cover **REPOSSESS**.
   which is in the Toll Booth's radio. That is enough to have three or four pedals built at once. A pedal can be
   desoldered for its parts at any time, so there is no wrong move.
 
-The thirteen circuits are Lucky's. The recipes and numbers are a proposal, and they are Lucky's to correct (**Questions for
-Lucky**, 2).
+The thirteen circuits are Lucky's. The recipes have Lucky's yes (**Lucky's answers**, 2). The numbers are tuned
+in the build.
 
 | Circuit | Parts | What it does |
 |---|---|---|
@@ -750,15 +750,13 @@ shuttle, READ, the stinger. (8) Art and sound, the zine, the cover, the photo. (
 saying it; four notes; the forge bar; the guitar being ugly; the first swing; [Read it]; "You read it this time."; READ;
 Diego at the window.
 
-## Questions for Lucky
+## Lucky's answers
 
-1. **Does the rider wait for Chapter 10?** The Chapter 10 brief has READ show it from here on, and Lucky's first no with
-   it: "I can't marry a dog. I'm half human." A player who turns to the last page in Chapter 7 learns that three chapters
-   early. *Default, and recommended:* yes, it is there from Chapter 7, unmarked. *Alternative:* the last page is stuck
-   until Chapter 10.
-2. **The circuits.** Are the thirteen recipes right to somebody who builds them? *Default:* the table as written.
-3. **The lyric sheet.** Chapter 6 to 10 have no lines yet. *Default:* Lucky hums in CS7-11, and the page opens there when
-   there are lines.
+1. **The rider.** It is on the last page from Chapter 7, unmarked. A player who turns to it gets Lucky's first no with
+   it: "I can't marry a dog. I'm half human."
+2. **The circuits.** The thirteen recipes are right as written.
+3. **The lyric sheet.** Lucky writes the three lines. The prompt is "Name the thing you made out of what broke." The page
+   opens in CS7-11 when the lines are in. Until then Lucky hums.
 
 ## Calls made in this spec
 
@@ -795,7 +793,7 @@ Diego at the window.
 
 - The bible's sidequest open question 3 (sidequests are flyers, the log is TABS): LOST AND FOUND and SCENE STUDY are tabs.
 - `docs/PROGRESSION.md` as written for Breath, tier 3, SYNTH, the marks, FOUR NOTES' shape, Fine Print and REPOSSESS.
-- `docs/chapters/CH10_BRIEF.md` as written for READ and the rider, pending question 1.
+- `docs/chapters/CH10_BRIEF.md` as written for READ and the rider, and Lucky's answer 1.
 - The brief as written for the four fourth-wall gags, the cat, the parts list and the stinger.
 
 ## Bible and roadmap changes the build makes
