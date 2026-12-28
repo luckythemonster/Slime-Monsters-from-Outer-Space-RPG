@@ -40,6 +40,14 @@ export function bankOf(vars, data) {
   return ids.map((id) => clauseOf(data, id)).filter(Boolean);
 }
 
+/** Where a clause was read, with whatever has been printed under it since (`addendum`: the invoice's LATE FEE). */
+export function sourceOf(data, id, flags) {
+  const c = defs(data)[id];
+  if (!c) return '';
+  const more = c.addendum && flags && flags[c.addendum.flag] ? `. ${c.addendum.text}` : '';
+  return `${c.source || ''}${more}`;
+}
+
 /** Put a clause in the bank. False when it is unknown or already there. The array is a new one: a save may share it. */
 export function learnClause(vars, data, id) {
   if (!defs(data)[id]) return false;

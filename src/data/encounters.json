@@ -1020,5 +1020,11 @@
     "toonStart": 50, "noFlee": true, "bailReason": "There is nowhere that isn't him.", "fixedXp": 550, "fixedMoney": 0, "scrap": 0,
     "locks": [{"cmd": "bajonka", "reason": "She is sitting this one out."}, {"cmd": "talk", "reason": "COMMUNE. It is at the top."}],
     "noSting": true, "musicContinue": true, "script": "ch08_duel"
-  }
+  },
+  "ch08_vfw_set": {
+    "ringing": false, "name": "THE VFW", "enemies": ["meat_raffle", "the_television", "folded_arms_vfw"], "background": "vfw", "music": "ch08_vfw_set", "mix": true,
+    "noFlee": true, "canFlee": false, "bailReason": "They would have to get up to let you out.", "toonStart": 25, "fixedXp": 110, "fixedMoney": 0,
+    "script": "ch08_vfw_set", "countIn": "lucky"
+  },
+  "ch08_tenth": { "name": "THE TENTH REGULAR", "enemies": ["cop_regular"], "music": "battle", "canFlee": true, "fixedXp": 40, "fixedMoney": 0, "script": null }
 }

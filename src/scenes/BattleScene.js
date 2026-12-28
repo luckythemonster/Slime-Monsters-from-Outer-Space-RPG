@@ -38,6 +38,7 @@ import { spawnDamage } from '../ui/DamageText.js';
 import { COLORS, readMs, textStyle, wrapWords } from '../ui/theme.js';
 import { UI_KEY } from '../ui/atlas.js';
 import { CAPTION_BOX } from '../ui/DialogueBox.js';
+import MixStrip from '../ui/MixStrip.js';
 import { DuelGround, dropPress, restBar, slowPress, tick as tickPart } from '../ui/SlowPart.js';
 import { registerSmallType, smallPitch, smallText, SMALL_W } from '../ui/SmallType.js';
 
@@ -287,6 +288,7 @@ export default class BattleScene extends Phaser.Scene {
     this.grid = null;
     dropPress(this);
     this.ground = null;
+    this.mixStrip = null;
     for (const g of this.lockLines.values()) g.destroy();
     this.lockLines.clear();
     this.timed = null;
@@ -2054,6 +2056,10 @@ export default class BattleScene extends Phaser.Scene {
         if (v) { v.standing = ev.key; this.restPose(v); }
         break;
       }
+      case 'mix':
+        if (!this.mixStrip) this.mixStrip = new MixStrip(this, 404, scaleMs);
+        this.mixStrip.set(ev);
+        break;
       case 'ground':
         if (!this.ground) this.ground = new DuelGround(this, STAGE_Y, DEPTH.bg + 2);
         this.ground.set(ev);

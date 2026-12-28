@@ -2990,6 +2990,8 @@ export class BattleModel {
     // Fifteen Minutes: whatever Sticky was waiting to play.
     // REST is the same idea, smaller. The two do not add up: the longer wait is the one that counts.
     if (isParty && (actor.waited > 0 || actor.rested)) extraMult *= Math.max(actor.rested || 1, ((this.data.riffs || {}).fifteen_minutes || { hold: [1] }).hold[actor.waited || 0] || 1);
+    // The mix (the VFW): somebody has a hand on this member's fader.
+    if (isParty && actor.mix) extraMult *= actor.mix;
     if (isParty && source === 'riff' && actor.sidechain > 0) extraMult *= 1 + (SIDECHAIN.pct * actor.sidechain) / 100;
     if (move.vsStuck && hasStatus(target, 'STUCK')) extraMult *= move.vsStuck;
     // The pedalboard: what is plugged in changes the hits its player lands.

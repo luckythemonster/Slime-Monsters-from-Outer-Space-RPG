@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Chapter 8, the wrong-path twin of tests/chapter8.mjs, as far as the chapter is built (docs/chapters/CH08_DESIGN.md
-// "Tests").
+// Chapter 8, the wrong-path twin of tests/chapter8.mjs (docs/chapters/CH08_DESIGN.md "Tests").
 //
 // (A) Every landmark missed or let go: early, late, and [Let it go], and then the long way round both gaps, through the two
 // fights nobody has to have. (B) Back up the ramp, the completist, the shelf, and Diego still in front after a load. (C) The
 // duel fought like a fight: Kurt broken, the card that says so, CONTINUE, a REST that is played, and the duel again the right
 // way. (D) The band wiped instead: the plain game over, and CONTINUE on TIMING: AUTO. (E) A save that talked to Kurt in
-// Chapter 6, hit nothing there, and carries his record. (F) The end of part one, opened again from its own save.
+// Chapter 6, hit nothing there, and carries his record. (F) The bowl has no way back, and a page saved where the chapter used to
+// stop goes on into the sky. (G) Every "not yet" there is, the tenth regular, and the chapter ended without playing Post 13.
 //
 // Unlike the honest run this suite is allowed to arrange things. A section starts from tests/fixtures/ch08_start.json with
 // the flags of the place it needs. Inside a section every step is a key press.
@@ -55,7 +55,8 @@ async function main() {
   };
   let planFn = ch8Plan;
   const d = makeDriver(game, { defaultPick, makePlan: (b) => planFn(b), wants: [], notes });
-  const { ev, press, drive, driveIdle, goTo, interact, probe, seen, cards } = d;
+  const { ev, press, drive, driveIdle, goTo, interact, probe, seen } = d;
+  const pos = (p) => ({ x: p.player.x, y: p.player.y });
   const since = (n, who, text) => seen.slice(n).some((l) => (!who || l.who === who) && l.text.includes(text));
   const vars = () => ev(() => JSON.parse(JSON.stringify(window.__slime.state.vars)));
   const say = (k, v) => ev(([a, b]) => { window.__slime[a] = b; }, [k, v]);
@@ -243,7 +244,7 @@ async function main() {
       check('E Diego does not introduce himself twice', !since(n, 'diego', "Hey, man. It's us.") && since(n, 'diego', 'We have your record, man.'), seen.slice(n).filter((l) => l.who === 'diego').map((l) => l.text));
     });
 
-    await section('F the end of part one, twice', async () => {
+    await section('F no way back, and an old page', async () => {
       await setup('F', { map: 'ch08_bowl', x: 9, y: 28, flags: { ...RIDGE, ...on('ch08_duelWon', 'ch08_hand') } });
       let p = await goTo(12, 36, 'F back to the ridge');
       await press('down'); await sleep(400);
@@ -252,14 +253,65 @@ async function main() {
       const n = seen.length;
       await goTo(9, 23, 'F up the rivets');
       await press('up');
-      await drive('F all aboard', (q) => q.scene === 'Title', { predFirst: true, timeout: 120_000 });
-      const last = () => cards.filter((c) => /TO BE CONTINUED/.test(c.text || '')).length;
-      const before = last();
-      check('F he stands up', since(n, 'narrator', 'the ground goes away') && before >= 1, before);
+      p = await drive('F all aboard', (q) => q.snap.map === 'ch08_sky' && idleOnMap(q), { timeout: 120_000 });
+      check('F he stands up', since(n, 'narrator', 'the ground goes away') && since(n, 'lucky', 'We have an airship.') && !p.snap.vars.leader);
+      // A page from before the rest of the chapter was built stopped here, and said where to go on from.
       const m = seen.length;
-      await drive('F CONTINUE', (q) => q.scene !== 'Title', { timeout: 60_000 });
-      await drive('F and the end again', (q) => q.scene === 'Title', { predFirst: true, timeout: 120_000 });
-      check('F the page opens on where it stopped, not back in the bowl', !since(m, 'narrator', 'four bungee cords'), seen.slice(m).map((l) => l.text));
+      await ev(async () => { const g = window.__slime; const o = JSON.parse(JSON.stringify(g.state.toJSON())); o.map = 'ch08_bowl'; o.x = 9; o.y = 23; delete o.flags.ch08_airship; o.vars.resumeAt = 'ch08_part_one'; await g.loadSave(o); });
+      p = await drive('F the old page', (q) => q.snap.map === 'ch08_sky' && idleOnMap(q) && q.snap.flags.ch08_airship === true, { timeout: 120_000 });
+      check('F the old page goes on into the sky', !since(m, 'narrator', 'four bungee cords') && since(m, 'lucky', 'We have an airship.') && !p.snap.vars.resumeAt, p.snap.vars.resumeAt);
+    });
+
+    const UP = on('ch08_duelWon', 'ch08_hand', 'ch08_kneel', 'ch08_airship');
+    await section('G nobody plays the VFW', async () => {
+      await setup('G', { map: 'ch08_sky', x: 30, y: 11, facing: 'right', flags: { ...RIDGE, ...UP }, vars: { leader: null } });
+      // California first: not tonight.
+      let n = seen.length;
+      let p = await touch('california', 'G California, too soon');
+      check('G not tonight', p.snap.map === 'ch08_sky' && since(n, 'phoenix', 'Not tonight. Somebody has to sleep.'));
+      await touch('sign_omaha', 'G the exit');
+      await goTo(20, 11, 'G open sky');
+      await press('confirm');
+      p = await drive('G down', (q) => q.snap.map === 'ch08_shoulder' && idleOnMap(q) && q.snap.flags.ch08_lyric === true, { timeout: 60_000 });
+      // Into Post 13 and out again, with the band standing on its hands.
+      answer = { 'PLANET CALIFORNIA': 1 };
+      await touch('ear', 'G the ear', { until: (q) => q.snap.map === 'ch08_sky' && idleOnMap(q) });
+      answer = {};
+      await press('confirm');
+      await drive('G inside', (q) => q.snap.map === 'ch08_vfw' && idleOnMap(q), { timeout: 60_000 });
+      n = seen.length;
+      await goTo(16, 9, 'G to the carpet');
+      await press('right');
+      p = await driveIdle('G the carpet, before Mike');
+      check('G nobody plays before Mike says so', since(n, 'narrator', 'two cables') && p.snap.flags.ch08_vfwPlayed !== true && pos(p).x === 16, pos(p));
+      answer = { Play: 1 };
+      await touch('bar_talk', 'G Mike', { until: (q) => idleOnMap(q) && q.snap.flags.mike6 === true });
+      await goTo(16, 9, 'G to the carpet again');
+      await press('right');
+      p = await driveIdle('G not yet');
+      check('G not yet is an answer', p.snap.flags.ch08_vfwPlayed !== true && pos(p).x === 16, pos(p));
+      answer = { 'Leave it': 1 };
+      p = await touch('tenth', 'G the tenth regular', { until: (q) => idleOnMap(q) && q.snap.flags.ch08_copDown === true, timeout: 240_000 });
+      check('G What war?', since(n, 'lucky', 'What war?') && since(n, 'cop_regular', 'The regular one.') && !ent(p, 'tenth'));
+      await goTo(11, 17, 'G out');
+      await driveIdle('G out');
+      await goTo(20, 11, 'G open sky again');
+      answer = {};
+      await press('confirm');
+      await drive('G down again', (q) => q.snap.map === 'ch08_shoulder' && idleOnMap(q));
+      answer = { Sleep: 1 };
+      p = await touch('couch', 'G not yet');
+      check('G she is still in the chair', !!ent(p, 'shannon_home') && p.snap.flags.ch08_shannonGone !== true);
+      answer = {};
+      await touch('couch', 'G sleep', { until: (q) => idleOnMap(q) && q.snap.flags.ch08_shannonGone === true });
+      n = seen.length;
+      answer = { 'Set the course': 1 };
+      p = await touch('ear', 'G not yet');
+      check('G it says what will be missed, and waits', since(n, 'narrator', 'Post 13 will not be on the way back.') && p.snap.flags.ch08_courseSet !== true);
+      answer = {};
+      await touch('ear', 'G go', { until: (q) => q.scene === 'Title', timeout: 180_000 });
+      const s = await ev(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.flags && o.flags.ch8Complete) return o; } catch { /* not a save */ } } return null; });
+      check('G the chapter ends without it', !!s && !s.flags.metDavid && !s.flags.ch08_vfwPlayed && s.money === 0, s && s.money);
     });
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

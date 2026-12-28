@@ -12,6 +12,7 @@
     "ep0_palmers_set": { "chapter": 1, "name": "PALMER'S", "count": 3, "songs": ["monsters", "inflation", "vermis"] },
     "ch02_monsters": { "chapter": 2, "name": "THE UNDERGROUND BARN", "count": 3, "opener": "monsters", "songs": ["monsters", "inflation", "vermis"] },
     "ch04_bring_it_back": { "chapter": 4, "name": "THE SIDE STAGE", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] },
-    "ch04_great_big_thing": { "chapter": 4, "name": "THE MAIN STAGE", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] }
+    "ch04_great_big_thing": { "chapter": 4, "name": "THE MAIN STAGE", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] },
+    "ch08_vfw_set": { "chapter": 8, "name": "POST 13", "count": 4, "songs": ["monsters", "inflation", "vermis", "spud", "eclipse", "vanguard"] }
   }
 }

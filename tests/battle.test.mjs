@@ -6107,6 +6107,21 @@ group('Chapter 8: SLUDGE DUEL II', (check) => {
   }
 });
 
+group('Chapter 8: the mix', (check) => {
+  const faders = (m) => ofType(m, 'mix').filter((e) => e.up || e.down).map((e) => [e.up, e.down]);
+  const m = ch8Fight('ch08_vfw_set', { state: ch8State({ level: 24 }), rng: makeRng(9) });
+  m.start();
+  check(faders(m).join() === 'lucky,diego' && m.find('lucky').mix === 1.3 && m.find('diego').mix === 0.85 && m.find('phoenix').mix === 1, 'round 1: the vocal up, the guitar down');
+  check(ofType(m, 'text').some((e) => /Diego looks behind him/.test(e.text)), 'Diego looks behind him');
+  // Round 1: Sticky does all of it, Phoenix the rest, and the other two nothing. He listened.
+  for (const e of m.enemies()) { e.hp = e.maxHp = 9000; }
+  playUntil(m, (mm) => mm.round >= 2, (mm, a) => (a.id === 'sticky' ? { cmd: 'strum', target: mm.enemies()[0].uid } : { cmd: 'tune' }));
+  const two = faders(m).at(-1);
+  check(two[0] === 'lucky' && two[1] === 'sticky', `round 2: the least up, the most down: ${two}`);
+  check(m.party().filter((c) => c.mix === 1.3).length === 1 && m.party().filter((c) => c.mix === 0.85).length === 1, 'one hand: one up and one down');
+  check(encounters.ch08_vfw_set.ringing === false, 'no ringing afterward. The mix is good');
+});
+
 group('Chapter 8: what the fights cost', (check) => {
   const RUNS = Number(process.env.MC_RUNS || 200);
   const cell = (id, name, policy, { difficulty = 'normal', level = 23, vars = {} } = {}) => {
@@ -6136,6 +6151,10 @@ group('Chapter 8: what the fights cost', (check) => {
     check(a.avgRound < c.avgRound && a.hpCostPct < c.hpCostPct, `and slowing it is worth it (${a.avgRound} rounds against ${c.avgRound})`);
     const v = { difficulty, vars: { ch06_dealt: 3700 } };
     const s = cell('ch08_duel', 'STRUM', ch8Strum, v), r = cell('ch08_duel', 'riffs', ch8Big, v), h = cell('ch08_duel', 'half', ch8Parts({ acc: 60, brute: 50, slip: 20 }), v), l = cell('ch08_duel', 'a riff in five', ch8Parts({ acc: 60, brute: 20, slip: 15 }), v), p = cell('ch08_duel', 'half on the beat', ch8Parts({ acc: 50, slip: 15 }), v), q = cell('ch08_duel', '80 on the beat', ch8Parts(), v);
+    const g = cell('ch08_vfw_set', 'riffs', ch8Big, { difficulty, level: 24 }), t = cell('ch08_vfw_set', 'STRUM', ch8Strum, { difficulty, level: 24 });
+    check(g.winPct >= 97 && t.winPct >= (hard ? 85 : 95) && g.hpCostPct < t.hpCostPct, `Post 13 on ${difficulty}: ${g.winPct}%, ${t.winPct}%`);
+    const w = cell('ch08_tenth', 'riffs', ch8Big, { difficulty, level: 24 });
+    check(w.winPct >= 97, `the tenth regular on ${difficulty}: ${w.winPct}%`);
     check(s.winPct === 0 && r.winPct === 0, `nobody fights him and wins (${difficulty})`);
     check(h.winPct < l.winPct && l.winPct >= (hard ? 60 : 80) && p.winPct >= (hard ? 92 : 97) && q.winPct >= 97, `matching him does (${difficulty}: ${h.winPct}, ${l.winPct}, ${p.winPct}, ${q.winPct})`);
   }

@@ -4,7 +4,7 @@
     "all_rights": { "text": "ALL RIGHTS RESERVED", "source": "THE CARTRIDGE" },
     "not_for_resale": { "text": "NOT FOR RESALE", "source": "THE CARTRIDGE" },
     "resemblance": { "text": "ANY RESEMBLANCE TO REAL PERSONS, LIVING OR DEAD, IS PURELY COINCIDENTAL", "source": "THE CARTRIDGE" },
-    "liable": { "text": "LIABLE FOR ALL DAMAGES", "source": "THE POTHOLE INVOICE", "pastDue": { "item": "pothole_invoice" } },
+    "liable": { "text": "LIABLE FOR ALL DAMAGES", "source": "THE POTHOLE INVOICE", "pastDue": { "item": "pothole_invoice" }, "addendum": { "flag": "ch08_lateFee", "text": "LATE FEE" } },
     "objects": { "text": "OBJECTS ARE CLOSER THAN THEY APPEAR", "source": "THE MIRROR" },
     "other_restrictions": { "text": "OTHER RESTRICTIONS MAY APPLY", "source": "THE DOOR" },
     "property": { "text": "PROPERTY OF THE VANGUARD", "source": "THE WALKER" },

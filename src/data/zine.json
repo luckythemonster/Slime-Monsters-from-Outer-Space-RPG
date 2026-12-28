@@ -251,13 +251,26 @@
     {
       "n": 8,
       "chapter": 8,
-      "shows": [],
+      "torn": true,
+      "shows": [
+        {
+          "encounter": "ch08_vfw_set",
+          "name": "VFW POST 13",
+          "great": "You could hear everybody. We checked twice. The pit was one man and he stood up. Whoever was on the board did not leave a name.",
+          "fine": "You could hear everybody. Nine regulars, and none of them left. The television was good too.",
+          "rough": "You could hear everybody, which did not always help them. They won a ham."
+        }
+      ],
       "reviews": {
         "survey_stake": "Stands very straight. Says where everything ends. Has never been to any of it.",
         "for_sale_sign": "One idea. Two sides. We have seen it at the end of every scene we were ever in.",
         "porch_light": "Goes on when you come near. Does not mean anything by it. Told on us twice.",
         "model_home": "Nobody lives there. Beautiful kitchen. It wants you to take your shoes off and it wants you to leave.",
-        "kurt_grief": "One chord. We did not review it. We stood there with him until it was over."
+        "kurt_grief": "One chord. We did not review it. We stood there with him until it was over.",
+        "the_television": "Plays every night. Does not take requests. Has not learned a new one since the planet went.",
+        "meat_raffle": "A drum, and nobody in it. Pays in meat. More than we can say for most rooms.",
+        "folded_arms_vfw": "He was there when it was good. He will tell you when that was. It was not this.",
+        "cop_regular": "Sat at the back with a water. Asked what else was coming up. Asked where. Asked who was driving."
       },
       "letters": [ { "text": "To the editor. Somebody is putting the planet back, and they are putting it where I can see it. I bought this view. Who do I speak to about the ground.", "from": "A CONCERNED REGULAR GUY" } ]
     }

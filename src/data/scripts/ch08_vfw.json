@@ -1,0 +1,185 @@
+{
+  "ch08_post13_land": [
+    { "say": "A flat rock with a flat building on it. There is snow on the roof, on no planet.", "who": "narrator" },
+    { "insert": { "sprite": "obj_vfw_sign", "text": "VETERANS OF FOREIGN WORLDS. POST 13. FRIDAY. MEAT RAFFLE. PULL TABS. LIVE MUSIC (TBD)." } },
+    { "if": "!flags.ch08_postSign", "then": [
+      { "set": { "flags.ch08_postSign": true} },
+      { "say": "Who's playing?", "who": "lucky" },
+      { "say": "My brain thinks we're TBD.", "who": "phoenix" }
+    ] },
+    { "choice": [
+      { "text": "Go in", "then": [
+        { "say": "Kurt sits down beside it. He is taller than it is.", "who": "narrator" },
+        { "sfx": "door" },
+        { "teleport": { "map": "ch08_vfw", "x": 11, "y": 15, "facing": "up" } }
+      ] },
+      { "text": "Keep flying" }
+    ], "cancelIndex": 1}
+  ],
+
+  "ch08_post13_in": [
+    { "set": { "flags.ch08_postSeen": true} },
+    { "camera": { "pan": { "x": 176, "y": 112, "ms": 900} } },
+    { "say": "Nine regulars, a bartender, a pull-tab booth, and a television nobody has turned down since the war.", "who": "narrator" },
+    { "music": { "volume": 0.1} },
+    { "wait": 1400},
+    { "say": "The bar goes quiet for as long as it takes to see that nobody is from the raffle.", "who": "narrator" },
+    { "music": { "volume": 1} },
+    { "camera": { "follow": "player" } }
+  ],
+
+  "ch08_post13_out": [
+    { "sfx": "door" },
+    { "teleport": { "map": "ch08_sky", "x": 9, "y": 6, "facing": "down" } }
+  ],
+
+  "ch08_mike": [
+    { "if": "!flags.mike6", "then": [
+      { "say": "Mike. The sixth. You the TBD?", "who": "mike_vi" },
+      { "set": { "flags.mike6": true} },
+      { "inc": { "vars.mikes": 1} },
+      { "toast": "Mike VI. That is {var:mikes} of 8." },
+      { "say": "The stage is the carpet. Go when you want. They're not going anywhere.", "who": "mike_vi" },
+      { "end": true}
+    ] },
+    { "if": "!flags.ch08_vfwPlayed", "then": [ { "say": "The stage is the carpet.", "who": "mike_vi" }, { "end": true} ] },
+    { "say": "Nobody left. That's a good review, in here.", "who": "mike_vi" }
+  ],
+
+  "ch08_carpet": [
+    { "if": "!flags.mike6", "then": [ { "say": "A carpet. There are two cables on it, very straight.", "who": "narrator" }, { "move": { "who": "player", "path": "L" } }, { "end": true} ] },
+    { "say": "The stage is a carpet.", "who": "narrator" },
+    { "choice": [
+      { "text": "Play", "then": [ { "run": "ch08_set" } ] },
+      { "text": "Not yet", "then": [ { "move": { "who": "player", "path": "L" } } ] }
+    ], "cancelIndex": 1}
+  ],
+
+  "ch08_set": [
+    { "camera": { "fade": "out", "ms": 300} },
+    { "teleport": { "map": "ch08_vfw", "x": 19, "y": 10, "facing": "left", "fade": false} },
+    { "camera": { "fade": "in", "ms": 400} },
+    { "say": "There is a paper plate for the setlist. It has a coffee ring on it.", "who": "narrator" },
+    { "setlist": "ch08_vfw_set" },
+    { "battle": "ch08_vfw_set", "onWin": [ { "run": "ch08_check" } ], "onLose": "gameover" }
+  ],
+
+  "ch08_check": [
+    { "set": { "flags.ch08_vfwPlayed": true} },
+    { "inc": { "vars.crowdBank": 9} },
+    { "refresh": true},
+    { "teleport": { "map": "ch08_vfw", "x": 14, "y": 12, "facing": "down", "fade": false} },
+    { "say": "The lights come up. It is one light.", "who": "narrator" },
+    { "say": "A man by the door is coiling a cable. He has a nameplate. DAVID.", "who": "narrator" },
+    { "say": "Who did that?", "who": "lucky" },
+    { "say": "Check.", "who": "david" },
+    { "say": "You play, man?", "who": "diego" },
+    { "say": "I do sound.", "who": "david" },
+    { "say": "He goes on coiling.", "who": "narrator" },
+    { "wait": 700},
+    { "sfx": "crank" },
+    { "say": "The raffle drum stops. The number is ours.", "who": "narrator" },
+    { "insert": { "sprite": "obj_ham", "text": "ONE HAM. WON FAIRLY." } },
+    { "give": { "item": "ham", "toast": "Got a ham." } },
+    { "give": { "money": 60, "label": "THE DOOR", "toast": "Got $60!" } },
+    { "wait": 400},
+    { "say": "And that's the tab.", "who": "mike_vi" },
+    { "take": { "money": 60, "label": "BAR TAB" } },
+    { "toast": "Paid $60." },
+    { "say": "You can keep the ham.", "who": "mike_vi" },
+    { "set": { "flags.metDavid": true} },
+    { "give": { "item": "sticker_vfw", "toast": "Got the sticker POST 13." } },
+    { "save": { "auto": true} }
+  ],
+
+  "ch08_david": [
+    { "say": "He nods at the case. Or at the board. He is still coiling.", "who": "narrator" }
+  ],
+  "ch08_case": [
+    { "if": "!flags.ch08_vfwPlayed", "then": [ { "say": "A guitar case, under the board. It is somebody's.", "who": "narrator" }, { "end": true} ] },
+    { "insert": { "sprite": "obj_dusty_case", "text": "The latches have dust on them." } }
+  ],
+  "ch08_board": [
+    { "if": "!flags.ch08_vfwPlayed", "then": [ { "say": "A sound board. Four of the faders have tape on them. Somebody has already written on the tape.", "who": "narrator" }, { "end": true} ] },
+    { "say": "Every fader is back at zero.", "who": "narrator" }
+  ],
+  "ch08_board_log": [
+    { "if": "!flags.ch08_vfwPlayed", "then": [ { "say": "A spiral notebook. It is shut, with a pencil in it.", "who": "narrator" }, { "end": true} ] },
+    { "set": { "flags.ch08_boardLog": true} },
+    { "insert": { "sprite": "obj_board_log", "text": "BAND. GTR LOUD.\nBAND.\nBAND. BROUGHT OWN MIC.\nW. O. WILLIAMS. VOX. \"Didn't need it.\"\nBAND.\nTBD. GTR DOWN. VOX UP." } }
+  ],
+
+  "ch08_look_bar": [ { "say": "The bar. Every glass has a different lodge on it.", "who": "narrator" } ],
+  "ch08_look_tv": [ { "say": "The news. The planet is still missing. In sports, nothing.", "who": "narrator" } ],
+  "ch08_look_stage": [ { "say": "The band's gear, on the carpet. The carpet has been here longer than the building.", "who": "narrator" } ],
+  "ch08_raffle": [ { "say": "MEAT RAFFLE. FRIDAY. It has been Friday for some time.", "who": "narrator" } ],
+  "ch08_pulltabs": [ { "say": "PULL TABS. The box says there are four winners in it. The box is a year old.", "who": "narrator" } ],
+  "ch08_crate": [ { "say": "Under the pull-tab booth, a box of records. RAFFLE LEFTOVERS, in pencil.", "who": "narrator" }, { "crate": "ch8" } ],
+
+  "ch08_vfw_cork": [
+    { "say": "The corkboard. FRIDAY: TBD. FISH FRY. A WANTED poster, with a ring on it from somebody's glass.", "who": "narrator" }
+  ],
+  "ch08_save_vfw": [
+    { "sfx": "sneeze" },
+    { "say": "Bajonka is under the corkboard with the clipboard. Somebody has given her a coaster.", "who": "narrator" },
+    { "save": { "prompt": "INITIAL HERE. GUESTS SIGN IN." } }
+  ],
+
+  "ch08_setlist_wall": [
+    { "say": "Signed setlists, framed. Forty years of them. Most of them are polkas.", "who": "narrator" },
+    { "if": "!inventory.has('credit_ch07')", "then": [
+      { "say": "One frame has an empty sleeve in it. BASS: DALE NIXON. COURTESY OF NOBODY.", "who": "narrator" },
+      { "give": { "item": "credit_ch07", "toast": "LINER NOTES: Chapter 7." } }
+    ] },
+    { "if": "!inventory.has('credit_ch08')", "then": [
+      { "say": "One of them is a furnace manual, signed on the back. BASS: DALE NIXON. HE FIXED THE FURNACE.", "who": "narrator" },
+      { "give": { "item": "credit_ch08", "toast": "LINER NOTES: Chapter 8." } }
+    ] }
+  ],
+
+  "ch08_merch": [
+    { "if": "vars.merch.ch8", "then": [ { "say": "The band's table. Nine shirts are gone. Nobody has put one on.", "who": "narrator" }, { "end": true} ] },
+    { "say": "Room for a table by the pull tabs. Sticky has the screen under his arm.", "who": "narrator" },
+    { "choice": [
+      { "text": "POST 13", "then": [ { "set": { "vars.merch.ch8": "post" } }, { "run": "ch08_merch_sold" } ] },
+      { "text": "GRIEVING AIRSHIP", "then": [ { "set": { "vars.merch.ch8": "airship" } }, { "run": "ch08_merch_sold" } ] },
+      { "text": "LATE FEE", "then": [ { "set": { "vars.merch.ch8": "late" } }, { "run": "ch08_merch_sold" } ] },
+      { "text": "Not yet" }
+    ], "cancelIndex": 3}
+  ],
+  "ch08_merch_sold": [
+    { "sfx": "item" },
+    { "say": "The regulars buy one each, to be polite. They pay in pull tabs. None of them are winners.", "who": "narrator" }
+  ],
+
+  "ch08_tenth": [
+    { "say": "The sign out front says nine regulars. This is the tenth. He is under the wanted poster, drinking water.", "who": "narrator" },
+    { "if": "!flags.cop8", "then": [
+      { "set": { "flags.cop8": true} },
+      { "inc": { "vars.stats.copsSpotted": 1} },
+      { "toast": "Cop spotted. That is {var:vars.stats.copsSpotted}." }
+    ] },
+    { "choice": [
+      { "text": "Leave it" },
+      { "text": "Say something", "then": [
+        { "say": "What war?", "who": "lucky" },
+        { "say": "The regular one.", "who": "cop_regular" },
+        { "battle": "ch08_tenth", "onWin": [
+          { "set": { "flags.ch08_copDown": true} },
+          { "refresh": true},
+          { "say": "He leaves the hat on the bar. He leaves a tip, too. It is exact.", "who": "narrator" }
+        ], "onLose": "gameover" }
+      ] }
+    ], "cancelIndex": 0}
+  ],
+
+  "ch08_reg_a": [ { "say": "I was on a planet once. It's not for everybody.", "who": "vfw_regular" } ],
+  "ch08_reg_b": [ { "say": "You kids going to be loud?", "who": "vfw_regular" }, { "say": "Yeah.", "who": "lucky" }, { "say": "Good. I can't hear the news over the news.", "who": "vfw_regular" } ],
+  "ch08_reg_c": [ { "say": "He's asleep. He is keeping time.", "who": "narrator" } ],
+  "ch08_reg_d": [ { "say": "That fella outside. He sit like that a lot?", "who": "vfw_regular" } ],
+  "ch08_reg_e": [ { "say": "My brother sat like that. Two winters. Then he got up and mowed.", "who": "vfw_regular" } ],
+  "ch08_reg_f": [ { "say": "I won the ham in '88. I still have it.", "who": "vfw_regular" } ],
+  "ch08_reg_g": [ { "say": "B-4. No. That's the other night.", "who": "vfw_regular" } ],
+  "ch08_reg_h": [ { "if": "!flags.ch08_vfwPlayed", "then": [ { "say": "Standing up. I don't do that for everybody.", "who": "vfw_regular" }, { "end": true} ] }, { "say": "I stood up. You saw me.", "who": "vfw_regular" } ],
+  "ch08_reg_i": [ { "say": "That man by the board? He does sound.", "who": "vfw_regular" } ]
+}

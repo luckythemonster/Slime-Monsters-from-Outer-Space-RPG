@@ -54,12 +54,15 @@ async function main() {
     if (!ok) { failures.push(`${name}${detail !== undefined ? ` (${JSON.stringify(detail)})` : ''}`); log(`FAIL ${name} ${detail !== undefined ? JSON.stringify(detail) : ''}`); }
   };
   let letGo = false;
+  let earTo = 'POST 13';
   const defaultPick = (labels, m) => {
     const l0 = labels[0] || '';
     if (/^(PAGE|DISC) \d /.test(l0) && m) return m.selected;
     if (l0 === 'New Game') return labels.indexOf('Continue');
     if (/^INITIAL HERE/.test(l0)) return labels.findIndex((l) => /^(PAGE 1|DISC 2)/.test(l));
     if (l0 === '[Set it down]') return letGo ? 1 : 0;
+    if (l0 === 'Down to the shoulder' || l0 === 'Take a tab' || l0 === 'Go in' || l0 === 'Leave it' || l0 === 'Play' || l0 === 'Sleep' || l0 === 'Set the course' || l0 === 'POST 13') return 0;
+    if (l0 === 'PLANET CALIFORNIA') return labels.indexOf(earTo);
     notes.push(`menu with no policy: ${JSON.stringify(labels)}; picked 0`);
     return 0;
   };
@@ -102,6 +105,21 @@ async function main() {
     line('ch8_30_cords', 'narrator', 'four bungee cords'),
     line('ch8_31_goes_away', 'narrator', 'the ground goes away'),
     line('ch8_32_bend', 'narrator', 'stars bend'),
+    line('ch8_33_airship', 'lucky', 'We have an airship'),
+    line('ch8_34_couch', 'narrator', 'about a half step flat'),
+    { name: 'ch8_35_sign', when: (p) => insertUp(p, 'obj_vfw_sign') },
+    { name: 'ch8_36_mix_1', when: (p) => fighting(p, 'ch08_vfw_set') },
+    { name: 'ch8_37_mix_2', when: (p) => fighting(p, 'ch08_vfw_set', 2) },
+    line('ch8_38_check', 'david', 'Check'),
+    { name: 'ch8_39_ham', when: (p) => insertUp(p, 'obj_ham') },
+    { name: 'ch8_60_log', when: (p) => insertUp(p, 'obj_board_log') },
+    line('ch8_61_adult', 'lucky', 'only adult'),
+    { name: 'ch8_62_matchbook', when: (p) => insertUp(p, 'obj_matchbook') },
+    line('ch8_63_executive', 'lucky', 'I know an executive'),
+    { name: 'ch8_64_torn', when: (p) => insertUp(p, 'obj_torn_page') },
+    line('ch8_65_neck', 'narrator', "looks at Kurt's neck"),
+    { name: 'ch8_66_feed', when: (p) => insertUp(p, 'obj_feed') },
+    line('ch8_67_closes', 'narrator', 'closes the feed'),
   ];
   const d = makeDriver(game, { defaultPick, makePlan: ch8Plan, wants: WANTS, notes });
   const { ev, probe, drive, driveIdle, goTo, pos, seenLine, seenIndex, cards, press } = d;
@@ -150,7 +168,7 @@ async function main() {
   };
 
   const fixture = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch08_start.json'), 'utf8'));
-  const STAGES = ['start', 'core', 'lots', 'bowl'];
+  const STAGES = ['start', 'core', 'lots', 'bowl', 'sky', 'course'];
   const FROM = process.env.CH8_FROM || 'start';
   const from = STAGES.indexOf(FROM);
   const to = process.env.CH8_TO ? STAGES.indexOf(process.env.CH8_TO) : STAGES.length;
@@ -280,12 +298,73 @@ async function main() {
       await d.shot('ch8_46_climb');
       await goTo(9, 23, 'up the rivets');
       await press('up');
-      await drive('all aboard, and the end of part one', (q) => q.scene === 'Title', { timeout: 120000 });
+      p = await drive('all aboard, and up', (q) => on(q, 'ch08_sky') && idleOnMap(q) && F(q).ch08_airship === true, { timeout: 120000 });
       check('10 four cords', d.seen.some((l) => /four bungee cords/.test(l.text)) && seenLine('narrator', 'He stands up, and the ground goes away.'));
-      const s = await ev(() => { for (const k of ['smfos.save.auto', 'smfos.autosave', 'smfos.save.1']) { const t = localStorage.getItem(k); if (t) { const o = JSON.parse(t); if (o.flags && o.flags.ch08_kneel) return o; } } return Object.keys(localStorage); });
-      check('10 Lucky leads again, and the band is broke', !!s.flags && s.flags.ch08_kneel === true && !s.vars.leader && s.money === 0, s.flags ? { leader: s.vars.leader, money: s.money } : s);
-      check('10 TO BE CONTINUED', cards.some((c) => /TO BE CONTINUED/.test(c.text || '')));
-      if (s.party) levels.end = s.party.find((m) => m.id === 'lucky').level;
+      check('10 Lucky leads again, and the band is broke', F(p).ch08_kneel === true && !p.snap.vars.leader && p.snap.money === 0, { leader: p.snap.vars.leader, money: p.snap.money });
+      await keep('sky');
+    }
+    if (plays('sky')) {
+      // ==== the airship, and the shoulder at night ==============================================================
+      if (FROM !== 'sky') check('11 a grieving airship', seenIndex('lucky', 'We have an airship.') < seenIndex('diego', "He's not an airship, man. He's grieving.") && seenLine('lucky', "He's a grieving airship."));
+      p = await probe();
+      check('11 the player is him', p.player.sheet === 'kurt_map', p.player.sheet);
+      await d.shot('ch8_50_sky');
+      await goTo(14, 11, 'to open sky');
+      await press('confirm');
+      p = await drive('down to the shoulder, and the lyric', (q) => on(q, 'ch08_shoulder') && idleOnMap(q) && F(q).ch08_lyric === true, { timeout: 60000 });
+      v = await vars();
+      check('12 a line for Chapter 8', v.lyrics && v.lyrics.ch8 !== undefined, v.lyrics);
+      check('12 nobody corrects him', seenLine('narrator', 'Nobody corrects him.'));
+      check('12 nobody is in two places', (await twice()) === '', await twice());
+      await d.shot('ch8_51_shoulder');
+      p = await touch('cork', 'the corkboard', { until: (q) => idleOnMap(q) && has(q.snap, 'tab_vfw') });
+      await touch('shannon_home', 'Shannon, before');
+      // ==== the VFW ===========================================================================================
+      p = await touch('ear', 'to Post 13', { until: (q) => idleOnMap(q) && on(q, 'ch08_sky') });
+      await press('confirm');
+      p = await drive('landed', (q) => on(q, 'ch08_vfw') && idleOnMap(q) && F(q).ch08_postSeen === true, { timeout: 60000 });
+      check('13 TBD', seenIndex('lucky', "Who's playing?") < seenIndex('phoenix', "My brain thinks we're TBD."));
+      await d.shot('ch8_52_vfw');
+      await touch('bar_talk', 'Mike VI', { until: (q) => idleOnMap(q) && F(q).mike6 === true });
+      await touch('tenth', 'the tenth regular', { until: (q) => idleOnMap(q) && F(q).cop8 === true });
+      p = await touch('wall', 'the signed setlists', { until: (q) => idleOnMap(q) && has(q.snap, 'credit_ch08') });
+      await touch('crate', 'the crate');
+      p = await touch('merch', 'the merch table', { until: (q) => idleOnMap(q) && !!(q.snap.vars.merch || {}).ch8 });
+      check('13 they pay in pull tabs', seenLine('narrator', 'They pay in pull tabs.') && p.snap.money === 0, p.snap.money);
+      await touch('log', 'the log, shut');
+      check('13 the log is shut before the set', !F(await probe()).ch08_boardLog);
+      await goTo(16, 9, 'to the carpet');
+      await press('right');
+      p = await drive('the set', (q) => idleOnMap(q) && F(q).metDavid === true, { timeout: 300000 });
+      check('14 Check.', seenIndex('david', 'Check.') < seenIndex('diego', 'You play, man?') && seenIndex('diego', 'You play, man?') < seenIndex('david', 'I do sound.'));
+      check('14 David says two things', d.seen.filter((l) => l.who === 'david').map((l) => l.text).join('|') === 'Check.|I do sound.');
+      check('14 a ham, and no money', has(p.snap, 'ham') && has(p.snap, 'sticker_vfw') && p.snap.money === 0, p.snap.money);
+      await touch('case', 'the case');
+      check('14 the dust', d.seen.some((l) => /The latches have dust on them/.test(l.text)));
+      await touch('log', 'the log', { until: (q) => idleOnMap(q) && F(q).ch08_boardLog === true });
+      await rest('the set');
+      await leave(11, 17, 'ch08_sky', 'out the door');
+      levels.vfw = member((await probe()).snap, 'lucky').level;
+      await keep('course');
+    }
+    if (plays('course')) {
+      // ==== Shannon, and the course ============================================================================
+      await goTo(14, 11, 'to open sky');
+      await press('confirm');
+      await drive('back down', (q) => on(q, 'ch08_shoulder') && idleOnMap(q));
+      p = await touch('couch', 'sleep', { until: (q) => idleOnMap(q) && F(q).ch08_shannonGone === true });
+      check('15 I know what I said', seenIndex('lucky', "You're the only adult we have.") < seenIndex('shannon', "You need a drummer. Different problem.") && seenLine('shannon', 'I know what I said.'));
+      check('15 the matchbook', has(p.snap, 'matchbook') && !ent(p, 'shannon_home') && !ent(p, 'bag_shannon'));
+      await d.shot('ch8_53_morning');
+      await touch('jaw', 'his jaw', { until: (q) => idleOnMap(q) && F(q).ch08_heardShannon === true });
+      earTo = 'PLANET CALIFORNIA';
+      await touch('ear', 'set a course', { until: (q) => q.scene === 'Title', timeout: 180000 });
+      check('16 I know an executive', seenLine('lucky', 'I know an executive.') && d.seen.some((l) => /LATE FEE/.test(l.text)));
+      check('16 the page, and nobody says who', seenLine('lucky', "It's missing a page.") && seenLine('narrator', "Phoenix looks at Kurt's neck."));
+      check('16 the feed', d.seen.some((l) => /I quit because they suck/.test(l.text)) && seenLine('narrator', 'Phoenix closes the feed.'));
+      const s = await ev(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.flags && o.flags.ch8Complete) return o; } catch { /* not a save */ } } return null; });
+      check('17 it is written down, and the band is broke', !!s && s.money === 0 && s.flags.ch08_lateFee === true && !s.vars.leader, s && { money: s.money, leader: s.vars.leader });
+      if (s) { levels.end = s.party.find((m) => m.id === 'lucky').level; if (process.env.CH8_FIXTURE) writeFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch09_start.json'), `${JSON.stringify(s, null, 2)}\n`); }
     }
   } catch (err) {
     failures.push(err instanceof GameOverSignal ? `game over: ${err.where}` : `threw: ${err && err.stack ? err.stack : err}`);

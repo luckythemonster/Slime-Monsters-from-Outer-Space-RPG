@@ -4782,5 +4782,36 @@
     },
     "ai": [{"do": "dirge", "target": "all", "weight": 1}],
     "drops": [], "dog": false
+  },
+  "the_television": {
+    "name": "THE TELEVISION", "sprite": "obj_television", "battleSprite": "the_television_b", "size": 64,
+    "stats": {"hp": 620, "atk": 52, "def": 20, "spd": 18}, "xp": 40, "money": 0, "weak": ["LOW"], "resist": [],
+    "scan": "My brain thinks it's been the same news.",
+    "skills": {"the_news": {"name": "The News", "freq": "NOISE", "pow": 42, "text": "The news. It is about them. It is not good."}},
+    "ai": [{"do": "the_news", "target": "all", "weight": 1}], "drops": [], "dog": false
+  },
+  "meat_raffle": {
+    "name": "THE MEAT RAFFLE", "sprite": "obj_raffle_drum", "battleSprite": "meat_raffle_b", "size": 32,
+    "stats": {"hp": 520, "atk": 54, "def": 18, "spd": 20}, "xp": 35, "money": 0, "weak": [], "resist": [],
+    "scan": "My brain thinks we could use a ham.",
+    "skills": {"ham": {"name": "Ham", "freq": "PHYS", "pow": 75, "text": "A number is called. {target} gets a ham."}},
+    "ai": [{"do": "ham", "target": "random", "weight": 1}], "drops": [], "dog": false
+  },
+  "folded_arms_vfw": {
+    "name": "Folded Arms", "sprite": "vfw_regular_b", "battleSprite": "folded_arms_vfw_b", "size": 48,
+    "stats": {"hp": 480, "atk": 50, "def": 34, "spd": 12}, "xp": 35, "money": 0, "weak": ["HIGH"], "resist": [],
+    "scan": "My brain thinks that's applause, for him.",
+    "skills": {"not_impressed": {"name": "Not Impressed", "freq": "PHYS", "pow": 60, "text": "He has seen better. He was there."}},
+    "ai": [{"do": "not_impressed", "target": "random", "weight": 1}], "drops": [], "dog": false
+  },
+  "cop_regular": {
+    "name": "Tenth Regular", "sprite": "cop_regular", "battleSprite": "cop_regular_b", "size": 48,
+    "stats": {"hp": 900, "atk": 52, "def": 22, "spd": 14}, "xp": 40, "money": 0, "weak": ["NOISE"], "resist": [],
+    "scan": "My brain thinks he's drinking water.",
+    "skills": {
+      "small_talk": {"name": "Small Talk", "freq": "NOISE", "pow": 60, "text": "\"Some weather.\" There is no weather."},
+      "backup": {"name": "Backup", "status": {"id": "BASS_UP", "turns": 3}, "text": "He says something to his glass. The glass says ten-four."}
+    },
+    "ai": [{"do": "small_talk", "target": "random", "weight": 3}, {"if": "!has('BASS_UP')", "do": "backup", "target": "self", "weight": 1}], "drops": [], "dog": false
   }
 }

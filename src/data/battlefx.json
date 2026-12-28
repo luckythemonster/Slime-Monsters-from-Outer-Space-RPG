@@ -841,6 +841,11 @@
     ]
   ],
   "items": {
+    "ham": [
+      {"do": "throw", "art": "brisket", "arc": 20, "ms": 240},
+      {"do": "burst", "color": ["pink", "cream"], "n": 9, "speed": 40, "ms": 200},
+      {"do": "rise", "art": "plus", "n": 4, "gap": 30, "ms": 300}
+    ],
     "pizza_slice": [
       {"do": "throw", "art": "pizza", "arc": 18, "ms": 230},
       {"do": "burst", "color": ["yellow", "red", "cream"], "n": 7, "speed": 35, "ms": 200},
@@ -1361,6 +1366,37 @@
         {"do": "throw", "art": "cuffs", "arc": 14, "spin": 1, "ms": 230},
         {"do": "sfx", "name": "tin_clank", "volume": 0.5, "with": true},
         {"do": "wrap", "color": "light", "n": 2, "ms": 260}
+      ]
+    },
+    "cop_regular": {
+      "small_talk": [
+        {"do": "throw", "art": "bubble", "n": 3, "gap": 80, "wave": 4, "ms": 360},
+        {"do": "static", "color": ["light", "cyan"], "n": 14, "ms": 160}
+      ],
+      "backup": [
+        {"do": "body", "move": "back", "px": 2, "ms": 300, "with": true},
+        {"do": "ring", "at": "actor", "color": "cyan", "n": 2, "gap": 110, "r0": 2, "r1": 10, "dy": -16, "ms": 200}
+      ]
+    },
+    "the_television": {
+      "the_news": [
+        {"do": "tint", "who": "actor", "color": "cyan", "ms": 200, "with": true},
+        {"do": "waves", "at": "party", "shape": "zig", "color": ["cyan", "white"], "n": 3, "gap": 70, "w": 2, "ms": 280},
+        {"do": "static", "color": ["cyan", "white"], "n": 18, "ms": 160}
+      ]
+    },
+    "meat_raffle": {
+      "ham": [
+        {"do": "body", "move": "spin", "ms": 300, "with": true},
+        {"do": "throw", "art": "brisket", "arc": 26, "spin": 1, "ms": 260},
+        {"do": "burst", "color": ["pink", "cream"], "n": 7, "speed": 45, "ms": 180}
+      ]
+    },
+    "folded_arms_vfw": {
+      "not_impressed": [
+        {"do": "body", "move": "back", "px": 3, "ms": 360, "with": true},
+        {"do": "throw", "art": "zed", "n": 2, "gap": 70, "wave": 5, "ms": 320},
+        {"do": "burst", "color": ["white", "light"], "n": 5, "speed": 35, "ms": 140}
       ]
     },
     "folded_arms": {

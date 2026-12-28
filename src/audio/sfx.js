@@ -1505,6 +1505,16 @@ SFX.slow_miss = function slow_miss(s, { when, volume, pitch, dest }) {
   return 0.2;
 };
 
+/** The raffle drum, winding down: a ratchet that loses interest. */
+SFX.crank = function crank(s, { when, volume, pitch, dest }) {
+  let t = when;
+  for (let i = 0; i < 9; i++) {
+    s.noise({ when: t, duration: 0.03, volume: 0.4 * volume, filter: { type: 'bandpass', freq: (1500 - i * 60) * pitch, Q: 3 }, dest });
+    t += 0.05 + i * 0.012;
+  }
+  return 0.95;
+};
+
 /** The ground, going. */
 SFX.ground_crack = function ground_crack(s, { when, volume, pitch, dest }) {
   s.noise({ when, duration: 0.07, volume: 0.7 * volume, filter: { type: 'highpass', freq: 900 }, dest });
@@ -1537,7 +1547,7 @@ export const SFX_NAMES = Object.freeze([
   'synth_key', 'badge_flash', 'stamp_accepted', 'wraaang',
   'boing', 'honk', 'slide_up', 'splat', 'piano_crash', 'moo', 'strike',
   'register',
-  'kurt_chord_far', 'kurt_note', 'landmark_thud', 'landmark_lift', 'landmark_scrape', 'drone_on', 'slow_miss', 'ground_crack',
+  'kurt_chord_far', 'kurt_note', 'landmark_thud', 'landmark_lift', 'landmark_scrape', 'drone_on', 'slow_miss', 'ground_crack', 'crank',
 ]);
 
 export default SFX;

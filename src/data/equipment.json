@@ -44,6 +44,7 @@
   "sticker_tonnage": { "name": "EXCESSIVE TONNAGE", "slot": "sticker", "bonus": { "spd": -2 }, "damagePct": 15, "price": 0, "desc": "DISQUALIFIED: EXCESSIVE TONNAGE. Damage +15%, SPD -2." },
   "sticker_lot_c": { "name": "LOT C", "slot": "sticker", "bonus": {}, "toonStart": 10, "price": 0, "desc": "Nobody scored it. The wearer starts every fight with +10 Toon." },
   "sticker_greats": { "name": "ONE OF THE GREATS", "slot": "sticker", "bonus": {}, "lateMs": 60, "price": 0, "desc": "All seven names. The wearer's timed riffs also land up to 60 ms late." },
+  "sticker_vfw": { "name": "POST 13", "slot": "sticker", "bonus": { "amp": 3 }, "price": 0, "desc": "Off the side of the sound board. Somebody mixed it. AMP +3." },
   "ironed_shirt": { "name": "Ironed Shirt", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": { "def": 8 }, "price": 0, "desc": "It has a crease. It means it. DEF +8." },
   "red_strat_tinkered_3": { "name": "Red Strat, tinkered quietly", "slot": "instrument", "who": ["diego"], "freq": "HIGH", "bonus": { "atk": 12 }, "locked": true, "price": 0, "desc": "Red. His. Done with a bread knife. ATK +12, HIGH.", "weld": { "next": "red_strat_welded", "cost": 0, "story": true } },
   "red_strat_welded": { "name": "Red Strat, welded", "slot": "instrument", "who": ["diego"], "freq": "HIGH", "bonus": { "atk": 17 }, "locked": true, "price": 0, "desc": "Mark I. Red. His. A seam down the middle. ATK +17, HIGH.", "weld": { "mark": 1, "next": "red_strat_welded_ii", "cost": 16 } },

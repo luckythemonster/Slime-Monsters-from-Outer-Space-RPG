@@ -1,0 +1,238 @@
+{
+  "ch08_airship": [
+    { "set": { "vars.resumeAt": "", "flags.ch08_airship": true } },
+    { "teleport": { "map": "ch08_sky", "x": 8, "y": 12, "facing": "right", "fade": false} },
+    { "camera": { "fade": "in", "ms": 1200} },
+    { "wait": 900},
+    { "say": "We have an airship.", "who": "lucky" },
+    { "say": "He's not an airship, man. He's grieving.", "who": "diego" },
+    { "wait": 500},
+    { "say": "He's a grieving airship.", "who": "lucky" },
+    { "wait": 700},
+    { "sfx": "kurt_note" }, { "camera": { "shake": 700, "intensity": 0.004} },
+    { "wait": 900},
+    { "say": "They keep what they played for him. SLOW BEAT. DRONE. COMMUNE. REST.", "who": "narrator", "window": "tip" },
+    { "save": { "auto": true} }
+  ],
+
+  "ch08_button": [
+    { "if": "!flags.ch08_lyric", "then": [ { "run": "ch08_go_shoulder" }, { "end": true} ] },
+    { "choice": [
+      { "text": "Down to the shoulder", "then": [ { "run": "ch08_go_shoulder" } ] },
+      { "text": "Keep flying" }
+    ], "cancelIndex": 1}
+  ],
+
+  "ch08_go_shoulder": [
+    { "teleport": { "map": "ch08_shoulder", "x": 9, "y": 9, "facing": "down" } }
+  ],
+
+  "ch08_california": [
+    { "if": "!flags.ch08_shannonGone", "then": [
+      { "say": "Planet California. It is mostly road.", "who": "narrator" },
+      { "say": "Not tonight. Somebody has to sleep.", "who": "phoenix" },
+      { "end": true}
+    ] },
+    { "say": "Planet California. It is mostly road.", "who": "narrator" },
+    { "teleport": { "map": "ch08_shoulder", "x": 8, "y": 9, "facing": "left" } },
+    { "run": "ch08_course" }
+  ],
+
+  "ch08_course": [
+    { "if": "!flags.ch08_vfwPlayed", "then": [ { "say": "Post 13 will not be on the way back.", "who": "narrator", "window": "tip" } ] },
+    { "choice": [
+      { "text": "Set the course", "then": [ { "run": "ch08_stinger" } ] },
+      { "text": "Not yet" }
+    ], "cancelIndex": 1}
+  ],
+
+  "ch08_ear": [
+    { "say": "Kurt's ear. It has a grille on it, and a button under the grille.", "who": "narrator" },
+    { "choice": [
+      { "text": "PLANET CALIFORNIA", "if": "flags.ch08_shannonGone", "then": [ { "run": "ch08_course" } ] },
+      { "text": "PLANET CALIFORNIA", "if": "!flags.ch08_shannonGone", "gray": true, "hint": "Not tonight." },
+      { "text": "POST 13", "then": [ { "teleport": { "map": "ch08_sky", "x": 9, "y": 6, "facing": "up" } } ] },
+      { "text": "JUST FLY", "then": [ { "teleport": { "map": "ch08_sky", "x": 14, "y": 11, "facing": "right" } } ] },
+      { "text": "NOT YET" }
+    ], "cancelIndex": 3}
+  ],
+
+  "ch08_lyric": [
+    { "setEntity": { "id": "player", "visible": false} },
+    { "spawn": { "id": "couch_lucky", "sprite": "lucky", "x": 12, "y": 9, "facing": "down", "solid": false} },
+    { "spawn": { "id": "couch_phoenix", "sprite": "phoenix", "x": 13, "y": 9, "facing": "down", "solid": false} },
+    { "spawn": { "id": "couch_sticky", "sprite": "sticky", "x": 14, "y": 9, "facing": "left", "solid": false} },
+    { "spawn": { "id": "couch_diego", "sprite": "diego", "x": 7, "y": 10, "facing": "right", "solid": false} },
+    { "spawn": { "id": "couch_shannon", "sprite": "shannon_sit", "x": 16, "y": 9, "facing": "down", "solid": false} },
+    { "camera": { "pan": { "x": 208, "y": 112, "ms": 900} } },
+    { "say": "The shoulder, at night. The couch has been unstrapped. Everybody is on it but Diego.", "who": "narrator" },
+    { "say": "He is sitting against Kurt's neck.", "who": "narrator" },
+    { "wait": 900},
+    { "say": "Lucky has the notebook.", "who": "narrator" },
+    { "lyric": 8},
+    { "wait": 700},
+    { "sfx": "kurt_note" },
+    { "say": "Kurt hums under it. He is about a half step flat.", "who": "narrator" },
+    { "wait": 1400},
+    { "say": "Nobody corrects him.", "who": "narrator" },
+    { "despawn": "couch_lucky" }, { "despawn": "couch_phoenix" }, { "despawn": "couch_sticky" }, { "despawn": "couch_diego" }, { "despawn": "couch_shannon" },
+    { "set": { "flags.ch08_lyric": true} },
+    { "refresh": true},
+    { "setEntity": { "id": "player", "visible": true, "x": 12, "y": 10, "facing": "down" } },
+    { "camera": { "follow": "player" } }
+  ],
+
+  "ch08_couch": [
+    { "if": "flags.ch08_shannonGone", "then": [ { "say": "The couch. It is on Kurt now. It has been worse places.", "who": "narrator" }, { "end": true} ] },
+    { "say": "The couch. There is room on it.", "who": "narrator" },
+    { "choice": [
+      { "text": "Sleep", "then": [ { "run": "ch08_shannon" } ] },
+      { "text": "Not yet" }
+    ], "cancelIndex": 1}
+  ],
+
+  "ch08_shannon": [
+    { "camera": { "fade": "out", "ms": 900} },
+    { "party": { "heal": true} },
+    { "wait": 700},
+    { "set": { "flags.ch08_shannonGone": true} },
+    { "teleport": { "map": "ch08_shoulder", "x": 14, "y": 10, "facing": "right", "fade": false} },
+    { "spawn": { "id": "bag_shannon", "sprite": "shannon", "x": 16, "y": 10, "facing": "left", "solid": false} },
+    { "spawn": { "id": "escape", "type": "object", "sprite": "obj_pod_tether", "x": 19, "y": 9, "w": 2, "solid": false} },
+    { "camera": { "pan": { "x": 256, "y": 112, "ms": 10} } },
+    { "camera": { "fade": "in", "ms": 900} },
+    { "say": "Morning. Shannon has a bag, and the armchair's one good cushion. An engine is running.", "who": "narrator" },
+    { "say": "Where are you going?", "who": "lucky" },
+    { "say": "A committee.", "who": "shannon" },
+    { "wait": 700},
+    { "say": "You're the only adult we have.", "who": "lucky" },
+    { "say": "You don't need an adult. You need a drummer. Different problem.", "who": "shannon" },
+    { "wait": 900},
+    { "say": "Sticky is sitting right there.", "who": "narrator" },
+    { "face": { "who": "bag_shannon", "dir": "right" } },
+    { "wait": 1100},
+    { "say": "I know what I said.", "who": "shannon" },
+    { "face": { "who": "bag_shannon", "dir": "left" } },
+    { "insert": { "sprite": "obj_matchbook", "text": "A matchbook. A frequency, in pen. One match is gone." } },
+    { "give": { "item": "matchbook", "toast": "Got Shannon's matchbook." } },
+    { "move": { "who": "bag_shannon", "to": { "x": 18, "y": 9} } },
+    { "sfx": "door" },
+    { "despawn": "bag_shannon" },
+    { "wait": 500},
+    { "sfx": "door_whoosh" },
+    { "move": { "who": "escape", "path": "UUUUUUUUUU", "speed": "run" } },
+    { "despawn": "escape" },
+    { "say": "One escape pod, the size of a phone booth. The shuttle stays.", "who": "narrator" },
+    { "camera": { "follow": "player" } },
+    { "say": "Kurt's ear has a button on it. SET A COURSE.", "who": "narrator", "window": "tip" }
+  ],
+
+  "ch08_stinger": [
+    { "set": { "flags.ch08_courseSet": true} },
+    { "face": { "who": "player", "dir": "down" } },
+    { "say": "I know an executive.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "sfx": "kurt_note" },
+    { "wait": 900},
+    { "sfx": "stamp" },
+    { "insert": { "sprite": "obj_late_fee", "text": "The Pothole Invoice. A new line prints under the old one: LATE FEE." } },
+    { "set": { "flags.ch08_lateFee": true} },
+    { "wait": 700},
+    { "say": "A satellite goes over. It slows down.", "who": "narrator" },
+    { "photo": 8},
+    { "wait": 400},
+    { "say": "There is mail. It is Issue 8 of the zine.", "who": "narrator" },
+    { "sfx": "page_turn" },
+    { "insert": { "sprite": "obj_torn_page", "text": "One page has been torn out, close to the staples." } },
+    { "say": "It's missing a page.", "who": "lucky" },
+    { "wait": 1800},
+    { "face": { "who": "phoenix_home", "dir": "left" } },
+    { "wait": 700},
+    { "say": "Phoenix looks at Kurt's neck.", "who": "narrator" },
+    { "wait": 900},
+    { "camera": { "fade": "out", "ms": 900} },
+    { "music": null},
+    { "set": { "flags.ch08_late": true} },
+    { "teleport": { "map": "ch08_shoulder", "x": 12, "y": 10, "facing": "down", "fade": false} },
+    { "setEntity": { "id": "player", "visible": false} },
+    { "spawn": { "id": "late_lucky", "sprite": "lucky_puddle", "x": 13, "y": 9, "solid": false} },
+    { "spawn": { "id": "late_diego", "sprite": "diego", "x": 7, "y": 9, "facing": "right", "solid": false} },
+    { "spawn": { "id": "late_sticky", "sprite": "sticky", "x": 18, "y": 10, "facing": "down", "solid": false} },
+    { "spawn": { "id": "late_phoenix", "sprite": "phoenix", "x": 10, "y": 6, "facing": "up", "solid": false} },
+    { "anim": { "who": "cork", "key": "feed", "wait": false} },
+    { "anim": { "who": "head", "key": "asleep", "wait": false} },
+    { "camera": { "pan": { "x": 176, "y": 112, "ms": 10} } },
+    { "camera": { "fade": "in", "ms": 1200} },
+    { "say": "Later. Lucky is asleep on the couch.", "who": "narrator" },
+    { "emote": { "who": "late_lucky", "type": "zzz" } },
+    { "say": "Phoenix is at the bulletin feed.", "who": "narrator" },
+    { "sfx": "bleep" },
+    { "insert": { "sprite": "obj_feed", "text": "WANTED. FOUR INDIVIDUALS AND A DOG. $1,399." } },
+    { "insert": { "sprite": "obj_feed", "text": "\"I quit because they suck.\"\n— R., former drummer." } },
+    { "wait": 900},
+    { "insert": { "sprite": "obj_feed", "text": "COMMITTEE FOR THE RESISTANCE. MINUTES. ITEM 1: THE AGENDA. TABLED." } },
+    { "face": { "who": "late_phoenix", "dir": "right" } },
+    { "wait": 1800},
+    { "face": { "who": "late_phoenix", "dir": "up" } },
+    { "wait": 900},
+    { "sfx": "fuzz_click" },
+    { "anim": { "who": "cork", "key": "idle", "wait": false} },
+    { "say": "Phoenix closes the feed. The light goes off their face.", "who": "narrator" },
+    { "wait": 1200},
+    { "sfx": "kurt_note" }, { "camera": { "shake": 700, "intensity": 0.004} },
+    { "wait": 1400},
+    { "set": { "flags.ch8Complete": true} },
+    { "save": { "prompt": "INITIAL HERE TO END CHAPTER 8", "pages": true} },
+    { "nextChapter": true}
+  ],
+
+  "ch08_save_couch": [
+    { "say": "Bajonka is asleep on the good end of the couch. The clipboard is under her.", "who": "narrator" },
+    { "save": { "prompt": "INITIAL HERE. SHE IS ON THE CLOCK." } }
+  ],
+
+  "ch08_look_jaw": [
+    { "say": "Kurt's jaw. Lucky knocks on it.", "who": "narrator" },
+    { "anim": { "who": "head", "key": "jaw", "wait": false} },
+    { "sfx": "static_burst" },
+    { "if": "flags.ch08_shannonGone", "then": [
+      { "if": "!flags.ch08_heardShannon", "then": [
+        { "set": { "flags.ch08_heardShannon": true} },
+        { "say": "It's a committee of eleven. They have voted on lunch. Don't call me here.", "who": "shannon" }
+      ], "else": [ { "say": "Static. Somebody in it is calling a vote.", "who": "narrator" } ] }
+    ], "else": [
+      { "say": "This is a retention bulletin. The planet is not lost. It is between owners.", "who": "dad" }
+    ] },
+    { "anim": { "who": "head", "key": "idle", "wait": false} }
+  ],
+
+  "ch08_corkboard": [
+    { "say": "The corkboard. WANTED. FOUR INDIVIDUALS AND A DOG. REWARD: $1,399.", "who": "narrator" },
+    { "if": "!inventory.has('tab_vfw')", "then": [
+      { "say": "Next to it, a flyer with tabs. FRIDAY. MEAT RAFFLE. PULL TABS. LIVE MUSIC (TBD). One tab is already gone.", "who": "narrator" },
+      { "choice": [
+        { "text": "Take a tab", "then": [ { "give": { "item": "tab_vfw", "toast": "Got a tab. POST 13." } } ] },
+        { "text": "Leave it" }
+      ], "cancelIndex": 1}
+    ], "else": [ { "say": "The flyer for Post 13. Two tabs are gone. One of them is ours.", "who": "narrator" } ] }
+  ],
+
+  "ch08_look_strapped": [ { "say": "The Committee's shuttle, on four bungee cords. There is some give in it.", "who": "narrator" } ],
+  "ch08_look_pod": [ { "say": "The pod. Lucky came in it. It has a bungee of its own.", "who": "narrator" } ],
+  "ch08_look_armchair": [ { "say": "Shannon's armchair. The good cushion is gone.", "who": "narrator" } ],
+  "ch08_look_little_guy": [ { "say": "Little Guy, on a rivet. He has the best view in the house.", "who": "narrator" } ],
+
+  "ch08_talk_phoenix": [
+    { "if": "!flags.ch08_shannonGone", "then": [ { "say": "My brain thinks nobody has ever charged us rent up here.", "who": "phoenix" }, { "end": true} ] },
+    { "say": "My brain thinks we should not tell your dad we are coming.", "who": "phoenix" }
+  ],
+  "ch08_talk_diego": [
+    { "if": "!flags.ch08_shannonGone", "then": [ { "say": "He's warm on this side, man.", "who": "diego" }, { "end": true} ] },
+    { "say": "I told him where we're going. He didn't say no.", "who": "diego" }
+  ],
+  "ch08_talk_sticky": [
+    { "sfx": "thud" },
+    { "if": "!flags.ch08_shannonGone", "then": [ { "say": "Sticky is tapping on a rivet, once every four seconds.", "who": "narrator" }, { "end": true} ] },
+    { "say": "Sticky is looking at where the pod was.", "who": "narrator" }
+  ],
+  "ch08_talk_shannon": [ { "say": "I've had worse balconies. Go to bed.", "who": "shannon" } ]
+}

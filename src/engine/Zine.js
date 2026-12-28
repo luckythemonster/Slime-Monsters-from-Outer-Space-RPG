@@ -58,6 +58,7 @@ export function zinePage(state, zine, enemies = {}) {
     issues.push({
       n: issue.n,
       chapter: issue.chapter,
+      torn: !!issue.torn,
       shows: (issue.shows || []).filter((s) => before || z.shows[s.encounter]).map((s) => {
         const grade = GRADES.includes(z.shows[s.encounter]) ? z.shows[s.encounter] : 'fine';
         return { name: s.name, grade, text: s[grade] };

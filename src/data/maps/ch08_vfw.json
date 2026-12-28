@@ -1,0 +1,402 @@
+{
+  "id": "ch08_vfw",
+  "name": "Post 13",
+  "tileset": "interiors",
+  "music": "ch08_vfw",
+  "ambient": null,
+  "battleBackground": "vfw",
+  "onEnter": [
+    {
+      "script": "ch08_post13_in",
+      "condition": "!flags.ch08_postSeen"
+    }
+  ],
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "T": "bar_wall_top",
+    "#": "bar_wall",
+    "b": "bottles_shelf",
+    "g": "beer_sign_a",
+    "h": "window_bar",
+    "p": "photo_wall",
+    "k": "corkboard",
+    ".": "bar_wood_floor",
+    "=": "bar_counter",
+    "e": "bar_counter_end",
+    "r": "carpet_stained",
+    "s": "rug",
+    "P": "pulltab_booth",
+    "o": "stool",
+    "t": "table",
+    "D": "doorway"
+  },
+  "spawn": {
+    "x": 11,
+    "y": 15,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "if": "!flags.mike6",
+      "hint": "The bar. North.",
+      "at": [
+        5,
+        3
+      ]
+    },
+    {
+      "if": "!flags.ch08_vfwPlayed",
+      "hint": "The carpet, east. You're the TBD.",
+      "at": [
+        18,
+        9
+      ]
+    },
+    {
+      "if": "!flags.metDavid",
+      "hint": null
+    },
+    {
+      "hint": "The door, south, when you're done.",
+      "at": [
+        11,
+        17
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "mike",
+      "type": "npc",
+      "sprite": "mike_vi",
+      "x": 5,
+      "y": 2,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch08_mike"
+    },
+    {
+      "id": "bar_talk",
+      "type": "object",
+      "x": 5,
+      "y": 3,
+      "script": "ch08_mike"
+    },
+    {
+      "id": "bar_a",
+      "type": "object",
+      "x": 1,
+      "y": 3,
+      "w": 4,
+      "script": "ch08_look_bar"
+    },
+    {
+      "id": "bar_b",
+      "type": "object",
+      "x": 6,
+      "y": 3,
+      "w": 3,
+      "script": "ch08_look_bar"
+    },
+    {
+      "id": "television",
+      "type": "object",
+      "sprite": "obj_television",
+      "x": 12,
+      "y": 2,
+      "w": 2,
+      "solid": true,
+      "script": "ch08_look_tv"
+    },
+    {
+      "id": "wall",
+      "type": "object",
+      "x": 16,
+      "y": 1,
+      "w": 4,
+      "script": "ch08_setlist_wall"
+    },
+    {
+      "id": "cork",
+      "type": "object",
+      "x": 21,
+      "y": 1,
+      "w": 2,
+      "script": "ch08_vfw_cork"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka",
+      "x": 21,
+      "y": 2,
+      "facing": "down",
+      "script": "ch08_save_vfw"
+    },
+    {
+      "id": "reg_a",
+      "type": "npc",
+      "sprite": "vfw_regular_a",
+      "x": 2,
+      "y": 4,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch08_reg_a"
+    },
+    {
+      "id": "reg_b",
+      "type": "npc",
+      "sprite": "npc_regular",
+      "x": 4,
+      "y": 4,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch08_reg_b"
+    },
+    {
+      "id": "reg_c",
+      "type": "npc",
+      "sprite": "vfw_regular_b",
+      "x": 6,
+      "y": 4,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch08_reg_c"
+    },
+    {
+      "id": "reg_d",
+      "type": "npc",
+      "sprite": "npc_smoker",
+      "x": 4,
+      "y": 8,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch08_reg_d"
+    },
+    {
+      "id": "reg_e",
+      "type": "npc",
+      "sprite": "vfw_regular_a",
+      "x": 6,
+      "y": 8,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch08_reg_e"
+    },
+    {
+      "id": "reg_f",
+      "type": "npc",
+      "sprite": "vfw_regular_b",
+      "x": 11,
+      "y": 7,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch08_reg_f"
+    },
+    {
+      "id": "reg_g",
+      "type": "npc",
+      "sprite": "npc_regular",
+      "x": 8,
+      "y": 12,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch08_reg_g"
+    },
+    {
+      "id": "reg_h",
+      "type": "npc",
+      "sprite": "npc_smoker",
+      "x": 13,
+      "y": 11,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch08_reg_h"
+    },
+    {
+      "id": "reg_i",
+      "type": "npc",
+      "sprite": "vfw_regular_b",
+      "x": 11,
+      "y": 11,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch08_reg_i"
+    },
+    {
+      "id": "tenth",
+      "type": "npc",
+      "sprite": "cop_regular",
+      "x": 22,
+      "y": 4,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch08_tenth",
+      "condition": "!flags.ch08_copDown"
+    },
+    {
+      "id": "booth",
+      "type": "object",
+      "x": 2,
+      "y": 12,
+      "script": "ch08_pulltabs"
+    },
+    {
+      "id": "crate",
+      "type": "object",
+      "sprite": "obj_record_crate",
+      "x": 2,
+      "y": 13,
+      "solid": true,
+      "script": "ch08_crate"
+    },
+    {
+      "id": "merch",
+      "type": "object",
+      "sprite": "obj_folding_table",
+      "x": 4,
+      "y": 14,
+      "w": 2,
+      "solid": true,
+      "script": "ch08_merch"
+    },
+    {
+      "id": "raffle",
+      "type": "object",
+      "sprite": "obj_raffle_drum",
+      "x": 14,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch08_raffle"
+    },
+    {
+      "id": "kit",
+      "type": "object",
+      "sprite": "obj_drumkit",
+      "x": 20,
+      "y": 9,
+      "w": 2,
+      "footprint": [
+        2,
+        2
+      ],
+      "solid": true,
+      "script": "ch08_look_stage"
+    },
+    {
+      "id": "mic",
+      "type": "object",
+      "sprite": "obj_mic_stand",
+      "x": 18,
+      "y": 10,
+      "solid": true,
+      "script": "ch08_look_stage"
+    },
+    {
+      "id": "carpet",
+      "type": "trigger",
+      "x": 17,
+      "y": 8,
+      "w": 1,
+      "h": 4,
+      "script": "ch08_carpet",
+      "once": false,
+      "condition": "!flags.ch08_vfwPlayed"
+    },
+    {
+      "id": "david",
+      "type": "npc",
+      "sprite": "david",
+      "x": 14,
+      "y": 14,
+      "facing": "down",
+      "behavior": "idle",
+      "script": "ch08_david",
+      "condition": "flags.ch08_vfwPlayed"
+    },
+    {
+      "id": "board",
+      "type": "object",
+      "sprite": "obj_mix_board",
+      "x": 15,
+      "y": 15,
+      "w": 2,
+      "solid": true,
+      "script": "ch08_board"
+    },
+    {
+      "id": "case",
+      "type": "object",
+      "sprite": "obj_guitar_case",
+      "x": 17,
+      "y": 15,
+      "solid": true,
+      "script": "ch08_case"
+    },
+    {
+      "id": "log",
+      "type": "object",
+      "sprite": "obj_page",
+      "x": 14,
+      "y": 15,
+      "solid": true,
+      "script": "ch08_board_log"
+    },
+    {
+      "id": "door",
+      "type": "trigger",
+      "x": 11,
+      "y": 17,
+      "w": 2,
+      "h": 1,
+      "script": "ch08_post13_out",
+      "once": false
+    }
+  ],
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTTTTTT",
+      "#bbbbbbbbbghhg##pppp####",
+      "#.........#............#",
+      "#=========e............#",
+      "#......................#",
+      "#......................#",
+      "#......................#",
+      "#................ssssss#",
+      "#................rrrrrr#",
+      "#................rrrrrr#",
+      "#................rrrrrr#",
+      "#................rrrrrr#",
+      "##P....................#",
+      "##.....................#",
+      "#......................#",
+      "#......................#",
+      "#......................#",
+      "###########DD###########"
+    ],
+    "deco": [
+      "                        ",
+      "                     kk ",
+      "                        ",
+      "                        ",
+      "  o o o o               ",
+      "                        ",
+      "                        ",
+      "          t             ",
+      "     t                  ",
+      "                        ",
+      "                        ",
+      "            t           ",
+      "       t                ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        ",
+      "                        "
+    ]
+  }
+}
