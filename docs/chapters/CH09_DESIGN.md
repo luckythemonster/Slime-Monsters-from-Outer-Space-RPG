@@ -764,13 +764,10 @@ proof, `ch10_start.json`, Chapter 10's stub, the bible and the roadmap.
 **Never cut:** UNIT 3. NOW LEASING, and the beat too long; the missing billboard and the four bolts; nobody looking at the
 dog; the clipping on the carpet; "You knew."; every command gray; the player taking the shot; the $5.
 
-## Questions for Lucky
+## Lucky's answers
 
-1. **Do Bajonka's invoices take real money?** *Default, and what this spec does:* yes. They come off the counter on screen and
-   stop at $0. The other way is that the line prints and nothing is collected.
-2. **At full beige, Lucky says "I agree." and loses a turn. Is that all right for Lucky to say?** *What this spec does:* yes. It
-   is one turn, and a bandmate can always stop it from happening. The other way is that Lucky says nothing and stands
-   there.
+1. **Bajonka's invoices take real money.** They come off the counter on screen and stop at $0.
+2. **At full beige, Lucky says "I agree."** and loses a turn. The band can always stop it from happening.
 
 ## Calls made in this spec
 
@@ -807,7 +804,6 @@ dog; the clipping on the carpet; "You knew."; every command gray; the player tak
 
 ## Defaults used
 
-- Bible open question 4: invoices are real debits, floored at $0.
 - Bible open question 11: the beam grays out BAJONKA.
 - The bible's sidequest open question 3: THE BASEMENT CIRCUIT is a tab.
 - The badge can be worn and the game does not comment.
