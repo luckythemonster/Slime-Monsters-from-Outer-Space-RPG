@@ -108,6 +108,8 @@ export default class ZinePage {
     for (const s of issue.shows) piece(s.name, GRADE_MARK[s.grade] || '', s.text);
     if (issue.reviews.length) out.push({ kind: 'section', text: 'REVIEWS', h: 14 });
     for (const r of issue.reviews) piece(r.name, '', r.text);
+    // A leaf that is gone (Issue 8). What is left of it is by the staples, and the page behind it is black.
+    if (issue.torn) out.push({ kind: 'torn', h: 30 });
     if (issue.letters.length) out.push({ kind: 'section', text: 'LETTERS', h: 14 });
     for (const l of issue.letters) piece('', '', l.text, l.from);
     if (!out.length) out.push({ kind: 'none', h: SMALL_LINE_H });
@@ -151,6 +153,12 @@ export default class ZinePage {
   _drawBlock(b, y) {
     const pitch = smallPitch(this.ui);
     if (b.kind === 'none') { this._small(LEFT, y, 'Nothing to review yet.', FAINT); return; }
+    if (b.kind === 'torn') {
+      this._rect(PAGE.x, y, PAGE.w, 24, BLACK);
+      const edge = [9, 12, 10, 14, 11, 8, 12, 15, 11, 9, 13, 10];
+      edge.forEach((w, i) => this._rect(PAGE.x, y + i * 2, w, 2, 0xf0f0e8));
+      return;
+    }
     if (b.kind === 'section') {
       // A section head: white type in a black box, the way a copier likes it.
       this._rect(LEFT, y, b.text.length * pitch + 6, SMALL_LINE_H + 1, BLACK);
@@ -210,6 +218,7 @@ export default class ZinePage {
       shows: issue ? issue.shows.map((s) => ({ name: s.name, grade: s.grade })) : [],
       reviews: issue ? issue.reviews.map((r) => r.id) : [],
       letters: issue ? issue.letters.length : 0,
+      torn: !!(issue && issue.torn),
     };
   }
 }

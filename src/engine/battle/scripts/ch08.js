@@ -3,11 +3,18 @@
 //
 //   ch08_heavy         every fight near Kurt: the slowest goes first (the encounter's `"order": "heavy"`)
 //   ch08_model_home    THE MODEL HOME: shut until its own turn, and open until the round ends
+//   ch08_vfw_set       THE VFW: somebody is mixing. The quietest of them goes up, the loudest comes down
 //   ch08_duel          SLUDGE DUEL II: his bar moves now, and emptying it loses. The four parts win it
 
 /** Tutorial and help toasts are onboarding: beige (docs/STORY_BIBLE.md, "Lucky and the fourth wall"). */
 const TIP = { tip: true };
 const DEADPAN = { portrait: 'phoenix_deadpan' };
+
+/** Somebody on their feet says something. */
+const line = (m, who, text, opts = {}) => {
+  const c = m.find(who);
+  if (c && m.isAlive(c)) m.say(who, text, opts);
+};
 
 /** The rule of the core, said once in the game. */
 function heavyTip(m) {
@@ -103,10 +110,6 @@ function ch08_duel() {
   let cracks = 0;
   const warned = new Set();
   const kurt = (m) => m.enemies().find((c) => c.id === 'kurt_grief');
-  const line = (m, who, text, opts = {}) => {
-    const c = m.find(who);
-    if (c && m.isAlive(c)) m.say(who, text, opts);
-  };
   const share = (k) => k.hp / k.maxHp;
   const cracksAt = (k) => [0.75, 0.5, 0.25].filter((s) => share(k) < s).length;
   const bars = (m) => {
@@ -250,5 +253,45 @@ function ch08_duel() {
   };
 }
 
-export const CH08_SCRIPTS = { ch08_heavy, ch08_model_home, ch08_duel };
+/** The mix (CH08_DESIGN "ch08_vfw_set"): what a fader does to the damage of whoever is on it. */
+export const MIX = { up: 1.3, down: 0.85, order: ['lucky', 'phoenix', 'diego', 'sticky'] };
+
+function ch08_vfw_set() {
+  const did = {};
+  let before = 0;
+  const left = (m) => m.enemies().reduce((n, e) => n + Math.max(0, e.hp), 0);
+  const set = (m, up, down) => {
+    for (const c of m.party()) c.mix = c.id === up ? MIX.up : c.id === down ? MIX.down : 1;
+    m.emit({ type: 'mix', up, down });
+  };
+  return {
+    onStart(m) { m.emit({ type: 'mix', up: null, down: null }); },
+    onRound(m, n) {
+      const up = (id) => { const c = m.find(id); return !!c && m.isAlive(c); };
+      const here = MIX.order.filter(up);
+      if (n === 1) {
+        line(m, 'lucky', 'More guitar!');
+        set(m, 'lucky', 'diego');
+        m.text('A voice from the dark: "Turn down."');
+        if (up('diego')) m.text('Diego looks behind him. He is the only one there. He turns down.');
+      } else if (here.length > 1) {
+        // He listened to the last round. Ties go to whoever stands further left on the board.
+        const by = [...here].sort((a, b) => (did[a] || 0) - (did[b] || 0));
+        set(m, by[0], by[by.length - 1]);
+      } else set(m, null, null);
+      for (const id of MIX.order) did[id] = 0;
+    },
+    onTurnStart(m) { before = left(m); },
+    onAction(m, actor) {
+      if (actor.side !== 'party') return;
+      did[actor.id] = (did[actor.id] || 0) + Math.max(0, before - left(m));
+      before = left(m);
+    },
+    onToon(m, level) {
+      if (level === 2) m.text('The pit is one man. He stands up.');
+    },
+  };
+}
+
+export const CH08_SCRIPTS = { ch08_heavy, ch08_model_home, ch08_vfw_set, ch08_duel };
 export default CH08_SCRIPTS;

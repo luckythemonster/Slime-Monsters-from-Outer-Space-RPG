@@ -1,0 +1,159 @@
+{
+  "id": "ch08_sky",
+  "name": "The way to anywhere",
+  "tileset": "sky",
+  "music": "ch08_travel",
+  "ambient": null,
+  "battleBackground": "space",
+  "followers": false,
+  "playerSheet": "kurt_map",
+  "onConfirm": "ch08_button",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "n": "nebula_a",
+    "N": "nebula_b",
+    "g": "sign_green_l",
+    "G": "sign_green_r",
+    "z": "sign_closed_l",
+    "Z": "sign_closed_r"
+  },
+  "spawn": {
+    "x": 8,
+    "y": 12,
+    "facing": "right"
+  },
+  "next": [
+    {
+      "if": "!flags.ch08_lyric",
+      "hint": "Down to the shoulder. Press the button."
+    },
+    {
+      "if": "!flags.ch08_shannonGone",
+      "hint": "The shoulder. Somebody has to sleep."
+    },
+    {
+      "hint": "Planet California. East.",
+      "at": [
+        34,
+        13
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "california",
+      "type": "object",
+      "sprite": "obj_planet_california",
+      "x": 33,
+      "y": 14,
+      "w": 4,
+      "footprint": [
+        4,
+        3
+      ],
+      "solid": true,
+      "script": "ch08_california"
+    },
+    {
+      "id": "post13",
+      "type": "object",
+      "sprite": "obj_post13",
+      "x": 8,
+      "y": 5,
+      "w": 4,
+      "footprint": [
+        4,
+        2
+      ],
+      "solid": true,
+      "script": "ch08_post13_land"
+    },
+    {
+      "id": "sign_omaha",
+      "type": "object",
+      "x": 18,
+      "y": 4,
+      "w": 2,
+      "footprint": [
+        2,
+        2
+      ],
+      "solid": true,
+      "script": "ch02_lanes_sign_omaha"
+    },
+    {
+      "id": "sign_chicago",
+      "type": "object",
+      "x": 23,
+      "y": 19,
+      "w": 2,
+      "footprint": [
+        2,
+        2
+      ],
+      "solid": true,
+      "script": "ch02_lanes_sign_chicago"
+    }
+  ],
+  "layers": {
+    "ground": [
+      ".....b..b..c..........c.................",
+      "....b..a........aaa......c..b...........",
+      "......b.c......a..ca.....nNcnNn.........",
+      "..c...........cc....c.NNNNN.Nnn.n.....c.",
+      "......................Nnnnnn.NN.n.....b.",
+      "........c...a........n.N.nnnnnnNn.......",
+      "bc....................nnn..n.NNNN.......",
+      "..b...................nNN.Nn..n.N.......",
+      ".................a...a..nN.nNNN...a.....",
+      "...b..................b..a.....c........",
+      ".......b.....ba.c..c........a.....b....a",
+      "............cc..a...a......a...c..a..c..",
+      "...c......c...a.........................",
+      ".......b...b....c............a.....a.a..",
+      "................a..a..b.........a.......",
+      "..a.......NNnn.nN......a.a........c.....",
+      ".......aNnNnNnnnn.n......c.........c....",
+      "...a...nnnnnnnn.NNnN.....a..............",
+      "......nn.NNnNNnN.nbnN.b............c....",
+      ".a....n.NnNN.nNNn.Nnn...b.............c.",
+      ".a....NNaNNnNNNnba.nN.a................a",
+      "..b.b.anNn.nNnnNN..n.b..a...............",
+      "......c.nnnan..Nn.n........c.......b....",
+      ".c........NnNnNna...c.........c.....b.b."
+    ],
+    "deco": [
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                  gG                    ",
+      "                  zZ                    ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                       gG               ",
+      "                       zZ               ",
+      "                                        ",
+      "                                        ",
+      "                                        ",
+      "                                        "
+    ]
+  }
+}

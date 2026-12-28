@@ -476,7 +476,8 @@ The manual's secrets add these (section 6.3).
 ### 5.2 Script hooks
 
 - Map entities: `script` (interact / overlap), `onDefeat` for enemies.
-- Maps: `"onEnter": "scriptId"` runs after load; `"onFirstEnter"` once.
+- Maps: `"onEnter": "scriptId"` runs after load; `"onFirstEnter"` once. `"onConfirm": "scriptId"` runs when confirm is pressed and the player
+  faces nothing (the button on Kurt, `ch08_sky`).
 - Encounters: `"script"` → key in `src/engine/battle/scripts/` (one module per chapter) (code, not JSON, because mid-battle logic needs model access).
 - Characters: `"onJoin"` script.
 
@@ -1029,6 +1030,12 @@ sound. `tests/battlefx.mjs` plays them all. To watch one, open the debug menu in
 - **The door.** `ch08_model_home` sets the house's DEF: 110 shut, 0 from its own turn to the end of the round.
 - **The duel.** `ch08_duel` keeps PLANET (100 wins), what is right this round, and `vars.ch08_lost` (`broke` when Kurt was). Its numbers are
   `DUEL` in `src/engine/battle/scripts/ch08.js`. The event `ground` draws the lip of the stage. The song's voices are muted until their owner is right.
+- **The mix.** `ch08_vfw_set` sets `c.mix` on each member, a multiplier on what they deal: 1.3 for one, 0.85 for another, 1 for the rest (`MIX`).
+  Each round the one who did the least in the last goes up and the one who did the most comes down. The event `{ type: 'mix', up, down }` moves the
+  faders (`src/ui/MixStrip.js`), in the eight pixels under the windows.
+- **What they keep.** After `flags.ch08_kneel` each of the four has a riff with that `needsFlag`. A riff with `"slow": true` opens the hold in any fight, on a clock of its
+  own (`slowPress(..., { own: true })`), and the action carries `slow` (`on`, `early`, `late`). `m.drone` is the held key, `c.rested` the next hit after REST, and
+  COMMUNED halves one attack.
 - **The retry.** `vars.resumeAt` is `ch08_retry` from the walk up to him until the duel is won.
 
 ## 9. Debug API (required; tests depend on it)

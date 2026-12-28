@@ -149,9 +149,7 @@
   ],
 
   "ch08_part_one": [
-    { "set": { "vars.resumeAt": "ch08_part_one" } },
-    { "save": { "auto": true} },
-    { "caption": "TO BE CONTINUED.", "ms": 2200},
-    { "title": true}
+    { "camera": { "fade": "out", "ms": 600} },
+    { "run": "ch08_airship" }
   ]
 }

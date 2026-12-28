@@ -1,0 +1,303 @@
+{
+  "id": "ch08_shoulder",
+  "name": "Kurt's shoulder",
+  "tileset": "shoulder",
+  "music": "ch08_travel",
+  "musicVolume": 0.6,
+  "ambient": null,
+  "battleBackground": "space",
+  "followers": false,
+  "onEnter": [
+    {
+      "script": "ch08_lyric",
+      "condition": "!flags.ch08_lyric"
+    }
+  ],
+  "overlay": {
+    "color": "#0a1030",
+    "alpha": 0.5,
+    "condition": "(flags.ch08_lyric && !flags.ch08_shannonGone) || flags.ch08_late"
+  },
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "rust",
+    "R": "rust_b",
+    "i": "rust_rivet",
+    "s": "rust_seam",
+    "l": "rust_lip",
+    "f": "rust_front",
+    "u": "rust_under"
+  },
+  "spawn": {
+    "x": 10,
+    "y": 9,
+    "facing": "down"
+  },
+  "next": [
+    {
+      "if": "!flags.ch08_lyric || flags.ch08_late",
+      "hint": null
+    },
+    {
+      "if": "!flags.ch08_shannonGone",
+      "hint": "The couch. Somebody has to sleep.",
+      "at": [
+        12,
+        9
+      ]
+    },
+    {
+      "hint": "His ear, west. Set a course.",
+      "at": [
+        6,
+        8
+      ]
+    }
+  ],
+  "chatter": [
+    {
+      "condition": "flags.ch08_lyric && !flags.ch08_late",
+      "once": "flags.vanTalk_kurt_drive",
+      "gap": 1400,
+      "lines": [
+        {
+          "who": "phoenix",
+          "text": "My brain thinks it's Diego's turn to drive."
+        },
+        {
+          "who": "diego",
+          "text": "Nobody drives him, man. You ask."
+        },
+        {
+          "who": "phoenix",
+          "text": "My brain thinks it's Diego's turn to ask."
+        }
+      ]
+    },
+    {
+      "condition": "flags.ch08_lyric && !flags.ch08_late",
+      "once": "flags.vanTalk_kurt_eats",
+      "gap": 1400,
+      "lines": [
+        {
+          "who": "lucky",
+          "text": "What does he eat?"
+        },
+        {
+          "who": "diego",
+          "text": "He had a stop sign."
+        },
+        {
+          "who": "lucky",
+          "text": "When?"
+        },
+        {
+          "who": "diego",
+          "text": "At the stop sign."
+        }
+      ]
+    }
+  ],
+  "words": [
+    {
+      "word": "sproing",
+      "x": 10,
+      "y": 8
+    },
+    {
+      "word": "sproing",
+      "x": 14,
+      "y": 7
+    },
+    {
+      "word": "sproing",
+      "x": 17,
+      "y": 6
+    },
+    {
+      "word": "sproing",
+      "x": 19,
+      "y": 8
+    }
+  ],
+  "entities": [
+    {
+      "id": "head",
+      "type": "object",
+      "sprite": "kurt_head",
+      "x": 1,
+      "y": 8,
+      "w": 6,
+      "footprint": [
+        6,
+        2
+      ],
+      "solid": true
+    },
+    {
+      "id": "jaw",
+      "type": "object",
+      "x": 6,
+      "y": 9,
+      "solid": true,
+      "script": "ch08_look_jaw"
+    },
+    {
+      "id": "ear",
+      "type": "object",
+      "x": 6,
+      "y": 8,
+      "solid": true,
+      "script": "ch08_ear"
+    },
+    {
+      "id": "ear_side",
+      "type": "object",
+      "x": 6,
+      "y": 7,
+      "solid": true,
+      "script": "ch08_ear"
+    },
+    {
+      "id": "shuttle",
+      "type": "object",
+      "sprite": "obj_shuttle_strapped",
+      "x": 12,
+      "y": 5,
+      "w": 6,
+      "solid": true,
+      "script": "ch08_look_strapped"
+    },
+    {
+      "id": "cork",
+      "type": "object",
+      "sprite": "obj_corkboard",
+      "x": 9,
+      "y": 5,
+      "w": 2,
+      "solid": true,
+      "script": "ch08_corkboard"
+    },
+    {
+      "id": "pod",
+      "type": "object",
+      "sprite": "obj_pod_cord",
+      "x": 19,
+      "y": 6,
+      "w": 3,
+      "solid": true,
+      "script": "ch08_look_pod"
+    },
+    {
+      "id": "phoenix_home",
+      "type": "npc",
+      "sprite": "phoenix",
+      "x": 13,
+      "y": 9,
+      "facing": "down",
+      "behavior": "static",
+      "member": "phoenix",
+      "script": "ch08_talk_phoenix",
+      "condition": "flags.ch08_lyric && !flags.ch08_late"
+    },
+    {
+      "id": "couch",
+      "type": "object",
+      "sprite": "obj_couch",
+      "x": 12,
+      "y": 9,
+      "w": 2,
+      "solid": true,
+      "script": "ch08_couch"
+    },
+    {
+      "id": "bajonka",
+      "type": "save",
+      "sprite": "bajonka_sleep",
+      "x": 11,
+      "y": 9,
+      "facing": "down",
+      "script": "ch08_save_couch"
+    },
+    {
+      "id": "armchair",
+      "type": "object",
+      "sprite": "obj_armchair",
+      "x": 16,
+      "y": 9,
+      "solid": true,
+      "script": "ch08_look_armchair",
+      "condition": "flags.ch08_shannonGone"
+    },
+    {
+      "id": "shannon_home",
+      "type": "npc",
+      "sprite": "shannon_sit",
+      "x": 16,
+      "y": 9,
+      "facing": "down",
+      "behavior": "static",
+      "member": "shannon",
+      "script": "ch08_talk_shannon",
+      "condition": "flags.ch08_lyric && !flags.ch08_shannonGone"
+    },
+    {
+      "id": "diego_home",
+      "type": "npc",
+      "sprite": "diego",
+      "x": 7,
+      "y": 10,
+      "facing": "right",
+      "behavior": "static",
+      "member": "diego",
+      "script": "ch08_talk_diego",
+      "condition": "flags.ch08_lyric && !flags.ch08_late"
+    },
+    {
+      "id": "sticky_home",
+      "type": "npc",
+      "sprite": "sticky",
+      "x": 18,
+      "y": 10,
+      "facing": "down",
+      "behavior": "static",
+      "member": "sticky",
+      "script": "ch08_talk_sticky",
+      "condition": "flags.ch08_lyric && !flags.ch08_late"
+    },
+    {
+      "id": "little_guy",
+      "type": "object",
+      "sprite": "obj_little_guy",
+      "x": 21,
+      "y": 10,
+      "solid": true,
+      "script": "ch08_look_little_guy"
+    }
+  ],
+  "layers": {
+    "ground": [
+      ".a....a.............a.a.",
+      "....c...a.a..b.......c.b",
+      ".......c................",
+      "..............b.........",
+      ".....b..c.............b.",
+      "........llllllllllllll..",
+      "........rrrrsrrRrrrirr.b",
+      ".......RriRRrrrrriRiRrr.",
+      ".....c.rirrsirrrrrrrrrr.",
+      ".rrrrrRRriRrrrrrrrrrrrr.",
+      ".rrrrRrRrirrrRrrrrirRsi.",
+      ".frrrrrrirrRirrirrrRrrf.",
+      ".uffffffffffffffffffffu.",
+      "c.uuuuuuuuuuuuuuuuuuuu.."
+    ]
+  }
+}

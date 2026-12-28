@@ -1,3 +1,7 @@
 {
-  "kurt": { "name": "Kurt", "blip": "C1" }
+  "kurt": { "name": "Kurt", "blip": "C1" },
+  "mike_vi": { "name": "Mike VI", "blip": "D4" },
+  "david": { "name": "David", "blip": "G3" },
+  "vfw_regular": { "name": "A regular", "blip": "F3" },
+  "cop_regular": { "name": "The tenth regular", "blip": "C4" }
 }

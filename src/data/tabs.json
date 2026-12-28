@@ -98,6 +98,16 @@
       "held": "inventory.has('tab_put_it_back')",
       "done": "vars.ch08_down + vars.ch08_gone >= 7",
       "item": "tab_put_it_back"
+    },
+    {
+      "id": "vfw",
+      "chapter": 8,
+      "name": "THE VFW",
+      "from": "The corkboard on Kurt.",
+      "line": "POST 13. FRIDAY. LIVE MUSIC (TBD).",
+      "held": "inventory.has('tab_vfw') || flags.ch08_postSeen",
+      "done": "flags.metDavid",
+      "item": "tab_vfw"
     }
   ],
   "credits": [
@@ -106,7 +116,8 @@
     { "chapter": 3, "item": "credit_ch03", "text": "GREAT BIG THING CRAWLING ALL OVER ME. ENGINEERED BY S. ALIBI. BASS: DALE NIXON." }, { "chapter": 4, "item": "credit_ch04", "text": "THE ROOT CANALS, WITHDREW. BASS: DALE NIXON." },
     { "chapter": 5, "item": "credit_ch05", "text": "THE NOTICES. THIRTY DAYS (DEMO). BASS: DALE NIXON." },
     { "chapter": 6, "item": "credit_ch06", "text": "THE SANCTUARY. BASS: DALE NIXON. ONE SESSION. UNPAID." },
-    { "chapter": 7, "item": "credit_ch07", "text": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY." }
+    { "chapter": 7, "item": "credit_ch07", "text": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY." },
+    { "chapter": 8, "item": "credit_ch08", "text": "POST 13, HOUSE BAND, ONE NIGHT. BASS: DALE NIXON. HE FIXED THE FURNACE." }
   ],
   "section13": {
     "item": "section_13",

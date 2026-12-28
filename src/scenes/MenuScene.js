@@ -23,7 +23,7 @@ import { tabsPage } from '../engine/Tabs.js';
 import { zinePage } from '../engine/Zine.js';
 import { lyricsPage } from '../engine/Lyrics.js';
 import { longboxPage } from '../engine/Longbox.js';
-import { bankOf, termsOn } from '../engine/Terms.js';
+import { bankOf, sourceOf, termsOn } from '../engine/Terms.js';
 import { breathMax, breathNow } from '../engine/Clause.js';
 import { runOptions } from '../ui/Options.js';
 import { dressedSheet } from '../engine/Gear.js';
@@ -126,7 +126,7 @@ export default class MenuScene extends Phaser.Scene {
       const zine = zinePage(this.state, services.data.zine, services.data.enemies);
       const lyrics = lyricsPage(this.state, services.data);
       const longbox = longboxPage(this.state, services.data);
-      const terms = termsOn(this.state.flags) ? bankOf(this.state.vars, services.data) : [];
+      const terms = termsOn(this.state.flags) ? bankOf(this.state.vars, services.data).map((c) => ({ ...c, source: sourceOf(services.data, c.id, this.state.flags) })) : [];
       const rows = TOP_ITEMS.filter((label) => (label !== 'Practice' || (this.state.chapter || 1) >= PRACTICE_FROM_CHAPTER) && (label !== 'Tabs' || tabs.any) && (label !== 'Zine' || zine.any) && (label !== 'Lyrics' || lyrics.any) && (label !== 'Longbox' || longbox.any) && (label !== 'Terms' || terms.length));
       const items = rows.map((label) => (label === 'Save' ? { id: label, label, disabled: !dog, hint: dog ? 'Bajonka is here.' : 'Find the dog' } : { id: label, label, hint: TOP_HINTS[label] }));
       this.extraRows = Math.max(0, items.length - NAV_ROWS);

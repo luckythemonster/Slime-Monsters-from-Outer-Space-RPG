@@ -66,6 +66,15 @@
         { "id": "a_field", "title": "FIELD RECORDINGS: A FIELD", "note": "The field is not there any more. This is the only copy.", "cover": "sleeve_orange" },
         { "id": "empty_sleeve", "title": "A SLEEVE WITH NO RECORD", "note": "BASS: DALE NIXON. COURTESY OF NOBODY.", "cover": "sleeve_red", "keeper": true, "gives": { "item": "credit_ch07", "toast": "LINER NOTES: Chapter 7." } }
       ]
+    },
+    "ch8": {
+      "chapter": 8,
+      "name": "RAFFLE LEFTOVERS",
+      "records": [
+        { "id": "polkas_for_one", "title": "POLKAS FOR ONE", "note": "He plays both parts. He leads.", "cover": "sleeve_red" },
+        { "id": "sound_of_a_furnace", "title": "THE SOUND OF A FURNACE", "note": "Side two is after it was fixed. Side one is better.", "cover": "sleeve_orange" },
+        { "id": "tape_ch8", "title": "VFW (C60)", "note": "Somebody mixed it. You can hear everybody.", "cover": "cassette", "keeper": true }
+      ]
     }
   }
 }

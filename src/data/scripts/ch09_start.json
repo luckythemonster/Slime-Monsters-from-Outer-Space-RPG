@@ -1,0 +1,8 @@
+{
+  "ch09_start": [
+    { "camera": { "fade": "out", "ms": 300 } },
+    { "caption": "CHAPTER 9\nPLANET\nCALIFORNIA", "ms": 2400, "style": "flyer" },
+    { "caption": "TO BE CONTINUED", "ms": 1800 },
+    { "title": true }
+  ]
+}

@@ -334,7 +334,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   screen shows the lineup of the newest save. Somebody else takes it, and it is somebody different every time
   *(canon, Lucky)*: a fan, someone taking a picture of something nearby, a prison guard. The band never holds the
   camera and the one who does is never seen: the screen goes black, a shutter clicks, and the photo is there, with
-  who took it in small type under the print. Disc 1's six takers *(new)*: a regular, a tourist by accident, a gala
+  who took it in small type under the print. Chapter 8's is WANTED, by a satellite, for a poster *(new)*. Disc 1's six takers *(new)*: a regular, a tourist by accident, a gala
   photographer by mistake, a fan, a neighbor from a window, a news camera aimed at the sky.
   Chapter 11's is the prison guard's. Bajonka can be in the photo, sitting. Disc 1's six *(new)*, by the
   Sharpie on the strip: NO DRUMMER (Lucky and Phoenix), WE ARE ALL SLIME (Warner is in it), RENT PAID, DAY 1 / 30,
@@ -353,7 +353,9 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   They are still lying there on any return. Disc 1's letters drift through the Chapter 7 debris. Nobody remarks
   on them.
 - **The shoulder.** Kurt's shoulder is home in Disc 2, and it fills up: the couch, the pod, the corkboard, the
-  docked billboard, the ham. Each chapter adds one object and one new line from whoever is standing near it.
+  docked billboard, the ham. Each chapter adds one object and one new line from whoever is standing near it. As built in
+  Chapter 8 *(new)*: the player flies Kurt over a small sky, and a press puts the band down on the shoulder. Bajonka has the save
+  clipboard there. The band writes its line, sleeps, and in the morning Shannon goes to a committee with a bag and one good cushion.
 - **Newsreels.** Each Disc 2 chapter opens on a Vanguard newsreel cut like a 1950s monster-movie trailer. SLIME
   MONSTERS FROM OUTER SPACE. THEY CAME FROM THE SKY. TO LOWER YOUR PROPERTY VALUES. The footage is the player's own
   Disc 1, described wrong. Lucky argues with the cards until Chapter 11, and then does not. Chapter 7's has two
@@ -394,13 +396,14 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   and NEVER MIND THE SEX PISTOLS), a DISTRO crate by the merch table at the Fest (THE SCHWAG, THE FEST, FROM LOT C,
   TWO STROKES), and the shelf in the apartment, twice (STINKTON and MUSIC FOR THE NEIGHBORS in Chapter 5, BALLADS
   ABOUT LOVING and SONGS FOR A DEPOSIT in Chapter 6). Lucky's seven have no band named on them. The LINER NOTES
-  credits stay where they were.
+  credits stay where they were. Chapter 8's bin is RAFFLE LEFTOVERS at the VFW (POLKAS FOR ONE, THE SOUND OF A FURNACE, and
+  the tape, VFW) *(new)*.
 - **The Mikes.** Eight minor people in the game are named Mike: Mike I to Mike VIII. Each is somebody small who
   is easy to walk past, and each says his name and his number. The game keeps count. A player who has met all eight
   finds a ninth Mike somewhere else in the game: Mike IX of Eyehategod, who is heard and never seen. Mikes I to IV
   are in Chapters 1 to 4: the man in the hockey jersey on the Blue Line, the farmer who stands by his woo, the reader
   with the smoke alarm story, and somebody in four bands in Lot C. Mike V takes the minutes on the
-  Committee's shuttle in Chapter 7 *(new)*. Mikes VI to VIII are later in Disc 2. Nobody remarks that they are all named Mike.
+  Committee's shuttle in Chapter 7, and Mike VI tends bar at the VFW in Chapter 8 *(new)*. Mikes VII and VIII are later in Disc 2. Nobody remarks that they are all named Mike.
 - **Blue birds early.** One of Trunk's blue robotic birds is somewhere in each Disc 2 chapter, perched and
   watching. It says one word if the player looks at it. By the Golden Throne the player has met five. Chapter 7's is
   on the CHICAGO sign, over the lane: "SAD!" *(new)* Chapter 8's is on a FOR SALE sign: "SOLD!" *(new)*
@@ -422,7 +425,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   the four on the stage with the bracket behind and the crowd in front (4); the four keeping quiet under the red
   ceiling mic, Kevin at the peephole (5); Lucky on the roof with the guitar in two, the other three dark against
   the planets meeting (6). Issue 7 *(new)*: Lucky with the hubcap guitar in full swing at the walker, Phoenix, Diego,
-  Sticky and Shannon around it, and a pink block of type to stand on, AS IS. The words on a cover are the masthead, its number, its title, KRATHOOM! on the first,
+  Sticky and Shannon around it, and a pink block of type to stand on, AS IS. Issue 8 *(new)*: the band and Bajonka on Kurt's
+  shoulder, and the planet he put back behind them, with the cracks still in it. The words on a cover are the masthead, its number, its title, KRATHOOM! on the first,
   QUIET on the third and SHHH on the fifth.
 - **Phoenix's count.** The game counts every "My brain thinks" Phoenix says on screen. The credits show the
   number, and under it: "I think": 1.

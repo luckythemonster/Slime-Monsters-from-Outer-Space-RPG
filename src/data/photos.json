@@ -14,6 +14,8 @@
     { "chapter": 6, "by": "A NEWS CAMERA, AIMED AT THE SKY", "caption": "NO GUITAR", "wall": "#141018", "floor": "#5c6068", "dog": true,
       "who": [{ "id": "lucky", "sheet": "lucky_resolve" }, { "id": "phoenix", "sheet": "phoenix_puddle" }, { "id": "diego" }, { "id": "sticky" }] },
     { "chapter": 7, "by": "A BADGE CAMERA, FOR A FILE", "caption": "NEW HIRES", "wall": "#c8ccd4", "floor": "#5c6068", "dog": true, "flash": "badge_flash",
-      "who": [{ "id": "shannon", "sheet": "shannon", "frame": 4 }, { "id": "lucky" }, { "id": "phoenix" }, { "id": "diego" }, { "id": "sticky" }] }
+      "who": [{ "id": "shannon", "sheet": "shannon", "frame": 4 }, { "id": "lucky" }, { "id": "phoenix" }, { "id": "diego" }, { "id": "sticky" }] },
+    { "chapter": 8, "by": "A SATELLITE, FOR A POSTER", "caption": "WANTED", "wall": "#6c2828", "floor": "#a84838", "dog": true,
+      "who": [{ "id": "phoenix" }, { "id": "lucky" }, { "id": "diego" }, { "id": "sticky" }] }
   ]
 }

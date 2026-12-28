@@ -33,10 +33,11 @@ gets built, what each chapter needs from the engine, and what has to be remember
   pedal, the armory, the four notes, SCENE STUDY, the Repo-Mech and the Hubcap Guitar, the shuttle and READ. It ends on
   `flags.ch7Complete`, a save, and the next chapter. The band is four with a guitar, Shannon is aboard, and there
   is no money.
-- **Next:** Chapter 8, "The Golem's Grief", from its spec, `docs/chapters/CH08_DESIGN.md`. The first half is built: the second newsreel, the shuttle,
-  the debris core with Diego in front, the seven landmarks, Phase One, the Model Home, the bowl, Sludge Duel II, the wanted
-  poster, and Kurt standing up with the band on him. It ends on TO BE CONTINUED (`ch08_part_one`). The second half is owed: the shoulder, the sky,
-  COMMUNE, REST, SLOW BEAT and DRONE outside the duel, Mark III, the VFW, and Shannon leaving.
+- **Shipped:** Chapter 8, "The Golem's Grief", from its spec, `docs/chapters/CH08_DESIGN.md`: the second newsreel, the debris
+  core with Diego in front, the seven landmarks, the Model Home, Sludge Duel II, the wanted poster, the kneel, the sky with Kurt as the
+  vehicle, his shoulder, the VFW and the mix, Shannon leaving, and the feed. It ends on `flags.ch8Complete`, a save, and the next chapter.
+  The band is four, on Kurt. Shannon is a frequency on a matchbook, and there is no money.
+- **Next:** Chapter 9, "Planet California", from its brief, `docs/chapters/CH09_BRIEF.md`. The spec comes first. `ch09_start` is a card and TO BE CONTINUED.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters
@@ -136,6 +137,8 @@ Build a system in the chapter that first needs it, and build it to be reused. Do
 | SCRAP, WELD, pedals and the board | Ch 7 | Ch 8 to 12 |
 | READ on the save prompt (Bajonka's clipboard has pages) | Ch 7 | Ch 10, the rider |
 | Win by matching, lose by damage | Ch 8 | |
+| A mix: one bandmate up and one down each round (`mix`, `src/ui/MixStrip.js`) | Ch 8, the VFW | Ch 12, David's MIX |
+| A map that is the player's vehicle, with a button to get off (`playerSheet`, `onConfirm`) | Ch 8, the sky | every chapter after |
 | Balloons that cover the UI and must be slapped | Ch 9 (the pod-bay slap from Ch 1, grown up) | |
 | Invoices debited on screen | Ch 9 stinger | Ch 10 MISSED CUE |
 | CALL THE CHANGE (Lucky sets the meter each round) | Ch 10 | Ch 12 |
@@ -199,7 +202,7 @@ Lucky also picked one thing for each of Chapters 8 to 12. Each is in its chapter
 | A key item given from a `choice` on an interactable | Ch 1, the tab | exists |
 | A `variant` on `{"scene": "parking"}` | Ch 2, VALET | exists |
 | The TABS page on the pause menu | the first chapter that takes the frame | a list of key items of one kind, with a strike-through state |
-| A strip below the battle frame | Ch 8, the VFW | Chapter 12 needs it anyway for David's row |
+| A strip below the battle frame | Ch 8, the VFW | exists (`src/ui/MixStrip.js`). Chapter 12 needs it for David's row |
 | A verb with a decibel cost in the field | Ch 5, NO. | the PANOPTICON meter already charges every action |
 
 ### Fourth-wall systems
@@ -336,6 +339,8 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `wanted_poster` | Ch 8, the tooth | every corkboard after | $1,399, a dollar under the pothole |
 | `red_strat_welded` on Diego | Ch 8, the first scene | WELD, from Mark I | |
 | The zine quote | Ch 8 | Ch 9 | Phoenix hid it |
+| `flags.ch08_shannonGone`, `matchbook` | Ch 8, the morning after | Ch 9 to 11: she is a voice on the radio | 104.1 |
+| `flags.ch08_lateFee` | Ch 8, the stinger | the invoice, on the TERMS page | the amount is blank |
 | The beam core | Ch 9 (Bajonka keeps it) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |
 | The rider: yes or no | Ch 10 | Ch 11 (the ring, the salute), Ch 12 (where Bajonka sits), the summon | |
 | MIC CHECK done | Ch 11 | Ch 12 MIGRAINE | Lucky sings either way |

@@ -5,13 +5,13 @@
 // tests/fixtures/ch08_start.json.
 //
 //   node tests/chapter8_engine.mjs              (builds first; EXPLORE_KEEP_DIST=1 reuses dist/)
-//   ONLY=A,C node tests/chapter8_engine.mjs     runs some sections
+//   ONLY=A,D node tests/chapter8_engine.mjs     runs some sections
 //
 // Prints one JSON line and exits non-zero on any failure, console error included.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ROOT, SHOTS, openGame, makeDriver, say, sleep } from './lib/harness.mjs';
+import { ROOT, SHOTS, idleOnMap, openGame, makeDriver, say, sleep } from './lib/harness.mjs';
 import { byHand, ch8Plan, slowFn } from './chapter8.mjs';
 
 const START = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch08_start.json'), 'utf8'));
@@ -241,6 +241,26 @@ async function main() {
       await ev(() => { window.__slime.beat = 'on'; window.__slime.rest = 'rest'; });
       await d.drive('C the rest, by the driver', (q) => q.scene === 'Explore' && q.idle, { timeout: 200000 });
       check('C and Toon is at nothing when it ends', (await extra()).scene === 'Explore');
+    });
+
+    await section('D', 'the mix strip, and what they kept', async () => {
+      await fresh({ map: 'ch08_vfw', x: 15, y: 9, vars: { leader: null }, flags: on('ch08_kneel', 'ch08_airship', 'ch08_lyric', 'ch08_postSeen', 'mike6') });
+      let mix = null;
+      const strip = () => ev(() => { const m = window.__slime.services.battle && window.__slime.services.battle.mixStrip; return m ? { at: { ...m.at }, hand: m.hand.visible, boxes: m.objects().filter((o) => o.visible).map((o) => ({ l: o.x, t: o.y, r: o.x + (o.displayWidth || o.width), b: o.y + (o.text ? 8 : o.displayHeight || o.height) })), knobs: m.rows.map((r) => Math.round(r.knob.x - r.tx)) } : null; });
+      await d.goTo(16, 9, 'D to the carpet');
+      pick = 'Play';
+      await press('right');
+      await d.drive('D the set', (q) => q.battle && q.battle.id === 'ch08_vfw_set' && q.battle.menu && q.battle.menu.kind === 'command', { predFirst: true, timeout: 90000 });
+      await sleep(500);
+      mix = await strip();
+      check('D the vocal is up and the guitar is down', mix && mix.at.lucky === 'up' && mix.at.diego === 'down' && mix.at.phoenix === 'rest' && mix.hand === true && mix.knobs[0] > mix.knobs[1] && mix.knobs[2] < mix.knobs[1], mix);
+      check('D the strip is under the windows and on the screen', mix && mix.boxes.every((b) => b.l >= 8 && b.r <= 248 && b.t >= 216 && b.b <= 224), mix && mix.boxes.filter((b) => !(b.l >= 8 && b.r <= 248 && b.t >= 216 && b.b <= 224)));
+      await shot('d_mix');
+      await d.drive('D round 2', (q) => q.battle && q.battle.round >= 2 && q.battle.menu && q.battle.menu.kind === 'command', { predFirst: true, timeout: 90000 });
+      const two = await strip();
+      check('D one up, one down, every round', two && Object.values(two.at).filter((a) => a === 'up').length === 1 && Object.values(two.at).filter((a) => a === 'down').length === 1, two && two.at);
+      await d.drive('D the set, played', (q) => idleOnMap(q) && q.snap.flags.metDavid === true, { timeout: 240000 });
+      check('D nobody\'s ears are ringing', !(await ev(() => window.__slime.state.party.members.some((m) => (m.statuses || m.field || []).some && JSON.stringify(m).includes('RINGING')))));
     });
 
     const last = await extra();

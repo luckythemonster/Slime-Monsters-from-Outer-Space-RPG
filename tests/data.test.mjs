@@ -260,6 +260,7 @@ group('gear', (check) => {
     sticker_tonnage: 'too small to draw',
     sticker_greats: 'too small to draw',
     sticker_lot_c: 'too small to draw',
+    sticker_vfw: 'too small to draw',
     sticker_nobody_driving: 'too small to draw',
   };
   // Lucky and Phoenix show everything they put on. Diego shows only the costume the story locks on him
@@ -379,12 +380,12 @@ group('maps', (check) => {
   check(!/mike_?(9|ix)/i.test(Object.keys(manifest).join(' ')) && !/Eyehategod/i.test(allScripts), 'Mike IX has no sheet, and Disc 1 does not say his band');
 
   // Spot the cop (STORY_BIBLE.md "The whole game"): one in every shipped chapter, counted once, in one place.
-  for (let n = 1; n <= 7; n++) {
+  for (let n = 1; n <= 8; n++) {
     const at = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`"flags.cop${n}":true`));
     const body = at.length === 1 ? JSON.stringify(at[0][1]) : '';
     check(at.length === 1 && body.split(`"flags.cop${n}":true`).length === 2 && body.includes(`{"if":"!flags.cop${n}","then":[{"set":{"flags.cop${n}":true}},{"inc":{"vars.stats.copsSpotted":1}},{"toast":`), `cops: Chapter ${n} has one cop, counted once`);
   }
-  check((allScripts.match(/"vars\.stats\.copsSpotted":1/g) || []).length === 7, 'cops: seven counts so far');
+  check((allScripts.match(/"vars\.stats\.copsSpotted":1/g) || []).length === 8, 'cops: eight counts so far');
 
   // Crate digging (STORY_BIBLE.md "The whole game"): a bin in every shipped chapter, one record in it worth having,
   // every cover drawn, and Lucky's seven records under the names Lucky gave them.
@@ -401,7 +402,7 @@ group('maps', (check) => {
     check(sl.gigs.ch02_monsters.opener === 'monsters', 'setlist: Monsters opens the Barn');
   }
   const longboxData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'longbox.json'), 'utf8'));
-  check(longboxData.issues.map((i) => i.issue).join() === '1,2,3,4,5,6,7' && longboxData.issues.every((i) => i.chapter === i.issue), 'longbox: an issue for each of Chapters 1 to 7');
+  check(longboxData.issues.map((i) => i.issue).join() === '1,2,3,4,5,6,7,8' && longboxData.issues.every((i) => i.chapter === i.issue), 'longbox: an issue for each of Chapters 1 to 8');
   for (const i of longboxData.issues) {
     const m = manifest[i.cover];
     check(!!m && m.frameWidth === 128 && m.frameHeight === 192 && i.title.length <= 40, `longbox: issue ${i.issue} has a drawn cover, 128 by 192, and a title that fits`);
@@ -412,7 +413,7 @@ group('maps', (check) => {
   }
   const crateData = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'crates.json'), 'utf8'));
   const coverNames = (manifest.records && manifest.records.names) || [];
-  check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6,7', 'crates: a bin for each of Chapters 1 to 7');
+  check(Object.values(crateData.bins).map((b) => b.chapter).sort().join() === '1,2,3,4,5,6,7,8', 'crates: a bin for each of Chapters 1 to 8');
   check(!!items[crateData.tape.item], 'crates: the tape a keeper is worth is an item');
   const allRecords = Object.values(crateData.bins).flatMap((b) => b.records);
   check(new Set(allRecords.map((r) => r.id)).size === allRecords.length, 'crates: no record is in two bins');
@@ -436,7 +437,7 @@ group('maps', (check) => {
 
   // The band photo (STORY_BIBLE.md "The whole game"): one at the end of every shipped chapter, taken before its last save.
   const photoDefs = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'photos.json'), 'utf8')).photos;
-  check(photoDefs.map((p) => p.chapter).join() === '1,2,3,4,5,6,7', 'a photo for each of Chapters 1 to 7');
+  check(photoDefs.map((p) => p.chapter).join() === '1,2,3,4,5,6,7,8', 'a photo for each of Chapters 1 to 8');
   for (const p of photoDefs) {
     for (const w of p.who) {
       const c = characters.characters[w.id];
@@ -446,9 +447,9 @@ group('maps', (check) => {
     const taken = Object.entries(scripts).filter(([, cmds]) => JSON.stringify(cmds).includes(`{"photo":${p.chapter}}`));
     const flat = taken.length === 1 ? taken[0][1] : [];
     const at = flat.findIndex((c) => c.photo === p.chapter);
-    // Chapter 7 has a short scene between the photo and the save (the stinger); nothing is saved in between.
+    // Chapters 7 and 8 have a short scene between the photo and the save (the stinger); nothing is saved in between.
     const kept = flat.findIndex((c, i) => i > at && c.save);
-    check(taken.length === 1 && at >= 0 && (p.chapter === 7 ? kept > at : kept === at + 1) && flat[kept + 1] && flat[kept + 1].nextChapter, `photo ${p.chapter}: taken once, right before the chapter's last save`);
+    check(taken.length === 1 && at >= 0 && ([7, 8].includes(p.chapter) ? kept > at : kept === at + 1) && flat[kept + 1] && flat[kept + 1].nextChapter, `photo ${p.chapter}: taken once, right before the chapter's last save`);
   }
 
   // The merch table (STORY_BIBLE.md "The whole game"): three designs, and somebody in a later crowd wears each one.
@@ -1164,15 +1165,16 @@ group('practice', (check) => {
       }
     }
   }
-  check(count === 68, `sixty-eight nodes are written (twenty-two each on tiers 1, 2 and 3, and SYNTH's two on tier 1): ${count}`);
+  check(count === 70, `seventy nodes are written (twenty-two each on tiers 1, 2 and 3, and SYNTH's two on tier 1 and two on tier 2): ${count}`);
   for (const [who, branches] of Object.entries(practice.members)) for (const b of branches) if (b.id !== 'synth') check([2, 3].every((t) => b.nodes.filter((n) => n.tier === t).length === practice.nodesPerTier[t]) && b.nodes.every((n) => n.tier <= 3), `${who}/${b.id}: two nodes on tier 2 and two on tier 3, and nothing above yet`);
   for (const [id, r] of Object.entries(riffs)) if (r.node) check(seen.has(r.node), `riff "${id}" belongs to a node that exists (${r.node})`);
-  // Phoenix's SYNTH opens at the forge (Chapter 7) with one tier; the rest open a chapter at a time after it.
+  // Phoenix's SYNTH opens at the forge (Chapter 7) with one tier; the rest open a chapter at a time after it. Tier 2 is Chapter 8's.
   const synth = practice.members.phoenix.find((b) => b.id === 'synth');
-  check(!synth.closed && synth.opens === 'ch07_weldOn' && synth.nodes.map((n) => `${n.id}${n.story ? '*' : ''}`).join() === 'four_notes*,arpeggio,patch' && JSON.stringify(synth.tiersOpen) === '{"2":8,"3":9,"4":10}', `Phoenix's SYNTH opens on the forge, one tier of it: ${JSON.stringify(synth.nodes.map((n) => n.id))}`);
+  check(!synth.closed && synth.opens === 'ch07_weldOn' && synth.nodes.map((n) => `${n.id}${n.story ? '*' : ''}`).join() === 'four_notes*,arpeggio,patch,filter_sweep,sidechain' && JSON.stringify(synth.tiersOpen) === '{"2":8,"3":9,"4":10}', `Phoenix's SYNTH opens on the forge, and is written two tiers deep: ${JSON.stringify(synth.nodes.map((n) => n.id))}`);
   const keys = { id: 'phoenix', chops: 9, nodes: [] };
   check(nodeState(practice, keys, 'arpeggio', 7).state === 'locked' && nodeState(practice, keys, 'arpeggio', 7, { ch07_weldOn: true }).state === 'open' && buyNode(practice, keys, 'four_notes', 7, { ch07_weldOn: true }).ok === false, 'before the forge SYNTH is a padlock, after it Arpeggio is for sale, and FOUR NOTES never is');
-  check(grid(practice, keys, 7, { ch07_weldOn: true }).rows[2].cells[2].every((c) => c.state === 'locked' && c.help === 'Opens in Chapter 8.'), 'SYNTH tier 2 says Chapter 8');
+  check(grid(practice, keys, 7, { ch07_weldOn: true }).rows[2].cells[2].every((c) => c.state === 'locked' && c.reason === 'Opens in Chapter 8.'), 'SYNTH tier 2 says Chapter 8');
+  check(nodeState(practice, { ...keys, nodes: ['arpeggio'] }, 'filter_sweep', 8, { ch07_weldOn: true }).state === 'open' && grid(practice, keys, 8, { ch07_weldOn: true }).rows[3].cells[2].every((c) => c.help === 'Opens in Chapter 9.'), 'and in Chapter 8 it is for sale, and tier 3 is not');
   // Diego's TALK column is written, and the story opens it (CS3-11 sets flags.talkUnlocked).
   const talk = practice.members.diego.find((b) => b.id === 'talk');
   check(!talk.closed && talk.opens === 'talkUnlocked' && talk.nodes.filter((n) => n.tier === 1).map((n) => n.id).join() === 'complex_starch,sincerity', `Diego's TALK column opens on flags.talkUnlocked: ${JSON.stringify(talk.nodes.map((n) => n.id))}`);
@@ -1706,7 +1708,10 @@ group('canon (chapter 8)', (check) => {
   check(!says.some((l) => l.id === 'ch08_garage') && !strings.some((x) => /ryan/i.test(x.text)), 'nobody speaks, and Ryan is not in Chapter 8');
   check(!says.some((l) => /bajonka/.test(l.who)), 'Bajonka has no line');
   check(!strings.some((x) => /\bjars?\b/i.test(x.text)), 'the word is not in Chapter 8');
-  const dashes = strings.filter((x) => x.text.includes('—') || x.text.includes('–'));
+  // The clipping is the bible's line, verbatim, dash and all. Nothing else in the chapter has one.
+  const CLIPPING = '"I quit because they suck."\n— R., former drummer.';
+  check(strings.filter((x) => x.text === CLIPPING).length === 1, 'the clipping is on the feed, once, as written');
+  const dashes = strings.filter((x) => x.text !== CLIPPING && (x.text.includes('—') || x.text.includes('–')));
   check(dashes.length === 0, `no em-dash in Chapter 8's text: ${JSON.stringify(dashes.slice(0, 3))}`);
   // The seven that Lucky picked, and every one of them keeps its answer for Chapter 10.
   const seven = (maps.ch08_core.landmarks || []);

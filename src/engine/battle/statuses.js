@@ -139,6 +139,10 @@ export const STATUS = {
   CHILL: { name: 'CHILL', turns: 1, tick: 'turn', icon: 'icon_tempo_down', bad: true, skipsTurn: true, keepsLock: true, skipLine: '{name} will get to it.' },
   OFF_MARKET: { name: 'OFF THE MARKET', turns: 3, tick: 'round', icon: 'icon_leasing', bad: true },
   WELDED: { name: 'WELDED', turns: 0, tick: 'never', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
+  // Chapter 8 (docs/chapters/CH08_DESIGN.md "Party and progression"). COMMUNED: the holder's next attack does half, and that
+  // spends it (BattleModel.act). FILTERED is Filter Sweep: what it resists, it does not resist for now.
+  COMMUNED: { name: 'COMMUNED', turns: 0, tick: 'never', icon: 'icon_hold_space', bad: true },
+  FILTERED: { name: 'FILTERED', turns: 2, tick: 'round', icon: 'icon_heckled', bad: true },
   KO: { name: 'KO', turns: 0, tick: 'never', icon: 'icon_ko', bad: true },
 };
 

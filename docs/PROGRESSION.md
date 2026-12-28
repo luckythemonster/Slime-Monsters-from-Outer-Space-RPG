@@ -283,6 +283,9 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
   agree: that action is a guaranteed crit at triple damage, and it is what opens 4/4 locks.
 - **REST** (Ch 8): Sticky's job is to not play, so not playing is a move. He gains 6 AMP and his next hit gains
   half again.
+- **What the four keep from Kurt** (Ch 8, given): SLOW BEAT, Lucky's, is held and let go on the chord: double on it, and the target's
+  TEMPO goes down. DRONE, Phoenix's, is one key held for three rounds, two AMP to everybody at the top of each. COMMUNE, Diego's, halves the next attack of one enemy, once
+  a fight. REST is Sticky's.
 
 ### Syncs
 
@@ -419,7 +422,7 @@ slot reads SYNTH. Lucky's reads a dash. *(canon, Lucky)*
   sits in debris. It is not money, it cannot be invoiced, and it does not go to zero at a stinger.
 - **WELD** (Ch 7 on, at any save where Sticky is in the party): spend SCRAP to raise an instrument or RIG one
   mark. A mark keeps pace with about three levels and every second mark adds a sticker slot. Mark II costs 16 SCRAP and is
-  as high as Chapter 7 goes.
+  as high as Chapter 7 goes. Mark III costs 20 and is as high as Chapter 8 goes.
 - The hubcap guitar is born at Mark I, +17 at level 22. Four marks take it to +24 by Chapter 10, which stays on
   the 35% line. The synth follows the same marks.
 - **The pedalboard.** *(canon, Lucky: the band builds its pedals. Parts, circuits and numbers are proposal, and

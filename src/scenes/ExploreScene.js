@@ -1251,6 +1251,8 @@ export default class ExploreScene extends Phaser.Scene {
       if (e.type === 'save') { this.runSave(e); return true; }
     }
     if (!only && this.slow && this.slow.listen()) return true;
+    // A vehicle map's button (`"onConfirm": "<script>"`): CONFIRM with nothing in front of it.
+    if (!only && this.mapDef.onConfirm) { this.runner.run(this.mapDef.onConfirm); return true; }
     return false;
   }
 
