@@ -369,7 +369,7 @@ async function main() {
       await topIs('G the band', menuIs((q) => /^Lucky/i.test(q.labels[0])));
       await press('confirm');
       let t = await topIs('G the slots', menuIs((q) => /^Inst/.test(q.labels[0])));
-      check('G five rows', t.labels.length === 5 && /^Stk2/.test(t.labels[4]), t.labels);
+      check('G five slots, and OPTIMIZE', t.labels.length === 6 && /^Stk2/.test(t.labels[4]) && t.labels[5] === 'Optimize', t.labels);
       for (const slot of ['Stkr', 'Stk2']) {
         await row(slot);
         await topIs(`G the bag for ${slot}`, menuIs((q) => !/^Inst/.test(q.labels[0])));

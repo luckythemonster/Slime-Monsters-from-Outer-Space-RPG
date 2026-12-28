@@ -18,6 +18,7 @@ import { stepMs } from '../src/config.js';
 import { LEAN_PERIOD, WALK_DOWN, flipped, leanStepMs, makeClock, slideAll, tickClock } from '../src/engine/Lean.js';
 import { EventRunner } from '../src/engine/EventRunner.js';
 import { EMPTIED, applyCollision, isEmptied } from '../src/engine/Collision.js';
+import { applyOptimize, optimizable, optimizePlan } from '../src/engine/Optimize.js';
 import { slotRows } from '../src/engine/SaveSlots.js';
 import { services } from '../src/engine/services.js';
 import { VIOLATIONS, PAGES, CASES, STAMPS, PAGES_PER_STAMP, COUNTS, stampPage } from '../src/engine/Paperwork.js';
@@ -429,6 +430,60 @@ group('what the collision takes', (check) => {
   bare.inventory.fromJSON([]);
   applyCollision(bare);
   check(bare.party.get('lucky').equip.instrument === null, 'an empty bag is no trouble');
+});
+
+group('EQUIP: OPTIMIZE', (check) => {
+  /** A band with nothing in the bag but `bag`; `on` is `{ lucky: { wear: 'hoodie' } }`. */
+  const dressed = (ids, on = {}, bag = {}) => {
+    const s = new GameState(gameData, null).newGame();
+    for (const id of ids) s.party.add(id);
+    s.party.members = ids.map((id) => s.party.get(id));
+    for (const e of s.inventory.toJSON()) s.inventory.remove(e.id, e.qty);
+    for (const m of s.party.members) Object.assign(m.equip, { rig: null, wear: null, sticker: null }, on[m.id] || {});
+    for (const [id, n] of Object.entries(bag)) s.inventory.add(id, n);
+    return s;
+  };
+  const wears = (s, id) => s.party.get(id).equip;
+  const all = (s) => { const plan = optimizePlan(s, optimizable(s)); applyOptimize(s, plan); return plan; };
+  const pieces = (s) => [...s.party.members.flatMap((m) => Object.values(m.equip).filter(Boolean)), ...s.inventory.toJSON().flatMap((e) => Array(e.qty).fill(e.id))].sort().join();
+
+  let s = dressed(['lucky', 'phoenix'], { lucky: { instrument: 'beatup_guitar' } }, { thrift_telecaster: 1, left_behind_offset: 1, pbass_copy: 1, feed_trough_cab: 1, denim_vest: 1, band_sticker: 1 });
+  const before = pieces(s);
+  const one = optimizePlan(s, [s.party.get('lucky')]);
+  check(wears(s, 'lucky').instrument === 'beatup_guitar' && s.inventory.count('thrift_telecaster') === 1, 'planning changes nothing');
+  applyOptimize(s, one);
+  check(wears(s, 'lucky').instrument === 'left_behind_offset' && wears(s, 'lucky').rig === 'feed_trough_cab' && wears(s, 'lucky').wear === 'denim_vest', 'one member gets the best guitar, the cab and the vest');
+  check(wears(s, 'phoenix').instrument === 'trash_bag', 'and nobody else is touched');
+  check(wears(s, 'lucky').sticker === null && s.inventory.count('band_sticker') === 1, 'stickers stay in the bag');
+  check(pieces(s) === before && s.inventory.count('beatup_guitar') === 1, 'no piece is made or lost, and the old guitar is in the bag');
+  check(optimizePlan(s, [s.party.get('lucky')]).length === 0, 'a second time there is nothing to do');
+
+  s = dressed(['lucky', 'phoenix'], { lucky: { wear: 'work_gloves' }, phoenix: { wear: 'hoodie' } }, { price_tag_jacket: 1 });
+  all(s);
+  check(wears(s, 'lucky').wear === 'price_tag_jacket' && wears(s, 'phoenix').wear === 'work_gloves' && s.inventory.count('hoodie') === 1, 'what Lucky hands back goes to Phoenix');
+  s = dressed(['phoenix', 'lucky'], { lucky: { wear: 'work_gloves' }, phoenix: { wear: 'hoodie' } }, { price_tag_jacket: 1, ironed_shirt: 1 });
+  s.party.get('phoenix').equip.wear = 'ironed_shirt'; s.inventory.remove('ironed_shirt', 1); s.inventory.add('hoodie', 1);
+  s.inventory.add('festival_lanyard', 1);
+  all(s);
+  check(wears(s, 'phoenix').wear === 'ironed_shirt' && wears(s, 'lucky').wear === 'festival_lanyard', 'nobody is stripped of something better');
+
+  s = dressed(['lucky'], {}, { fried_pedalboard: 1 });
+  check(optimizePlan(s, s.party.members).length === 0, 'a piece with a catch is the player\'s own call');
+  s = dressed(['lucky'], { lucky: { wear: 'slime_sunglasses' } }, { denim_vest: 1 });
+  check(optimizePlan(s, s.party.members).length === 0, 'a tie keeps what is on');
+  s = dressed(['lucky', 'phoenix'], { phoenix: { wear: 'black_turtleneck' } }, { ironed_shirt: 2 });
+  all(s);
+  check(wears(s, 'phoenix').wear === 'black_turtleneck' && wears(s, 'lucky').wear === 'ironed_shirt', 'a locked piece stays on');
+  s = dressed(['lucky', 'warner', 'shannon'], { warner: {} }, { price_tag_jacket: 3 });
+  all(s);
+  check(wears(s, 'warner').wear === null && wears(s, 'shannon').wear === null, 'the whole band\'s OPTIMIZE gives a guest nothing to walk off with');
+  check(optimizePlan(s, [s.party.get('shannon')]).length === 0, 'and Shannon brought her own');
+
+  s = dressed(['lucky'], {}, { feed_trough_cab: 1 });
+  s.vars.board = { lucky: [null, 1, null] };
+  check(optimizePlan(s, s.party.members).length === 0, 'a cab does not unplug a pedalboard');
+  s.vars.board = { lucky: [null, null, null] };
+  check(optimizePlan(s, s.party.members).length === 1, 'an empty board is no reason to go without');
 });
 
 group('DISC 2 on a save row', (check) => {

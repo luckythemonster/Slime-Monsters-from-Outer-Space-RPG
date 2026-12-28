@@ -623,7 +623,7 @@ async function main() {
       await settle('C the status page put away', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'menu' && p.ui.top.labels[0] === 'Items');
       await pick('Equip');
       r = await settle('C the band to equip', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'menu' && p.ui.top.labels[0] !== 'Items');
-      check('C every member row says where they are', (r.x.hints || []).join('|') === 'On stage.|On stage.|With the amp.', r.x.hints);
+      check('C every member row says where they are', (r.x.hints || []).slice(0, 3).join('|') === 'On stage.|On stage.|With the amp.' && r.p.ui.top.labels.join() === 'Lucky,Phoenix,Diego,Optimize', r.x.hints);
       await shot('c_bench_equip');
       await press('cancel');
       await settle('C back to the top', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'menu' && p.ui.top.labels[0] === 'Items');
