@@ -1,0 +1,10 @@
+{
+  "house_kid": { "name": "The kid at the door", "blip": "A4" },
+  "mike_vii": { "name": "Mike VII", "blip": "D4" },
+  "clerk9": { "name": "The clerk", "blip": "G4" },
+  "cop_mannequin": { "name": "A Mannequin", "blip": "C4" },
+  "kool_cool": { "name": "Kool Thing", "portrait": "kool_cool", "blip": "E3" },
+  "kool_sunny": { "name": "Kool Thing", "portrait": "kool_sunny", "blip": "A3" },
+  "kool_business": { "name": "Kool Thing", "portrait": "kool_business", "blip": "D3" },
+  "kool_scream": { "name": "Kool Thing", "portrait": "kool_scream", "blip": "G3" }
+}

@@ -273,6 +273,28 @@
         "cop_regular": "Sat at the back with a water. Asked what else was coming up. Asked where. Asked who was driving."
       },
       "letters": [ { "text": "To the editor. Somebody is putting the planet back, and they are putting it where I can see it. I bought this view. Who do I speak to about the ground.", "from": "A CONCERNED REGULAR GUY" } ]
+    },
+    {
+      "n": 9,
+      "chapter": 9,
+      "shows": [
+        {
+          "encounter": "ch09_four_headliners",
+          "name": "THE THIRD BASEMENT",
+          "great": "Four bands on the flyer, all of them the headliner. One band showed up and it was plenty. There was a part where nobody hit anybody and you could hear the candles. Then there was the next part.",
+          "fine": "Four headliners. We counted one bass, four times. The quiet part was very quiet. The porch next door did not enjoy the other part.",
+          "rough": "It went long and the porch got a few in. Everybody got paid. We asked to see the money. It was real."
+        }
+      ],
+      "reviews": {
+        "floor_model": "Perfect posture. Nothing in the pockets. Lost an arm in the second song and did not let it show.",
+        "loyalty_kiosk": "Asked us four times. We have eleven points now. Nobody can say what they are for.",
+        "the_sample": "Small, fast, bergamot. You will be wearing it for a week and you did not agree to that.",
+        "noise_complaint": "Shows up early, leaves, comes back, leaves, comes back. Knows every word because it wrote them down.",
+        "the_porch": "Sat through the whole set with its arms folded. Brought chairs. That is more than most people do.",
+        "cop_mannequin": "Stood in a window with two dummies and was the only one breathing. Asked who made our shirts."
+      },
+      "letters": [ { "text": "To the editor. I have seen the billboards. They are very well made. I have a good face and I am available weekdays. Who do I speak to.", "from": "A CONCERNED REGULAR GUY" } ]
     }
   ]
 }

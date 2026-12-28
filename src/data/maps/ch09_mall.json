@@ -321,7 +321,7 @@
       "facing": "down",
       "behavior": "wander",
       "radius": 2,
-      "script": "ch09_food_court",
+      "encounter": "ch09_food_court",
       "condition": "!flags.cleared_ch09_food_court"
     },
     {

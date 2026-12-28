@@ -1295,6 +1295,24 @@ export default class ExploreScene extends Phaser.Scene {
   onEntityStepStart(entity, fromX, fromY, speed) {
     if (entity === this.player) this.lastStepSpeed = speed === 'run' ? 'run' : 'walk';
     if (entity === this.player && this.followers.length && (!this.runner.running || entity.trailBand)) this.trailFollowers(fromX, fromY, speed);
+    if (entity === this.player && !this.runner.running) this.heel(entity.facing, fromX, fromY, speed);
+  }
+
+  /**
+   * `"behavior": "heel"` walks beside the leader, not behind: the open tile at their side, the one it is nearer to, and
+   * behind them when there is a wall on both sides (Bajonka on the way back from UNIT 3).
+   */
+  heel(dir, fromX, fromY, speed) {
+    const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[dir] || [0, 0];
+    for (const e of this.entities.values()) {
+      if (e.behavior !== 'heel' || !e.active || e.moving) continue;
+      const at = { x: fromX + dx, y: fromY + dy };
+      const far = (t) => Math.abs(t.x - e.tileX) + Math.abs(t.y - e.tileY);
+      const spots = [{ x: at.x + dy, y: at.y + dx }, { x: at.x - dy, y: at.y - dx }].filter((t) => !this.mapBlocked(t.x, t.y)).sort((a, b) => far(a) - far(b));
+      const to = spots[0] || { x: fromX, y: fromY };
+      if (far(to) > 4) e.setTile(to.x, to.y);
+      else e.stepToward(to.x, to.y, speed);
+    }
   }
 
   /**

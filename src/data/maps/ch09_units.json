@@ -247,9 +247,10 @@
       "type": "npc",
       "sprite": "bajonka",
       "x": 17,
-      "y": 6,
-      "facing": "up",
-      "behavior": "static",
+      "y": 5,
+      "facing": "down",
+      "behavior": "heel",
+      "solid": false,
       "script": "ch09_dog_units",
       "condition": "flags.ch09_unit3"
     }

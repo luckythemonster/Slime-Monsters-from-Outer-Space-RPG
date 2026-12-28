@@ -1,0 +1,167 @@
+{
+  "ch09_house1": [
+    {"if": "flags.ch09_house1", "then": [{"say": "There's a band here before everybody.", "who": "house_kid"}, {"end": true}]},
+    { "if": "!flags.ch09_kid", "then": [
+      {"say": "The kid looks at Lucky's feet for a while.", "who": "narrator"},
+      {"say": "Those come off?", "who": "house_kid"},
+      {"say": "They come in a bucket.", "who": "lucky"},
+      {"set": {"flags.ch09_kid": true}}
+    ] },
+    {"say": "Shoes off. No kick drum. My mom's asleep. You want to play?", "who": "house_kid"},
+    {"choice": [{"text": "Play", "then": [{"run": "ch09_short_one"}]}, {"text": "Not yet"}], "cancelIndex": 1}
+  ],
+
+  "ch09_short_one": [
+    {"camera": {"fade": "out", "ms": 250}},
+    {"teleport": {"map": "ch09_basement", "x": 7, "y": 5, "facing": "down", "fade": false}},
+    {"music": null},
+    {"camera": {"fade": "in", "ms": 300}},
+    {"say": "Sticky plays in socks. There is nothing to count to but the heads.", "who": "narrator"},
+    {"shortset": {"presses": 3, "beatMs": 520, "cue": "heads", "line": "Press Z when the heads go down.", "to": "vars.ch09_set1"}},
+    { "if": "vars.ch09_set1 >= 3", "then": [
+      {"say": "All three. Somebody in the back says \"huh,\" which is a lot, here.", "who": "narrator"}
+    ], "else": [
+      {"say": "Near enough. Everybody is in socks.", "who": "narrator"}
+    ] },
+    {"music": "ch09_basements"},
+    {"face": {"who": "player", "dir": "left"}},
+    {"say": "There was a band here before us. From here. Years ago.", "who": "lucky"},
+    {"say": "There's a band here before everybody.", "who": "house_kid"},
+    {"set": {"flags.ch09_house1": true}},
+    {"inc": {"vars.crowdBank": 4}},
+    {"toast": "CROWD +4."},
+    {"refresh": true}
+  ],
+
+  "ch09_house2": [
+    {"if": "flags.ch09_house2", "then": [{"say": "I remember who ran over.", "who": "mike_vii"}, {"end": true}]},
+    { "if": "!flags.mike7", "then": [
+      {"say": "It is 9:58. A man with a watch.", "who": "narrator"},
+      {"say": "Mike. The seventh. You've got two minutes.", "who": "mike_vii"},
+      {"set": {"flags.mike7": true}},
+      {"inc": {"vars.mikes": 1}},
+      {"toast": "Mike VII. That is {var:mikes} of 8."}
+    ], "else": [
+      {"say": "Still 9:58. I can hold it there a while.", "who": "mike_vii"}
+    ] },
+    {"choice": [{"text": "Play", "then": [{"run": "ch09_short_two"}]}, {"text": "Not yet"}], "cancelIndex": 1}
+  ],
+
+  "ch09_short_two": [
+    {"camera": {"fade": "out", "ms": 250}},
+    {"teleport": {"map": "ch09_basement", "x": 7, "y": 5, "facing": "down", "fade": false}},
+    {"music": null},
+    {"camera": {"fade": "in", "ms": 300}},
+    {"shortset": {"presses": 3, "beatMs": 260, "cue": "flash", "line": "Press Z on each flash.", "clock": ["9:58", "9:59"], "to": "vars.ch09_set2"}},
+    {"say": "9:59. Mike looks at the watch.", "who": "narrator"},
+    {"say": "You could do another.", "who": "mike_vii"},
+    {"sfx": "crash_big"},
+    {"camera": {"shake": 500, "intensity": 0.01}},
+    {"wait": 700},
+    {"say": "They do. It is eleven seconds long.", "who": "narrator"},
+    {"music": "ch09_basements"},
+    {"face": {"who": "player", "dir": "right"}},
+    {"say": "You remember who used to play here?", "who": "lucky"},
+    {"say": "I remember who ran over.", "who": "mike_vii"},
+    {"set": {"flags.ch09_house2": true}},
+    {"inc": {"vars.crowdBank": 6}},
+    {"toast": "CROWD +6."},
+    {"refresh": true}
+  ],
+
+  "ch09_merch": [
+    {"if": "vars.merch.ch9", "then": [{"say": "The band's table. The kid is guarding it. Nobody asked the kid to.", "who": "narrator"}, {"end": true}]},
+    {"say": "Room for a table by the stairs. Sticky has the screen under his arm.", "who": "narrator"},
+    { "choice": [
+      { "text": "LAMINATED", "then": [
+        {"set": {"vars.merch.ch9": "laminated"}},
+        {"sfx": "item"},
+        {"say": "They sell out. It is a small room. Everybody pays in rides home.", "who": "narrator"}
+      ] },
+      { "text": "THIS PLANET ATE A MALL", "then": [
+        {"set": {"vars.merch.ch9": "ate"}},
+        {"sfx": "item"},
+        {"say": "They sell out. It is a small room. Everybody pays in rides home.", "who": "narrator"}
+      ] },
+      { "text": "ANSWERS TO 'YES.'", "then": [
+        {"set": {"vars.merch.ch9": "yes"}},
+        {"sfx": "item"},
+        {"say": "They sell out. It is a small room. Everybody pays in rides home.", "who": "narrator"}
+      ] },
+      {"text": "Not yet"}
+    ], "cancelIndex": 3 }
+  ],
+
+  "ch09_look_kit": [
+    {"say": "A house kit. The kick drum has a quilt in it, and a cat has been in the quilt.", "who": "narrator"}
+  ],
+
+  "ch09_look_amp": [
+    {"say": "An amp. The tape on it says DO NOT. It does not say what.", "who": "narrator"}
+  ],
+
+  "ch09_look_clock": [
+    {"if": "flags.ch09_house2", "then": [{"say": "9:59.", "who": "narrator"}], "else": [{"say": "9:58.", "who": "narrator"}]}
+  ],
+
+  "ch09_look_heads": [
+    {"say": "The front row. They are all looking at the drums.", "who": "narrator"}
+  ],
+
+  "ch09_house3": [
+    {"camera": {"fade": "out", "ms": 300}},
+    {"set": {"vars.ch09_room": 3}},
+    {"set": {"flags.ch09_koolSigning": true}},
+    {"teleport": {"map": "ch09_basement", "x": 8, "y": 8, "facing": "up", "fade": false}},
+    {"music": null},
+    {"camera": {"fade": "in", "ms": 500}},
+    {"wait": 500},
+    {"say": "All four of her, in one room. It is the first time.", "who": "narrator"},
+    {"insert": {"sprite": "obj_booking", "text": "One setlist. She signs it four times."}},
+    {"wait": 300},
+    {"say": "Okay. Which one of you is the pretender?", "who": "lucky"},
+    {"wait": 400},
+    {"emote": {"who": "kool_cool", "type": "!"}},
+    {"emote": {"who": "kool_sunny", "type": "!"}},
+    {"emote": {"who": "kool_business", "type": "!"}},
+    {"emote": {"who": "kool_scream", "type": "!"}},
+    {"wait": 700},
+    {"say": "Four hands.", "who": "narrator"},
+    {"wait": 500},
+    {"sfx": "bark_wall"},
+    {"say": "Upstairs, a porch full of people sits down on it.", "who": "narrator"},
+    {"say": "Four strings. One each.", "who": "kool_cool"},
+    {"setlist": "ch09_four_headliners"},
+    {"battle": "ch09_four_headliners", "onLose": "gameover"},
+    {"set": {"flags.ch09_house3": true, "flags.cleared_ch09_four_headliners": true}},
+    {"refresh": true},
+    {"wait": 400},
+    {"insert": {"sprite": "obj_eleven", "text": "BUSINESS counts out eleven dollars."}},
+    {"give": {"money": 11, "label": "THE CUT", "toast": "Got $11!"}},
+    {"say": "On time.", "who": "kool_business"},
+    {"say": "Nobody in the band has seen this before. Diego holds one up to the candle.", "who": "narrator"},
+    {"insert": {"sprite": "obj_four_flyer", "text": "The flyer off the door. BASS: DALE NIXON, in her handwriting."}},
+    {"give": {"item": "credit_ch09", "toast": "LINER NOTES: Chapter 9."}},
+    {"say": "Who'd you make the checks out to?", "who": "phoenix"},
+    {"say": "Cash.", "who": "kool_business"},
+    {"refresh": true}
+  ],
+
+  "ch09_kool_after_cool": [
+    {"say": "The Tall Guitarist.", "who": "lucky"},
+    {"say": "He married one of me.", "who": "kool_cool"}
+  ],
+
+  "ch09_kool_after_sunny": [
+    {"say": "What happened with you and him?", "who": "lucky"},
+    {"say": "He wanted a longer outro.", "who": "kool_sunny"}
+  ],
+
+  "ch09_kool_after_business": [
+    {"say": "Eleven dollars. The nineteenth. It's in the ledger.", "who": "kool_business"}
+  ],
+
+  "ch09_kool_after_scream": [
+    {"say": "That was so NICE of you all.", "who": "kool_scream"}
+  ]
+}

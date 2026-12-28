@@ -2469,6 +2469,13 @@ export default class BattleScene extends Phaser.Scene {
       if (!spr) return;
       const x = Number.isFinite(ev.x) ? ev.x : spr.x, y = Number.isFinite(ev.y) ? ev.y : spr.y;
       await new Promise((resolve) => this.tweens.add({ targets: spr, x, y, duration: scaleMs(ev.ms || 800), onUpdate: () => { spr.x = Math.round(spr.x); spr.y = Math.round(spr.y); }, onComplete: resolve }));
+    } else if (ev.fx === 'pluck') {
+      // One of the four of her plays her string: a hop, and a ring in its color (Chapter 9).
+      const spr = this.watchers.get(ev.id);
+      if (!spr) return;
+      const y = spr.y;
+      const ring = this.add.circle(spr.x, y - 10, 4).setStrokeStyle(1, 0xf8f8f8, 1).setDepth(DEPTH.enemy - 1);
+      await new Promise((resolve) => this.tweens.add({ targets: ring, scale: 5, alpha: 0, duration: scaleMs(320), onUpdate: (t) => { spr.y = y - Math.round(4 * Math.sin(Math.PI * t.progress)); }, onComplete: () => { ring.destroy(); spr.y = y; resolve(); } }));
     } else if (ev.fx === 'unwatch') {
       const spr = this.watchers.get(ev.id);
       if (spr) { spr.destroy(); this.watchers.delete(ev.id); }
@@ -2601,6 +2608,8 @@ export default class BattleScene extends Phaser.Scene {
   /** Back up: the KO pose gave way to idle on the KO status event; the member hops to their feet, on whole pixels. */
   async showRevive(v) {
     if (!v || !v.root) return;
+    v.root.setVisible(true); // an enemy that was beaten and is served again (Chapter 9)
+    if (v.c.side === 'enemy') this.layoutEnemies();
     this.sfx('slime_pop');
     const y0 = v.root.y;
     await new Promise((resolve) => this.tweens.add({ targets: v.root, y: y0 - 6, duration: scaleMs(4 * FRAME), yoyo: true, ease: 'Quad.easeOut', onUpdate: () => { v.root.y = Math.round(v.root.y); }, onComplete: () => { v.root.y = y0; resolve(); } }));
@@ -2880,7 +2889,8 @@ export default class BattleScene extends Phaser.Scene {
     // Under the embargo the THUD is in small type, and it lights nothing.
     const quiet = !!(this.model && this.model.quiet);
     const rect = this.add.rectangle(-8, -8, WIDTH + 16, HEIGHT + 16, 0x000000, 1).setOrigin(0, 0).setDepth(DEPTH.burst + 10);
-    const thud = this.add.text(WIDTH / 2, 104, quiet ? 'thud.' : 'THUD.', { fontFamily: PIXEL_FONT, fontSize: quiet ? '8px' : '16px', color: '#f8f8f8', resolution: 1 }).setOrigin(0.5, 0.5).setDepth(DEPTH.burst + 11).setVisible(false);
+    const tasteful = !!(this.model && this.model.tasteful);
+    const thud = this.add.text(WIDTH / 2, 104, tasteful ? 'a tasteful thud.' : quiet ? 'thud.' : 'THUD.', { fontFamily: PIXEL_FONT, fontSize: quiet || tasteful ? '8px' : '16px', color: '#f8f8f8', resolution: 1 }).setOrigin(0.5, 0.5).setDepth(DEPTH.burst + 11).setVisible(false);
     this.dark = { rect, thud };
     this.darkCount = (this.darkCount || 0) + 1;
     audioCall('setMusicLevel', 0.3, { ramp: 0.05 }); // the song plays on underneath, ducked

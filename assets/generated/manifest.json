@@ -6382,6 +6382,14 @@
     "layerOf": "diego_battle",
     "anims": []
   },
+  "diego_battle__signature_cardigan": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 14,
+    "layerOf": "diego_battle",
+    "anims": []
+  },
   "diego_crawl": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -15342,6 +15350,14 @@
     "layerOf": "lucky_battle",
     "anims": []
   },
+  "lucky_battle__executive": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
   "lucky_battle__feed_trough_cab": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -15399,6 +15415,14 @@
     "anims": []
   },
   "lucky_battle__price_tag_jacket": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__signature_cardigan": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -17163,6 +17187,44 @@
       }
     ],
     "wears": "lucky"
+  },
+  "lucky_crouch": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 1,
+    "names": [
+      "down, at a door"
+    ],
+    "anims": [
+      {
+        "key": "lucky_crouch_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_crouch_idle_up",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "lucky_crouch_idle_down",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
   },
   "lucky_deflated": {
     "type": "spritesheet",
@@ -26599,6 +26661,26 @@
       }
     ]
   },
+  "obj_award_desk": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 48,
+    "frames": 1,
+    "names": [
+      "a"
+    ],
+    "anims": [
+      {
+        "key": "obj_award_desk_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_bass_stand": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -35048,6 +35130,14 @@
     "anims": []
   },
   "phoenix_battle__salvaged_synth": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__signature_cardigan": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -45608,6 +45698,14 @@
         "flipX": false
       }
     ]
+  },
+  "sticky_battle__quiet_kit": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 22,
+    "layerOf": "sticky_battle",
+    "anims": []
   },
   "sticky_red": {
     "type": "spritesheet",

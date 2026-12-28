@@ -1214,6 +1214,27 @@
         {"do": "wrap", "color": ["white", "orange"], "ms": 360}
       ]
     },
+    "floor_model": {
+      "pose": [{"do": "body", "move": "shake", "px": 1, "ms": 160, "with": true}, {"do": "lunge", "ms": 170, "arc": 0, "then": [{"do": "slash", "color": ["cream", "white"], "ms": 160}], "back": 160}],
+      "arm": [{"do": "throw", "art": "note", "arc": 24, "spin": 2, "ms": 260}, {"do": "burst", "color": ["cream", "white"], "n": 7, "speed": 45, "ms": 180}]
+    },
+    "loyalty_kiosk": {
+      "points": [{"do": "tint", "who": "actor", "color": "cyan", "ms": 160, "with": true}, {"do": "beam", "color": ["cyan", "white"], "w": 6, "ms": 260}, {"do": "burst", "art": "star_small", "n": 5, "speed": 50, "ms": 200}],
+      "member": [{"do": "body", "move": "shake", "px": 2, "ms": 360, "with": true}, {"do": "waves", "at": "party", "shape": "zig", "color": ["cyan", "yellow"], "n": 3, "gap": 70, "w": 2, "ms": 280}]
+    },
+    "the_sample": {
+      "spritz": [{"do": "burst", "at": "actor", "color": ["pink", "white"], "n": 6, "speed": 30, "ms": 160, "with": true}, {"do": "beam", "color": ["pink", "white"], "w": 5, "ms": 240}, {"do": "burst", "color": ["pink", "white"], "n": 9, "speed": 28, "ms": 260}]
+    },
+    "noise_complaint": {
+      "serve": [{"do": "lunge", "ms": 150, "arc": 12, "then": [{"do": "slash", "color": ["white", "yellow"], "ms": 150}, {"do": "shake", "px": 2, "ms": 100}], "back": 150}]
+    },
+    "the_porch": {
+      "robe": [{"do": "body", "move": "shake", "px": 1, "ms": 320, "with": true}, {"do": "waves", "at": "party", "shape": "zig", "color": ["cream", "gray"], "n": 3, "gap": 80, "w": 2, "ms": 300}]
+    },
+    "cop_mannequin": {
+      "hold_still": [{"do": "ring", "at": "actor", "color": "white", "r0": 4, "r1": 14, "ms": 200}],
+      "badge": [{"do": "lunge", "ms": 160, "arc": 6, "then": [{"do": "slash", "color": ["yellow", "white"], "ms": 160}, {"do": "shake", "px": 2, "ms": 100}], "back": 150}]
+    },
     "for_sale_sign": {
       "swing": [
         {"do": "lunge", "ms": 160, "arc": 6, "then": [{"do": "slash", "color": ["red", "white"], "ms": 160}], "back": 140}

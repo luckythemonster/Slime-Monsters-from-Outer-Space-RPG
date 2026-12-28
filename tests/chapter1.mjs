@@ -390,6 +390,11 @@ async function main() {
       } else if (top.type === 'lyrics') {
         if (top.state === 'open') await press(top.mode === 'write' ? 'confirm' : 'cancel'); // the lyric sheet: the pen writes the line it is on
         await sleep(40);
+      } else if (top.type === 'shortset') {
+        // A short set: press on each cue. A driver that misses loses nothing.
+        const next = top.cues.find((at, k) => !top.taken.includes(k));
+        if (top.state === 'open' && next !== undefined && next - top.t < 60) await press('confirm');
+        await sleep(20);
       } else if (top.type === 'dial' || top.type === 'knock' || top.type === 'jukebox') {
         if (top.state === 'open') await press('cancel'); // the manual's secrets: a driver that has not read the booklet leaves them be
         await sleep(40);

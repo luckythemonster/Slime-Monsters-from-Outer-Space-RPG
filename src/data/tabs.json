@@ -108,6 +108,16 @@
       "held": "inventory.has('tab_vfw') || flags.ch08_postSeen",
       "done": "flags.metDavid",
       "item": "tab_vfw"
+    },
+    {
+      "id": "circuit",
+      "chapter": 9,
+      "name": "THE BASEMENT CIRCUIT",
+      "from": "A flyer on a pole. It was still wet.",
+      "line": "Three basement doors, bottom of the boulevard. Walk down.",
+      "held": "inventory.has('tab_circuit')",
+      "done": "flags.ch09_house3",
+      "item": "tab_circuit"
     }
   ],
   "credits": [
@@ -117,7 +127,8 @@
     { "chapter": 5, "item": "credit_ch05", "text": "THE NOTICES. THIRTY DAYS (DEMO). BASS: DALE NIXON." },
     { "chapter": 6, "item": "credit_ch06", "text": "THE SANCTUARY. BASS: DALE NIXON. ONE SESSION. UNPAID." },
     { "chapter": 7, "item": "credit_ch07", "text": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY." },
-    { "chapter": 8, "item": "credit_ch08", "text": "POST 13, HOUSE BAND, ONE NIGHT. BASS: DALE NIXON. HE FIXED THE FURNACE." }
+    { "chapter": 8, "item": "credit_ch08", "text": "POST 13, HOUSE BAND, ONE NIGHT. BASS: DALE NIXON. HE FIXED THE FURNACE." },
+    { "chapter": 9, "item": "credit_ch09", "text": "HEADLINERS, ALL FOUR. THE LANDLORD IS UPSTAIRS. BASS: DALE NIXON." }
   ],
   "section13": {
     "item": "section_13",
