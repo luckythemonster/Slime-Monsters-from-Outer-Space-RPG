@@ -16,7 +16,8 @@ const INK = COLORS.caption;
 const FAINT = '#7c4c2c';
 const RED = 0xd83030;
 const RED_INK = '#d83030';
-const TITLES = { tabs: 'TABS', credits: 'CREDITS', ledger: 'LEDGER' };
+const TITLES = { tabs: 'TABS', credits: 'CREDITS', ledger: 'LEDGER', section13: 'SECTION 13' };
+const PINK = '#ff5fd2';
 const CREAM = 0xf0dcb0;
 const RULE = 0xc89060;
 const LEFT = PAPER.x + 12;
@@ -36,6 +37,8 @@ export default class TabsPage {
     this.sheets = ['tabs'];
     if (this.page.found > 0) this.sheets.push('credits');
     if (this.page.ledger && this.page.ledger.held) this.sheets.push('ledger');
+    // The handbook's missing section, in the handbook's own print (engine/Tabs.js section13Page).
+    if (this.page.section13 && this.page.section13.held) this.sheets.push('section13');
     this.sheet = 0;
     this.top = 0;
     this.objs = [];
@@ -121,6 +124,14 @@ export default class TabsPage {
         ...l.lines.map((line) => ({ kind: 'line', label: line.t, amount: dollars(line.a, true), gone: line.a < 0, h: SMALL_LINE_H })),
       ];
     }
+    if (this.sheets[this.sheet] === 'section13') {
+      const s = this.page.section13;
+      const pcols = Math.floor((RIGHT - LEFT) / smallPitch(this.ui));
+      return [
+        { kind: 'head', text: s.head, pink: s.pink, h: 18 },
+        ...s.paragraphs.flatMap((para) => (para ? wrapWords(para, pcols).map((line) => ({ kind: 'print', text: line, h: SMALL_LINE_H })) : [{ kind: 'print', text: '', h: 6 }])),
+      ];
+    }
     if (!this.page.tabs.length) return [{ kind: 'none', h: SMALL_LINE_H }];
     return this.page.tabs.map((t) => {
       const lines = wrapWords(t.line, cols, 2);
@@ -165,6 +176,12 @@ export default class TabsPage {
 
   _drawBlock(b, y) {
     if (b.kind === 'none') { this._small(LEFT, y, 'No tabs.', FAINT); return; }
+    if (b.kind === 'print') { if (b.text) this._small(LEFT, y, b.text); return; }
+    if (b.kind === 'head') {
+      // One letter of the heading is pink. Nothing says why.
+      [...b.text].forEach((ch, i) => this._text(LEFT + i * 8, y, ch, i === b.pink ? PINK : INK));
+      return;
+    }
     if (b.kind === 'total' || b.kind === 'line') {
       const pitch = smallPitch(this.ui);
       const cols = Math.floor((RIGHT - LEFT) / pitch) - b.amount.length - 1;
@@ -227,6 +244,7 @@ export default class TabsPage {
       tabs: this.page.tabs.map((t) => ({ id: t.id, name: t.name, done: t.done })),
       credits: this.page.credits.map((c) => c.text),
       ledger: this.page.ledger ? { lines: this.page.ledger.lines.length, gross: this.page.ledger.gross, net: this.page.ledger.net } : null,
+      section13: this.page.section13 && this.page.section13.held ? { head: this.page.section13.head, pink: this.page.section13.pink, lines: this.page.section13.paragraphs.filter(Boolean).length } : null,
     };
   }
 }

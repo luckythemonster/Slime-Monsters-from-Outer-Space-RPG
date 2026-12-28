@@ -97,5 +97,21 @@
     { "chapter": 5, "item": "credit_ch05", "text": "THE NOTICES. THIRTY DAYS (DEMO). BASS: DALE NIXON." },
     { "chapter": 6, "item": "credit_ch06", "text": "THE SANCTUARY. BASS: DALE NIXON. ONE SESSION. UNPAID." },
     { "chapter": 7, "item": "credit_ch07", "text": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY." }
-  ]
+  ],
+  "section13": {
+    "item": "section_13",
+    "title": "SECTION 13",
+    "head": "RETURNS",
+    "pink": 5,
+    "paragraphs": [
+      "Personnel are not returnable.",
+      "Personnel may return.",
+      "",
+      "A claim is filed in person, at a claims window. The window is not lit.",
+      "",
+      "Bring all eight mikes. A claim without all eight is not heard.",
+      "",
+      "Do not sign for anyone else."
+    ]
+  }
 }

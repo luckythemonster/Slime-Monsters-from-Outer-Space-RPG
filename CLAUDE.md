@@ -34,6 +34,7 @@ node tests/debug.mjs        # browser: the debug menu (ARCHITECTURE.md section 9
 node tests/menus.mjs        # browser: the pause and debug menus keep their place
 node tests/battlefx.mjs     # browser: every battle animation plays and cleans up (ARCHITECTURE.md section 8.7)
 node tests/chapter2.mjs     # browser: one chapter's honest playthrough (chapter2_wrong.mjs is its twin)
+node tests/secrets.mjs      # browser: the manual's secrets (secrets_wrong.mjs is its twin; docs/MANUAL_SECRETS_DESIGN.md)
 python3 tools/gen_assets.py --check       # validate the ASCII art
 python3 tools/regen_assets.py .           # regenerate art, keep only PNGs whose pixels changed
 ```
@@ -165,3 +166,8 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - `tests/chapter6_wrong.mjs` section B failed once on "Diego said it, and he cannot hear anybody", then passed on the rerun.
   Diego can only shout from round 4, and the chord's hits use an unseeded RNG. The likely cause is that he went down before
   that turn. If it recurs, seed the duel. Do not delete the check.
+- `tests/chapter5.mjs` lost the Boiler once ("game over: DO NOT: after"), then passed on the rerun. The fight uses an
+  unseeded RNG, and three suites were running. If it recurs, seed the fight or heal before the door. Do not delete the check.
+- `tests/chapter4_wrong.mjs` section G timed out once on "G the set, gassed", with the band standing idle at the tailgate:
+  the press at the tailgate did not start the set. Three suites were running. It passed twice alone (`CH4W_ONLY=G`). If it
+  recurs, wait for the tailgate's choice before pressing. Do not delete the check.

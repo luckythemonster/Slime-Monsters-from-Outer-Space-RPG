@@ -4,7 +4,7 @@
 // LINER NOTES credits, one line a chapter in order with a blank where one was not found. The LEDGER is the third
 // sheet (engine/Stats.js): every dollar the band made and where it went, oldest first. It is on the clipboard from
 // the day there is a clipboard, which is the day the agreement is dropped on the snare (the `band_agreement` item,
-// or `vars.contractPages` in a save that has lost it).
+// or `vars.contractPages` in a save that has lost it). SECTION 13 is a fourth sheet, held with its key item.
 //
 // tabs.json:
 //   { "chapters": 12,
@@ -44,7 +44,18 @@ export function tabsPage(state, data) {
     credits.push({ chapter: ch, text: c ? String(c.text) : null });
   }
   const ledger = ledgerPage(state);
-  return { tabs, credits, found, ledger, any: tabs.length > 0 || found > 0 || ledger.held };
+  const section13 = section13Page(state, def);
+  return { tabs, credits, found, ledger, section13, any: tabs.length > 0 || found > 0 || ledger.held || section13.held };
+}
+
+/**
+ * The handbook's missing section (docs/MANUAL_SECRETS_DESIGN.md "Section 13"): a sheet of the handbook's own print,
+ * on the clipboard after the LEDGER while its key item is in the bag. `pink` is the place of the pink letter in `head`.
+ */
+export function section13Page(state, data) {
+  const def = (data && data.section13) || null;
+  if (!def) return { held: false, title: '', head: '', pink: -1, paragraphs: [] };
+  return { held: has(state, def.item), title: String(def.title || ''), head: String(def.head || ''), pink: Number.isInteger(def.pink) ? def.pink : -1, paragraphs: (def.paragraphs || []).map(String) };
 }
 
 /** The LEDGER sheet for this save. It is held once the band has the agreement and a dollar has moved. */

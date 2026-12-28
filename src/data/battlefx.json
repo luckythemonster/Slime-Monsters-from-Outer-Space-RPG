@@ -861,6 +861,11 @@
       {"do": "screen", "color": "green", "alpha": 0.2, "ms": 620, "hold": true, "with": true},
       {"do": "rise", "at": "party", "art": ["puff", "leaf"], "n": 4, "gap": 60, "sway": 4, "ms": 520}
     ],
+    "transfer": [
+      {"do": "throw", "art": "ticket", "arc": 14, "ms": 260},
+      {"do": "prop", "at": "target", "art": "ticket", "dy": -22, "wag": 3, "ms": 420},
+      {"do": "rise", "art": "question", "n": 2, "gap": 60, "ms": 300}
+    ],
     "zine": [
       {"do": "throw", "art": "zine", "arc": 18, "ms": 230},
       {"do": "prop", "at": "target", "art": "page", "dx": 6, "tap": 3, "ms": 280},

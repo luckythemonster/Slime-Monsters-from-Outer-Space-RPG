@@ -60,6 +60,8 @@ export default class BootScene extends Phaser.Scene {
     services.settings = new Settings();
     services.settings.onChange = applySettings;
     applySettings(services.settings.values);
+    // Every song that starts goes on this machine's list (the JUKEBOX, docs/MANUAL_SECRETS_DESIGN.md E-5).
+    if (services.audio) services.audio.onMusic = (id) => services.settings.noteHeard(id);
 
     this.scene.launch('UI');
     const ui = this.scene.get('UI');

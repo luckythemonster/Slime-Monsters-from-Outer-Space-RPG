@@ -421,5 +421,8 @@
   "plasma_strings": {"name": "Plasma Strings", "type": "key", "price": 0, "desc": "Eight. Tuned. Nobody has ever touched them."},
   "laser_pickups": {"name": "Laser Pickups", "type": "key", "price": 0, "desc": "Two bombs. They only want to hear something."},
   "hubcap": {"name": "Hubcap", "type": "key", "price": 0, "desc": "Rusted. It did not get cleaner."},
-  "credit_ch07": {"name": "Credit: The Empty Sleeve", "type": "key", "price": 0, "desc": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY."}
+  "credit_ch07": {"name": "Credit: The Empty Sleeve", "type": "key", "price": 0, "desc": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY."},
+  "transfer": { "name": "Transfer", "type": "consumable", "battleOnly": true, "effect": { "dismiss": ["fare", "fare_senior"], "follow": ["fare_trainee"], "line": "{name} reads it twice. {name} leaves." }, "price": 0, "sell": 0, "desc": "Good for one ride. Not valid in 4/4." },
+  "section_13": { "name": "Section 13", "type": "key", "price": 0, "desc": "It is warm." },
+  "special_order_slip": { "name": "Special Order Slip", "type": "key", "price": 0, "desc": "READY: WHEN HE IS." }
 }

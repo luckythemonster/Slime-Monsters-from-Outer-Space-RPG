@@ -261,7 +261,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   The sheet is a page from a spiral notebook. At the quiet moment it opens on the chapter's three lines, the player
   moves the pen and writes one, and nobody says anything about it. It cannot be put away without a line. The quiet
   moments: after Palmer's comes down, before the van's cup holder, after the rent clears, before the case closes
-  on the first night of the thirty days, and on Day 14 in the apartment. A line that is bleeped is a black bar on
+  on the first night of the thirty days, on Day 14 in the apartment, and in the debris before Lucky gets up. A line that is bleeped is a black bar on
   the page and a censor's tone when it is written. The second Chapter 4 line is held back until Lucky says it ships,
   so that chapter offers two.
   The lines so far *(canon, Lucky; verbatim)*:
@@ -270,20 +270,29 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   - Chapter 3: "DESTRUCTION!" / "I don't know you and, no, I don't owe you a goddamn thang." / "Here comes the tickle bug!"
   - Chapter 4: "Let's get fucked up!" / "Bawitdabadibangdibangdiggydiggydiggy said the boogie said up jumped the boogie!" / "Uh oh."
   - Chapter 5: "(something that's been bleeped out)" / "Workin' hard or hardly workin'?" / "I hate my dad."
+  - Chapter 6: "Your voice" / "a loaner" / "FUUUUUCK"
   - Chapter 7: "Monsters from the dirt!" / "I ate an omelet of glass!" / "Life is fucked, so do it fucked up!"
-  - Chapter 6 and Chapters 8 to 10: not written yet.
+  - Chapter 8: "you can't bring it back" / "oh, my back!" / "I am the stone that screams."
+  - Chapter 9: "get fucked" / "get fucked up" / "I'll leave you behind."
+  - Chapter 10: "Yeah, I'd shut my bitch mouth, too" / "You're nothing to look at anyway." / "LIAR"
 - **The setlist.** *(canon, Lucky: the songs carry the real band's titles, and these seven are them.)* Monsters,
   The Eclipse of Liberation, Red Star Vanguard, Vermis Aeternus, Inflation, Spud Nothin', They Came from the Sky!
-  Before a gig the player orders three or four of them on a paper plate. Each song changes its round: the fast
-  one, the long one, the one nobody has practiced. Monsters is the song the band opens with in Chapter 2, and They
-  Came from the Sky! is the one Chapter 12 ends on, so it is not on a plate before then. Two of the titles are also
-  the names of the two sides of the war. Nobody in the band remarks on it. Which song does what, and the numbers,
-  are proposal.
+  Before a gig the player orders three or four of them on a paper plate. Each song changes its round. Monsters is
+  the song the band opens with in Chapter 2, and They Came from the Sky! is the one Chapter 12 ends on, so it is
+  not on a plate before then. Two of the titles are also the names of the two sides of the war. Nobody in the band
+  remarks on it. What Lucky calls each song is canon *(canon, Lucky)*: Monsters is the one about us. Inflation is
+  the irreverent one. Vermis Aeternus is the one that doesn't end. Spud Nothin' is the one that rocks. The Eclipse
+  of Liberation is the one that thrashes. Red Star Vanguard is the one that sounds like a neurological disorder.
+  What each does to its round, and the numbers, are proposal.
+  The eternal worm *(canon, Lucky)*: Vermis Aeternus is about it. It is the torus-shaped worm that eternally
+  digests the universe to create the illusion of time. It makes an appearance. As built, it turns behind the band
+  for the round Vermis Aeternus is played, a ring with its mouth on its own tail, and it is gone when the song is.
+  Nobody on stage looks at it and nobody says what it is *(new)*. Where else it appears is open.
   As built: a song is a round. Round 1 is the first song on the plate, round 2 the second, and after the last
-  song the rounds are plain. Monsters is the one they know: Toon +6. Inflation is the fast one: the band plays
-  before anybody. Vermis Aeternus is the long one: 3 AMP back to everyone at the end. Spud Nothin' is the one
-  nobody has practiced: the band deals 15% less and Toon +10. The Eclipse of Liberation is the slow one: the band
-  plays last and deals 15% more. Red Star Vanguard is the one they sing: the band takes 20% less. The band has
+  song the rounds are plain. The page shows Lucky's name for the song under the pen, and what it does. Monsters:
+  Toon +6. Inflation: Toon +10, and the band deals 15% less. Vermis Aeternus: 3 AMP back to everyone at the end.
+  Spud Nothin': the band deals 15% more. The Eclipse of Liberation: the band plays before anybody. Red Star
+  Vanguard: the band plays last and takes 20% less. The band has
   the first three in Chapters 1 and 2, three to a plate, and all six from Chapter 4, four to a plate. Disc 1 has
   four plates: Palmer's, the Barn, where Monsters is on the plate already, the Side Stage and the Main Stage.
   Zerkel Pit has none, since the band has no set yet. The Dome, the judges' table and the roof have none: none
@@ -419,6 +428,31 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   QUIET on the third and SHHH on the fifth.
 - **Phoenix's count.** The game counts every "My brain thinks" Phoenix says on screen. The credits show the
   number, and under it: "I think": 1.
+- **The handbook.** The game comes with a printed booklet. In the fiction it is a Vanguard onboarding handbook,
+  FORM 13-B, that the band stole and wrote on. No character mentions it, and the booklet never says there is a
+  secret. One door asks for it and six secrets lean on it *(canon, Lucky: the door, and all six)*. None is on the
+  critical path. Each pays small, and every chapter still ends broke. Every line below is *(new)*, and the whole
+  text is in `docs/MANUAL_SECRETS_DESIGN.md`.
+  - **The form number.** The OPERATOR ONLY door on the Blue Line (Chapter 1) has a brass plate under the handle:
+    FORM NUMBER, four wheels. 13-B opens the cab. One seat, nobody in it, the throttle taped forward. Phoenix: "My
+    brain thinks I was right. My brain thinks I do not feel better." A sticker is on the dash, NOBODY IS DRIVING.
+    Something knocks under the floor, in 7/8. Nobody is ever seen in the cab, and who knocks is never explained.
+  - **Knock in thirteen.** The same door. Knocked in thirteen, on 1, 4, 7, 10 and 12, it knocks back in thirteen
+    and pays a Transfer: "Good for one ride. Not valid in 4/4." Shown to Fare Compliance, it sends them away.
+  - **Section 13.** Thirteen saves in a row, on one page, at one save point, without a step. The lights go out,
+    THUD, and when they come up a warm page is on the floor beside Bajonka, who is looking the other way. She is
+    never seen moving and nobody asks her anything. The page is the handbook's missing section, RETURNS, and it is
+    a sheet on the clipboard after LEDGER. It is the only place that says where a claim is filed.
+  - **8:51.** The game's clocks have always said 8:51. When the player's own clock says 8:51 PM, the blank row in
+    Options reads IT IS 8:51. and plays a song that is heard nowhere else.
+  - **The price gun.** Cancel held on the title screen asks for an item number. The barcode on the back of the
+    booklet adds JUKEBOX to the title menu: every song this machine has heard, and nothing it has not. The band's
+    songs are credited BASS: PHOENIX. Every other song is credited BASS: DALE NIXON.
+  - **The special order.** The counter at Extreme Noise takes special orders. ARTIST: DALE NIXON gets a slip:
+    "READY: WHEN HE IS." Chapter 12 answers it, at Greg's case.
+  - **The claim.** Disc 2 has one claims window, and it is not lit. With all eight Mikes, a voice in the dark says
+    a name, and the speaker plate reads MIKE IX. He has no sprite, no portrait and no lines. It is built with the
+    chapter that places Mike VIII.
 
 ## Lucky and the fourth wall
 
@@ -522,6 +556,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 43), whic
 41. **The zine is Δ TRANSMISSION, and Lucky writes the lyrics.** The masthead uses the capital Greek letter. People say "Delta Transmission." Every line on the lyric sheet is Lucky's. Clode does not draft them.
 42. **Nine Mikes.** Lucky: eight minor NPCs through the game are named Mike, Mikes I to VIII, and a player who finds all eight finds a ninth somewhere else: Mike IX of Eyehategod. Mikes I to VIII are original characters. How Mike IX shows up is Lucky's to say, because he is a real musician and "a name is not a picture" covers him. Lucky's answer: he is named and never drawn. He is behind a door or in the dark, and all the player gets is his name and a voice. No sprite, no portrait.
 43. **Six answers from the ideas list.** The setlist is in, and its songs carry the real band's seven titles, listed under "The setlist". The band photo is taken by somebody else each chapter: a fan, someone taking a picture of something nearby, a prison guard. The pedal circuits are Lucky's thirteen: fuzz, octave fuzz, germanium fuzz, overdrive, transparent overdrive, distortion, chorus, vibrato, boost, crackly boost, compressor, preamp and EQ. Seven of the crate's records are Lucky's, each with a cover that nods to the record it is a joke about; they are listed under "Crate digging". The longbox has six covers for the issues that exist and six for the ones that never got drawn. Lucky does not like their Mom, which is why no card is ever sent.
+44. **The handbook, its door and its six secrets.** Lucky asked for a manual with clues and easter eggs. Asked whether the game should ever ask for the manual: "yes." Asked whether the Blue Line's operator door is where it asks: "yes." Asked which of the six secrets to build: "all." The form number, each secret's trigger, every line and what each one pays are proposal. They are in "The whole game" under "The handbook" and in `docs/MANUAL_SECRETS_DESIGN.md`, which keeps its own open questions with their Defaults. The ninth Mike (decision 42) is at the claims window, and he stays named and never drawn. The booklet itself is not in this repository.
 
 **What the slice picked up (all in the Chapter 1 build).** (a) The [Keep fighting it] / [Let go] choice in THE SET, with `eternityChoice` remembered; [Keep fighting it] holds two more turns and it happens anyway. (b) The quit scene branches on it: [Let go] adds [That wasn't the goo.] [That was me.]; [Keep fighting it] adds [I didn't let go.] [It didn't matter.]. (c) The old-band seeds have no names: Dad's third floor line is "Your little band 'found itself.' In a storage unit. What kind of a brand is that?"; the Pod 3 nameplate is "POD 3. RESERVED. The name is scratched off." with Lucky's "…They're late. They're always late."; the flag is `flags.readPod3`. (d) Ryan's stage fright and the heckle: Brian's "He doesn't gig." exchange in the café, the small captions before the set, the Denim Boy (`npc_denim`, in Palmer's and in the rubble) and his "You guys suck!", and the aftermath captions [Every person in this room was looking at me.] [The guy in denim says we suck.]. (e) Zerkel Pit PunX Fest: its own played scene under THAT SUMMER, between ONE MONTH LATER and ALMOST A YEAR LATER; Ryan says his line, and Lucky gets [Say something] / [Let it go] (`vars.zerkelChoice`, `flags.zerkelLetGo`). (f) Brian's field and battle sprites are the jar; his portraits are still the normal guy; the ultimatum's X-ray is the tiny living room. (g) Onboarding: the beige TIP in the pod bay with "Who's that?" / "That's onboarding.", and every how-to line in the chapter in the same beige (the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, the freefall's X: SKIP). (h) The two corrected cards: "Twenty-six. There was a goose." on the first light rail ride (`flags.railCardCorrected`) and "Eight days." before "Nobody came."
 

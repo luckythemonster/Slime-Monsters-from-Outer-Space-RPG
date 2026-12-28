@@ -27565,6 +27565,26 @@
       }
     ]
   },
+  "obj_page": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_page_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_panel_door": {
     "type": "spritesheet",
     "frameWidth": 32,

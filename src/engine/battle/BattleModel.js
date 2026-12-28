@@ -984,6 +984,8 @@ export class BattleModel {
   itemTargets(itemId) {
     const it = (this.data.items || {})[itemId];
     if (!it || !it.effect) return [];
+    // A paper that sends one kind of enemy away (the Transfer): it is used on them, and only on them.
+    if (it.effect.dismiss) return this.targetable('enemy').filter((e) => it.effect.dismiss.includes(e.id));
     if (it.effect.revive) return this.fallen();
     if (it.effect.hush) return this.noise && this.noise.letters > 0 ? this.living('party') : [];
     if (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll) return this.living('party');
@@ -1014,7 +1016,7 @@ export class BattleModel {
     }
     if (cmd === 'item') {
       const it = (this.data.items || {})[entryId];
-      const mode = it && it.effect && (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll || it.effect.hush) ? 'party' : 'ally';
+      const mode = it && it.effect && it.effect.dismiss ? 'enemy' : it && it.effect && (it.effect.ampAll || it.effect.statusAll || it.effect.hpPctAll || it.effect.hush) ? 'party' : 'ally';
       return { mode, targets: this.itemTargets(entryId).map((t) => t.uid) };
     }
     const move = this.verse(c, this.moveFor(c, entryId));
@@ -1142,7 +1144,7 @@ export class BattleModel {
     this.emit({ type: 'round', n: this.round });
     this.emit({ type: 'setlist', order: this.getTurnOrder() });
     if (this.song) {
-      this.emit({ type: 'song', id: this.song.id, title: this.song.title, n: this.round, of: this.songs.length });
+      this.emit({ type: 'song', id: this.song.id, title: this.song.title, n: this.round, of: this.songs.length, stage: this.song.stage || null });
       if (this.song.line) this.text(this.song.line);
       if (this.song.effect.toon) this.addToon(this.song.effect.toon, 'song');
     }
@@ -2050,7 +2052,8 @@ export class BattleModel {
     if (!it || !it.effect || !entry || entry.qty <= 0) { this.warn(`item: cannot use ${a.item}`); return false; }
     const eff = it.effect;
     let targets;
-    if (eff.ampAll || eff.statusAll || eff.hpPctAll || eff.hush) targets = this.living('party');
+    if (eff.dismiss) targets = this.resolveItemTarget(a.target, this.itemTargets(a.item));
+    else if (eff.ampAll || eff.statusAll || eff.hpPctAll || eff.hush) targets = this.living('party');
     else if (eff.revive) targets = this.resolveItemTarget(a.target, this.fallen());
     else targets = this.resolveItemTarget(a.target, this.living('party'));
     if (!targets.length) return false;
@@ -2065,6 +2068,13 @@ export class BattleModel {
     // The Lint Strip: letters go out, in a room with a word.
     if (eff.hush && this.noise) this.addNoise(-eff.hush, 'item');
     if (kept) this.text(`A baker's dozen. The ${it.name} is still there.`);
+    // The Transfer: whoever it is shown to leaves. Full XP, no money (walkAway).
+    // `follow`: who goes with them (the trainee does not stay to write a ticket alone).
+    if (eff.dismiss) {
+      for (const t of targets) this.walkAway(t, { pay: 0, line: eff.line ? eff.line.replaceAll('{name}', t.name) : `${t.name} reads it. ${t.name} leaves.` });
+      if (!this.ended) for (const t of this.living('enemy').filter((e) => (eff.follow || []).includes(e.id))) this.walkAway(t, { pay: 0, line: `${t.name} follows.` });
+      return true;
+    }
     for (const t of targets) {
       if (eff.revive && t.ko) this.revive(t, Math.floor((t.maxHp * eff.revive) / 100));
       if (eff.hp) this.healHp(t, eff.hp);

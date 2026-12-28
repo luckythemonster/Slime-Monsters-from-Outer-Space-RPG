@@ -260,6 +260,7 @@ group('gear', (check) => {
     sticker_tonnage: 'too small to draw',
     sticker_greats: 'too small to draw',
     sticker_lot_c: 'too small to draw',
+    sticker_nobody_driving: 'too small to draw',
   };
   // Lucky and Phoenix show everything they put on. Diego shows only the costume the story locks on him
   // (the gala turtleneck); a piece he picks himself is not drawn on him, as with Warner, Brian and Sticky.
@@ -391,7 +392,7 @@ group('maps', (check) => {
     const sl = JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'setlist.json'), 'utf8'));
     const FX = ['toon', 'first', 'last', 'dealtPct', 'takenPct', 'amp'];
     check(Object.values(sl.songs).map((s) => s.title).sort().join('|') === ["Inflation", "Monsters", "Red Star Vanguard", "Spud Nothin'", "The Eclipse of Liberation", "Vermis Aeternus"].join('|'), 'setlist: the songs are six of Lucky\'s seven titles, and They Came from the Sky! waits for Chapter 12');
-    for (const [id, s] of Object.entries(sl.songs)) check(s.short && s.short.length <= 9 && s.tag && s.tag.length <= 20 && s.line && s.line.length <= 60 && Object.keys(s.effect || {}).length > 0 && Object.keys(s.effect).every((k) => FX.includes(k)), `setlist: ${id} has a tag and a line that fit, and does something to its round`);
+    for (const [id, s] of Object.entries(sl.songs)) check(s.short && s.short.length <= 9 && s.tag && s.tag.length <= 72 && s.does && s.does.length <= 36 && s.line && s.line.length <= 60 && Object.keys(s.effect || {}).length > 0 && Object.keys(s.effect).every((k) => FX.includes(k)), `setlist: ${id} has a tag and a line that fit, and does something to its round`);
     const allScripts = JSON.stringify(Object.fromEntries(readdirSync(path.join(ROOT, 'src', 'data', 'scripts')).map((f) => [f, JSON.parse(readFileSync(path.join(ROOT, 'src', 'data', 'scripts', f), 'utf8'))])));
     for (const [gig, g] of Object.entries(sl.gigs)) {
       check(!!encounters[gig] && g.songs.every((id) => sl.songs[id]) && g.count >= 3 && g.count <= 4 && g.count <= g.songs.length && (!g.opener || g.songs.includes(g.opener)), `setlist: ${gig} is a fight, with three or four of the band's songs on its plate`);

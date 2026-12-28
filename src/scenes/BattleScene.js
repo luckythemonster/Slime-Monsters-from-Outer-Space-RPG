@@ -53,6 +53,8 @@ const STEP = 8;              // the active member steps this far downstage, towa
 // The pit: five people from other bands, backs to the audience, at the lip of the stage on its right, and where a
 // heckler stands at the back of the room.
 const PIT_SHEETS = ['lot_band', 'lot_band_b', 'lot_band_c'];
+// The eternal worm's ring behind the band: its center, its radii, how thick it is and how many segments long.
+const WORM = { cx: 128, cy: 52, rx: 108, ry: 16, r: 4, segs: 56 };
 const PIT_BACK = 2;          // the sheets' frame that faces the stage
 const PIT_XS = [176, 190, 204, 218, 232];
 const PIT_Y = STAGE_Y + 30;
@@ -137,6 +139,7 @@ export default class BattleScene extends Phaser.Scene {
     this.watchers = new Map();
     /** The pit (`stage` fx `pit`): { people, heckler, timer, beat }, or null while there is none. */
     this.pitView = null;
+    this.wormView = null;
     /** BAJONKA's dark while it is down: { rect, thud }. */
     this.dark = null;
     this.stackCount = 0;
@@ -294,6 +297,7 @@ export default class BattleScene extends Phaser.Scene {
     this.watchers.clear();
     if (this.pitView && this.pitView.timer) this.pitView.timer.remove(false);
     this.pitView = null;
+    this.hideWorm();
     if (this.dark) audioCall('setMusicLevel', 1, { ramp: 0 });
     this.dark = null;
   }
@@ -1619,6 +1623,54 @@ export default class BattleScene extends Phaser.Scene {
     return uid === null ? null : uid;
   }
 
+  /**
+   * The eternal worm (STORY_BIBLE.md "The setlist"): a ring that eats its own tail, turning behind the band for as
+   * long as Vermis Aeternus is played. Drawn here, a segment at a time, so it can turn. Nobody on stage looks at it.
+   */
+  showWorm() {
+    if (this.wormView) return;
+    const g = this.add.graphics().setDepth(DEPTH.bg + 5);
+    const view = { g, timer: null, phase: 0 };
+    this.wormView = view;
+    this.drawWorm(view);
+    view.timer = this.time.addEvent({ delay: 140, loop: true, callback: () => { view.phase += 1; this.drawWorm(view); } });
+  }
+
+  hideWorm() {
+    const view = this.wormView;
+    if (!view) return;
+    if (view.timer) view.timer.remove(false);
+    view.g.destroy();
+    this.wormView = null;
+  }
+
+  drawWorm(view) {
+    const g = view.g;
+    g.clear();
+    const N = WORM.segs;
+    const seg = (i) => {
+      // i counts from the head (0) back to the tail (N - 1). The whole ring turns one segment a beat.
+      const a = ((i + view.phase) / (N + 2)) * Math.PI * 2;
+      const near = Math.sin(a); // 1 at the front of the ring, -1 at the back
+      const taper = i > N - 7 ? (N - i) / 7 : 1;
+      const r = Math.max(1, Math.round((WORM.r + near * 1.5) * taper));
+      return { i, near, r, x: Math.round(WORM.cx + Math.cos(a) * WORM.rx), y: Math.round(WORM.cy + near * WORM.ry) };
+    };
+    const segs = [];
+    for (let i = 0; i < N; i++) segs.push(seg(i));
+    segs.sort((p, q) => p.near - q.near || q.i - p.i);
+    for (const s of segs) {
+      g.fillStyle(0x141018, 1); g.fillCircle(s.x, s.y, s.r + 1);
+      g.fillStyle((s.i + 1) % 3 === 0 ? 0x6c7890 : 0x8ca4cc, 1); g.fillCircle(s.x, s.y, s.r);
+      if (s.r > 3) { g.fillStyle(0xbcd0ec, 1); g.fillRect(s.x - 2, s.y - s.r + 1, 3, 1); }
+      if (s.i === 0) {
+        // The mouth, open on the tail in front of it.
+        g.fillStyle(0x141018, 1); g.fillCircle(s.x, s.y, Math.max(1, s.r - 2));
+        g.fillStyle(0xf8f8f8, 1); g.fillRect(s.x - 2, s.y - s.r + 2, 1, 1); g.fillRect(s.x + 1, s.y - s.r + 2, 1, 1); g.fillRect(s.x - 2, s.y + s.r - 3, 1, 1); g.fillRect(s.x + 1, s.y + s.r - 3, 1, 1);
+      }
+    }
+  }
+
   update(time, delta) {
     if (this.bg) this.bg.update(delta);
     if (this.hud) this.hud.update(delta);
@@ -1750,8 +1802,15 @@ export default class BattleScene extends Phaser.Scene {
   async playEvent(ev) {
     const m = this.model;
     switch (ev.type) {
-      case 'round': case 'setlist': case 'roundEnd':
+      case 'round':
+        this.hideWorm(); // a new round is a new song, or none
         this.hud.refresh();
+        break;
+      case 'setlist': case 'roundEnd':
+        this.hud.refresh();
+        break;
+      case 'song':
+        if (ev.stage === 'worm') this.showWorm();
         break;
       case 'turn':
         this.setActiveActor(ev.who);

@@ -1438,6 +1438,20 @@ SFX.strike = function strike(s, { when, volume, pitch, dest }) {
     s.noise({ when: when + dt, duration: 0.02, volume: 0.22 * volume * (1 - i * 0.09), filter: { type: 'bandpass', freq: 1500, Q: 2 }, dest });
   });
   return 0.42;
+
+};
+
+/** A cash register (the price gun, docs/MANUAL_SECRETS_DESIGN.md): two keys, the drawer, the bell. */
+SFX.register = function register(s, { when, volume, pitch, dest }) {
+  for (const [i, f] of [[0, 1700], [0.05, 1500]]) {
+    s.noise({ when: when + i, duration: 0.012, volume: 0.35 * volume, filter: { type: 'highpass', freq: 2500 }, dest });
+    s.tone({ wave: 'triangle', freq: f * pitch, when: when + i, duration: 0.012, volume: 0.2 * volume, env: E(0.001, 0.008, 0.3, 0.01), dest });
+  }
+  s.noise({ when: when + 0.12, duration: 0.09, volume: 0.3 * volume, filter: { type: 'lowpass', freq: 700 }, dest });
+  s.tone({ wave: 'triangle', freq: 110 * pitch, slideFrom: 170 * pitch, slideTime: 0.06, when: when + 0.12, duration: 0.09, volume: 0.4 * volume, env: E(0.001, 0.07, 0.2, 0.04), dest });
+  s.tone({ wave: 'triangle', freq: 2093 * pitch, when: when + 0.2, duration: 0.5, volume: 0.4 * volume, env: E(0.001, 0.12, 0.35, 0.3), dest });
+  s.tone({ wave: 'pulse', duty: 0.125, freq: 4186 * pitch, when: when + 0.2, duration: 0.3, volume: 0.08 * volume, env: E(0.001, 0.1, 0.2, 0.2), dest });
+  return 1.05;
 };
 
 /** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then Chapter 7's, then the TOON meter's. */
@@ -1463,6 +1477,7 @@ export const SFX_NAMES = Object.freeze([
   'film_burn', 'inhale', 'hammer', 'solder', 'hubcap_bell',
   'synth_key', 'badge_flash', 'stamp_accepted', 'wraaang',
   'boing', 'honk', 'slide_up', 'splat', 'piano_crash', 'moo', 'strike',
+  'register',
 ]);
 
 export default SFX;

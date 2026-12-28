@@ -7,6 +7,7 @@ import { nextChapterEntry } from '../engine/Chapters.js';
 import { runOptions } from '../ui/Options.js';
 import { slotRows, savedSlots } from '../engine/SaveSlots.js';
 import { latestPhoto } from '../engine/Photos.js';
+import { ITEM_NO, ITEM_NO_LABEL, PRICE_GUN_HOLD_MS, jukeboxRows } from '../engine/Secrets.js';
 import { PIXEL_FONT, WIDTH, HEIGHT, PARAMS, FADE_MS, SAVE_SLOTS, scaleMs } from '../config.js';
 
 const FONT = { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ffffff', resolution: 1, align: 'center' };
@@ -19,6 +20,9 @@ export default class TitleScene extends Phaser.Scene {
 
   create() {
     this.closed = false;
+    this.menuUp = false; // the title menu itself is the window on top
+    this.heldMs = 0; // how long cancel has been held on it
+    this.gun = false;
     this.cameras.main.setBackgroundColor('#101018');
     services.ui.fade('in', scaleMs(FADE_MS)); // a chapter end ({"title"}) arrives under a black fade; a no-op otherwise
     this.drawBackdrop();
@@ -109,6 +113,38 @@ export default class TitleScene extends Phaser.Scene {
     return idx >= 0 && idx < SAVE_SLOTS && state.hasSave(idx + 1) ? idx + 1 : 0;
   }
 
+  /**
+   * Cancel does nothing on the title menu. Held for three seconds it opens the price gun
+   * (docs/MANUAL_SECRETS_DESIGN.md "The price gun"). Nothing on the screen says so.
+   */
+  update(time, delta) {
+    const input = services.input;
+    if (this.closed || !this.menuUp || this.gun || !input || !input.isDown('cancel')) { this.heldMs = 0; return; }
+    this.heldMs += delta;
+    if (this.heldMs < PRICE_GUN_HOLD_MS) return;
+    this.heldMs = 0;
+    this.gun = true;
+    services.ui.closeAll(); // the menu answers -1 and the loop below opens the dial
+  }
+
+  /** Thirteen wheels under ITEM NO. The booklet's barcode adds JUKEBOX to this machine's title menu. */
+  async priceGun() {
+    const ui = services.ui;
+    const out = await ui.dial({ label: ITEM_NO_LABEL, wheels: ITEM_NO.length, set: 'digits' });
+    if (this.closed || out === null || out === undefined) return;
+    if (out !== ITEM_NO) { audioCall('sfx', 'cancel'); await ui.toast('NO SALE.'); return; }
+    audioCall('sfx', 'register');
+    if (services.settings) services.settings.unlockJukebox();
+  }
+
+  /** The sound test: what this machine has heard. The title's own song comes back when the page is put away. */
+  async jukebox() {
+    const a = services.audio;
+    const rows = jukeboxRows(services.settings ? services.settings.heard : [], (a && a.songs) || {});
+    await services.ui.jukebox(rows);
+    if (!this.closed) audioCall('playMusic', 'title', { fade: 0.5 });
+  }
+
   /** Menu loop: Continue is disabled without a save; cancel does nothing. */
   async showMenu() {
     const state = services.state;
@@ -117,9 +153,14 @@ export default class TitleScene extends Phaser.Scene {
       const hasSave = slot > 0;
       const ahead = hasSave ? state.peekSave(slot)?.ahead : null; // a finished chapter: say what CONTINUE opens
       // Both rows carry a hint so the hint window under the menu is never blank.
-      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : savedSlots(state).length > 1 ? 'Pick a page.' : ahead ? `Chapter ${ahead.n}: ${ahead.title}` : `Page ${slot}` }, { label: 'Options', hint: 'Timing, volume, text.' }];
+      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : savedSlots(state).length > 1 ? 'Pick a page.' : ahead ? `Chapter ${ahead.n}: ${ahead.title}` : `Page ${slot}` }, { label: 'Options', hint: 'Timing, volume, text.' },
+        ...(services.settings && services.settings.jukebox ? [{ label: 'JUKEBOX', hint: 'What this machine has heard.' }] : [])];
+      this.menuUp = true;
       const idx = await services.ui.menu(items, { x: 72, y: 124, cancelable: false });
+      this.menuUp = false;
       if (this.closed) return;
+      if (this.gun) { await this.priceGun(); this.gun = false; continue; }
+      if (idx === 3) { await this.jukebox(); continue; }
       if (idx === 2) { await runOptions(services.ui, services.settings, () => this.closed); continue; }
       if (idx === 0) { state.newGame(); await this.startExplore(); return; }
       if (idx !== 1 || !hasSave) continue;

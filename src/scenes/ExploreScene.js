@@ -26,6 +26,7 @@ import { GapMarks } from '../ui/GapMarks.js';
 import { CLAUSE_INK, clauseBlock, clauseFloor, clauseRest } from '../ui/ClauseArt.js';
 import { GapGlints, PUDDLE_FLAG, PUDDLE_SHEET, canPour, isGap, isPuddle } from '../engine/Puddle.js';
 import { readMs } from '../ui/theme.js';
+import { breakSaveRun } from '../engine/Secrets.js';
 
 const CamEvents = Phaser.Cameras.Scene2D.Events;
 const SNAP_KEY = '__cam_snapshot';
@@ -1267,6 +1268,7 @@ export default class ExploreScene extends Phaser.Scene {
   onEntityStep(entity) {
     if (entity === this.player) {
       this.state.setPosition(this.mapId, entity.tileX, entity.tileY, entity.facing);
+      breakSaveRun(this.state); // thirteen saves in a row means nobody took a step (engine/Secrets.js)
       // `"stepSfx": { "id": "squelch", "every": 4 }`: the mud says so every fourth step.
       const ss = this.mapDef && this.mapDef.stepSfx;
       if (ss && ss.id && !this.solo && !this.runner.running && (++this.stepCount % Math.max(1, ss.every || 1)) === 0) audioCall('sfx', ss.id, { volume: ss.volume ?? 0.5 });

@@ -543,6 +543,9 @@ async function main() {
       } else if (top.type === 'lyrics') {
         if (top.state === 'open') await press(top.mode === 'write' ? 'confirm' : 'cancel'); // the lyric sheet: the pen writes the line it is on
         await sleep(40);
+      } else if (top.type === 'dial' || top.type === 'knock' || top.type === 'jukebox') {
+        if (top.state === 'open') await press('cancel'); // the manual's secrets: a driver that has not read the booklet leaves them be
+        await sleep(40);
       } else {
         await sleep(15); // captions close on their own
       }

@@ -14,6 +14,9 @@
 //   ui.tabs(page) -> Promise<void>                           (the TABS page: engine/Tabs.js tabsPage())
 //   ui.statusPage(pages, memory) -> Promise<void>            (the pause menu's Status: ui/StatusPage.js)
 //   ui.drill({ text }) -> Promise<void>                      (Sticky's lamp over a box, CS3-23: taps score nothing)
+//   ui.dial({ label, wheels, set }) -> Promise<string|null>   (a row of wheels: docs/MANUAL_SECRETS_DESIGN.md E-1)
+//   ui.knock({ steps, want }) -> Promise<boolean|null>        (a bar of plain steps, knocked with confirm: E-2)
+//   ui.jukebox(rows) -> Promise<void>                        (the title's sound test: E-6)
 //   ui.status(text | null)                                   (small persistent window, top-right: shop money)
 //   ui.fade('out'|'in', ms = 400, color = 0x000000) / ui.flash(ms = 150, color = 0xffffff) -> Promise<void>
 //   ui.setTextInstant(bool); ui.setAutoAdvance(bool); ui.chooseIndex = 0   (test hooks)
@@ -45,6 +48,9 @@ import CrateBin from '../ui/CrateBin.js';
 import WeldPage from '../ui/WeldPage.js';
 import StatusPage from '../ui/StatusPage.js';
 import GridDrill from '../ui/GridDrill.js';
+import Dial from '../ui/Dial.js';
+import KnockWindow from '../ui/KnockWindow.js';
+import Jukebox from '../ui/Jukebox.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
 import { runPractice } from '../ui/Practice.js';
 import Window from '../ui/Window.js';
@@ -313,6 +319,26 @@ export default class UIScene extends Phaser.Scene {
     const o = { ...opts };
     if (o.text) o.text = expandVars(o.text, services.state);
     return this._runModal(d, () => d.show(o));
+  }
+
+  /** A row of wheels under a label (ui/Dial.js). Resolves with what they spell, or null when it is left alone. */
+  dial(opts = {}) {
+    const o = { ...opts };
+    if (o.label) o.label = expandVars(String(o.label), services.state);
+    const d = new Dial(this, o);
+    return this._runModal(d, () => d.show());
+  }
+
+  /** A bar of plain steps (ui/KnockWindow.js). Resolves true when the knocks fell on `want`, false when not, null when left. */
+  knock(opts = {}) {
+    const k = new KnockWindow(this, opts);
+    return this._runModal(k, () => k.show());
+  }
+
+  /** The JUKEBOX page (ui/Jukebox.js): the songs this machine has heard. Resolves when it is put away. */
+  jukebox(rows) {
+    const page = new Jukebox(this, rows);
+    return this._runModal(page, () => page.show());
   }
 
   /** A member's battle command window over the map, with no fight under it (CS4-19): one command grays, with its reason. */

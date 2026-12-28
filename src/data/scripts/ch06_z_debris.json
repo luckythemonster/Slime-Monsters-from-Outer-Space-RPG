@@ -157,6 +157,7 @@
     { "camera": { "pan": { "x": 160, "y": 112, "ms": 900} } },
     { "face": { "who": "player", "dir": "down" } },
     { "wait": 2000},
+    { "lyric": 6 },
     { "insert": { "equip": ["lucky"]} },
     { "face": { "who": "player", "dir": "left" } },
     { "wait": 1800},

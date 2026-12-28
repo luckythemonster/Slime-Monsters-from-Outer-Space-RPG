@@ -19,6 +19,7 @@ import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { wornBeforeVar } from './Party.js';
 import { EMPTIED, applyCollision, isEmptied } from './Collision.js';
 import { nextChapterEntry } from './Chapters.js';
+import { SECTION_13_SAVES, SECTION_13_SCRIPT, KNOCK_BACK_STEP_MS, countSave } from './Secrets.js';
 import { readMs, wrapWords } from '../ui/theme.js';
 import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 
@@ -30,7 +31,7 @@ export const COMMANDS = new Set([
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
   'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term', 'newsreel', 'clause', 'weld',
-  'read', 'edge', 'songThin',
+  'read', 'edge', 'songThin', 'dial', 'knock',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -507,8 +508,13 @@ export class EventRunner {
     if (arg.wait !== false) await p;
   }
 
-  cmd_face(arg) {
-    const e = this.entity(arg.who || 'player');
+  /**
+   * {"face": {"who", "dir"}} / {"toward": id} / {"away": id}. `"who": "$self"` is the entity whose script this is
+   * (a save point's own save); with no such entity the command goes by.
+   */
+  cmd_face(arg, cmd, ctx) {
+    if (arg.who === '$self' && !(ctx && ctx.entity)) return;
+    const e = arg.who === '$self' ? ctx.entity : this.entity(arg.who || 'player');
     if (arg.toward) e.faceToward(this.entity(arg.toward));
     else if (arg.away) {
       // Turn the back on someone: face toward them, then the opposite way.
@@ -523,8 +529,31 @@ export class EventRunner {
   }
 
   /** {"spawn": {"id", "sprite", "x", "y", "facing", "type": "npc|object", "w", "footprint", "solid"}} */
-  cmd_spawn(def) {
+  cmd_spawn(def, cmd, ctx) {
+    // `"beside": "$self"` (or an entity id): on a free tile next to that entity, not the one the player is on. A
+    // script that runs at any save point cannot name a tile (`secret_section13`).
+    if (def.beside !== undefined) {
+      const { beside, ...rest } = def;
+      const anchor = beside === '$self' ? ((ctx && ctx.entity) || this.entity('player')) : this.entity(beside);
+      const spot = this.freeBeside(anchor);
+      if (!spot) return;
+      this.explore.spawnEntity({ type: 'npc', behavior: 'idle', ...rest, x: spot.x, y: spot.y });
+      return;
+    }
     this.explore.spawnEntity({ type: 'npc', behavior: 'idle', ...def });
+  }
+
+  /** A free tile next to an entity: beside it first (right, then left), then below, then above. Null when it is boxed in. */
+  freeBeside(e) {
+    const p = this.explore.player;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const x = e.tileX + dx, y = e.tileY + dy;
+      if (p && p.tileX === x && p.tileY === y) continue;
+      if ((this.explore.followers || []).some((f) => f.tileX === x && f.tileY === y)) continue;
+      if (typeof this.explore.isBlocked === 'function' && this.explore.isBlocked(x, y, null)) continue;
+      return { x, y };
+    }
+    return null;
   }
 
   cmd_despawn(id) { this.explore.despawnEntity(id); }
@@ -769,6 +798,41 @@ export class EventRunner {
     if (!plate) return;
     const order = typeof this.ui.setlist === 'function' ? await this.ui.setlist(plate) : null;
     writeSetlist(this.state, data, gig, order);
+  }
+
+  /**
+   * {"dial": {"label": "FORM NUMBER", "wheels": 4, "set": "alnum", "to": "vars.dial"}}: a row of wheels (ui/Dial.js).
+   * `set` is `digits`, `letters` (A to Z and a blank) or `alnum` (digits, letters and a dash). What the wheels spell
+   * goes in `to`, and null when the player leaves it alone. Nothing on the dial says what it wants.
+   */
+  async cmd_dial(arg) {
+    const opts = arg && typeof arg === 'object' ? arg : {};
+    const to = opts.to || 'vars.dial';
+    const out = typeof this.ui.dial === 'function' ? await this.ui.dial({ label: opts.label ? this.text(opts.label) : '', wheels: opts.wheels, set: opts.set }) : null;
+    this.state.set(to, out === undefined ? null : out);
+  }
+
+  /**
+   * {"knock": {"steps": 13, "want": [1, 4, 7, 10, 12], "to": "vars.knock"}}: a bar of plain steps, knocked with
+   * confirm (ui/KnockWindow.js). `to` gets true when one bar's knocks fell on `want` and nowhere else, false for any
+   * other knocking, and null when nobody knocked.
+   */
+  async cmd_knock(arg) {
+    const opts = arg && typeof arg === 'object' ? arg : {};
+    // {"knock": {"steps": 13, "play": [1, 4, 7, 10, 12]}}: nobody is asked. The steps are knocked back, at twice the pace.
+    if (Array.isArray(opts.play)) {
+      let prev = 1;
+      for (const step of [...opts.play].map(Number).sort((a, b) => a - b)) {
+        await this.delay((step - prev) * KNOCK_BACK_STEP_MS);
+        prev = step;
+        this.sfx(opts.sfx || 'door');
+      }
+      await this.delay(KNOCK_BACK_STEP_MS * 2);
+      return;
+    }
+    const to = opts.to || 'vars.knock';
+    const out = typeof this.ui.knock === 'function' ? await this.ui.knock({ steps: opts.steps, want: opts.want, sfx: opts.sfx }) : null;
+    this.state.set(to, out === undefined ? null : out);
   }
 
   /** {"caption": "ONE MONTH LATER", "ms": 1800, "style": "tape"|"flyer"} (E8) */
@@ -1135,9 +1199,12 @@ export class EventRunner {
     const newPage = !!this.state.flags.bajonkaPageDue;
     if (newPage) this.state.set('flags.bajonkaPageDue', false);
     if (opts.pages) this.state.set('vars.contractPages', 3 + count + (Number(this.state.vars.bajonkaPages) || 0));
+    // Thirteen in a row, on one page, at one save point, without a step (docs/MANUAL_SECRETS_DESIGN.md "Section 13").
+    const runs = countSave(this.state, { slot, map: this.state.map, at: `${this.state.x},${this.state.y}` });
     this.state.save(slot);
     this.sfx('save');
     await this.toast(newPage ? `Saved to PAGE ${slot}. You initial the new page too. Bajonka sneezes.` : `Saved to PAGE ${slot}. Bajonka sneezes.`);
+    if (runs >= SECTION_13_SAVES && !this.state.flags.section13 && this.scripts[SECTION_13_SCRIPT]) await this.cmd_run(SECTION_13_SCRIPT, {}, ctx);
   }
 
   async cmd_shop(shopId) {

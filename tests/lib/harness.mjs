@@ -320,6 +320,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   const seenIndex = (who, text) => seen.findIndex((l) => l.who === who && l.text.includes(text));
   /** `(top, probe) => key` for the PRACTICE page, and every state of the page the driver saw. */
   let onPractice = null;
+  let onSecret = null;
   const practiceSeen = [];
   /** With instant text a caption is up for a few frames, which a busy machine can miss between two probes. The page keeps a list. */
   const drainCaptions = async () => {
@@ -393,6 +394,11 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       await sleep(40);
     } else if (top.type === 'status') {
       await press('cancel'); // the pause menu's Status page
+    } else if (top.type === 'dial' || top.type === 'knock' || top.type === 'jukebox') {
+      // The manual's secrets (docs/MANUAL_SECRETS_DESIGN.md): a driver that has not read the booklet leaves them be.
+      // One that has (tests/secrets.mjs) answers through `onSecret(top, p)`, which returns true when it did.
+      if (top.state === 'open' && !(onSecret && await onSecret(top, p))) await press('cancel');
+      await sleep(40);
     } else if (top.type === 'practice') {
       // The PRACTICE page: the test's brain names one key at a time; with no brain the page is closed.
       if (top.state === 'open') { practiceSeen.push({ member: top.member, chops: top.chops, cell: top.cell, rows: top.rows, branches: top.branches, help: top.help }); await press(onPractice ? onPractice(top, p) : 'cancel'); }
@@ -689,6 +695,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
     ev, probe, press, shot, screenshots, uiPlan, menus, seen, cards, inserts, seenLine, seenIndex, battleLog, drive, driveIdle, handleUi, walk, goTo, interact, fight, at, pos, boot, title,
     set onBattleMenu(fn) { onBattleMenu = fn; },
     set onPractice(fn) { onPractice = fn; },
+    set onSecret(fn) { onSecret = fn; },
     /** Forget the last battle decision: the next command window is new even when it looks like the last fight's. */
     resetPlan() { plan = null; },
     practiceSeen,

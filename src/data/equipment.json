@@ -50,5 +50,6 @@
   "salvaged_synth": { "name": "Salvaged Synth", "slot": "instrument", "who": ["phoenix"], "freq": "NOISE", "transposed": 75, "bonus": { "atk": 17 }, "price": 0, "desc": "Mark I. Half of it is a door. ATK +17, NOISE.", "weld": { "mark": 1, "next": "salvaged_synth_ii", "cost": 16 } },
   "salvaged_synth_ii": { "name": "Salvaged Synth II", "slot": "instrument", "who": ["phoenix"], "freq": "NOISE", "transposed": 75, "bonus": { "atk": 19 }, "price": 0, "desc": "Mark II. The door has a handle now. ATK +19, NOISE.", "stickers": 2, "weld": { "mark": 2 } },
   "hubcap_guitar": { "name": "Hubcap Guitar", "slot": "instrument", "who": ["lucky"], "freq": "HIGH", "bonus": { "atk": 17 }, "price": 0, "desc": "Mark I. A tab, a neck, eight strings, two bombs and a hubcap. ATK +17, HIGH.", "weld": { "mark": 1, "next": "hubcap_guitar_ii", "cost": 16 } },
-  "hubcap_guitar_ii": { "name": "Hubcap Guitar II", "slot": "instrument", "who": ["lucky"], "freq": "HIGH", "bonus": { "atk": 19 }, "price": 0, "desc": "Mark II. It holds a tune if you ask. ATK +19, HIGH.", "stickers": 2, "weld": { "mark": 2 } }
+  "hubcap_guitar_ii": { "name": "Hubcap Guitar II", "slot": "instrument", "who": ["lucky"], "freq": "HIGH", "bonus": { "atk": 19 }, "price": 0, "desc": "Mark II. It holds a tune if you ask. ATK +19, HIGH.", "stickers": 2, "weld": { "mark": 2 } },
+  "sticker_nobody_driving": { "name": "NOBODY IS DRIVING", "slot": "sticker", "bonus": { "spd": 2 }, "price": 0, "desc": "Off a dashboard. It goes where it is going. SPD +2." }
 }
