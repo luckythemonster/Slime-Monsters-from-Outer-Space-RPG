@@ -13,7 +13,7 @@ import { expandVars } from './TextVars.js';
 import { runShop } from './Shop.js';
 import { firstUnsigned, slotRows } from './SaveSlots.js';
 import * as Deadline from './Deadline.js';
-import { addPart, canWeld, partName, plug } from './Weld.js';
+import { addPart, canWeld, partName, plug, weldFree } from './Weld.js';
 import { benchFlag, fieldStatusVar, fieldSheetVar } from './battle/setup.js';
 import { wornBeforeVar } from './Party.js';
 import { EMPTIED, applyCollision, isEmptied } from './Collision.js';
@@ -660,6 +660,12 @@ export class EventRunner {
   async cmd_weld(arg) {
     if (typeof this.ui.weld !== 'function') return;
     const opts = arg && typeof arg === 'object' ? arg : {};
+    // On the house: whatever that member is holding goes up a mark, with nothing taken for it.
+    if (opts.mark) {
+      const piece = weldFree(this.state, this.state.party.equipment, opts.mark);
+      if (piece) await this.toast(`${this.state.party.equipment[piece].name}. Mark ${'I'.repeat(this.state.party.equipment[piece].weld.mark)}.`);
+      return;
+    }
     const made = await this.ui.weld({ guided: opts.guided || null });
     if (!made) return;
     this.state.set('flags.ch07_cleanJoint', made.clean);

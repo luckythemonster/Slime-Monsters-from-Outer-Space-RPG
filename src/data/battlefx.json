@@ -55,6 +55,11 @@
       {"do": "throw", "art": "stick", "arc": 20, "spin": 2, "ms": 200},
       {"do": "ring", "color": "light", "r0": 2, "r1": 14, "ms": 130, "with": true},
       {"do": "burst", "color": ["light", "yellow"], "n": 6, "speed": 45, "ms": 150}
+    ],
+    "shannon": [
+      {"do": "prop", "at": "target", "art": "clipboard", "dy": -10, "tap": 2, "ms": 240},
+      {"do": "sfx", "name": "table_clack", "volume": 0.5, "with": true},
+      {"do": "ring", "color": "white", "r0": 2, "r1": 14, "ms": 130}
     ]
   },
   "band": {
@@ -250,6 +255,22 @@
       {"do": "body", "move": "spin", "n": 2, "ms": 300, "with": true},
       {"do": "orbit", "art": ["note", "metronome"], "n": 4, "rx": 20, "ms": 360, "with": true},
       {"do": "text", "at": "actor", "text": "7/8", "color": "yellow", "dy": -20, "ms": 320}
+    ],
+    "cyan": [
+      {"do": "sweep", "at": "actor", "color": "cyan", "core": "white", "ms": 240, "with": true},
+      {"do": "ring", "at": "actor", "color": "cyan", "r0": 4, "r1": 22, "ms": 260}
+    ],
+    "block_the_scene": [
+      {"do": "prop", "at": "actor", "art": "clipboard", "dx": 12, "tap": 2, "ms": 240},
+      {"do": "sfx", "name": "table_clack", "volume": 0.5, "with": true},
+      {"do": "text", "at": "actor", "text": "PLACES", "color": "yellow", "dy": -20, "ms": 360, "with": true},
+      {"do": "sweep", "of": "stage", "color": "white", "ms": 300}
+    ],
+    "projection": [
+      {"do": "body", "move": "lean", "px": 4, "ms": 300, "with": true},
+      {"do": "waves", "color": ["white", "light", "yellow"], "n": 3, "ms": 280, "gap": 70, "r0": 6, "r1": 26, "w": 3},
+      {"do": "text", "text": "A LIE", "color": "yellow", "ms": 360, "with": true},
+      {"do": "burst", "color": ["white", "yellow"], "n": 9, "speed": 70, "ms": 200}
     ],
     "officially": [
       {"do": "prop", "at": "actor", "art": "gavel", "dx": -12, "tap": 2, "ms": 220},
@@ -1716,7 +1737,7 @@
         {"do": "lunge", "wind": 140, "ms": 200, "arc": 0, "then": [{"do": "shake", "px": 3, "ms": 160, "with": true}, {"do": "burst", "color": ["gray", "light"], "n": 7, "speed": 45, "ms": 220}], "back": 220}
       ],
       "backup": [
-        {"do": "waves", "color": ["red", "blue", "red"], "n": 3, "gap": 120, "ms": 260, "r1": 20}
+        {"do": "waves", "color": ["red", "cyan", "red"], "n": 3, "gap": 120, "ms": 260, "r1": 20}
       ]
     },
     "tow_drone": {
@@ -2061,6 +2082,32 @@
             {"do": "toss", "px": 150, "spin": 3, "ms": 620, "land": false},
             {"do": "body", "who": "target", "move": "shake", "px": 3, "n": 3, "ms": 200},
             {"do": "sfx", "name": "crash_big", "volume": 0.6, "with": true},
+            {"do": "rubber", "shape": "pancake", "ms": 420}
+          ]
+        ]
+      ],
+      "shannon": [
+        [
+          [
+            {"do": "sfx", "name": "table_clack", "volume": 0.6, "with": true},
+            {"do": "rubber", "shape": "stretch", "ms": 220, "who": "actor", "with": true},
+            {"do": "crush", "art": "clipboard", "sfx": "table_clack", "scale": 2, "volume": 0.7, "warn": 120, "ms": 120, "then": [{"do": "burst", "art": "star_small", "n": 5, "speed": 70, "ms": 260}]},
+            {"do": "rubber", "shape": "squash", "ms": 220}
+          ]
+        ],
+        [
+          [
+            {"do": "sfx", "name": "table_clack", "volume": 0.7, "with": true},
+            {"do": "crush", "art": "clipboard", "sfx": "thud", "scale": 2, "volume": 0.8, "warn": 140, "ms": 130, "then": [{"do": "text", "text": "TAKE ONE", "px": 8, "color": "yellow", "ms": 420, "with": true}]},
+            {"do": "rubber", "shape": "accordion", "ms": 380}
+          ]
+        ],
+        [
+          [
+            {"do": "sfx", "name": "table_clack", "volume": 0.8, "with": true},
+            {"do": "crush", "art": "clipboard", "sfx": "thud", "scale": 2, "volume": 0.8, "warn": 40, "ms": 90, "hold": 10, "flat": 90},
+            {"do": "text", "text": "TAKE TWO", "px": 8, "color": "yellow", "ms": 260, "with": true},
+            {"do": "crush", "art": "clipboard", "sfx": "crash_big", "scale": 3, "volume": 0.8, "warn": 160, "hold": 220, "px": 5, "then": [{"do": "text", "text": "CUT", "px": 16, "color": "yellow", "ms": 420, "dy": -26, "with": true}]},
             {"do": "rubber", "shape": "pancake", "ms": 420}
           ]
         ]

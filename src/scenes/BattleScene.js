@@ -1062,6 +1062,20 @@ export default class BattleScene extends Phaser.Scene {
           if (!second) continue;
           return { cmd: 'riff', riff: e.id, target: t, swap: [first.id, second.id] };
         }
+        // Block the Scene: who goes on first, then who, until only one name is left.
+        if (e.blockOrder) {
+          const said = [];
+          let left = m.living('party');
+          let out = false;
+          while (left.length > 1) {
+            const who = await this.hud.listMenu(left.map((c) => ({ id: c.uid, kind: 'riff', label: c.name, right: `${said.length + 1}`, desc: said.length ? 'And then?' : 'Who goes on first?' })));
+            if (!who) { out = true; break; }
+            said.push(who.id);
+            left = left.filter((c) => c.uid !== who.id);
+          }
+          if (out) continue;
+          return { cmd: 'riff', riff: e.id, target: t, order: [...said, ...left.map((c) => c.uid)] };
+        }
         // A timed riff waits for one more confirm, and the press is judged against the crash.
         if (e.timed) {
           this.lastJudge = null;
@@ -1824,6 +1838,13 @@ export default class BattleScene extends Phaser.Scene {
       case 'transform':
         await this.transform(ev);
         break;
+      case 'stance': {
+        // CYAN, on or off: the sheet, the face and the color of the TOON label.
+        const v = this.actors.get(ev.who);
+        if (v) { this.applySheet(v, this.resolveSheet(v.c)); this.sfx('slime_pop'); if (v.c.ko) this.showKoFrame(v); }
+        this.hud.setMeter(m.meter, m.toonLevel, { beige: ev.beige });
+        break;
+      }
       case 'mood': {
         // Lucky's palette as HUD: the mood sheet (lucky_battle_rage …) or its overworld variant
         // (lucky_rage …) when present; never a tint. Calm restores the base battle sheet.

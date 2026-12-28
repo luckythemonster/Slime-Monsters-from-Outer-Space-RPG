@@ -194,3 +194,13 @@ export function weld(state, equipment, who) {
   state.party.equip(who, row.next);
   return row.next;
 }
+
+/** The same, on the house and in the story (`{"weld": {"mark": "phoenix"}}`). Returns the new piece's id, or null. */
+export function weldFree(state, equipment, who) {
+  const m = state.party.get(who);
+  const eq = m && m.equip.instrument ? equipment[m.equip.instrument] : null;
+  const next = eq && eq.weld && eq.weld.next;
+  if (!next) return null;
+  state.party.equip(who, next);
+  return next;
+}

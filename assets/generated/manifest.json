@@ -30427,6 +30427,14 @@
     "layerOf": "phoenix_battle",
     "anims": []
   },
+  "phoenix_battle__salvaged_synth": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
   "phoenix_battle__smoker_cab": {
     "type": "spritesheet",
     "frameWidth": 32,

@@ -92,7 +92,7 @@
       },
       "stances": {
         "cyan": {
-          "flag": "cyan", "sheet": "phoenix_cyan", "battleSheet": "phoenix_cyan_battle", "portrait": "phoenix_cyan",
+          "flag": "cyan", "toggle": "ch07_cyanToggle", "sheet": "phoenix_cyan", "battleSheet": "phoenix_cyan_battle", "portrait": "phoenix_cyan",
           "dmgPct": 25, "hit100": true, "noCrit": true, "halvesToon": true, "beige": true,
           "locks": [
             { "branch": "brain", "reason": "Not required at this time." },
@@ -109,7 +109,8 @@
         "deadpan",
         "drone_note",
         "rent_is_due",
-        "action_item"
+        "action_item",
+        "cyan"
       ],
       "syncs": [
         "shared_aura",
@@ -435,6 +436,33 @@
         "wearLine": "There was no turtleneck in his size. There was no size.",
         "noSync": "The slime has not met him yet",
         "noSyncUntil": "splatter"
+      },
+      "onJoin": null
+    },
+    "shannon": {
+      "name": "Shannon",
+      "blip": "A3",
+      "sprite": "shannon",
+      "portrait": "shannon",
+      "battleSprite": "shannon_battle",
+      "levelFrom": "lucky",
+      "noEquip": "She brought her own.",
+      "stats": { "hp": 40, "amp": 10, "atk": 8, "def": 5, "spd": 9, "lck": 8 },
+      "growth": { "hp": 6, "amp": 1, "atk": 2, "def": 1.3, "spd": 0.5, "lck": 0.4 },
+      "equip": {
+        "instrument": null,
+        "rig": null,
+        "wear": null,
+        "sticker": null
+      },
+      "freq": "PHYS",
+      "riffs": [
+        "block_the_scene",
+        "projection"
+      ],
+      "syncs": [],
+      "traits": {
+        "noSync": "She is reading in. That is all."
       },
       "onJoin": null
     }

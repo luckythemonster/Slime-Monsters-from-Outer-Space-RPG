@@ -13,7 +13,7 @@
     "crackly_boost": { "name": "Crackly Boost", "parts": ["transistor", "cap"], "fx": { "atk": 5, "crackle": 10 }, "desc": "ATK +5. One riff in ten: OUT OF TUNE." },
     "preamp": { "name": "Preamp", "parts": ["transistor", "cap", "pot"], "fx": { "amp": 6 }, "desc": "+6 AMP." },
     "fuzz": { "name": "Fuzz", "parts": ["transistor", "transistor", "pot"], "fx": { "riffPct": 12, "missPct": 5 }, "desc": "Riffs +12%. 5% less likely to hit." },
-    "germanium_fuzz": { "name": "Germanium Fuzz", "parts": ["old_transistor", "transistor", "pot"], "fx": { "riffPct": 5, "warmPct": 20, "warmRounds": 3 }, "desc": "Riffs +20% for three rounds, then +5%. It gets warm." },
+    "germanium_fuzz": { "name": "Germanium Fuzz", "parts": ["old_transistor", "transistor", "pot"], "fx": { "riffPct": 5, "warmPct": 15, "warmRounds": 3 }, "desc": "Riffs +20% for three rounds, then +5%. It gets warm." },
     "octave_fuzz": { "name": "Octave Fuzz", "parts": ["diode", "diode", "transistor"], "fx": { "riffPct": 8, "octave": true }, "desc": "Riffs +8%, and they count as HIGH too." },
     "overdrive": { "name": "Overdrive", "parts": ["diode", "transistor", "pot"], "fx": { "riffPct": 8 }, "desc": "Riffs +8%." },
     "transparent_overdrive": { "name": "Transparent Overdrive", "short": "Transparent OD", "parts": ["diode", "transistor", "cap"], "fx": { "riffPct": 8 }, "desc": "Riffs +8%. You can't hear it." },

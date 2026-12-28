@@ -10,6 +10,7 @@ import { meterCarryover } from './formulas.js';
 import { BATTLE_SCRIPTS } from './scripts/index.js';
 import { noteShow } from '../Zine.js';
 import { ensureCovers, learnCover } from '../Covers.js';
+import { chainOf, chainFx, notePlayed } from '../Weld.js';
 import { STAT_KEYS, EQUIP_SLOTS, levelStats } from '../Party.js';
 
 // The stat list and the level→base-stats rule live in Party.js (one source of truth); re-exported
@@ -105,6 +106,32 @@ function bareHands(def, equip) {
   return { sprite: def.bareSheet, moodSheets: Object.fromEntries(moods.map((m) => [m, `${def.bareSheet}_${m}`])) };
 }
 
+/**
+ * A stance the player can turn on and off in a fight (CYAN, from the armory door on): `toggle` on the stance names the flag
+ * that gives it. The seed carries every field the stance would change, and the model swaps the two sets.
+ */
+function carryStance(seed, def, flags) {
+  if (seed.stance) return;
+  const found = Object.entries((def && def.stances) || {}).find(([, s]) => s.toggle && flags && flags[s.toggle]);
+  if (!found) return;
+  const on = { ...seed };
+  takeStance(on, { stances: { [found[0]]: { ...found[1], flag: 'on' } } }, { on: true });
+  const keys = ['stance', 'sprite', 'mapSprite', 'moodSheets', 'portrait', 'dmgPct', 'hit100', 'noCrit', 'halvesToon', 'beige', 'locks'];
+  seed.otherStance = Object.fromEntries(keys.map((k) => [k, on[k] ?? null]));
+}
+
+/** What is on a member's board, worked out for one fight. A pedal that works wrong picks its circuit here, every night. */
+function plugIn(seed, state, data, rng) {
+  if (!data.circuits) return;
+  const chain = chainOf(state, seed.id);
+  if (!chain.some(Boolean)) return;
+  const fx = chainFx(data, chain, (ids) => rng.pick(ids));
+  seed.pedals = fx;
+  seed.atk += fx.atk;
+  seed.maxAmp += fx.amp;
+  seed.amp += fx.amp;
+}
+
 /** Put a seed in its stance, when the save has one for it. */
 function takeStance(seed, def, flags) {
   const s = stanceOf(def, flags);
@@ -181,6 +208,8 @@ export function buildBattle({ state, data, encounterId, encounter = null, rng = 
   // AI for this fight only (Warner in the Riot Solo), `minHp` floors their HP.
   for (const seed of party) {
     takeStance(seed, (data.characters || {})[seed.id], state.flags);
+    carryStance(seed, (data.characters || {})[seed.id], state.flags);
+    plugIn(seed, state, data, rng);
     if ((enc.auto || []).includes(seed.id)) { seed.auto = true; seed.controllable = false; }
     if (enc.minHp && enc.minHp[seed.id] !== undefined) seed.minHp = enc.minHp[seed.id];
     // A riff an encounter lends for the length of the fight (HEAVIER RIFF, in the Sludge Duel): first in the list.
@@ -244,9 +273,11 @@ export function applyResults(state, model) {
     }
     if (!m) continue;
     m.hp = c.ko ? 0 : Math.max(1, c.hp);
-    m.amp = c.amp;
+    m.amp = c.pedals && c.pedals.amp ? Math.min(c.amp, party.stats(c.id).maxAmp) : c.amp;
     m.status = c.ko ? ['KO'] : [];
   }
+  // Whatever was plugged in has been played, so it has a name now (engine/Weld.js).
+  const heard = notePlayed(state, model.party().filter((c) => c.pedals).map((c) => c.id));
   // The number Lucky pockets (docs/chapters/CH02_BRIEF.md "It's a number"): the best GUITAR SWING the player has landed.
   if (model.bestSwing > (state.vars.bestSwing || 0)) state.set('vars.bestSwing', model.bestSwing);
   for (const id of model.itemsUsed) state.inventory.remove(id, 1);
@@ -262,7 +293,7 @@ export function applyResults(state, model) {
     encounterId: model.encounterId, enemies: (model.combatants || []).filter((c) => c.side === 'enemy').map((c) => c.id),
     result, down: model.party().filter((c) => !c.guest && c.ko).length, cuesHit: (model.stats || {}).cuesHit || 0, cuesMissed: (model.stats || {}).cuesMissed || 0,
   });
-  const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed], ringing: ringsAfter(state, model) };
+  const summary = { result, xp: 0, money: 0, drops: [], levelups: [], itemsUsed: [...model.itemsUsed], ringing: ringsAfter(state, model), heard };
   // A cover (engine/Covers.js): beating the act it comes from teaches it.
   if (result === 'win') {
     const cover = learnCover(state, model.data.riffs, model.encounterId);

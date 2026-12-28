@@ -430,12 +430,13 @@ export default class MenuScene extends Phaser.Scene {
     const eq = p.equipment;
     const inv = this.state.inventory;
     const { name } = p.def(m.id);
-    let note = '';
+    let note = p.def(m.id).noEquip || '';
     while (!this.closed) {
       this.drawStats(m);
       const si = await this.list('slot', this.slotRows(m), 1, { x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, note });
       if (this.closed || si < 0) return;
       const slot = EQUIP_SLOTS[si];
+      if (p.def(m.id).noEquip) { note = p.def(m.id).noEquip; continue; }
       const { flags } = this.state;
       const cur = m.equip[slot] ? eq[m.equip[slot]] : null;
       if (cur && isLocked(cur, flags)) { note = `${cur.name} stays on. It is not up for discussion.`; continue; }
