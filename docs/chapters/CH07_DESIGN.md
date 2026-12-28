@@ -448,7 +448,8 @@ On NORMAL, Terms costs 43% of the party's HP, in about four rounds. Neither row 
 
 ### `ch07_scene_study` SCENE STUDY (optional)
 
-Three drones on three taped marks. Shannon does not fight. She blocks. The slip beside the SETLIST has three names on
+Three drones on three taped marks. They are borrowed and pull their punches: three quarters of a Salvage Drone's ATK.
+Shannon does not fight. She blocks. The slip beside the SETLIST has three names on
 it, in an order she picks from the save's seed: "DIEGO. PHOENIX. LUCKY."
 
 - An enemy knocked out by the next name on the slip stays down. Knocked out by anybody else, it gets up at a third of its

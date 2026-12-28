@@ -181,6 +181,15 @@ async function main() {
     if (q.snap.map !== map) throw new Error(`${label}: still on ${q.snap.map} at ${JSON.stringify(pos(q))}`);
     return q;
   };
+  /** Everybody on the map who is drawn, by whose body it is: nobody is in two places. */
+  const twice = () => ev(() => {
+    const ex = window.__slime.explore(); const n = {};
+    for (const e of new Set([...ex.entities.values(), ...ex.followers])) {
+      const who = ['phoenix', 'diego', 'sticky', 'shannon'].find((b) => String(e.sheet).split('__')[0].split('_')[0] === b);
+      if (who && e.active && e.visible) n[who] = (n[who] || 0) + 1;
+    }
+    return Object.entries(n).filter(([, c]) => c > 1).map(([w]) => w).join();
+  });
   /** The dice are not seeded. A fight can leave somebody down, and a player would rest before the next one. */
   const rest = async (after) => {
     const down = await ev(() => { const s = window.__slime.state.party; const ids = s.members.filter((m) => m.hp <= 0).map((m) => m.id); s.healAll(); return ids; });
@@ -227,6 +236,7 @@ async function main() {
     check('1 the chapter opens in the field', on(p, 'ch07_field') && seenLine('shannon', 'Now block the scene.') && seenLine('lucky', "We're finding Laserstein."), pos(p));
     check('1 the comic says the line first', seenIndex('lucky', "We're finding Laserstein.") < seenIndex('shannon', 'Now block the scene.'));
     check('1 Sticky tries, and it falls off', seenLine('narrator', 'It falls off.') && seenLine('phoenix', 'trying to make you one'));
+    check('1 nobody is in two places (1)', (await twice()) === '', await twice());
 
     // ==== the first clause ====================================================================================
     p = await goTo(20, 18, 'a few steps');
@@ -247,6 +257,7 @@ async function main() {
     p = await goTo(37, 15, 'over the sentence');
     p = await driveIdle('across');
     check('4 they walked on it', F(p).ch07_across === true && seenLine('phoenix', 'we just walked on a sentence') && pos(p).x >= 36, pos(p));
+    check('4 nobody is in two places (2)', (await twice()) === '', await twice());
 
     // ==== the door, too early =================================================================================
     await goTo(44, 15, 'the door, early');
@@ -257,6 +268,7 @@ async function main() {
     await goTo(20, 14, 'back to the forge');
     p = await touch('sticky_forge', 'the drawing', { until: (q) => idleOnMap(q) && F(q).ch07_list === true });
     check('6 four arrows and a circle', has(p.snap, 'tab_guitar') && seenLine('diego', "What's the circle, man?") && seenLine('phoenix', 'know it when we see it'));
+    check('6 nobody is in two places (3)', (await twice()) === '', await twice());
 
     }
     p = await driveIdle('on the map');
@@ -268,6 +280,7 @@ async function main() {
     await goTo(21, 4, 'over to the bar');
     p = await touch('neck', 'the neck', { until: (q) => idleOnMap(q) && F(q).ch07_neck === true && q.scene === 'Explore', timeout: 240000 });
     check('7 the neck, and nobody else has it', has(p.snap, 'osmium_neck') && seenLine('salvage_drone', 'ITEM: ONE BAR, OSMIUM'));
+    check('7 nobody is in two places (4)', (await twice()) === '', await twice());
     await rest('the tow fight');
     levels.neck = member(p.snap, 'lucky').level;
 
@@ -391,11 +404,13 @@ async function main() {
     p = await drive('the four notes begin', (q) => idleOnMap(q) && F(q).ch07_notesOn === true, { timeout: 120000 });
     check('15 nothing for anybody to do', seenLine('narrator', 'There is nothing for anybody to do.') && seenLine('diego', "That's a song, man.") && p.music === 'ch07_four_notes', p.music);
     check('15 Phoenix is on the couch', F(p).bench_phoenix === true && !!ent(p, 'phoenix_couch'));
+    check('15 nobody is in two places (5)', (await twice()) === '', await twice());
     p = await touch('phoenix_couch', 'sit with them', { until: (q) => idleOnMap(q) && F(q).ch07_fourNotes === true });
     v = await vars();
     check('15 it stops after the fourth', seenLine('narrator', 'where a fifth one should be') && seenLine('phoenix', "that's all there is"));
     check('15 one line on the lyric sheet, and it is one of Lucky\'s', cards.some((c) => c.type === 'lyrics' && c.chapter === 7) && v.lyrics && Number.isInteger(v.lyrics.ch7), v.lyrics);
     check('15 FOUR NOTES is Phoenix\'s', member(p.snap, 'phoenix') && (await ev(() => window.__slime.state.party.get('phoenix').nodes)).includes('four_notes') && !F(p).bench_phoenix);
+    check('15 nobody is in two places (6)', (await twice()) === '', await twice());
 
     // ==== SCENE STUDY =========================================================================================
     await ev(() => window.__slime.state.party.healAll());

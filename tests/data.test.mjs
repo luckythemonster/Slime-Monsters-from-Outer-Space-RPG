@@ -1497,6 +1497,15 @@ group('the NEXT line', (check) => {
       check(e.at === undefined || (Array.isArray(e.at) && e.at[0] >= 0 && e.at[0] < w && e.at[1] >= 0 && e.at[1] < h), `map ${id}: next[${i}].at is on the map`);
     }
   }
+  // Nobody is in two places: an NPC drawn as one of the band says who it is, so the follower is put away (`member`).
+  for (const [id, m] of Object.entries(maps)) {
+    if (m.followers === false || id.startsWith('dev_')) continue;
+    for (const e of m.entities || []) {
+      const who = ['phoenix', 'diego', 'sticky', 'warner', 'shannon'].find((n) => e.sprite === n || String(e.sprite).startsWith(`${n}_`));
+      if (!who || e.id === who) continue;
+      check(e.member === who, `map ${id}: ${e.id} is ${who}, and says so ("member")`);
+    }
+  }
   // Chapter 4's spine: wherever the band can stand on the festival maps, the line says where to go next.
   const shows = (mapId, flags) => {
     const s = new GameState({ characters, items, equipment, start }, null).newGame();

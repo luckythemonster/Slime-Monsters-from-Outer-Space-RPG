@@ -400,6 +400,7 @@
     },
     {
       "id": "warner_asleep",
+      "member": "warner",
       "type": "npc",
       "sprite": "warner",
       "x": 4,
