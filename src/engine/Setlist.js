@@ -20,7 +20,7 @@ export function plateFor(data, gig) {
   const d = defs(data);
   const g = d.gigs && d.gigs[gig];
   if (!g) return null;
-  const songs = g.songs.filter((id) => d.songs && d.songs[id]).map((id) => ({ id, title: d.songs[id].title, short: d.songs[id].short || d.songs[id].title.toUpperCase(), tag: d.songs[id].tag }));
+  const songs = g.songs.filter((id) => d.songs && d.songs[id]).map((id) => ({ id, title: d.songs[id].title, short: d.songs[id].short || d.songs[id].title.toUpperCase(), tag: d.songs[id].tag, does: d.songs[id].does || '' }));
   const count = Math.min(g.count || songs.length, songs.length);
   const opener = songs.some((s) => s.id === g.opener) ? g.opener : null;
   return { gig, name: g.name || '', count, opener, songs };
@@ -55,7 +55,7 @@ export function setlistOf(vars, data, gig) {
   const d = defs(data);
   const order = vars && vars.setlist && vars.setlist[gig];
   if (!Array.isArray(order) || !d.songs) return [];
-  return order.filter((id) => d.songs[id]).map((id) => ({ id, title: d.songs[id].title, tag: d.songs[id].tag, line: d.songs[id].line, effect: { ...(d.songs[id].effect || {}) } }));
+  return order.filter((id) => d.songs[id]).map((id) => ({ id, title: d.songs[id].title, tag: d.songs[id].tag, line: d.songs[id].line, stage: d.songs[id].stage || null, effect: { ...(d.songs[id].effect || {}) } }));
 }
 
 /** The song a round is, counted from 1, or null after the last one. */

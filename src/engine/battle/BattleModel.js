@@ -1089,7 +1089,7 @@ export class BattleModel {
     this.emit({ type: 'round', n: this.round });
     this.emit({ type: 'setlist', order: this.getTurnOrder() });
     if (this.song) {
-      this.emit({ type: 'song', id: this.song.id, title: this.song.title, n: this.round, of: this.songs.length });
+      this.emit({ type: 'song', id: this.song.id, title: this.song.title, n: this.round, of: this.songs.length, stage: this.song.stage || null });
       if (this.song.line) this.text(this.song.line);
       if (this.song.effect.toon) this.addToon(this.song.effect.toon, 'song');
     }

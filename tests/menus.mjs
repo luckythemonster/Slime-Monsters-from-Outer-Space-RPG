@@ -381,6 +381,11 @@ async function main() {
     await plate('ch04_great_big_thing');
     p = await until('the plate', (q) => q.top && q.top.type === 'setlist' && q.top.state === 'open');
     check('P the Main Stage: six songs, four to a plate, nothing on it yet', p.top.songs.length === 6 && p.top.count === 4 && p.top.order.length === 0 && p.top.on === 'monsters', p.top);
+    check('P the song under the pen is named the way Lucky names it', p.top.note === 'THE ONE ABOUT US', p.top);
+    p = await key('ArrowUp');
+    check('P and so is the last one', p.top.on === 'vanguard' && p.top.note === 'THE ONE THAT SOUNDS LIKE A NEUROLOGICAL DISORDER', p.top);
+    await shot('menus_setlist_pen');
+    p = await key('ArrowDown');
     p = await key('KeyX');
     check('P it cannot be put away empty', p.top && p.top.type === 'setlist' && p.top.state === 'open', p.top);
     p = await key('ArrowDown', 3);

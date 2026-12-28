@@ -274,16 +274,22 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   - Chapter 6 and Chapters 8 to 10: not written yet.
 - **The setlist.** *(canon, Lucky: the songs carry the real band's titles, and these seven are them.)* Monsters,
   The Eclipse of Liberation, Red Star Vanguard, Vermis Aeternus, Inflation, Spud Nothin', They Came from the Sky!
-  Before a gig the player orders three or four of them on a paper plate. Each song changes its round: the fast
-  one, the long one, the one nobody has practiced. Monsters is the song the band opens with in Chapter 2, and They
-  Came from the Sky! is the one Chapter 12 ends on, so it is not on a plate before then. Two of the titles are also
-  the names of the two sides of the war. Nobody in the band remarks on it. Which song does what, and the numbers,
-  are proposal.
+  Before a gig the player orders three or four of them on a paper plate. Each song changes its round. Monsters is
+  the song the band opens with in Chapter 2, and They Came from the Sky! is the one Chapter 12 ends on, so it is
+  not on a plate before then. Two of the titles are also the names of the two sides of the war. Nobody in the band
+  remarks on it. What Lucky calls each song is canon *(canon, Lucky)*: Monsters is the one about us. Inflation is
+  the irreverent one. Vermis Aeternus is the one that doesn't end. Spud Nothin' is the one that rocks. The Eclipse
+  of Liberation is the one that thrashes. Red Star Vanguard is the one that sounds like a neurological disorder.
+  What each does to its round, and the numbers, are proposal.
+  The eternal worm *(canon, Lucky)*: Vermis Aeternus is about it. It is the torus-shaped worm that eternally
+  digests the universe to create the illusion of time. It makes an appearance. As built, it turns behind the band
+  for the round Vermis Aeternus is played, a ring with its mouth on its own tail, and it is gone when the song is.
+  Nobody on stage looks at it and nobody says what it is *(new)*. Where else it appears is open.
   As built: a song is a round. Round 1 is the first song on the plate, round 2 the second, and after the last
-  song the rounds are plain. Monsters is the one they know: Toon +6. Inflation is the fast one: the band plays
-  before anybody. Vermis Aeternus is the long one: 3 AMP back to everyone at the end. Spud Nothin' is the one
-  nobody has practiced: the band deals 15% less and Toon +10. The Eclipse of Liberation is the slow one: the band
-  plays last and deals 15% more. Red Star Vanguard is the one they sing: the band takes 20% less. The band has
+  song the rounds are plain. The page shows Lucky's name for the song under the pen, and what it does. Monsters:
+  Toon +6. Inflation: Toon +10, and the band deals 15% less. Vermis Aeternus: 3 AMP back to everyone at the end.
+  Spud Nothin': the band deals 15% more. The Eclipse of Liberation: the band plays before anybody. Red Star
+  Vanguard: the band plays last and takes 20% less. The band has
   the first three in Chapters 1 and 2, three to a plate, and all six from Chapter 4, four to a plate. Disc 1 has
   four plates: Palmer's, the Barn, where Monsters is on the plate already, the Side Stage and the Main Stage.
   Zerkel Pit has none, since the band has no set yet. The Dome, the judges' table and the roof have none: none

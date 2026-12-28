@@ -5403,22 +5403,23 @@ group('the setlist', (check) => {
   // No plate: plain.
   const plain = gig(null); plain.start();
   check(plain.songs.length === 0 && plain.song === null && ofType(plain, 'song').length === 0, 'a fight with no plate plays no songs');
-  // The one they know: Toon at the top of its round.
-  const a = gig(['monsters', 'inflation', 'vermis']); a.start();
+  // The one about us: Toon at the top of its round.
+  const a = gig(['monsters', 'eclipse', 'vermis']); a.start();
   check(a.song.id === 'monsters' && a.meter === plain.meter + setlist.songs.monsters.effect.toon && textsOf(a).includes(setlist.songs.monsters.line), 'round 1 is the first song: Monsters, and the Toon it brings');
   check(ofType(a, 'song')[0].n === 1 && ofType(a, 'song')[0].of === 3, 'the round says which song it is');
-  // The fast one: the band is in first, whatever it rolled.
+  // The one that thrashes: the band is in first, whatever it rolled.
   toRound(a, 2, tune);
   const order2 = a.getTurnOrder().map((t) => sideOf(a, t.uid || t));
-  check(a.song.id === 'inflation' && order2.indexOf('enemy') > order2.lastIndexOf('party'), 'round 2 is Inflation: the band plays before anybody');
-  // The long one: AMP comes back at the end of its round.
+  check(a.song.id === 'eclipse' && order2.indexOf('enemy') > order2.lastIndexOf('party'), 'round 2 is The Eclipse of Liberation: the band plays before anybody');
+  // The one that doesn't end: AMP comes back at the end of its round.
   toRound(a, 3, tune);
   for (const c of a.party()) c.amp = 0;
   const before = a.party().map((c) => c.amp);
   toRound(a, 4, tune);
   check(a.party().every((c, i) => c.amp >= before[i] + setlist.songs.vermis.effect.amp), 'round 3 is Vermis Aeternus: AMP comes back when it ends');
+  check(ofType(a, 'song')[2].stage === 'worm' && !ofType(a, 'song')[0].stage, 'the eternal worm turns behind Vermis Aeternus, and behind nothing else');
   check(a.song === null && ofType(a, 'song').length === 3, 'round 4 has no song: the set is over and the rounds are plain');
-  // What the band deals: the slow one hits harder, the one nobody practiced hits softer.
+  // What the band deals: the one that rocks hits harder, the irreverent one hits softer.
   const dealt = (order) => {
     const m = gig(order, { rng: zeroRng, party: [seed('lucky', 10)] });
     const t = playUntil(m, (mm, turn) => turn.needsInput);
@@ -5428,10 +5429,10 @@ group('the setlist', (check) => {
     return ofType(m, 'damage', at).filter((e) => e.target === foe.uid)[0].amount;
   };
   const base = dealt(null);
-  check(dealt(['eclipse', 'monsters', 'vermis']) > base && dealt(['spud', 'monsters', 'vermis']) < base, `The Eclipse of Liberation deals more than plain (${base}), Spud Nothin' less`);
-  const slow = gig(['eclipse', 'monsters', 'vermis']); slow.start();
+  check(dealt(['spud', 'monsters', 'vermis']) > base && dealt(['inflation', 'monsters', 'vermis']) < base, `Spud Nothin' deals more than plain (${base}), Inflation less`);
+  const slow = gig(['vanguard', 'monsters', 'vermis']); slow.start();
   const order1 = slow.getTurnOrder().map((t) => sideOf(slow, t.uid || t));
-  check(order1.indexOf('party') > order1.lastIndexOf('enemy'), 'and the slow one puts the band in last');
+  check(order1.indexOf('party') > order1.lastIndexOf('enemy'), 'and Red Star Vanguard puts the band in last');
 });
 
 group('TERMS & CONDITIONS', (check) => {

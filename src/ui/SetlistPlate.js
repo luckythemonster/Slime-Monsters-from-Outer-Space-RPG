@@ -1,5 +1,5 @@
 // The setlist (docs/STORY_BIBLE.md "The whole game"): a paper plate and a Sharpie. The songs the band has are down
-// the left, each with what it does to its round. Confirm writes the song under the pen on the plate, next in line.
+// the left. Under them is the song under the pen: what Lucky calls it, and what it does to its round. Confirm writes the song under the pen on the plate, next in line.
 // A song already on the plate writes the next one that is not. Cancel takes the last one off. An opener is on the
 // plate from the start and stays. When the plate is full, confirm plays it. It cannot be put away empty. Resolves
 // with the order, a list of song ids. What goes on it comes from engine/Setlist.js.
@@ -8,9 +8,10 @@ import { smallText, smallPitch, SMALL_LINE_H } from './SmallType.js';
 
 const BOX = { x: 8, y: 8, w: 240, h: 208 };
 const LIST = { x: BOX.x + 10, y: BOX.y + 30 };
-const ROW_GAP = 4;
+const ROW_GAP = 3;
 const TITLE_COLS = 20; // a title that is longer goes on two lines, clear of the plate
-const PLATE = { cx: BOX.x + 190, cy: BOX.y + 100, r: 46 };
+const NOTE = { x: BOX.x + 10, y: BOX.y + 156, cols: 36 }; // the song under the pen
+const PLATE = { cx: BOX.x + 190, cy: BOX.y + 88, r: 46 };
 const FILL = 0x142050;
 const EDGE = 0xf8f8f8;
 const BLACK = 0x141018;
@@ -24,7 +25,7 @@ const AUTO_MS = 60;
 export default class SetlistPlate {
   /**
    * @param {import('../scenes/UIScene.js').default} ui
-   * @param {{ gig: string, name: string, count: number, opener: string|null, songs: Array<{ id: string, title: string, short: string, tag: string }> }} plate
+   * @param {{ gig: string, name: string, count: number, opener: string|null, songs: Array<{ id: string, title: string, short: string, tag: string, does: string }> }} plate
    */
   constructor(ui, plate) {
     this.ui = ui;
@@ -88,9 +89,15 @@ export default class SetlistPlate {
       const at = this.order.indexOf(s.id);
       if (i === this.cursor && !this.full) this._small(LIST.x - 2, y, '>', GOLD);
       for (const line of wrapWords(s.title.toUpperCase(), TITLE_COLS, 2)) { this._small(LIST.x + pitch, y, line, at >= 0 ? GRAY : '#f8f8f8'); y += SMALL_LINE_H; }
-      this._small(LIST.x + pitch, y, at >= 0 ? `ON THE PLATE, ${at + 1}` : s.tag, at >= 0 ? GRAY : GOLD);
-      y += SMALL_LINE_H + ROW_GAP;
+      if (at >= 0) this._small(LIST.x + pitch + (TITLE_COLS + 1) * pitch, y - SMALL_LINE_H, `${at + 1}`, GRAY);
+      y += ROW_GAP;
     });
+    const on = this.plate.songs[this.cursor];
+    if (on && !this.full) {
+      let ny = NOTE.y;
+      for (const line of wrapWords(on.tag, NOTE.cols, 2)) { this._small(NOTE.x, ny, line, GOLD); ny += SMALL_LINE_H; }
+      if (on.does) this._small(NOTE.x, ny + 2, on.does, GRAY);
+    }
     // The plate: the gig's songs in Sharpie, numbered, the way a band writes them.
     const step = SMALL_LINE_H + 3;
     const top = PLATE.cy - Math.floor((this.plate.count * step) / 2) + 1;
@@ -157,6 +164,7 @@ export default class SetlistPlate {
       cursor: this.cursor,
       on: (this.plate.songs[this.cursor] || {}).id,
       songs: this.plate.songs.map((s) => s.id),
+      note: this.full ? null : (this.plate.songs[this.cursor] || {}).tag || null,
       order: this.order.slice(),
       full: this.full,
     };

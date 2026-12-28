@@ -623,7 +623,7 @@ group('the setlist', (check) => {
   check(writeSetlist(st, data, 'ch02_monsters', ['monsters', 'vermis', 'inflation']).join() === 'monsters,vermis,inflation' && st.vars.setlist.ch02_monsters.join() === 'monsters,vermis,inflation', 'an order that fits is written');
   check(writeSetlist(st, data, 'ep0_palmers_set', ['spud']).join() === 'monsters,inflation,vermis', 'an order that does not fit is the default one');
   const songs = setlistOf(st.vars, data, 'ch02_monsters');
-  check(songs.map((s) => s.id).join() === 'monsters,vermis,inflation' && songs[1].effect.amp === 3 && songs[2].effect.first === true, 'the fight gets the songs in order, each with what it does');
+  check(songs.map((s) => s.id).join() === 'monsters,vermis,inflation' && songs[1].effect.amp === 3 && songs[2].effect.toon === 10, 'the fight gets the songs in order, each with what it does');
   check(songOfRound(songs, 1).id === 'monsters' && songOfRound(songs, 3).id === 'inflation' && songOfRound(songs, 4) === null, 'a round is a song, and after the last one the rounds are plain');
   const main = plateFor(data, 'ch04_great_big_thing');
   check(main.count === 4 && main.songs.length === 6 && !main.songs.some((s) => /sky/i.test(s.title)), 'the Main Stage: four of six, and They Came from the Sky! is on no plate');
