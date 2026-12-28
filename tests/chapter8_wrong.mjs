@@ -257,7 +257,8 @@ async function main() {
       check('F he stands up', since(n, 'narrator', 'the ground goes away') && since(n, 'lucky', 'We have an airship.') && !p.snap.vars.leader);
       // A page from before the rest of the chapter was built stopped here, and said where to go on from.
       const m = seen.length;
-      await ev(async () => { const g = window.__slime; const o = JSON.parse(JSON.stringify(g.state.toJSON())); o.map = 'ch08_bowl'; o.x = 9; o.y = 23; delete o.flags.ch08_airship; o.vars.resumeAt = 'ch08_part_one'; await g.loadSave(o); });
+      await ev(() => { const o = JSON.parse(JSON.stringify(window.__slime.state.toJSON())); o.map = 'ch08_bowl'; o.x = 9; o.y = 23; delete o.flags.ch08_airship; o.vars.resumeAt = 'ch08_part_one'; localStorage.clear(); localStorage.setItem('smfos.save.1', JSON.stringify(o)); });
+      await d.boot();
       p = await drive('F the old page', (q) => q.snap.map === 'ch08_sky' && idleOnMap(q) && q.snap.flags.ch08_airship === true, { timeout: 120_000 });
       check('F the old page goes on into the sky', !since(m, 'narrator', 'four bungee cords') && since(m, 'lucky', 'We have an airship.') && !p.snap.vars.resumeAt, p.snap.vars.resumeAt);
     });
