@@ -13,6 +13,7 @@ import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { audioCall } from '../engine/Audio.js';
 import { EQUIP_SLOTS, isLocked } from '../engine/Party.js';
+import { applyOptimize, fitsMember, optimizable, optimizePlan } from '../engine/Optimize.js';
 import { riffs as RIFFS } from '../engine/battle/data.js';
 import { coverFor, ensureCovers } from '../engine/Covers.js';
 import { isBenched } from '../engine/battle/setup.js';
@@ -60,6 +61,9 @@ const WHO = { x: 8, y: 6, w: 104, h: 90 };
 const STATS = { x: 114, y: 6, w: 134, h: 90 };
 const GEAR = { x: 8, y: 98, w: 240, h: 66 };
 const PAGE_ROWS = 10;
+// Four slots and OPTIMIZE in the gear window. The pane behind it keeps the same pitch, so nothing jumps.
+const GEAR_ROW_H = 10;
+const OPTIMIZE = 'optimize';
 const LEGEND = {
   top: 'Z PICK   X BACK   C CLOSE',
   member: '< > MEMBER   X BACK   C CLOSE',
@@ -74,6 +78,8 @@ function slotRow(prefix, name) {
   if (words.length > 2) words.pop();
   return `${words.join(' ').slice(0, SLOT_COLS - 1)}…`;
 }
+
+const newPieces = (who, plan) => `${who}: ${plan.length} new ${plan.length === 1 ? 'piece' : 'pieces'} on.`;
 
 export default class MenuScene extends Phaser.Scene {
   constructor() { super({ key: 'Menu' }); }
@@ -376,18 +382,15 @@ export default class MenuScene extends Phaser.Scene {
     });
   }
 
-  /** The numbers beside the gear. With `tryOn` (an equipment id) each one shows where it would go. */
-  drawStats(m, tryOn = null) {
+  /** The numbers beside the gear. With `tryOn` (equipment ids) each one shows where it would go. */
+  drawStats(m, tryOn = []) {
     const p = this.state.party;
     const now = p.stats(m.id);
-    let then = now;
-    if (tryOn) {
-      const { slot } = p.equipment[tryOn];
-      const worn = m.equip[slot];
-      m.equip[slot] = tryOn;
-      then = p.stats(m.id);
-      m.equip[slot] = worn;
-    }
+    const worn = m.equip;
+    m.equip = { ...worn };
+    for (const id of tryOn) m.equip[p.equipment[id].slot] = id;
+    const then = p.stats(m.id);
+    m.equip = worn;
     this.frame.pane('stats', STATS, (d) => {
       STAT_ROWS.forEach(([label, k], i) => {
         const y = STATS.y + 10 + i * 12;
@@ -404,11 +407,34 @@ export default class MenuScene extends Phaser.Scene {
   /** The gear of the member the cursor is on, before they are picked. */
   drawGear(m) {
     this.frame.pane('gear', GEAR, (d) => {
-      this.slotRows(m).forEach((r, i) => d.text(GEAR.x + 18, GEAR.y + 10 + i * 12, r.label, COLORS.disabled));
+      this.slotRows(m).forEach((r, i) => d.text(GEAR.x + 18, GEAR.y + 10 + i * GEAR_ROW_H, r.label, COLORS.disabled));
     });
   }
 
-  /** Member → slot → a piece from the bag that fits (slot, `who`, not locked); the old piece goes back in the bag. */
+  /** OPTIMIZE for the whole band, before it is picked: how many new pieces each member gets, and which. */
+  drawPlan(plan) {
+    const p = this.state.party;
+    this.frame.pane('stats', STATS, (d) => {
+      optimizable(this.state).forEach((m, i) => {
+        const n = plan.filter((c) => c.who === m.id).length;
+        const y = STATS.y + 10 + i * 12;
+        d.text(STATS.x + 8, y, p.def(m.id).name, COLORS.tip);
+        d.right(STATS.x + STATS.w - 10, y, n ? `${n} new` : '-', n ? COLORS.green : COLORS.disabled);
+      });
+    });
+    this.frame.pane('gear', GEAR, (d) => {
+      const room = 5;
+      const shown = plan.length > room ? plan.slice(0, room - 1) : plan;
+      const lines = shown.map((c) => slotRow(p.def(c.who).name, p.equipment[c.to].name));
+      if (plan.length > room) lines.push(`and ${plan.length - shown.length} more`);
+      lines.forEach((line, i) => d.text(GEAR.x + 18, GEAR.y + 10 + i * GEAR_ROW_H, line, COLORS.disabled));
+    });
+  }
+
+  /**
+   * Member → slot → a piece from the bag that fits (slot, `who`, not locked); the old piece goes back in the bag.
+   * OPTIMIZE is the last row of the slots (this member) and of the band (everyone): engine/Optimize.js.
+   */
   async equip() {
     const p = this.state.party;
     const { members } = p;
@@ -416,13 +442,23 @@ export default class MenuScene extends Phaser.Scene {
     this.frame.clearPane('band');
     this.frame.clearPane('cash');
     this.release('top');
+    let note = '';
     while (!this.closed) {
       this.frame.legend(LEGEND.top);
-      const mi = await this.list('equip', this.memberRows(members), 1, {
-        x: WHO.x, y: WHO.y, width: WHO.w, height: WHO.h, rows: 5, title: 'EQUIP',
-        onMove: (i) => { this.drawStats(members[i]); this.drawGear(members[i]); },
+      const plan = optimizePlan(this.state, optimizable(this.state));
+      const rows = [...this.memberRows(members), { id: OPTIMIZE, label: 'Optimize', gray: !plan.length, hint: plan.length ? 'The best of the bag, for the whole band. Stickers stay put.' : 'Nothing in the bag beats what the band has on.' }];
+      const mi = await this.list('equip', rows, 1, {
+        x: WHO.x, y: WHO.y, width: WHO.w, height: WHO.h, rows: rows.length > 5 ? 6 : 5, rowH: rows.length > 5 ? 10 : 12, title: 'EQUIP', note,
+        onMove: (i) => { if (members[i]) { this.drawStats(members[i]); this.drawGear(members[i]); } else this.drawPlan(plan); },
       });
+      note = '';
       if (this.closed || mi < 0) break;
+      if (!members[mi]) {
+        applyOptimize(this.state, plan);
+        audioCall('sfx', 'item');
+        note = newPieces('The band', plan);
+        continue;
+      }
       await this.equipMember(members[mi]);
     }
     this.frame.clearPane('stats');
@@ -436,21 +472,32 @@ export default class MenuScene extends Phaser.Scene {
     const { name } = p.def(m.id);
     let note = p.def(m.id).noEquip || '';
     while (!this.closed) {
-      this.drawStats(m);
-      const si = await this.list('slot', this.slotRows(m), 1, { x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, note });
+      const plan = optimizePlan(this.state, [m]);
+      const rows = [...this.slotRows(m), { id: OPTIMIZE, label: 'Optimize', gray: !plan.length, hint: p.def(m.id).noEquip || (plan.length ? `The best of the bag, on ${name}. Stickers stay put.` : `Nothing in the bag beats what ${name} has on.`) }];
+      const si = await this.list('slot', rows, 1, {
+        x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, rowH: GEAR_ROW_H, note,
+        onMove: (i) => this.drawStats(m, rows[i].id === OPTIMIZE ? plan.map((c) => c.to) : []),
+      });
       if (this.closed || si < 0) return;
+      if (rows[si].id === OPTIMIZE) {
+        applyOptimize(this.state, plan);
+        audioCall('sfx', 'item');
+        note = newPieces(name, plan);
+        if (this.ui.autoAdvance) { this.release('slot'); return; }
+        continue;
+      }
       const slot = EQUIP_SLOTS[si];
       if (p.def(m.id).noEquip) { note = p.def(m.id).noEquip; continue; }
       const { flags } = this.state;
       const cur = m.equip[slot] ? eq[m.equip[slot]] : null;
       if (cur && isLocked(cur, flags)) { note = `${cur.name} stays on. It is not up for discussion.`; continue; }
-      const fits = inv.list().filter((e) => e.def.type === 'equipment' && e.def.slot === slot && !isLocked(e.def, flags) && (!e.def.who || e.def.who.includes(m.id)));
+      const fits = inv.list().filter((e) => fitsMember(e.def, m.id, slot, flags));
       // Sticky's WEAR: "There was no turtleneck in his size. There was no size."
       const wearLine = slot === 'wear' && (p.def(m.id).traits || {}).wearLine;
       if (!fits.length) { note = wearLine || `Nothing in the bag fits ${name}'s ${slot}.`; continue; }
       const ii = await this.list('piece', fits.map((e) => ({ id: e.id, label: e.def.name, value: e.qty > 1 ? `x${e.qty}` : '', hint: e.def.desc || '' })), 2, {
         x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, rows: 4, memory: this.memory(`piece.${slot}`),
-        onMove: (i) => this.drawStats(m, fits[i].id),
+        onMove: (i) => this.drawStats(m, [fits[i].id]),
       });
       note = '';
       if (this.closed) return;
