@@ -73,6 +73,8 @@ import ch06_resolve from './ch06_resolve.js';
 // Chapter 7
 import ch07_newsreel from './ch07_newsreel.js';
 import ch07_field from './ch07_field.js';
+// The manual's secrets: what the blank Options row plays at 8:51
+import eight_fifty_one from './eight_fifty_one.js';
 
 export const SONGS = Object.freeze({
   title, snow, battle,
@@ -87,6 +89,7 @@ export const SONGS = Object.freeze({
   ch04_strip, ch04_bajonka, ch04_backstage, ch04_bring_it_back, ch04_main_stage, ch04_quantized, band_monsters_138, ch04_lot,
   ch06_tuning, ch06_one_chord, ch06_resolve,
   ch07_newsreel, ch07_field,
+  eight_fifty_one,
 });
 
 export const ALIASES = Object.freeze({

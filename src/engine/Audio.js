@@ -10,7 +10,7 @@ export const AUDIO_METHODS = ['playMusic', 'stopMusic', 'sfx', 'setVolume', 'mut
 export function makeAudioShim() {
   const shim = { isShim: true, isMuted: false, currentMusic: null };
   for (const m of AUDIO_METHODS) shim[m] = () => null;
-  shim.playMusic = (id) => { shim.currentMusic = id; return null; };
+  shim.playMusic = (id) => { shim.currentMusic = id; if (id && typeof shim.onMusic === 'function') shim.onMusic(id); return null; };
   shim.stopMusic = () => { shim.currentMusic = null; };
   shim.mute = (on = true) => { shim.isMuted = !!on; };
   shim.resume = () => Promise.resolve('closed');

@@ -35,6 +35,9 @@ import { bankOf, clauseOf, learnClause, pastDue, twoRows } from '../src/engine/T
 import { BreathClock, blocksOf, breathNow, canShout, gapsOf, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../src/engine/Clause.js';
 import { mapSize } from '../src/engine/MapLoader.js';
 import { ensureCrateVars, crateView, sawRecords, keepRecord, crateCount } from '../src/engine/Crates.js';
+import { DIAL_SETS, dialValue, KNOCK_STEP_MS, KNOCK_WINDOW, knockAt, knockMatches, SECTION_13_SAVES, countSave, breakSaveRun, parseClock, isEightFiftyOne, ITEM_NO, jukeboxRows, BASS_BAND, BASS_OTHER } from '../src/engine/Secrets.js';
+import { Settings } from '../src/engine/Settings.js';
+import { SONGS } from '../src/audio/songs/index.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
 const readJson = (name) => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
@@ -767,6 +770,80 @@ group('terms: every gap can be crossed with the smallest bank', (check) => {
     }
   }
   check(n > 0, 'and there are some');
+});
+
+// The manual's secrets (docs/MANUAL_SECRETS_DESIGN.md): the rules behind the dial, the knock, the save run, the clock
+// and the JUKEBOX. The windows and the scripts are played in tests/secrets.mjs and its twin.
+group("the manual's secrets", (check) => {
+  // The dial: a wheel starts on its first character, and the spaces at either end are not part of the answer.
+  const at = (set, text) => [...text].map((ch) => DIAL_SETS[set].indexOf(ch));
+  check(dialValue('alnum', at('alnum', '13-B')) === '13-B' && dialValue('alnum', [0, 0, 0, 0]) === '0000', 'four wheels spell the form number');
+  check(dialValue('letters', at('letters', 'DALE NIXON')) === 'DALE NIXON' && dialValue('letters', at('letters', 'NO        ')) === 'NO' && dialValue('letters', Array(10).fill(0)) === '', 'ten letter wheels spell a name, and blanks at the ends drop');
+  check(dialValue('digits', at('digits', ITEM_NO)) === ITEM_NO && ITEM_NO.length === 13 && /^\d+$/.test(ITEM_NO), 'thirteen digit wheels spell the barcode');
+  check(!DIAL_SETS.alnum.includes(' ') && DIAL_SETS.letters[0] === ' ' && DIAL_SETS.digits[0] === '0', 'a letter wheel starts blank; the others start on 0');
+
+  // The knock: a bar of thirteen steps, a knock on 1, 4, 7, 10 and 12.
+  const want = [1, 4, 7, 10, 12];
+  const o = { steps: 13, stepMs: KNOCK_STEP_MS, window: KNOCK_WINDOW.normal };
+  const tOf = (bar, step, off = 0) => (bar * 13 + (step - 1)) * KNOCK_STEP_MS + off;
+  check(want.every((st) => knockAt(tOf(2, st), o).step === st && knockAt(tOf(2, st), o).bar === 2), 'a knock on a step is that step, in its bar');
+  check(knockAt(tOf(1, 1, -80), o).step === 1 && knockAt(tOf(1, 1, -80), o).bar === 1, 'a knock a little early for the first step belongs to that bar');
+  check(knockAt(tOf(0, 4, 0.45 * KNOCK_STEP_MS), o).step === 0 && knockAt(tOf(0, 4, 0.45 * KNOCK_STEP_MS), { ...o, window: KNOCK_WINDOW.wide }).step > 0, 'between steps it is nothing, and TIMING WIDE is kinder');
+  check(knockMatches(want, want) && knockMatches([12, 10, 7, 4, 1], want), 'the five steps match, in any order they were sorted');
+  check(!knockMatches([1, 4, 7, 10], want) && !knockMatches([1, 4, 7, 10, 12, 13], want) && !knockMatches([1, 4, 7, 10, 10], want) && !knockMatches([1, 4, 7, 10, 0], want), 'one short, one over, one twice or one off the step is 7/8 again');
+  check(!knockMatches([1, 4, 7, 10], [1, 4, 7, 10, 12]) && !knockMatches([1, 3, 5, 7], want) && !knockMatches([], want), 'four on the floor is not thirteen');
+
+  // The save run: thirteen in a row, one page, one save point, no step.
+  const st = state();
+  const here = { slot: 0, map: 'apartment', at: '4,5' };
+  let n = 0;
+  for (let i = 0; i < SECTION_13_SAVES; i++) n = countSave(st, here);
+  check(n === 13 && st.vars.saveRun.n === 13, 'thirteen saves in a row count to thirteen');
+  const back = new GameState(gameData, null).fromJSON(JSON.parse(JSON.stringify(st.toJSON())));
+  check(back.vars.saveRun && back.vars.saveRun.n === 13, 'the run is in the save');
+  const s2 = state();
+  for (let i = 0; i < 12; i++) countSave(s2, here);
+  breakSaveRun(s2);
+  check(s2.vars.saveRun === null && countSave(s2, here) === 1, 'a step ends the run: twelve, a step and one more is one');
+  for (let i = 0; i < 5; i++) countSave(s2, here);
+  check(countSave(s2, { ...here, slot: 1 }) === 1 && countSave(s2, { ...here, slot: 1, map: 'rail_car' }) === 1 && countSave(s2, { slot: 1, map: 'rail_car', at: '9,9' }) === 1, 'another page, another map or another tile starts over');
+
+  // The clock.
+  check(parseClock('20:51').h === 20 && parseClock('8:51').h === 8 && parseClock('24:00') === null && parseClock('20:61') === null && parseClock('noon') === null, 'a clock reads HH:MM and nothing else');
+  check(isEightFiftyOne(parseClock('20:51')) && !isEightFiftyOne(parseClock('20:50')) && !isEightFiftyOne(parseClock('20:52')) && !isEightFiftyOne(parseClock('8:51')) && !isEightFiftyOne(null), '8:51 is one minute, in the evening');
+  const store = new Map();
+  const fake = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  const rowsAt = (clock) => optionRows(new Settings(fake, { clock: () => parseClock(clock) }));
+  const blank = (rows) => rows.filter((r) => !r.label.trim());
+  const noon = rowsAt('12:00');
+  check(blank(noon).length === 1 && !noon.some((r) => /8:51/.test(r.label)), 'at noon one Options row has nothing on it');
+  const eve = rowsAt('20:51');
+  check(blank(eve).length === 0 && eve.length === noon.length && eve[noon.findIndex((r) => !r.label.trim())].label === 'IT IS 8:51.' && eve.find((r) => r.label === 'IT IS 8:51.').hint === 'Again.', 'at 20:51 that row reads IT IS 8:51., and the hint is Again.');
+  check(blank(rowsAt('20:50')).length === 1 && blank(rowsAt('20:52')).length === 1 && blank(rowsAt('08:51')).length === 1, 'a minute either side, and the morning, leave it blank');
+  check(new Settings(fake).clock().h === 12 && new Settings(fake).clock().m === 0, 'with no window the machine reads noon');
+
+  // Heard songs and the JUKEBOX.
+  const set = new Settings(fake);
+  check(set.heard.length === 0 && set.jukebox === false, 'a new machine has heard nothing and has no JUKEBOX');
+  for (const id of ['title', 'battle', 'title', 'band_monsters', 'band_monsters_138', 'no_such_song', 'eight_fifty_one']) set.noteHeard(id);
+  check(new Settings(fake).heard.join() === 'title,battle,band_monsters,band_monsters_138,no_such_song,eight_fifty_one', 'each song is noted once, in the order heard, and kept on this machine');
+  const rows = jukeboxRows(set.heard, SONGS);
+  check(rows.map((r) => r.id).join() === 'title,battle,band_monsters,band_monsters_138,eight_fifty_one', 'the list is one row to a title, and an id that is not a song is not a row');
+  check(jukeboxRows(['a', 'b'], { a: { id: 'a', title: 'Same' }, b: { id: 'b', title: 'Same' } }).length === 1, 'two songs under one title are one row, the first one heard');
+  check(rows.find((r) => r.id === 'band_monsters').credit === BASS_BAND && rows.filter((r) => !/^band_/.test(r.id)).every((r) => r.credit === BASS_OTHER) && rows.find((r) => r.id === 'eight_fifty_one').title === '8:51', 'the band plays its own bass; everything else is Dale Nixon');
+  set.unlockJukebox();
+  check(new Settings(fake).jukebox === true && new Settings(fake).heard.length === 6, 'the JUKEBOX stays on this machine');
+  check(Object.values(SONGS).every((sg) => typeof sg.title === 'string' && sg.title.length > 0 && sg.title.length <= 36), 'every song has a title that fits a JUKEBOX row');
+
+  // SECTION 13 on the clipboard.
+  const data = { tabs: readJson('tabs.json') };
+  const none = tabsPage(state(), data.tabs);
+  check(none.section13 && none.section13.held === false, 'without the page there is no sheet');
+  const got = state();
+  got.inventory.add('section_13', 1);
+  const pg = tabsPage(got, data.tabs);
+  check(pg.any && pg.section13.held && pg.section13.head === 'RETURNS' && pg.section13.head[pg.section13.pink] === 'N', 'with it, the sheet is RETURNS and the N is the pink letter');
+  check(pg.section13.paragraphs.filter(Boolean).length === 5 && pg.section13.paragraphs.includes('Bring all eight mikes. A claim without all eight is not heard.') && pg.section13.paragraphs.every((p) => p.split(' ').every((w) => w.length <= 30)), 'five lines of the handbook\'s print, and every word fits across the sheet');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

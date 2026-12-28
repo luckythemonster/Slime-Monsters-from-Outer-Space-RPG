@@ -115,6 +115,8 @@ export class AudioEngine {
     this._muted = false;
     this._applyVolumes(0);
     this.current = null; // { id, seq }
+    /** Called with the canonical id each time a song starts. */
+    this.onMusic = null;
     /** How many voices the playing song has given up (setMusicThin). It carries over to the next song. */
     this._thin = 0;
     this._fading = new Set();
@@ -185,6 +187,8 @@ export class AudioEngine {
       return this.current.seq;
     }
     this._stopCurrent(f);
+    // Whoever keeps the list of songs this machine has heard is told (engine/Settings.js noteHeard).
+    if (typeof this.onMusic === 'function') { try { this.onMusic(id); } catch (_) { /* a listener never stops the music */ } }
     const seq = new Sequencer({ context: this.context, destination: this.musicBus, song, volume: f > 0 ? 0 : volume });
     seq.setMuted(this._thinned(song));
     const entry = { id, seq, volume };

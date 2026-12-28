@@ -5,10 +5,16 @@
 //   smfos.meta      { breakups: n, breakupPending: bool }   game overs, counted across loads
 //                   (docs/chapters/CH02_BRIEF.md "The band broke up": a save cannot remember a game over, so the
 //                   count lives here and is copied into vars.breakups when a save is next loaded)
+//                   { heard: [song id, ...], jukebox: bool }   the songs this machine has played, oldest first, and
+//                   whether the title menu has its fourth row (docs/MANUAL_SECRETS_DESIGN.md E-5, E-6)
+//
+// The machine's clock is read here too (E-4): `clock()` is the local hour and minute. `?clock=20:51` pins it. A
+// driven browser and a machine with no window (the tests) read noon, so no suite changes at 8:51 PM.
 //
 // Pure module (no Phaser): Node tests pass a fake storage.
 import { TIMING_MODES } from './battle/BeatClock.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY } from './battle/difficulty.js';
+import { parseClock } from './Secrets.js';
 
 export const SETTINGS_KEY = 'smfos.settings';
 export const META_KEY = 'smfos.meta';
@@ -32,13 +38,32 @@ export function normalizeSettings(obj) {
   };
 }
 
+const NOON = Object.freeze({ h: 12, m: 0 });
+
+/** The local hour and minute: the pinned one, noon for a test, else the machine's own. */
+export function machineClock() {
+  if (typeof window === 'undefined' || !window.location) return { ...NOON };
+  const pinned = parseClock(new URLSearchParams(window.location.search).get('clock'));
+  if (pinned) return pinned;
+  if (typeof navigator !== 'undefined' && navigator.webdriver) return { ...NOON };
+  const d = new Date();
+  return { h: d.getHours(), m: d.getMinutes() };
+}
+
 export class Settings {
-  /** @param {Storage|null} [storage] defaults to localStorage */
-  constructor(storage) {
+  /**
+   * @param {Storage|null} [storage] defaults to localStorage
+   * @param {{clock?: () => {h: number, m: number}}} [opts] `clock`: a test's own clock
+   */
+  constructor(storage, { clock = machineClock } = {}) {
+    this.clock = clock;
     this.storage = storage !== undefined ? storage : (typeof localStorage !== 'undefined' ? localStorage : null);
     this.values = normalizeSettings(this.read(SETTINGS_KEY));
     const meta = this.read(META_KEY) || {};
-    this.meta = { breakups: Number.isInteger(meta.breakups) && meta.breakups > 0 ? meta.breakups : 0, breakupPending: !!meta.breakupPending };
+    this.meta = {
+      breakups: Number.isInteger(meta.breakups) && meta.breakups > 0 ? meta.breakups : 0, breakupPending: !!meta.breakupPending,
+      heard: Array.isArray(meta.heard) ? meta.heard.filter((id) => typeof id === 'string') : [], jukebox: meta.jukebox === true,
+    };
     /** Called with the settings after every change (BootScene points it at the audio engine and the text speed). */
     this.onChange = null;
   }
@@ -83,6 +108,27 @@ export class Settings {
       return this.set(key, v >= 10 ? 0 : Math.min(10, v + 2));
     }
     return undefined;
+  }
+
+  // ---- what this machine has heard, and the title's fourth row -----------------------------------
+
+  /** The songs this machine has played, oldest first. */
+  get heard() { return this.meta.heard; }
+  get jukebox() { return this.meta.jukebox; }
+
+  /** A song started. It is written down the first time. */
+  noteHeard(id) {
+    if (typeof id !== 'string' || !id || this.meta.heard.includes(id)) return false;
+    this.meta.heard.push(id);
+    this.write(META_KEY, this.meta);
+    return true;
+  }
+
+  /** The item number was right: the title menu keeps JUKEBOX on this machine. */
+  unlockJukebox() {
+    if (this.meta.jukebox) return;
+    this.meta.jukebox = true;
+    this.write(META_KEY, this.meta);
   }
 
   // ---- the game-over count ---------------------------------------------------------------------

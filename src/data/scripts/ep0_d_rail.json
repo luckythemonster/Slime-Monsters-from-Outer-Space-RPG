@@ -380,8 +380,24 @@
   "npc_rail_slush": [ { "say": "Slush tracked in from four stations.\nIt is not an enemy. Yet.", "who": "narrator" } ],
 
   "npc_rail_operator": [
+    { "if": "flags.cabOpen", "then": [
+      { "say": "OPERATOR ONLY. It is open. Nobody minds.", "who": "narrator" },
+      { "choice": [
+        { "text": "Knock", "then": [ { "run": "secret_rail_knock" } ] },
+        { "text": "Don't", "then": [] }
+      ], "cancelIndex": 1 },
+      { "end": true }
+    ] },
     { "say": "OPERATOR ONLY.", "who": "narrator" },
     { "say": "My brain thinks nobody is driving.", "who": "phoenix" },
+    { "if": "flags.knockedOperator", "then": [
+      { "choice": [
+        { "text": "Knock", "then": [ { "run": "secret_rail_knock" } ] },
+        { "text": "Turn the wheels", "then": [ { "run": "secret_rail_wheels" } ] },
+        { "text": "Don't", "then": [] }
+      ], "cancelIndex": 2 },
+      { "end": true }
+    ] },
     { "choice": [
       { "text": "Knock", "then": [
         { "sfx": "door" },
@@ -473,18 +489,20 @@
         { "choice": [
           { "text": "Shop", "then": [ { "shop": "extreme_noise" } ] },
           { "text": "Can I volunteer?", "then": [ { "say": "Meetings are Tuesdays. It's Thursday.", "who": "volunteer" } ] },
+          { "text": "Special order", "then": [ { "run": "secret_special_order" } ] },
           { "text": "Sell the weed", "then": [
             { "say": "My brain thinks they don't buy that.", "who": "phoenix" },
             { "say": "We're a collective, not a dispensary.", "who": "volunteer" }
           ] },
           { "text": "Bye", "then": [] }
-        ], "cancelIndex": 3 }
+        ], "cancelIndex": 4 }
       ], "else": [
         { "choice": [
           { "text": "Shop", "then": [ { "shop": "extreme_noise" } ] },
           { "text": "Can I volunteer?", "then": [ { "say": "Meetings are Tuesdays. It's Thursday.", "who": "volunteer" } ] },
+          { "text": "Special order", "then": [ { "run": "secret_special_order" } ] },
           { "text": "Bye", "then": [] }
-        ], "cancelIndex": 2 }
+        ], "cancelIndex": 3 }
       ] }
     ] }
   ],

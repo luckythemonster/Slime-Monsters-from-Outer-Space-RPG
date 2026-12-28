@@ -5,7 +5,8 @@
 //   playthrough) → chapter1_wrong.mjs (every branch, loss, refusal and edge, with warps) → chapter2.mjs and
 //   chapter2_wrong.mjs (the same pair for Chapter 2) → chapter3_engine.mjs (Chapter 3's engine on the dev room) → chapter3.mjs and
 //   chapter3_wrong.mjs (Chapter 3's pair) → chapter4_engine.mjs (Chapter 4's engine on its dev room) → chapter4.mjs (Chapter 4's honest run, to the midpoint) → chapter4_wrong.mjs (its twin) → chapter5_engine.mjs (Chapter 5's engine on its dev room) → chapter5.mjs (Chapter 5's honest run, to the midpoint) → chapter5_wrong.mjs (its twin) →
-//   chapter6_engine.mjs (the lean, the one-line window, the cartridge, the dark) → chapter6.mjs (Chapter 6's honest run) → chapter6_wrong.mjs (its twin) → battle.mjs →
+//   chapter6_engine.mjs (the lean, the one-line window, the cartridge, the dark) → chapter6.mjs (Chapter 6's honest run) → chapter6_wrong.mjs (its twin) →
+//   secrets.mjs (the manual's secrets, by somebody who read the booklet) → secrets_wrong.mjs (by somebody who did not) → battle.mjs →
 //   audio.mjs / ui.mjs when present.
 // smoke.mjs builds dist/; every Playwright test after it reuses that build (EXPLORE_KEEP_DIST=1) when
 // smoke succeeded. dist/ is shared, so the run is strictly sequential: never run two Playwright tests
@@ -21,13 +22,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TESTS = ['data.test.mjs', 'battle.test.mjs', 'field.test.mjs', 'smoke.mjs', 'foundations.mjs', 'chapters.mjs', 'gear.mjs', 'debug.mjs', 'menus.mjs', 'battlefx.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'chapter3_engine.mjs', 'chapter3.mjs', 'chapter3_wrong.mjs', 'chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs', 'chapter5_engine.mjs', 'chapter5.mjs', 'chapter5_wrong.mjs', 'chapter6_engine.mjs', 'chapter6.mjs', 'chapter6_wrong.mjs', 'chapter7_engine.mjs', 'chapter7.mjs', 'chapter7_wrong.mjs', 'battle.mjs', 'audio.mjs', 'ui.mjs'];
+const TESTS = ['data.test.mjs', 'battle.test.mjs', 'field.test.mjs', 'smoke.mjs', 'foundations.mjs', 'chapters.mjs', 'gear.mjs', 'debug.mjs', 'menus.mjs', 'battlefx.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'chapter3_engine.mjs', 'chapter3.mjs', 'chapter3_wrong.mjs', 'chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs', 'chapter5_engine.mjs', 'chapter5.mjs', 'chapter5_wrong.mjs', 'chapter6_engine.mjs', 'chapter6.mjs', 'chapter6_wrong.mjs', 'secrets.mjs', 'secrets_wrong.mjs', 'chapter7_engine.mjs', 'chapter7.mjs', 'chapter7_wrong.mjs', 'battle.mjs', 'audio.mjs', 'ui.mjs'];
 /** Playwright tests that serve dist/ and honour EXPLORE_KEEP_DIST=1 (reuse the build smoke.mjs made). */
-const REUSE_DIST = new Set(['foundations.mjs', 'chapters.mjs', 'gear.mjs', 'debug.mjs', 'menus.mjs', 'battlefx.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'chapter3_engine.mjs', 'chapter3.mjs', 'chapter3_wrong.mjs', 'chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs', 'chapter5_engine.mjs', 'chapter5.mjs', 'chapter5_wrong.mjs', 'chapter6_engine.mjs', 'chapter6.mjs', 'chapter6_wrong.mjs', 'chapter7_engine.mjs', 'chapter7.mjs', 'chapter7_wrong.mjs', 'battle.mjs']);
+const REUSE_DIST = new Set(['foundations.mjs', 'chapters.mjs', 'gear.mjs', 'debug.mjs', 'menus.mjs', 'battlefx.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'chapter3_engine.mjs', 'chapter3.mjs', 'chapter3_wrong.mjs', 'chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs', 'chapter5_engine.mjs', 'chapter5.mjs', 'chapter5_wrong.mjs', 'chapter6_engine.mjs', 'chapter6.mjs', 'chapter6_wrong.mjs', 'secrets.mjs', 'secrets_wrong.mjs', 'chapter7_engine.mjs', 'chapter7.mjs', 'chapter7_wrong.mjs', 'battle.mjs']);
 
 /** Browser suites that belong to one chapter. A chapter's playthrough and its wrong-path twin are added when it is built. */
 const CHAPTER_SUITES = {
-  1: ['explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'battle.mjs'],
+  1: ['explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'secrets.mjs', 'secrets_wrong.mjs', 'battle.mjs'],
   2: ['chapter2.mjs', 'chapter2_wrong.mjs'],
   3: ['chapter3_engine.mjs', 'chapter3.mjs', 'chapter3_wrong.mjs'],
   4: ['chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs'],
