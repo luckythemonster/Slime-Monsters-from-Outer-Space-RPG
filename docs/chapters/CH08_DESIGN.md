@@ -665,8 +665,9 @@ latches.
 
 - **Roadmap:** Chapter 8's status; the built columns for the slow beat, Kurt as the vehicle, win by matching, the strip,
   the travel music, the tooth-radio; the ledger rows below; Chapter 9's stub.
-- **Bible:** sidequest open question 2 closed (the VFW is never required); the landmarks and what each is in Chapter 10; the poster's amount; Mike VI; the second newsreel, neighbor and
-  bird; the tenth regular; cover 8; when Shannon leaves.
+- **Bible:** sidequest open question 2 closed (the VFW is never required); the landmarks and what each is in Chapter
+  10; the poster's amount; Mike VI; the second newsreel, neighbor and bird; the tenth regular; cover 8; when Shannon
+  leaves.
 - **`docs/chapters/CH08_BRIEF.md`:** the Model Home, slowest first, who gets which part.
 - **`docs/chapters/CH10_BRIEF.md`:** a table of the landmarks, down and let go.
 - **`docs/PROGRESSION.md`:** the numbers for the four moves, and Mark III's cost.
