@@ -34,6 +34,6 @@ export default {
     { pulse: 'B', deep: 'P2', light: 'L0' },
     { pulse: 'A', deep: 'R', light: 'L0' },
     { pulse: 'E', deep: 'P2', light: 'L2' },
-    { pulse: 'A', deep: 'R', light: 'L0' },
+    { pulse: 'A', deep: 'P1', light: 'L0' },
   ],
 };

@@ -235,8 +235,9 @@ async function main() {
       t = await secrets.until('D a tap', titleMenu);
       check('D cancel tapped: the title page', titleMenu(t), t.top);
       // Three seconds: the dial. Left alone.
-      await ev(() => { window.__slime.hold('cancel', 3400); });
+      await ev(() => { window.__hold = window.__slime.hold('cancel', 3400); });
       t = await secrets.until('D the dial', (q) => q.top && q.top.type === 'dial' && q.top.state === 'open', 8000);
+      await ev(() => window.__hold); // its own key-up would cut the next hold short
       await ev(() => window.__slime.services.input.releaseAll());
       await sleep(200);
       await press('cancel');
@@ -244,8 +245,9 @@ async function main() {
       check('D the dial left alone: no sale, no row', !t.top.labels.includes('JUKEBOX') && !t.toasts.includes('NO SALE.') && t.jukebox === false, { labels: t.top.labels, toasts: t.toasts });
       // A wrong item number: one digit off, all zeroes, the number backwards.
       for (const wrong of ['0312882112139', '0000000000000', '8312112880310']) {
-        await ev(() => { window.__toastLog.length = 0; window.__slime.hold('cancel', 3400); });
+        await ev(() => { window.__toastLog.length = 0; window.__hold = window.__slime.hold('cancel', 3400); });
         t = await secrets.until(`D the dial for ${wrong}`, (q) => q.top && q.top.type === 'dial' && q.top.state === 'open', 8000);
+        await ev(() => window.__hold); // its own key-up would cut the next hold short
         await ev(() => window.__slime.services.input.releaseAll());
         await secrets.enter(wrong);
         t = await secrets.until(`D ${wrong}: NO SALE.`, (q) => q.toasts.includes('NO SALE.'), 8000);

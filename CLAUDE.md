@@ -169,3 +169,5 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   recurs, wait for the tailgate's choice before pressing. Do not delete the check.
 - `tests/menus.mjs` section K threw once on the merch table's menu, then passed on the rerun. Three suites were running. If it
   recurs, wait for the table's choice before pressing. Do not delete the check.
+- `tests/chapter5_engine.mjs` section F lost the Audit once ("F won: 150 XP each, no money"), then passed on the rerun. The
+  card hand uses an unseeded RNG, and three suites were running. If it recurs, seed the hand. Do not delete the check.
