@@ -542,6 +542,7 @@ export class Entity extends Phaser.GameObjects.Sprite {
       case 'wander': return this.thinkWander(time);
       case 'patrol': return this.thinkPatrol(time);
       case 'chase': return this.thinkChase(time);
+      case 'pace': return this.thinkPace(time);
       default: return undefined;
     }
   }
@@ -563,6 +564,17 @@ export class Entity extends Phaser.GameObjects.Sprite {
     const dir = PATH_DIR[ch.toUpperCase()];
     if (!dir) return;
     this.step(dir, 'walk', { ghost: false }).then((ok) => { if (!ok) { this.patrolIndex--; this.nextThink = this.scene ? this.scene.time.now + 400 : 0; } });
+  }
+
+  /** East and west, as far as it can, and back: a salvage drone in a gap. Whatever stops it turns it round. */
+  thinkPace(time) {
+    if (time < this.nextThink) return;
+    if (this.paceDir !== 'left' && this.paceDir !== 'right') this.paceDir = this.facing === 'left' ? 'left' : 'right';
+    this.step(this.paceDir, 'slow', { ghost: false }).then((ok) => {
+      if (ok) return;
+      this.paceDir = this.paceDir === 'left' ? 'right' : 'left';
+      this.nextThink = this.scene ? this.scene.time.now + 500 : 0;
+    });
   }
 
   thinkChase(time) {

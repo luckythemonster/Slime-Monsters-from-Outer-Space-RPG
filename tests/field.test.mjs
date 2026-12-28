@@ -5,7 +5,7 @@
 //
 //   node tests/field.test.mjs
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,6 +31,9 @@ import { ensurePhotos, takePhoto, photoOf, latestPhoto, peekPhotos } from '../sr
 import { lyricChoices, lyricOf, writeLyric, lyricsPage } from '../src/engine/Lyrics.js';
 import { longboxPage } from '../src/engine/Longbox.js';
 import { plateFor, defaultOrder, validOrder, writeSetlist, setlistOf, songOfRound } from '../src/engine/Setlist.js';
+import { bankOf, clauseOf, learnClause, pastDue, twoRows } from '../src/engine/Terms.js';
+import { BreathClock, blocksOf, breathNow, canShout, gapsOf, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../src/engine/Clause.js';
+import { mapSize } from '../src/engine/MapLoader.js';
 import { ensureCrateVars, crateView, sawRecords, keepRecord, crateCount } from '../src/engine/Crates.js';
 
 const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data');
@@ -669,6 +672,101 @@ group('the lyric sheet', (check) => {
     check(c.lines.every((l) => l.text.split(' ').every((w) => w.length <= 36)), `Chapter ${c.chapter}: every word fits across the page`);
     check(lyricChoices(data, c.chapter).length >= 2, `Chapter ${c.chapter}: at least two to pick from`);
   }
+});
+
+// ---------------------------------------------------------------------------------------------
+const terms = { terms: readJson('terms.json'), riffs: readJson('riffs.json') };
+
+group('terms: the bank', (check) => {
+  const s = state();
+  check(bankOf(s.vars, terms).length === 0 && learnClause(s.vars, terms, 'void_where') && !learnClause(s.vars, terms, 'void_where') && !learnClause(s.vars, terms, 'nope'), 'a clause is read once');
+  const c = clauseOf(terms, 'void_where');
+  check(c.words === 5 && c.breath === 3 && c.pow === 110 && c.tiles === 7, `the words are every other number (${JSON.stringify(c)})`);
+  const long = clauseOf(terms, 'resemblance');
+  check(long.words === 11 && long.breath === 6 && long.pow === 182 && long.tiles === 18, 'the longest one is two tiles past the edge of the screen');
+  for (const id of Object.keys(terms.terms.clauses)) { const q = clauseOf(terms, id); check(twoRows(q.text).every((r) => r.length * 6 <= q.tiles * 16), `${id} fits on its own bridge`); }
+  check(pastDue(s, terms).length === 0, 'nothing is past due on a new game');
+  s.set('flags.tollClipped', true);
+  check(pastDue(s, terms).join() === 'violators', 'the toll booth remembers');
+});
+
+group('terms: [Shout] on the map', (check) => {
+  const map = { id: 'm', gaps: [{ id: 'g', y: 3, x0: 5, x1: 14 }] };
+  const s = state();
+  check(!canShout(s), 'not before the drone');
+  s.set('flags.ch07_termsOn', true);
+  check(canShout(s), 'after it, Lucky can');
+  learnClause(s.vars, terms, 'void_where');
+  check(shoutAt(s, map, 4, 3, 'up') === null && shoutAt(s, map, 4, 2, 'right') === null && shoutAt(s, map, 3, 3, 'right') === null, 'only along the gap, from its edge');
+  const a = shoutAt(s, map, 4, 3, 'right');
+  check(a.room === 10 && a.x === 5 && a.dir === 1, 'all of it is open');
+  const c = clauseOf(terms, 'void_where');
+  const b = layClause(s, map, a, c);
+  check(b.x === 5 && b.n === 7 && isCovered(s, map, 11, 3) && !isCovered(s, map, 12, 3) && isOpenGap(s, map, 12, 3), 'seven tiles are floor and the eighth is not');
+  check(shoutAt(s, map, 10, 3, 'right') === null, 'not from the middle of a pier');
+  const e = shoutAt(s, map, 11, 3, 'right');
+  const b2 = layClause(s, map, e, c);
+  check(e.room === 3 && b2.x === 12 && b2.n === 3 && blocksOf(s, map).length === 2 && shoutAt(s, map, 14, 3, 'right') === null, 'the second reaches the other side, and the rest of it breaks off');
+  const w = state({ }, { ch07_termsOn: true });
+  const back = layClause(w, map, shoutAt(w, map, 15, 3, 'left'), c);
+  check(back.x === 8 && back.n === 7 && back.dir === -1, 'westward it lies against the east edge');
+  const d = state({ }, { ch07_termsOn: true });
+  check(shoutAt(d, map, 4, 3, 'right', (x) => x === 7).room === 2 && shoutAt(d, map, 4, 3, 'right', (x) => x === 5) === null, 'a drone in the way is where it stops');
+  const copy = JSON.parse(JSON.stringify(s.vars.clauses));
+  check(copy.m.g.length === 2, 'the blocks are in the save');
+});
+
+group('terms: Breath on the map', (check) => {
+  const s = state();
+  const L = s.party.get('lucky');
+  L.nodes = [];
+  check(breathNow(L, terms.riffs) === 10, 'null is full');
+  setBreath(L, terms.riffs, 2);
+  learnClause(s.vars, terms, 'void_where');
+  check(shoutRows(s, terms, L)[0].reason === 'Needs 3 Breath. Stand still.', 'a clause that costs too much says what to do');
+  const clock = new BreathClock();
+  check(!clock.tick(600, true, L, terms.riffs) && !clock.tick(300, false, L, terms.riffs) && !clock.tick(600, true, L, terms.riffs) && L.breath === 2, 'walking starts the second again');
+  check(clock.tick(500, true, L, terms.riffs) && L.breath === 3, 'a second of standing still is a point');
+  for (let i = 0; i < 20; i++) clock.tick(1000, true, L, terms.riffs);
+  check(L.breath === null, 'up to full, and then it is null again');
+});
+
+group('terms: every gap can be crossed with the smallest bank', (check) => {
+  const manifest = JSON.parse(readFileSync(path.join(DATA, '..', '..', 'assets', 'generated', 'manifest.json'), 'utf8'));
+  let n = 0;
+  for (const file of readdirSync(path.join(DATA, 'maps'))) {
+    const map = readJson(path.join('maps', file));
+    if (!gapsOf(map).length) continue;
+    const { width } = mapSize(map);
+    const solid = (x, y) => ['ground', 'deco'].some((l) => { const ch = map.layers[l] && map.layers[l][y] ? map.layers[l][y][x] : ' '; const t = ch && ch !== ' ' ? manifest[map.tileset].tiles[map.legend[ch]] : null; return !!(t && t.solid); });
+    for (const g of gapsOf(map)) {
+      n += 1;
+      let open = 0;
+      for (let x = g.x0; x <= g.x1; x++) if (solid(x, g.y)) open += 1;
+      check(open === g.x1 - g.x0 + 1, `${map.id}/${g.id}: every tile of it is void`);
+      const ends = [[g.x0 - 1, 'right'], [g.x1 + 1, 'left']].filter(([x]) => x >= 0 && x < width && !solid(x, g.y));
+      check(ends.length > 0, `${map.id}/${g.id}: there is somewhere to stand`);
+      for (const [x0, facing] of ends) {
+        const s = state({ }, { ch07_termsOn: true });
+        learnClause(s.vars, terms, 'void_where');
+        const c = clauseOf(terms, 'void_where');
+        const L = s.party.get('lucky');
+        let x = x0; let shouts = 0;
+        for (; shouts < 12; shouts++) {
+          const spot = shoutAt(s, map, x, g.y, facing);
+          if (!spot) break;
+          if (breathNow(L, terms.riffs) < c.breath) setBreath(L, terms.riffs, c.breath); // standing still
+          setBreath(L, terms.riffs, breathNow(L, terms.riffs) - c.breath);
+          const b = layClause(s, map, spot, c);
+          x = facing === 'right' ? b.x + b.n - 1 : b.x;
+        }
+        let across = true;
+        for (let k = g.x0; k <= g.x1; k++) across = across && isCovered(s, map, k, g.y);
+        check(across && shouts <= 6, `${map.id}/${g.id}: ${facing} from ${x0} in ${shouts} shouts`);
+      }
+    }
+  }
+  check(n > 0, 'and there are some');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

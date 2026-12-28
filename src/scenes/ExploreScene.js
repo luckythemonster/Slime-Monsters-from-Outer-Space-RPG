@@ -20,6 +20,9 @@ import { Solo, soloActive } from '../engine/Solo.js';
 import { LeanField, leanStepMs } from '../engine/Lean.js';
 import { BeamField } from '../engine/Beams.js';
 import { Chatter, current as currentChatter } from '../engine/Chatter.js';
+import { BreathClock, blocksOf, breathMax, breathNow, canShout, isCovered, isOpenGap, layClause, setBreath, shoutAt, shoutRows } from '../engine/Clause.js';
+import { clauseOf, termsOn } from '../engine/Terms.js';
+import { clauseFloor, clauseRest } from '../ui/ClauseArt.js';
 import { GapGlints, PUDDLE_FLAG, PUDDLE_SHEET, canPour, isGap, isPuddle } from '../engine/Puddle.js';
 import { readMs } from '../ui/theme.js';
 
@@ -33,6 +36,8 @@ const SHAKE_PX = [[0.01, 1], [0.02, 2], [0.03, 4], [0.04, 6]];
 /** What a word sounds like when it lands, unless the script names a sound (`sfx`). */
 /** A word lying on the floor: over the deco, under every pair of feet. */
 const LANDED_DEPTH = DEPTH.DECO + 0.5;
+/** What Lucky looks like shouting, on the map. */
+const SCREAM_SHEET = 'lucky_scream';
 const landedId = (w) => `${w.word}@${w.x},${w.y}`;
 const WORD_SFX = { squelch: 'squelch_big', boom: 'roof_boom', thud: 'thud', zap: 'zap', click: 'fuzz_click', smash: 'crash_big', shh: 'shush', shh_long: 'shush', whack: 'crash_big', schluck: 'schluck', whoosh: 'door_whoosh', swoosh: 'door_whoosh', krrr_crack: 'crack_big', r_r_r_rip: 'tear', pop: 'slime_pop' };
 
@@ -98,6 +103,10 @@ export default class ExploreScene extends Phaser.Scene {
     /** The puddle (engine/Puddle.js): the shape the player's sheet shows, and the twinkle on the map's gaps. */
     this.puddleForm = false;
     this.gapGlints = new GapGlints(this);
+    /** Clauses that have been shouted into the map's gaps (engine/Clause.js), and the clock Breath comes back on. */
+    this.clauseBlocks = [];
+    this.breathClock = new BreathClock();
+    this.lastClause = null;
     /** The scan (engine/Beams.js) and the talk that does not stop the player (engine/Chatter.js), or null. */
     this.beams = null;
     this.chatter = null;
@@ -189,6 +198,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.lean) this.lean.gone = true;
     this.lean = null;
     this.gapGlints.imgs = [];
+    this.clauseBlocks = [];
     this.fx = { shake: null, objects: [] };
     if (this.textures.exists(SNAP_KEY)) this.textures.remove(SNAP_KEY);
   }
@@ -201,6 +211,7 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.hints) this.hints.destroy();
     if (this.nextLine) this.nextLine.destroy();
     this.gapGlints.destroy();
+    this.clearClauses();
     if (this.beams) { this.beams.destroy(); this.beams = null; }
     if (this.lean) { this.lean.destroy(); this.lean = null; }
     this.chatter = null;
@@ -667,6 +678,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.refreshWords();
     this.refreshOverlay();
     this.refreshPuddle();
+    this.refreshClauses();
     this.refreshLean();
     this.refreshFollowers();
     this.refreshDeadline();
@@ -723,14 +735,15 @@ export default class ExploreScene extends Phaser.Scene {
 
   /** The map's own collision: its solid tiles and its edges. */
   mapBlocked(tx, ty) {
-    return !this.built || isSolidAt(this.built, tx, ty);
+    return !this.built || (isSolidAt(this.built, tx, ty) && !isCovered(this.state, this.mapDef, tx, ty));
   }
 
   isBlocked(tx, ty, self) {
     // In solo the player has a second strip to walk on and tiles only a roll reaches (engine/Solo.js).
     if (this.solo && self === this.player) return this.solo.blocked(tx, ty);
     if (self === this.player && isPuddle(this.state) && isGap(this.mapDef, tx, ty)) return false;
-    if (!this.built || isSolidAt(this.built, tx, ty)) return true;
+    if (self && self.def && self.def.floats) { if (!isOpenGap(this.state, this.mapDef, tx, ty)) return true; }
+    else if (this.mapBlocked(tx, ty)) return true;
     for (const e of this.entities.values()) {
       if (e === self || !e.solid) continue;
       if (e.occupies(tx, ty)) return true;
@@ -844,6 +857,90 @@ export default class ExploreScene extends Phaser.Scene {
       if (l.script) this.runner.run(l.script); else ui.liveNote(l.text, readMs(l.text));
       return;
     }
+  }
+
+  // ---- [Shout] (docs/chapters/CH07_DESIGN.md "On the map") ---------------------------------------------------
+
+  clearClauses() {
+    for (const b of this.clauseBlocks) b.box.destroy();
+    this.clauseBlocks = [];
+    if (this.clauseGhost) { this.clauseGhost.destroy(); this.clauseGhost = null; }
+  }
+
+  /** The blocks the save has in this map's gaps, drawn once each. */
+  refreshClauses() {
+    const want = blocksOf(this.state, this.mapDef);
+    if (this.clauseBlocks.length === want.length) return;
+    this.clearClauses();
+    for (const b of want) this.clauseBlocks.push({ ...b, box: this.drawClause(b) });
+  }
+
+  drawClause(b) {
+    const c = clauseOf(this.gameData, b.id);
+    return clauseFloor(this, b.x * TILE, b.y * TILE - 2, c ? c.text : '', { tiles: c ? c.tiles : b.n, n: b.n, dir: b.dir }).setDepth(LANDED_DEPTH);
+  }
+
+  /** CONFIRM at the edge of a gap, or at the end of a pier: the bank, and what is said goes solid. */
+  shoutInto() {
+    if (this.solo || !canShout(this.state)) return false;
+    const p = this.player;
+    const taken = (x, y) => [...this.entities.values()].some((e) => e !== p && e.solid && e.occupies(x, y));
+    const spot = shoutAt(this.state, this.mapDef, p.tileX, p.tileY, p.facing, taken);
+    if (!spot) return false;
+    this.shout(spot);
+    return true;
+  }
+
+  async shout(spot) {
+    const lucky = this.state.party.get('lucky');
+    const riffs = this.gameData.riffs;
+    const rows = shoutRows(this.state, this.gameData, lucky);
+    if (!rows.length) return;
+    this.lockInput(true);
+    try {
+      const id = await services.ui.terms({
+        mode: 'shout', rows, room: spot.room, breath: breathNow(lucky, riffs), max: breathMax(lucky, riffs), at: this.lastClause,
+        onHover: (c) => this.ghostClause(spot, c),
+      });
+      const c = rows.find((r) => r.id === id);
+      if (!c) return;
+      this.lastClause = id;
+      setBreath(lucky, riffs, breathNow(lucky, riffs) - c.breath);
+      await this.sayBlock(spot, c);
+    } finally { this.lockInput(false); }
+  }
+
+  /** Where the clause under the cursor would reach. */
+  ghostClause(spot, c) {
+    if (this.clauseGhost) { this.clauseGhost.destroy(); this.clauseGhost = null; }
+    if (!c || !this.player) return;
+    const n = Math.min(c.tiles, spot.room);
+    const x = spot.dir > 0 ? spot.x : spot.x - n + 1;
+    this.clauseGhost = this.add.rectangle(x * TILE, spot.gap.y * TILE + 1, n * TILE, TILE - 2, 0xff5fd2, c.disabled ? 0.12 : 0.3).setOrigin(0, 0).setStrokeStyle(1, 0xff5fd2, 0.8).setDepth(LANDED_DEPTH);
+  }
+
+  /** The block leaves Lucky's mouth and lands in the gap a tile at a time. What does not fit breaks off and floats away. */
+  async sayBlock(spot, c) {
+    const p = this.player;
+    const sheet = p.sheet;
+    const facing = p.facing;
+    if (this.manifest && this.manifest[SCREAM_SHEET]) { p.setSheet(SCREAM_SHEET); p.face(facing); }
+    const laid = layClause(this.state, this.mapDef, spot, c);
+    const box = this.drawClause({ ...laid, y: spot.gap.y });
+    this.clauseBlocks.push({ gap: spot.gap.id, y: spot.gap.y, ...laid, box });
+    for (let k = 1; k <= laid.n; k++) {
+      box.reveal(k);
+      audioCall('sfx', 'clause_solid', { volume: 0.3 });
+      await new Promise((resolve) => this.time.delayedCall(scaleMs(60), resolve));
+    }
+    this.shake(scaleMs(120), 0.01, 1);
+    if (p.active && p.sheet !== sheet) { p.setSheet(sheet); p.face(facing); }
+    if (c.tiles > laid.n) this.floatAway(clauseRest(this, box).setDepth(LANDED_DEPTH), spot.dir);
+  }
+
+  /** The end of a clause that was longer than its gap. */
+  floatAway(rest, dir) {
+    this.tweens.add({ targets: rest, x: rest.x + dir * 24, y: rest.y - 40, alpha: 0, duration: scaleMs(1600), ease: 'Quad.easeIn', onUpdate: () => { rest.x = Math.round(rest.x); rest.y = Math.round(rest.y); }, onComplete: () => rest.destroy() });
   }
 
   // ---- followers (E14) ---------------------------------------------------------------------------
@@ -976,6 +1073,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.hints.update(time, !this.inputLocked && !(this.runner && this.runner.running) && !(services.ui && services.ui.isBusy()));
     // The NEXT line: where to go. The kitchen's own strip owns the foot of the screen while she is on.
     if (this.nextLine) this.nextLine.update(time, inControl && !this.solo);
+    this.breathClock.tick(delta, inControl && !this.player.moving, termsOn(this.state.flags) ? this.state.party.get('lucky') : null, this.gameData.riffs);
     this.gapGlints.update(time, inControl && !this.solo && !isPuddle(this.state) && canPour(this.state));
     if (this.chatter) this.chatter.update(delta, inControl);
     this.updateUnderBox(inControl);
@@ -1015,6 +1113,7 @@ export default class ExploreScene extends Phaser.Scene {
     const tx = this.player.tileX + dx, ty = this.player.tileY + dy;
     if (!only && isPuddle(this.state)) return this.puddleInteract(tx, ty);
     if (!only && this.pourInto(tx, ty)) return true;
+    if (!only && this.shoutInto()) return true;
     for (const e of this.entities.values()) {
       if (e === this.player || e.type === 'follower' || !e.occupies(tx, ty)) continue;
       if (only === 'script') {

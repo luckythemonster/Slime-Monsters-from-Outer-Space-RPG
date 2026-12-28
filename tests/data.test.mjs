@@ -558,7 +558,7 @@ group('maps', (check) => {
       }
       if (e.type === 'trigger') check(!!e.script, `map ${id}/${e.id}: trigger needs script`);
       if (e.type === 'enemy') check(!!encounters[e.encounter], `map ${id}/${e.id}: encounter "${e.encounter}" exists`);
-      if (e.behavior) check(['idle', 'wander', 'patrol', 'chase', 'static'].includes(e.behavior), `map ${id}/${e.id}: behavior "${e.behavior}"`);
+      if (e.behavior) check(['idle', 'wander', 'patrol', 'chase', 'static', 'pace'].includes(e.behavior), `map ${id}/${e.id}: behavior "${e.behavior}"`);
       if (e.behavior === 'patrol') check(typeof e.path === 'string' && /^[UDLR.]+$/.test(e.path), `map ${id}/${e.id}: patrol path`);
       if (e.w !== undefined) check(Number.isInteger(e.w) && e.w >= 1 && e.x + e.w <= w, `map ${id}/${e.id}: w ${e.w} fits the map`);
       if (e.footprint !== undefined) check(Array.isArray(e.footprint) && e.footprint.length === 2 && e.footprint.every((n) => Number.isInteger(n) && n >= 1), `map ${id}/${e.id}: footprint [w,h]`);

@@ -194,6 +194,83 @@ async function main() {
       check('B a save that has not met the drone has no Breath at all', x.b.row.length === 0, x.b.row);
     });
 
+    await section('C', 'a clause you can walk on', async () => {
+      await fresh();
+      const go = async (set) => { await ev(async (o) => { const g = window.__slime; for (const [k, v] of Object.entries(o)) g.state.set(k, v); await g.explore().changeMap('dev_shout', 9, 6, 'right'); return true; }, set); await d.driveIdle('dev_shout'); };
+      const field = () => ev(() => { const e = window.__slime.explore(); const L = window.__slime.state.party.get('lucky'); return { x: e.player.tileX, y: e.player.tileY, idle: window.__slime.idle(), top: window.__slime.services.ui.debugState().top, breath: L.breath, blocks: e.clauseBlocks.map((b) => ({ id: b.id, x: b.x, n: b.n })), sheet: e.player.sheet, drone: e.entities.get('drone') ? e.entities.get('drone').tileX : null }; });
+      const when = async (label, pred, timeout = 15000) => { const t0 = Date.now(); let x; while (Date.now() - t0 < timeout) { x = await field(); if (pred(x)) return x; await sleep(15); } throw new Error(`timeout: ${label} ${JSON.stringify(x)}`); };
+      const walk = async (dir, n) => { for (let i = 0; i < n; i++) { const a = await field(); await press(dir); await when(`C ${dir}`, (q) => (q.x !== a.x || q.y !== a.y) && q.idle, 4000).catch(() => null); } return field(); };
+      await go({});
+      await press('confirm');
+      let x = await field();
+      check('C before the drone, confirm at an edge is nothing', x.idle && !x.top, x.top);
+      await go({ 'flags.ch07_termsOn': true });
+      x = await walk('right', 1);
+      check('C the edge is an edge', x.x === 9, x);
+      await press('confirm');
+      x = await when('C the bank', (q) => q.top && q.top.type === 'terms' && q.top.state === 'open');
+      check('C the list says how long each one is, and how wide the gap is', x.top.room === 7 && x.top.rows.find((r) => r.id === 'resemblance').tiles === 18, x.top);
+      await shot('c_bank');
+      await press('confirm');
+      x = await when('C it lands', (q) => q.idle && q.blocks.length === 1);
+      check('C seven tiles in a seven-tile gap, for three Breath', x.blocks[0].x === 10 && x.blocks[0].n === 7 && x.breath !== null, x);
+      await shot('c_laid');
+      x = await walk('right', 8);
+      check('C and it is floor', x.x === 17, x);
+      await sleep(300);
+      x = await when('C the breath comes back, standing still', (q) => q.breath === null, 20000);
+      x = await walk('right', 6);
+      await press('confirm');
+      await when('C the long one', (q) => q.top && q.top.type === 'terms' && q.top.state === 'open');
+      await press('down');
+      await press('confirm');
+      x = await when('C a pier', (q) => q.idle && q.blocks.length === 2);
+      check('C a short one is a pier', x.blocks[1].x === 24 && x.blocks[1].n === 5, x.blocks);
+      x = await walk('right', 6);
+      check('C that stops where it stops', x.x === 28, x);
+      await press('confirm');
+      await when('C from the end of it', (q) => q.top && q.top.type === 'terms' && q.top.state === 'open');
+      await press('down'); await press('down');
+      await press('confirm');
+      x = await when('C the rest', (q) => q.idle && q.blocks.length === 3);
+      check('C a long one breaks off at the far side', x.blocks[2].x === 29 && x.blocks[2].n === 7, x.blocks);
+      await shot('c_pier');
+      await ev(async () => { const g = window.__slime; await g.loadSave(JSON.parse(JSON.stringify(g.state.toJSON()))); return true; });
+      x = await when('C loaded', (q) => q.idle && q.blocks.length === 3);
+      check('C the save has them', x.x === 28, x);
+      x = await walk('right', 8);
+      check('C across', x.x === 36, x);
+      // A drone lives in the gap, and a block is a wall.
+      await ev(() => { const g = window.__slime; g.state.vars.clauses = { dev_shout: { long: [{ id: 'all_rights', x: 24, n: 5, dir: 1 }] } }; g.state.set('flags.dev7_drone', true); const e = g.explore(); e.clearClauses(); e.refreshConditions(); e.player.setTile(20, 9); return true; });
+      const seenAt = new Set();
+      for (let i = 0; i < 400; i++) { seenAt.add((await field()).drone); await sleep(15); }
+      const xs = [...seenAt].filter((q) => q !== null);
+      check('C a drone goes the length of the void and turns round at the block', Math.min(...xs) === 29 && Math.max(...xs) === 35, xs);
+    });
+
+    await section('D', 'TERMS on the pause menu', async () => {
+      await fresh({ 'flags.ch07_termsOn': true, 'flags.tollClipped': true });
+      await ev(() => { window.__slime.explore().runner.exec([{ term: 'pastDue' }, { term: 'other_restrictions' }], {}); return true; });
+      let x = await until('D two more', (y) => y.vars.terms.length === BANK.length + 2);
+      check('D PAST DUE finds what was already theirs', x.vars.terms.includes('violators') && x.vars.terms.includes('other_restrictions'), x.vars.terms);
+      await d.driveIdle('D quiet');
+      await press('menu');
+      const top = () => ev(() => window.__slime.services.ui.debugState().top);
+      const wait = async (pred) => { let t; for (let i = 0; i < 300; i++) { t = await top(); if (t && pred(t)) return t; await sleep(20); } throw new Error(`timeout: ${JSON.stringify(t)}`); };
+      let t = await wait((q) => q.type === 'menu' && q.state === 'open');
+      check('D the row is under Items', t.labels[0] === 'Items' && t.labels[1] === 'Terms', t.labels);
+      await shot('d_menu');
+      await press('down');
+      await press('confirm');
+      t = await wait((q) => q.type === 'terms' && q.state === 'open');
+      check('D every clause, in the order it was read', t.mode === 'read' && t.rows.length === BANK.length + 2, t);
+      for (let i = 0; i < 6; i++) await press('down');
+      await shot('d_page');
+      await press('cancel');
+      await wait((q) => q.type === 'menu' && q.state === 'open');
+      await press('cancel');
+    });
+
     const last = await extra();
     check('no errors in the game\'s own log', last.errors === 0, last.errors);
   } catch (err) {

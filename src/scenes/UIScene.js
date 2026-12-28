@@ -36,6 +36,7 @@ import PracticePanel from '../ui/PracticePanel.js';
 import TabsPage from '../ui/TabsPage.js';
 import ZinePage from '../ui/ZinePage.js';
 import LyricSheet from '../ui/LyricSheet.js';
+import TermsPage from '../ui/TermsPage.js';
 import LongboxPage from '../ui/LongboxPage.js';
 import SetlistPlate from '../ui/SetlistPlate.js';
 import CrateBin from '../ui/CrateBin.js';
@@ -333,6 +334,12 @@ export default class UIScene extends Phaser.Scene {
   lyrics(page) {
     const sheet = new LyricSheet(this, { mode: 'read', title: page.title, rows: page.rows });
     return this._runModal(sheet, () => sheet.show());
+  }
+
+  /** The word bank (ui/TermsPage.js): to read, or to shout from. Resolves with a clause's id, or null. */
+  terms(opts) {
+    const page = new TermsPage(this, opts);
+    return this._runModal(page, () => page.show());
   }
 
   /** The paper plate before a gig (engine/Setlist.js plateFor()). Resolves with the order, a list of song ids. */

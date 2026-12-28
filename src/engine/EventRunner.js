@@ -3,6 +3,7 @@
 // interfaces, so tests/data.test.mjs can import `COMMANDS` in Node.
 import { ensureCovers, setCover } from './Covers.js';
 import { ensurePhotos, takePhoto } from './Photos.js';
+import { clauseOf, learnClause, pastDue } from './Terms.js';
 import { ensureLyricVars, lyricChoices, lyricOf, writeLyric } from './Lyrics.js';
 import { crateView, sawRecords, keepRecord } from './Crates.js';
 import { plateFor, writeSetlist } from './Setlist.js';
@@ -26,7 +27,7 @@ export const COMMANDS = new Set([
   'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
-  'photo', 'lyric', 'nextChapter', 'crate', 'setlist',
+  'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term',
 ]);
 
 /** What the menus say about a benched member unless the script gives a `note` (`{"party": {"bench": id}}`). */
@@ -622,6 +623,21 @@ export class EventRunner {
     sawRecords(this.state, data, id, out.seen);
     const got = out.take ? keepRecord(this.state, data, id, out.take) : null;
     if (got && got.item) await this.exec([{ give: { item: got.item, toast: got.toast } }], {});
+  }
+
+  /**
+   * {"term": "void_where"}: Lucky has read a clause, and it is in the bank (engine/Terms.js). {"term": "pastDue"} is
+   * every clause the band's own citations hold, at once. A clause that is already there goes by. `"toast": false`
+   * says nothing, for a scene that has just said it out loud.
+   */
+  async cmd_term(arg, cmd) {
+    const data = services.data || {};
+    const id = String(arg && typeof arg === 'object' ? arg.id : arg);
+    const got = (id === 'pastDue' ? pastDue(this.state, data) : [id]).filter((c) => learnClause(this.state.vars, data, c));
+    if (!got.length || cmd.toast === false) return;
+    if (id === 'pastDue') { await this.toast(cmd.toast || `PAST DUE. ${got.length === 1 ? 'One clause' : `${got.length} clauses`} from things that were already yours.`); return; }
+    const c = clauseOf(data, id);
+    await this.toast(cmd.toast || `TERMS: ${c.text}`);
   }
 
   /** {"setlist": "ch02_monsters"}: the paper plate before a gig. The order goes in `vars.setlist.<encounter>` (engine/Setlist.js). */

@@ -1,0 +1,70 @@
+{
+  "id": "dev_shout",
+  "name": "Dev Shouting Range",
+  "tileset": "space",
+  "music": null,
+  "ambient": null,
+  "battleBackground": "space",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "r": "asteroid_ground",
+    "e": "asteroid_edge"
+  },
+  "layers": {
+    "ground": [
+      "a............................a.b............",
+      "....b..................a...........b........",
+      ".rrrrrrrrr.......rrrrrrr............rrrrrrr.",
+      ".rrrrrrrrr.ab....rrrrrrr............rrrrrrrb",
+      ".rrrrrrrrr......brrrrrrr..........a.rrrrrrr.",
+      ".rrrrrrrrr.......rrrrrrr....a.......rrrrrrr.",
+      ".rrrrrrrrr.......rrrrrrrb...........rrrrrrr.",
+      ".rrrrrrrrr......arrrrrrr....b.......rrrrrrr.",
+      ".rrrrrrrrra......rrrrrrr........b...rrrrrrr.",
+      ".rrrrrrrrr.......rrrrrrr.........a..rrrrrrr.",
+      ".rrrrrrrrr.......rrrrrrr...a........rrrrrrr.",
+      ".rrrrrrrrr...b...rrrrrrr............rrrrrrr.",
+      ".eeeeeeeee.....a.eeeeeee............eeeeeee.",
+      ".........a...........b................a....."
+    ]
+  },
+  "spawn": {
+    "x": 4,
+    "y": 6,
+    "facing": "right"
+  },
+  "gaps": [
+    {
+      "id": "short",
+      "y": 6,
+      "x0": 10,
+      "x1": 16
+    },
+    {
+      "id": "long",
+      "y": 6,
+      "x0": 24,
+      "x1": 35
+    }
+  ],
+  "entities": [
+    {
+      "id": "drone",
+      "type": "enemy",
+      "sprite": "drone",
+      "x": 33,
+      "y": 6,
+      "facing": "left",
+      "behavior": "pace",
+      "floats": true,
+      "encounter": "hub_slush",
+      "condition": "flags.dev7_drone"
+    }
+  ]
+}
