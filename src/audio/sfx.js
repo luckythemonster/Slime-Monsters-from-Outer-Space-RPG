@@ -1330,6 +1330,7 @@ SFX.film_burn = function film_burn(s, { when, volume, pitch, dest }) {
 /** Two full seconds of somebody breathing in. */
 SFX.inhale = function inhale(s, { when, volume, dest }) {
   s.noise({ when, duration: 1.9, volume: 0.3 * volume, filter: { type: 'bandpass', freq: 420, freqTo: 2600, sweep: 1.8, Q: 1.2 }, env: E(1.2, 0.2, 0.9, 0.08), dest });
+  s.noise({ when, duration: 0.5, volume: 0.12 * volume, filter: { type: 'bandpass', freq: 520, Q: 1 }, env: E(0.03, 0.3, 0.3, 0.2), dest }); // the mouth opening
   return 2;
 };
 
@@ -1350,7 +1351,7 @@ SFX.solder = function solder(s, { when, volume, pitch, dest }) {
 /** A hubcap, touched. It rings longer than it should. */
 SFX.hubcap_bell = function hubcap_bell(s, { when, volume, pitch, dest }) {
   [392, 1011, 1623, 2370].forEach((f, i) => s.tone({ wave: 'sine', freq: f * pitch, when, duration: 1.5 - i * 0.28, volume: (0.3 - i * 0.06) * volume, env: E(0.002, 0.7, 0.2, 0.5), vibrato: { rate: 5 + i, depth: 9 }, dest }));
-  return 1.7;
+  return 2.05;
 };
 
 // ---- The TOON meter's own ----

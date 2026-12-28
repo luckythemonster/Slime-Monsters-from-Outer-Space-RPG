@@ -128,7 +128,7 @@ async function main() {
       const missed = await page.evaluate((n) => {
         const t = window.__slime.battle.fx, all = t.data.toon, out = [];
         for (const k of ['wind', 'hit', 'glad', 'ouch', 'accent']) if ((t.turns.get(`${k}.${n}`) || 0) < all[k][n - 1].length) out.push(k);
-        for (const [k, v] of Object.entries(all.strum)) if (k !== 'default' && (t.turns.get(`strum.${k}.${n}`) || 0) < v[n - 1].length) out.push(`strum.${k}`);
+        for (const [k, v] of Object.entries(all.strum)) if (k !== 'default' && k !== 'shannon' && (t.turns.get(`strum.${k}.${n}`) || 0) < v[n - 1].length) out.push(`strum.${k}`);
         return out;
       }, toon);
       check(`T Toon ${toon}: every silly bit had its turn`, missed.length === 0, missed);
@@ -174,6 +174,22 @@ async function main() {
     await page.screenshot({ path: path.join(SHOTS, 'battlefx_fight.png') });
     check('C strums and enemy moves come out of the fight itself', (kinds['strum:party'] || 0) >= 6 && (kinds['move:enemy'] || 0) >= 3, kinds);
     check('C at every command window the band stands on its marks at rest', looks >= 4 && off.length === 0, { looks, off });
+
+    // ---- S: Shannon, who is only ever there when Sticky is not ----
+    await page.evaluate((o) => { window.__slime.loadSave(o); }, save);
+    await until('Chapter 5 midpoint again', (p) => p.scene === 'Explore' && p.idle, { press: true });
+    await page.evaluate(() => {
+      const s = window.__slime;
+      for (const id of ['lucky', 'phoenix', 'diego', 'shannon']) if (!s.state.party.members.some((m) => m.id === id)) s.addParty(id);
+      for (const m of [...s.state.party.members]) if (!['lucky', 'phoenix', 'diego', 'shannon'].includes(m.id)) s.removeParty(m.id);
+    });
+    await fight('hub_goose_pair');
+    const hers = (await page.evaluate(() => window.__slime.battle.fxRows().filter((q) => !q.foe))).filter((x) => x.who === 'shannon');
+    const all = [...hers, ...[1, 2, 3].flatMap((toon) => [...hers, ...hers].map((x) => ({ ...x, toon })))];
+    r = await page.evaluate(playAll, all);
+    check(`S all ${hers.length} of Shannon's play at every Toon, end, and leave the stage as it was`, hers.length >= 3 && r.played === all.length && r.bad.length === 0, r);
+    const hersMissed = await page.evaluate(() => { const t = window.__slime.battle.fx; return [1, 2, 3].filter((n) => (t.turns.get(`strum.shannon.${n}`) || 0) < t.data.toon.strum.shannon[n - 1].length); });
+    check('S and every silly bit of hers had its turn', hersMissed.length === 0, hersMissed);
 
     const p = await state();
     const errors = g.consoleMessages.filter((m) => m.type === 'error' || (m.type === 'warning' && /\[fx\]|\[battle\]/.test(m.text)));

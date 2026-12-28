@@ -1064,7 +1064,7 @@ group('chapters', (check) => {
   }
   const toTitle = Object.entries(scripts).filter(([id, cmds]) => !id.startsWith('dev_') && JSON.stringify(cmds).includes('{"title":')).map(([id]) => id);
   check(toTitle.join() === CHAPTERS.filter((c) => c.stub).map((c) => c.ends || c.entry).join(), `only an unbuilt chapter goes to the title: ${toTitle.join()}`);
-  check(chapterAhead({ chapter: 1, flags: { ch1Complete: true } }).n === 2 && chapterAhead({ chapter: 1, flags: {} }) === null && chapterAhead({ chapter: 6, flags: { ch6Complete: true } }) === null, 'a finished page names the chapter ahead, and never one that is not built');
+  check(chapterAhead({ chapter: 1, flags: { ch1Complete: true } }).n === 2 && chapterAhead({ chapter: 1, flags: {} }) === null && CHAPTERS.every((c, i) => { const next = CHAPTERS[i + 1]; const ahead = chapterAhead({ chapter: c.n, flags: { [c.completeFlag]: true } }); return next && (!next.stub || next.ends) ? ahead === next : ahead === null; }), 'a finished page names the chapter ahead, and never one with nothing in it to play');
   // The seeded Chapter 3 start: the save a real Chapter 2 playthrough ended on (tests/fixtures/make.mjs).
   const ch03Path = path.join(ROOT, 'tests', 'fixtures', 'ch03_start.json');
   check(existsSync(ch03Path), 'tests/fixtures/ch03_start.json exists (CH2_SAVE_FIXTURE_OUT=tests/fixtures/ch03_start.json node tests/chapter2.mjs)');
