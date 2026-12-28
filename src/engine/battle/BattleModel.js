@@ -2026,6 +2026,7 @@ export class BattleModel {
   doPart(actor, a) {
     const part = this.parts[actor.uid];
     if (!part || part.disabled) return false;
+    this.fx(actor, 'cmd', `part_${part.id}`, this.targetable('enemy').map((c) => c.uid));
     this.hook('onPart', actor, part, a);
     return true;
   }

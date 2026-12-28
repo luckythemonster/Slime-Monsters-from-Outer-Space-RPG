@@ -38,6 +38,7 @@ import { spawnDamage } from '../ui/DamageText.js';
 import { COLORS, readMs, textStyle, wrapWords } from '../ui/theme.js';
 import { UI_KEY } from '../ui/atlas.js';
 import { CAPTION_BOX } from '../ui/DialogueBox.js';
+import { DuelGround, dropPress, restBar, slowPress, tick as tickPart } from '../ui/SlowPart.js';
 import { registerSmallType, smallPitch, smallText, SMALL_W } from '../ui/SmallType.js';
 
 const FRAME = 1000 / 60;
@@ -284,6 +285,8 @@ export default class BattleScene extends Phaser.Scene {
     this.still = null;
     this.slapping = null;
     this.grid = null;
+    dropPress(this);
+    this.ground = null;
     for (const g of this.lockLines.values()) g.destroy();
     this.lockLines.clear();
     this.timed = null;
@@ -993,6 +996,13 @@ export default class BattleScene extends Phaser.Scene {
       if (!id) continue;
       if (id !== 'bajonka') selected = Math.max(0, cmds.findIndex((c) => c.id === id));
       if (id === 'finale') return { cmd: 'finale' };
+      // The part this fight wants from them (the duel's four): it has no target and no price.
+      if (id === 'part') {
+        const input = m.parts[actor.uid] && m.parts[actor.uid].input;
+        if (input === 'slow') return { cmd: 'part', timing: await slowPress(this, m.targetable('enemy')[0]) };
+        if (input === 'rest') return { cmd: 'part', pressed: await restBar(this) };
+        return { cmd: 'part' };
+      }
       if (id === 'talk') {
         // TALK: who, then what to say. The enemy's line is over its head, the list is its handles, and the strip
         // shows what Diego would say before the player commits.
@@ -1593,6 +1603,7 @@ export default class BattleScene extends Phaser.Scene {
       if (pose && this.anims.exists(`${key}_${pose}`)) return `${key}_${pose}`;
     }
     if (c.lock && this.anims.exists(`${key}_lock`)) return `${key}_lock`;
+    if (v.standing && this.anims.exists(`${key}_${v.standing}`)) return `${key}_${v.standing}`;
     if (v.sheet.kind === 'map') return `${key}_idle_left`;
     // A sheet can wear down: `idle_worn1` below two thirds of its HP, `idle_worn2` below a third (the Ice Sculpture melts).
     const frac = c.maxHp > 0 ? c.hp / c.maxHp : 1;
@@ -1678,6 +1689,7 @@ export default class BattleScene extends Phaser.Scene {
     this.updateBeat();
     this.updateTimed();
     this.updateGrid();
+    tickPart(this);
     this.updateHush();
     this.updateStill();
     this.updateSlap();
@@ -1714,7 +1726,8 @@ export default class BattleScene extends Phaser.Scene {
   updateBeat() {
     if (!this.model || !this.hud || !this.clock) return;
     const drummer = this.model.drummer();
-    if (!drummer) { this.hud.setLamp(null); return; }
+    // He is resting (the second duel): no lamp and no hits, unless somebody is in the middle of a timed riff.
+    if (!drummer || (this.encounter && this.encounter.stillKit && !this.grid && !this.timed)) { this.hud.setLamp(null); return; }
     const info = this.clock.read();
     this.hud.setLamp(info);
     if (this.model.drummerDrift) {
@@ -2032,6 +2045,16 @@ export default class BattleScene extends Phaser.Scene {
         break;
       case 'crack':
         this.drawCracks(ev.who, ev.spent);
+        break;
+      case 'pose': {
+        // How somebody stands from here on (the Model Home's door).
+        const v = this.actors.get(ev.who);
+        if (v) { v.standing = ev.key; this.restPose(v); }
+        break;
+      }
+      case 'ground':
+        if (!this.ground) this.ground = new DuelGround(this, STAGE_Y, DEPTH.bg + 2);
+        this.ground.set(ev);
         break;
       case 'schedule':
         this.hud.setSchedule(ev.who, ev.moves);

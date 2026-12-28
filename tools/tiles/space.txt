@@ -1658,3 +1658,174 @@ aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
+
+tile core_grass:
+solid: false
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvGGvvvv
+GGvvvvvvvvvGvvvv
+vGvvvvGGvvvvvvvv
+vvGGvvvGvvvvvvvv
+vvvGvvvvvvvvvvvv
+vvvGGvvvvvvvvvvv
+vvvGGvvvvvvvvvvv
+vvvvGvvGGvvvvvvv
+vvvvvvvvGvvvGGvv
+vvvvvvvvvvvvvGvv
+vvvvvvvvvvvvvvvv
+vvvGGvvvvvvvvvvv
+vvvvGvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+
+tile core_grass_b:
+solid: false
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvwwvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+vvvvGvvvGvvvvvvv
+vvGvGvvvGvvvvvvv
+vvhHhhhvvvvvvvvv
+vvHhhhHvGvvvvvvv
+vvhhhHhvGvyyvvvv
+vGhhHhhvvvvvvvvv
+vGhHhhhvvvvvvvvv
+vvvvGvvvvvvvvvvv
+vvvvvvvvvvvvvvvv
+
+tile core_road:
+solid: false
+ssssssssssssssss
+ssssssssssdsssss
+sssssssssssssssd
+ssssssssssssssss
+ssdsssssssssssss
+sssdssssssssssss
+ssssssssssssssss
+ssssssssssssssss
+sssdssssssssssss
+ssksdsssssssssss
+ssssssssssssssss
+sssssssdsssssksk
+ssssssssssssdsss
+ssssssssssssssss
+ssssssssssssssds
+ssssssdsssssksss
+
+tile core_road_dash:
+solid: false
+ssssssssssssssss
+ssssssssssssssss
+sskssssyysssssss
+kksssksyyssdssss
+sssssssyysssssss
+sssssssyysssssss
+sssssdsyysssssss
+sssskssyysssssss
+sdsssssyysssksss
+sssssssyysdsssss
+sssssksyysssssss
+ssssssssssssssss
+ssssssssssssssss
+ssssskssssssssss
+ssssssssssssskss
+ssssdsssssssssss
+
+tile core_gravel:
+solid: false
+ummmmmdmmmmmmmmm
+mmLmmdmmmmdmmmdm
+mmmuuLumLmmmmmmd
+mmLLmmummLmmmmdm
+mmmmmmmummdmLLum
+mmmmdmmmdmLmmmmm
+mmmummmmmmmdmLmm
+mLummmmLmmummmmd
+mmummmmmLdmmmumm
+mmummmummdmdmmmm
+mmmmmmmmmdmLddmm
+mmdmmmmmmumuLumm
+mmmmmmummmmuLmmm
+mummmmuummmummmm
+mmmmmmmummmmmmdm
+mmmdmmdmmmmmmmmm
+
+tile core_sod:
+solid: false
+HvvvGGvGvvvvvGGH
+vvvvGvGGvvvvGGvG
+vvvvvGGvvvvvGvGG
+vvvvGGvGvvvvvGGv
+vvvvGvGGvvvvGGvG
+HvvvvGGvvvvvGvGH
+vvvvGGvGvvvvvGGv
+vvvvGvGGvvvvGGvG
+vvvvvGGvvvvvGvGG
+vvvvGGvGvvvvvGGv
+HvvvGvGGvvvvGGvH
+vvvvvGGvvvvvGvGG
+vvvvGGvGvvvvvGGv
+vvvvGvGGvvvvGGvG
+vvvvvGGvvvvvGvGG
+HvvvGGvGvvvvvGGH
+
+tile core_string:
+solid: true
+................
+................
+.kk.............
+kCtk............
+kook............
+kCtk............
+kCtkP.......Pwww
+kCtk.wwwPwww....
+kCtk............
+kCtk............
+kCtk............
+kCtk............
+kCtk............
+kCtk............
+................
+................
+
+tile core_bowl:
+solid: false
+HHHHhHHHHHHHHHhH
+HhHHHHHHHHHHHHhH
+HHHHHkHHHHHHHHHH
+HHHHHHHHHhHHHHHh
+HHHHHHHHhHHHHhHh
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHkHHHk
+HHHHHHHHHHHHHHhH
+HHHHkHhHkHHhhHHH
+HkHHHHHHHHHHHHHH
+HhHhHHHHHHHhHHHh
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHHHhHH
+HHHHHHHHHHHHHHHH
+HHHHHHHHHHHhHHHH
+
+tile core_rim:
+solid: true
+thhhhhhthhhhhhth
+hhthhhhhhthhhhhh
+hhhhthhhhhhthhhh
+hhhhhhthhhhhhthh
+HkHHHHkHHHHkHHHH
+kHHHHkHHHHkHHHHk
+HHHHkHHHHkHHHHkH
+HHHkHHHHHkHHHHHk
+kHHHHHkHHHHHkHHH
+HHHkHHHHHkHHHHHk
+kHHHHHkHHHHHkHHH
+HHHkHHHHHkHHHHHk
+kHHHHHkHHHHHkHHH
+HHHkHHHHHkHHHHHk
+kHHHHHkHHHHHkHHH
+HHHkHHHHHkHHHHHk
