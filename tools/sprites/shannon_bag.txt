@@ -1,0 +1,344 @@
+# Shannon Crackers, leaving (16x24): `shannon` with a packed bag in one hand and the armchair's cushion under the other arm.
+# The same frames as `shannon`, without `sit` and `kick`.
+name: shannon_bag
+frame: 16x24
+palette:
+  . = transparent
+  k = #141018     # outline
+  W = #f8f8f8     # white-blonde hair, lit
+  h = #f0dcb0     # white-blonde hair
+  H = #9aa0a8     # the clippered sides
+  f = #f0c8a0     # skin
+  F = #c89060     # skin shade, leather shine
+  w = #f8f8f8     # eye whites, the cigarette, a sock
+  o = #e88830     # the lit end
+  m = #c8ccd4     # smoke, the thermos lid
+  u = #7c4c2c     # leather jacket, the armchair
+  U = #48281c     # jacket shade, sensible shoes
+  c = #3c5c9c     # a plain shirt, the thermos
+  p = #5c6068     # trousers
+  P = #30303c     # trousers shade
+  r = #a84838     # chair cushion
+  R = #cc6c50     # cushion, lit
+  g = #3c8c40     # the bag
+anim: idle        frames: 0 1  fps: 2
+anim: idle_down   frames: 0 1  fps: 2
+anim: idle_up     frames: 2 3  fps: 2
+anim: idle_left   frames: 4 5  fps: 2
+anim: idle_right  frames: 4 5  fps: 2  flipX: true
+anim: walk_down   frames: 0 6 0 7  fps: 8
+anim: walk_up     frames: 2 8 2 9  fps: 8
+anim: walk_left   frames: 4 10 4 11  fps: 8
+anim: walk_right  frames: 4 10 4 11  fps: 8  flipX: true
+
+frame 0: down a
+....kkkkkkkk....
+...kWWWWWWWhk...
+..kWWWWWWWhhhk..
+..kWWhWWWhWhhkm.
+..kHhFhhFhhFHk..
+..kHffffffffHk..
+..kFkkkffkkkFk..
+..kffwkffwkfFkm.
+..kffffFffffFk..
+...kfffffffFk.m.
+...kffFfkkwwwo..
+....kkfffFkk....
+...kkFffFkkk....
+..kuukccckuuUk..
+.kuFuukcckuuuUk.
+.kukuukcckkkkkkk
+.kukuuUcukRRRRRk
+.kukuuUuUkrrrrrk
+.kfkUUUUUkrrrrrk
+kkkkkpPPppkkkkk.
+kgggkpkkppPkk...
+kgghgkkkppPkk...
+kggggkUkUUUUkk..
+.kkkkkkkkkkkkk..
+
+frame 1: down b
+....kkkkkkkk....
+...kWWWWWWWhk...
+..kWWWWWWWhhhk..
+..kWWhWWWhWhhk..
+..kHhFhhFhhFHk..
+..kHffffffffHk..
+..kFffffffffFkm.
+..kfkkkffkkkFk..
+..kffffFffffFk..
+...kfffffffFk.m.
+...kffFfkkwwwo..
+....kkfffFkk....
+...kkFffFkkk....
+..kuukccckuuUk..
+.kuFuukcckuuuUk.
+.kukuukcckkkkkkk
+.kukuuUcukRRRRRk
+.kukuuUuUkrrrrrk
+.kfkUUUUUkrrrrrk
+kkkkkpPPppkkkkk.
+kgggkpkkppPkk...
+kgghgkkkppPkk...
+kggggkUkUUUUkk..
+.kkkkkkkkkkkkk..
+
+frame 2: up a
+....kkkkkkkk....
+...kWWWWWWWhkm..
+..kWWWWWWWhhhk..
+..kWWWWWWhhhhkm.
+..kWWhWWhhWhhk..
+..kHhWhhWhhhHk..
+..kHhhhhhhhhHkm.
+..kFHHhhhhHHFk..
+..kFFHHHHHHFFk..
+...kfFHHHHFFk...
+....kfFFFFFk....
+....kkfffFkk....
+...kkuFFukkk....
+..kuuuUUuuuUk...
+kkkkkkuuuuuuUk..
+kRRRRkuuuUuuUk..
+krrrrkuuuUukUk..
+krrrrkuuuuukUk..
+kkkkkkUUUUkkfk..
+...kpppPPpkkkkk.
+...kppPkkpkggggk
+...kppPkkpkghhgk
+..kUUUUkkUkggggk
+..kkkkkkkkkkkkk.
+
+frame 3: up b
+....kkkkkkkk....
+...kWWWWWWWhk.m.
+..kWWWWWWWhhhk..
+..kWWWWWWhhhhk..
+..kWWhWWhhWhhkm.
+..kHhWhhWhhhHk..
+..kHhhhhhhhhHk..
+..kFHHhhhhHHFkm.
+..kFFHHHHHHFFk..
+...kfFHHHHFFk...
+....kfFFFFFk....
+....kkfffFkk....
+...kkuFFukkk....
+..kuuuUUuuuUk...
+kkkkkkuuuuuuUk..
+kRRRRkuuuUuuUk..
+krrrrkuuuUukUk..
+krrrrkuuuuukUk..
+kkkkkkUUUUkkfk..
+...kpppPPpkkkkk.
+...kppPkkpkggggk
+...kppPkkpkghhgk
+..kUUUUkkUkggggk
+..kkkkkkkkkkkkk.
+
+frame 4: left a
+....kkkkkkkk....
+...kWWWWWWWhk...
+.mkWWWWWWWhhhk..
+..kWWhWWhhhhhk..
+m.khhFhhhhhHHk..
+..kffFhhHHHHHk..
+.mkkkffhHFFHHk..
+..kwkfffFfFHFk..
+mkfffffffFFFFk..
+..kfffffffFFk...
+owwkkfffFFkk....
+...kkffFFkk.....
+...kkffFkkk.....
+...kckuuuuUk....
+..kkkkkkuuuUk...
+.kRRRRRkkuuUk...
+.krrrrrrfkuUk...
+.kkrrrrrkUUUk...
+..kkkkkkkUkfk...
+....kpppPkkkkkk.
+....kpppkggggggk
+....kppPkgghhggk
+..kkUUUUkggggggk
+..kkkkkkkkkkkkk.
+
+frame 5: left b
+....kkkkkkkk....
+m..kWWWWWWWhk...
+..kWWWWWWWhhhk..
+..kWWhWWhhhhhk..
+.mkhhFhhhhhHHk..
+..kffFhhHHHHHk..
+..kkkffhHFFHHk..
+.mkwkfffFfFHFk..
+.kfffffffFFFFk..
+m.kfffffffFFk...
+owwkkfffFFkk....
+...kkffFFkk.....
+...kkffFkkk.....
+...kckuuuuUk....
+..kkkkkkuuuUk...
+.kRRRRRkkuuUk...
+.krrrrrrfkuUk...
+.kkrrrrrkUUUk...
+..kkkkkkkUkfk...
+....kpppPkkkkkk.
+....kpppkggggggk
+....kppPkgghhggk
+..kkUUUUkggggggk
+..kkkkkkkkkkkkk.
+
+frame 6: walk down a
+....kkkkkkkk....
+...kWWWWWWWhk...
+..kWWWWWWWhhhk..
+..kWWhWWWhWhhkm.
+..kHhFhhFhhFHk..
+..kHffffffffHk..
+..kFkkkffkkkFk..
+..kffwkffwkfFkm.
+..kffffFffffFk..
+...kfffffffFk.m.
+...kffFfkkwwwo..
+....kkfffFkk....
+...kkFffFkkk....
+..kuukccckuuUk..
+.kuFuukcckuuuUk.
+.kukuukcckkkkkkk
+.kukuuUcukRRRRRk
+.kukuuUuUkrrrrrk
+.kfkUUUUUkrrrrrk
+kkkkkpPPppkkkkk.
+kgggkpkkppPkk...
+kgghgkkkppPkUk..
+kggggkUkUUUUkk..
+.kkkkkkkkkkkk...
+
+frame 7: walk down b
+....kkkkkkkk....
+...kWWWWWWWhk...
+..kWWWWWWWhhhk..
+..kWWhWWWhWhhk..
+..kHhFhhFhhFHk..
+..kHffffffffHk..
+..kFkkkffkkkFkm.
+..kffwkffwkfFk..
+..kffffFffffFk..
+...kfffffffFk.m.
+...kffFfkkwwwo..
+....kkfffFkk....
+...kkFffFkkk....
+..kuukccckuuUk..
+.kuFuukcckuuuUk.
+.kukuukcckkkkkkk
+.kukuuUcukRRRRRk
+.kukuuUuUkrrrrrk
+.kfkUUUUUkrrrrrk
+kkkkkpPPppkkkkk.
+kgggkpkkppPkk...
+kgghgkkkppPkk...
+kggggkUkUUUUkk..
+.kkkkkkkkkkkkk..
+
+frame 8: walk up a
+....kkkkkkkk....
+...kWWWWWWWhkm..
+..kWWWWWWWhhhk..
+..kWWWWWWhhhhkm.
+..kWWhWWhhWhhk..
+..kHhWhhWhhhHk..
+..kHhhhhhhhhHkm.
+..kFHHhhhhHHFk..
+..kFFHHHHHHFFk..
+...kfFHHHHFFk...
+....kfFFFFFk....
+....kkfffFkk....
+...kkuFFukkk....
+..kuuuUUuuuUk...
+kkkkkkuuuuuuUk..
+kRRRRkuuuUuuUk..
+krrrrkuuuUukUk..
+krrrrkuuuuukUk..
+kkkkkkUUUUkkfk..
+...kpppPPpkkkkk.
+...kppPkkpkggggk
+...kppPkkpkghhgk
+..kUUUUkkUkggggk
+..kkkkkkkkkkkkk.
+
+frame 9: walk up b
+....kkkkkkkk....
+...kWWWWWWWhk.m.
+..kWWWWWWWhhhk..
+..kWWWWWWhhhhk..
+..kWWhWWhhWhhkm.
+..kHhWhhWhhhHk..
+..kHhhhhhhhhHk..
+..kFHHhhhhHHFkm.
+..kFFHHHHHHFFk..
+...kfFHHHHFFk...
+....kfFFFFFk....
+....kkfffFkk....
+...kkuFFukkk....
+..kuuuUUuuuUk...
+kkkkkkuuuuuuUk..
+kRRRRkuuuUuuUk..
+krrrrkuuuUukUk..
+krrrrkuuuuukUk..
+kkkkkkUUUUkkfk..
+...kpppPPpkkkkk.
+...kppPkkpkggggk
+..kkppPkkpkghhgk
+..kUUUUkkUkggggk
+..kkkkkkkkkkkkk.
+
+frame 10: walk left a
+....kkkkkkkk....
+...kWWWWWWWhk...
+.mkWWWWWWWhhhk..
+..kWWhWWhhhhhk..
+m.khhFhhhhhHHk..
+..kffFhhHHHHHk..
+.mkkkffhHFFHHk..
+..kwkfffFfFHFk..
+mkfffffffFFFFk..
+..kfffffffFFk...
+owwkkfffFFkk....
+...kkffFFkk.....
+...kkffFkkk.....
+...kckuuuuUk....
+..kkkkkkuuuUk...
+.kRRRRRkkuuUk...
+.krrrrrrfkuUk...
+.kkrrrrrkUUUk...
+..kkkkkkkUkfk...
+....kpppPkkkkkk.
+...kppPkkggggggk
+..kppPk.kgghhggk
+.kUUUUk.kggggggk
+.kkkkkk.kkkkkkk.
+
+frame 11: walk left b
+....kkkkkkkk....
+m..kWWWWWWWhk...
+..kWWWWWWWhhhk..
+..kWWhWWhhhhhk..
+.mkhhFhhhhhHHk..
+..kffFhhHHHHHk..
+..kkkffhHFFHHk..
+.mkwkfffFfFHFk..
+.kfffffffFFFFk..
+m.kfffffffFFk...
+owwkkfffFFkk....
+...kkffFFkk.....
+...kkffFkkk.....
+...kckuuuuUk....
+..kkkkkkuuuUk...
+.kRRRRRkkuuUk...
+.krrrrrrfkuUk...
+.kkrrrrrkUUUk...
+..kkkkkkkUkfk...
+....kpppPkkkkkk.
+....kppPkggggggk
+....kppPkgghhggk
+..kkUUUkkggggggk
+..kkkkkk.kkkkkk.
