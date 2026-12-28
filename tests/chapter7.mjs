@@ -13,6 +13,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { ROOT, openGame, makeDriver, ch2Plan, gridEarFn, idleOnMap, has, party, member, ent, say, sleep, GameOverSignal } from './lib/harness.mjs';
 
 /** Lucky shouts, everybody else is themselves, and Shannon reads in. */
@@ -286,4 +287,5 @@ async function main() {
   process.exit(report.ok ? 0 : 1);
 }
 
-main();
+// tests/chapter7_wrong.mjs borrows the plan; only a run of this file plays the chapter.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

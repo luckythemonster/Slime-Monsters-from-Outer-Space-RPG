@@ -206,7 +206,7 @@ export default class WeldPage {
       const id = this.picked[i];
       const ry = y + 22 + i * 16;
       g.fillStyle(id ? 0x24386c : 0x1c1c26, 1); g.fillRect(x + 6, ry - 3, 78, 13);
-      this._small(x + 10, ry, id ? Weld.partName(this.data, id) : i === 2 && this.picked.length === 2 ? '(room for one)' : '-', id ? WHITE : DIM);
+      this._small(x + 10, ry, id ? Weld.partName(this.data, id) : i === 2 && this.picked.length === 2 ? '(one more)' : '-', id ? WHITE : DIM);
     }
     this.lamp = this._put(this.ui.add.rectangle(x + 45, y + 80, 6, 6, 0x5c2020, 1), 3);
   }

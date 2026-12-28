@@ -166,7 +166,7 @@ export function probeFn() {
       message: b.hud && b.hud.msgText && b.hud.msgText.visible ? b.hud.msgText.text : null,
       party: m.party().map(comb), enemies: m.enemies().map(comb),
       commands: mine ? m.commands(cur.uid).map((c) => ({ id: c.id, disabled: !!c.disabled, reason: c.reason || null })) : [],
-      riffs: mine ? m.riffMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled, timed: !!e.timed, reason: e.reason || null })) : [],
+      riffs: mine ? m.riffMenu(cur.uid).map((e) => ({ id: e.id, name: e.label, disabled: !!e.disabled, timed: !!e.timed, reason: e.reason || null })) : [],
       syncs: mine ? m.syncMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled, reason: e.reason || null })) : [],
       noise: mine ? m.noiseMenu(cur.uid).map((e) => ({ id: e.id, disabled: !!e.disabled })) : [],
       // The room's word, and how many letters each of the actor's choices would light (a felt pick is not spent).

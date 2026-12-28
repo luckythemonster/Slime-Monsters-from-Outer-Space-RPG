@@ -21,9 +21,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TESTS = ['data.test.mjs', 'battle.test.mjs', 'field.test.mjs', 'smoke.mjs', 'foundations.mjs', 'chapters.mjs', 'gear.mjs', 'debug.mjs', 'menus.mjs', 'battlefx.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'chapter3_engine.mjs', 'chapter3.mjs', 'chapter3_wrong.mjs', 'chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs', 'chapter5_engine.mjs', 'chapter5.mjs', 'chapter5_wrong.mjs', 'chapter6_engine.mjs', 'chapter6.mjs', 'chapter6_wrong.mjs', 'chapter7_engine.mjs', 'chapter7.mjs', 'battle.mjs', 'audio.mjs', 'ui.mjs'];
+const TESTS = ['data.test.mjs', 'battle.test.mjs', 'field.test.mjs', 'smoke.mjs', 'foundations.mjs', 'chapters.mjs', 'gear.mjs', 'debug.mjs', 'menus.mjs', 'battlefx.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'chapter3_engine.mjs', 'chapter3.mjs', 'chapter3_wrong.mjs', 'chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs', 'chapter5_engine.mjs', 'chapter5.mjs', 'chapter5_wrong.mjs', 'chapter6_engine.mjs', 'chapter6.mjs', 'chapter6_wrong.mjs', 'chapter7_engine.mjs', 'chapter7.mjs', 'chapter7_wrong.mjs', 'battle.mjs', 'audio.mjs', 'ui.mjs'];
 /** Playwright tests that serve dist/ and honour EXPLORE_KEEP_DIST=1 (reuse the build smoke.mjs made). */
-const REUSE_DIST = new Set(['foundations.mjs', 'chapters.mjs', 'gear.mjs', 'debug.mjs', 'menus.mjs', 'battlefx.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'chapter3_engine.mjs', 'chapter3.mjs', 'chapter3_wrong.mjs', 'chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs', 'chapter5_engine.mjs', 'chapter5.mjs', 'chapter5_wrong.mjs', 'chapter6_engine.mjs', 'chapter6.mjs', 'chapter6_wrong.mjs', 'chapter7_engine.mjs', 'chapter7.mjs', 'battle.mjs']);
+const REUSE_DIST = new Set(['foundations.mjs', 'chapters.mjs', 'gear.mjs', 'debug.mjs', 'menus.mjs', 'battlefx.mjs', 'chapter2.mjs', 'chapter2_wrong.mjs', 'explore.mjs', 'extensions.mjs', 'content_a.mjs', 'content_b.mjs', 'content_c.mjs', 'chapter1.mjs', 'chapter1_wrong.mjs', 'chapter3_engine.mjs', 'chapter3.mjs', 'chapter3_wrong.mjs', 'chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs', 'chapter5_engine.mjs', 'chapter5.mjs', 'chapter5_wrong.mjs', 'chapter6_engine.mjs', 'chapter6.mjs', 'chapter6_wrong.mjs', 'chapter7_engine.mjs', 'chapter7.mjs', 'chapter7_wrong.mjs', 'battle.mjs']);
 
 /** Browser suites that belong to one chapter. A chapter's playthrough and its wrong-path twin are added when it is built. */
 const CHAPTER_SUITES = {
@@ -33,7 +33,7 @@ const CHAPTER_SUITES = {
   4: ['chapter4_engine.mjs', 'chapter4.mjs', 'chapter4_wrong.mjs'],
   5: ['chapter5_engine.mjs', 'chapter5.mjs', 'chapter5_wrong.mjs'],
   6: ['chapter6_engine.mjs', 'chapter6.mjs', 'chapter6_wrong.mjs'],
-  7: ['chapter7_engine.mjs', 'chapter7.mjs'],
+  7: ['chapter7_engine.mjs', 'chapter7.mjs', 'chapter7_wrong.mjs'],
 };
 /** Always run: the pure-Node suites, the build, and the Foundations and gear checks every chapter stands on. */
 const ALWAYS = ['data.test.mjs', 'battle.test.mjs', 'field.test.mjs', 'smoke.mjs', 'foundations.mjs', 'chapters.mjs', 'gear.mjs'];

@@ -200,8 +200,12 @@ export default class MenuScene extends Phaser.Scene {
     this.frame.pane('cash', { ...CASH, y: CASH.y + squeeze, h: CASH.h - squeeze }, (d) => {
       d.text(CASH.x + 8, CASH.y + squeeze + 7, `$${this.state.money}`, COLORS.yellow);
       if (this.state.scrap > 0 && !squeeze) d.right(CASH.x + CASH.w - 8, CASH.y + 7, `${this.state.scrap} SCRAP`, COLORS.tip);
-      if (squeeze) d.small(CASH.x + CASH.w - 8 - played.length * 6, CASH.y + squeeze + 8, played);
-      else d.small(CASH.x + 8, CASH.y + 19, `PLAYED ${played}`);
+      if (squeeze) {
+        // One line is left. SCRAP is worth more on it than the clock is.
+        const side = this.state.scrap > 0 ? `${this.state.scrap} SCRAP` : played;
+        d.small(CASH.x + CASH.w - 8 - side.length * 6, CASH.y + squeeze + 8, side);
+      }
+      if (!squeeze) d.small(CASH.x + 8, CASH.y + 19, `PLAYED ${played}`);
     });
   }
 
