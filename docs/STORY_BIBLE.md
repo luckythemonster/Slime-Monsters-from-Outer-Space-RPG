@@ -270,7 +270,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   - Chapter 3: "DESTRUCTION!" / "I don't know you and, no, I don't owe you a goddamn thang." / "Here comes the tickle bug!"
   - Chapter 4: "Let's get fucked up!" / "Bawitdabadibangdibangdiggydiggydiggy said the boogie said up jumped the boogie!" / "Uh oh."
   - Chapter 5: "(something that's been bleeped out)" / "Workin' hard or hardly workin'?" / "I hate my dad."
-  - Chapters 6 to 10: not written yet.
+  - Chapter 7: "Monsters from the dirt!" / "I ate an omelet of glass!" / "Life is fucked, so do it fucked up!"
+  - Chapter 6 and Chapters 8 to 10: not written yet.
 - **The setlist.** *(canon, Lucky: the songs carry the real band's titles, and these seven are them.)* Monsters,
   The Eclipse of Liberation, Red Star Vanguard, Vermis Aeternus, Inflation, Spud Nothin', They Came from the Sky!
   Before a gig the player orders three or four of them on a paper plate. Each song changes its round: the fast

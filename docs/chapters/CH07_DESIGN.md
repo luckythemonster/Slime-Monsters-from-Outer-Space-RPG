@@ -315,7 +315,7 @@ door and takes it off. No line repeats. This is the end of part one.
    give a note. Four times around, about forty seconds, and the player can walk about in it.
 7. It stops after the fourth note, every time, where a fifth one should be. Phoenix's hand goes to it and comes back.
    `say phoenix` "My brain thinks that's all there is." *(new)*
-8. The lyric sheet opens here if Chapter 7 has lines (**Lucky's answers**, 3). With none, Lucky hums. `give` node
+8. The lyric sheet opens here, `{"lyric": 7}`, with Lucky's three lines (**Lucky's answers**, 3). `give` node
    `four_notes`, no toast.
 9. NEXT: "Ask Sticky if it's done." Talking to him is the point of no return, and he says so: "WHIRR. CLANK." with the
    choice [Is it done?] / [Not yet].
@@ -624,7 +624,7 @@ you work. You hit things in whatever order they're standing. It's upsetting." *(
 | Thread | Here |
 |---|---|
 | Newsreel | CS7-01, the first |
-| Lyric sheet | CS7-11, if there are lines; Lucky hums if not |
+| Lyric sheet | CS7-11, with Lucky's three lines |
 | Kurt's riff | the four notes are recorded as a stem of their own; the travel music starts in Chapter 8 |
 | The zine | Issue 7: seven reviews, no gig, a letter from A CONCERNED REGULAR GUY about falling debris and resale |
 | The longbox | cover 7, 128x192: Lucky swinging the hubcap guitar on a pink block of type, the walker behind |
@@ -755,8 +755,11 @@ Diego at the window.
 1. **The rider.** It is on the last page from Chapter 7, unmarked. A player who turns to it gets Lucky's first no with
    it: "I can't marry a dog. I'm half human."
 2. **The circuits.** The thirteen recipes are right as written.
-3. **The lyric sheet.** Lucky writes the three lines. The prompt is "Name the thing you made out of what broke." The page
-   opens in CS7-11 when the lines are in. Until then Lucky hums.
+3. **The lyric sheet.** Lucky's three lines, verbatim, to the prompt "Name the thing you made out of what broke." The
+   page opens in CS7-11 and the player picks one:
+   - "Monsters from the dirt!"
+   - "I ate an omelet of glass!"
+   - "Life is fucked, so do it fucked up!"
 
 ## Calls made in this spec
 
