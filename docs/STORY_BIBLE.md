@@ -426,6 +426,31 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   QUIET on the third and SHHH on the fifth.
 - **Phoenix's count.** The game counts every "My brain thinks" Phoenix says on screen. The credits show the
   number, and under it: "I think": 1.
+- **The handbook.** The game comes with a printed booklet. In the fiction it is a Vanguard onboarding handbook,
+  FORM 13-B, that the band stole and wrote on. No character mentions it, and the booklet never says there is a
+  secret. One door asks for it and six secrets lean on it *(canon, Lucky: the door, and all six)*. None is on the
+  critical path. Each pays small, and every chapter still ends broke. Every line below is *(new)*, and the whole
+  text is in `docs/MANUAL_SECRETS_DESIGN.md`.
+  - **The form number.** The OPERATOR ONLY door on the Blue Line (Chapter 1) has a brass plate under the handle:
+    FORM NUMBER, four wheels. 13-B opens the cab. One seat, nobody in it, the throttle taped forward. Phoenix: "My
+    brain thinks I was right. My brain thinks I do not feel better." A sticker is on the dash, NOBODY IS DRIVING.
+    Something knocks under the floor, in 7/8. Nobody is ever seen in the cab, and who knocks is never explained.
+  - **Knock in thirteen.** The same door. Knocked in thirteen, on 1, 4, 7, 10 and 12, it knocks back in thirteen
+    and pays a Transfer: "Good for one ride. Not valid in 4/4." Shown to Fare Compliance, it sends them away.
+  - **Section 13.** Thirteen saves in a row, on one page, at one save point, without a step. The lights go out,
+    THUD, and when they come up a warm page is on the floor beside Bajonka, who is looking the other way. She is
+    never seen moving and nobody asks her anything. The page is the handbook's missing section, RETURNS, and it is
+    a sheet on the clipboard after LEDGER. It is the only place that says where a claim is filed.
+  - **8:51.** The game's clocks have always said 8:51. When the player's own clock says 8:51 PM, the blank row in
+    Options reads IT IS 8:51. and plays a song that is heard nowhere else.
+  - **The price gun.** Cancel held on the title screen asks for an item number. The barcode on the back of the
+    booklet adds JUKEBOX to the title menu: every song this machine has heard, and nothing it has not. The band's
+    songs are credited BASS: PHOENIX. Every other song is credited BASS: DALE NIXON.
+  - **The special order.** The counter at Extreme Noise takes special orders. ARTIST: DALE NIXON gets a slip:
+    "READY: WHEN HE IS." Chapter 12 answers it, at Greg's case.
+  - **The claim.** Disc 2 has one claims window, and it is not lit. With all eight Mikes, a voice in the dark says
+    a name, and the speaker plate reads MIKE IX. He has no sprite, no portrait and no lines. It is built with the
+    chapter that places Mike VIII.
 
 ## Lucky and the fourth wall
 
@@ -529,6 +554,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 43), whic
 41. **The zine is Δ TRANSMISSION, and Lucky writes the lyrics.** The masthead uses the capital Greek letter. People say "Delta Transmission." Every line on the lyric sheet is Lucky's. Clode does not draft them.
 42. **Nine Mikes.** Lucky: eight minor NPCs through the game are named Mike, Mikes I to VIII, and a player who finds all eight finds a ninth somewhere else: Mike IX of Eyehategod. Mikes I to VIII are original characters. How Mike IX shows up is Lucky's to say, because he is a real musician and "a name is not a picture" covers him. Lucky's answer: he is named and never drawn. He is behind a door or in the dark, and all the player gets is his name and a voice. No sprite, no portrait.
 43. **Six answers from the ideas list.** The setlist is in, and its songs carry the real band's seven titles, listed under "The setlist". The band photo is taken by somebody else each chapter: a fan, someone taking a picture of something nearby, a prison guard. The pedal circuits are Lucky's thirteen: fuzz, octave fuzz, germanium fuzz, overdrive, transparent overdrive, distortion, chorus, vibrato, boost, crackly boost, compressor, preamp and EQ. Seven of the crate's records are Lucky's, each with a cover that nods to the record it is a joke about; they are listed under "Crate digging". The longbox has six covers for the issues that exist and six for the ones that never got drawn. Lucky does not like their Mom, which is why no card is ever sent.
+44. **The handbook, its door and its six secrets.** Lucky asked for a manual with clues and easter eggs. Asked whether the game should ever ask for the manual: "yes." Asked whether the Blue Line's operator door is where it asks: "yes." Asked which of the six secrets to build: "all." The form number, each secret's trigger, every line and what each one pays are proposal. They are in "The whole game" under "The handbook" and in `docs/MANUAL_SECRETS_DESIGN.md`, which keeps its own open questions with their Defaults. The ninth Mike (decision 42) is at the claims window, and he stays named and never drawn. The booklet itself is not in this repository.
 
 **What the slice picked up (all in the Chapter 1 build).** (a) The [Keep fighting it] / [Let go] choice in THE SET, with `eternityChoice` remembered; [Keep fighting it] holds two more turns and it happens anyway. (b) The quit scene branches on it: [Let go] adds [That wasn't the goo.] [That was me.]; [Keep fighting it] adds [I didn't let go.] [It didn't matter.]. (c) The old-band seeds have no names: Dad's third floor line is "Your little band 'found itself.' In a storage unit. What kind of a brand is that?"; the Pod 3 nameplate is "POD 3. RESERVED. The name is scratched off." with Lucky's "…They're late. They're always late."; the flag is `flags.readPod3`. (d) Ryan's stage fright and the heckle: Brian's "He doesn't gig." exchange in the café, the small captions before the set, the Denim Boy (`npc_denim`, in Palmer's and in the rubble) and his "You guys suck!", and the aftermath captions [Every person in this room was looking at me.] [The guy in denim says we suck.]. (e) Zerkel Pit PunX Fest: its own played scene under THAT SUMMER, between ONE MONTH LATER and ALMOST A YEAR LATER; Ryan says his line, and Lucky gets [Say something] / [Let it go] (`vars.zerkelChoice`, `flags.zerkelLetGo`). (f) Brian's field and battle sprites are the jar; his portraits are still the normal guy; the ultimatum's X-ray is the tiny living room. (g) Onboarding: the beige TIP in the pod bay with "Who's that?" / "That's onboarding.", and every how-to line in the chapter in the same beige (the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, the freefall's X: SKIP). (h) The two corrected cards: "Twenty-six. There was a goose." on the first light rail ride (`flags.railCardCorrected`) and "Eight days." before "Nobody came."
 

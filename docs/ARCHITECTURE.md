@@ -63,6 +63,7 @@ src/
     Settings.js             Options values and the game-over count (`smfos.settings`, `smfos.meta`), outside the save
     Practice.js             PRACTICE: the skill-tree rules (section 8.2). Pure, no Phaser
     Chapters.js             the chapter table: each chapter's complete flag and entry script (section 6.2)
+    Secrets.js              the manual's secrets: the dial's wheels, the knock, the save run, the clock, the barcode (section 6.3). Pure
     InteractHints.js        the tell on unread objects (breath on sprites, pink glint on tiles) and the bubble over what CONFIRM opens (`flags.looked_<map>_<id>`)
     BreathFilter.js         the breathing-matter filter: whole-pixel row wave and a palette-cycling 1 px halo
     Debug.js                window.__slime API (section 9)
@@ -98,6 +99,9 @@ src/
     ClauseArt.js            a clause as a block: on the battle stage and on the map
     Newsreel.js             the newsreel's grain and its cards (section 5.1, `newsreel`)
     WeldPage.js             the forge: WELD, SOLDER, PEDALS, BOARD
+    Dial.js                 a row of wheels, for a form number, a barcode or a name (section 6.3)
+    KnockWindow.js          a bar of plain steps, knocked with confirm (section 6.3)
+    Jukebox.js              the title's JUKEBOX: the songs this machine has heard (section 6.3)
     Practice.js             runs the PRACTICE page
     PracticePanel.js        draws the PRACTICE grid
     BattleHUD.js
@@ -147,6 +151,7 @@ tests/
   content_a.mjs  content_b.mjs  content_c.mjs    Chapter 1 walkthroughs, by section
   chapter1.mjs  chapter1_wrong.mjs               Chapter 1: the honest playthrough and its wrong-path twin
   chapter2.mjs  chapter2_wrong.mjs               Chapter 2: the same pair. Chapters 3 to 7 have it too, with a chapterN_engine.mjs
+  secrets.mjs  secrets_wrong.mjs                 the manual's secrets: the same pair, on `lib/secrets.mjs` (section 6.3)
   battle.mjs                real battles through the command windows
   audio.mjs                 the audio engine (`audio-harness.html`)
   ui.mjs                    the UI service, with real key events (`ui-harness.html`)
@@ -437,6 +442,16 @@ Chapter 7 adds these.
 | `{"weld": true}` / `{"weld": {"guided": ["transistor", "transistor", "pot"], "to": "phoenix"}}` / `{"weld": {"mark": "phoenix"}}` | The forge page. / The first pedal: those parts and no others, then onto that member's board. `flags.ch07_cleanJoint` is whether SOLDER was on the hammer. / That member's instrument goes up a mark for nothing. |
 | `{"give": {"scrap": 4, "part": "diode"}}` | SCRAP and pedal parts. `part` can be `{ "blank": 2, "pot": 1 }`. |
 
+The manual's secrets add these (section 6.3).
+
+| Command | Meaning |
+|---|---|
+| `{"dial": {"label": "FORM NUMBER", "wheels": 4, "set": "alnum", "to": "vars.dial"}}` | A window of wheels (`src/ui/Dial.js`). Left and right pick a wheel, up and down turn it, confirm enters, cancel leaves. `set` is `digits`, `letters` (a space, then A to Z) or `alnum` (letters, digits and a dash). `to` gets what was entered with the spaces at its ends cut off, or `null` on a cancel. At most thirteen wheels. |
+| `{"knock": {"steps": 13, "want": [1, 4, 7, 10, 12], "to": "vars.knock"}}` | A bar of plain steps on the frame clock (`src/ui/KnockWindow.js`). Confirm knocks. `to` gets `true` when one bar's knocks fell on `want` and nowhere else, `false` for any other knocking, and `null` when nobody knocked. The window stays open until a knock or a cancel. |
+| `{"knock": {"steps": 13, "play": [1, 4, 7, 10, 12]}}` | Nobody is asked. Those steps are knocked back, at twice the pace, with the sound `door` (or `"sfx"`). |
+| `{"face": {"who": "$self", "away": "section13_page"}}` | `$self` is the entity whose script this is. In a script a save runs, that is the save point. |
+| `{"spawn": {"id": "section13_page", "sprite": "obj_page", "beside": "$self"}}` | `beside` puts the new entity on a free tile next to that one, in place of `x` and `y`. |
+
 ### 5.2 Script hooks
 
 - Map entities: `script` (interact / overlap), `onDefeat` for enemies.
@@ -495,6 +510,41 @@ Equipment slots are `instrument`, `rig` (the amp, the pedals), `wear` and `stick
 From Chapter 2 on, maps, scripts, NPC files, encounters, battle-script keys and songs carry the chapter prefix (`ch02_`, `ch03_`, ...). Chapter 1's data keeps `ep0_`.
 
 Each chapter has a seeded start in `tests/fixtures/chNN_start.json`, built by `node tests/fixtures/make.mjs` from a real playthrough save through `migrateSave`. A chapter's tests begin there with `__slime.loadSave(obj)` instead of replaying the chapters before it. `tests/data.test.mjs` fails if a seeded start goes stale.
+
+### 6.3 The manual's secrets
+
+The design is `docs/MANUAL_SECRETS_DESIGN.md`. The rules are pure and live in `src/engine/Secrets.js`. The scripts are
+in `src/data/scripts/secrets.json`. Nothing here is on a chapter's critical path.
+
+- **The dial and the knock.** `ui.dial(opts)` and `ui.knock(opts)` open the two windows, and the script commands
+  `dial` and `knock` call them (section 5.1). Their window types are `dial` and `knock`. A knock counts when it lands
+  within a share of a step either side of it: `KNOCK_WINDOW` is 0.3 on TIMING NORMAL and 0.5 on WIDE and AUTO. AUTO
+  does not knock for the player. One step is `KNOCK_STEP_MS`, 360 ms.
+- **The save run.** `cmd_save` calls `countSave(state, {slot, map, at})` before it writes. `vars.saveRun` is
+  `{slot, map, at, n}`: saves in a row on one page at one save point. A step by the player clears it
+  (`breakSaveRun`, from `ExploreScene.onEntityStep`). A declined save does not. At thirteen or more, with
+  `flags.section13` unset, the save runs `secret_section13` after its toast.
+- **The SECTION 13 sheet.** `section13Page(state, data)` in `src/engine/Tabs.js` reads the `section13` block of
+  `src/data/tabs.json` when the bag holds `section_13`. `TabsPage` draws it after LEDGER. A `head` line takes one
+  pink letter, counted from 1.
+- **The clock.** `machineClock()` in `src/engine/Settings.js` is the machine's local hour and minute. `?clock=20:51`
+  pins it. A driven browser (`navigator.webdriver`) reads noon, so no suite changes at 8:51 PM. `isEightFiftyOne`
+  is true for the one minute. Options then gives its blank row the label `IT IS 8:51.`, and confirm on it plays
+  `eight_fifty_one` until the page closes.
+- **Heard songs.** `settings.noteHeard(id)` keeps a list of song ids in `smfos.meta`, outside the save, in the order
+  they were first heard. `AudioEngine.playMusic` reports each song through its `onMusic` hook, wired in `BootScene`.
+- **The title.** Cancel held for `PRICE_GUN_HOLD_MS` (3 s) on the title menu opens a dial of thirteen digit wheels.
+  `ITEM_NO` sets `settings.unlockJukebox()`, also in `smfos.meta`, and the menu gains a JUKEBOX row. `ui.jukebox(rows)`
+  opens the list (window type `jukebox`). `jukeboxRows(heard, songs)` builds it: one row a title, in the order heard,
+  with `BASS: PHOENIX` under a song whose id starts `band_` and `BASS: DALE NIXON` under every other. An arrangement
+  with a title of its own is its own row.
+- **An item that sends an enemy away.** An item's `effect.dismiss` lists enemy ids. The item can only be aimed at
+  one of those, and that enemy leaves the fight: full XP, no money. `effect.follow` lists ids that leave with it.
+  `effect.line` is the log line, with `{name}` for the enemy's name.
+- **The sound `register`.** A cash register: two keys, the drawer, the bell.
+
+Three window types means three cases in the test drivers. `tests/lib/harness.mjs` cancels each one unless a suite sets
+`onSecret(top, press)`. The private loops in `tests/chapter1.mjs` and `tests/chapter1_wrong.mjs` cancel them.
 
 ## 7. Audio contracts
 
@@ -1073,6 +1123,7 @@ ui.statusPage(pages, memory)               // the pause menu's Status page (ui/S
 ui.keepWidget(key, w) / ui.releaseKept(key?)  // widgets left on screen under the ones they opened; closeAll() lets go of all of them
 ui.caption(text, ms = 1500, { style })     // centered title card over black; style 'plain' | 'tape' | 'flyer'
 ui.card(opts) / ui.insert(opts)            // the {"card"} and {"insert"} script commands
+ui.dial(opts) / ui.knock(opts) / ui.jukebox(rows)  // the manual's secrets (section 6.3): what was entered | true, false or null | nothing
 ui.status(text | null)                     // small persistent window, top right (the shop's money)
 ui.coversTop()                             // true while a top dialogue box or the cash window hides the deadline tag
 ui.toast(text, ms = 1200, { tip })         // small top notification ("Got Pizza Slice!"); tip: true = onboarding beige

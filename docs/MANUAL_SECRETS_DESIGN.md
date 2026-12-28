@@ -63,12 +63,15 @@ Once `flags.knockedOperator` is set, **Knock** opens the `knock` window in place
 steps, slow, with no marks on it. The player knocks with confirm.
 
 - Knocks on steps 1, 4, 7, 10 and 12 and on no others, in one bar:
-  1. narrator: "Someone knocks back. In thirteen."
+  1. The five knocks come back through the door, at twice the pace. narrator: "Someone knocks back. In thirteen."
   2. Phoenix: "My brain thinks that was not 7/8."
   3. If Ryan is in the party, `ryan_caption`: "[I can't count that.]"
   4. `insert`, a paper slip: "TRANSFER. GOOD FOR ONE RIDE. NOT VALID IN 4/4."
-  5. Give `transfer`. Set `flags.knockedThirteen`.
+  5. Give `transfer`. Set `flags.knockedThirteen`. The slip comes once. A second thirteen gets the knock and no slip.
 - Anything else: the old answer. "Someone knocks back. In 7/8."
+- A bar with no knock in it is not an answer. The window waits.
+
+Once the cab is open the door offers **Knock** and **Don't**, and the knock still works.
 
 The grid in the booklet shows which squares are dark. The window in the game shows thirteen plain squares. The
 player brings the pattern.
@@ -76,16 +79,18 @@ player brings the pattern.
 ### 3. Section 13 (any save point)
 
 The rule: **thirteen saves in a row, on the same page, at the same save point, without taking a step.** A step, a
-different page or a different save point starts the count again. Nobody does this by accident.
+different page or a different save point starts the count again. A save that is declined does not count and does
+not start it again. Nobody does this by accident.
 
 On the thirteenth:
 
 1. The save completes as usual.
 2. `blackout`. The word THUD lands in the dark.
-3. Lights. Bajonka faces away from the band. A sheet of paper is on the floor beside her.
+3. Lights. A sheet of paper is on the floor beside Bajonka. She is looking the other way.
 4. narrator: "A page. It is warm."
 5. Give `section_13`. Toast: "Got Section 13."
-6. Set `flags.section13`. It happens once per save file.
+6. Set `flags.section13`. It happens once per save file. A save that reaches thirteen and is closed before the
+   page lands gets it on the next save of the run.
 
 She is never seen moving and nobody asks her anything. The page becomes a sheet on the clipboard, after LEDGER.
 It is the handbook's own print, with no handwriting on it:
@@ -114,7 +119,8 @@ Options has one blank row at the bottom. It does nothing. That stays true for 1,
 
 When the player's own clock reads 8:51 PM, the row reads `IT IS 8:51.` and its hint reads "Again." Confirm on it:
 
-1. The page's music stops and the song `eight_fifty_one` plays for as long as Options is open.
+1. The page's music stops and the song `eight_fifty_one` plays for as long as Options is open. Leaving Options
+   brings back the song that was under it.
 2. The song joins the list of songs this machine has heard.
 3. At 8:52 the row is blank again. The song finishes.
 
@@ -131,26 +137,29 @@ under the label `ITEM NO.`
 
 JUKEBOX is a sound test. It lists the songs this machine has heard, by title, in the order they were first heard.
 Confirm plays one. Cancel goes back. Under each title is one credit line. For the band's own songs it reads
-`BASS: PHOENIX`. For every other song it reads `BASS: DALE NIXON`.
+`BASS: PHOENIX`. For every other song it reads `BASS: DALE NIXON`. An arrangement with a title of its own, such as
+the thirteen of a song, is a row of its own.
 
 A song that has not been heard is not listed, so the list spoils nothing.
 
 ### 5. The special order (`npc_en_volunteer`, `extreme_noise`)
 
-The volunteer at the counter gets one more line of choice: **Special order**.
+The volunteer at the counter gets one more line of choice: **Special order**. It is there from the second visit,
+with or without the weed to sell. The first visit is still the binder and the shop.
 
 1. narrator: "A pad of slips. SPECIAL ORDERS. PRINT CLEARLY."
 2. `dial`, ten letter wheels, under the label `ARTIST`.
 3. `DALE NIXON`:
    1. volunteer: "Everything he's on? That's the store."
    2. `insert`, a slip: "SPECIAL ORDER. ARTIST: DALE NIXON. TITLE: ALL. DEPOSIT: $0. READY: WHEN HE IS."
-   3. Give `special_order_slip`. Set `flags.specialOrderNixon`.
+   3. Give `special_order_slip`. Set `flags.specialOrderNixon`. The slip comes once. Asked again, the volunteer
+      says the line and writes nothing.
 4. `NO`: narrator: "Somewhere in the store, a cat looks up."
 5. `MIKE`: volunteer: "Which one."
 6. Anything else: volunteer: "We can't get that."
 
-The slip is a key item and does nothing in Disc 1. Chapter 12 owes it a payoff at Greg's case. That line goes in
-the Chapter 12 brief when this is built, and it is written with that chapter.
+The slip is a key item and does nothing in Disc 1. Chapter 12 answers it at Greg's case. The rule is in
+`docs/chapters/CH12_BRIEF.md` under "LINER NOTES: the reveal", and its lines are written with that chapter.
 
 ### 6. The claim (Disc 2)
 
@@ -169,7 +178,7 @@ Which room holds the window is decided in the spec of the chapter that places Mi
 | id | Name | Kind | Text | Effect |
 |---|---|---|---|---|
 | `sticker_nobody_driving` | NOBODY IS DRIVING | sticker | "Off a dashboard. It goes where it is going. SPD +2." | `bonus.spd: 2` |
-| `transfer` | Transfer | consumable, battle only | "Good for one ride. Not valid in 4/4." | Used on Fare Compliance (`fare`, `fare_senior`), that enemy leaves. Full XP, no money. |
+| `transfer` | Transfer | consumable, battle only | "Good for one ride. Not valid in 4/4." | Shown to Fare Compliance (`fare`, `fare_senior`), that enemy reads it twice and leaves, and a trainee with them follows. Full XP, no money. With nobody to show it to, it is gray. |
 | `section_13` | Section 13 | key | "It is warm." | Holds the SECTION 13 sheet on the clipboard |
 | `special_order_slip` | Special Order Slip | key | "READY: WHEN HE IS." | None in Disc 1 |
 | `sticker_ix` | IX | sticker | Written with Disc 2. | Written with Disc 2. |
@@ -177,31 +186,34 @@ Which room holds the window is decided in the spec of the chapter that places Mi
 ## Assets
 
 - `obj_page`, 16x16: a sheet of paper on the floor.
-- `obj_slip`, for `insert`: a blank paper slip. The transfer and the order slip both use it.
+- The transfer and the order slip are the stamped paper slip the game already has (`insert` with `slip`).
 - The dial, the knock window and the JUKEBOX page are drawn from the existing window frame and font. No new sheet.
-- Song `eight_fifty_one`: 51 seconds, 85 BPM, no loop. One instrument and the room. It is an instrumental.
-- Sounds `latch` and `register`.
+- Song `eight_fifty_one`: 51 seconds, 85 BPM, no loop. One guitar and the room. It is an instrumental.
+- Sound `register`. The latch is the case latch the game already has.
 
 No gear layer is needed. Stickers are too small to draw, and each new one gets its line in `tests/data.test.mjs`.
 
 ## Engine extensions
 
 - **E-1 `dial`.** `{"dial": {"label": "FORM NUMBER", "wheels": 4, "set": "alnum", "to": "vars.dial"}}`. A window
-  of wheels. Left and right pick a wheel, up and down turn it, confirm enters, cancel leaves and writes nothing.
-  `set` is `digits`, `letters` (A to Z and a space) or `alnum` (letters, digits and a dash). Window type `dial`.
-- **E-2 `knock`.** `{"knock": {"steps": 13, "want": [1, 4, 7, 10, 12], "to": "vars.knock"}}`. The drill's lamp
-  (`src/ui/GridDrill.js`) with plain pips and a score: `true` when one full bar's presses match `want` and nothing
-  else. It runs on the frame clock in thirteen. TIMING WIDE widens the window. TIMING AUTO does not knock for the
-  player. Window type `knock`.
-- **E-3 The save run.** `cmd_save` keeps `vars.saveRun = {slot, map, n}`. A step taken by the player clears it. On
-  `n === 13` it runs `secret_section13` once.
-- **E-4 The clock.** `Settings.clock()` returns the machine's local hour and minute. `?clock=20:51` pins it. The
-  test harness pins it to noon, so no suite changes at 8:51 PM.
+  of wheels. Left and right pick a wheel, up and down turn it, confirm enters, cancel leaves and writes `null`.
+  `set` is `digits`, `letters` (a space, then A to Z) or `alnum` (letters, digits and a dash). Window type `dial`.
+- **E-2 `knock`.** `{"knock": {"steps": 13, "want": [1, 4, 7, 10, 12], "to": "vars.knock"}}`. A bar of plain pips
+  (`src/ui/KnockWindow.js`) and a score: `true` when one full bar's presses match `want` and nothing else. It runs
+  on the frame clock in thirteen. TIMING WIDE widens the window. TIMING AUTO is as wide and does not knock for the
+  player. With `"play"` in place of `want` nobody is asked, and those steps are knocked back. Window type `knock`.
+- **E-3 The save run.** `cmd_save` keeps `vars.saveRun = {slot, map, at, n}`. A step taken by the player clears
+  it. At thirteen or more, with `flags.section13` unset, it runs `secret_section13`.
+- **E-4 The clock.** `machineClock()` in `src/engine/Settings.js` returns the machine's local hour and minute.
+  `?clock=20:51` pins it. A driven browser reads noon, so no suite changes at 8:51 PM.
 - **E-5 Heard songs.** `Settings` keeps `heard`, a list of song ids, outside the save.
 - **E-6 The title.** A held cancel on the title menu, the `jukebox` setting, the JUKEBOX row and the JUKEBOX page
   (window type `jukebox`).
 - **E-7 The clipboard.** `TabsPage` takes a fourth sheet, `section13`, when the item is held.
-- **E-8 The item effect `dismiss`.** An item can send one named kind of enemy away.
+- **E-8 The item effect `dismiss`.** An item can send one named kind of enemy away, and `follow` names who goes
+  with them.
+- **E-9 `$self` and `beside`.** `face` takes `"who": "$self"`, the entity whose script is running, and `spawn`
+  takes `"beside"` in place of a tile. Section 13 puts the page beside whichever save point the player is at.
 
 Three new window types means three new cases in the test drivers: `tests/lib/harness.mjs` and the two private
 loops in `tests/chapter1.mjs` and `tests/chapter1_wrong.mjs`. They cancel each one.
@@ -219,18 +231,19 @@ loops in `tests/chapter1.mjs` and `tests/chapter1_wrong.mjs`. They cancel each o
 - Every earlier suite stays green. The title menu has three rows until the barcode is entered, and Options keeps
   its row count, so no existing expectation changes.
 
-## What the booklet owes
+## What the booklet carries
 
-The booklet is not in this repository. For each secret to be findable, its next printing carries these, each as
-a rule the handbook gives or a note somebody wrote:
+The booklet is not in this repository. Each secret is findable from it. Each hint is a rule the handbook gives or
+a note somebody wrote:
 
+- Page 2: the first letters of the safety notices spell KNOCK. Every footer reads FORM 13-B.
 - Page 5, in print: on the title page, cancel does nothing, and it must not be held.
 - Page 8, in print: a page is initialed once. Thirteen times is excessive.
-- Page 16, in print, under Extreme Noise: special orders are discouraged.
-- Page 19, in print: one row in Options has nothing on it. It is not broken.
-- Page 20: the barcode is thirteen digits with no spaces missing.
-
-The form number, the dark squares, the pink letters, the warranty and the dog in the footers are already there.
+- Page 13: the dark squares. THUD in the footer, where the dog was.
+- Page 16, in print, under Extreme Noise: it has been 8:51 for some time. Special orders are discouraged.
+- Page 19, in print: one row in Options has nothing on it. It is not broken. It is not time. The warranty.
+- Page 20: the barcode. ITEM NO. Thirteen digits. A space is not a digit.
+- One pink letter in each section title.
 
 ## Build order
 
@@ -240,14 +253,14 @@ The form number, the dark squares, the pink letters, the warranty and the dog in
 4. The title: the price gun, JUKEBOX, 8:51 and its song.
 5. The special order.
 6. `tests/secrets.mjs` and its twin. The bible, the roadmap and the Chapter 12 brief in the same pull request.
-   The booklet's new printing.
+   The booklet's second printing.
 
 The claim is built with Disc 2.
 
 ## Risks and cuts
 
-- **The Chapter 7 build is in the same engine files** (`EventRunner.js`, `UIScene.js`, the test drivers). This
-  build stays on its own branch and merges after Chapter 7 part one, or rebases onto it.
+- **Chapter 7 part two is in the same engine files** (`EventRunner.js`, `UIScene.js`, the test drivers).
+  Whichever of the two merges second takes the other in.
 - **The door is missable.** The Blue Line is only ridden in Chapter 1. A save that is past it cannot go back.
 - **The clock is the player's.** Anyone can set a clock to 8:51. That is fine. It is a secret, not a lock.
 - **The knock is a timing test.** If it proves too strict on a slow machine, widen the window before cutting it.

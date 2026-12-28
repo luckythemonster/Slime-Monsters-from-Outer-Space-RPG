@@ -4059,6 +4059,23 @@ group('ch4: PRACTICE (the twenty-two tier 2 nodes)', (check) => {
     plain.act('lucky', { cmd: 'item', item: 'pizza_slice', target: 'lucky' });
     check(plain.inventory[0].qty === 2, 'without the node the thirteenth is an item like any other');
   }
+  // The Transfer (docs/MANUAL_SECRETS_DESIGN.md): shown to Fare Compliance, they leave. Full XP, no money. Nobody else reads it.
+  {
+    const m = mk({ party: [seed('lucky', 13)], enemyIds: ['fare'], inventory: [{ id: 'transfer', qty: 1 }], money: 10 });
+    const e = m.living('enemy')[0];
+    check(m.itemTargets('transfer').length === 1 && m.itemTargets('transfer')[0].uid === e.uid && m.targetsFor('lucky', 'item', 'transfer').mode === 'enemy', 'the Transfer is shown to Fare Compliance');
+    m.act('lucky', { cmd: 'item', item: 'transfer', target: e.uid });
+    check(m.inventory[0].qty === 0 && e.fled && m.ended && m.result === 'win', 'they read it and leave, and the fight is won');
+    check(m.rewards.xp === e.xp && e.xp > 0 && (m.rewards.money || 0) === 0 && m.events.some((ev) => ev.type === 'text' && /reads it twice/.test(ev.text)), 'full XP, no money, and the line says they read it twice');
+    const two = mk({ party: [seed('lucky', 13)], enemyIds: ['fare_senior', 'fare_trainee'], inventory: [{ id: 'transfer', qty: 1 }] });
+    check(two.itemTargets('transfer').map((t) => t.id).join() === 'fare_senior', 'with a trainee along, it is shown to the senior');
+    two.act('lucky', { cmd: 'item', item: 'transfer', target: 'fare_senior' });
+    check(two.ended && two.result === 'win' && two.events.some((ev) => ev.type === 'text' && /follows\.$/.test(ev.text)), 'and the trainee follows');
+    const other = mk({ party: [seed('lucky', 13)], inventory: [{ id: 'transfer', qty: 1 }] });
+    check(other.itemTargets('transfer').length === 0, 'nobody else reads it');
+    other.act('lucky', { cmd: 'item', item: 'transfer', target: other.living('enemy')[0].uid });
+    check(other.inventory[0].qty === 1 && !other.ended, 'and it is not used up on them');
+  }
   // Duct Tape: the next hit on one ally is absorbed.
   {
     const m = mk({ party: [own('sticky', 12, ['duct_tape']), seed('lucky', 13)] });

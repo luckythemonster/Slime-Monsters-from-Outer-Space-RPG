@@ -54,13 +54,20 @@ the root notes. When I let go, it does what I do." *(new)* That is GREGGIN', Pho
 
 **Missed.** The case is blank. Greg's lines are as the bible has them. Nobody finds out.
 
+**The special order.** *(proposal)* A save that holds the Special Order Slip (`special_order_slip`,
+`flags.specialOrderNixon`, from the counter at Extreme Noise in Chapter 1) has one more beat at the case. The slip
+never causes the reveal and never spoils it. With all twelve credits the order is filled: a record with a blank label
+is in the case, and the slip comes back stamped READY. Without them Greg reads the slip and hands it back: "We can't
+get that." *(new)* The record is a keepsake and is worth nothing. Its lines are written with this chapter's spec. The
+slip is in `docs/MANUAL_SECRETS_DESIGN.md`.
+
 **Pays.** The reveal, and one jammy. *(new)*
 
 ## After the credits: Zerkel Pit PunX Fest II
 
 *(canon, Lucky: the band books its own fest and the player is the promoter. Everything below is proposal.)*
 
-A finished save gains a fourth title option, THE FEST. The Zerkel Pit lot is a map the player can walk. A bill
+A finished save gains a title option, THE FEST. The Zerkel Pit lot is a map the player can walk. A bill
 screen lists every act the band met, and the player picks who plays and in what order: Rat Fight, Alibi's band, the
 poopoopeepee man with Earl and whoever he has this week, THE FOURTH STATE, Kool Thing, Ignis and his band. Kurt is
 on the board as DISQUALIFIED (EXCESSIVE TONNAGE) and plays from outside the fence. Each set is that act's fight, at

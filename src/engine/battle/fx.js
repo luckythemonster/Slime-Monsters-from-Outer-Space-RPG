@@ -75,7 +75,7 @@ export function bandActions(b) {
   }
   for (const [id, it] of Object.entries(b.items)) {
     const e = it && it.effect;
-    if (e && it.type === 'consumable') rows.push({ group: 'ITEMS', label: it.name, kind: 'item', id, target: e.ampAll || e.statusAll || e.hpPctAll || e.hush ? 'party' : 'ally' });
+    if (e && it.type === 'consumable') rows.push({ group: 'ITEMS', label: it.name, kind: 'item', id, target: e.dismiss ? 'enemy' : e.ampAll || e.statusAll || e.hpPctAll || e.hush ? 'party' : 'ally' });
   }
   for (const [id, label, target] of [['tune', 'TUNE', 'self'], ['talk', 'TALK', 'enemy'], ['bail', 'BAIL', 'self'], ['bail_fail', "Couldn't bail", 'self']]) rows.push({ group: 'COMMANDS', label, kind: 'cmd', id, target });
   return rows;
