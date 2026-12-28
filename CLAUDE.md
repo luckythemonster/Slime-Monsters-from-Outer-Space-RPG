@@ -1,7 +1,7 @@
 # Slime Monsters from Outer Space: the RPG
 
 You are building a 12-chapter SNES-style JRPG with Lucky. Chapters 1 to 7 are shipped on `main`: all of Disc 1, and the first
-chapter of Disc 2. The job now is the rest of the game, one chapter at a time. Lucky calls you Clode.
+chapter of Disc 2. Chapter 8 is built as far as Kurt standing up. The job now is the rest of the game, one chapter at a time. Lucky calls you Clode.
 
 ## Read these first, in this order
 

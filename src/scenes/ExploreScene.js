@@ -1652,10 +1652,11 @@ export default class ExploreScene extends Phaser.Scene {
   }
 
   /** A shot of a shipped map for the newsreel: nobody plays in it, nothing on it runs, and the camera moves once. */
-  async footage({ shot, at = null, to = null, ms = 2200, without = [] }) {
+  async footage({ shot, at = null, to = null, ms = 2200, without = [], with: cast = [] }) {
     this.unheard = true;
     try { this.loadMap(shot, at ? at[0] : undefined, at ? at[1] : undefined); } finally { this.unheard = false; }
     for (const id of without) this.despawnEntity(id);
+    for (const def of cast) this.spawnEntity({ type: 'object', solid: false, ...def });
     this.player.setVisible(false);
     for (const f of this.followers || []) f.setVisible(false);
     const cam = this.cameras.main;

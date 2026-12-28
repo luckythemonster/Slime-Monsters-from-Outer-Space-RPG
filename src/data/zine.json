@@ -247,6 +247,19 @@
           "from": "A CONCERNED REGULAR GUY"
         }
       ]
+    },
+    {
+      "n": 8,
+      "chapter": 8,
+      "shows": [],
+      "reviews": {
+        "survey_stake": "Stands very straight. Says where everything ends. Has never been to any of it.",
+        "for_sale_sign": "One idea. Two sides. We have seen it at the end of every scene we were ever in.",
+        "porch_light": "Goes on when you come near. Does not mean anything by it. Told on us twice.",
+        "model_home": "Nobody lives there. Beautiful kitchen. It wants you to take your shoes off and it wants you to leave.",
+        "kurt_grief": "One chord. We did not review it. We stood there with him until it was over."
+      },
+      "letters": [ { "text": "To the editor. Somebody is putting the planet back, and they are putting it where I can see it. I bought this view. Who do I speak to about the ground.", "from": "A CONCERNED REGULAR GUY" } ]
     }
   ]
 }

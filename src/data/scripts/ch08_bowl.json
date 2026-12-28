@@ -1,0 +1,157 @@
+{
+  "ch08_look_stop": [ { "say": "A stop sign. It came down standing.", "who": "narrator" } ],
+  "ch08_look_pew": [ { "say": "A pew. The hymnals are still in it.", "who": "narrator" } ],
+  "ch08_look_box": [ { "say": "A mailbox. The flag is up.", "who": "narrator" } ],
+
+  "ch08_kurt": [
+    { "face": { "who": "player", "dir": "up" } },
+    { "camera": { "pan": { "x": 192, "y": 440, "ms": 1200} } },
+    { "say": "Kurt, sitting down. The bass is across his knees. He does not look up.", "who": "narrator", "box": "bottom" },
+    { "sfx": "kurt_chord_far" }, { "camera": { "shake": 400, "intensity": 0.012} },
+    { "wait": 900},
+    { "say": "Things come down around him when he plays. A stop sign. A pew.", "who": "narrator", "box": "bottom" },
+    { "say": "Lucky takes the guitar off their back.", "who": "narrator", "box": "bottom" },
+    { "say": "He dropped a planet on us.", "who": "lucky", "portrait": "lucky_resolve", "box": "bottom" },
+    { "say": "Yeah.", "who": "diego", "box": "bottom" },
+    { "sfx": "kurt_chord_far" }, { "camera": { "shake": 400, "intensity": 0.012} },
+    { "wait": 1300},
+    { "say": "Now he's trying to pick it up.", "who": "diego", "box": "bottom" },
+    { "say": "Sticky takes his sticks out. He looks at Kurt. He puts them away again.", "who": "narrator", "box": "bottom" },
+    { "if": "inventory.has('mystery_7inch')", "then": [ { "set": { "flags.ch08_hasRecord": true} } ] },
+    { "set": { "vars.resumeAt": "ch08_retry" } },
+    { "save": { "auto": true} },
+    { "run": "ch08_duel_go" }
+  ],
+
+  "ch08_retry": [
+    { "camera": { "fade": "out", "ms": 10} },
+    { "party": { "heal": true} },
+    { "teleport": { "map": "ch08_bowl", "x": 12, "y": 29, "facing": "up", "fade": false} },
+    { "camera": { "pan": { "x": 192, "y": 440, "ms": 10} } },
+    { "camera": { "fade": "in", "ms": 500} },
+    { "run": "ch08_duel_go" }
+  ],
+
+  "ch08_duel_go": [
+    { "say": "Don't be louder than him, man. Be with him.", "who": "diego", "box": "bottom" },
+    { "battle": "ch08_duel", "onLose": [
+      { "if": "vars.ch08_lost == 'broke'", "then": [ { "gameover": "You beat the golem. There was nothing left to stand on." } ], "else": [ { "gameover": true} ] }
+    ] },
+    { "set": { "flags.ch08_duelWon": true, "vars.resumeAt": "" } },
+    { "refresh": true},
+    { "run": "ch08_he_said" },
+    { "run": "ch08_tooth" },
+    { "run": "ch08_hand" }
+  ],
+
+  "ch08_he_said": [
+    { "music": null},
+    { "camera": { "pan": { "x": 192, "y": 440, "ms": 10} } },
+    { "anim": { "who": "kurt", "key": "held", "wait": false} },
+    { "wait": 4000},
+    { "anim": { "who": "kurt", "key": "look", "wait": false} },
+    { "say": "He looks at the band. He looks at them one at a time.", "who": "narrator", "box": "bottom" },
+    { "wait": 900},
+    { "say": "HE SAID. GOD WANTED.", "who": "kurt", "box": "bottom", "shake": true},
+    { "wait": 700},
+    { "insert": { "sprite": "obj_brochure" } },
+    { "say": "Man, God doesn't do real estate.", "who": "diego", "box": "bottom" },
+    { "wait": 1200},
+    { "anim": { "who": "kurt", "key": "down", "wait": false} },
+    { "wait": 500},
+    { "say": "Kurt lets the arm down. It does not make a sound. The ground settles, everywhere, about an inch.", "who": "narrator", "box": "bottom" },
+    { "set": { "flags.ch08_heSaid": true} }
+  ],
+
+  "ch08_tooth": [
+    { "sfx": "static_burst" },
+    { "say": "A small voice, from inside Kurt's mouth. He opens it. One tooth has a light on it.", "who": "narrator", "box": "bottom" },
+    { "anim": { "who": "kurt", "key": "look", "wait": false} },
+    { "say": "This is a retention bulletin. Laserstein is under arrest. I arrested him. He is comfortable.", "who": "dad", "box": "bottom" },
+    { "say": "We have uncovered a Laserstein-Slime conspiracy. The band is wanted. If you see the band, do not book them.", "who": "dad", "box": "bottom" },
+    { "wait": 700},
+    { "say": "He said my name right.", "who": "lucky", "portrait": "lucky_resolve", "box": "bottom" },
+    { "wait": 2200},
+    { "say": "My brain thinks he put quotation marks around arrest.", "who": "phoenix", "box": "bottom" },
+    { "insert": { "sprite": "obj_wanted", "text": "The tooth prints. WANTED. FOUR INDIVIDUALS AND A DOG. REWARD: $1,399." } },
+    { "give": { "item": "wanted_poster" } },
+    { "say": "Lucky takes out the Pothole Invoice and holds it beside the poster. $1,400.", "who": "narrator", "box": "bottom" },
+    { "wait": 900},
+    { "say": "We're worth less than the hole.", "who": "lucky", "portrait": "lucky_resolve", "box": "bottom" },
+    { "anim": { "who": "kurt", "key": "down", "wait": false} },
+    { "sfx": "static_burst" },
+    { "say": "Kurt shuts his mouth. The radio goes on, quieter.", "who": "narrator", "box": "bottom" },
+    { "set": { "flags.ch08_wanted": true} }
+  ],
+
+  "ch08_hand": [
+    { "wait": 600},
+    { "sfx": "rubble" }, { "camera": { "shake": 1200, "intensity": 0.012} },
+    { "sprite": { "who": "kurt", "sheet": "kurt_stand" } },
+    { "anim": { "who": "kurt", "key": "idle", "wait": false} },
+    { "say": "Kurt stands. It takes a while.", "who": "narrator", "box": "bottom" },
+    { "anim": { "who": "kurt", "key": "look", "wait": false} },
+    { "say": "He looks at the ground he made, and at where it stops.", "who": "narrator", "box": "bottom" },
+    { "wait": 900},
+    { "camera": { "fade": "out", "ms": 300} },
+    { "set": { "flags.ch08_hand": true} },
+    { "refresh": true},
+    { "teleport": { "map": "ch08_bowl", "x": 12, "y": 31, "facing": "up", "fade": false} },
+    { "sfx": "thud" },
+    { "camera": { "fade": "in", "ms": 500} },
+    { "say": "He kneels, and puts one hand flat on the ground.", "who": "narrator", "box": "bottom" },
+    { "save": { "auto": true} }
+  ],
+
+  "ch08_on_board": [
+    { "move": { "who": "player", "to": { "x": 9, "y": 21 } } },
+    { "say": "Diego goes first.", "who": "narrator" },
+    { "blackout": { "ms": 300, "hold": 500 }, "then": [ { "say": "Then Bajonka. Then everybody.", "who": "narrator" } ] },
+    { "spawn": { "id": "ship", "type": "object", "sprite": "obj_committee_shuttle", "x": 16, "y": 26, "w": 4, "solid": false} },
+    { "spawn": { "id": "cord_shannon", "sprite": "shannon", "x": 17, "y": 28, "facing": "left", "behavior": "static", "solid": false} },
+    { "camera": { "pan": { "x": 224, "y": 376, "ms": 700} } },
+    { "say": "Shannon has brought the shuttle around. Sticky has four bungee cords.", "who": "narrator" },
+    { "sfx": "boing" }, { "word": { "word": "sproing_a", "text": "SPROING", "x": 15, "y": 22, "ms": 500, "sfx": false} },
+    { "sfx": "boing" }, { "word": { "word": "sproing_b", "text": "SPROING", "x": 17, "y": 23, "ms": 500, "sfx": false} },
+    { "sfx": "boing" }, { "word": { "word": "sproing_c", "text": "SPROING", "x": 14, "y": 25, "ms": 500, "sfx": false} },
+    { "sfx": "boing" }, { "word": { "word": "sproing_d", "text": "SPROING", "x": 18, "y": 26, "ms": 500, "sfx": false} },
+    { "wait": 600},
+    { "run": "ch08_kneel" }
+  ],
+
+  "ch08_kneel": [
+    { "camera": { "shake": 900, "intensity": 0.02} },
+    { "sfx": "rubble" },
+    { "camera": { "fade": "out", "ms": 600} },
+    { "leader": null},
+    { "set": { "flags.ch08_kneel": true} },
+    { "refresh": true},
+    { "despawn": "ship" }, { "despawn": "cord_shannon" },
+    { "teleport": { "map": "ch08_bowl", "x": 12, "y": 12, "facing": "up", "fade": false} },
+    { "setEntity": { "id": "player", "visible": false} },
+    { "despawn": "phoenix" },
+    { "despawn": "diego" },
+    { "despawn": "sticky" },
+    { "spawn": { "id": "ride", "type": "object", "sprite": "kurt_ride", "x": 8, "y": 11, "w": 8, "solid": false} },
+    { "camera": { "pan": { "x": 192, "y": 112, "ms": 10} } },
+    { "camera": { "fade": "in", "ms": 1200} },
+    { "say": "He stands up, and the ground goes away.", "who": "narrator", "box": "bottom" },
+    { "wait": 900},
+    { "anim": { "who": "ride", "key": "up", "wait": false} },
+    { "wait": 1400},
+    { "anim": { "who": "ride", "key": "chord", "wait": false} },
+    { "sfx": "kurt_note" },
+    { "word": { "word": "doooom", "text": "D O O O O M", "x": 12, "y": 2, "ms": 1400, "sfx": false} },
+    { "camera": { "bend": 60} },
+    { "say": "The stars bend in around them.", "who": "narrator", "box": "bottom" },
+    { "wait": 1200},
+    { "run": "ch08_part_one" }
+  ],
+
+  "ch08_part_one": [
+    { "set": { "vars.resumeAt": "ch08_part_one" } },
+    { "save": { "auto": true} },
+    { "caption": "TO BE CONTINUED.", "ms": 2200},
+    { "title": true}
+  ]
+}

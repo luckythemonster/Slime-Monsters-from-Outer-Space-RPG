@@ -848,16 +848,17 @@ export default class BattleHUD {
     const x = (L[side] || L.left).x;
     const y = bar.at === 'top' ? L.topY : L.y;
     if (!o) {
+      const barW = Math.min(L.barW, L.w - 28 - Math.min(10, String(bar.label || '').length) * 6); // a long name gets air before its bar
       const back = s.add.rectangle(x, y, L.w, L.h, 0x10101c, 1).setOrigin(0, 0).setDepth(DEPTH.strip); // opaque: the dome stands behind the lip
       const label = smallText(s, x + 2, y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
-      const frame = s.add.rectangle(x + L.w - L.barW - 22, y + 1, L.barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
-      const fill = s.add.rectangle(x + L.w - L.barW - 21, y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
+      const frame = s.add.rectangle(x + L.w - barW - 22, y + 1, barW, L.h - 2, 0x141018, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 1).setStrokeStyle(1, 0x5c6068);
+      const fill = s.add.rectangle(x + L.w - barW - 21, y + 2, 0, L.h - 4, 0xf8f8f8, 1).setOrigin(0, 0).setDepth(DEPTH.strip + 2);
       const num = smallText(s, x + L.w - 20, y, '', '#f8f8f8').setDepth(DEPTH.strip + 2);
-      o = this.stageBarObjs[side] = { objs: [back, label, frame, fill, num], label, fill, num, atTop: bar.at === 'top' };
+      o = this.stageBarObjs[side] = { objs: [back, label, frame, fill, num], label, fill, num, barW, atTop: bar.at === 'top' };
     }
     const max = Math.max(1, bar.max ?? 100);
     o.label.setText(String(bar.label || '').slice(0, 10));
-    o.fill.width = Math.max(0, Math.min(L.barW - 2, Math.round(((L.barW - 2) * (bar.value || 0)) / max)));
+    o.fill.width = Math.max(0, Math.min(o.barW - 2, Math.round(((o.barW - 2) * (bar.value || 0)) / max)));
     o.fill.setFillStyle(STAGE_BAR_COLORS[bar.color] ?? (typeof bar.color === 'number' ? bar.color : 0xf8f8f8), 1);
     o.num.setText(String(Math.round(bar.value || 0)));
     for (const x2 of o.objs) x2.setVisible(this.visible !== false);

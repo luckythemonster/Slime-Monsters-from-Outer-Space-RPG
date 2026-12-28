@@ -19,7 +19,7 @@ export default {
     sub: { wave: 'triangle', volume: 0.4, env: { attack: 0.006, decay: 0.3, sustain: 0.4, release: 0.1 }, patterns: { K: 'D2! . . D2 . . D2 . . D2 . C2 .', L: 'F2! . . F2 . . F2 . . E2 . C2 .' } },
     fifth: { wave: 'pulse', duty: 0.5, volume: 0.08, env: { attack: 0.01, decay: 1.2, sustain: 0.3, release: 0.3 }, patterns: { A: bar(hold('A2!', 13)), F: bar(hold('C3!', 13)), x: bar(rest(13)) } },
     lead: { wave: 'pulse', duty: 0.25, volume: 0.09, env: { attack: 0.01, decay: 0.2, sustain: 0.5, release: 0.12 }, vibrato: { rate: 5, depth: 12, delay: 0.2 }, patterns: { P: 'D4 = = F4 = = G4 = = A4 = G4 =', Q: 'F4 = = = = = D4 = = = = . .', R: 'A4 = = C5 = = A4 = = G4 = F4 =', x: bar(rest(13)) } },
-    drums: { wave: 'noise', volume: 0.22, env: { attack: 0.001, decay: 0.07, sustain: 0.05, release: 0.05 }, patterns: { B: 'C3! . . C6 . . C4! . . C6 . C6 .' } },
+    drums: { wave: 'noise', volume: 0.22, env: { attack: 0.001, decay: 0.07, sustain: 0.05, release: 0.05 }, patterns: { B: 'k! . . h . . s! . . h . h .' } },
   },
   order: [
     { root: 'A', sub: 'K', fifth: 'A', drums: 'B' }, { root: 'a', sub: 'K', fifth: 'x', drums: 'B' },

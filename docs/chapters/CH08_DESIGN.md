@@ -67,9 +67,9 @@ line that names one step and which way to walk, with its arrow on that step.
 | id | Name | W x H | Tileset | Exits | Save |
 |---|---|---|---|---|---|
 | `ch08_shuttle` | The committee shuttle | 20x14 | `interiors` | the hatch, to the core | the galley |
-| `ch08_core` | The debris core | 48x32 | `space`, new ground tiles | S to the shuttle; N to the lots | no |
-| `ch08_lots` | Phase One | 28x20 | the same | S to the core; N to the bowl | the model home's mailbox |
-| `ch08_bowl` | The bowl | 24x20 | the same | S to the lots | no |
+| `ch08_core` | The debris core | 48x41 | `space`, new ground tiles | S to the shuttle; N to the lots | no |
+| `ch08_lots` | Phase One | 28x21 | the same | S to the core; N to the bowl | the model home's mailbox |
+| `ch08_bowl` | The bowl | 24x38 | the same | S to the lots | no |
 | `ch08_shoulder` | Kurt's shoulder | 24x14 | new `shoulder` | [Set a course] | the couch |
 | `ch08_sky` | The way to anywhere | 40x24 | `space` | the shoulder; Post 13; Planet California | no |
 | `ch08_vfw` | Post 13 | 24x18 | `interiors` | the door, to the sky | the corkboard |
@@ -184,7 +184,7 @@ Numbered steps are script commands in order. `say` lines name their speaker.
    Kurt's arm goes up and down beside it with the chord.
 4. The player does it. The platform comes down across the gap. `sfx thud`, `shake`.
 5. `say diego` "He felt that." *(new)* Far off, the chord that follows is very slightly less loud.
-6. NEXT: "Cross the platform. North, up the steps."
+6. NEXT: "Cross the platform. Keep north."
 
 ### CS8-05 `ch08_model_home` Toon 2
 
@@ -314,35 +314,33 @@ at the end of a win.
 | `ch08_open_house` | Porch Light, For Sale Sign, Porch Light | the core | 60 | 6 |
 | `ch08_frontage` | Survey Stake, Porch Light, For Sale Sign, Survey Stake | the lots | 60 | 6 |
 | `ch08_easement` (optional) | Survey Stake, Porch Light | the core, the long way round | 50 | 6 |
-| `ch08_setback` (optional) | For Sale Sign, For Sale Sign | the core, beside the crate | 50 | 6 |
+| `ch08_setback` (optional) | For Sale Sign, For Sale Sign | the core, the long way round the third gap | 50 | 6 |
 
 | Fight | STRUM only, NORMAL | Best riffs, NORMAL | STRUM only, HARD | Best riffs, HARD |
 |---|---|---|---|---|
-| `ch08_staking` (L22) | 100% won, 3.1 rounds, cost 34% | 100%, 2.6, 20% | 99%, 3.7, 47% | 100%, 3.2, 25% |
-| `ch08_open_house` (L22) | 100%, 3.0, 36% | 100%, 2.7, 23% | 98%, 3.4, 49% | 100%, 3.3, 26% |
-| `ch08_frontage` (L23) | 96%, 3.9, 54% | 100%, 3.7, 29% | 74%, 4.6, 66% | 94%, 4.7, 42% |
-
-The two optional fights were not modeled.
+| `ch08_staking` (L22) | 100% won, 3.2 rounds, cost 34% | 100%, 2.7, 20% | 99%, 3.8, 46% | 100%, 3.1, 25% |
+| `ch08_open_house` (L22) | 100%, 3.0, 36% | 100%, 2.6, 22% | 98%, 3.5, 48% | 100%, 3.3, 26% |
+| `ch08_frontage` (L23) | 99%, 3.9, 53% | 100%, 3.7, 30% | 76%, 4.6, 65% | 95%, 4.6, 42% |
+| `ch08_easement` (L22) | 100%, 2.6, 14% | 100%, 2.1, 8% | 100%, 3.1, 23% | 100%, 2.4, 13% |
+| `ch08_setback` (L22) | 100%, 1.9, 30% | 100%, 1.7, 19% | 100%, 2.0, 38% | 100%, 1.9, 23% |
 
 ### `ch08_model_home` THE MODEL HOME
 
-2600 HP, ATK 52, DEF 24, SPD 20. L23. 230 XP, 6 SCRAP. A normal boss, and it can be lost.
+2000 HP, ATK 52, DEF 24, SPD 20. L23. 230 XP, 6 SCRAP. A normal boss, and it can be lost.
 
-- **The door.** It starts each round shut, at DEF 60. On its own turn it opens to show the kitchen, and until the round
+- **The door.** It starts each round shut, at DEF 110. On its own turn it opens to show the kitchen, and until the round
   ends it has no DEF at all.
 - **Slowest first is the trick.** At SPD 20 it goes in the middle. TEMPO DOWN moves it to the front of the round,
-  and then the whole band hits it open. Phoenix's Root Note does it three times in ten.
+  and then the whole band hits it open. TEMPO DOWN always lands on it, from any source.
 - **Moves.** Front Door (PHYS 95). Every third round, The Tour (NOISE 65, everyone): "And this is the half bath." *(new)*
 
 | Player | EASY | NORMAL | HARD |
 |---|---|---|---|
-| STRUM only | 100% won, 4.1 rounds, cost 31% | 98%, 5.5, 56% | 76%, 6.5, 72% |
-| best riffs, ignores the door | 100%, 3.4, 15% | 100%, 4.6, 21% | 100%, 5.8, 26% |
-| tries to slow it, saves AMP for the open door | 100%, 3.3, 20% | 100%, 4.6, 26% | 100%, 6.1, 37% |
+| STRUM only | 100% won, 4.5 rounds, cost 33% | 86%, 5.8, 57% | 64%, 6.6, 73% |
+| best riffs, never slows it | 100%, 4.4, 16% | 100%, 6.1, 24% | 98%, 7.7, 35% |
+| best riffs, slows it | 100%, 2.9, 11% | 100%, 3.8, 18% | 100%, 4.6, 21% |
 
-The door lesson is worth nothing to a player with full AMP. Root Note is too unreliable to pay for its turn. In the
-build TEMPO DOWN on the Model Home always lands, from any source, and the fight is modeled again before its numbers are
-called done.
+Slowing it saves two rounds on NORMAL and three on HARD.
 
 ### `ch08_duel` BOSS: SLUDGE DUEL II (Toon 2 to 1)
 
@@ -372,7 +370,7 @@ menu works as always, and all of it hurts him.
 - **COMMUNE only works if nobody has hit Kurt since the round began.** Sticky and Phoenix go before Diego, so the
   player finds out on the spot which of them was too loud.
 - **All four right in one round** and Kurt gets 180 HP back. A crack closes.
-- **The dirge** is POW 125 at ATK 56 with nothing matched, and a fifth of that with everything matched. It is the
+- **The dirge** is POW 90 at ATK 56 with nothing matched, and a fifth of that with everything matched. It is the
   only thing he does. Being good at the fight is what keeps the band alive, so nobody has to choose between them.
 - **REST has mercy in it.** The first 400 ms of the bar do not count, so the press that chose REST cannot spoil it.
   On AUTO it always passes.
@@ -397,12 +395,12 @@ menu works as always, and all of it hurts him.
 
 | Player, L23 | EASY | NORMAL | HARD |
 |---|---|---|---|
-| STRUM only | 0% won, over in 6.9 rounds | 0%, 5.8 | 0%, 5.4 |
-| best riffs and healing | 0%, 5.7. Kurt breaks 98 in 100 | 0%, 5.8. Kurt breaks 79 in 100 | 0%, 5.8. Kurt breaks 78 in 100 |
-| half parts, half riffs | 8%, 10.8 | 4%, 12.3 | 2%, 11.3 |
-| plays the parts, one turn in five is a riff | 98%, 8.1 rounds, cost 39% | 90%, 8.2, 49% | 79%, 8.2, 55% |
-| plays the parts, half on the beat | 100%, 5.8, cost 24% | 100%, 5.8, 33% | 100%, 5.9, 39% |
-| plays the parts, 80 in 100 on the beat | 100%, 4.8, cost 14% | 100%, 4.8, 21% | 100%, 4.8, 25% |
+| STRUM only | 0% won. Kurt breaks 45 in 100 | 0%. Kurt breaks 9 in 100 | 0%. Kurt breaks 1 in 100 |
+| best riffs and healing | 0%. Kurt breaks every time | 0%. Kurt breaks 91 in 100 | 0%. Kurt breaks 76 in 100 |
+| half parts, half riffs | 45%, 14.7 rounds, cost 58% | 14%, 12.6, 61% | 8%, 12.5, 69% |
+| plays the parts, one turn in five is a riff | 100%, 8.2, 35% | 89%, 8.5, 48% | 76%, 8.4, 52% |
+| plays the parts, half on the beat | 100%, 5.7, 25% | 99%, 5.8, 33% | 94%, 6.0, 39% |
+| plays the parts, 80 in 100 on the beat | 100%, 4.8, 17% | 100%, 4.9, 24% | 100%, 4.9, 27% |
 
 A player who understands it wins, even with bad timing. A player who fights him loses every time. The table does not
 count the skipped first handle or the record's double, which only make it kinder.
@@ -463,7 +461,7 @@ Stats are HP / ATK / DEF / SPD.
 | `survey_stake` | Survey Stake | 32 | 500 / 54 / 20 / 23 | Poke (PHYS 70); Property Line (PHYS 45, 30% STUCK). Weak: LOW |
 | `for_sale_sign` | For Sale Sign | 32 | 460 / 54 / 16 / 14 | Swing (PHYS 80); Motivated (NOISE 45, everyone). Weak: HIGH |
 | `porch_light` | Porch Light | 32 | 420 / 52 / 14 / 26 | Glare (NOISE 60, 25% DAZED). Weak: NOISE |
-| `model_home` | THE MODEL HOME | 96 | 2600 / 52 / 24 / 20 | Front Door; The Tour. `boss` |
+| `model_home` | THE MODEL HOME | 96 | 2000 / 52 / 24 / 20 | Front Door; The Tour. `boss` |
 | `kurt_grief` | KURT BREEZESTEIN | 96 | 6000 / 56 / 10 / 6 | Dirge. `boss`, `actsLast`, loses the fight at 0 |
 | `the_television` | The Television | 64 | 620 / 52 / 20 / 18 | The News (NOISE 42, everyone). Weak: LOW |
 | `meat_raffle` | The Meat Raffle | 32 | 520 / 54 / 18 / 20 | Ham (PHYS 75) |
@@ -520,7 +518,7 @@ It can be played any time before the course is set. It cannot be reached afterwa
 | Van talk | two talks on the shoulder, once each: whose turn it is to drive, and what Kurt eats |
 | The merch table, the pit, a setlist | at the VFW |
 | The tooth-radio and the poster | CS8-08. Press Kurt's jaw on the shoulder for a bulletin, Shannon or static. The poster is on every corkboard from here on |
-| Clauses | TERMS works as in Chapter 7. A clause block over a gap in the core works too |
+| Clauses | TERMS works as in Chapter 7, in a fight. No bridges here: Diego walks in front, and Lucky is the one who shouts them |
 
 ## Fourth wall
 
@@ -604,7 +602,7 @@ bible and the roadmap.
 3. **REST can look broken.** The screen has to say that nothing is the right answer. The grid is gray, and the row says
    REST in it.
 4. **The landmarks are seven big sprites and two states each in Chapter 10.** The Chapter 10 half is only a promise here.
-5. **The Model Home's trick is weak on paper.** See its table.
+5. **The Model Home's trick has to be found.** Phoenix's hint in round 2 and one tip carry it. See its table.
 
 **Cuts, in order.** The first is cut first.
 

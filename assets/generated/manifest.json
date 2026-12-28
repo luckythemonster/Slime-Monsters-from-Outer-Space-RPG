@@ -10998,6 +10998,26 @@
       }
     ]
   },
+  "kurt_kneel": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 112,
+    "frames": 1,
+    "names": [
+      "one hand flat on the ground"
+    ],
+    "anims": [
+      {
+        "key": "kurt_kneel_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "kurt_map": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -11098,6 +11118,56 @@
         "fps": 1,
         "repeat": -1,
         "flipX": true
+      }
+    ]
+  },
+  "kurt_ride": {
+    "type": "spritesheet",
+    "frameWidth": 128,
+    "frameHeight": 124,
+    "frames": 4,
+    "names": [
+      "standing",
+      "looking down",
+      "arm up",
+      "the chord"
+    ],
+    "anims": [
+      {
+        "key": "kurt_ride_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "kurt_ride_look",
+        "frames": [
+          1
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "kurt_ride_up",
+        "frames": [
+          2
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      },
+      {
+        "key": "kurt_ride_chord",
+        "frames": [
+          3
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
       }
     ]
   },
@@ -27868,6 +27938,26 @@
       }
     ]
   },
+  "obj_lot_string": {
+    "type": "spritesheet",
+    "frameWidth": 64,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "a"
+    ],
+    "anims": [
+      {
+        "key": "obj_lot_string_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_lyric_balloon": {
     "type": "spritesheet",
     "frameWidth": 112,
@@ -30278,8 +30368,8 @@
   },
   "obj_wanted": {
     "type": "spritesheet",
-    "frameWidth": 72,
-    "frameHeight": 80,
+    "frameWidth": 96,
+    "frameHeight": 56,
     "frames": 1,
     "names": [
       "the poster"
@@ -30387,6 +30477,27 @@
     "anims": [
       {
         "key": "obj_whiteboard_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_window_core": {
+    "type": "spritesheet",
+    "frameWidth": 96,
+    "frameHeight": 56,
+    "frames": 2,
+    "names": [
+      "things going left",
+      "a curve of ground"
+    ],
+    "anims": [
+      {
+        "key": "obj_window_core_idle",
         "frames": [
           0
         ],

@@ -1,0 +1,53 @@
+{
+  "ch08_lot_sign": [ { "say": "MINNESOTA ESTATES. PHASE ONE. FROM THE LOW ONES.", "who": "narrator" } ],
+  "ch08_look_sign": [ { "say": "FOR SALE. It does not say what.", "who": "narrator" } ],
+  "ch08_bird": [
+    { "if": "flags.ch08_bird", "then": [ { "say": "FOR SALE. There is a feather on it.", "who": "narrator" }, { "end": true} ] },
+    { "say": "SOLD!", "who": "blue_bird" },
+    { "set": { "flags.ch08_bird": true} },
+    { "refresh": true},
+    { "wait": 500},
+    { "say": "The bird is gone.", "who": "narrator" }
+  ],
+  "ch08_frontage": [
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "My brain thinks they're standing in a row on purpose.", "who": "phoenix" },
+    { "say": "It is a street. It turns around to look at you.", "who": "narrator" },
+    { "battle": "ch08_frontage", "onLose": "gameover" },
+    { "set": { "flags.cleared_ch08_frontage": true} },
+    { "refresh": true}
+  ],
+  "ch08_home_look": [ { "say": "OPEN HOUSE. PLEASE REMOVE YOUR SHOES.", "who": "narrator" } ],
+  "ch08_model_home": [
+    { "face": { "who": "player", "dir": "up" } },
+    { "say": "A house with one light on, on fresh sod. OPEN HOUSE. PLEASE REMOVE YOUR SHOES.", "who": "narrator" },
+    { "say": "Nobody here has shoes that come off.", "who": "narrator" },
+    { "say": "My brain thinks nobody lives here.", "who": "phoenix" },
+    { "say": "Good. Then nobody'll mind.", "who": "lucky", "portrait": "lucky_resolve" },
+    { "sfx": "click" }, { "wait": 500},
+    { "say": "The porch light follows them. The door opens by itself.", "who": "narrator" },
+    { "sfx": "door" },
+    { "camera": { "shake": 700, "intensity": 0.02} },
+    { "word": { "word": "krathoom", "text": "KRATHOOM", "x": 13, "y": 7, "ms": 800, "sfx": "crash_big" } },
+    { "say": "The house stands up.", "who": "narrator" },
+    { "battle": "ch08_model_home", "onLose": "gameover" },
+    { "camera": { "fade": "out", "ms": 200} },
+    { "set": { "flags.ch08_homeDown": true, "vars.ch08_homeSaves": "vars.saveCount" } },
+    { "refresh": true},
+    { "camera": { "fade": "in", "ms": 500} },
+    { "say": "The house sits down again, with its door off.", "who": "narrator" },
+    { "insert": { "sprite": "obj_brochure", "text": "On the kitchen counter, a brochure. ANOTHER BEAUTIFUL PLANET FROM THE VANGUARD. GOD SAID WE COULD." } },
+    { "wait": 700},
+    { "say": "Diego folds it and puts it in his pocket.", "who": "narrator" },
+    { "give": { "item": "brochure" } }
+  ],
+  "ch08_home_after": [ { "say": "The model home. The half bath is still nice.", "who": "narrator" } ],
+  "ch08_mailbox": [
+    { "if": "flags.ch08_homeDown", "then": [ { "say": "The mailbox. Bajonka is asleep under it. She has the clipboard.", "who": "narrator" }, { "end": true} ] },
+    { "say": "A mailbox. There is a street number on it and no street.", "who": "narrator" }
+  ],
+  "ch08_save_lots": [
+    { "say": "Bajonka is asleep on the clipboard. The pen is in her paw.", "who": "narrator" },
+    { "save": { "prompt": "INITIAL HERE. QUIETLY." } }
+  ]
+}

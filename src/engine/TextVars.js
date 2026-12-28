@@ -6,7 +6,8 @@
 //   {var:flags.gigFlyer}  → state.flags.gigFlyer   (any dotted GameState path works)
 //   {var:vars.saveCount}  → state.vars.saveCount
 //
-// Bare names resolve `vars` first, then `flags`, then the top-level fields `money`, `chapter`, `map`.
+// Bare names resolve `vars` first, then `flags`, then the top-level fields `money`, `chapter`, `map`,
+// `scrap`.
 // Missing values render as "0" (booleans as "yes"/"no") so a line never shows raw markup.
 
 export const VAR_RE = /\{var:([^}]*)\}/g;
@@ -17,7 +18,7 @@ export function lookupVar(name, state) {
   if (name.includes('.')) return typeof state.get === 'function' ? state.get(name) : undefined;
   if (state.vars && Object.prototype.hasOwnProperty.call(state.vars, name)) return state.vars[name];
   if (state.flags && Object.prototype.hasOwnProperty.call(state.flags, name)) return state.flags[name];
-  if (name === 'money' || name === 'chapter' || name === 'map') return state[name];
+  if (name === 'money' || name === 'chapter' || name === 'map' || name === 'scrap') return state[name];
   if (name === 'partySize' && state.party) return state.party.size;
   return undefined;
 }

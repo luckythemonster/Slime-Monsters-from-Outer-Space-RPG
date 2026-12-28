@@ -1,0 +1,293 @@
+{
+  "id": "ch08_bowl",
+  "name": "The bowl",
+  "tileset": "space",
+  "music": "ch08_dirge",
+  "ambient": null,
+  "battleBackground": "ch08_bowl",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge",
+    "g": "core_grass",
+    "G": "core_grass_b",
+    "k": "core_road",
+    "K": "core_road_dash",
+    "v": "core_gravel",
+    "d": "core_sod",
+    "w": "core_bowl",
+    "m": "core_rim"
+  },
+  "layers": {
+    "ground": [
+      "........................",
+      "....a................aa.",
+      ".b.c.a....b.............",
+      "c.........c..b..b......c",
+      ".................b......",
+      "........................",
+      ".......c.a..............",
+      "..ac....................",
+      "...............b..a.....",
+      "......ba........c.......",
+      "..b....c.........b....c.",
+      "..a..c.....b......b.....",
+      "....b......a....a.......",
+      ".......a........a....b..",
+      "..c.....................",
+      "..b.....aab.b.......c...",
+      "...a.........a....bac...",
+      ".............c.....a.b..",
+      "......mmmmmmmmmmmm.ca...",
+      "....mmmmwwwwwwwwmmmm..c.",
+      "..mmmwwwwwwwwwwwwwwmmm..",
+      ".mmmwwwwwwwwwwwwwwwwmmm.",
+      "cmmwwwwwwwwwwwwwwwwwwmm.",
+      "mmwwwwwwwwwwwwwwwwwwwwmm",
+      "mwwwwwwwwwwwwwwwwwwwwwwm",
+      "mwwwwwwwwwwwwwwwwwwwwwwm",
+      "mwwwwwwwwwwwwwwwwwwwwwwm",
+      "mwwwwwwwwwwwwwwwwwwwwwwm",
+      "mwwwwwwwwwwwwwwwwwwwwwwm",
+      "mwwwwwwwwwwwwwwwwwwwwwwm",
+      "mwwwwwwwwwwwwwwwwwwwwwwm",
+      "mwwwwwwwwwwwwwwwwwwwwwwm",
+      "mmwwwwwwwwwwwwwwwwwwwwmm",
+      ".mmwwwwwwwwwwwwwwwwwwmm.",
+      ".mmmwwwwwwmwwmwwwwwwmmm.",
+      "..mmmwwwwwmwwmwwwwwmmm..",
+      "....mmmmwwmwwmwwmmmm....",
+      "......mmmmmwwmmmmm......"
+    ]
+  },
+  "spawn": {
+    "x": 12,
+    "y": 35,
+    "facing": "up"
+  },
+  "slowBeat": {
+    "condition": "!flags.ch08_duelWon",
+    "near": true
+  },
+  "next": [
+    {
+      "if": "!flags.ch08_duelWon",
+      "hint": "He's right there. North.",
+      "at": [
+        12,
+        29
+      ]
+    },
+    {
+      "if": "flags.ch08_hand && !flags.ch08_kneel",
+      "hint": "Up his arm. It has rivets.",
+      "at": [
+        9,
+        28
+      ]
+    },
+    {
+      "if": "flags.ch08_kneel || !flags.ch08_hand",
+      "hint": null
+    }
+  ],
+  "entities": [
+    {
+      "id": "to_lots",
+      "type": "exit",
+      "x": 11,
+      "y": 37,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch08_lots",
+        "x": 14,
+        "y": 2,
+        "facing": "down"
+      },
+      "condition": "!flags.ch08_duelWon"
+    },
+    {
+      "id": "kurt",
+      "type": "object",
+      "sprite": "kurt_sit",
+      "x": 9,
+      "y": 26,
+      "solid": true,
+      "w": 6,
+      "footprint": [
+        6,
+        3
+      ],
+      "condition": "!flags.ch08_hand"
+    },
+    {
+      "id": "kurt_kneel",
+      "type": "object",
+      "sprite": "kurt_kneel",
+      "x": 9,
+      "y": 27,
+      "solid": false,
+      "w": 6,
+      "floor": true,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_0",
+      "type": "object",
+      "x": 10,
+      "y": 27,
+      "solid": true,
+      "w": 5,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_1",
+      "type": "object",
+      "x": 10,
+      "y": 26,
+      "solid": true,
+      "w": 5,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_2",
+      "type": "object",
+      "x": 10,
+      "y": 25,
+      "solid": true,
+      "w": 5,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_3",
+      "type": "object",
+      "x": 10,
+      "y": 24,
+      "solid": true,
+      "w": 5,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_4",
+      "type": "object",
+      "x": 10,
+      "y": 23,
+      "solid": true,
+      "w": 5,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_5",
+      "type": "object",
+      "x": 8,
+      "y": 26,
+      "solid": true,
+      "w": 1,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_6",
+      "type": "object",
+      "x": 8,
+      "y": 25,
+      "solid": true,
+      "w": 1,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_7",
+      "type": "object",
+      "x": 8,
+      "y": 24,
+      "solid": true,
+      "w": 1,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_8",
+      "type": "object",
+      "x": 8,
+      "y": 23,
+      "solid": true,
+      "w": 1,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_9",
+      "type": "object",
+      "x": 8,
+      "y": 22,
+      "solid": true,
+      "w": 1,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "kneel_10",
+      "type": "object",
+      "x": 10,
+      "y": 22,
+      "solid": true,
+      "w": 1,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "top",
+      "type": "trigger",
+      "x": 9,
+      "y": 22,
+      "w": 1,
+      "h": 1,
+      "script": "ch08_on_board",
+      "once": false,
+      "condition": "flags.ch08_hand && !flags.ch08_kneel"
+    },
+    {
+      "id": "stop_sign",
+      "type": "object",
+      "sprite": "obj_stop_sign",
+      "x": 5,
+      "y": 27,
+      "solid": true,
+      "script": "ch08_look_stop"
+    },
+    {
+      "id": "pew",
+      "type": "object",
+      "sprite": "obj_pew",
+      "x": 17,
+      "y": 29,
+      "solid": true,
+      "w": 2,
+      "script": "ch08_look_pew"
+    },
+    {
+      "id": "bowl_box",
+      "type": "object",
+      "sprite": "obj_mailbox",
+      "x": 18,
+      "y": 24,
+      "solid": true,
+      "script": "ch08_look_box"
+    },
+    {
+      "id": "kurt_gate",
+      "type": "trigger",
+      "x": 2,
+      "y": 29,
+      "w": 20,
+      "h": 1,
+      "script": "ch08_kurt",
+      "once": false,
+      "condition": "!flags.ch08_duelWon"
+    }
+  ]
+}

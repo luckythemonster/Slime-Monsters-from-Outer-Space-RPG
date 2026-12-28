@@ -353,9 +353,9 @@ group('maps', (check) => {
   }
   const acts = Object.keys(enemies).filter((id) => !id.startsWith('dev_'));
   check(acts.every((id) => reviewed.has(id)), `the zine reviews every act the game has (${acts.filter((id) => !reviewed.has(id)).join()})`);
-  check((zine.issues || []).map((i) => i.chapter).join() === '1,2,3,4,5,6,7', 'an issue for each chapter that is built');
+  check((zine.issues || []).map((i) => i.chapter).join() === '1,2,3,4,5,6,7,8', 'an issue for each chapter that is built');
   const letters = (zine.issues || []).map((i) => (i.letters || []).length).join();
-  check(letters === '0,1,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
+  check(letters === '0,1,1,1,1,1,1,1' && zine.issues.every((i) => (i.letters || []).every((l) => l.from === 'A CONCERNED REGULAR GUY' && !/\bjar\b|\bbrain\b/i.test(l.text))), `a letter in every issue after the first, signed A CONCERNED REGULAR GUY, and it never says what he is (${letters})`);
   check(zine.issues.every((i) => Object.values(i.reviews).concat((i.shows || []).flatMap((x) => [x.great, x.fine, x.rough])).every((t) => !/\bjar\b/i.test(t))), 'no review says it either');
   // Covers (docs/PROGRESSION.md "Covers"): one a chapter, from a fight that exists, played by somebody in the band. None from Dad, Kurt or Pete.
   const covers = Object.entries(readJson(path.join(DATA, 'riffs.json'))).filter(([, r]) => r.cover);
@@ -1671,6 +1671,42 @@ group('canon (chapter 6)', (check) => {
   const after = ['ch06_intermission', 'ch06_card', 'ch06_debris', 'ch06_quiet', 'ch06_quiet_sticky', 'ch06_look_edge', 'ch06_search_couch', 'ch06_search_synth', 'ch06_search_pod', 'ch06_ask_her', 'ch06_case', 'ch06_deposit_back', 'ch06_resolve'];
   check(after.every((id) => scripts[id]), `the scripts after the chord exist: ${after.filter((id) => !scripts[id]).join()}`);
   check(says.filter((l) => after.includes(l.id) && l.who === 'lucky').length === 2, 'Lucky speaks twice after the chord');
+});
+
+// Chapter 8, as far as it is built (docs/chapters/CH08_DESIGN.md).
+group('canon (chapter 8)', (check) => {
+  const says = [];
+  const strings = [];
+  const walk = (v, where) => { if (typeof v === 'string') strings.push({ text: v, where }); else if (Array.isArray(v)) v.forEach((x) => walk(x, where)); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`); };
+  const collect = (cmds, id) => {
+    for (const cmd of cmds || []) {
+      if (cmd.say !== undefined) says.push({ who: cmd.who || 'narrator', text: cmd.say, id });
+      for (const key of ['then', 'else', 'onWin', 'onLose']) if (Array.isArray(cmd[key])) collect(cmd[key], id);
+      if (Array.isArray(cmd.choice)) for (const opt of cmd.choice) collect(opt.then, id);
+    }
+  };
+  for (const [id, cmds] of Object.entries(scripts)) if (id.startsWith('ch08_')) { collect(cmds, id); walk(cmds, id); }
+  for (const [id, m] of Object.entries(maps)) if (id.startsWith('ch08_')) walk({ name: m.name, next: m.next, entities: m.entities }, id);
+  for (const id of ['survey_stake', 'for_sale_sign', 'porch_light', 'model_home', 'kurt_grief']) { check(!!enemies[id], `enemy ${id}`); walk(enemies[id], `enemies.${id}`); }
+  check(says.length > 90, `the sweep found the chapter: ${says.length} lines`);
+  const kurt = says.filter((l) => l.who === 'kurt');
+  check(kurt.length === 1 && kurt[0].text === 'HE SAID. GOD WANTED.', `Kurt says four words: ${JSON.stringify(kurt)}`);
+  check(says.some((l) => l.who === 'diego' && l.text === "Man, God doesn't do real estate."), 'and Diego answers');
+  // Ryan's garage goes past. It has no name, and nobody says a word about it.
+  const garage = strings.filter((x) => /garage/i.test(x.text) && / /.test(x.text) && !/flags\./.test(x.text));
+  check(garage.length === 0, `the garage is never named: ${JSON.stringify(garage)}`);
+  check(!says.some((l) => l.id === 'ch08_garage') && !strings.some((x) => /ryan/i.test(x.text)), 'nobody speaks, and Ryan is not in Chapter 8');
+  check(!says.some((l) => /bajonka/.test(l.who)), 'Bajonka has no line');
+  check(!strings.some((x) => /\bjars?\b/i.test(x.text)), 'the word is not in Chapter 8');
+  const dashes = strings.filter((x) => x.text.includes('—') || x.text.includes('–'));
+  check(dashes.length === 0, `no em-dash in Chapter 8's text: ${JSON.stringify(dashes.slice(0, 3))}`);
+  // The seven that Lucky picked, and every one of them keeps its answer for Chapter 10.
+  const seven = (maps.ch08_core.landmarks || []);
+  check(seven.map((l) => l.id).sort().join() === 'apartment,billboard,city_sound,extreme_noise,hard_luck,platform,zerkel_pit', `the seven: ${seven.map((l) => l.id).join()}`);
+  for (const l of seven) check(!!scripts[l.script] && !!scripts[l.onDown] && (l.keep || !!scripts[l.onGone]), `${l.id}: it can be set down${l.keep ? '' : ' or let go'}`);
+  check(seven.filter((l) => l.keep).map((l) => l.id).join() === 'platform', 'only the first one has to stay');
+  // One dollar under the pothole.
+  check(strings.some((x) => x.text.includes('REWARD: $1,399.')), 'the bounty');
 });
 
 group('battle backgrounds', (check) => {

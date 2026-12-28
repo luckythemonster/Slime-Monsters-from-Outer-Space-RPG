@@ -170,7 +170,8 @@ export function notePlayed(state, ids) {
 
 /**
  * The instruments Sticky can weld: `{ who, id, name, mark, next, cost, reason }`. A piece says `"weld": { "mark": 1,
- * "next": "<piece>", "cost": 16 }`; with no `next` it goes no higher yet.
+ * "next": "<piece>", "cost": 16 }`; with no `next` it goes no higher yet, and with
+ * `"story": true` it is only ever welded by a script (`weldFree`) and has no row.
  */
 export function weldRows(state, equipment) {
   const rows = [];
@@ -180,7 +181,7 @@ export function weldRows(state, equipment) {
   for (const m of state.party.members) {
     const id = m.equip && m.equip.instrument;
     const eq = id && equipment[id];
-    if (!eq || !eq.weld) continue;
+    if (!eq || !eq.weld || eq.weld.story) continue;
     const w = eq.weld;
     const next = w.next ? equipment[w.next] : null;
     const cost = Math.ceil((w.cost || 0) * share);

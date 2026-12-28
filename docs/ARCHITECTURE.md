@@ -347,6 +347,13 @@ Rules:
 - `"lying": [{ "id": "void_where", "x": 24, "y": 16, "condition": "flags.ch07_termsOn" }]` is a clause that landed on the ground in a scene and
   stays there, the way `words` does.
 - `"drift": 3` on an entity sends it across the map at that many px a second (negative goes left), coming round again.
+- `"slowBeat": true` or `{ "condition", "near": true }` puts the map on one chord every four seconds (`src/engine/SlowBeat.js`,
+  `src/ui/SlowGround.js`): a ring closes on the band's feet and the ground answers. `near` is a louder chord. With Diego in front,
+  confirm on open ground is [Listen]: the song thins to the chord and dust runs toward the `at` of the running NEXT line.
+- `"landmarks": [{ "id", "sheet", "x", "y", "w", "h", "script", "keep", "condition", "onDown", "onGone" }]` are buildings turning over a gap on a
+  `slowBeat` map (`src/engine/Landmarks.js`). Facing one, the first confirm runs `script`. After that confirm is held as the arm comes up and
+  let go on the chord. Down, it asks [Set it down] / [Let it go], unless it has `keep`. The answer is `vars.ch08_set.<id>`: `down` or `gone`. The roof of one
+  that is down is floor. Every gap a landmark can bridge also has a way round, and `tests/field.test.mjs` proves it.
 - `"winSting": "quiet"` plays the four-chord win sting at a third of the volume on every fight started on the map (the Library).
 - `"next": [{ "if": "flags.ch04_midpoint && !flags.ch04_sawJudges", "hint": "Main Stage: the door top right.", "at": [30, 2] }, ...]` is the NEXT line (`src/engine/NextLine.js`): the first entry whose `if` holds (and, with `"gap": "<id>"`, while some of that gap is open) is shown at the foot of the screen as NEXT: and its hint, and a yellow arrow bobs over `at`. It shows only while the player is in control and not while a `solo` is on. A hint fits two lines of 30 columns with NEXT: in front of it; `tests/data.test.mjs` checks that and that Chapter 4's route says something at every step. `"hint": null` says nothing on purpose.
 - `"variants": [{ "if": "flags.ch05_day29", "legend": { "~": null, ".": "wood_floor_clean" } }]` is the same room on another day: while `if` holds when the map loads, those legend characters draw another tile, or nothing (`mapToday` in `MapLoader.js`).
@@ -447,6 +454,14 @@ Chapter 7 adds these.
 | `{"edge": "#d8c8a8"}` / `{"edge": null}` | A thin line of color around the screen, and off. |
 | `{"songThin": 2}` | The playing song gives up that many voices, from its `thin` list. 0 is all of them. |
 | `{"sfx": {"id": "page_turn", "semis": -3}}` | A sound, that many semitones up or down. |
+
+Chapter 8 adds these.
+
+| Command | Meaning |
+|---|---|
+| `{"leader": "diego"}` / `{"leader": null}` | That member walks in front from here on (`vars.leader`, in the save), and everybody else follows in party order. `null` puts the first member back. A script's `who` finds a member by id, in front or behind. |
+| `{"passing": {"sprite": "obj_garage", "ms": 7000}}` | Something goes by overhead, going north, on a map with a `slowBeat`. |
+| `{"newsreel": {"shot": ..., "with": [{ "id", "sprite", "x", "y" }]}}` | `with` puts entities into a shot, the way `without` takes them out. |
 
 The manual's secrets add these (section 6.3).
 
@@ -1001,6 +1016,21 @@ sound. `tests/battlefx.mjs` plays them all. To watch one, open the debug menu in
 - **WELD** is a row on the save clipboard while Sticky is in the band and `flags.ch07_weldOn` is set. A piece of equipment with
   `"weld": { "mark", "next", "cost" }` can go up. With no `next` it goes no higher yet.
 
+### 8.9 Chapter 8 in the model
+
+- **HEAVY.** `"order": "heavy"` on an encounter reads the running order from the bottom: the same rolls, slowest first. The HUD says so
+  beside the order.
+- **Parts.** A script gives a member a fight-only command with `m.setPart(who, { id, label, desc, input, glow })`. It is the first row of their
+  window, on a row of its own, and costs nothing. The action is `{ cmd: 'part' }`, and the script's `onPart(m, actor, part, action)` says what it does. `input: "slow"`
+  asks for the hold and adds `timing` (`on`, `early`, `late`). `input: "rest"` runs one bar of thirteen and adds `pressed`
+  (`src/ui/SlowPart.js`). TIMING: AUTO passes both.
+- **Traits.** `losesAtZero`: the fight is lost when that enemy is at nothing. `sameHp`: the same HP on every difficulty. `alwaysTakes`: a list of
+  statuses that never miss it.
+- **The door.** `ch08_model_home` sets the house's DEF: 110 shut, 0 from its own turn to the end of the round.
+- **The duel.** `ch08_duel` keeps PLANET (100 wins), what is right this round, and `vars.ch08_lost` (`broke` when Kurt was). Its numbers are
+  `DUEL` in `src/engine/battle/scripts/ch08.js`. The event `ground` draws the lip of the stage. The song's voices are muted until their owner is right.
+- **The retry.** `vars.resumeAt` is `ch08_retry` from the walk up to him until the duel is won.
+
 ## 9. Debug API (required; tests depend on it)
 
 Installed by `src/engine/Debug.js` on `window.__slime`:
@@ -1031,7 +1061,8 @@ window.__slime = {
   autoAdvance(bool),            // dialogue advances itself; choices pick the first option unless chooseIndex is set
   chooseIndex: 0,
   promptIndex: null,            // the option a scripted battle prompt picks under autoAdvance (over its own default)
-  beat: null,                   // 'on' | 'off' forces every timed riff; null judges it on the clock (and lands it under autoAdvance)
+  rest: null,                   // 'rest' | 'press' forces Sticky's bar of rest in the Chapter 8 duel
+  beat: null,                   // 'on' | 'off' forces every timed riff, the landmarks and SLOW BEAT; null judges it on the clock (and lands it under autoAdvance)
   parking: null,                // 'clean' | 'bumps' | 'bajonka' resolves the parking scene at once, in either variant; null plays it
                                 // (?fast=1 parks it); 'play' always plays it
   noise: null,                  // a number lights that many letters of the room's word, and every fight opens with them; 'off'

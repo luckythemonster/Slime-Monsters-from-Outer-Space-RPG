@@ -33,7 +33,10 @@ gets built, what each chapter needs from the engine, and what has to be remember
   pedal, the armory, the four notes, SCENE STUDY, the Repo-Mech and the Hubcap Guitar, the shuttle and READ. It ends on
   `flags.ch7Complete`, a save, and the next chapter. The band is four with a guitar, Shannon is aboard, and there
   is no money.
-- **Next:** Chapter 8, "The Golem's Grief". Its entry script, `ch08_start`, is a stub: the card, TO BE CONTINUED and the title.
+- **Next:** Chapter 8, "The Golem's Grief", from its spec, `docs/chapters/CH08_DESIGN.md`. The first half is built: the second newsreel, the shuttle,
+  the debris core with Diego in front, the seven landmarks, Phase One, the Model Home, the bowl, Sludge Duel II, the wanted
+  poster, and Kurt standing up with the band on him. It ends on TO BE CONTINUED (`ch08_part_one`). The second half is owed: the shoulder, the sky,
+  COMMUNE, REST, SLOW BEAT and DRONE outside the duel, Mark III, the VFW, and Shannon leaving.
 - **In the shipped chapters:** two optional sidequest pieces, the tab on the hydrant flyer (Chapter 1) and VALET
   (Chapter 2). Both are built. They are described in the Chapter 1 and Chapter 2 briefs, under "Sidequests".
 - **Owed:** the backfill. Lucky picked twenty-six whole-game systems after Chapter 6 shipped, and the six shipped chapters

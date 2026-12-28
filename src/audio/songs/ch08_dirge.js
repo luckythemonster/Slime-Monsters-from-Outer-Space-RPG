@@ -21,7 +21,7 @@ export default {
     fifth: { wave: 'pulse', duty: 0.5, volume: 0.1, env: { attack: 0.012, decay: 1.6, sustain: 0.3, release: 0.5 }, patterns: { A: bar(hold('A2!', 13), rest(3)), C: bar(hold('G2!', 13), rest(3)), B: bar(hold('F2!', 13), rest(3)) } },
     sad: { wave: 'triangle', volume: 0.12, env: { attack: 0.8, decay: 0.8, sustain: 0.7, release: 0.8 }, patterns: { F: bar(rest(6), hold('F3', 8), rest(2)), E: bar(rest(6), hold('E3', 8), rest(2)), D: bar(rest(6), hold('D3', 8), rest(2)) } },
     high: { wave: 'sine', volume: 0.05, env: { attack: 1.2, decay: 1, sustain: 0.8, release: 1 }, patterns: { P: bar(rest(4), hold('A4', 12)), Q: bar(hold('G4', 12), rest(4)) } },
-    wind: { wave: 'noise', volume: 0.05, env: { attack: 1.4, decay: 0.8, sustain: 0.6, release: 1.4 }, patterns: { W: bar(hold('C5', 9), rest(7)), V: bar(rest(5), hold('A4', 10), rest(1)) } },
+    wind: { wave: 'sine', volume: 0.02, env: { attack: 1.4, decay: 0.8, sustain: 0.6, release: 1.4 }, patterns: { W: bar(hold('C5', 9), rest(7)), V: bar(rest(5), hold('A4', 10), rest(1)) } },
   },
   order: [
     { root: 'A', sub: 'A', fifth: 'A', wind: 'W' },

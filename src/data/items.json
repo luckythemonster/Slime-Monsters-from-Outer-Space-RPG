@@ -422,6 +422,9 @@
   "laser_pickups": {"name": "Laser Pickups", "type": "key", "price": 0, "desc": "Two bombs. They only want to hear something."},
   "hubcap": {"name": "Hubcap", "type": "key", "price": 0, "desc": "Rusted. It did not get cleaner."},
   "credit_ch07": {"name": "Credit: The Empty Sleeve", "type": "key", "price": 0, "desc": "A SLEEVE WITH NO RECORD. BASS: DALE NIXON. COURTESY OF NOBODY."},
+  "brochure": {"name": "Brochure", "type": "key", "price": 0, "desc": "ANOTHER BEAUTIFUL PLANET FROM THE VANGUARD. GOD SAID WE COULD."},
+  "wanted_poster": {"name": "Wanted Poster", "type": "key", "price": 0, "desc": "FOUR INDIVIDUALS AND A DOG. REWARD: $1,399."},
+  "tab_put_it_back": {"name": "Tab (PUT IT BACK)", "type": "key", "price": 0, "desc": "SIX PIECES OF TOWN. ONE THUMB."},
   "transfer": { "name": "Transfer", "type": "consumable", "battleOnly": true, "effect": { "dismiss": ["fare", "fare_senior"], "follow": ["fare_trainee"], "line": "{name} reads it twice. {name} leaves." }, "price": 0, "sell": 0, "desc": "Good for one ride. Not valid in 4/4." },
   "section_13": { "name": "Section 13", "type": "key", "price": 0, "desc": "It is warm." },
   "special_order_slip": { "name": "Special Order Slip", "type": "key", "price": 0, "desc": "READY: WHEN HE IS." }

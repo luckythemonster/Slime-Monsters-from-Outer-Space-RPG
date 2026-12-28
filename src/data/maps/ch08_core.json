@@ -1,0 +1,580 @@
+{
+  "id": "ch08_core",
+  "name": "The debris core",
+  "tileset": "space",
+  "music": "ch08_dirge",
+  "ambient": null,
+  "battleBackground": "debris",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    ".": "void",
+    "a": "stars_a",
+    "b": "stars_b",
+    "c": "stars_c",
+    "r": "asteroid_ground",
+    "R": "asteroid_ground_b",
+    "e": "asteroid_edge",
+    "g": "core_grass",
+    "G": "core_grass_b",
+    "k": "core_road",
+    "K": "core_road_dash",
+    "v": "core_gravel",
+    "d": "core_sod",
+    "w": "core_bowl",
+    "m": "core_rim"
+  },
+  "layers": {
+    "ground": [
+      "GgggggggggggggggggggggGkkgggggGggggrgggGgggggggG",
+      "ggggggggggggggggrggggggKkgGgggGggggggggrgggGgggg",
+      "ggggggggggggGggggggggggkkGgGGGGggggggggggGgggggg",
+      "gggGgggggggGggggggGggggKkggggggggggGGGGGgggggggg",
+      "eeggeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "..gg....a...b......cb...........bc..............",
+      "..gG..........a...........b..........b..........",
+      "..gga......ca...a.b...b.......a..a.ba...c....c..",
+      "..gg..gggggGgggggggggggkkggrggggggggggggGgG.....",
+      "..ggggGggGggGGggGggggggKkGgggggggggggggrgge.....",
+      "..gggggggGgggrggggggGggkkrggGggGggGggGgggg......",
+      "..ggGggggggGgrgggggggggKkgggggGGggrgggGgGgGGgg..",
+      "..eeeGggggggggrgggggggGkkggggggGgrgggGgGgGgGgg..",
+      "a..a.ggrgggggggggggggggKkggGgrggggggggggGGrggg..",
+      ".....eGgGggGggGgGggggrgkkgggggggGgggggggggeegg..",
+      "......eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee..gg..",
+      "b..a........b..........b..b.............cc..gg..",
+      "b.....................b.........c...........gG.c",
+      "b....c..ca.............b....................gg..",
+      "......ggrggggggggggGgggKkgggggGGgGggggGgggg.gg..",
+      "...a..gggggggggggggggggkkggggggggggGGGgggge.Gr..",
+      "......GggGgggggggGggggGKkggggggggrGgggggggGggG..",
+      "......gggggGggggrgggggGkkggGgGgggggGggggrgGggg..",
+      ".....ggGggggggggggggGggKkgggggGggggggGggggGggg..",
+      ".....gggggGggggggggggggkkgggggggggggggGggggGgg..",
+      "b....ggggGggggggGgGggggKkgGgggGGggrgggggggreee..",
+      ".....egggGrgggggrgggggGkkgGggggGggggggrrGgg.....",
+      "......eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.....",
+      "b.................b.......a....a.a..a..a...b..aa",
+      "..a..b.......a.......a..........................",
+      "..b..................a.ac.c..b..................",
+      "..b....gGggGGgggGgggggrKkgggGgggGGggggGg.aa.....",
+      ".gggr.aggGGgggggGggGggGkkgGgGrgggggrgggg....a...",
+      ".eggecbeggggggggggggggGKkgggggGGgggggGggg.cc....",
+      "..gggggggggGggGggggggrgkkgGgggggGgGggrggg.......",
+      "..ggGeegggggGgggGggggggKkgGGgGgGgggggggGgb......",
+      "..GGe..eGggGgggggggGgggkkgggrgGggggggggGg..c..a.",
+      "b.ee...gGgggrggggggggggKkggrggggggGggggGe.......",
+      ".......egGgggGGgggGggggkkGgggggggGGGGgggg..cb..c",
+      ".....c.gggGgGggggrgrgggKkggGggGggGgggggGe.b.bb..",
+      "...c...eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.a......"
+    ]
+  },
+  "spawn": {
+    "x": 24,
+    "y": 37,
+    "facing": "up"
+  },
+  "onFirstEnter": "ch08_core",
+  "slowBeat": {
+    "condition": "flags.ch08_landed"
+  },
+  "landmarks": [
+    {
+      "id": "platform",
+      "sheet": "lm_platform",
+      "x": 22,
+      "y": 27,
+      "w": 4,
+      "h": 4,
+      "script": "ch08_first_look",
+      "keep": true,
+      "condition": "flags.cleared_ch08_staking",
+      "onDown": "ch08_first_down"
+    },
+    {
+      "id": "hard_luck",
+      "sheet": "lm_hard_luck",
+      "x": 10,
+      "y": 15,
+      "w": 4,
+      "h": 4,
+      "script": "ch08_see_hard_luck",
+      "condition": "flags.ch08_firstDown",
+      "onDown": "ch08_set_one",
+      "onGone": "ch08_let_one"
+    },
+    {
+      "id": "extreme_noise",
+      "sheet": "lm_extreme_noise",
+      "x": 22,
+      "y": 15,
+      "w": 4,
+      "h": 4,
+      "script": "ch08_see_extreme_noise",
+      "condition": "flags.ch08_firstDown",
+      "onDown": "ch08_set_one",
+      "onGone": "ch08_let_one"
+    },
+    {
+      "id": "city_sound",
+      "sheet": "lm_city_sound",
+      "x": 34,
+      "y": 15,
+      "w": 4,
+      "h": 4,
+      "script": "ch08_see_city_sound",
+      "condition": "flags.ch08_firstDown",
+      "onDown": "ch08_set_one",
+      "onGone": "ch08_let_one"
+    },
+    {
+      "id": "zerkel_pit",
+      "sheet": "lm_zerkel_pit",
+      "x": 10,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "script": "ch08_see_zerkel_pit",
+      "condition": "flags.ch08_firstDown",
+      "onDown": "ch08_set_one",
+      "onGone": "ch08_let_one"
+    },
+    {
+      "id": "apartment",
+      "sheet": "lm_apartment",
+      "x": 22,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "script": "ch08_see_apartment",
+      "condition": "flags.ch08_firstDown",
+      "onDown": "ch08_set_one",
+      "onGone": "ch08_let_one"
+    },
+    {
+      "id": "billboard",
+      "sheet": "lm_billboard",
+      "x": 34,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "script": "ch08_see_billboard",
+      "condition": "flags.ch08_firstDown",
+      "onDown": "ch08_set_one",
+      "onGone": "ch08_let_one"
+    }
+  ],
+  "next": [
+    {
+      "if": "!flags.ch08_diegoLeads",
+      "hint": null
+    },
+    {
+      "if": "!flags.cleared_ch08_staking",
+      "hint": "North, up the road. There is string across it.",
+      "at": [
+        23,
+        35
+      ]
+    },
+    {
+      "if": "!flags.ch08_firstDown",
+      "hint": "Face what is turning. HOLD, then LET GO.",
+      "at": [
+        23,
+        31
+      ]
+    },
+    {
+      "if": "!flags.ch08_acrossOne",
+      "hint": "Cross the platform. Keep north.",
+      "at": [
+        23,
+        27
+      ]
+    },
+    {
+      "if": "!flags.cleared_ch08_open_house",
+      "hint": "The next gap, north. Or walk around it, east.",
+      "at": [
+        23,
+        19
+      ]
+    },
+    {
+      "if": "!flags.ch08_acrossThree",
+      "hint": "The last gap, north. Or walk around it, west.",
+      "at": [
+        23,
+        8
+      ]
+    },
+    {
+      "hint": "The road goes on. North.",
+      "at": [
+        23,
+        0
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "shuttle",
+      "type": "object",
+      "sprite": "obj_committee_shuttle",
+      "x": 26,
+      "y": 38,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_shuttle"
+    },
+    {
+      "id": "to_shuttle",
+      "type": "exit",
+      "x": 23,
+      "y": 39,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch08_shuttle",
+        "x": 10,
+        "y": 10,
+        "facing": "up"
+      },
+      "condition": "flags.ch08_diegoLeads"
+    },
+    {
+      "id": "hydrant",
+      "type": "object",
+      "sprite": "obj_hydrant",
+      "x": 12,
+      "y": 37,
+      "solid": true,
+      "script": "ch08_hydrant"
+    },
+    {
+      "id": "string_0",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 7,
+      "y": 34,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string",
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "string_1",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 11,
+      "y": 34,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string",
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "string_2",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 15,
+      "y": 34,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string",
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "string_3",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 19,
+      "y": 34,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string",
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "string_4",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 23,
+      "y": 34,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string",
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "string_5",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 27,
+      "y": 34,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string",
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "string_6",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 31,
+      "y": 34,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string",
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "string_7",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 35,
+      "y": 34,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string",
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "string_8",
+      "type": "object",
+      "sprite": "obj_lot_string",
+      "x": 39,
+      "y": 34,
+      "solid": true,
+      "w": 4,
+      "script": "ch08_look_string",
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "stake_a",
+      "type": "object",
+      "sprite": "survey_stake",
+      "x": 22,
+      "y": 33,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "sign_a",
+      "type": "object",
+      "sprite": "for_sale_sign",
+      "x": 24,
+      "y": 33,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "stake_b",
+      "type": "object",
+      "sprite": "survey_stake",
+      "x": 26,
+      "y": 33,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_staking"
+    },
+    {
+      "id": "staking",
+      "type": "trigger",
+      "x": 7,
+      "y": 35,
+      "w": 34,
+      "h": 1,
+      "script": "ch08_staking",
+      "once": false,
+      "condition": "flags.ch08_diegoLeads && !flags.cleared_ch08_staking"
+    },
+    {
+      "id": "completist",
+      "type": "npc",
+      "sprite": "completist",
+      "x": 2,
+      "y": 33,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch08_neighbor"
+    },
+    {
+      "id": "one_shelf",
+      "type": "object",
+      "sprite": "obj_shelf_of_records",
+      "x": 3,
+      "y": 33,
+      "solid": true,
+      "script": "ch08_neighbor_shelf"
+    },
+    {
+      "id": "across_one",
+      "type": "trigger",
+      "x": 5,
+      "y": 26,
+      "w": 38,
+      "h": 1,
+      "script": "ch08_across_one",
+      "once": true,
+      "condition": "flags.ch08_firstDown && !flags.ch08_acrossOne"
+    },
+    {
+      "id": "easement",
+      "type": "enemy",
+      "sprite": "survey_stake",
+      "x": 44,
+      "y": 18,
+      "encounter": "ch08_easement",
+      "behavior": "wander",
+      "radius": 1,
+      "condition": "!flags.cleared_ch08_easement"
+    },
+    {
+      "id": "porch_a",
+      "type": "object",
+      "sprite": "porch_light",
+      "x": 21,
+      "y": 11,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_open_house"
+    },
+    {
+      "id": "sign_b",
+      "type": "object",
+      "sprite": "for_sale_sign",
+      "x": 24,
+      "y": 10,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_open_house"
+    },
+    {
+      "id": "porch_b",
+      "type": "object",
+      "sprite": "porch_light",
+      "x": 27,
+      "y": 11,
+      "solid": true,
+      "condition": "!flags.cleared_ch08_open_house"
+    },
+    {
+      "id": "open_house",
+      "type": "trigger",
+      "x": 5,
+      "y": 13,
+      "w": 41,
+      "h": 1,
+      "script": "ch08_open_house",
+      "once": false,
+      "condition": "!flags.cleared_ch08_open_house"
+    },
+    {
+      "id": "garage",
+      "type": "trigger",
+      "x": 2,
+      "y": 9,
+      "w": 41,
+      "h": 1,
+      "script": "ch08_garage",
+      "once": true,
+      "condition": "flags.cleared_ch08_open_house && !flags.ch08_garage"
+    },
+    {
+      "id": "setback",
+      "type": "enemy",
+      "sprite": "for_sale_sign",
+      "x": 3,
+      "y": 6,
+      "encounter": "ch08_setback",
+      "behavior": "static",
+      "condition": "!flags.cleared_ch08_setback"
+    },
+    {
+      "id": "across_three",
+      "type": "trigger",
+      "x": 0,
+      "y": 3,
+      "w": 48,
+      "h": 1,
+      "script": "ch08_across_three",
+      "once": true,
+      "condition": "flags.cleared_ch08_open_house && !flags.ch08_acrossThree"
+    },
+    {
+      "id": "hill_0",
+      "type": "object",
+      "sprite": "obj_core_hill",
+      "x": 4,
+      "y": 1,
+      "solid": true,
+      "w": 3,
+      "pose": "d"
+    },
+    {
+      "id": "hill_1",
+      "type": "object",
+      "sprite": "obj_core_hill",
+      "x": 9,
+      "y": 1,
+      "solid": true,
+      "w": 3,
+      "pose": "o"
+    },
+    {
+      "id": "hill_2",
+      "type": "object",
+      "sprite": "obj_core_hill",
+      "x": 14,
+      "y": 1,
+      "solid": true,
+      "w": 3,
+      "pose": "sunk"
+    },
+    {
+      "id": "hill_3",
+      "type": "object",
+      "sprite": "obj_core_hill",
+      "x": 29,
+      "y": 1,
+      "solid": true,
+      "w": 3,
+      "pose": "o"
+    },
+    {
+      "id": "hill_4",
+      "type": "object",
+      "sprite": "obj_core_hill",
+      "x": 34,
+      "y": 1,
+      "solid": true,
+      "w": 3,
+      "pose": "o"
+    },
+    {
+      "id": "hill_5",
+      "type": "object",
+      "sprite": "obj_core_hill",
+      "x": 39,
+      "y": 1,
+      "solid": true,
+      "w": 3,
+      "pose": "m"
+    },
+    {
+      "id": "to_lots",
+      "type": "exit",
+      "x": 23,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch08_lots",
+        "x": 14,
+        "y": 18,
+        "facing": "up"
+      }
+    }
+  ]
+}
