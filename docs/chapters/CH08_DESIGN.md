@@ -619,13 +619,12 @@ bible and the roadmap.
 airship; Shannon's last line; the page torn out and nobody saying so; Phoenix closing the feed; the dust on the
 latches.
 
-## Questions for Lucky
+## Lucky's answers
 
-1. **Is the VFW ever required?** *Default:* no. It is an optional stop, as the bible has it.
-2. **Are these the right landmarks?** The platform, the Hard Luck Café, Extreme Noise, City Sound, the apartment building,
-   Zerkel Pit and a WORK IS LOVE billboard. *Default:* these seven.
-3. **Does the garage go past?** Ryan's garage, unnamed, door shut, going north, with nobody saying anything. *Default:*
-   yes. Without it Chapter 10 still works.
+1. **The VFW** is never required. It is an optional stop.
+2. **The landmarks** are the seven in PUT IT BACK: the light rail platform, the Hard Luck Café, Extreme Noise, City Sound,
+   the apartment building, Zerkel Pit and a WORK IS LOVE billboard.
+3. **The garage goes past**, unnamed, with the door shut and nobody saying a word.
 
 ## Calls made in this spec
 
@@ -657,7 +656,6 @@ latches.
 
 ## Defaults used
 
-- The bible's sidequest open question 2: the VFW is optional.
 - The bible's sidequest open question 3: PUT IT BACK and THE VFW are tabs.
 - The bible's Mystery 7-inch line, as written.
 - `docs/PROGRESSION.md` as written for REST, SYNTH tier 2 and the marks' pace.
@@ -667,7 +665,7 @@ latches.
 
 - **Roadmap:** Chapter 8's status; the built columns for the slow beat, Kurt as the vehicle, win by matching, the strip,
   the travel music, the tooth-radio; the ledger rows below; Chapter 9's stub.
-- **Bible:** the landmarks and what each is in Chapter 10; the poster's amount; Mike VI; the second newsreel, neighbor and
+- **Bible:** sidequest open question 2 closed (the VFW is never required); the landmarks and what each is in Chapter 10; the poster's amount; Mike VI; the second newsreel, neighbor and
   bird; the tenth regular; cover 8; when Shannon leaves.
 - **`docs/chapters/CH08_BRIEF.md`:** the Model Home, slowest first, who gets which part.
 - **`docs/chapters/CH10_BRIEF.md`:** a table of the landmarks, down and let go.
