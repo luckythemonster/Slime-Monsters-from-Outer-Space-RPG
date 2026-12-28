@@ -4652,7 +4652,7 @@
   },
   "salvage_drone": {
     "name": "Salvage Drone", "sprite": "salvage_map", "battleSprite": "salvage_drone_b", "size": 32,
-    "stats": {"hp": 360, "atk": 50, "def": 15, "spd": 17}, "xp": 14, "money": 0, "weak": ["NOISE"], "resist": [],
+    "stats": {"hp": 480, "atk": 50, "def": 15, "spd": 17}, "xp": 14, "money": 0, "weak": ["NOISE"], "resist": [],
     "scan": "My brain thinks it has us down as furniture.",
     "skills": {
       "grab": {"name": "Grab", "freq": "PHYS", "pow": 70, "text": "The Salvage Drone takes hold of {target}."},
@@ -4663,7 +4663,7 @@
   },
   "cop_rock": {
     "name": "A Rock", "sprite": "cop_rock", "battleSprite": "cop_rock_b", "size": 32,
-    "stats": {"hp": 520, "atk": 48, "def": 22, "spd": 8}, "xp": 14, "money": 0, "weak": ["NOISE"], "resist": ["PHYS"],
+    "stats": {"hp": 900, "atk": 52, "def": 22, "spd": 8}, "xp": 14, "money": 0, "weak": ["NOISE"], "resist": ["PHYS"],
     "scan": "My brain thinks rocks don't have a holster.",
     "skills": {
       "roll": {"name": "Roll", "freq": "PHYS", "pow": 80, "text": "The rock rolls at {target}. It is not subtle."},

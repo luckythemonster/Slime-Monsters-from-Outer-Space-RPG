@@ -741,13 +741,13 @@ export default class ExploreScene extends Phaser.Scene {
     const [slab, ...rows] = box.list;
     slab.setVisible(false);
     const full = rows.map((r) => r.text);
-    rows.forEach((r) => r.setText('').setColor('#ff5fd2'));
+    rows.forEach((r) => { r.setText(''); r.setInk('#ff5fd2'); });
     for (let i = 0; i < rows.length; i++) for (let k = 2; k <= full[i].length + 1; k += 2) {
       rows[i].setText(full[i].slice(0, k));
       audioCall('sfx', 'clause_solid', { volume: 0.25 });
       await pause(45);
     }
-    rows.forEach((r) => r.setColor(CLAUSE_INK));
+    rows.forEach((r) => r.setInk(CLAUSE_INK));
     slab.setVisible(true);
     await pause(400);
     const mark = hit ? this.entities.get(hit) : null;

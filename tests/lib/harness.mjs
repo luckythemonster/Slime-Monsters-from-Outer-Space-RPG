@@ -205,7 +205,9 @@ export function pathFn({ tx, ty, adjacent = false }) {
   // and the live triggers on that map are walked onto only as the target, never on the way to something else.
   const avoid = window.__pathAvoid;
   if (avoid && avoid.map === window.__slime.state.map) for (const t of avoid.tiles) solidEnt.add(t);
-  const blocked = (x, y) => x < 0 || y < 0 || x >= w || y >= h || ex.built.solid[y * w + x] || solidEnt.has(`${x},${y}`);
+  // A clause that has landed in a gap is floor (Chapter 7).
+  const laid = (x, y) => (ex.clauseBlocks || []).some((b) => b.y === y && x >= b.x && x < b.x + b.n);
+  const blocked = (x, y) => x < 0 || y < 0 || x >= w || y >= h || (ex.built.solid[y * w + x] && !laid(x, y)) || solidEnt.has(`${x},${y}`);
   const goal = (x, y) => (adjacent ? Math.abs(x - tx) + Math.abs(y - ty) === 1 : x === tx && y === ty);
   if (goal(sx, sy)) return '';
   const prev = new Map();
