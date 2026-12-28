@@ -410,7 +410,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   Committee's shuttle in Chapter 7, and Mike VI tends bar at the VFW in Chapter 8 *(new)*. Mike VII holds the watch in the second basement in Chapter 9, where every show is done by ten *(new)*. Mike VIII is later in Disc 2. Nobody remarks that they are all named Mike.
 - **Blue birds early.** One of Trunk's blue robotic birds is somewhere in each Disc 2 chapter, perched and
   watching. It says one word if the player looks at it. By the Golden Throne the player has met five. Chapter 7's is
-  on the CHICAGO sign, over the lane: "SAD!" *(new)* Chapter 8's is on a FOR SALE sign: "SOLD!" *(new)*
+  on the CHICAGO sign, over the lane: "SAD!" *(new)* Chapter 8's is on a FOR SALE sign: "SOLD!" *(new)* Chapter 9's is on the ledge
+  beside the Tower: "VALUE!" *(new)*
 - **Second pressing.** New game plus. Stickers, credits and tapes carry over. The fights are remixed. It is the
   way to see the other branch of the rider. The band still starts broke.
 - **Click track, and a second tell.** Two options in the menu. CLICK TRACK adds an audible click to every timed
