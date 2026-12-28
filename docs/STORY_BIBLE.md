@@ -262,8 +262,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   moves the pen and writes one, and nobody says anything about it. It cannot be put away without a line. The quiet
   moments: after Palmer's comes down, before the van's cup holder, after the rent clears, before the case closes
   on the first night of the thirty days, on Day 14 in the apartment, and in the debris before Lucky gets up. A line that is bleeped is a black bar on
-  the page and a censor's tone when it is written. The second Chapter 4 line is held back until Lucky says it ships,
-  so that chapter offers two.
+  the page and a censor's tone when it is written.
   The lines so far *(canon, Lucky; verbatim)*:
   - Chapter 1: "You ain't got no spinal bones!" / "Fuck you!" / "This is what friendship gets you."
   - Chapter 2: "Change jinglin' in the gas tank..." / "This is pretty normal." / "Sirens"
