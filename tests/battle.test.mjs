@@ -5836,10 +5836,12 @@ group('Chapter 7: SCENE STUDY and the Repo-Mech', (check) => {
 
 group('Chapter 7: what the fights cost', (check) => {
   const RUNS = Number(process.env.MC_RUNS || 200);
-  const cell = (id, name, policy, { difficulty = 'normal', level = 21, shannon = true, flags = {} } = {}) => {
+  const cell = (id, name, policy, { difficulty = 'normal', level = 21, shannon = true, flags = {}, vars = {} } = {}) => {
     let wins = 0, rounds = 0, cost = 0;
     for (let i = 0; i < RUNS; i++) {
-      const m = ch7Fight(id, { state: ch7State({ level, shannon, flags }), rng: makeRng(9000 + i), difficulty });
+      const state = ch7State({ level, shannon, flags });
+      Object.assign(state.vars, vars);
+      const m = ch7Fight(id, { state, rng: makeRng(9000 + i), difficulty });
       const pool = m.party().reduce((n, c) => n + c.maxHp, 0);
       for (let g = 0; g < 600 && !m.ended; g++) {
         const t = m.advance();
@@ -5856,6 +5858,17 @@ group('Chapter 7: what the fights cost', (check) => {
     return out;
   };
   const terms = ch7Play((m) => ch7Shout(m)), strum = ch7Play(null), same = ch7Play((m) => ch7Shout(m, { fresh: false, only: 'void_where' })), loud = ch7Play((m) => ch7Shout(m, { fresh: false }));
+  // SCENE STUDY, whichever order the save got: the next name finishes, and the others hit only what will not fall.
+  const scene = (m, actor) => {
+    const up = m.living('enemy').sort((a, b) => a.hp - b.hp);
+    if (m.setlistNote.text.toLowerCase().startsWith(`${actor.id}.`)) return loud(m, actor);
+    const t = up[0].hp > 330 ? up[0] : up.at(-1);
+    return t.hp > 330 ? { cmd: 'strum', target: t.uid } : { cmd: 'tune' };
+  };
+  SCENE_ORDERS.forEach((order, i) => {
+    const a = cell('ch07_scene_study', order.join(', '), scene, { level: 20, vars: { ch07_sceneOrder: i } });
+    check(a.winPct >= 80, `SCENE STUDY can be won in any order (${order.join(', ')}: ${a.winPct}%)`);
+  });
   for (const id of ['ch07_racks', 'ch07_magnets']) {
     const a = cell(id, 'Terms', loud, { level: 20 }), b = cell(id, 'STRUM', strum, { level: 20 });
     check(a.winPct === 100 && b.winPct >= 95 && a.hpCostPct < b.hpCostPct, `${id}: won, and shouting is cheaper (${a.hpCostPct}%, ${b.hpCostPct}%)`);

@@ -14,7 +14,6 @@
     { "setEntity": { "id": "phoenix", "x": 18, "y": 16, "facing": "down" } },
     { "setEntity": { "id": "diego", "x": 22, "y": 17, "facing": "down" } },
     { "setEntity": { "id": "shannon", "x": 24, "y": 15, "facing": "left" } },
-    { "setEntity": { "id": "sticky", "x": 19, "y": 12, "facing": "left" } },
     { "camera": { "pan": { "x": 328, "y": 232, "ms": 10} } },
     { "card": { "lines": ["CHAPTER 7", "THE LUTHIER OF DEBRIS"], "pattern": "space", "tilt": -4, "ms": 3600, "skipAfter": 1200} },
     { "card": { "lines": ["MEANWHILE,", "IN THE DEBRIS FIELD"], "pattern": "space", "ms": 4200, "skipAfter": 1200, "aside": { "who": "Lucky", "text": "Meanwhile what? There's nothing else. We're it.", "at": 1200} } },

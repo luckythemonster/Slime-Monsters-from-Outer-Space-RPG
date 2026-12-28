@@ -23,6 +23,8 @@ export const SCENE_ORDERS = [
 ];
 /** What a drone gets back up with when the wrong person ends it. */
 export const SCENE_UP = 1 / 3;
+/** Borrowed drones pull their punches: the scene is about the order, whichever order the save got. */
+export const SCENE_ATK = 0.75;
 
 function ch07_scene_study() {
   let order = SCENE_ORDERS[0];
@@ -35,6 +37,7 @@ function ch07_scene_study() {
     onStart(m) {
       if (!SCENE_ORDERS[m.vars.ch07_sceneOrder]) m.vars.ch07_sceneOrder = Math.floor(m.rng.float() * SCENE_ORDERS.length);
       order = SCENE_ORDERS[m.vars.ch07_sceneOrder];
+      for (const e of m.living('enemy')) e.atk = Math.round(e.atk * SCENE_ATK);
       slip(m);
       m.toast('The slip is the order. A drone stays down for the next name on it, and for nobody else.', TIP);
     },

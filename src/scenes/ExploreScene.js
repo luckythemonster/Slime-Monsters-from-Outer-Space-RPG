@@ -1031,7 +1031,9 @@ export default class ExploreScene extends Phaser.Scene {
   /**
    * Make the follower list match the party (members after the leader). A follower is parked in
    * `entities` under its member id so scripts can `move`/`face`/`anim` it, unless a map NPC or a
-   * script `spawn` already uses that id — then the follower hides until that entity goes away.
+   * script `spawn` already uses that id — then the follower hides until that entity goes away. A map NPC under
+   * another id that is one of the band says so (`"member": "sticky"`): nobody is in two places. When it goes, the
+   * follower joins the line from where it stood.
    */
   refreshFollowers() {
     if (!this.player || !this.mapDef) return;
@@ -1062,11 +1064,17 @@ export default class ExploreScene extends Phaser.Scene {
         f.wantSheet = want;
       }
       const other = this.entities.get(id);
-      const shadowed = !!other && other !== f;
-      if (shadowed) { f.setVisible(false); f.shadowed = true; }
-      else {
+      const twin = [...this.entities.values()].find((e) => e.active && e.def && e.def.member === id);
+      const shadowed = !!twin || (!!other && other !== f);
+      if (shadowed) {
+        f.setVisible(false);
+        f.shadowed = true;
+        f.twinAt = twin ? { x: twin.tileX, y: twin.tileY, facing: twin.facing } : null;
+        if (!other) this.entities.set(id, f);
+      } else {
         this.entities.set(id, f);
-        if (f.shadowed) { f.setTile(this.player.tileX, this.player.tileY); f.face(this.player.facing); }
+        if (f.shadowed) { const at = f.twinAt || { x: this.player.tileX, y: this.player.tileY, facing: this.player.facing }; f.setTile(at.x, at.y); f.face(at.facing); }
+        f.twinAt = null;
         f.shadowed = false;
         if (!this.runner.running) f.hiddenByScript = false;
         f.setVisible(!f.hiddenByScript);
@@ -1078,7 +1086,7 @@ export default class ExploreScene extends Phaser.Scene {
   trailFollowers(fromX, fromY, speed) {
     let tx = fromX, ty = fromY;
     for (const f of this.followers) {
-      if (f.fetching) continue; // off picking something up (helperPickup): the line closes up without them
+      if (f.fetching || f.twinAt) continue; // off picking something up (helperPickup), or standing on the map: the line closes up without them
       const px = f.tileX, py = f.tileY;
       if (!f.moving && (px !== tx || py !== ty)) {
         const dist = Math.abs(tx - px) + Math.abs(ty - py);

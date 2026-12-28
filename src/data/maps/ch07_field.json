@@ -359,6 +359,7 @@
     },
     {
       "id": "sticky_forge",
+      "member": "sticky",
       "type": "npc",
       "sprite": "sticky_weld",
       "x": 19,
@@ -621,6 +622,7 @@
     },
     {
       "id": "phoenix_couch",
+      "member": "phoenix",
       "type": "npc",
       "sprite": "phoenix_lap",
       "x": 17,
