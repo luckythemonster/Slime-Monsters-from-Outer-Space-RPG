@@ -32,11 +32,11 @@
   "next": [
     {
       "if": "!flags.ch08_lyric",
-      "hint": "Down to the shoulder. Press the button."
+      "hint": "Press Z right here to land on Kurt's shoulder."
     },
     {
       "if": "!flags.ch08_shannonGone",
-      "hint": "The shoulder. Somebody has to sleep."
+      "hint": "Press Z right here. Sleep on Kurt's shoulder."
     },
     {
       "hint": "Planet California. East.",

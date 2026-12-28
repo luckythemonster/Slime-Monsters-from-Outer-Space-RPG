@@ -1491,6 +1491,8 @@ group('the NEXT line', (check) => {
   for (const [id, m] of Object.entries(maps)) {
     if (m.next === undefined) continue;
     check(Array.isArray(m.next) && m.next.length > 0, `map ${id}: next is a list`);
+    // On a map with a button (`onConfirm`) a hint with no arrow is about the button, so it has to name the key.
+    if (m.onConfirm) for (const e of m.next) check(!e.hint || e.at || /\bPress Z\b/.test(e.hint), `map ${id}: "${e.hint}" has no arrow, so it says which key`);
     const [w, h] = size(m);
     for (const [i, e] of (m.next || []).entries()) {
       if (e.if !== undefined) { try { evaluate(e.if, state); } catch (err) { check(false, `map ${id}: next[${i}].if: ${err.message}`); } }
