@@ -116,7 +116,7 @@ No fight. Chapter 10 already has two bosses and the rider. This is the gag landi
 
 ## The rider (Bajonka and Lucky)
 
-Status: Lucky has decided Bajonka's birthplace (Phuket) and Fuck It Island, that she speaks as a human for the one night, that Lucky cannot attack her, the Thai Buddhist (Central-pattern) ceremony, the Soy Boys at the wedding, the curfew before the wedding night, that the marriage holds, that it grants a new summon power, and that the night falls in Chapter 10. Those are tagged *(canon, Lucky)*. Everything else, including every line of dialogue and every mechanic, is proposal and tagged *(new)* or *(proposal)*.
+Status: Lucky has decided Bajonka's birthplace (Phuket) and Fuck It Island, that she speaks as a human for the one night, that Lucky cannot attack her, the Thai Buddhist (Central-pattern) ceremony, the Soy Boys at the wedding, the curfew before the wedding night, that the marriage holds, that the rings are two pink bandanas, that it grants a new summon power, and that the night falls in Chapter 10. Those are tagged *(canon, Lucky)*. Everything else, including every line of dialogue and every mechanic, is proposal and tagged *(new)* or *(proposal)*.
 
 ### One line
 
@@ -163,44 +163,48 @@ Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Baj
 
 The night is a gig: load in, set, load out. The set is her ceremony. *(canon, Lucky: the ceremony is hers, a Thai Buddhist wedding in the Central pattern, which is also how most Buddhist weddings in the South are done. Every beat below is proposal.)*
 
-**What she brought.** A conch shell, a sealed bottle of water, a loop of white cotton thread and a stack of envelopes. Nobody has seen any of it before. The water was blessed in Phuket. She has had it the whole time. There are no monks on Kurt's shoulder, and she does not stage the morning rite without them.
+**What she brought.** A conch shell, a sealed bottle of water, a white cotton thread, one piece with two loops, *(new)* and a stack of envelopes. Nobody has seen any of it before. The water was blessed in Phuket. She has had it the whole time. There are no monks on Kurt's shoulder. Khun Bajonka: "No monks." *(new)* She does not stage the morning rite without them.
 
-**Her side.** *(canon, Lucky: the Soy Boys are at the wedding; staging is proposal)* When the procession turns toward the couch, there is a squad of four standing at attention behind it. The Soy Boys: elite vegan animal rights special operatives. The leader is a square-jawed commando with a white high-and-tight. Beside him are a huge brawler, a stealth operative, and one with an Austrian accent. (Call signs, proposal: EXTRA FIRM, SEITAN, SILKEN, TEMPEH.) Nobody saw them arrive, and nobody notices the stealth one until he has been in the scene for a while. Phoenix: "My brain thinks we don't know those guys." They do not speak, they do not sit, and they do not take their eyes off her. Why they are here is not explained.
+**Her side.** *(canon, Lucky: the Soy Boys are at the wedding; staging is proposal)* When the procession turns toward the couch, there is a squad of four standing at attention behind it. The Soy Boys: elite vegan animal rights special operatives. The leader is a square-jawed commando with a white high-and-tight. Beside him are a huge brawler, a stealth operative, and one with an Austrian accent. (Call signs, proposal: EXTRA FIRM, SEITAN, SILKEN, TEMPEH.) Nobody saw them arrive, and nobody notices the stealth one until he has been in the scene for a while. Phoenix: "My brain thinks we don't know those guys." Through the rite *(new)* they do not speak, they do not sit, and they do not take their eyes off her. Why they are here is not explained.
 
-**Load in: the procession.** Lucky's side walks to her house, which is the couch, carrying trays. The trays hold everything the band owns: one potato and a debt. Sticky plays the long drum, in 13/8. Diego: "I'm ordained, man." Khun Bajonka: "Not needed." She gives him the job the custom has for him instead: he is Lucky's senior, and he will speak for them.
+**Load in: the procession.** It is dusk. *(new)* Lucky's side walks to her house, which is the couch, carrying trays. The trays hold everything the band owns: one potato and a debt. The areca and betel a procession needs are already on the first tray. She put them there. *(new)* Sticky plays the long drum, in 13/8. Diego: "I'm ordained, man." Khun Bajonka: "Not needed." She gives him the job the custom has for him instead: he is Lucky's senior, and he will speak for them.
 
 **The gates.** A silver gate and then a gold one stand between the procession and the bride, and her friends and female relatives hold them. She has none here. The Soy Boys do not presume. Phoenix looks at the empty gate for a while, walks over and picks up one end. Sticky takes the other. Each gate costs an envelope, and the gold one costs more.
 - Silver: Lucky's envelope holds an IOU. Sticky also wants a task: thirteen push-ups. Slime push-ups.
 - Gold: Phoenix names the price. "My brain thinks the toll is you stop being mad at me." It has been sitting there since the clipping in Chapter 9. Lucky: "...Fine." The gate opens.
 
-**The proposal and the dowry.** Diego makes the proposal on Lucky's behalf: "They're a good hang, man. They show up." The dowry goes on the table to be checked. It is the Pothole Invoice, $1,400 of debt. Making a show of how heavy it is belongs to the bride's mother. There is no mother, so she does it herself: one sheet of paper, lifted like an anvil. Then she hands it back, the way it is usually done now. It lists two debtors.
+**The proposal and the dowry.** Diego makes the proposal on Lucky's behalf: "They're a good hang, man. They show up." The dowry goes on the table to be checked. It is the Pothole Invoice, $1,400 of debt. Making a show of how heavy it is belongs to the bride's mother. She does it herself: one sheet of paper, lifted slowly, with both hands. *(new)* Nobody laughs. *(new)* Then she signs it *(new)* and hands it back, the way it is usually done now. It lists two debtors.
 
-**The wai.** Both of them, to each other. Lucky presses two slime hands together. SQUELCH.
+**The wai.** Lucky first. *(new)* Lucky presses two slime hands together. SQUELCH. She answers. Then the rings. They are two pink bandanas, one for each of them. *(canon, Lucky)* They tie them around each other's necks. *(new)*
 
-**Respect to the elders.** The couple honors the oldest people present, who answer with a blessing. She is the oldest person present by decades. The only other elder is the venue. They bow to Kurt. He answers with one note, very low.
+**Respect to the elders.** The couple honors the people they owe respect, *(new)* who answer with a blessing. It goes by respect, not by age. *(new)* Khun Bajonka: "Kurt." *(new)* He has carried all of them. *(new)* They bow to Kurt. He answers with one note, very low.
 
-**The water.** They kneel side by side with their hands out, joined by the cotton thread: one piece, two loops, one on each head. Lucky's sinks in a little. Each guest pours from the conch over their hands, says a wish, leaves an envelope, and gets a keepsake.
-- The pour is the Chapter 8 slow-beat input, its only use outside a fight. Spill it and she adds a line to the agreement: MISSED CUE, $5.
+Her side of the room is four men at attention and nobody else. Lucky reads the nameplate out loud. Lucky: "Khun Bajonka. ...Who should be here?" It is the first thing Lucky has called her since "sweet girl," and the first question Lucky has ever asked her. Her text box opens. It stays empty. She sets something out. [What she sets out, whether this is the place and the hour for it, and whether anything is said: a Thai reader decides. Whatever it is, she brought it, and it joins the list in What she brought.] The band waits. Nobody comments. The text box closes with nothing in it. *(new)*
+
+**The water.** Khun Bajonka: "Diego. Thread." He does it without a word, not even "man." He loops Lucky's. Cut. Both are wearing it. *(new)* [Marking the foreheads before the thread: a Thai reader says whether it belongs here, who does it, and in what pattern. Left out until then.] They kneel side by side with their hands out, joined by the cotton thread: one piece, two loops, one on each head. Lucky's sinks in a little. Each guest pours from the conch over their hands, says a wish, leaves an envelope, and gets a keepsake.
+- The Chapter 8 slow-beat input, its only use outside a fight. The player is Lucky, so the input is holding Lucky's hands together under each pour. Slip and she adds a line to the agreement: MISSED CUE, $5. *(new)*
+- Kurt is first. *(new)* Kurt cannot hold a conch. One drop off his fingertip soaks the couch.
 - Diego: "May your vibes be joint, man."
 - Phoenix: "My brain thinks... I hope it works." The humidity gives them MELTING, as it did in the Potato Belt.
 - Sticky pours exactly thirteen drops.
-- The Soy Boys pour in formation, one after another, without spilling a drop. Each leaves a sealed envelope. Nobody learns what is in them. Instead of a wish, each one salutes. The big one is crying and does not break formation.
-- Kurt cannot hold a conch. One drop off his fingertip soaks the couch.
-- Water makes slime run. Lucky's hands start to come apart. She closes hers around them: "Hold still."
+- The Soy Boys pour last, *(new)* in formation, one after another, without spilling a drop. Nobody called them. They know when. *(new)* Three pour. The fourth pour is the stealth one. He has been in the line the whole time. *(new)* Each leaves a sealed envelope. Nobody learns what is in them. Instead of a wish, each one salutes. The big one is crying and does not break formation.
+- Water makes slime run. Lucky's hands start to come apart. The input stops answering. *(new)* She closes hers around them: "Hold still."
+- Diego lifts the thread off. Same hands. *(new)*
 - The envelopes hold whatever each of them had. The keepsake is an itemized receipt.
 
-**The reception.** Sticky's cake: challah, braided, thirteen tiers. The one with the Austrian accent reads the ingredients off Sticky's chest plate: "It has eggs." The Soy Boys stand at attention beside a cake they cannot eat. Phoenix reads the license: "My brain thinks community property means she owns half the pothole." Lucky finally asks about Chapter 6: "Why the cymbal? Why not my guitar?" Khun Bajonka: "You could build another guitar." It is the one real answer she gives all night, and only this branch hears it.
+**The reception.** Sticky's cake: challah, braided, thirteen tiers. The one with the Austrian accent reads the ingredients off Sticky's chest plate: "It has eggs." It is the only thing any of them says all night. *(new)* The Soy Boys stand at attention beside a cake they cannot eat. Lucky finally asks about Chapter 6: "Why the cymbal? Why not my guitar?" Khun Bajonka: "You could build another guitar." It is the one real answer she gives all night, and only this branch hears it.
 
 **The bed.** Making it up falls to an older couple with a long marriage behind them. Nobody qualifies. Phoenix: "My brain and I have been together my whole life." They make the bed. It is the escape pod from Chapter 6, with cans tied to it. The rest of the rite, lying down and waking to tell each other a lucky dream, is the part she does not get.
 
 - **Load out: curfew.** *(canon, Lucky: she turns back before the wedding night; nothing happens)* Every venue has a hard curfew and so does the universe. The rider said one night, and it ends at load out. Lucky carries her to the hatch, palest pink on the HUD, visibly out of excuses. At the threshold she calls it herself, the way a manager does: "Curfew." It is her last word. Lucky is holding a dog. She sneezes, hops down, circles twice and goes to sleep on the snare case. Lucky takes the couch. The toast, in the slice's own voice: "Lucky married Bajonka. That is all that happened."
-- **Morning.** A ring on her collar. Lucky: "...I'm married to a dog." Phoenix: "My brain thinks you were always going to be." Lucky says it clear. *(canon, Lucky)* The morning after, in both branches, Lucky has no color at all (bible, Chapter 11). Marrying her does not prevent it and it is not about her.
+- **Morning.** A pink bandana on her collar. The other one is on Lucky. *(new)* Lucky: "...I'm married to a dog." Phoenix: "My brain thinks you were always going to be." Lucky says it clear. *(canon, Lucky)* The morning after, in both branches, Lucky has no color at all (bible, Chapter 11). Marrying her does not prevent it and it is not about her.
+- **Her side, after.** *(new)* Nobody is standing behind the couch. Nobody saw them leave.
 
 **The marriage holds.** *(canon, Lucky)* Technically, legally, on paper, which is the only place Bajonka has ever done anything. It is never consummated and the game says so once, plainly, in the toast, so no player has to wonder.
 
 Rewards: key item **MARRIAGE LICENSE**, filed next to the Pothole Invoice, which now lists two debtors. Lucky is on her dental plan. It is the first dental Lucky has ever been offered that did not come from Dad.
 
-**The new summon power.** *(canon, Lucky, that there is one; name and effect are proposal)* **SPOUSAL PRIVILEGE.** The BAJONKA command stays as it was and this sits under it, once per chapter. The cut-in is the only place the lady ever appears again: Khun Bajonka, one turn, reading glasses on, serving the enemy papers. One word: "Served." A boss loses its next action and its strongest buff is struck through in red. No page cost. The one night is over; the paperwork is forever.
+**The new summon power.** *(canon, Lucky, that there is one; name and effect are proposal)* **SPOUSAL PRIVILEGE.** The BAJONKA command stays as it was and this sits under it, once per chapter. The cut-in is the only place the lady ever appears again: Khun Bajonka, one turn, reading glasses on, serving the enemy papers. She does not speak. The papers are stamped SERVED. *(new)* A boss loses its next action and its strongest buff is struck through in red. No page cost. The one night is over; the paperwork is forever.
 
 ### Branch B: [I can't]
 
@@ -230,7 +234,8 @@ READ is optional. If the player never uses it, nothing happens, the summon stays
 ### Ripples
 
 - **Ch 11, Dad's last sentence** (the content is unspecified in the bible). Married: "Married. Filing jointly. Finally, a tangible demo" and static. Otherwise as written.
-- **Ch 11, the kennels.** The Soy Boys are in the prison for the dogs and salute her on sight. If the wedding happened, one of them salutes the ring.
+- **Ch 11, the kennels.** The Soy Boys are in the prison for the dogs and salute her on sight. If the wedding happened, one of them salutes the bandana.
+- **The bandanas.** *(proposal)* Married: she and Lucky each keep theirs on to the end of the game. In Chapter 11 Lucky is clear, and the bandana is the only pink on them. It needs a layer on both sprites, in the married branch only.
 - **Ch 12, the gold cockpit.** Married: Bajonka is in the driver's seat and Lucky does not shove her over (Issue 1, turned around). Refused: she rides in the back with the paperwork.
 - **Character table.** "Loses once (Pete)" stays true. In Branch B she does not lose.
 - **Voice rules.** The bible's "Bajonka never speaks and is never explained" becomes: never speaks as a dog; speaks for one night as a human; never explained in either form.
@@ -255,7 +260,21 @@ READ is optional. If the player never uses it, nothing happens, the summon stays
 
 ### Before this ships
 
-The ceremony was written from published descriptions, not from experience. It needs a read from someone who grew up with Thai weddings, ideally from the South, before it goes in the game. The comedy is meant to land on the band: a broke procession, a slime in water, nobody old enough to be an elder. If any beat reads as a joke about the custom itself, cut that beat.
+The ceremony was written from published descriptions, not from experience. It needs a read from someone who grew up with Thai weddings, ideally from the South, before it goes in the game. The comedy is meant to land on the band: a broke procession, a slime in water, and a band that fills every post it does not qualify for. If any beat reads as a joke about the custom itself, cut that beat.
+
+What that reader has to answer, starting with the ones that can change the scene:
+
+1. May guests younger than the couple pour the water? If not, only Kurt can, and the water beat has to be rebuilt.
+2. Are the foreheads marked before the thread goes on? By whom, and in what pattern?
+3. Is the bride lifting the sin sod herself funny, sad or rude? If it is rude, the lift goes and the return stays.
+4. What does she set out for her dead, is this the place and the hour for it, and is anything said?
+5. Is Kurt acceptable as the elder? Is Diego acceptable to place the thread and take it off?
+6. Does a wedding at dusk with no monks read as moving, or as wrong?
+7. Is a bed made by one unmarried friend sweet, or unlucky?
+8. Lucky wais first because the bride is far older. Is that right?
+9. Is a debt as sin sod a joke on the band, or on the custom?
+10. Would a Buddhist family in Phuket know this Central ceremony as their own?
+11. Does the curfew recall the naga who took human form to be ordained and was found out asleep? Is that welcome? Nobody on screen points at it.
 
 Sources:
 - [Thai Wedding, Thailand Foundation](https://thailandfoundation.or.th/thai-wedding/): the order of the day, the gates, the dowry, the water blessing, the bed, and the regional differences.

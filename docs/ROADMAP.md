@@ -356,7 +356,7 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `clipping`, and what Phoenix did about it | Ch 9, Dad's office | Ch 10: the toll, the fence | Lucky has not forgiven Phoenix |
 | The billboard on the shoulder, and its keys | Ch 9, the stinger | Ch 11: Diego leaves in it; Ch 12: he comes back in it | WORK IS LOVE |
 | The beam core | Ch 9 (Bajonka keeps it, under the billboard's deck) | Ch 11 (set by the amp), Ch 12 (the nuclear amplifier) | |
-| The rider: yes or no | Ch 10 | Ch 11 (the ring, the salute), Ch 12 (where Bajonka sits), the summon | |
+| The rider: yes or no | Ch 10 | Ch 11 (the bandanas, the salute), Ch 12 (where Bajonka sits), the summon | |
 | MIC CHECK done | Ch 11 | Ch 12 MIGRAINE | Lucky sings either way |
 | Jammies (`chops`) and owned nodes, per member | every chapter from Ch 2 | every chapter | see `docs/PROGRESSION.md` |
 | The sticker sheet | Ch 2 on | every chapter | clipped to the Band Agreement; survives the collision |
