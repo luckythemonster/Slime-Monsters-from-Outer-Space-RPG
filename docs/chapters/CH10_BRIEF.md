@@ -161,7 +161,7 @@ Disc 2 is "who comes back." Lucky spends the game chasing a drummer who ran. Baj
 
 ### Branch A: [I do] "One Night Only"
 
-The night is a gig: load in, set, load out. The set is her ceremony. *(canon, Lucky: the ceremony is hers, a Thai Buddhist wedding in the Central pattern, which is also how most Buddhist weddings in the South are done. Every beat below is proposal.)*
+The night is a gig: load in, set, load out. The set is her ceremony. *(canon, Lucky: the ceremony is hers, a Thai Buddhist wedding in the Central pattern. Every beat below is proposal.)*
 
 **What she brought.** A conch shell, a sealed bottle of water, a white cotton thread, one piece with two loops, *(new)* and a stack of envelopes. Nobody has seen any of it before. The water was blessed in Phuket. She has had it the whole time. There are no monks on Kurt's shoulder. Khun Bajonka: "No monks." *(new)* She does not stage the morning rite without them.
 
