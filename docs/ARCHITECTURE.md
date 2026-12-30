@@ -650,8 +650,9 @@ quarter HP ends in a bang. A new color cue gets its tell when it is added.
 
 **Ringing.** An encounter with `"ringing": true` is a very loud fight. When one is played to the end (not fled), `applyResults` sets
 `summary.ringing`, unless Lucky wears something that keeps DEAF off (the earplugs). Whoever leads stands in when Lucky is away. The
-map hears it when it wakes: `audio.ring({ seconds, hz, level })` runs the music bus through a low-pass that opens back up over six
-seconds, with a faint high tone fading over it. Sound effects are not muffled. The filter is not in the graph until the first ring.
+map hears it when it wakes: `audio.ring({ seconds, hz, level })` runs the music bus through a low-pass that opens back up over two
+and a half seconds, with a faint high tone fading over it. Sound effects are not muffled. The filter is in the graph only while the
+ears ring.
 
 A swung song says `swing: true`. It is still written on a straight grid, three steps to the beat (`stepsPerBeat: 3`), so the
 second eighth is the third step. `swingVoice` names the channel a fight leans on, and `validateSong` fails the song if that
