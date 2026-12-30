@@ -108,7 +108,8 @@ export default class IntermissionScene extends Phaser.Scene {
     this.part = 'row';
     const state = services.state;
     const slot = Math.max(1, Math.min(SAVE_SLOTS, state.slot || 1));
-    const label = slotRows(state)[slot - 1].label;
+    // A game on no page yet has nothing to show but a blank one, never another game's row.
+    const label = state.slot ? slotRows(state)[slot - 1].label : 'PAGE 1  - unsigned -';
     const was = `PAGE ${slot}`;
     const rest = label.slice(6);
     const win = new Window(this, 8, 96, 240, 32, {});

@@ -176,3 +176,7 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - `tests/chapter3_wrong.mjs` section W missed "BAJONKA is gray in it" once, then passed on the rerun (`CH3W_ONLY=W`). The section bails at
   the first window with an unseeded RNG, and the band can be out the door before Lucky has one. If it recurs, have only Lucky bail. Do not
   delete the check.
+- `tests/chapter5_engine.mjs` section F missed "confirm picks a card up" twice with three suites running (the press right after the screenshot was
+  dropped), then passed alone and in a full run. If it recurs, press until a card is picked. Do not delete the check.
+- `tests/chapter1_wrong.mjs` section S7 timed out once on "THE SET lost" with three suites running, the band idle beside the stage, then passed alone
+  (`WRONG_ONLY="S7 scripted battles"`). If it recurs, tap more than five times. Do not delete the check.
