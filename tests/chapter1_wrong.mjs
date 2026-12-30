@@ -459,6 +459,7 @@ async function main() {
     const choice = { title: 1, eject: 1, flyer: 2, juke: 2, hold: 1, quit: 1, yesNo: 1, clipboard: 'decline', nap: 0, zerkel: 0 }; // hold: THE SET's [Keep fighting it] 0 / [Let go] 1
     const defaultPick = (labels, m) => {
       const l0 = labels[0] || '';
+      if (/^WRITE OVER PAGE/.test(l0)) return labels.indexOf('YES');
       if (/^PAGE 1 /.test(l0) && m) return m.selected; // CONTINUE's page list: the cursor starts on the newest page
       if (l0 === 'New Game') return choice.title;
       if (l0 === 'EJECT') return choice.eject;
@@ -708,6 +709,7 @@ async function main() {
       await ev((o) => {
         const s = window.__slime;
         const st = s.state;
+        st.slot = o.slot === undefined ? 1 : o.slot; // these games are on page 1, the way a loaded one is
         for (const f of o.flags || []) s.setFlag(`flags.${f}`, true);
         for (const [k, v] of Object.entries(o.set || {})) st.set(k, v);
         for (const id of o.party || []) s.addParty(id);
@@ -1171,7 +1173,7 @@ async function main() {
       const fill = (taken) => ev(({ old, pages }) => { for (const n of [1, 2, 3]) { if (pages.includes(n)) window.localStorage.setItem(`smfos.save.${n}`, old); else window.localStorage.removeItem(`smfos.save.${n}`); } }, { old: OLD, pages: taken });
       const raw = (n) => ev((k) => window.localStorage.getItem(`smfos.save.${k}`), n);
       const meet = async (label) => {
-        await setup({ flags: SPINE_HUB, party: ['phoenix'], map: 'alley', x: 18, y: 6, facing: 'right' });
+        await setup({ slot: null, flags: SPINE_HUB, party: ['phoenix'], map: 'alley', x: 18, y: 6, facing: 'right' });
         await ev(() => { const ui = window.__slime.services.ui; if (!ui.__toasts) { ui.__toasts = []; const t = ui.toast.bind(ui); ui.toast = (text, ...a) => { ui.__toasts.push(text); return t(text, ...a); }; } ui.__toasts.length = 0; });
         const { p } = await interact(label);
         await runScript('ep0_week_autosave');
@@ -1182,11 +1184,32 @@ async function main() {
       choice.clipboard = 'decline';
       let r = await meet('the introduction, declined');
       await check('an old save that never met her gets the introduction at the crate', r.p.snap.flags.bajonkaMet === true, r.p.snap.flags);
-      await check('declined: the autosave takes the first unsigned page and says so; the old game on PAGE 1 is untouched', (await raw(1)) === OLD && !!(await raw(2)) && !(await raw(3)) && r.toasts.includes('Saved to PAGE 2.'), r.toasts);
+      const NOT_SAVED = 'Not saved. You have no PAGE. Find the dog.';
+      await check('declined: the autosave writes no page, and says so; the old game on PAGE 1 is untouched', (await raw(1)) === OLD && !(await raw(2)) && !(await raw(3)) && r.toasts.join('|') === NOT_SAVED, r.toasts);
+      await fill([]);
+      r = await meet('no pages at all, declined');
+      await check('declined with PAGE 1 empty: the autosave does not take it', !(await raw(1)) && !(await raw(2)) && !(await raw(3)) && r.toasts.join('|') === NOT_SAVED, r.toasts);
       await fill([1, 2, 3]);
       r = await meet('every page taken, declined');
-      await check('every page taken and none picked: nothing is written, and it says so', (await raw(1)) === OLD && (await raw(2)) === OLD && (await raw(3)) === OLD && r.toasts.some((t) => /^Not saved\./.test(t)), r.toasts);
+      await check('every page taken and none picked: nothing is written, and it says so', (await raw(1)) === OLD && (await raw(2)) === OLD && (await raw(3)) === OLD && r.toasts.join('|') === NOT_SAVED, r.toasts);
+      // Confirm, blind, on an open clipboard: the cursor is on DECLINE. On the question it is on NO.
+      const cursor = async (label, taken, want) => {
+        await fill(taken);
+        await ev(() => { const s = window.__slime; s.state.slot = null; const ui = s.services.ui; const m = ui.menu; ui.menu = function spy(rows, opts) { ui.menu = m; window.__cursor = rows[opts.selected].label; return m.call(this, rows, opts); }; });
+        await runScript('ep0_clipboard');
+        await driveIdle(label);
+        const on = await ev(() => window.__cursor);
+        await check(`${label}: the cursor starts on ${want}`, on.startsWith(want), on);
+      };
+      choice.clipboard = 'decline';
+      await cursor('every page taken', [1, 2, 3], 'DECLINE');
+      await cursor('PAGE 1 taken', [1], 'PAGE 2');
+      await fill([1, 2, 3]);
       choice.clipboard = 3;
+      uiPlan.push({ match: (l) => /^INITIAL HERE/.test(l[0]), pick: (l) => l.findIndex((t) => /^PAGE 1/.test(t)) }, { match: (l) => l[0] === 'WRITE OVER PAGE 1?', pick: (l) => l.indexOf('NO') }, { match: (l) => /^INITIAL HERE/.test(l[0]), pick: (l) => l.indexOf('DECLINE') });
+      r = await meet('PAGE 1 picked, then NO');
+      await check('NO goes back to the clipboard and the old game stays', uiPlan.length === 0 && (await raw(1)) === OLD && r.toasts.join('|') === NOT_SAVED, { plan: uiPlan.length, toasts: r.toasts });
+      uiPlan.length = 0;
       r = await meet('every page taken, PAGE 3 picked');
       await check('PAGE 3 picked: the save and the autosave go there and nowhere else', (await raw(1)) === OLD && (await raw(2)) === OLD && (await raw(3)) !== OLD && r.toasts.join('|') === 'Saved to PAGE 3. Bajonka sneezes.|Saved to PAGE 3.', r.toasts);
       choice.clipboard = 'decline';
@@ -1823,6 +1846,7 @@ async function main() {
         await check('real speed: the mmf twins fired at slow speed', at(p, 7, 11) && p.snap.flags.trig_pod_bay_dad_1_mmf === true, p.snap.flags);
         await press('left');
         await press('confirm');
+        choice.clipboard = 1; // an autosave needs a page the player picked
         const t1 = Date.now();
         p = await drive('real speed: EJECT → freefall → crash → drone', (q) => idleOnMap(q) && q.snap.map === 'alley' && q.snap.flags.droneDefeated === true, { timeout: 170_000 });
         mark('eject to drone down');

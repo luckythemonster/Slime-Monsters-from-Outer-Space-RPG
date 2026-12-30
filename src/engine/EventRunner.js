@@ -1173,17 +1173,17 @@ export class EventRunner {
   // ---- saving (E13) -----------------------------------------------------------------------------
 
   /**
-   * The slot this game saves to: `?slot=N`, else the page it was loaded from or last saved to, else the first unsigned
-   * page. 0 when there is none of those: a game nobody has initialed never takes a page another game is on.
+   * The slot this game saves to: `?slot=N`, else the page it was loaded from or last initialed on. 0 when there is
+   * neither: the player has not picked a page, and the game never picks one for them.
    */
   activeSlot() {
-    return PARAMS.slot || this.state.slot || firstUnsigned(this.state);
+    return PARAMS.slot || this.state.slot || 0;
   }
 
   /** Autosave to the active slot ({"save": {"auto": true}}). Does not bump saveCount. Says where it went, and does not wait. */
   autosave() {
     const slot = this.activeSlot();
-    if (!slot) { this.toast('Not saved. Every page is taken. Find the dog.'); return 0; }
+    if (!slot) { this.toast('Not saved. You have no PAGE. Find the dog.'); return 0; }
     try {
       this.state.save(slot);
       this.state.set('vars.lastAutosave', this.state.map);
@@ -1232,7 +1232,8 @@ export class EventRunner {
     if (hold) this.explore.holdClock(true);
     let idx;
     try {
-      let at = first - 1 + Math.min(SAVE_SLOTS, this.activeSlot() || 1);
+      // The cursor starts on this game's page, else the first unsigned one, else DECLINE: never on another game's.
+      let at = first - 1 + Math.min(SAVE_SLOTS + 1, this.activeSlot() || firstUnsigned(this.state) || SAVE_SLOTS + 1);
       for (;;) {
         const print = (i) => { if (typeof this.ui.slotPhoto === 'function') this.ui.slotPhoto((rows[i] && rows[i].photo) || null); };
         print(at);
@@ -1241,7 +1242,12 @@ export class EventRunner {
         if (idx === readAt && readAt >= 0) { await this.readAgreement(ctx); at = readAt; continue; }
         if (idx === weldAt && weldAt >= 0) { await this.ui.weld({}); at = weldAt; continue; }
         if (idx === moveAt && moveAt >= 0) { await this.rearrange(); at = moveAt; continue; }
-        if (idx !== coverAt || coverAt < 0) break;
+        if (idx !== coverAt || coverAt < 0) {
+          const page = idx - first + 1;
+          if (page < 1 || page > SAVE_SLOTS || await this.mayWriteOver(page)) break;
+          at = idx;
+          continue;
+        }
         // Pick the cover, then back to the clipboard with the cursor where it was.
         const pick = await this.ui.menu(covers.map((id) => ({ label: coverName(id), hint: `${(this.state.party.def((riffs[id] || {}).who) || { name: '' }).name}. ${riffs[id].desc || ''}`.trim() })), { x: 8, y: 96, width: 240, cancelable: true, selected: Math.max(0, covers.indexOf(this.state.vars.cover)) });
         if (pick >= 0 && pick < covers.length && setCover(this.state, covers[pick])) { this.sfx('confirm'); rows[coverAt] = coverRow(); }
@@ -1266,6 +1272,14 @@ export class EventRunner {
     this.sfx('save');
     await this.toast(newPage ? `Saved to PAGE ${slot}. You initial the new page too. Bajonka sneezes.` : opts.away ? `Saved to PAGE ${slot}. Nobody sneezes.` : `Saved to PAGE ${slot}. Bajonka sneezes.`);
     if (runs >= SECTION_13_SAVES && !this.state.flags.section13 && this.scripts[SECTION_13_SCRIPT]) await this.cmd_run(SECTION_13_SCRIPT, {}, ctx);
+  }
+
+  /** True when `slot` is this game's page or unsigned. Another game's page asks first, with the cursor on NO. */
+  async mayWriteOver(slot) {
+    if (slot === this.activeSlot() || !this.state.hasSave(slot) || this.ui.autoAdvance) return true;
+    const row = this.slotRows()[slot - 1];
+    const rows = [{ label: `WRITE OVER PAGE ${slot}?`, disabled: true }, { label: 'NO', hint: 'That game stays.' }, { label: 'YES', hint: `Gone for good: ${row.hint}` }];
+    return (await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: 1 })) === 2;
   }
 
   /** Every branch somebody here has paid for: `{ m, name, branch, chops }`. */

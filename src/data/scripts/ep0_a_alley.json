@@ -428,14 +428,14 @@
     { "say": "That's not what contracts do.", "who": "phoenix" },
     { "say": "Hers do.", "who": "lucky" },
     { "say": "TIP: Bajonka is how you save. Pick a PAGE.", "who": "narrator", "window": "tip" },
-    { "say": "TIP: If a game is already on that PAGE, it gets written over.", "who": "narrator", "window": "tip" },
+    { "say": "TIP: If another game is on that PAGE, you get asked before it is written over.", "who": "narrator", "window": "tip" },
     { "set": { "flags.bajonkaSeen": true, "flags.bajonkaMet": true } },
     { "face": { "who": "player", "toward": "bajonka_cameo" } },
     { "save": { "prompt": "INITIAL HERE TO ACKNOWLEDGE DOG" } },
     { "if": "vars.saveCount", "then": [
       { "say": "TIP: The game also saves itself to your PAGE. It says so when it does.", "who": "narrator", "window": "tip" }
     ], "else": [
-      { "say": "TIP: No PAGE? The game saves itself to an unsigned one. It says so when it does.", "who": "narrator", "window": "tip" }
+      { "say": "TIP: No PAGE, no saving. Talk to Bajonka when you want one.", "who": "narrator", "window": "tip" }
     ] },
     { "say": "What does she manage?", "who": "phoenix" },
     { "face": { "who": "player", "toward": "phoenix" } },

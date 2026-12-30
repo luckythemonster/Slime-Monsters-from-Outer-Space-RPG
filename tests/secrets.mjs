@@ -51,7 +51,7 @@ async function main() {
     d.resetPlan();
     uiPlan.length = 0;
     secrets.plan.length = 0;
-    await ev(async (o) => { const s = window.__slime; s.services.input.releaseAll(); await s.loadSave(o); s.state.party.healAll(); window.__toastLog.length = 0; }, { ...START, ...over, flags: { ...START.flags, ...(over.flags || {}) }, vars: { ...START.vars, ...(over.vars || {}) } });
+    await ev(async (o) => { const s = window.__slime; s.services.input.releaseAll(); await s.loadSave(o); s.state.slot = 1; s.state.party.healAll(); window.__toastLog.length = 0; }, { ...START, ...over, flags: { ...START.flags, ...(over.flags || {}) }, vars: { ...START.vars, ...(over.vars || {}) } });
     const p = await driveIdle('load');
     await secrets.watchDark();
     return p;

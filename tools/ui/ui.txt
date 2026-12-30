@@ -1023,3 +1023,21 @@ kLLkLLk.
 .kLLLk..
 ..kLk...
 ..kkk...
+
+# The mark over an object the story is waiting on (src/engine/InteractHints.js, `marker`).
+region hint_marker: 13x15
+..kkkkkkkkk..
+.kyyyyyyyyyk.
+kyyyykkkyyyyk
+kyyyykkkyyyyk
+kyyyykkkyyyyk
+kyyyykkkyyyyk
+kyyyyykyyyyyk
+kyyyyyyyyyyyk
+kyyyykkkyyyyk
+kyyyykkkyyyyk
+.koooooooook.
+..kkkoookkk..
+....kookk....
+.....kk......
+.............

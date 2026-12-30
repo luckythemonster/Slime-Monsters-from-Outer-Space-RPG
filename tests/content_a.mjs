@@ -144,6 +144,7 @@ async function main() {
     // --- S1 pod bay: CS-01 runs on first enter ------------------------------------------------
     await ev(() => { window.__slime.textInstant(true); window.__slime.autoAdvance(true); });
     const s0 = await ev(() => window.__slime.newGame());
+    await ev(() => { window.__slime.state.slot = 1; }); // these games are on page 1, the way a loaded one is
     await waitIdle(CUTSCENE_TIMEOUT_MS);
     check('start.json → pod_bay (7,11) facing up', s0.map === 'pod_bay' && s0.x === 7 && s0.y === 11, { map: s0.map, x: s0.x, y: s0.y, facing: s0.facing });
     let s = await snap();

@@ -119,6 +119,7 @@ async function main() {
       const s = window.__slime;
       s.cards = null; s.seed = null;
       await s.loadSave(o);
+      s.state.slot = 1; // these games are on page 1, the way a loaded one is
       s.state.party.healAll();
     }, saveObj);
     await ev(installFn);
@@ -130,7 +131,7 @@ async function main() {
     d.uiPlan.length = 0;
     d.resetPlan();
     const saveObj = { ...MID, map, x, y, facing, flags, vars: { ...MID.vars, deadlineValue: `DAY ${day}/30` }, ...save };
-    await ev(async (o) => { const s = window.__slime; await s.loadSave(o); s.state.party.healAll(); }, saveObj);
+    await ev(async (o) => { const s = window.__slime; await s.loadSave(o); s.state.slot = 1; s.state.party.healAll(); }, saveObj);
     await ev(installFn);
     await ev(() => { window.__toasts.length = 0; });
     return driveIdle(`${label}: setup`);

@@ -187,6 +187,7 @@ async function main() {
     s.autoAdvance(false);
     s.beat = 'on'; s.dodge = null; s.seed = null; s.talk = 'fit';
     await s.loadSave(o);
+    s.state.slot = 1; // these games are on page 1, the way a loaded one is
     s.state.party.healAll();
     const ex = s.explore();
     if (ex) { ex.refreshFollowers(); ex.refreshConditions(); }
