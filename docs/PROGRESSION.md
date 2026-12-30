@@ -13,7 +13,7 @@ Chapter 1 hands out the whole kit. Measured against the shipped data:
 
 - Lucky and Phoenix reach level 7 on the critical path and 8 on a full clear, in 70 minutes of an 18-hour game.
 - Both have their entire riff list by level 7. All three Lucky and Phoenix Syncs are in by level 5.
-- Every NOISE word the player can ever spend Toon on (POP!, KRAAANG, KRATHOOM) is available in the first hour.
+- Every NOISE word the player can ever spend Punk on (POP!, KRAAANG, KRATHOOM) is available in the first hour.
 - The pawnshop sells the best instrument for both of them, and a full clear can afford one.
 - Lucky learns a riff called Migraine at level 5. The bible makes MIGRAINE Lucky's ultimate, learned in a cave in
   Chapter 11.
@@ -70,7 +70,7 @@ costs 90, level 38 to 39 costs 540). Extend it from 20 entries to 50. Nothing in
 Levels 1 to 8 are exactly the tables in DESIGN.md. From level 9 three stats slow down, because the shipped
 growth breaks the formulas if it runs to level 38:
 
-- **LCK** gains 1 every third level. At the shipped rate Lucky would crit 33% of the time at Toon 3 by the
+- **LCK** gains 1 every third level. At the shipped rate Lucky would crit 33% of the time at Punk 3 by the
   finale. At this rate it is 23%.
 - **SPD** gains 1 every second level. The SETLIST roll is `SPD + rng(0..3)`, so a wide SPD spread makes turn
   order a fixed list.
@@ -156,7 +156,7 @@ bought nodes close. Story nodes stay.
 ## What each chapter adds
 
 The guarantee behind rule 2. Words are the band's NOISE vocabulary: SFX words collected from set pieces, never
-bought, spent with Toon. Chapter 4 is the thin one, which is why tier 2 opens there.
+bought, spent with Punk. Chapter 4 is the thin one, which is why tier 2 opens there.
 
 | Ch | Lucky | Phoenix | Diego | Sticky | Band |
 |---|---|---|---|---|---|
@@ -182,8 +182,8 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 | | GUITAR (HIGH) | VOICE (NOISE) | SLIME (PHYS; Mom's side) |
 |---|---|---|---|
 | **0** | Power Chord, Feedback Squeal | Headache (the slice's "Migraine", renamed) | Pseudopod Slap, Bristle; crits inflict SLIMED |
-| **1** | **Play Fast** (5): three hits at POW 60, random targets. **Palm Mute** (4): POW 100, and Lucky is TUNING until their next turn. | **This One's Called** (4): +10 Toon, and the next riff anyone plays costs no AMP. **Banter** (3): one enemy ATK down 20% for 3 rounds, +5 Toon. | **Long Leg** (2): reach across the stage and tweak a knob. Cures an ally's OUT OF TUNE and gives them 4 AMP. Does not end Lucky's turn, once a round. **Flying Squirrel** (4): flatten. The next PHYS hit on Lucky misses. |
-| **2** | **Loud, Not Right** (8): POW 200, hit 70%. Cannot miss at Toon 2 or above. **Drop Tune** (7): POW 150, counts as HIGH and LOW. | **Inner Truth** (8): POW 170 single. Stronger the further Lucky's color is from pastel. **Hum** (0): POW 60 on all, restores 3 AMP. Makes no noise on a NOISE meter. | **Mach 2** (6): TEMPO UP on Lucky for 3 rounds, +6 Toon. **Biomass** (7): Lucky heals 30% and sheds every status. |
+| **1** | **Play Fast** (5): three hits at POW 60, random targets. **Palm Mute** (4): POW 100, and Lucky is TUNING until their next turn. | **This One's Called** (4): +10 Punk, and the next riff anyone plays costs no AMP. **Banter** (3): one enemy ATK down 20% for 3 rounds, +5 Punk. | **Long Leg** (2): reach across the stage and tweak a knob. Cures an ally's OUT OF TUNE and gives them 4 AMP. Does not end Lucky's turn, once a round. **Flying Squirrel** (4): flatten. The next PHYS hit on Lucky misses. |
+| **2** | **Loud, Not Right** (8): POW 200, hit 70%. Cannot miss at Punk 2 or above. **Drop Tune** (7): POW 150, counts as HIGH and LOW. | **Inner Truth** (8): POW 170 single. Stronger the further Lucky's color is from pastel. **Hum** (0): POW 60 on all, restores 3 AMP. Makes no noise on a NOISE meter. | **Mach 2** (6): TEMPO UP on Lucky for 3 rounds, +6 Punk. **Biomass** (7): Lucky heals 30% and sheds every status. |
 | **3** | **Plasma Strings** (10): POW 180, the target's DEF down 25% for 3 rounds. **Laser Bomb** (12): all enemies, POW 170, 30% DAZED. | **Boilerplate**: a clause of three words or more hits every enemy. **Second Verse**: repeat Lucky's last VOICE riff at half cost. | **Angry Cat**: while BRISTLING, Lucky counters every hit at POW 100. **Coagulate** (12): revive an ally at 40% HP, coated. |
 | **4** | **Hubcap** (16): POW 280 single, ignores resistances. | **Loud With**: VOICE riffs gain 10% for each bandmate standing. | **Pour** (14): Lucky pours into a bandmate's rig, the way they poured into the input jack. That bandmate's next riff costs nothing and hits at double. |
 | **★** | Ch 2 GUITAR SWING. Ch 7 the hubcap guitar. Ch 8 SLOW BEAT. Ch 12: the branch is David's. | Ch 7 TERMS & CONDITIONS. Ch 9 COUNT IN. Ch 10 CALL THE CHANGE. Ch 11 MIC CHECK. | Ch 3 SPLATTER. Ch 5 PUDDLE. Ch 6 RESOLVE. Ch 10 WE ARE ALL SLIME. Ch 11 CLEAR. Ch 12 PASTEL. |
@@ -219,15 +219,15 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 | **0** | Root Note, Drone Note, Rent Is Due | My Brain Thinks, Deadpan | ★ Ch 7: FOUR NOTES |
 | **1** | **Walking Line** (4): POW 110. Each use in a row adds 20, three times. **Lock In**: +30% when Phoenix acts directly after the drummer. | **Tupperware** (4): Phoenix heals 25% and sheds every status, MELTING included. **Second Opinion**: My Brain Thinks also shows the enemy's next move on the SETLIST. | **Arpeggio** (6): four hits at POW 50, spread across enemies. **Patch** (3): an ally gains 6 AMP. |
 | **2** | **Sub Drop** (8): all enemies, POW 150, strips TEMPO UP. **Security Deposit** (6): pay up to $5 for POW 60 per dollar. | **Time Signature Change** (6): swap two names on this round's SETLIST. **Officially** (8): every status on everyone ends, friend and enemy. | **Filter Sweep** (9): all enemies lose their resistances for 2 rounds. **Sidechain**: Phoenix's next riff gains 30% each time the drummer hits. |
-| **3** | **Root, Fifth**: once a round, Phoenix adds a POW 60 hit after a bandmate's riff. **Low End**: an enemy hit by a LOW riff takes 15% more from the next HIGH or NOISE hit. | **It's a Mistake**: any miss by the band refunds half its AMP and gives 6 Toon. **Overthink** (5): skip this turn and act twice on the next. | Cyan only. **Touch Base Offline** (12): one non-boss enemy leaves the fight for 2 rounds. **Pivot** (10): swap an enemy's weakness and resistance. |
-| **4** | **Root Notes**: Root Note hits twice and always inflicts TEMPO DOWN. | **Protecting the Set** (10): Phoenix takes every hit aimed at one bandmate for 2 rounds. | **Off Switch**: turning Cyan off heals the band 30% and gives 20 Toon. |
+| **3** | **Root, Fifth**: once a round, Phoenix adds a POW 60 hit after a bandmate's riff. **Low End**: an enemy hit by a LOW riff takes 15% more from the next HIGH or NOISE hit. | **It's a Mistake**: any miss by the band refunds half its AMP and gives 6 Punk. **Overthink** (5): skip this turn and act twice on the next. | Cyan only. **Touch Base Offline** (12): one non-boss enemy leaves the fight for 2 rounds. **Pivot** (10): swap an enemy's weakness and resistance. |
+| **4** | **Root Notes**: Root Note hits twice and always inflicts TEMPO DOWN. | **Protecting the Set** (10): Phoenix takes every hit aimed at one bandmate for 2 rounds. | **Off Switch**: turning Cyan off heals the band 30% and gives 20 Punk. |
 | **★** | Ch 12: WRESTLE, THE PLUMBING, GREGGIN' | Ch 9: COWARD, SIR. The last line: I THINK | Ch 5: CYAN. Ch 7: the toggle. Ch 8: DRONE |
 
 - **Transposed.** After the collision BASS riffs play on the synth at three quarters POW, tagged (transposed) in
   the menu. A bassist on a synth plays bass lines. On the rascal they come back at five quarters, each with a
   WRESTLE input on the beat: land it for the bonus, miss it and the riff picks its own target.
-- **CYAN** is a stance. Damage +25%, hit 100%, crit 0, Toon gains halved, BRAIN locked, no Sync but Fine Print. It is Brian's
-  $2,000 pedalboard wearing Phoenix's face, and the TOON label turns the same beige.
+- **CYAN** is a stance. Damage +25%, hit 100%, crit 0, Punk gains halved, BRAIN locked, no Sync but Fine Print. It is Brian's
+  $2,000 pedalboard wearing Phoenix's face, and the PUNK label turns the same beige.
 - **PUDDLE** (Lucky's SLIME, Ch 5) is a riff and a field verb. In a fight: 0 AMP, once a fight, silent. Lucky sheds
   every status and is POURED: nothing can hit them until their next turn. On the map: face a gap and [Pour]. A puddle
   goes under what a person cannot, has no hands and does not run, and [Confirm] stands Lucky up again.
@@ -255,7 +255,7 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 | **0** | **Heavy** (4): POW 150. **Nice Phrasing** (3): POW 110, +50% if a bandmate played a riff earlier this round. | **Positive Vibration** (4): heal an ally 30% of max HP, cure OUT OF TUNE. **Hold Space** (5): an ally takes half damage for 2 rounds. **Pit Rule** (6): revive a fallen ally at 30%. | ★ Ch 3: TALK, vegetables first |
 | **1** | **Sustain** (5): POW 90 now and again next round, free. **Bend** (4): POW 130, 40% OUT OF TUNE. | **Grounding** (5): cures DAZED and TEMPO DOWN on the band. **Raw Potato**: Diego heals 40%, once a fight, free. | **Complex Starch** (4): an ordinary enemy below half HP walks away. Full XP, no money. **Sincerity**: TALK works on people. A talked-down human pays 50% more. |
 | **2** | **No Solo** (8): all enemies, POW 140, +40 for each bandmate who has already acted this round. **Rhythm Guitar**: Lucky's GUITAR riffs gain 15% while Diego stands. | **Heavy Aura** (6): one enemy ATK down 25% for 3 rounds. **Brothers** (7): TEMPO UP on the band for 2 rounds. | **Sorry About Your Divorce** (8): an enemy loses its buffs and half the time its next turn. **Math Test** (7): OUT OF TUNE and TEMPO DOWN on one enemy. |
-| **3** | **Feedback Loop** (9): two hits at POW 100, +5 Toon each. **Wah** (8): POW 160, the target's next attack misses. | **Load-Bearing**: the first hit on the band each round lands on Diego at half. **Chill** (9): one enemy's next action is delayed a round. | **Real Estate** (10): strips an enemy's strongest buff and blocks new ones for 3 rounds. **Man.** (0): one word. +8 Toon, 30% DAZED. Does not end his turn, once a round. |
+| **3** | **Feedback Loop** (9): two hits at POW 100, +5 Punk each. **Wah** (8): POW 160, the target's next attack misses. | **Load-Bearing**: the first hit on the band each round lands on Diego at half. **Chill** (9): one enemy's next action is delayed a round. | **Real Estate** (10): strips an enemy's strongest buff and blocks new ones for 3 rounds. **Man.** (0): one word. +8 Punk, 30% DAZED. Does not end his turn, once a round. |
 | **4** | **Long Sustain** (15): POW 260 single, then POW 90 a round until Diego is hit. | **Never Wrong**: VIBES heals double on anyone below 30%. | **Holding Space For That** (14): if every ordinary enemy is below half, the fight ends. Full XP, double CROWD. |
 | **★** | Ch 12: MODULATION, SONIC MISSILES | Ch 9: STAMPED | Ch 8: COMMUNE |
 
@@ -273,7 +273,7 @@ Format: name (AMP or Breath cost): effect. Tier 0 is shipped unless marked ★.
 | **1** | **Odd Accent** (4): POW 130, half again against shields and DEF buffs. **Lean Into It**: a missed grid tap still does half. | **Don't Hug Him**: an enemy that hits Sticky with PHYS is STUCK. **Glued Sticks**: immune to DAZED. | **Croissant** (5): revive an ally at 30%. **Custodial Unit** (4): cure every status on one ally. |
 | **2** | **Lands On Its Feet**: once a fight, a killing hit leaves Sticky at 1 HP. **Polyrhythm** (7): Sticky's attack repeats at the end of the round at half POW. | **Smother** (6): POW 120 and DEAF. Silent. **Stomp** (6): POW 160. Silent. | **Baker's Dozen**: every thirteenth item the band uses is not used up. **Duct Tape** (5): the next hit on one ally is absorbed. |
 | **3** | **Fifteen Minutes**: hold for one or two turns, then hit at double or at three and a half times. **Fill** (8): POW 150 on a random enemy, and the next bandmate acts at once. | **Rip** (9): POW 220 against a STUCK enemy, and it loses its DEF buffs. **Cordwood** (10): two ordinary enemies are STUCK to each other and share damage. | **Luthier**: the forge costs a quarter less SCRAP. **Spot Weld** (8): an ally's instrument gains 25% ATK for the fight. |
-| **4** | **Rounding Error** (14): POW 250, doubled against anything quantized or Vanguard-built. | **Combat Red** (12): ATK +50% for 3 rounds, silent, no Toon gain. | **The Defect Is the Sound**: any status on Sticky also gives him TEMPO UP. |
+| **4** | **Rounding Error** (14): POW 250, doubled against anything quantized or Vanguard-built. | **Combat Red** (12): ATK +50% for 3 rounds, silent, no Punk gain. | **The Defect Is the Sound**: any status on Sticky also gives him TEMPO UP. |
 | **★** | Ch 8: REST. Ch 11: DOWNBEAT | Ch 5: the silent kit (the Osmium Dozen) | Ch 3: TINKER. Ch 7: WELD |
 
 - The Osmium Dozen lends Sticky Stomp, Smother and Rip for that one fight whether or not he owns them.
@@ -308,9 +308,9 @@ A Sync shows up when both partners own its two parts, as in Chrono Trigger.
 
 ### Words
 
-The player's Toon meter still caps at 99, and Toon 4 stays scripted for the whole game.
+The player's Punk meter still caps at 99, and Punk 4 stays scripted for the whole game.
 
-| Word | From | Toon | Effect |
+| Word | From | Punk | Effect |
 |---|---|---|---|
 | POP!, KRAAANG, KRATHOOM | Ch 1 | 1, 2, 3 | as shipped |
 | SQUELCH | Ch 2, the landing | 1 | Single, PHYS, POW 140, SLIMED. |
@@ -335,7 +335,7 @@ is no cover from Dad, Kurt or Pete.
 | 5 | Kevin | AUDIT | shows one enemy's buffs and strikes the strongest |
 | 6 | the Claims Adjuster | DEDUCTIBLE | for 2 rounds the first 10 of every hit on the band does nothing |
 | 7 | the Repo-Mech | REPOSSESS | takes one enemy buff and gives it to the band |
-| 10 | Brian | TURN DOWN | all enemies ATK down 20% for 3 rounds. The band's Toon gains are halved while it lasts |
+| 10 | Brian | TURN DOWN | all enemies ATK down 20% for 3 rounds. The band's Punk gains are halved while it lasts |
 
 Who plays each one: SIREN is Lucky's, SHHHH is Diego's, SWING and AUDIT are Phoenix's, DEDUCTIBLE is Sticky's. Beating
 the act teaches the cover, and the SET BREAK window says so. The first one learned goes in the slot. With two or more,
@@ -375,7 +375,7 @@ shows. Brian's and Ryan's gear is locked and their sprites do not change.
 "Do we really need all the political stickers?" Yes. Stickers are the socket system.
 
 - An instrument has one to three sticker slots. A sticker is a small passive.
-- The slice's Band Sticker (+1 Toon per action) is the first one. It stops being an accessory.
+- The slice's Band Sticker (+1 Punk per action) is the first one. It stops being an accessory.
 - Every venue has a sticker: one per chapter from the place the band played, plus two or three in shops. About
   twenty in the game.
 - The sticker sheet is clipped to the Band Agreement, so Bajonka has it and it survives everything. A sticker
@@ -383,7 +383,7 @@ shows. Brian's and Ryan's gear is locked and their sprites do not change.
 - Proposed: POTATO BELT (+10% money from fights), WE ARE ALL SLIME (the wearer always counts as coated, until Chapter 10 makes it true of everyone),
   SHHHH (the wearer's first action each fight is silent), DISQUALIFIED: EXCESSIVE TONNAGE (+15% damage, SPD
   down 2), ON THIS SITE NOTHING HAPPENED (immune to OUT OF TUNE).
-- In Chapter 4: LOT C (the lot's sticker: the wearer starts every fight with +10 Toon) and ONE OF THE GREATS
+- In Chapter 4: LOT C (the lot's sticker: the wearer starts every fight with +10 Punk) and ONE OF THE GREATS
   (all seven names on the poopoopeepee man's list: the wearer's timed riffs also land up to 60 ms late).
 
 ### Disc 1: bought and found
@@ -455,7 +455,7 @@ David carries the hubcap guitar at whatever mark the player welded, through the 
 
 - **Fried Pedalboard** (shipped). The pattern for everything a departing member leaves: good, with a catch.
 - **Vanguard Badge** (Ch 9, "Expense it"). WEAR. The best DEF in the game and a dental plan (regen 5% a round).
-  Toon gains are halved while anyone wears it and the TOON label turns beige. It can be worn. The game does not
+  Punk gains are halved while anyone wears it and the PUNK label turns beige. It can be worn. The game does not
   comment. *(canon, Lucky)*
 - **The Tinny Ride Cymbal** is never equipment and never a node. It never pays off mechanically, on purpose.
 

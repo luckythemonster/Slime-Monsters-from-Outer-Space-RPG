@@ -17,7 +17,7 @@ const DEPTH = 195;      // over the fighters and the words behind them, under th
 const FLOOR = 158;      // the command windows start here: nothing of ours is drawn on them
 const HEAD = 54;        // the room's word and the turn order hang above this: letters over a head stay under them
 const CAP_MS = 3200;
-const TOON_MS = 1600;     // what a Toon level may add to that
+const TOON_MS = 1600;     // what a Punk level may add to that
 const WIDE = 64;          // wider than this is scenery: it wobbles, it does not fly
 const KIT_W = 15;       // the drums are the left half of Sticky's sprite
 const APRON = 92;       // feet, for a meeting on the stage: the front line, one step toward the audience
@@ -71,7 +71,7 @@ export default class BattleFx {
     await this.recipe(this.silly(steps, ev, actor, targets), { ev, actor, partner: view(ev.partner) || null, targets });
   }
 
-  /** The recipe as the Toon level has it (engine/battle/fx.js `toonRecipe`). */
+  /** The recipe as the Punk level has it (engine/battle/fx.js `toonRecipe`). */
   silly(steps, ev, actor, targets) {
     const across = !!(actor && targets.some((v) => v.c.side !== actor.c.side));
     return toonRecipe(this.data, ev, actor && actor.c, across, steps, (pool, key) => {
@@ -423,7 +423,7 @@ export default class BattleFx {
     }));
   }
 
-  // ---- steps: a cartoon (the TOON levels) ---------------------------------------------------------------------------
+  // ---- steps: a cartoon (the PUNK levels) ---------------------------------------------------------------------------
 
   /** Bend a sprite to `w` by `h` parts of itself, to the whole pixel. Scenery gives a little and no more. */
   bend(v, w, h) {

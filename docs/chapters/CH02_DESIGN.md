@@ -528,7 +528,7 @@ clock at the encounter's BPM. The lamp and the judge read only the clock, never 
   riff: 'guitar_swing', target, timing: 'on' | 'off' })`. `tests/battle.test.mjs` passes the timing directly.
 - **Under test.** `__slime.beat = 'on' | 'off' | null` forces the result, the way `chooseIndex` forces a
   choice. With `autoAdvance` on and `beat` unset, a timed action resolves `on`.
-- A timed action that lands on the crash is a guaranteed crit and adds +6 Toon. Off the crash it is an ordinary
+- A timed action that lands on the crash is a guaranteed crit and adds +6 Punk. Off the crash it is an ordinary
   hit and can never crit. That is the whole rule.
 
 ### Statuses
@@ -550,8 +550,8 @@ next turn it fires at that target. A lock breaks if the enemy is DAZED, is knock
 timed action that landed on the crash. Chapter 4's BZZZZT cancels the same thing.
 
 ### Words
-`state.words` now feeds the NOISE menu. Chapter 1's three words come by Toon level as before. **SQUELCH**
-(Toon 1, 25 points): single target, PHYS, POW 140, inflicts SLIMED. It is collected at the landing.
+`state.words` now feeds the NOISE menu. Chapter 1's three words come by Punk level as before. **SQUELCH**
+(Punk 1, 25 points): single target, PHYS, POW 140, inflicts SLIMED. It is collected at the landing.
 
 ### Guests at Lucky's level
 A character with `"guest": true` and `"levelFrom": "lucky"` reads its stats at Lucky's current level and
@@ -566,7 +566,7 @@ lasts two to four rounds.
 
 **`ch02_welcome` THE WELCOME COMMITTEE (scripted, first fight as four).** Two Sprinkler Drones and a Scarecrow
 Unit against Lucky, Phoenix (MELTING), Diego and Warner, all controlled. Not `noFlee`, but BAIL is gray: "The
-van is behind them." Toon 0. Count-in by Lucky.
+van is behind them." Punk 0. Count-in by Lucky.
 - `onStart`: text "The irrigation rig wakes up. It has been told about you." Toast "Four of you now. The SETLIST
   shows who is up."
 - First turn of Warner's: toast "Warner's CRASH is timed. Pick it, then confirm on the cymbal." The lamp pulses
@@ -578,7 +578,7 @@ van is behind them." Toon 0. Count-in by Lucky.
 - If the Toll Booth was fought first, the same three toasts fire there instead, keyed on `flags.beatTaught`.
 
 **`ch02_toll_booth` THE TOLL BOOTH (optional mini-boss).** One enemy, 64 px, HP 700. Party of four, all
-controlled. `noFlee`. Toon 0. Losable.
+controlled. `noFlee`. Punk 0. Losable.
 - `onStart`: `say toll` "PLEASE HAVE YOUR DEMOGRAPHIC READY." Diego is HIDING: `say diego` "No visa, man. It's a
   toll AUTHORITY." *(new)* He comes out on the first on-the-crash Crash, or on round 5 if there has not been
   one: `say diego` "Okay. Okay. It's a booth." *(new)*
@@ -589,7 +589,7 @@ controlled. `noFlee`. Toon 0. Losable.
   and **one chop** for Lucky, Phoenix and Diego.
 
 **`ch02_monsters` THE SET, "Monsters".** One enemy, THE PIT (64 px, HP 300, a mood enemy: the crowd, arms and
-tillers). Party of four, all controlled; Phoenix MELTING. `noFlee`, `noLose`, Toon 0, music `band_monsters`,
+tillers). Party of four, all controlled; Phoenix MELTING. `noFlee`, `noLose`, Punk 0, music `band_monsters`,
 background `barn`, count-in by Warner (the comic's count; it is the one count-in in the game that is not
 Lucky's).
 - After the first party action: `anim diego stomp`; the word **CLICK** (`word_click`); text "Diego steps on the
@@ -608,7 +608,7 @@ Lucky's).
 - Reward: 20 XP fixed, $0.
 
 **`ch02_riot_solo` BOSS: VANGUARD RIOT DRONES, "The Riot Solo".** Three Riot Drones (48 px) against Lucky,
-Phoenix, Diego and Warner. `noFlee`. Losable. Toon starts at 25. Music `band_monsters`, continuing: no restart
+Phoenix, Diego and Warner. `noFlee`. Losable. Punk starts at 25. Music `band_monsters`, continuing: no restart
 and no count-in. Background `barn_breach` (red searchlights sweeping, dust).
 
 The one rule: **Lucky only hits hard on Warner's crash.**
@@ -739,8 +739,8 @@ Tier 1, as specified in PROGRESSION, all fourteen nodes:
 |---|---|---|---|
 | Lucky | GUITAR | Play Fast | 5 AMP. Three hits at POW 60, random targets. |
 | Lucky | GUITAR | Palm Mute | 4 AMP. POW 100, and Lucky is TUNING until their next turn. |
-| Lucky | VOICE | This One's Called | 4 AMP. +10 Toon, and the next riff anyone plays costs no AMP. |
-| Lucky | VOICE | Banter | 3 AMP. One enemy's ATK down 20% for 3 rounds, +5 Toon. |
+| Lucky | VOICE | This One's Called | 4 AMP. +10 Punk, and the next riff anyone plays costs no AMP. |
+| Lucky | VOICE | Banter | 3 AMP. One enemy's ATK down 20% for 3 rounds, +5 Punk. |
 | Lucky | SLIME | Long Leg | 2 AMP. Cures an ally's OUT OF TUNE and gives them 4 AMP. Does not end the turn, once a round. |
 | Lucky | SLIME | Flying Squirrel | 4 AMP. The next PHYS hit on Lucky misses. |
 | Phoenix | BASS | Walking Line | 4 AMP. POW 110. Each use in a row adds 20, three times. |

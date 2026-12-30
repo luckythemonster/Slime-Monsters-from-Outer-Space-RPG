@@ -1,10 +1,10 @@
-// Battle HUD (docs/DESIGN.md "Battle system", design_feel.md "Battle HUD"): SETLIST strip, TOON
+// Battle HUD (docs/DESIGN.md "Battle system", design_feel.md "Battle HUD"): SETLIST strip, PUNK
 // meter, enemy-name / scan windows, the 2×3 command window, the party status window, cursor menus
 // (riff / item / noise submenus with right-aligned costs and grayed reasons), the target hand, the
 // message strip and the SET BREAK rewards window. Everything sits on whole pixels. Windows are the
 // shared 9-slice `Window` from the ui atlas; menus are driven by `onAction(action)` which the
 // BattleScene feeds from Input.justPressed each frame.
-// Chapter 3 (docs/chapters/CH03_DESIGN.md "UI and presentation") adds the room's word under the TOON meter and the
+// Chapter 3 (docs/chapters/CH03_DESIGN.md "UI and presentation") adds the room's word under the PUNK meter and the
 // paper slip that covers it during the set, an enemy's bar plate, gray targets that say why, the TALK list's potato
 // mark, BAJONKA's legend on the edge of Lucky's command window and the deadline tag on the party window's.
 import Phaser from 'phaser';
@@ -27,7 +27,7 @@ export function cancelKeyLabel() { return services.input && services.input.lastD
 // right-aligned cost; a longer row is set in small type) and sits over the stage at y 24..84, so the audience and the hover hint in the message strip
 // (y 144) both stay in view.
 export const LAYOUT = {
-  strip: { h: 25, alpha: 0.72 }, // the dark band behind the SETLIST, the lamp and the TOON meter
+  strip: { h: 25, alpha: 0.72 }, // the dark band behind the SETLIST, the lamp and the PUNK meter
   setlistY: 4,
   meter: { x: 152, y: 14, w: 96, h: 8, segments: 4, labelX: 152, labelY: 4 },
   enemyName: { x: 8, y: 14, w: 128, h: 20 },
@@ -46,14 +46,14 @@ export const LAYOUT = {
   // one pixel inside a group and three between groups. The first pip of each group is an accent, and taller.
   lamp13: { x: 91, y: 17, pip: 3, pipH: 6, accentH: 8, gap: 1, groupGap: 3, groups: [3, 3, 3, 2, 2] },
   // The lip of the stage, between the band and the audience: up to two bars (the Dome's SHIELD and DONENESS).
-  // `at: 'top'` hangs a bar under the TOON meter, for a fight whose enemy talks: its bubble needs the lip.
+  // `at: 'top'` hangs a bar under the PUNK meter, for a fight whose enemy talks: its bubble needs the lip.
   stageBar: { y: 86, topY: 25, h: 7, left: { x: 8 }, right: { x: 132 }, w: 116, barW: 56 },
-  // The room's word: ten 8 px letters under the TOON meter, on a dark plate as on the map. The slip is the set's:
+  // The room's word: ten 8 px letters under the PUNK meter, on a dark plate as on the map. The slip is the set's:
   // one strip of paper, one line.
   word: { x: 152, y: 24, pad: 2, h: 12 },
   slip: { x: 100, y: 23, w: 148, h: 11 },
   // An enemy's bar: the bar and its number, the label under them. The first plate is left of the lamp, under whatever
-  // is written there; the second is across from it, under the TOON meter, unless something of the room's hangs there.
+  // is written there; the second is across from it, under the PUNK meter, unless something of the room's hangs there.
   bar: { x: 8, y: 14, rightX: 166, rightY: 25, w: 82, h: 21, barW: 50, barH: 6, gap: 22 },
   // The note under the SETLIST (NEXT: SORBET): two rows, broken at the colon, when it would run into the lamp.
   note: { x: 8, y: 13, rowH: 8, cols: 13 },
@@ -91,7 +91,7 @@ const HP_BAR = { track: 0x38406c, fill: 0x39ff8a, low: 0xff5fd2 };
 
 const DEPTH = { base: 400, text: 402, cursor: 403, strip: 404, message: 405, menu: 410, rewards: 420 };
 const MOOD = { pink: '#ff5fd2', magenta: '#ff1aa0', purple: '#a050c0', beige: '#e8c890' };
-/** The bonus reads in its segment's color; Toon 3's purple is lifted so it shows on the dark strip. */
+/** The bonus reads in its segment's color; Punk 3's purple is lifted so it shows on the dark strip. */
 const BONUS_COLORS = { 1: '#ff5fd2', 2: '#39ff8a', 3: '#d890f8', 4: '#d890f8' };
 const LEVEL_COLORS = [0xff5fd2, 0x39ff8a, 0xa050c0, 0x141018];
 const AUTO_MS = 60;
@@ -432,14 +432,14 @@ export default class BattleHUD {
     this.commandWin = new Window(s, L.command.x, L.command.y, L.command.w, L.command.h, { depth: DEPTH.base });
     this.statusWin = new Window(s, L.status.x, L.status.y, L.status.w, L.status.h, { depth: DEPTH.base });
     this.windows.push(this.commandWin, this.statusWin);
-    // TOON meter: 24 tiles of 4×8 from the ui atlas (meter_seg_* / meter_off) when present, else Graphics.
+    // PUNK meter: 24 tiles of 4×8 from the ui atlas (meter_seg_* / meter_off) when present, else Graphics.
     this.topBand = s.add.rectangle(0, 0, WIDTH, L.strip.h, 0x10101c, L.strip.alpha).setOrigin(0, 0).setDepth(DEPTH.base);
     this.meterG = s.add.graphics().setDepth(DEPTH.strip);
     this.meterTiles = [];
     if (hasFrame(s, 'meter_off') && METER_FRAMES.every((f) => hasFrame(s, f))) {
       for (let i = 0; i < L.meter.w / 4; i++) this.meterTiles.push(s.add.image(L.meter.x + i * 4, L.meter.y, UI_KEY, 'meter_off').setOrigin(0, 0).setDepth(DEPTH.strip));
     }
-    this.meterLabel = s.add.text(L.meter.labelX, L.meter.labelY, 'TOON 0', textStyle(COLORS.text)).setDepth(DEPTH.strip);
+    this.meterLabel = s.add.text(L.meter.labelX, L.meter.labelY, 'PUNK 0', textStyle(COLORS.text)).setDepth(DEPTH.strip);
     // What the level is worth right now: the percent on every hit, over the right end of the bar.
     this.meterBonus = s.add.text(L.meter.x + L.meter.w, L.meter.labelY, '', textStyle(COLORS.text)).setOrigin(1, 0).setDepth(DEPTH.strip);
     // message strip
@@ -468,7 +468,7 @@ export default class BattleHUD {
 
   // ---- the room's word (the SHHH meter) ---------------------------------------------------------------
 
-  /** Ten letters under the TOON meter, on a map that has a word. During the set a paper slip covers them. */
+  /** Ten letters under the PUNK meter, on a map that has a word. During the set a paper slip covers them. */
   buildWord() {
     const z = this.model.noise;
     if (!z) return;
@@ -933,7 +933,7 @@ export default class BattleHUD {
     for (const w of this.windows) { if (!w.active) continue; w.setPosition(w.baseX ?? (w.baseX = w.x), (w.baseY ?? w.y) + dy); w.x = w.baseX + dx; }
   }
 
-  /** 0 none; 1 the HUD sits 3 px off; 2 frames jitter ±2 px; 3 (Toon 4) jitter + torn purple frames. */
+  /** 0 none; 1 the HUD sits 3 px off; 2 frames jitter ±2 px; 3 (Punk 4) jitter + torn purple frames. */
   setTear(level) {
     this.tear = Math.max(this.tear, level | 0);
     if (this.tear >= 3) for (const w of this.windows) this.tintWindow(w, 0xa050c0);
@@ -1060,7 +1060,7 @@ export default class BattleHUD {
       if (!n) return;
       this.strikeObjs = [];
       for (let i = 0; i < 3; i++) {
-        const x = WIDTH - 44 + i * 13, y = 24; // just under the TOON meter, above the band
+        const x = WIDTH - 44 + i * 13, y = 24; // just under the PUNK meter, above the band
         const box = s.add.rectangle(x, y, 11, 11, 0x10101c, 1).setOrigin(0, 0).setStrokeStyle(1, 0xc8ccd4).setDepth(DEPTH.strip + 3); // over the stage's own graphics
         const mark = s.add.text(x + 2, y + 1, 'X', textStyle(COLORS.red)).setDepth(DEPTH.strip + 4);
         this.strikeObjs.push({ box, mark });
@@ -1091,7 +1091,7 @@ export default class BattleHUD {
       }
     }
     this.beige = beige;
-    this.meterLabel.setText(`TOON ${level}`).setColor(beige ? MOOD.beige : COLORS.text);
+    this.meterLabel.setText(`PUNK ${level}`).setColor(beige ? MOOD.beige : COLORS.text);
     const pct = toonDamagePct(level);
     this.meterBonus.setText(pct ? `+${pct}%` : '').setColor(beige ? MOOD.beige : (BONUS_COLORS[level] || COLORS.text));
   }

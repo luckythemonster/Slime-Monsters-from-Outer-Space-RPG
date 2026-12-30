@@ -21,7 +21,7 @@
  *           the holder cannot use while it lasts, each with the line that says why (SHUSHED)
  * @property {boolean} [last] the holder acts last in every round (DRAGGING)
  * @property {boolean} [noCrit] the holder's hits are never crits (BRUISED)
- * @property {boolean} [halvesToon] the band's Toon gains are halved while anyone carries it (BRUISED)
+ * @property {boolean} [halvesToon] the band's Punk gains are halved while anyone carries it (BRUISED)
  */
 
 /** @type {Record<string, StatusDef>} */
@@ -85,7 +85,7 @@ export const STATUS = {
   },
   // A field status, carried by a script: Phoenix acts last, plays LOW 10% heavier and never locks in.
   DRAGGING: { name: 'DRAGGING', turns: 0, tick: 'never', icon: 'icon_dragging', bad: true, sticky: true, last: true },
-  // A field status, carried by a script: Lucky after the incident. ATK down 20%, no crits, Toon gains halved.
+  // A field status, carried by a script: Lucky after the incident. ATK down 20%, no crits, Punk gains halved.
   BRUISED: { name: 'BRUISED', turns: 0, tick: 'never', icon: 'icon_bruised', bad: true, sticky: true, mods: { atkMult: 0.8 }, noCrit: true, halvesToon: true },
   // The Heirloom Tomato's Heritage: its ATK is up while it remembers where it came from.
   HERITAGE: { name: 'HERITAGE', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },

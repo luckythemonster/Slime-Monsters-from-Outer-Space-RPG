@@ -722,7 +722,7 @@ decides what lights one and what three mean.
 
 ### BZZZZT
 
-A NOISE word, Toon 2 (`docs/PROGRESSION.md`). It cancels one enemy's telegraphed move: a lock is broken, a
+A NOISE word, Punk 2 (`docs/PROGRESSION.md`). It cancels one enemy's telegraphed move: a lock is broken, a
 planned step on a quantized schedule is struck through, and a move with `"reach": true` (the button) is
 withdrawn. Against an enemy with nothing announced it is gray: "Nothing to cancel." *(new)* It does no damage.
 It is learned in CS4-14, so it is in the band's hands for THE FINGER and not before.
@@ -801,7 +801,7 @@ All *(new)*. Its `leave`: "The Line goes to look at the front. It was a second l
 it is beaten, and a Quantum Brisket if it is talked down.
 
 **`ch04_bring_it_back` MID-BOSS: THE POOPOOPEEPEE MAN, "Bring It Back".** Lucky, Phoenix, Diego and Sticky.
-`noFlee`. Losable. Toon starts at 50. Music `ch04_bring_it_back`, swung. Background `side_stage`. The count-in
+`noFlee`. Losable. Punk starts at 50. Music `ch04_bring_it_back`, swung. Background `side_stage`. The count-in
 is CS4-10's last line.
 
 The one rule: **the bar is the only filthy thing in the fight.** Nothing gross is shown, said in detail or
@@ -869,7 +869,7 @@ drawn. The whole fight is the threat.
   wins. With TIMING: AUTO nothing lands.
 
 **`ch04_great_big_thing` BOSS, PHASE 1: GREAT BIG THING CRAWLING ALL OVER ME, "Four".** Lucky, Phoenix,
-Diego and Sticky. `noFlee`. Losable. Toon starts at 40. Music `ch04_quantized`, 120 BPM, in four, and the lamp
+Diego and Sticky. `noFlee`. Losable. Punk starts at 40. Music `ch04_quantized`, 120 BPM, in four, and the lamp
 keeps its own thirteen (`strict`, as shipped). Background `main_stage`. The judges are `watchers`.
 
 The one rule: **he hits where four is. Do not be there.**
@@ -900,12 +900,12 @@ The one rule: **he hits where four is. Do not be there.**
 - Reward: 150 XP fixed, $0.
 - **Tuning** (level 14 to 15). A player who dodges half of what can be dodged reaches the lyric in seven or
   eight rounds with about 45% of the pool gone. A player who dodges nothing gets there too, with Diego and the
-  Hotdish working, because Toon 3 saves one of them, once. It costs that player well over half of the pool. A player on
+  Hotdish working, because Punk 3 saves one of them, once. It costs that player well over half of the pool. A player on
   every dodge loses only what PRESSURE takes: about 20%.
 
 **`ch04_the_finger` BOSS, PHASE 2: THE JUDGES' TABLE, "Thirteen".** Lucky, Phoenix, Diego and Sticky, with
 the HP and AMP phase 1 left them and a Challah's worth back (the band is healed 20% in CS4-15). `noFlee`.
-Losable. Toon starts where phase 1 left it. Music `band_monsters_138`: the band's own "Monsters" re-barred in
+Losable. Punk starts where phase 1 left it. Music `band_monsters_138`: the band's own "Monsters" re-barred in
 thirteen (the title is never said). Background `main_stage`. `"judge": "cycle"`.
 
 The one rule: **loud, not right.**
@@ -915,7 +915,7 @@ The one rule: **loud, not right.**
 - **The gag**, on the first action that targets him (Fourth wall): `say lucky` "Where's your health bar?" /
   `say tall_guitarist` "I don't have health. I have taste." *(brief)*
 - **What fills it** (`onCycle`). An `on` action adds to THE FINGER by how loud it is: STRUM 5, a riff 7, a
-  NOISE word 9, a Sync 12, and a grid riff 3 for each landed accent. Toon 2 multiplies it by 1.25 and Toon 3
+  NOISE word 9, a Sync 12, and a grid riff 3 for each landed accent. Punk 2 multiplies it by 1.25 and Punk 3
   by 1.5. A member who is OUT OF TUNE adds 2 more: "It's a mess." *(new)*
 - **What drains it.** A `clean` action takes 6: "Clean. He has heard clean." *(new)* TUNE takes 4, and it still
   restores AMP: tuning up is the most professional thing the band can do, and he has been at a table with
@@ -928,7 +928,7 @@ The one rule: **loud, not right.**
   risen 12 or more between the reach and that turn, his hand goes back to the glass. If not: `word bzzzzt`, an
   X lights on the table, the loudest member this fight is UNPLUGGED for a round, and THE FINGER loses 10.
 - **BZZZZT.** The band's new word cancels his reach. Text: "Lucky buzzes the buzzer." *(new)* `say
-  tall_guitarist` "...Huh." *(new)* It works every time the band has the Toon for it.
+  tall_guitarist` "...Huh." *(new)* It works every time the band has the Punk for it.
 - **THE SPONSOR** (32 px, silver suit, at his ear). HP 240. Once every two rounds he Whispers: THE FINGER -5,
   "The sponsor says something about demographics." *(new)* He can be beaten, stacked or talked to: METRICS, 60.
 
@@ -959,7 +959,7 @@ The one rule: **loud, not right.**
   is 1 and that player wins. With TIMING: AUTO it plays like the second case.
 
 **`ch04_the_lot` THE LOT (optional, the jammy fight).** Two Parking Enforcement and a Tow Drone against the
-whole band, on the flatbed. Toon 1. Music `band_hunger`, the song from the other flatbed. Background `lot`.
+whole band, on the flatbed. Punk 1. Music `band_hunger`, the song from the other flatbed. Background `lot`.
 `noLose`. BAIL is gray: "Not this one." *(new)*
 - **FUEL** is a stage bar: 8, falling 1 at the end of every round. A gas can makes it 11. At 0 the generator
   stops, the amps stop with it and the fight ends (`ch04_lot_dry`).
@@ -1007,7 +1007,7 @@ The shipped curve from Chapter 3 is a little under the table, so a full clear en
 | | | Drop Tune (7) | `freq: ["HIGH", "LOW"]`: the better of the two against the target |
 | | VOICE | Inner Truth (8) | `moodPow`: POW by Lucky's look (pastel 170, dull 190, magenta or bruised 220) |
 | | | Hum (0) | `target: all`, `ampGain: 3`, `silent` |
-| | SLIME | Mach 2 (6) | `selfStatus: TEMPO UP`, +6 Toon |
+| | SLIME | Mach 2 (6) | `selfStatus: TEMPO UP`, +6 Punk |
 | | | Biomass (7) | `selfHealPct: 30`, `shed` |
 | Phoenix | BASS | Sub Drop (8) | `target: all`, `strips: ["TEMPO UP"]` |
 | | | Security Deposit (6) | a prompt for $0 to $5; POW 60 a dollar; `moneyCost` |
@@ -1090,7 +1090,7 @@ Checkers, and they are in armor.
 | `festival_lanyard` | Festival Lanyard | wear | Lucky, Phoenix, Diego | DEF +6 | $26 | "ACCESS: SOME." |
 | `poncho` | PONCHO | wear | Lucky, Phoenix, Diego | DEF +3 | not sold | "Taken from the front row. It was never needed." |
 | `sticker_greats` | ONE OF THE GREATS | sticker | | the wearer's timed riffs also land up to 60 ms late | reward | all seven names |
-| `sticker_lot_c` | LOT C | sticker | | the wearer starts every fight with +10 Toon | reward | THE LOT |
+| `sticker_lot_c` | LOT C | sticker | | the wearer starts every fight with +10 Punk | reward | THE LOT |
 | `sticker_tonnage` | DISQUALIFIED: EXCESSIVE TONNAGE | sticker | | damage +15%, SPD -2 (PROGRESSION's) | $5, the honor box | Kurt's table |
 
 All names and lines are *(new)* except PONCHO and the two stickers the brief and PROGRESSION name.

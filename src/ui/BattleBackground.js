@@ -1,9 +1,9 @@
 // Earthbound-style battle backgrounds (docs/design-proposals/design_feel.md "Battle backgrounds").
 // Each id is a 64×64 pixel pattern generated once into a CanvasTexture with 8 baked phase frames
 // (palette-cycled or offset) laid side by side; it is displayed as one full-screen TileSprite that
-// steps through the phases at 8–15 fps and scrolls by whole pixels once the Toon level asks for it.
-// No per-frame pixel writes. Toon 3 swaps the single TileSprite for 28 strips with a sine warp;
-// Toon 4 swaps the pattern for the purple-black rupture regardless of the id.
+// steps through the phases at 8–15 fps and scrolls by whole pixels once the Punk level asks for it.
+// No per-frame pixel writes. Punk 3 swaps the single TileSprite for 28 strips with a sine warp;
+// Punk 4 swaps the pattern for the purple-black rupture regardless of the id.
 import Phaser from 'phaser';
 
 const W = 256;
@@ -783,7 +783,7 @@ export function ensureBackgroundTexture(scene, id) {
 
 /**
  * A set piece: one painted thing that stands in front of a background's tile and does not repeat. `x`, `y` are its
- * place on the screen. It is gone at Toon 4, with the room.
+ * place on the screen. It is gone at Punk 4, with the room.
  */
 const SETS = {
   ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`ch06_sky_${n}`, { x: 0, y: 0, w: 256, h: H, paint: (ctx) => paintPlanet(ctx, n) }])),
@@ -815,7 +815,7 @@ const SETS = {
 
 /**
  * How far a background is dimmed, for a pattern bright or busy enough to hide who stands on it (0 is as painted).
- * The shade goes with the pattern: at Toon 4 the room is gone and so is it.
+ * The shade goes with the pattern: at Punk 4 the room is gone and so is it.
  */
 const SHADE = { trench: 0.4, barn: 0.2, barn_breach: 0.2, young_adult: 0.55 };
 
@@ -853,7 +853,7 @@ export default class BattleBackground {
     this.rebuild();
   }
 
-  /** Toon 4 is the rupture: `black_hole` (concentric purples cycling inward) whatever the fight's id. */
+  /** Punk 4 is the rupture: `black_hole` (concentric purples cycling inward) whatever the fight's id. */
   effectiveId() {
     if (this.toon >= 4 && this.id !== 'palmers_roof_peel' && !this.id.startsWith('ch06_sky')) return 'black_hole';
     return this.id;

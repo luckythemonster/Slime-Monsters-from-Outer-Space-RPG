@@ -329,9 +329,9 @@ group('toon meter', (check) => {
   m2.setMeter(24); check(m2.toonLevel === 0 && fired.length === 0, 'level 0 below 25');
   m2.setMeter(25); check(m2.toonLevel === 1 && fired[0] === 1, 'level 1 at 25 fires onToon(1)');
   m2.setMeter(76); check(m2.toonLevel === 3 && JSON.stringify(fired) === JSON.stringify([1, 2, 3]), 'levels 2 and 3 fire in order');
-  m2.setMeter(500); check(m2.meter === 99 && m2.toonLevel === 3, 'player cap 99 (never Toon 4)');
+  m2.setMeter(500); check(m2.meter === 99 && m2.toonLevel === 3, 'player cap 99 (never Punk 4)');
   check(m2.addToon(10) === 0 && m2.meter === 99, 'addToon at cap is a no-op');
-  m2.setMeter(100, { force: true }); check(m2.meter === 100 && m2.toonLevel === 4 && fired.includes(4), 'scripts force 100 = Toon 4');
+  m2.setMeter(100, { force: true }); check(m2.meter === 100 && m2.toonLevel === 4 && fired.includes(4), 'scripts force 100 = Punk 4');
   m2.addToon(5); check(m2.meter === 100, 'a forced 100 is not pulled back to 99');
   // Brian halves, floored.
   const m3 = model({ party: [seed('lucky', 3), seed('brian')], enemyIds: ['chorus'], rng: calmRng });
@@ -352,7 +352,7 @@ group('toon meter', (check) => {
 });
 
 // ---------------------------------------------------------------------------------------------
-group('what a Toon level does', (check) => {
+group('what a Punk level does', (check) => {
   const hit = (meter, enemyIds = ['cop', 'cop', 'cop'], target = 'cop', extra = {}) => {
     const m = model({ party: [seed('lucky', 3)], enemyIds, rng: calmRng, meter, ...extra });
     m.start(); m.advance();
@@ -365,19 +365,19 @@ group('what a Toon level does', (check) => {
   const low = (toon) => F.damage({ atk: 60, def: 0, variance: 0, isParty: true, toon });
   check([1, 2].every((l) => low(l) >= avg(l - 1)), 'a bad roll beats an average one a level down');
   check(F.damage({ atk: 60, def: 0, isParty: false, toon: 3 }) === avg(0), 'an enemy gets nothing from it');
-  // Toon 2: the word lands on the next enemy over, once, for 30%.
+  // Punk 2: the word lands on the next enemy over, once, for 30%.
   const one = hit(30); const two = hit(55);
-  check(one.dmg.length === 1 && !one.ev.some((e) => e.type === 'bounce'), 'nothing bounces at Toon 1');
-  check(two.dmg.length === 2 && two.dmg[1].source === 'bounce' && two.dmg[1].amount === Math.floor(two.dmg[0].amount * 0.3), `at Toon 2 the word bounces for 30% (${two.dmg.map((d) => d.amount)})`);
+  check(one.dmg.length === 1 && !one.ev.some((e) => e.type === 'bounce'), 'nothing bounces at Punk 1');
+  check(two.dmg.length === 2 && two.dmg[1].source === 'bounce' && two.dmg[1].amount === Math.floor(two.dmg[0].amount * 0.3), `at Punk 2 the word bounces for 30% (${two.dmg.map((d) => d.amount)})`);
   check(two.dmg[1].target === two.m.enemies()[1].uid, 'onto the next one over');
-  check(two.m.meter === 59, `and adds no Toon of its own (${two.m.meter})`);
+  check(two.m.meter === 59, `and adds no Punk of its own (${two.m.meter})`);
   check(hit(55, ['cop']).dmg.length === 1, 'alone on stage, it has nowhere to go');
   check(hit(55, undefined, undefined, { flags: { embargo: true } }).ev.every((e) => e.type !== 'bounce'), 'a fight with no sound has no words');
   // A word is worth the level it was paid at, and the level is gone afterward.
   const w = model({ party: [seed('lucky', 3)], enemyIds: ['cop', 'cop'], rng: calmRng, meter: 55 });
   w.start(); w.advance(); w.act('lucky', { cmd: 'noise', word: 'pop', target: w.living('enemy')[0].uid });
-  check(w.events.some((e) => e.type === 'bounce') && w.toonLevel === 1 && w.hitToon === 1, 'POP! paid from Toon 2 bounces, and leaves the band at Toon 1');
-  // Toon 3: one knockout a fight is paid for by the meter.
+  check(w.events.some((e) => e.type === 'bounce') && w.toonLevel === 1 && w.hitToon === 1, 'POP! paid from Punk 2 bounces, and leaves the band at Punk 1');
+  // Punk 3: one knockout a fight is paid for by the meter.
   const s = model({ party: [seed('lucky', 3), seed('phoenix', 3)], enemyIds: ['cop'], rng: calmRng, meter: 90 });
   s.start();
   const lucky = s.find('lucky');
@@ -387,11 +387,11 @@ group('what a Toon level does', (check) => {
   check(lucky.ko, 'once a fight');
   const s2 = model({ party: [seed('lucky', 3), seed('phoenix', 3)], enemyIds: ['cop'], rng: calmRng, meter: 60 });
   s2.start(); s2.damage(s2.find('lucky'), 999, { by: 'cop' });
-  check(s2.find('lucky').ko, 'not at Toon 2');
+  check(s2.find('lucky').ko, 'not at Punk 2');
   // The tip for each level is said once a save.
   const flags = {};
-  const tips = () => { const m = model({ party: [seed('lucky', 3)], enemyIds: ['cop'], rng: calmRng, meter: 0, flags }); m.start(); m.setMeter(80); Object.assign(flags, m.flags); return m.events.filter((e) => e.type === 'toast' && /^TOON [23]/.test(e.text)).length; };
-  check(tips() === 2 && tips() === 0, 'the tips for Toon 2 and 3 are said once a save');
+  const tips = () => { const m = model({ party: [seed('lucky', 3)], enemyIds: ['cop'], rng: calmRng, meter: 0, flags }); m.start(); m.setMeter(80); Object.assign(flags, m.flags); return m.events.filter((e) => e.type === 'toast' && /^PUNK [23]/.test(e.text)).length; };
+  check(tips() === 2 && tips() === 0, 'the tips for Punk 2 and 3 are said once a save');
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -402,7 +402,7 @@ group('noise words', (check) => {
   applyStatus(m.find('cop'), 'TEMPO_UP');
   m.advance();
   const words = m.noiseMenu('lucky');
-  check(words.find((w) => w.id === 'pop').disabled === false && words.find((w) => w.id === 'kraaang').reason === 'needs Toon 2', 'POP lit, KRAAANG grayed');
+  check(words.find((w) => w.id === 'pop').disabled === false && words.find((w) => w.id === 'kraaang').reason === 'needs Punk 2', 'POP lit, KRAAANG grayed');
   check(words.find((w) => w.id === 'doom').reason === '???', 'DOOM grayed ???');
   const hpBefore = m.find('cop').hp;
   m.act('lucky', { cmd: 'noise', word: 'pop', target: 'cop' });
@@ -422,7 +422,7 @@ group('noise words', (check) => {
   m3.act('lucky', { cmd: 'noise', word: 'krathoom' });
   const dmg = m3.events.find((e) => e.type === 'damage' && e.target === 'cop');
   // Lucky L3 ATK 11+3=14, BRISTLING applies first (ATK ×1.5 = 21) → raw 42 (DEF ignored) × 2.6 × 0.9 = 98;
-  // the word lands at the level it was paid at (Toon 3), so +45%: 142.
+  // the word lands at the level it was paid at (Punk 3), so +45%: 142.
   check(dmg && dmg.amount === 142, `KRATHOOM damage ignores DEF (got ${dmg && dmg.amount})`);
   check(m3.meter === 5, 'KRATHOOM costs 75');
   check(hasStatus(m3.find('lucky'), 'BRISTLING') && m3.events.some((e) => e.type === 'uiTear'), 'self BRISTLING + uiTear');
@@ -451,7 +451,7 @@ group('slime sync', (check) => {
   check(menu().shared_aura.reason === 'DEAF', 'DEAF blocks sync');
   removeStatus(phoenix, 'DEAF');
   check(m.syncMenu('brian').length === 0, 'Brian has no syncs');
-  // Execute: both heal 25%, cured, +10 Toon, partner consumed.
+  // Execute: both heal 25%, cured, +10 Punk, partner consumed.
   lucky.hp = 10; phoenix.hp = 10; applyStatus(lucky, 'OUT_OF_TUNE');
   m.order = ['lucky', 'phoenix']; m.turnIndex = -1;
   m.advance();
@@ -459,7 +459,7 @@ group('slime sync', (check) => {
   check(lucky.hp === 20 && phoenix.hp === 10 + Math.floor(phoenix.maxHp / 4), 'both heal 25%');
   check(!hasStatus(lucky, 'OUT_OF_TUNE'), 'statuses cured');
   check(lucky.amp === 8 && phoenix.amp === 6, 'both pay 4 AMP');
-  check(m.meter === 10, `+10 Toon halved by Brian… no: Brian halves → 10? got ${m.meter}`);
+  check(m.meter === 10, `+10 Punk halved by Brian… no: Brian halves → 10? got ${m.meter}`);
   check(phoenix.acted && m.getTurnOrder()[1].consumed, 'partner turn consumed (icon crossed out)');
   check(m.advance() === null || m.round === 2, 'partner skipped: next is round 2');
   // Low-End Theory uses the better of LOW/HIGH.
@@ -628,11 +628,11 @@ group('enemy AI', (check) => {
   check(kids === 0, 'once: never again');
   const targets = new Set(); for (let i = 0; i < 40; i++) { const d = decide(m5, cop, makeRng(i)); if (d.skill === 'baton') targets.add(d.target[0]); }
   check(!targets.has('ryan') && targets.size > 0, `notRyan never targets Ryan (${[...targets]})`);
-  // Ryan Pocket: Pocket sync at Toon >= 50 with Lucky un-acted.
+  // Ryan Pocket: Pocket sync at Punk >= 50 with Lucky un-acted.
   m5.setMeter(60);
   const rd = decide(m5, m5.find('ryan'), makeRng(0));
   const rdSet = new Set(); for (let i = 0; i < 40; i++) rdSet.add(decide(m5, m5.find('ryan'), makeRng(i)).cmd + ':' + (decide(m5, m5.find('ryan'), makeRng(i)).sync || decide(m5, m5.find('ryan'), makeRng(i)).skill));
-  check(rdSet.has('sync:pocket'), `Pocket sync offered at Toon 60 (${[...rdSet]})`);
+  check(rdSet.has('sync:pocket'), `Pocket sync offered at Punk 60 (${[...rdSet]})`);
   m5.find('lucky').acted = true;
   const noSync = new Set(); for (let i = 0; i < 40; i++) noSync.add(decide(m5, m5.find('ryan'), makeRng(i)).cmd);
   check(!noSync.has('sync'), 'no Pocket once Lucky has acted');
@@ -643,7 +643,7 @@ group('enemy AI', (check) => {
   const fill = decide(m6, m6.find('ryan'), { ...maxRng, float: () => 0.5 });
   check(fill.cmd === 'skill', 'Ryan decides');
   m6.act('ryan', { cmd: 'skill', skill: 'fill', target: ['lucky'] });
-  check(m6.find('lucky').hp < m6.find('lucky').maxHp && m6.meter >= 8, 'friendly fire lands and Ryan adds +8 Toon');
+  check(m6.find('lucky').hp < m6.find('lucky').maxHp && m6.meter >= 8, 'friendly fire lands and Ryan adds +8 Punk');
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -766,7 +766,7 @@ group('script: alley_drone (tutorial)', (check) => {
   check(joinRound && joinRound.n === 2, `joins on round 2 (round ${joinRound && joinRound.n})`);
   check(all.some((e) => e.type === 'text' && /NONCOMPLIANT/.test(e.text)), 'onHpBelow 50 fired');
   const toasts = all.filter((e) => e.type === 'toast');
-  check(toasts.some((e) => /RIFF spends/.test(e.text)) && toasts.filter((e) => /RIFF spends|TOON meter/.test(e.text)).every((e) => e.tip === true), 'the tutorial toasts are tips');
+  check(toasts.some((e) => /RIFF spends/.test(e.text)) && toasts.filter((e) => /RIFF spends|PUNK meter/.test(e.text)).every((e) => e.tip === true), 'the tutorial toasts are tips');
   check(toasts.filter((e) => /^Phoenix:/.test(e.text)).every((e) => !e.tip), "Phoenix's line is not a tip");
   check(all.some((e) => e.type === 'text' && /severance/.test(e.text)), 'onDefeat line');
   check(m.result === 'win' && m.flags.tutorialDone === true && m.round <= 4, `win by round ${m.round}`);
@@ -843,7 +843,7 @@ group('script: ep0_rehearsal', (check) => {
   check(all.some((e) => e.type === 'say' && e.who === 'brian' && /normal music/.test(e.text)), "Brian's line");
   check(m.flags.kraaangFired === true && m.rewards.xp === 30, 'flags + 30 XP');
   check(m.find('chorus').hp >= 1, 'the chorus repeats (minHp)');
-  // Forced on round 8 when nobody reaches Toon 2 (strum-only, Brian halving): also a win.
+  // Forced on round 8 when nobody reaches Punk 2 (strum-only, Brian halving): also a win.
   const m2 = new BattleModel({ encounter: { ...encounters.ep0_rehearsal }, party: [seed('lucky', 4), seed('phoenix', 4), seed('brian'), seed('ryan', 4, { opts: { form: 'possessed', guest: true } })], data, rng: makeRng(5), meter: 0, flags: {}, script: BATTLE_SCRIPTS.ep0_rehearsal(), inventory: [], money: 4 });
   const all2 = [];
   run(m2, (mm, actor) => { all2.push(...mm.drain()); return { cmd: 'tune' }; });
@@ -900,7 +900,7 @@ group('script: ep0_palmers_set', (check) => {
   check(all.some((e) => e.type === 'background' && e.id === 'palmers_roof_peel'), 'CRACK peels the roof');
   check(all.some((e) => e.type === 'shake' && e.ms === 1200), 'THUD shakes 1200');
   check(all.some((e) => e.type === 'transform' && e.who === 'ryan' && e.form === 'eternity' && e.size === 64), 'Ryan → The Eternity 64 px');
-  check(m.meter === 100 && m.toonLevel === 4, 'meter 100 = Toon 4');
+  check(m.meter === 100 && m.toonLevel === 4, 'meter 100 = Punk 4');
   check(all.some((e) => e.type === 'caption' && /Rhythm achieved/.test(e.text)), 'Rhythm achieved');
   check(m.rewards.xp === 100 && m.rewards.money === 0 && m.rewards.drops.includes('price_tag_jacket'), `reward ${JSON.stringify(m.rewards)}`);
   check(m.enemies().every((c) => c.ko || c.fled), 'cops gone');
@@ -1193,7 +1193,7 @@ group('ch2: statuses', (check) => {
   const withW = new BattleModel({ encounter: { enemies: ['goose'] }, party: [seed('lucky', 9)], data, rng: calmRng, meter: 30, words: ['squelch'] });
   check(!without.noiseMenu('lucky').some((w) => w.id === 'squelch') && without.noiseMenu('lucky').length === 6, 'no SQUELCH before the landing');
   const menu = withW.noiseMenu('lucky').map((w) => w.id);
-  check(menu.join(',') === 'pop,squelch,kraaang,krathoom,doom,crack,thud', `SQUELCH sits with the Toon 1 words (${menu})`);
+  check(menu.join(',') === 'pop,squelch,kraaang,krathoom,doom,crack,thud', `SQUELCH sits with the Punk 1 words (${menu})`);
   withW.start();
   check(withW.act('lucky', { cmd: 'noise', word: 'squelch', target: 'goose' }) && hasStatus(withW.find('goose'), 'SLIMED') && withW.meter === 5, `SQUELCH: 25 points, SLIMED (meter ${withW.meter})`);
 });
@@ -1201,13 +1201,13 @@ group('ch2: statuses', (check) => {
 // ---------------------------------------------------------------------------------------------
 group('ch2: the beat (timed riffs, armor, locks)', (check) => {
   const band = () => [seed('lucky', 9), seed('phoenix', 9), seed('warner', 9)];
-  // On the crash: always a crit, +6 Toon on top of the riff's own. Off it: never one, even when every roll says yes.
+  // On the crash: always a crit, +6 Punk on top of the riff's own. Off it: never one, even when every roll says yes.
   const on = model({ party: band(), rng: failRng, enemyIds: ['folded_arms'], flags: { guitarSwing: true } });
   on.start();
   on.act('lucky', { cmd: 'riff', riff: 'guitar_swing', target: 'folded_arms', timing: 'on' });
   const dOn = on.events.find((e) => e.type === 'damage' && e.target === 'folded_arms');
   check(dOn && dOn.crit === true && !dOn.miss, 'on the crash is a crit even when every roll fails (it is not rolled)');
-  check(on.meter === F.TOON_FILL.riff + 6 && on.onBeatCount === 1, `+6 Toon on the crash (meter ${on.meter})`);
+  check(on.meter === F.TOON_FILL.riff + 6 && on.onBeatCount === 1, `+6 Punk on the crash (meter ${on.meter})`);
   check(on.events.some((e) => e.type === 'timing' && e.result === 'on'), 'a timing event for the scene');
   const off = model({ party: band(), rng: maxRng, enemyIds: ['folded_arms'], flags: { guitarSwing: true } });
   off.start();
@@ -1332,12 +1332,12 @@ group('ch2: PRACTICE (the fourteen tier 1 nodes)', (check) => {
   for (let i = 0; i < 6; i++) { const t = pm.advance(); if (!t) break; if (t.actor.id === 'lucky') break; pm.act(t.actor.uid, pm.decide(t.actor)); }
   check(pm.find('lucky').tuning === false, 'the TUNING ends when Lucky is up again');
 
-  // This One's Called: +10 Toon on top of the riff's own, and the next riff anyone plays is free.
+  // This One's Called: +10 Punk on top of the riff's own, and the next riff anyone plays is free.
   const toc = model({ party: [seed('lucky', 9, { nodes: ['this_ones_called'] }), seed('phoenix', 9)], enemyIds: big, rng: calmRng });
   toc.start();
   const meter0 = toc.meter;
   toc.act('lucky', { cmd: 'riff', riff: 'this_ones_called' });
-  check(toc.meter >= meter0 + 10 && toc.freeRiff === true, `This One's Called: Toon ${meter0} -> ${toc.meter}, the next riff is free`);
+  check(toc.meter >= meter0 + 10 && toc.freeRiff === true, `This One's Called: Punk ${meter0} -> ${toc.meter}, the next riff is free`);
   check(toc.riffMenu('phoenix').every((r) => r.cost === 0), 'the RIFF list shows it: every cost reads 0');
   amp = toc.find('phoenix').amp;
   toc.act('phoenix', { cmd: 'riff', riff: 'root_note' });
@@ -1602,7 +1602,7 @@ group('script: ch02_riot_solo', (check) => {
   check(hasStatus(m.find('diego'), 'HIDING') && hasStatus(m.find('phoenix'), 'CONFUSED') && hasStatus(m.find('phoenix'), 'MELTING'), 'round one: Diego HIDING, Phoenix CONFUSED on top of MELTING');
   check(m.events.some((e) => e.type === 'say' && e.who === 'diego' && e.text === 'Whoa. Bad vibes. No visa.') && m.events.some((e) => e.type === 'say' && e.who === 'phoenix' && e.text === 'My brain thinks we missed a time signature change.'), 'both lines, verbatim');
   check(hasStatus(m.find('lucky'), 'BRISTLING') && m.flags.guitarSwing === true && m.riffMenu('lucky').some((r) => r.id === 'guitar_swing' && !r.disabled), 'Lucky is BRISTLING and learns GUITAR SWING on the spot');
-  check(m.meter === 25 && m.noFlee && encounters.ch02_riot_solo.countIn === 'none' && encounters.ch02_riot_solo.musicContinue === true, 'Toon starts at 25; no count-in; the song does not restart');
+  check(m.meter === 25 && m.noFlee && encounters.ch02_riot_solo.countIn === 'none' && encounters.ch02_riot_solo.musicContinue === true, 'Punk starts at 25; no count-in; the song does not restart');
   check(m.find('warner').auto && m.drummer() && m.drummer().id === 'warner', 'Warner is AUTO and the lamp is his');
   // Round 1 is scripted so nobody is hit three times at once.
   const acts = [];
@@ -1744,10 +1744,10 @@ group('ch3: the SHHH meter', (check) => {
   pf.start(); pf.act('lucky', { cmd: 'riff', riff: 'play_fast' });
   check(pf.noise.letters === 3, `a riff that hits several times lights 3 (${pf.noise.letters})`);
   check(loud({ cmd: 'sync', sync: 'shared_aura' }).n === 4, 'a Sync lights 4');
-  check(loud({ cmd: 'noise', word: 'pop', target: 't_big' }, 'lucky', { meter: 30 }).n === 4, 'a word lights 4 at Toon 1');
-  check(loud({ cmd: 'noise', word: 'kraaang' }, 'lucky', { meter: 55 }).n === 6, 'and 6 at Toon 2');
+  check(loud({ cmd: 'noise', word: 'pop', target: 't_big' }, 'lucky', { meter: 30 }).n === 4, 'a word lights 4 at Punk 1');
+  check(loud({ cmd: 'noise', word: 'kraaang' }, 'lucky', { meter: 55 }).n === 6, 'and 6 at Punk 2');
   const big = loud({ cmd: 'noise', word: 'krathoom' }, 'lucky', { meter: 80 });
-  check(big.m.events.some((e) => e.type === 'noise' && e.letters === 10) && big.m.noise.shushes === 1, 'and all ten at Toon 3, which is a Shush');
+  check(big.m.events.some((e) => e.type === 'noise' && e.letters === 10) && big.m.noise.shushes === 1, 'and all ten at Punk 3, which is a Shush');
   check(loud({ cmd: 'riff', riff: 'my_brain_thinks', target: 't_big' }, 'phoenix').n === 0, 'a scan lights nothing');
   check(loud({ cmd: 'riff', riff: 'positive_vibration', target: 'lucky' }, 'diego').n === 0, 'a heal lights nothing');
   check(loud({ cmd: 'item', item: 'pizza_slice', target: 'lucky' }).n === 0, 'ITEM lights nothing');
@@ -1866,7 +1866,7 @@ group('ch3: the Shush', (check) => {
   check(iShh > iDmg && iDmg >= 0 && ev[iShh].word === 'SHHHHHHHHH' && ev[iShh].n === 1, 'the Shush comes as soon as the action that lit the tenth has resolved');
   check(m.party().every((c) => hasStatus(c, 'SHUSHED')), 'every band member is SHUSHED');
   const mt = ev.find((e) => e.type === 'meter' && e.source === 'shush');
-  check(!!mt && mt.delta === -25, `the Toon meter loses 25 (${JSON.stringify(mt)})`);
+  check(!!mt && mt.delta === -25, `the Punk meter loses 25 (${JSON.stringify(mt)})`);
   check(hasStatus(m.find('t_cart'), 'DAZED') && !hasStatus(m.find('t_big'), 'DAZED'), 'the loud enemy is DAZED and the quiet one is not: she does not play favorites');
   check(m.noise.letters === 0 && vars.ch03_shushes === 1, `the word goes dark and the map's counter counts (${m.noise.letters}, ${vars.ch03_shushes})`);
   check(!m.ended, 'a Shush is a setback, never a loss');
@@ -2100,7 +2100,7 @@ group('ch3: statuses, locks and who is on stage', (check) => {
   const locked = dmgOf(li2, 'phoenix', { cmd: 'strum', target: 't_big' });
   check(locked > dragged && Math.abs(locked - dragged * LOCK_IN_MULT) <= 2 && !li.events.some((e) => e.type === 'text' && e.text === 'Phoenix locks in.') && li2.events.some((e) => e.type === 'text' && e.text === 'Phoenix locks in.'), `DRAGGING: Lock In never triggers (${dragged} against ${locked})`);
   check(STATUS.DRAGGING.sticky && STATUS.DRAGGING.tick === 'never', 'it does not wear off in a fight');
-  // BRUISED: ATK down 20%, no crits, Toon gains halved.
+  // BRUISED: ATK down 20%, no crits, Punk gains halved.
   const br = ch3({ party: [seed('lucky', 10, { status: ['BRUISED'] }), seed('phoenix', 10)], enemyIds: ['t_big'], rng: maxRng, meter: 0 });
   br.start();
   const lucky = br.find('lucky');
@@ -2119,7 +2119,7 @@ group('ch3: statuses, locks and who is on stage', (check) => {
   }
   const g0 = ch3({ party: [seed('lucky', 10), seed('phoenix', 10)], enemyIds: ['t_big'], meter: 0 }); g0.start();
   const g1 = ch3({ party: [seed('lucky', 10, { status: ['BRUISED'] }), seed('phoenix', 10)], enemyIds: ['t_big'], meter: 0 }); g1.start();
-  check(g0.addToon(10) === 10 && g1.addToon(10) === 5, 'BRUISED: Toon gains are halved for the band');
+  check(g0.addToon(10) === 10 && g1.addToon(10) === 5, 'BRUISED: Punk gains are halved for the band');
   // READING: one turn, with its line, and a lock it held fires a turn late.
   const rd = ch3({ party: [seed('lucky', 10)], enemyIds: ['t_aimer', 't_fish'], flags: { bajonkaSummon: true, bajonkaTaught: true, bajonkaUsed: true }, vars: {} });
   rd.start();
@@ -2235,7 +2235,7 @@ group('ch3: BAJONKA', (check) => {
   check(textsOf(a, from).includes('The cart is on its side. All four wheels are quiet.'), 'the enemy\'s own stacked line');
   check(fell.join() === 't_cart', 'every hook that fires on a fall fires');
   check(textsOf(a, from).includes('The word does not light. Nobody heard a thing.') && a.noise.letters === 3 && !ev.some((e) => e.type === 'noise'), 'it lights no letters, and on a map with a word it says so');
-  check(a.meter === meter0 && a.find('lucky').amp === amp0, 'no Toon and no AMP');
+  check(a.meter === meter0 && a.find('lucky').amp === amp0, 'no Punk and no AMP');
   check(saysOf(a, from).includes('narrator: One page.'), 'then "One page."');
   check(a.vars.bajonkaPages === 1 && a.vars.bajonkaLog === 't_cart' && a.flags.bajonkaPageDue === true, `one page, the log, and a page to initial (${JSON.stringify(a.vars)})`);
   check(!ev.some((e) => /bajonka/i.test(String(e.who || '')) && e.type !== 'bajonka') && !ev.some((e) => e.type === 'say' && /bajonka/i.test(e.who)) && !ev.some((e) => e.type === 'anim' && /bajonka/i.test(e.who)), 'no event has her as its actor');
@@ -3858,17 +3858,17 @@ group('ch4: PRACTICE (the twenty-two tier 2 nodes)', (check) => {
   const sum = (a) => a.reduce((x, y) => x + y, 0);
   const own = (id, level, nodes) => seed(id, level, { nodes });
 
-  // Loud, Not Right: 70%, and it cannot miss at Toon 2.
+  // Loud, Not Right: 70%, and it cannot miss at Punk 2.
   {
     const miss = mk({ party: [own('lucky', 13, ['loud_not_right'])], rng: { ...calmRng, chance: (p) => p >= 80 } });
     let from = miss.events.length;
     miss.act('lucky', { cmd: 'riff', riff: 'loud_not_right', target: miss.living('enemy')[0].uid });
     check(dmgOf(miss, from).length === 0 && miss.find('lucky').amp === 91, 'Loud, Not Right: a 70% roll that fails is a miss, and 8 AMP');
     const sure = mk({ party: [own('lucky', 13, ['loud_not_right'])], rng: { ...calmRng, chance: (p) => p >= 80 }, meter: 60 });
-    check(sure.toonLevel >= 2, `the room is at Toon ${sure.toonLevel}`);
+    check(sure.toonLevel >= 2, `the room is at Punk ${sure.toonLevel}`);
     from = sure.events.length;
     sure.act('lucky', { cmd: 'riff', riff: 'loud_not_right', target: sure.living('enemy')[0].uid });
-    check(dmgOf(sure, from).length === 1, 'at Toon 2 it cannot miss');
+    check(dmgOf(sure, from).length === 1, 'at Punk 2 it cannot miss');
   }
   // Drop Tune: HIGH and LOW, whichever is better against the target.
   {
@@ -3912,7 +3912,7 @@ group('ch4: PRACTICE (the twenty-two tier 2 nodes)', (check) => {
     const l = m.find('lucky');
     const meter = m.meter;
     m.act('lucky', { cmd: 'riff', riff: 'mach_2' });
-    check(hasStatus(l, 'TEMPO_UP') && m.meter >= meter + 6, 'Mach 2: TEMPO UP and Toon');
+    check(hasStatus(l, 'TEMPO_UP') && m.meter >= meter + 6, 'Mach 2: TEMPO UP and Punk');
     l.acted = false; l.hp = 10; applyStatus(l, 'OUT_OF_TUNE', 3);
     m.act('lucky', { cmd: 'riff', riff: 'biomass' });
     check(l.hp === 10 + Math.floor(l.maxHp * 0.3) && !hasStatus(l, 'OUT_OF_TUNE') && !hasStatus(l, 'TEMPO_UP'), `Biomass: heals 30% (${l.hp}) and sheds every status`);
@@ -4334,7 +4334,7 @@ group('the pit', (check) => {
   const pitFx = (m, act, from = 0) => ofType(m, 'stage', from).filter((e) => e.fx === 'pit' && e.act === act).length;
   const m = open();
   m.advance();
-  check(m.pit.open && m.pit.openedRound === 1 && textsOf(m).includes(PIT_LINES.open) && pitFx(m, 'open') === 1, 'Toon 2 at the door: the pit opens in round 1');
+  check(m.pit.open && m.pit.openedRound === 1 && textsOf(m).includes(PIT_LINES.open) && pitFx(m, 'open') === 1, 'Punk 2 at the door: the pit opens in round 1');
   const req = m.pit.request;
   check(!!req && pitRiffs(m).some((r) => r.id === req.id) && riffs[req.id].kind === 'riff' && ofType(m, 'pit').some((e) => e.request === req.id), 'somebody shouts for a riff the band knows');
   check(toastsOf(m).includes(`Somebody in the pit: "${riffs[req.id].name.toUpperCase()}!"`) && toastsOf(m).includes(PIT_LINES.tipRequest) && req.until === 2, 'the request is a toast with the riff on it, and it stands two rounds');
@@ -4369,7 +4369,7 @@ group('the pit', (check) => {
   quiet.meter = 0;
   const p = makePit({ add: () => {} });
   p.round(quiet, 1);
-  check(!p.open && p.request === null, 'under Toon 2 it stays shut');
+  check(!p.open && p.request === null, 'under Punk 2 it stays shut');
   // Nothing in it rolls a die.
   const a = open(); a.advance();
   const b = open(); b.advance();
@@ -4389,7 +4389,7 @@ group('script: ch04_bring_it_back', (check) => {
     const m = open();
     const p = man(m);
     check(p.noHp && p.bar.id === 'IMMINENT' && p.bar.value === 30 && p.boss, 'no HP: IMMINENT, at 30');
-    check(m.stageBars.right.label === 'CROWD' && m.stageBars.right.value === 60 && m.meter === 50, 'CROWD at 60 on the lip of the stage; Toon starts at 50');
+    check(m.stageBars.right.label === 'CROWD' && m.stageBars.right.value === 60 && m.meter === 50, 'CROWD at 60 on the lip of the stage; Punk starts at 50');
     check(m.targetsFor('lucky', 'strum').targets.join() === p.uid, 'he is the only target: Earl and the session players are furniture');
     check(m.enemies().filter((e) => e.traits.fixture).map((e) => e.id).sort().join() === 'earl_man,session_drums,session_guitar', 'Earl and two session players');
     check(m.bajonkaFate(p).fate === 'serve' && !!m.bajonkaFate(m.enemies().find((e) => e.id === 'earl_man')).gray, 'BAJONKA serves him; Earl is gray');
@@ -4601,7 +4601,7 @@ group('monte carlo: chapter 4, part two', (check) => {
     return out;
   };
   // Phase 2: each loud action is judged `on` at `p`, else `clean` (pressed on the beat) at `beat`, else `off`. The band
-  // buzzes a reach when it has the Toon (`buzz`), and never tunes unless it is out of AMP.
+  // buzzes a reach when it has the Punk (`buzz`), and never tunes unless it is out of AMP.
   const phase2 = (name, { level = 15, p = 0.6, beat = 0, buzz = 1, difficulty } = {}) => {
     let wins = 0; let rounds = 0; let xs = 0; let bank = 0;
     for (let i = 0; i < RUNS; i++) {
@@ -4650,7 +4650,7 @@ group('monte carlo: chapter 4, part two', (check) => {
   const onBeat = phase2('final 2: on the beat, as taught', { p: 0, beat: 0.9 });
   const beatEasy = phase2('final 2: on the beat, EASY', { p: 0, beat: 0.9, difficulty: 'easy' });
   // Phase 1 (docs/chapters/CH04_DESIGN.md, "Tuning"): half dodged reaches the lyric in seven or eight rounds with
-  // about 45% of the pool gone; nothing dodged gets there on Toon 3's one save, with more than half the pool gone; every dodge
+  // about 45% of the pool gone; nothing dodged gets there on Punk 3's one save, with more than half the pool gone; every dodge
   // costs what PRESSURE takes. Alibi's HP is 3,600, not the spec's 880, so that the rounds come out as the spec asks.
   check(half.winPct >= 98 && half.avgRound >= 6.5 && half.avgRound <= 8.5 && half.hpCostPct >= 30 && half.hpCostPct <= 55, `${half.cell}: ${half.avgRound} rounds, ${half.hpCostPct}%`);
   check(none.winPct >= 60 && none.hpCostPct >= 50 && none.hpCostPct > half.hpCostPct + 10, `${none.cell}: ${none.winPct}%, ${none.hpCostPct}% of the pool`);
@@ -4731,11 +4731,11 @@ group('ch4: the final and the lot, by hand', (check) => {
     m.act(m.find('sponsor').uid, { cmd: 'skill', skill: 'whisper' });
     check(before > 5 && m.stageBars.right.value === before - 5 && textsOf(m).includes('The sponsor says something about demographics.'), `left alone, a whisper takes 5 off THE FINGER (${before} -> ${m.stageBars.right.value})`);
   }
-  // LOT C, the sticker: the fight starts 10 Toon louder.
+  // LOT C, the sticker: the fight starts 10 Punk louder.
   {
     const a = ch4Battle('ch04_hype', { state: st() }); a.start();
     const b = ch4Battle('ch04_hype', { state: st({ sticker: 'sticker_lot_c' }) }); b.start();
-    check(b.meter === a.meter + 10, `LOT C starts a fight with +10 Toon (${a.meter} -> ${b.meter})`);
+    check(b.meter === a.meter + 10, `LOT C starts a fight with +10 Punk (${a.meter} -> ${b.meter})`);
   }
   // THE LOT: FUEL 8, 11 with a gas can. Riffs are free. At 0 the set ends, and it is not a loss.
   {
@@ -4884,7 +4884,7 @@ group('ch5: Cyan', (check) => {
     const syncs = m.syncMenu(who).filter((s) => who === 'phoenix' || s.partner === 'phoenix');
     check(syncs.every((s) => s.disabled && s.reason === 'Not required at this time.'), `no Syncs with Phoenix from ${who}'s side: ${JSON.stringify(syncs.map((s) => s.reason))}`);
   }
-  check(m.toonBeige() === true && plain.toonBeige() === false, 'the TOON label is beige');
+  check(m.toonBeige() === true && plain.toonBeige() === false, 'the PUNK label is beige');
   const before = m.meter; m.addToon(20, { source: 'phoenix' });
   check(m.meter - before <= 20, 'a gain never grows');
 });
@@ -5423,9 +5423,9 @@ group('the setlist', (check) => {
   // No plate: plain.
   const plain = gig(null); plain.start();
   check(plain.songs.length === 0 && plain.song === null && ofType(plain, 'song').length === 0, 'a fight with no plate plays no songs');
-  // The one about us: Toon at the top of its round.
+  // The one about us: Punk at the top of its round.
   const a = gig(['monsters', 'eclipse', 'vermis']); a.start();
-  check(a.song.id === 'monsters' && a.meter === plain.meter + setlist.songs.monsters.effect.toon && textsOf(a).includes(setlist.songs.monsters.line), 'round 1 is the first song: Monsters, and the Toon it brings');
+  check(a.song.id === 'monsters' && a.meter === plain.meter + setlist.songs.monsters.effect.toon && textsOf(a).includes(setlist.songs.monsters.line), 'round 1 is the first song: Monsters, and the Punk it brings');
   check(ofType(a, 'song')[0].n === 1 && ofType(a, 'song')[0].of === 3, 'the round says which song it is');
   // The one that thrashes: the band is in first, whatever it rolled.
   toRound(a, 2, tune);
@@ -5803,8 +5803,8 @@ group('Chapter 7: SCENE STUDY and the Repo-Mech', (check) => {
     const st = ch7State();
     const m = ch7Fight('ch07_repo_mech', { state: st });
     check(m.party().map((c) => c.id).join() === 'lucky,phoenix,diego,shannon' && m.noFlee, 'Lucky, Phoenix, Diego and Shannon, and no exit');
-    check(m.toonLevel === 2 && ofType(m, 'thin')[0].n === 2 && m.stageBars.left.label === 'HUBCAP', 'Toon 2, a hole in the music, and the forge bar');
-    m.setMeter(0); check(m.toonLevel === 2, 'Toon does not fall below 2');
+    check(m.toonLevel === 2 && ofType(m, 'thin')[0].n === 2 && m.stageBars.left.label === 'HUBCAP', 'Punk 2, a hole in the music, and the forge bar');
+    m.setMeter(0); check(m.toonLevel === 2, 'Punk does not fall below 2');
     const mech = m.find('repo_mech');
     playUntil(m, (mm, x) => x.needsInput && x.actor.id === 'lucky');
     const bar = m.stageBars.left.value;
@@ -6099,9 +6099,9 @@ group('Chapter 8: SLUDGE DUEL II', (check) => {
     ch8Run(w, () => ({ cmd: 'tune' }));
     check(w.result === 'lose' && !w.vars.ch08_lost, 'a wiped band is an ordinary one');
     const ok = ch8Run(duel({ rng: makeRng(5) }), ch8Parts({ acc: 100, slip: 0 }));
-    check(ok.result === 'win' && !ok.find('kurt_grief').ko && ok.rewards.xp === 550 && ok.meter === 0 && ok.vars.ch08_lost === null, `matched: won in ${ok.round}, he is still there, and Toon is at nothing`);
+    check(ok.result === 'win' && !ok.find('kurt_grief').ko && ok.rewards.xp === 550 && ok.meter === 0 && ok.vars.ch08_lost === null, `matched: won in ${ok.round}, he is still there, and Punk is at nothing`);
     const toon = ok.events.filter((e) => e.type === 'meter').map((e) => e.value);
-    check(toon.every((v, i) => i === 0 || v <= toon[i - 1]), 'Toon only went down');
+    check(toon.every((v, i) => i === 0 || v <= toon[i - 1]), 'Punk only went down');
   }
   // What the fight says while it is being fought wrong.
   {
@@ -6402,9 +6402,9 @@ group('Chapter 9: COUNT IN, COWARD, SIR, SYNTH tier 3, the badge', (check) => {
   const s2 = ch8State({ level: 27 });
   s2.party.get('lucky').equip.wear = 'vanguard_badge';
   const b = fight({ state: s2 }), bare = fight({ state: ch8State({ level: 27 }) });
-  check(b.toonBeige() && !bare.toonBeige(), 'the badge: the TOON label is beige');
+  check(b.toonBeige() && !bare.toonBeige(), 'the badge: the PUNK label is beige');
   b.setMeter(0); bare.setMeter(0);
-  check(b.addToon(10) === 5 && bare.addToon(10) === 10, 'and half the Toon');
+  check(b.addToon(10) === 5 && bare.addToon(10) === 10, 'and half the Punk');
   // Diego behind the amp, until a beat or round 3, and never with a visa.
   check(hasStatus(fight().find('diego'), 'HIDING'), 'no visa');
   const s3 = ch8State({ level: 27 }); s3.party.get('diego').nodes.push('stamped');

@@ -367,7 +367,7 @@ async function main() {
     await page.waitForTimeout(120);
     await shot('battle_eternity');
     const et = await ev(() => { const b = window.__slime.services.battle; const r = b.model.find('ryan'); return { form: r && r.form, size: r && r.size, meter: b.model.meter, tear: b.hud.tear, bg: b.bg.id, toon: b.bg.toon }; });
-    check('eternity: Ryan 64 px, meter 100, Toon 4 background', et.form === 'eternity' && et.size === 64 && et.meter === 100 && et.toon === 4, et);
+    check('eternity: Ryan 64 px, meter 100, Punk 4 background', et.form === 'eternity' && et.size === 64 && et.meter === 100 && et.toon === 4, et);
     const r3 = await battleResult();
     await waitIdle();
     const s3 = await snap();

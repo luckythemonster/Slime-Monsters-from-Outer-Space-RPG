@@ -1824,7 +1824,7 @@ group('battle animations', (check) => {
   };
   for (const t of ['shared', 'strum', 'band', 'items', 'cmd', 'impact', 'status']) for (const [id, r] of Object.entries(fx[t])) walk(r, `${t}.${id}`);
   fx.accents.forEach((r, i) => walk(r, `accents.${i}`));
-  // The TOON meter: something silly at each of the three levels, more of it the higher it goes (section 8.7, "Toon").
+  // The PUNK meter: something silly at each of the three levels, more of it the higher it goes (section 8.7, "Punk").
   const shapes = player.slice(player.indexOf('const RUBBER = {'), player.indexOf('};', player.indexOf('const RUBBER = {')));
   for (const s of RUBBER_SHAPES) check(new RegExp(`^  ${s}: \\[`, 'm').test(shapes), `the player has the shape "${s}"`);
   const { strum: strums, ...rest } = fx.toon;
@@ -1836,8 +1836,8 @@ group('battle animations', (check) => {
   for (const id of Object.keys(strums)) check(id === 'default' || !!characters.characters[id], `toon.strum.${id} is somebody`);
   const lucky = { id: 'lucky', side: 'party' }, cop = { id: 'cop', side: 'enemy' }, first = (pool) => pool[0];
   const at = (toon, extra = {}) => toonRecipe(fx, { kind: 'strum', id: 'lucky', toon, ...extra }, lucky, true, fx.strum.lucky, first);
-  check(at(0) === fx.strum.lucky && at(2, { quiet: true }) === fx.strum.lucky, 'Toon 0 and a quiet fight draw what they always did');
-  check(new Set([0, 1, 2, 3].map((n) => JSON.stringify(at(n)))).size === 4 && JSON.stringify(at(4)) === JSON.stringify(at(3)), 'a STRUM is a different thing at every level, and Toon 4 plays as 3');
+  check(at(0) === fx.strum.lucky && at(2, { quiet: true }) === fx.strum.lucky, 'Punk 0 and a quiet fight draw what they always did');
+  check(new Set([0, 1, 2, 3].map((n) => JSON.stringify(at(n)))).size === 4 && JSON.stringify(at(4)) === JSON.stringify(at(3)), 'a STRUM is a different thing at every level, and Punk 4 plays as 3');
   const chord = toonRecipe(fx, { kind: 'move', id: 'power_chord', toon: 2 }, lucky, true, fx.band.power_chord, first);
   check(fx.band.power_chord.every((s) => chord.includes(s)) && chord.length > fx.band.power_chord.length, 'a riff keeps its own picture and gets more round it');
   check(toonRecipe(fx, { kind: 'cmd', id: 'bail', toon: 3 }, lucky, false, fx.cmd.bail, first) === fx.cmd.bail, 'BAIL is BAIL');

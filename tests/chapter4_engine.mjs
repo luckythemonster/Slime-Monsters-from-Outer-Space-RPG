@@ -524,7 +524,7 @@ async function main() {
         return { open: !!(m.pit && m.pit.open), request: m.pit && m.pit.request ? m.pit.request.id : null, people: v ? v.people.length : 0, ask: v && v.ask ? v.ask.text : null, heckler: !!(v && v.heckler), round: m.round, crowd: m.stageBars.right.value };
       });
       let pv = await pitNow();
-      check('F Toon 2 at the door: five people at the lip of the stage, and one of them wants a song', pv.open && pv.people === 5 && !!pv.request && /!$/.test(pv.ask || '') && !pv.heckler, pv);
+      check('F Punk 2 at the door: five people at the lip of the stage, and one of them wants a song', pv.open && pv.people === 5 && !!pv.request && /!$/.test(pv.ask || '') && !pv.heckler, pv);
       await shot('f_pit');
       await toRound(2, 'F round 2');
       pv = await pitNow();

@@ -240,7 +240,7 @@ async function main() {
       await shot('c_third');
       await ev(() => { window.__slime.beat = 'on'; window.__slime.rest = 'rest'; });
       await d.drive('C the rest, by the driver', (q) => q.scene === 'Explore' && q.idle, { timeout: 200000 });
-      check('C and Toon is at nothing when it ends', (await extra()).scene === 'Explore');
+      check('C and Punk is at nothing when it ends', (await extra()).scene === 'Explore');
     });
 
     await section('D', 'the mix strip, and what they kept', async () => {

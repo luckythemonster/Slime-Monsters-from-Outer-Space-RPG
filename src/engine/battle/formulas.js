@@ -3,17 +3,17 @@
 
 export const FREQS = ['PHYS', 'LOW', 'HIGH', 'NOISE'];
 
-/** Toon level 0..4 for a meter value 0..100. */
+/** Punk level 0..4 for a meter value 0..100. */
 export function toonLevel(meter) {
   return Math.max(0, Math.min(4, Math.floor((meter || 0) / 25)));
 }
 
-/** What each Toon level adds to every hit the band lands, in percent. */
+/** What each Punk level adds to every hit the band lands, in percent. */
 export const TOON_DAMAGE = 15;
-/** Toon 2: a hit on one enemy bounces its word onto the next one over, for this share of the damage. */
+/** Punk 2: a hit on one enemy bounces its word onto the next one over, for this share of the damage. */
 export const TOON_BOUNCE_LEVEL = 2;
 export const TOON_BOUNCE_PCT = 30;
-/** Toon 3: once a fight, a hit that would knock a band member out costs this much Toon instead, and leaves them at 1 HP. */
+/** Punk 3: once a fight, a hit that would knock a band member out costs this much Punk instead, and leaves them at 1 HP. */
 export const TOON_SAVE_LEVEL = 3;
 export const TOON_SAVE_COST = 25;
 
@@ -107,7 +107,7 @@ export function fleeChance(avgPartySpd, maxEnemySpd) {
   return clamp(50 + (avgPartySpd - maxEnemySpd) * 5, 10, 90);
 }
 
-/** Toon meter fill table (party-only events). Brian's Market Alignment halves (floored). */
+/** Punk meter fill table (party-only events). Brian's Market Alignment halves (floored). */
 export const TOON_FILL = {
   strumHit: 4,
   strumCrit: 8,

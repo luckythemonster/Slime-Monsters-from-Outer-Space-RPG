@@ -374,7 +374,7 @@ menu works as always, and all of it hurts him.
   only thing he does. Being good at the fight is what keeps the band alive, so nobody has to choose between them.
 - **REST has mercy in it.** The first 400 ms of the bar do not count, so the press that chose REST cannot spoil it.
   On AUTO it always passes.
-- **Toon** starts at 50 and only falls. It is at 0 for the last beat.
+- **Punk** starts at 50 and only falls. It is at 0 for the last beat.
 - **BAJONKA** is gray: "She is sitting this one out." *(new)*
 
 **COMMUNE, in order.** Each works once. The last one repeats.

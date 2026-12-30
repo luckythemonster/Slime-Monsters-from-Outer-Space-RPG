@@ -1,4 +1,4 @@
-// The pit (STORY_BIBLE.md "The whole game"): the crowd in a gig fight is a third party the player can see. At Toon 2 a
+// The pit (STORY_BIBLE.md "The whole game"): the crowd in a gig fight is a third party the player can see. At Punk 2 a
 // pit opens at the lip of the stage. Somebody in it shouts for a riff, and playing that riff pays CROWD. A heckler at
 // the back costs it, unless the band is too loud to hear him over. Only a fight with a CROWD meter has one: the
 // fight's script owns the meter and tells the pit how to move it.
@@ -12,7 +12,7 @@
 // Nothing here rolls a die: what is asked for turns with the round, so a seeded fight plays the same with a pit in it.
 
 export const PIT = {
-  toon: 2,      // the Toon level that opens it
+  toon: 2,      // the Punk level that opens it
   pay: 6,       // CROWD for playing what was asked for
   heckle: 4,    // CROWD a heckler costs when nobody drowns him out
   patience: 2,  // rounds a request stands, the round it is shouted included
@@ -67,7 +67,7 @@ export function makePit({ add, pay = PIT.pay, heckle = PIT.heckle, toon = PIT.to
       if (add) add(m, n);
     },
 
-    /** The start of a round: the pit opens at Toon 2, then asks and heckles on alternate rounds. */
+    /** The start of a round: the pit opens at Punk 2, then asks and heckles on alternate rounds. */
     round(m, n) {
       if (m.ended) return;
       if (!pit.open) {

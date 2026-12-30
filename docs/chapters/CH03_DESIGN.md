@@ -1028,7 +1028,7 @@ A map may carry `"noise": { "word": "SHHHHHHHHH", "decay": 2 }`. The word is the
 loud things light them from the left. It is one meter on the field and in battle. A fight opens with the
 letters the map had lit and hands back what it has left.
 
-- **Where it is drawn.** On the field, at the top left of the explore HUD. In battle, under the Toon meter
+- **Where it is drawn.** On the field, at the top left of the explore HUD. In battle, under the Punk meter
   (x 152..248, y 24..32). A lit letter is white. The tenth is red.
 - **What is loud, in battle.**
 
@@ -1038,7 +1038,7 @@ letters the map had lit and hands back what it has left.
   | A riff with a `freq` that hits one target once | 2 |
   | A riff with a `freq` that hits everyone, or hits several times | 3 |
   | A Sync | 4 |
-  | A word | 4 at Toon 1, 6 at Toon 2, all ten at Toon 3 |
+  | A word | 4 at Punk 1, 6 at Punk 2, all ten at Punk 3 |
   | A riff with no `freq` (a scan, a heal, a buff), ITEM, TALK, BAIL, BAJONKA | 0 |
   | TUNE | puts one out |
   | The end of every round | puts two out (`decay`) |
@@ -1049,7 +1049,7 @@ letters the map had lit and hands back what it has left.
 - **The Shush.** At ten letters, as soon as the action that lit the tenth has resolved: the word fills the
   screen (`word_shh`, the comic's ten letters) with `camera shake`. Then:
   - every band member is **SHUSHED** until the end of the next round,
-  - the Toon meter loses 25,
+  - the Punk meter loses 25,
   - every enemy with the trait `loud` is DAZED for a round, because she does not play favorites,
   - the meter empties, and `inc vars.ch03_shushes`.
 
@@ -1142,7 +1142,7 @@ page.
   more the band leans on her, the thicker the agreement gets, and the rider is its last page.
 - **It is silent.** It lights no letters. On a map with a word, when the lights come up: "The word does not
   light. Nobody heard a thing." *(new)* SHUSHED, DEAF, BRUISED and THE COLLAR do not close it. A BAJONKA turn
-  adds nothing to the Toon meter.
+  adds nothing to the Punk meter.
 - **Locks.** An encounter can lock it like any command. SMALL PLATES does. QUIET, PLEASE does not draw the
   legend at all.
 - **Teaching.** The first time Lucky gets a command window with the legend live, which is the first
@@ -1238,7 +1238,7 @@ and Odd Accent for the other.
 |---|---|---|---|
 | **SHUSHED** | RIFF, NOISE and Syncs are gray: "She is looking right at you." STRUM does half. ITEM, TUNE, TALK, BAIL and BAJONKA work. | to the end of the next round | none |
 | **DRAGGING** (Phoenix; field) | Phoenix acts last in every round. LOW riffs gain 10%: they are playing heavy. Lock In never triggers. | while the clock is live | the briefcase |
-| **BRUISED** (Lucky; field) | ATK down 20%, no crits, Toon gains halved. Lucky's sheet is `lucky_battle_bruised`. | from the incident | the briefcase |
+| **BRUISED** (Lucky; field) | ATK down 20%, no crits, Punk gains halved. Lucky's sheet is `lucky_battle_bruised`. | from the incident | the briefcase |
 | **COATED** | Counts as slime for Syncs. A pink overlay on the battle sprite. | 3 rounds | n/a |
 | **STUCK** | Loses its next turn. | 1 turn | n/a |
 | **READING** | An enemy BAJONKA served loses its next turn: "{name} turns a page." | 1 turn | n/a |
@@ -1285,7 +1285,7 @@ lasts two to four rounds. The targets are met without BAJONKA. Enemy records, mo
 Enemies.
 
 **`ch03_quiet_please` QUIET, PLEASE (scripted, the meter's tutorial).** A Squeaky Cart and two Silverfish
-against Lucky, Phoenix (not yet DRAGGING), Diego and Warner, all controlled. Toon 1. Background `stacks`.
+against Lucky, Phoenix (not yet DRAGGING), Diego and Warner, all controlled. Punk 1. Background `stacks`.
 Losable. BAIL is gray: "It has the aisle." *(new)* The BAJONKA legend is not drawn: this fight teaches one thing.
 - `onStart`: text "The cart has one bad wheel. It is the loudest thing in the building. It knows." *(new)*
   Toast: "Every riff lights letters. STRUM lights one. TUNE puts one out."
@@ -1324,7 +1324,7 @@ All *(new)*. Its `leave`: "The tomato rolls home. The drawer closes itself. It i
 it: it is alone.
 
 **`ch03_tantrum` THE SET.** One enemy, THE READING ROOM (64 px, HP 360, a mood enemy: the crowd in the reading
-corners with their books up). Lucky, Phoenix, Diego and Warner, all controlled. `noFlee`, `noLose`, Toon 2,
+corners with their books up). Lucky, Phoenix, Diego and Warner, all controlled. `noFlee`, `noLose`, Punk 2,
 music `band_red_star_vanguard` (the title is never said), background `library`, `"noise": "stage"`. The
 count-in is Lucky's, at full size.
 
@@ -1361,7 +1361,7 @@ The one rule: **every input gets worse, and each one gets worse the way Alibi sa
 - Reward: 20 XP fixed, $0.
 
 **`ch03_great_tuber` MID-BOSS: THE GREAT TUBER.** One enemy, thirteen potatoes agreeing: 48 px, then 64, then
-96. Diego alone (`"only": ["diego"]`). `noFlee`. Toon 2. Music `ch03_great_tuber`. Background `young_adult`.
+96. Diego alone (`"only": ["diego"]`). `noFlee`. Punk 2. Music `ch03_great_tuber`. Background `young_adult`.
 Losable; the autosave in CS3-14 is the retry and it opens on the fight. The room's word is live and opens
 with eight letters lit. The argument did that.
 
@@ -1414,7 +1414,7 @@ The one rule: **it gets bigger when it is hit.**
   Level does not matter: nothing in the fight reads ATK.
 
 **`ch03_spill` THE SPILL (scripted, the grid's tutorial).** Three Floor Units against Lucky (THE COLLAR),
-Phoenix, Diego and Sticky. Toon 1. Music `battle_138`. Background `mansion_service`. BAIL is gray: "The oil is
+Phoenix, Diego and Sticky. Punk 1. Music `battle_138`. Background `mansion_service`. BAIL is gray: "The oil is
 yours." *(new)* Losable. BAJONKA is open: Sticky's first bar comes before Lucky's turn, and two units teach the
 grid as well as three.
 - `onStart`: text "Three floor units. One stain. They form a line." *(new)* Sticky is first on the SETLIST in
@@ -1454,7 +1454,7 @@ in Green Drinks: two if he is beaten, three if he is talked down. BAJONKA serves
 sidequests he is the first thing cut.
 
 **`ch03_small_plates` SMALL PLATES (optional, the jammy fight).** Tray 6. Cube of Beet, Sphere of Radish and
-Foam of Pea against Lucky, Phoenix and Diego. Sticky is with the amp. Toon 1. `musicContinue`. BAIL is open and
+Foam of Pea against Lucky, Phoenix and Diego. Sticky is with the amp. Punk 1. `musicContinue`. BAIL is open and
 the tray can be tried again until load-in.
 - **The lock.** Everything that makes a sound is gray for everyone: STRUM, NOISE, and every riff with a
   `freq`. "Not here. Not in the turtleneck." *(new)* What is left: TALK, ITEM, TUNE, and the riffs with no
@@ -1482,7 +1482,7 @@ the tray can be tried again until load-in.
   stage earns.
 
 **`ch03_dinner_service` BOSS: THE REINFORCED DOME, "Dinner Service".** Lucky, Phoenix, Diego and Sticky.
-`noFlee`. Losable. Toon starts at 50. Music `band_eclipse_of_liberation_138`: the band's "Eclipse of
+`noFlee`. Losable. Punk starts at 50. Music `band_eclipse_of_liberation_138`: the band's "Eclipse of
 Liberation" re-barred in thirteen (the title is never said). Background `dining_hall`, which cracks as SHIELD
 falls. The count-in is CS3-32's last line.
 
@@ -1802,7 +1802,7 @@ player who saved kept four dollars.
 ## UI and presentation
 
 - **The word.** Ten letters, 8 px each. Gray when dark, white when lit, the tenth red. On the field it sits at
-  the top left. In battle it sits under the Toon meter. During the set a paper slip covers it: "SCHEDULED
+  the top left. In battle it sits under the Punk meter. During the set a paper slip covers it: "SCHEDULED
   PROGRAM." *(new)* While Alibi plays it shows nine lit and holds.
 - **The deadline tag goes live.** `deadline { label: "EVICTION", seconds: 1200 }` starts it. The tag reads
   EVICTION: 19:59 and counts. The seconds left are kept in `vars.deadlineLeft`, so a save keeps them. The
@@ -2106,7 +2106,7 @@ part one's build.
   COATED gate. Each new status. Each lock and its reason. A benched member's XP, and `"only"`. BAJONKA: a stack,
   and what a fall fires; a serve by size, by `boss` and for the last one standing; a `fixture` and a READING
   target refused, each with its reason; READING costing one turn and never a forced action; the page count, the
-  log and the charge; no letters and no Toon; open while SHUSHED; an encounter's lock; no event with her as its
+  log and the charge; no letters and no Punk; open while SHUSHED; an encounter's lock; no event with her as its
   actor. The Dome's bars, emitters, courses, heckle and mercy, and both endings. The eight tier 1 nodes.
 - `tests/data.test.mjs`: picks up the new data without changes. New groups: every `talk` state has one handle
   that fits and two that miss, each with a line, and every record has a `leave`; every Sync's `parts` are riffs
@@ -2320,7 +2320,7 @@ any of the rest.
     standing get paper. She never ends a fight.
 51. **The building is not a target.** A `fixture` is gray on her cursor, so the pane still teaches cracks and
     the dome still breaks only on thirteen.
-52. **She is silent.** She lights no letters, SHUSHED does not close her, and she adds no Toon.
+52. **She is silent.** She lights no letters, SHUSHED does not close her, and she adds no Punk.
 53. **Two fights go without her, and one wastes her.** QUIET, PLEASE does not draw the legend. SMALL PLATES
     locks her. The set lets her in and it does not help. The Great Tuber has no Lucky on stage.
 54. **Laserstein can be served.** Hers is the only cursor that reaches him. He loses a course or a sweep, and

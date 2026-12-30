@@ -19,7 +19,7 @@ export const COLORS = {
   moodMagenta: '#ff1aa0', // from flags.luckyRageLocked on
   moodToon4: '#a050c0',
   moodTan: '#e8c890', // Bajonka's windows
-  tip: '#e8c890', // onboarding: every tutorial and help line, Disc 1 (the TOON label's beige)
+  tip: '#e8c890', // onboarding: every tutorial and help line, Disc 1 (the PUNK label's beige)
   // Named colours usable in dialogue markup: {color:pink}...{/color}
   pink: '#ff5fd2',
   green: '#39ff8a',

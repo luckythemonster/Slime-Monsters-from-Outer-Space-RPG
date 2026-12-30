@@ -420,7 +420,7 @@ export const SFX = {
     return 0.14;
   },
 
-  /** Toon up (the meter fills a segment): two quick 25 % pulse notes E6 → B6 with a triangle ping. */
+  /** Punk up (the meter fills a segment): two quick 25 % pulse notes E6 → B6 with a triangle ping. */
   toon_up(s, { when, volume, pitch, dest }) {
     s.tone({ wave: 'pulse', duty: 0.25, freq: 1318.5 * pitch, when, duration: 0.04, volume: 0.3 * volume, env: E(0.001, 0.03, 0.6, 0.02), dest });
     s.tone({ wave: 'pulse', duty: 0.25, freq: 1975.5 * pitch, when: when + 0.045, duration: 0.06, volume: 0.3 * volume, env: E(0.001, 0.04, 0.6, 0.03), dest });
@@ -1384,7 +1384,7 @@ SFX.wraaang = function wraaang(s, { when, volume, pitch, dest }) {
   return 2.7;
 };
 
-// ---- The TOON meter's own ----
+// ---- The PUNK meter's own ----
 
 /** A spring let go of. */
 SFX.boing = function boing(s, { when, volume, pitch, dest }) {
@@ -1555,7 +1555,7 @@ SFX.tube_light = function tube_light(s, { when, volume, pitch, dest }) {
   return 1.8; // gate 1.6 s + 0.2 s release
 };
 
-/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then Chapter 7's, then Chapter 8's, then Chapter 9's, then the TOON meter's. */
+/** Every SFX name: ARCHITECTURE.md's twenty, then the Chapter 1 additions, then Chapter 2's fourteen, then Chapter 3's, then Chapter 4's, then Chapter 5's, then Chapter 6's, then Chapter 7's, then Chapter 8's, then Chapter 9's, then the PUNK meter's. */
 export const SFX_NAMES = Object.freeze([
   'cursor', 'confirm', 'cancel', 'text_blip', 'hit', 'crit', 'miss', 'squelch', 'slime_pop', 'kraaang',
   'level_up', 'item', 'door', 'sneeze', 'feedback', 'drum_hit', 'cymbal', 'ko', 'flee', 'save',

@@ -115,7 +115,7 @@ export class GameState {
     this.playtimeMs = 0;
     this.savedAt = null;
     this.slot = null;
-    /** NOISE words collected from set pieces (docs/PROGRESSION.md "Words"). Chapter 1's three are learned by Toon level. @type {string[]} */
+    /** NOISE words collected from set pieces (docs/PROGRESSION.md "Words"). Chapter 1's three are learned by Punk level. @type {string[]} */
     this.words = [];
     /** The sticker sheet clipped to the Band Agreement: stickers the band owns that are not on an instrument. @type {string[]} */
     this.stickers = [];

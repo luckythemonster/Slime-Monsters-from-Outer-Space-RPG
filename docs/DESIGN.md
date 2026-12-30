@@ -8,8 +8,8 @@ Story order is Lucky's (the IP owner's) canonical Chapter 1: Lucky → Phoenix �
 
 ## Pillars
 
-1. **Every fight is a song.** Turn order is the SETLIST, basic attacks are STRUMs, techs are RIFFs, the energy pool is AMP, the shared meter is the TOON meter. No sword vocabulary anywhere in the UI.
-2. **The comic's Toon Level is both the presentation dial and the battle meter.** Scenes carry a Toon Level 0–4 that says how much the engine may break: 0 plain windows, 1 emotes and 1 px shakes, 2 sound-effect words become physical sprites and the border bends, 3 the frame tears, 4 the art ruptures. In battle the TOON meter (0–100, four segments) is the same scale made mechanical: it buys NOISE words (POP! / KRAAANG / KRATHOOM) and escalates the background and HUD. Toon 4 is never player-reachable; it is The Eternity.
+1. **Every fight is a song.** Turn order is the SETLIST, basic attacks are STRUMs, techs are RIFFs, the energy pool is AMP, the shared meter is the PUNK meter. No sword vocabulary anywhere in the UI.
+2. **The comic's Toon Level is the presentation dial, and the battle meter is the same scale under the name PUNK.** Scenes carry a Toon Level 0–4 that says how much the engine may break: 0 plain windows, 1 emotes and 1 px shakes, 2 sound-effect words become physical sprites and the border bends, 3 the frame tears, 4 the art ruptures. In battle the PUNK meter (0–100, four segments) is the same scale made mechanical: it buys NOISE words (POP! / KRAAANG / KRATHOOM) and escalates the background and HUD. Toon 4 is never player-reachable; it is The Eternity.
 3. **Lucky's color is the HUD.** Pastel pink calm, magenta rage, pale pink deflated. Palette-variant sheets, never runtime tint; the dialogue window's inner rule carries the same color.
 4. **Earthbound's deadpan in FF6's clothes.** Flat zine windows, contemporary Minneapolis, every tile has a joke; but side-view battles with a stepping-forward active character, popping digits, a count-in on every fight and a victory sting.
 5. **The band is the party and the band is unstable.** Brian is a playable liability who halves the meter; Ryan is a possessed ally the player never controls. Both quit. The band gets better and smaller in the same ten minutes and Lucky ends locked magenta.
@@ -32,7 +32,7 @@ Cutscene ids (CS-nn) are script ids in `src/data/scripts/ep0_*.json`; battle ids
 | 7 | Coffee shop: Brian | 0→1 | `coffee_shop`, `garage_north` | CS-07 `ep0_flyer` (flyer-text choice), CS-08 `ep0_brian_joins` (Brian joins second; "I know a guy"; the landline call; "Yep.") | 5 |
 | 8 | City Sound hallway | 0→1 | `city_sound_hall` | CS-09 `ep0_ryan_arrives` (impossible hardware stack; Bajonka, clipboard, nod, sneeze, time-skip) | 3 |
 | 9 | Room 4: AUDITION | 1→3 | `room4` | CS-10 `ep0_room4_setup` (the real wallet "and a half-ounce of weed"), CS-11 `ep0_audition_start` ("One, two, three, four!"), **B-9 `ep0_audition`** (survive the song; Ryan possessed), CS-12 `ep0_contract` (Brian talks Ryan into staying; Ryan joins; the agreement; save) | 9 |
-| 10 | Almost a year in the band | 0→2→1 | `room4`, `zerkel_pit` | CS-13 `ep0_month_later` (ONE MONTH LATER: stickers; "I'm not a 'man,' Brian"; "three weeks. Tops."), CS-13b `ep0_zerkel` (THAT SUMMER: `zerkel_pit`, **`ep0_zerkel`** the flatbed set; "I thought we'd suck"), CS-13c `ep0_chorus` (ALMOST A YEAR LATER), **B-10 `ep0_rehearsal`** (The Chorus; reach Toon 2; KRAAANG; the G; coffee; sparks; "I hate this weird, creative shit!"), CS-14 `ep0_ultimatum` (THE NIGHT BEFORE THE POTATO BELT TOUR; unplug POP; "or you are fired"; brain X-ray; "crooked?!"; slam; Brian leaves; Fried Pedalboard), CS-15 `ep0_gig_flyer` | 8 |
+| 10 | Almost a year in the band | 0→2→1 | `room4`, `zerkel_pit` | CS-13 `ep0_month_later` (ONE MONTH LATER: stickers; "I'm not a 'man,' Brian"; "three weeks. Tops."), CS-13b `ep0_zerkel` (THAT SUMMER: `zerkel_pit`, **`ep0_zerkel`** the flatbed set; "I thought we'd suck"), CS-13c `ep0_chorus` (ALMOST A YEAR LATER), **B-10 `ep0_rehearsal`** (The Chorus; reach Punk 2; KRAAANG; the G; coffee; sparks; "I hate this weird, creative shit!"), CS-14 `ep0_ultimatum` (THE NIGHT BEFORE THE POTATO BELT TOUR; unplug POP; "or you are fired"; brain X-ray; "crooked?!"; slam; Brian leaves; Fried Pedalboard), CS-15 `ep0_gig_flyer` | 8 |
 | 11 | Street at night | 1 | `street_cedar` (night) | Night enemies: **B-7 `hub_analyst_duo`**, **B-8 `hub_goose_pair`**; pawn restock; Bajonka outside Palmer's (save) | 4 |
 | 12 | Palmer's: THE SET | 1→3→4 | `palmers` | CS-16 `ep0_palmers_set` (six-inch stage; "Dispatch, I have located the unauthorized slime gathering"); **B-11 `ep0_palmers_set`** (Cop + backup; mohawk into a beer; Pocket form; THE ETERNITY; DOOM / CRACK / THUD; roof peels; walls blow) | 9 |
 | 13 | Rubble | 1→0 | `palmers_rubble` | CS-17 `ep0_aftermath` ("That is our sound"; "domestic terrorists"; "space-time continuum"; **"I quit."**; RAGE / PLEAD / JOKE; "Yep."; magenta lock; Bajonka, keys, itinerary; "We don't have a drummer."; NEXT: THE POTATO BELT (DRUMMER WANTED)) | 5 |
@@ -277,7 +277,7 @@ Lucky talks about her, to Phoenix. Nobody asks her a question (Chapter 10 collec
 ### CS-13c `ep0_chorus` — Toon 0 → 2
 1. `camera fade out`; `caption "ALMOST A YEAR LATER" 1800 style:tape`; `teleport room4 5 8`; the band at their rehearsal marks (Brian at the pedalboard strumming, Ryan drumming); `music normal_music`; `camera fade in`.
 2. `say narrator` "Almost a year in Room 4. Brian has asked for one rehearsal where nothing manifests. He has asked eleven times." The outburst that follows is the last straw, not the first look.
-3. `say narrator window:tip` "Hit the chorus. Get the band to Toon 2."; `battle ep0_rehearsal` (cannot be lost; see Battle system); onWin: `run ep0_ultimatum`.
+3. `say narrator window:tip` "Hit the chorus. Get the band to Punk 2."; `battle ep0_rehearsal` (cannot be lost; see Battle system); onWin: `run ep0_ultimatum`.
 
 ### CS-14 `ep0_ultimatum` — Toon 2 → 1 → 0
 1. The battle owns the KRAAANG, the G, the spill, the music grinding to a halt and Brian's "I can't work like this!" line. They play once. The map shows the aftermath: `spawn kraaang_cs` (the word on the wall); `anim coffee_cup obj_coffee_cup_spilled`; `anim pedalboard obj_pedalboard_fried`; `face ryan down` (stops the drum loop); `set flags.pedalboardFried`; `sfx sparks`; `wait 900`.
@@ -382,7 +382,7 @@ Six in a 2×3 window: STRUM / RIFF / NOISE in the left column, ITEM / TUNE / BAI
 |---|---|
 | **STRUM** | Instrument attack, POW 100, the equipped instrument's frequency. On hit **+2 AMP**. Lucky's crits inflict SLIMED. |
 | **RIFF** | Tech list: single riffs, then **SYNC** entries below a divider, grayed with a reason ("Phoenix already played" / "needs 5 AMP" / "Brian hates this"). |
-| **NOISE** | Spend whole Toon Levels on SFX words. Uses the actor's turn and ATK. Grayed below Toon 1. |
+| **NOISE** | Spend whole Punk Levels on SFX words. Uses the actor's turn and ATK. Grayed below Punk 1. |
 | **ITEM** | Consumables (not key items). |
 | **TUNE** | Defend: incoming halved until the actor's next turn, **+4 AMP**, cures own OUT OF TUNE. |
 | **BAIL** | Flee roll (formula above). Grayed in scripted battles: "the dog has the contract". |
@@ -390,8 +390,8 @@ Six in a 2×3 window: STRUM / RIFF / NOISE in the left column, ITEM / TUNE / BAI
 ### Resources: HP and AMP
 **AMP** is the band resource (the §6 save format already carries `amp`). It is headroom: a pool spent on riffs and refilled by playing, which gives the basic attack a job (STRUM +2, TUNE +4) instead of being a dead turn. AMP persists between battles and is restored to max by Bajonka saves, level-ups, Gas Station Coffee (+6), the Half-Ounce (all to max, BAKED) and story rests (the couch nap). Max AMP is 8–22 for Lucky across L1–8; riffs cost 2–8, so a fresh L3 Lucky has three riffs in the tank and must STRUM to earn the fourth. That loop is the feel of a fight.
 
-### The TOON meter
-One shared bar for the whole band, labeled **TOON** in the HUD: 0–100 in four 24-px segments; each full segment is a Toon Level (25 / 50 / 75 / 100). It is the only meter in the game; the band-fight thresholds (the AUDITION's tear, THE SET's Pocket form and The Eternity) are `onToon(level)` hooks on this same bar, not a second gauge.
+### The PUNK meter
+One shared bar for the whole band, labeled **PUNK** in the HUD: 0–100 in four 24-px segments; each full segment is a Punk Level (25 / 50 / 75 / 100). It is the only meter in the game; the band-fight thresholds (the AUDITION's tear, THE SET's Pocket form and The Eternity) are `onToon(level)` hooks on this same bar, not a second gauge.
 
 | Fill event (party only; enemies never fill it) | Points |
 |---|---|
@@ -403,40 +403,40 @@ One shared bar for the whole band, labeled **TOON** in the HUD: 0–100 in four 
 | Possessed or Pocket Ryan acts (always on-beat) | +8 |
 | Phoenix's My Brain Thinks | +5 |
 | Band Sticker on the actor | +1 per action |
-| **Brian in the party (Market Alignment)** | all gains halved, floored; the TOON label turns beige |
+| **Brian in the party (Market Alignment)** | all gains halved, floored; the PUNK label turns beige |
 
 Spending is the **NOISE** command; each word costs whole levels (25 points each) and uses the actor's ATK.
 
 | Word | Needs | Cost | Effect |
 |---|---|---|---|
-| **POP!** | Toon 1 | 25 | Single target, NOISE, POW 150; removes one enemy buff. |
-| **KRAAANG** | Toon 2 | 50 | All enemies, NOISE, POW 180, 40% DAZED. The G swings like a bat: each 32-px enemy has a 25% chance to be **knocked off-panel** (removed; no XP, no $). |
-| **KRATHOOM** | Toon 3 | 75 | All enemies, NOISE, POW 260, ignores DEF; the actor gains BRISTLING (2). Window frames jitter ±2 px for the rest of the battle. |
-| DOOM / CRACK / THUD | Toon 4 | — | Listed grayed as "???". Scripted only: The Eternity. |
+| **POP!** | Punk 1 | 25 | Single target, NOISE, POW 150; removes one enemy buff. |
+| **KRAAANG** | Punk 2 | 50 | All enemies, NOISE, POW 180, 40% DAZED. The G swings like a bat: each 32-px enemy has a 25% chance to be **knocked off-panel** (removed; no XP, no $). |
+| **KRATHOOM** | Punk 3 | 75 | All enemies, NOISE, POW 260, ignores DEF; the actor gains BRISTLING (2). Window frames jitter ±2 px for the rest of the battle. |
+| DOOM / CRACK / THUD | Punk 4 | — | Listed grayed as "???". Scripted only: The Eternity. |
 
 **What a level does.** Every level gives crit +3% and party damage +15%, and the HUD prints the total over the meter (`+30%`). Each level also has a rule of its own:
 
-- **Toon 1.** Hits do more. Sound effects are printed.
-- **Toon 2, words are objects.** The word off a hit hops to the nearest other enemy for 30% of what the hit did.
-- **Toon 3, nobody looks down.** Once a fight, a hit that would knock a member out leaves them at 1 HP and costs 25 Toon.
+- **Punk 1.** Hits do more. Sound effects are printed.
+- **Punk 2, words are objects.** The word off a hit hops to the nearest other enemy for 30% of what the hit did.
+- **Punk 3, nobody looks down.** Once a fight, a hit that would knock a member out leaves them at 1 HP and costs 25 Punk.
 
-A NOISE word lands at the level the band was at when it paid for it. The first time a save reaches Toon 2 and Toon 3, a tip toast says the rule.
+A NOISE word lands at the level the band was at when it paid for it. The first time a save reaches Punk 2 and Punk 3, a tip toast says the rule.
 
-**What a level looks like.** The moves get sillier. At Toon 1 bodies are rubber. At Toon 2 props turn up: a boxing glove on a spring, a pie, a bowling ball, a fish, an anvil, a bomb, a mallet. At Toon 3 the room gives in: a grand piano, a toilet, a duck, a cow, the moon, the band's own van, a member twice their size, enemies knocked off the top of the screen. Each member has their own STRUM at every level. A riff or a Sync keeps its own picture and gets something silly before and after it, an item after it. The band bends when it is hit, too. In a quiet fight nothing changes. `docs/ARCHITECTURE.md` section 8.7, "Toon".
+**What a level looks like.** The moves get sillier. At Punk 1 bodies are rubber. At Punk 2 props turn up: a boxing glove on a spring, a pie, a bowling ball, a fish, an anvil, a bomb, a mallet. At Punk 3 the room gives in: a grand piano, a toilet, a duck, a cow, the moon, the band's own van, a member twice their size, enemies knocked off the top of the screen. Each member has their own STRUM at every level. A riff or a Sync keeps its own picture and gets something silly before and after it, an item after it. The band bends when it is hit, too. In a quiet fight nothing changes. `docs/ARCHITECTURE.md` section 8.7, "Punk".
 
 The level drives the background (0–1 static, 2 scrolling, 3 sine-warped with a torn HUD, 4 palette-cycled rupture). **The player's meter caps at 99**; only `BattleScripts` sets 100.
 
-**Carryover:** `floor(meter / 2)` between battles (`GameState.meter`), so chaining hub fights lets the third open with a KRAAANG; reset to 0 on any caption card, on load and on map change into a new scene. Simulated: a hub fight ends at Toon 26–40, a multi-enemy one at 58–70. Scripted starts: AUDITION 0, The Chorus 0, THE SET 25.
+**Carryover:** `floor(meter / 2)` between battles (`GameState.meter`), so chaining hub fights lets the third open with a KRAAANG; reset to 0 on any caption card, on load and on map change into a new scene. Simulated: a hub fight ends at Punk 26–40, a multi-enemy one at 58–70. Scripted starts: AUDITION 0, The Chorus 0, THE SET 25.
 
 ### Slime Sync (double techs)
 Listed under RIFF below a divider. Conditions: both partners alive and not DEAF, each pays their AMP cost, and the partner **has not acted yet this round**: the Sync fires on the initiator's turn and consumes the partner's turn (its SETLIST icon is crossed out). Only slime can Sync; Brian never; Ryan only through script. The two of them leave their marks and play it together, in reach of each other (ARCHITECTURE.md section 8.7).
 
 | Sync | Pair / unlock | AMP each | Effect |
 |---|---|---|---|
-| **Shared Aura** | Lucky + Phoenix, from the tutorial | 4 | Both heal 25% max HP, statuses cured, +10 Toon. |
+| **Shared Aura** | Lucky + Phoenix, from the tutorial | 4 | Both heal 25% max HP, statuses cured, +10 Punk. |
 | **Low-End Theory** | both L3 | 5 | All enemies, POW 160, counts as LOW and HIGH (uses the better multiplier), 50% TEMPO DOWN. |
-| **Wall of Sound** | both L5 | 8 | All enemies, NOISE, POW 220, +15 Toon. |
-| **Pocket** | Lucky + Ryan, THE SET only | — | Ryan's AI casts it at Toon ≥ 50 (consumes Lucky's turn if she has not acted): all enemies, NOISE, POW 200, +12 Toon. |
+| **Wall of Sound** | both L5 | 8 | All enemies, NOISE, POW 220, +15 Punk. |
+| **Pocket** | Lucky + Ryan, THE SET only | — | Ryan's AI casts it at Punk ≥ 50 (consumes Lucky's turn if she has not acted): all enemies, NOISE, POW 200, +12 Punk. |
 
 ### Status effects
 Durations in rounds; reapplying refreshes; TEMPO UP and TEMPO DOWN cancel each other.
@@ -476,33 +476,33 @@ Palette-variant sheet swaps driven by events: BRISTLING → `lucky_battle_rage`;
 ### Scripted battles, hook by hook
 Keyed by encounter id in `src/engine/battle/scripts/ch01.js` using the §8 hooks plus the extensions in *Engine extensions required*. Hooks return presentation events.
 
-**B-1 `alley_drone` — tutorial.** Vanguard Retrieval Drone vs. Lucky alone. Not `noFlee`, but BAIL is grayed "Not yet." Toon 0.
+**B-1 `alley_drone` — tutorial.** Vanguard Retrieval Drone vs. Lucky alone. Not `noFlee`, but BAIL is grayed "Not yet." Punk 0.
 - `onStart`: text "A Vanguard Retrieval Drone followed the pod."; tip toast "STRUM to attack. Hits put AMP in the tank."; only STRUM and TUNE lit in round 1. (Tip toasts are the onboarding window; see Window style.)
 - `onRound(2)`: `join` Phoenix (walks in from the right, trash bag); text "Phoenix swings the trash bag." (the comic line "Beats the day job." is said once, in CS-04); tip toast "RIFF spends AMP. Power Chord costs 3. Shared Aura is a SYNC."; all commands lit.
-- `onHpBelow(drone, 50)`: text "RETRIEVAL TARGET IS NONCOMPLIANT."; tip toast "The TOON meter is filling. Every level hits harder. At 25 you can make NOISE."
+- `onHpBelow(drone, 50)`: text "RETRIEVAL TARGET IS NONCOMPLIANT."; tip toast "The PUNK meter is filling. Every level hits harder. At 25 you can make NOISE."
 - `onDefeat(drone)`: text "It leaves a $2 severance check." Reward 8 XP, $2.
 - Tuning: Lucky L1 alone survives round 1 at 20–21/28 HP; the fight ends round 2–3.
 
-**B-9 `ep0_audition` — AUDITION.** WHRNNNG (64 px) and THUD-THUD (48 px) vs. Lucky, Phoenix, Brian, Ryan (`auto`, `minHp 1` — "the goo won't let him fall"). `noFlee`, Toon 0. Losable (all three controllables KO'd → Game Over).
-- `onStart` (no count-in: CS-11 counted it in on the map, and the eruption follows that count): `anim ryan drum` → `transform ryan → ryan_slimed` → `camera.shake 600` → `uiTear 1` (the HUD sits 3 px off for the whole fight) → `caption` "[Well. I guess my arms belong to the goo now.]". Ryan is Possessed: friendly fire possible, +8 Toon per action.
+**B-9 `ep0_audition` — AUDITION.** WHRNNNG (64 px) and THUD-THUD (48 px) vs. Lucky, Phoenix, Brian, Ryan (`auto`, `minHp 1` — "the goo won't let him fall"). `noFlee`, Punk 0. Losable (all three controllables KO'd → Game Over).
+- `onStart` (no count-in: CS-11 counted it in on the map, and the eruption follows that count): `anim ryan drum` → `transform ryan → ryan_slimed` → `camera.shake 600` → `uiTear 1` (the HUD sits 3 px off for the whole fight) → `caption` "[Well. I guess my arms belong to the goo now.]". Ryan is Possessed: friendly fire possible, +8 Punk per action.
 - `onRound(3)`: `caption` "[Tempo's good, though. Very steady.]"
 - `onRound(5)`: `caption` "[Ride cymbal sounds a bit tinny. Should probably buy a new one if I survive this.]"
 - `onRound(7)`: text "The song crashes to a halt." → `win`; earlier if both walls fall.
 - Tuning (simulated, 400 seeds a cell): the band is healed to full on the count-in, and the walls hit softly enough that the song is survived, not solved. A L3 party (the critical path) that only mashes STRUM and never heals wins 96 to 99% of the time and loses about one member on the way, usually Brian, which is fine and funny. L4 does not lose. L2 (the rushed case) wins 80 to 84% mashing and 95% playing well. The walls fall before the timer in about a third of L3 runs.
 - Reward: 50 XP fixed, $0. The Tinny Ride Cymbal stays on the kit; CS-17 gives it after Ryan quits.
 
-**`ep0_zerkel` — ZERKEL PIT.** One enemy, FOLDED ARMS (the front row: three punks with their arms crossed, 48 px, HP 240, weak to NOISE; "Checks Phone" and "Yawn" for small NOISE damage). Party: Lucky, Phoenix, Brian, Ryan (`auto`, Possessed). `noFlee`, Toon 0, count-in by Lucky, music `band_hunger` (the band's own song; They Came from the Sky is held for Chapter 12 and Monsters for Chapter 2), background `zerkel` (warm summer bands). **Cannot be lost:** a wipe or `onRound(8)` ends it in the band's favor and stands everyone back up at 1 HP.
+**`ep0_zerkel` — ZERKEL PIT.** One enemy, FOLDED ARMS (the front row: three punks with their arms crossed, 48 px, HP 240, weak to NOISE; "Checks Phone" and "Yawn" for small NOISE damage). Party: Lucky, Phoenix, Brian, Ryan (`auto`, Possessed). `noFlee`, Punk 0, count-in by Lucky, music `band_hunger` (the band's own song; They Came from the Sky is held for Chapter 12 and Monsters for Chapter 2), background `zerkel` (warm summer bands). **Cannot be lost:** a wipe or `onRound(8)` ends it in the band's favor and stands everyone back up at 1 HP.
 - `onStart`: text "Forty people in a parking lot. The front row has its arms folded." → `caption` "[Outside. No walls. Everyone can see the drummer.]"
 - `onRound(3)`: `caption` "[Nobody is looking at me. They are looking at the truck.]"
 - `onDefeat` (or the forced end): text "The arms come unfolded. People stay." → `caption` "[They stayed. Suspicious.]" → flag `zerkelWon`. The enemy's `ko` frame is hands in the air.
 - Reward: nothing. 0 XP and $0, so the chapter's level curve and money budget do not move. The hat pays a guitar pick and a drink ticket.
 
-**B-10 `ep0_rehearsal` — The Chorus.** One enemy, The Chorus (a pulsing speech balloon, HP 400, `minHp 1`: "The chorus repeats."). Party: Lucky, Phoenix, Brian, Ryan (`auto`, Possessed). `noFlee`, Toon 0. **Cannot be lost:** with Brian halving gains Toon 2 arrives around round 5 and the player feels the drag; if all controllables are KO'd, or at `onRound(8)`, the forced KRAAANG fires. Whoever is down when it fires stands back up at 1 HP (the chorus repeats; nobody leaves a rehearsal KO'd, so THE SET never opens on a band that is already out).
-- `onStart`: tip toast "Hit the chorus. Get to Toon 2."
+**B-10 `ep0_rehearsal` — The Chorus.** One enemy, The Chorus (a pulsing speech balloon, HP 400, `minHp 1`: "The chorus repeats."). Party: Lucky, Phoenix, Brian, Ryan (`auto`, Possessed). `noFlee`, Punk 0. **Cannot be lost:** with Brian halving gains Punk 2 arrives around round 5 and the player feels the drag; if all controllables are KO'd, or at `onRound(8)`, the forced KRAAANG fires. Whoever is down when it fires stands back up at 1 HP (the chorus repeats; nobody leaves a rehearsal KO'd, so THE SET never opens on a band that is already out).
+- `onStart`: tip toast "Hit the chorus. Get to Punk 2."
 - `onAction` = NOISE KRAAANG by anyone, or `onRound(8)` (text "Lucky and Phoenix's slime links up on its own." then a forced KRAAANG), or all controllables KO'd (same text): `anim word_kraaang swing` → `damage brian 1` (text "The G knocks over Brian's boutique iced coffee.") → `transform brian → brian_fried` → `status brian OUT OF TUNE` → text "Sparks." → `music null` (the music grinds to a halt) → `say brian` "I can't work like this! I hate this weird, creative shit! Can't we just play normal music?!" → `win`. The line is said here and nowhere else.
 - Reward 30 XP fixed, $0. CS-14 continues on the map.
 
-**B-11 `ep0_palmers_set` — THE SET.** Undercover Cop vs. Lucky, Phoenix, Ryan (`auto`, Pocket form: no friendly fire, Pocket Sync). `noFlee`, Toon starts at 25. Losable until the choice is put (from the question on, HP floors at 1).
+**B-11 `ep0_palmers_set` — THE SET.** Undercover Cop vs. Lucky, Phoenix, Ryan (`auto`, Pocket form: no friendly fire, Pocket Sync). `noFlee`, Punk starts at 25. Losable until the choice is put (from the question on, HP floors at 1).
 - `onStart`: `status cop ON HOLD (2)`. (The cop's "Dispatch" line is said once, in CS-16.)
 - `onAction` (first party STRUM or SYNC): text "The first power chord blows the front row's hair back." → `anim cop mohawk_off` → text "It lands in a stranger's beer. The stranger says 'whoa, man.'" → `caption` "[No obnoxious guitar solos. Just pure, unadulterated rhythm. The slime is pulsating in 7/8 time. I can work with this.]"
 - `onRound(3)`: `spawn` Backup Cop ×2; text "Backup. Also in leather jackets. Also with price tags."
@@ -519,10 +519,10 @@ Keyed by encounter id in `src/engine/battle/scripts/ch01.js` using the §8 hooks
 ## Party & progression
 
 ### Characters
-**Lucky** — laser guitar (HIGH), vocals (NOISE). Glass cannon, best crit, best Toon synergy. Permanent.
+**Lucky** — laser guitar (HIGH), vocals (NOISE). Glass cannon, best crit, best Punk synergy. Permanent.
 **Phoenix** — bass (LOW); trash bag (PHYS) until the apartment. Tank and analyst: highest DEF, the scan riff, the only Sync partner in the slice. Permanent.
 **Brian** — guitar (HIGH), temporary, fixed L3, coffee shop → ultimatum. His kit is a sabotage (below). Never levels.
-**Ryan** — drums (NOISE/PHYS), temporary, fixed L4, audition → rubble, **never controlled** (`auto`). Forms: `ryan` (human, map), `ryan_slimed` (Possessed, AUDITION and The Chorus: friendly fire, `minHp 1`, +8 Toon per action, square captions), `ryan_pocket_purple` (Pocket, THE SET: no friendly fire, Pocket Sync), `ryan_eternity` (64 px, scripted finisher).
+**Ryan** — drums (NOISE/PHYS), temporary, fixed L4, audition → rubble, **never controlled** (`auto`). Forms: `ryan` (human, map), `ryan_slimed` (Possessed, AUDITION and The Chorus: friendly fire, `minHp 1`, +8 Punk per action, square captions), `ryan_pocket_purple` (Pocket, THE SET: no friendly fire, Pocket Sync), `ryan_eternity` (64 px, scripted finisher).
 **Bajonka** — never in the party; the save point from the alley on.
 
 ### Stats (base, before equipment)
@@ -559,26 +559,26 @@ Budget: critical path = drone 8 + the two chokepoint hub fights (Slush 8 + Scoot
 | Lucky | 5 | Headache | 7 | NOISE | 150 | All, 30% OUT OF TUNE. (MIGRAINE is Lucky's ultimate, learned in Chapter 11; one riff in a rehearsal room is a headache.) |
 | Lucky | 7 | Bristle | 4 | — | — | Self BRISTLING 3. |
 | Phoenix | 1 | Root Note | 3 | LOW | 130 | Single, 30% TEMPO DOWN. |
-| Phoenix | 2 | My Brain Thinks | 2 | — | — | Scan: HP, weak, resist, flavor line. +5 Toon. |
+| Phoenix | 2 | My Brain Thinks | 2 | — | — | Scan: HP, weak, resist, flavor line. +5 Punk. |
 | Phoenix | 3 | Deadpan | 4 | — | — | Ally DEF +50% for 3, cures DAZED. |
 | Phoenix | 4 | Drone Note | 5 | LOW | 90 | All, 40% TEMPO DOWN. |
 | Phoenix | 6 | Rent Is Due | 6 | LOW | 200 | Single; also costs $1. |
 | Brian | — | Sterile Chord | 0 | HIGH | 120 | Single, always hits, never crits. |
 | Brian | — | Turn the Bass Down | 2 | — | — | Phoenix ATK −25% for 3; Brian ATK +25%. |
 | Brian | — | Tube Screamer | 5 | HIGH | 170 | Single; 30% "ground hum" hits a random ally for half instead. |
-| Brian | — | Normal Music | 0 | — | — | Toon to 0; heals Brian 50%. |
+| Brian | — | Normal Music | 0 | — | — | Punk to 0; heals Brian 50%. |
 | Ryan Possessed | — | Blast Beat | — | NOISE | 130 | All enemies. Weight 4. |
 | Ryan Possessed | — | Fill | — | PHYS | 140 | Random target; 20% a party member. Weight 3. |
 | Ryan Possessed | — | Tinny Ride | — | NOISE | 90 | Single, 50% DEAF. Weight 2. |
 | Ryan Pocket | — | Seven-Eight | — | NOISE | 150 | All enemies. Weight 4. |
 | Ryan Pocket | — | Kick | — | PHYS | 160 | Highest-ATK enemy. Weight 3. |
-| Ryan Pocket | — | Pocket | — | NOISE | 200 | Sync with Lucky at Toon ≥ 50. Weight 5. |
+| Ryan Pocket | — | Pocket | — | NOISE | 200 | Sync with Lucky at Punk ≥ 50. Weight 5. |
 
 Syncs (Shared Aura, Low-End Theory, Wall of Sound, Pocket) are in `riffs.json` with `"sync": ["lucky","phoenix"]`; NOISE words (POP!, KRAAANG, KRATHOOM, DOOM, CRACK, THUD) are in the same file with `"toonCost"`. Total 24 riff entries.
 
 ### Brian, the deliberately bad temp member
 - **$2,000 Pedalboard** (locked, RIG slot): hit 100, crit 0.
-- **Market Alignment**: Toon gains halved while he is in the party; the TOON label turns beige.
+- **Market Alignment**: Punk gains halved while he is in the party; the PUNK label turns beige.
 - **Buzzkill**: 20% per round (never round 1) he ignores the command and complains, losing the turn. Six lines rotate: "Can we turn the bass down?", "Do we really need the stickers?", "Is this in a weird time signature?", "My coffee's getting warm.", "Can we play something people know?", "I've got a thing at nine."
 - No SYNC, no NOISE ("Brian hates this"). Tube Screamer is his one big hit and self-sabotages 30% of the time.
 - The upside, so the loss registers a little: Sterile Chord never misses (it matters against SPD-10 scooters) and he is the fastest member until Ryan. He leaves the **Fried Pedalboard**: sell it for $11 or wear it (ATK +4, 15% self OUT OF TUNE per RIFF). That choice is all he leaves behind.
@@ -587,8 +587,8 @@ Syncs (Shared Aura, Low-End Theory, Wall of Sound, Pocket) are in `riffs.json` w
 | Form | Sheet (battle) | When | Rules |
 |---|---|---|---|
 | Human | `ryan` (map only) | hallway, Room 4 setup, garage | Not in battle. |
-| Possessed | `ryan_slimed` 32×32 | AUDITION, The Chorus | `auto`, `minHp 1`, friendly fire (Fill 20%), +8 Toon per action, square captions. |
-| Pocket | `ryan_pocket_purple` 32×32 | THE SET from the start; palette darkens at `eternityArmed` | `auto`, no friendly fire, Pocket Sync with Lucky at Toon ≥ 50. |
+| Possessed | `ryan_slimed` 32×32 | AUDITION, The Chorus | `auto`, `minHp 1`, friendly fire (Fill 20%), +8 Punk per action, square captions. |
+| Pocket | `ryan_pocket_purple` 32×32 | THE SET from the start; palette darkens at `eternityArmed` | `auto`, no friendly fire, Pocket Sync with Lucky at Punk ≥ 50. |
 | The Eternity | `ryan_eternity` 64×64 | THE SET finisher | Scripted only; DOOM / CRACK / THUD; input locked. |
 
 ## Enemies & bosses
@@ -654,7 +654,7 @@ Key items (never sold, never used from the menu): Flyer (blank, until posted), B
 | Spiky Slime Sunglasses | wear | Lucky | LCK +2, immune DAZED | — | freefall |
 | Hoodie | wear | Phoenix | DEF +1 | — | start |
 | Earplugs | wear | any | immune DEAF | 10 | pawn |
-| Band Sticker | sticker (goes on the instrument) | any | +1 Toon per action | 6 | pawn |
+| Band Sticker | sticker (goes on the instrument) | any | +1 Punk per action | 6 | pawn |
 | Price-Tag Leather Jacket | wear | any | DEF +4; sells $20 | — | cop drop |
 | $2,000 Pedalboard / Flannel | rig / wear | Brian / Ryan | hit 100 crit 0 / DEF +3; locked | — | fixed |
 
@@ -688,7 +688,7 @@ All coordinates are absolute screen pixels on the 256×224 canvas; frame counts 
 
 **Bajonka's windows** (save, contract, flyer): the flat window with a clipboard-clip sprite (16×8, `clip`) centered on the top edge and the inner rule in tan `#e8c890`.
 
-**The onboarding window** (`window: "tip"` on a `say`; `tip` on a `give`; `{ tip: true }` on a battle toast): the flat window with the inner rule in beige `#e8c890` and the text in the same beige; no tag, no portrait, no blips. It is the Vanguard's onboarding, the TOON label's beige when Brian is in the band. Every tutorial and how-to line in the chapter uses it: the pod-bay TIP, the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, and the freefall's X: SKIP. Characters' lines never do, even when they teach something (Phoenix's "Your color's doing a thing." stays white). See the bible, "Lucky and the fourth wall".
+**The onboarding window** (`window: "tip"` on a `say`; `tip` on a `give`; `{ tip: true }` on a battle toast): the flat window with the inner rule in beige `#e8c890` and the text in the same beige; no tag, no portrait, no blips. It is the Vanguard's onboarding, the PUNK label's beige when Brian is in the band. Every tutorial and how-to line in the chapter uses it: the pod-bay TIP, the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, and the freefall's X: SKIP. Characters' lines never do, even when they teach something (Phoenix's "Your color's doing a thing." stays white). See the bible, "Lucky and the fourth wall".
 
 ### Text
 Typewriter 1 char / 30 ms (fast 15, slow 60, instant 0; the player's choice in `smfos.settings`). `text_blip` on every second printable char, pitched per speaker: Lucky C6, Phoenix G5, Brian E5 (50% duty), Dad A3 (12.5% duty buzz), narrator silent, Ryan's captions silent. Punctuation pauses: comma 80 ms, period/!/? 180 ms, ellipsis 300 ms. `confirm` finishes the page, then advances; an 8×8 bouncing triangle (`arrow_more`) at (238, 206) marks "more". Markup per §5.1: `{shake}` jitters each glyph ±1 px every 4 frames; `{color:pink}` etc. use the theme palette; **[EXT]** `{var:name}`.
@@ -714,8 +714,8 @@ The map stays behind it under a dark sheet. Everything fits one frame (`src/ui/M
 
 ```
 y   0 ┌──────────────────────────────────────────────────────┐
-y   4 │ SETLIST strip x8..136 y4..12 (8×8 icons, 8 px pitch)  TOON 2  (text x152 y4)
-y  14 │ [enemy name window x8..136 (to x144 for a 15-column name) y16..32, while targeting]   TOON bar x152..248 y14..22 (4 × 24 px segs)
+y   4 │ SETLIST strip x8..136 y4..12 (8×8 icons, 8 px pitch)  PUNK 2  (text x152 y4)
+y  14 │ [enemy name window x8..136 (to x144 for a 15-column name) y16..32, while targeting]   PUNK bar x152..248 y14..22 (4 × 24 px segs)
 y  13 │ [note under the SETLIST, small type: one row to 13 characters, else its label over its value]
       │ [an announced list of moves under the note, one a row]
       │ [an enemy's bar 82×21 under the note, x8; a second one, or the first when a list is up, at x166 y25]
@@ -740,17 +740,17 @@ y 160 ├──────────────────────┬�
 y 216 └──────────────────────┴───────────────────────────────┘
 ```
 
-Command window line height 16 (three rows), status window 12. The active character steps 8 px downstage, toward the audience, and their name turns yellow in the status window. Targeting: the hand cursor (8×8) sits 4 px left of the target, level with the middle of its sprite, so it never lands on the stage lip; the enemy-name window appears for the duration. The RIFF submenu opens as a window x 8..184, y 24..84 over the stage, so the audience stays in view, 2 columns, AMP cost right-aligned, SYNC entries below a divider rule with their gray reason. The NOISE submenu is the same window listing POP! / KRAAANG / KRATHOOM / ??? with Toon cost. The status window holds three things a row and leaves 8 px clear inside its edges: the name, HP now, and AMP in blue. Max HP is on the pause menu's Status page. A hurt member's HP has a bar under it, and under a quarter the number and the bar are pink. KO'd rows gray out. Status icons (8×8) are over the band's heads on the stage and nowhere else. No label is cut mid-word: the scan window gives WEAK and RES a row each when they do not share one, SET BREAK wraps a long drop name, and the EQUIP rows and every hint window (up to three rows) carry the full name and description of what is on. The Eternity (64×64) towers over the riser, centred on x 160 with its feet on the front line. The background runs full-screen behind everything; the bottom windows cover y 160..216, leaving an 8 px strip of background below them (y 216..224) — Earthbound's backgrounds bleed under the HUD.
+Command window line height 16 (three rows), status window 12. The active character steps 8 px downstage, toward the audience, and their name turns yellow in the status window. Targeting: the hand cursor (8×8) sits 4 px left of the target, level with the middle of its sprite, so it never lands on the stage lip; the enemy-name window appears for the duration. The RIFF submenu opens as a window x 8..184, y 24..84 over the stage, so the audience stays in view, 2 columns, AMP cost right-aligned, SYNC entries below a divider rule with their gray reason. The NOISE submenu is the same window listing POP! / KRAAANG / KRATHOOM / ??? with Punk cost. The status window holds three things a row and leaves 8 px clear inside its edges: the name, HP now, and AMP in blue. Max HP is on the pause menu's Status page. A hurt member's HP has a bar under it, and under a quarter the number and the bar are pink. KO'd rows gray out. Status icons (8×8) are over the band's heads on the stage and nowhere else. No label is cut mid-word: the scan window gives WEAK and RES a row each when they do not share one, SET BREAK wraps a long drop name, and the EQUIP rows and every hint window (up to three rows) carry the full name and description of what is on. The Eternity (64×64) towers over the riser, centred on x 160 with its feet on the front line. The background runs full-screen behind everything; the bottom windows cover y 160..216, leaving an 8 px strip of background below them (y 216..224) — Earthbound's backgrounds bleed under the HUD.
 
 **Count-in.** After the transition, digits 1-2-3-4 (16×16 `count_*` from the UI atlas) slam onto screen center at 180 BPM with `count_click` on each; the song starts on the downbeat after "4". For the band fights the count is Lucky's voice line "One, two, three, four!" in the dialogue box with `{speed:instant}` and the same clicks.
 
-**Damage digits:** 8 px font, white; rise 10 px over 10 frames, fall 4 px over 4, hold 20, vanish. Crits yellow with a 2 px shake on the target and `crit`. Heals green. "MISS" slides 6 px right. Every hit also spawns a POW / THWAP / BONK word sprite (from the SFX-word atlas) at the impact point, drawn 1 frame per Toon Level larger in jitter (0 px at Toon 0, ±1 at Toon 2, ±2 at Toon 3).
+**Damage digits:** 8 px font, white; rise 10 px over 10 frames, fall 4 px over 4, hold 20, vanish. Crits yellow with a 2 px shake on the target and `crit`. Heals green. "MISS" slides 6 px right. Every hit also spawns a POW / THWAP / BONK word sprite (from the SFX-word atlas) at the impact point, drawn 1 frame per Punk Level larger in jitter (0 px at Punk 0, ±1 at Punk 2, ±2 at Punk 3).
 
 **Enemy hit flash:** `setTint(0xffffff).setTintMode(FILL)` 4 frames, then 2 frames of 2 px horizontal jitter. Enemy KO: 8-frame horizontal slice dissolve (RenderTexture split into 4 strips sliding alternately off) with `ko`. Party KO: the `ko` frame (Lucky: a puddle). Victory: "SET BREAK" strip at y 144 listing XP / $ / items, then level-up lines; `victory` sting.
 
-### Toon Level → effect table
+### Toon Level (scenes) and Punk level (battle) → effect table
 
-| Toon | Map / cutscene | Battle background | Battle HUD | Audio |
+| Toon / Punk | Map / cutscene | Battle background | Battle HUD | Audio |
 |---|---|---|---|---|
 | 0 | Plain windows, no camera effects. | Static pattern. | Normal. | — |
 | 1 | Emotes, portraits, 1 px shakes. | Static pattern, light shake on hits. | `+15%` over the meter; crit +3%, dmg +15%. Rubber bodies. | — |
@@ -795,7 +795,7 @@ Each background is a 64×64 or 128×128 pattern generated at boot into a CanvasT
 | `rooftops` | water towers and chimneys at dusk, the billboard glowing behind | the billboard flickers, windows blink | over the rooftops |
 | `alley` | brick and slush hatch | as `street`, darker | the drone |
 | `room4` | overlapping sticker shapes, two layers | layer A scrolls right 1 px/frame; layer B (dots) up-left at 50% alpha | AUDITION, The Chorus |
-| `palmers` | beer-sign script shapes on black | palette cycles 6 neon hues at 8 fps; strip-wave amplitude = Toon Level px | THE SET |
+| `palmers` | beer-sign script shapes on black | palette cycles 6 neon hues at 8 fps; strip-wave amplitude = Punk Level px | THE SET |
 | `palmers_roof_peel` | `palmers` with the top 48 px replaced by a starfield | as `palmers` | after CRACK |
 | `black_hole` | concentric rings, 8 purples | cycle inward 1 index / 5 frames; no scroll | THE ETERNITY |
 
@@ -837,7 +837,7 @@ Frame 0 is the start of Ryan's first turn after `eternityArmed`. `pocket` (7/8, 
 
 | Frames | Camera / screen | Sprites & BG | HUD | Audio |
 |---|---|---|---|---|
-| 0–19 | Hold. | Ryan (`ryan_pocket_purple`) idle. | TOON meter segments flash white in sequence 0→3 (5 frames each), then the bar fills to 100 (`meter 100`). | `pocket` continues. |
+| 0–19 | Hold. | Ryan (`ryan_pocket_purple`) idle. | PUNK meter segments flash white in sequence 0→3 (5 frames each), then the bar fills to 100 (`meter 100`). | `pocket` continues. |
 | 20–59 | Caption [I am not trapped in the goo. The goo is trapped in the pocket.] appears instantly. | Everything else freezes mid-frame (anims paused). | Command window closes (4-frame vertical collapse). | Music drops to triangle + kick only (pulse channels to volume 0). |
 | 60–119 | Pan 100 px left and 24 px up over 60 frames (4 px/frame for 20 frames, then 1 px/frame; x and y scheduled separately) so the kit's center (228, 120) lands at screen center (128, 96). | Slime drip particles (6-frame, 3 per second) reverse direction and rise. | Status window slides down off-screen (56 px over 20 frames). | Kick doubles (every eighth). |
 | 120–179 | White flash 6 frames at 120. 2 px shake 120–179. | `transform ryan → ryan_eternity` (64×64) frame 0, centered where the kit was; background swaps `palmers` → `black_hole`. | Message strip reads "RHYTHM"; border rule → `#a050c0`. | Hard cut to `rhythm_achieved` (7/8, 60 BPM doom); the first hit is the lowest triangle note with a 400 ms pitch fall. |
@@ -889,7 +889,7 @@ Four channels: pulse1, pulse2, triangle, noise (§7). Punk cues keep pulse1 on t
 | `four_dollars` | AUDITION | 196, 4/4 | blistering | the fastest cue; pulse1 downstrokes 8ths, pulse2 screamed line (`!` accents), triangle 8ths, noise kick every 8th with snare 2/4 and a fill every 4 bars with too many notes for the channels (the arm smear). |
 | `battle` | Street fights | 190, 4/4 | fight | 2-bar riff, half-time chorus; opens on four stick clicks. |
 | `six_inch_stage` | Palmer's interior (and the hub outside at night, pulse2 muted) | 140, 4/4 | jukebox | a different band on the house system: pulse2 melody, muted on the exterior. |
-| `pocket` | THE SET | 182, 7/8 | locked-in | 7/8 riff (3+2+2): pulse1 `E3! . E3 . G3! . A3` style, triangle doubles, noise k on 1 and 4, s on 6; a fill every 4 bars. Pulse2 harmony enters at Toon 2; a detuned saw double at Toon 3. |
+| `pocket` | THE SET | 182, 7/8 | locked-in | 7/8 riff (3+2+2): pulse1 `E3! . E3 . G3! . A3` style, triangle doubles, noise k on 1 and 4, s on 6; a fill every 4 bars. Pulse2 harmony enters at Punk 2; a detuned saw double at Punk 3. |
 | `rhythm_achieved` | THE ETERNITY (20 s, no loop) | 60, 7/8 | doom | half-time: triangle on the lowest notes (`E2`, `D2`, `C2` with `~` falls), pulse1 detuned drone pair, pulse2 silent, noise open hat every beat, kick on 1 with a 100 ms noise swell. Every downbeat is a camera shake. |
 | `plaster_dust` | Rubble | 70, 4/4 | hollow | triangle alone, the `pocket` riff at a quarter speed, no drums. Stops on "I quit." and does not resume. |
 | `win_sting` | Victory (2 s) | 180 | sting | pulse chord stab ×3 ascending + cymbal; `level_up` arpeggio follows when earned. |
@@ -1022,7 +1022,7 @@ Lucky: `lucky` (neutral), `lucky_grin`, `lucky_rage`, `lucky_deflated`, `lucky_b
 - Battle backgrounds are procedural (see UI); the `sky` TileSprite for the freefall is a 64×64 generated texture.
 
 ### UI atlas (`tools/ui/ui.txt`)
-Shipped: `win_tl/t/tr/l/c/r/bl/b/br`, `cursor`, `arrow_more`, `meter_on/off` (4×8), `icon_ko`, `icon_poison`, `icon_dazed`. Add: `ffwin_*` (9 pieces, blue gradient, 4×4), `tornwin_*` (9 pieces, torn edges), `capwin_*` (9 pieces, inverted), `clip` (16×8), `cursor_down` (8×8), `meter_pink/green/purple/black` (4×8 segment fills by Toon Level), `beat_lamp_on/off` (4×4), `setlist_lucky/phoenix/brian/ryan/enemy/auto` (8×8), `emote_bang/question/dots/note/heart/zzz` (8×8), `count_1..4` (16×16), `logo_S/L/I/M/E/O/N/T/R` (16×16), `tape` (16×8), `swatch_frame` (10×10), status icons `icon_deaf/outoftune/tempo_down/tempo_up/bristling/slimed/baked/onhold` (8×8), `pocket_lock` (8×8, the AUTO padlock).
+Shipped: `win_tl/t/tr/l/c/r/bl/b/br`, `cursor`, `arrow_more`, `meter_on/off` (4×8), `icon_ko`, `icon_poison`, `icon_dazed`. Add: `ffwin_*` (9 pieces, blue gradient, 4×4), `tornwin_*` (9 pieces, torn edges), `capwin_*` (9 pieces, inverted), `clip` (16×8), `cursor_down` (8×8), `meter_pink/green/purple/black` (4×8 segment fills by Punk Level), `beat_lamp_on/off` (4×4), `setlist_lucky/phoenix/brian/ryan/enemy/auto` (8×8), `emote_bang/question/dots/note/heart/zzz` (8×8), `count_1..4` (16×16), `logo_S/L/I/M/E/O/N/T/R` (16×16), `tape` (16×8), `swatch_frame` (10×10), status icons `icon_deaf/outoftune/tempo_down/tempo_up/bristling/slimed/baked/onhold` (8×8), `pocket_lock` (8×8, the AUTO padlock).
 
 ### Songs (19) and SFX (40)
 As listed under Audio. Twelve songs are shipped (`title`, `snow`, `battle`, `dental_plan`, `flying_squirrel`, `pothole`, `unpaid_bills`, `ask_the_universe`, `northern_garage`, `west_bank`, `normal_music`, `sticker_hallway`); to write: `four_dollars`, `six_inch_stage`, `pocket`, `rhythm_achieved`, `plaster_dust`, `win_sting`, `game_over`.
@@ -1097,7 +1097,7 @@ Tests: `tests/battle.test.mjs` must cover E1–E5 (each scripted battle end to e
 Each contradiction between the three proposals (S = `design_systems.md`, L = `design_levels.md`, F = `design_feel.md`) and the comic/story bibles, the decision, and why.
 
 1. **Party side.** L put the party on the left, S and F on the right. **Decision (Lucky's): the party on the stage at the top, the enemies in the audience below.** Every fight is a gig. The HUD windows stay at the bottom, under the audience, and the submenus open over the stage so the enemies stay in view.
-2. **The shared meter's name and rules.** S: a 0–100 TOON meter with NOISE words; F: a 16-segment "Pocket gauge" filled by on-beat confirms in band fights only; L: a "POCKET gauge" filled by every party action. **Decision: one mechanic, one name — the TOON meter** with S's fill table, costs and NOISE words. The band-fight thresholds (the tear, Ryan's Pocket form, The Eternity) are `onToon(level)` hooks on the same bar; "Pocket" survives only as Ryan's form and Sync name. F's on-beat input bonus is cut (it made the slice a rhythm game and needed sequencer-to-HUD timing); the beat lamp stays as a cosmetic, cuttable detail. S's numbers were simulated; the others were not.
+2. **The shared meter's name and rules.** S: a 0–100 PUNK meter with NOISE words; F: a 16-segment "Pocket gauge" filled by on-beat confirms in band fights only; L: a "POCKET gauge" filled by every party action. **Decision: one mechanic, one name — the PUNK meter** with S's fill table, costs and NOISE words. The band-fight thresholds (the tear, Ryan's Pocket form, The Eternity) are `onToon(level)` hooks on the same bar; "Pocket" survives only as Ryan's form and Sync name. F's on-beat input bonus is cut (it made the slice a rhythm game and needed sequencer-to-HUD timing); the beat lamp stays as a cosmetic, cuttable detail. S's numbers were simulated; the others were not.
 3. **Where Bajonka saves.** L: she is a save point everywhere from the alley on ("already everywhere before she's introduced"); S and F: from City Sound on; F: no autosave. **Decision (Lucky's): she saves from the alley on, and a scene there introduces her** as Lucky's dog, the manager, the save point and the battle command (CS-04b). The hallway keeps the comic's clipboard gag, for Ryan. **Autosaves** (S) stay, so a hub death does not replay the pod bay, and each one says where it went. L's `saveCount` → contract-pages gag is kept.
 4. **Battle list and count.** S: 11 tuned encounters (8 street + 3 scripted); L: ~10 street fights (drones, Intern, Scooter, night cop duos) + 3; F: ~12. **Decision: S's 11**, because they were tuned by simulation against the XP table and the stat growth. L's Intern is folded into S's Demographic Analyst (same joke; F's intern art description applies); L's night cop duos are cut (cops are saved for Palmer's) in favor of S's night Analyst Duo and Goose Pair; L's night dressing is kept.
 5. **Brian's join.** L: outside the café, triggered by leaving, with a three-way flyer-text choice; S: inside the café, Brian already reading the flyer; F: Brian at a window table. **Decision: inside the café** — Phoenix's flyer goes up with L's three-way text choice, then Brian stands up from F's window table on the way out and answers by `vars.flyerText` (L's lines). The "stickers / turn the bass down / I'm not a 'man,' Brian" exchange plays once, in Room 4 at ONE MONTH LATER, where the comic has it: it needs Lucky's amp and a bass in the room. The café is only where Brian is met.
@@ -1105,11 +1105,11 @@ Each contradiction between the three proposals (S = `design_systems.md`, L = `de
 7. **Palmer's as Phoenix's workplace.** Comic page 3 puts the alley behind the dive bar with Phoenix on trash duty; L makes it explicit. **Decision: yes** — "Where I work. Yes. My brain thinks this is fine." and the bartender's "Phoenix, you're not on tonight."
 8. **Freefall scope.** S: 20 s steering; L: ~55 s; F: 90 s max. **Decision: 24 s, steerable, skippable after 8 s, five billboards, no fail state**, with F's rendering notes. S's "glitch 3+ ⇒ tutorial at Toon 1" bonus is cut (it coupled the minigame to battle tuning). Fallback stays a 12 s cutscene.
 9. **Dialogue box style.** F's Earthbound-flat zine window with the mood-colored inner rule; the FF blue gradient only for Dad (and future Vanguard voices); Ryan's inverted caption window. S and L had no opinion beyond §12.2. **Decision: F's**, at §12.2 geometry.
-10. **Resource names.** S: HP / AMP / TOON, commands STRUM / RIFF / NOISE / ITEM / TUNE / BAIL; L: ATTACK / RIFF / ITEM / HOLD / BAIL with a POCKET gauge; F: STRUM / RIFF / TUNE / ITEM / BAIL with TUNE +2 AMP. **Decision: S's six commands and names**; TUNE gives +4 AMP (S's simulation) not +2.
+10. **Resource names.** S: HP / AMP / PUNK, commands STRUM / RIFF / NOISE / ITEM / TUNE / BAIL; L: ATTACK / RIFF / ITEM / HOLD / BAIL with a POCKET gauge; F: STRUM / RIFF / TUNE / ITEM / BAIL with TUNE +2 AMP. **Decision: S's six commands and names**; TUNE gives +4 AMP (S's simulation) not +2.
 11. **XP table and levels.** S: L1–8, cumulative 0/10/24/48/85/135/200/275 with a full stat table; L and F: "levels 1→6" with no numbers; the shipped `characters.json` has a 20-entry placeholder table. **Decision: S's table and stats** — they are the only tuned numbers — and the data file is updated to them (its L1 stats and growth change too).
-12. **What happens on a loss in scripted fights.** S: AUDITION and THE SET losable, Chorus not addressed; L: THE SET cannot be lost ("a full-party KO just makes the rest a drum solo"); F: THE SET is an unstoppable scripted win. **Decision:** AUDITION losable (it is the first boss and the items exist for it); The Chorus **cannot** be lost (a wipe fires the KRAAANG); THE SET losable **until `eternityArmed`** (Toon 3 or round 6), unlosable after. Losses go to Game Over → Continue from the last save, which is at most one set piece back.
+12. **What happens on a loss in scripted fights.** S: AUDITION and THE SET losable, Chorus not addressed; L: THE SET cannot be lost ("a full-party KO just makes the rest a drum solo"); F: THE SET is an unstoppable scripted win. **Decision:** AUDITION losable (it is the first boss and the items exist for it); The Chorus **cannot** be lost (a wipe fires the KRAAANG); THE SET losable **until `eternityArmed`** (Punk 3 or round 6), unlosable after. Losses go to Game Over → Continue from the last save, which is at most one set piece back.
 13. **The quit choice.** L: RAGE / PLEAD / JOKE, every branch "Yep."; F: the same plus PLEAD swapping Lucky to deflated for the walk; `story_setpiece.md`: "three responses, all magenta, all wrong". **Decision: L's three choices, F's deflated walk on PLEAD**, no mechanical consequence in the slice, `vars.quitResponse` stored for Chapter 2. The branch exists to make the player pick a wrong answer; that is the scene.
-14. **Toon 4 trigger.** S: `onToon(3)` or round 6; L: a 100% gauge; F: Pocket segment 16; `story_setpiece.md`/`story_structure.md`: a LET GO choice for Ryan. **Decision: S's** (deterministic backstop; the player never controls Ryan, so no LET GO prompt — the player's inputs raise the meter, which is the same choice without a menu).
+14. **Punk 4 trigger.** S: `onToon(3)` or round 6; L: a 100% gauge; F: Pocket segment 16; `story_setpiece.md`/`story_structure.md`: a LET GO choice for Ryan. **Decision: S's** (deterministic backstop; the player never controls Ryan, so no LET GO prompt — the player's inputs raise the meter, which is the same choice without a menu).
 15. **AUDITION length and enemies.** S: 7 rounds, WHRNNNG 64 px + THUD-THUD 48 px; L: 6 rounds, THUD-THUD ×2; F: 8 rounds, regenerating walls. **Decision: S's 7 rounds and roster** (simulated); captions at onStart, round 3 and round 5 (S) rather than 1/3/5 (L) or 2/5/7 (F).
 16. **THE SET's enemies.** S: Cop + Backup ×2; L: Cop + CROWD HOSTILITY mood enemy + Riot Cop ×2; F: Cop + Officer Khaki ×2 + a crowd-hostility loss gauge. **Decision: S's** — the crowd is the background strip and the scatter sequence, not a combatant; a second loss condition on top of a short fight was not worth a system.
 17. **Ryan's battle sprite size.** F: 48×48 possessed sheet at the kit; S: 32×32. **Decision: 32×32** `ryan_slimed` in party slot 3 with the kit as a separate 32×32 object behind him, so the party sheet convention holds; the Eternity stays 64×64 (the splash page).

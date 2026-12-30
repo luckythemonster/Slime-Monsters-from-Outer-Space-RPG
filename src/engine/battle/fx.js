@@ -36,7 +36,7 @@ export function recipeFor(data, ev, actor) {
 }
 
 /**
- * What an action turns into at a Toon level: the higher the meter, the less the room behaves. A STRUM is replaced by
+ * What an action turns into at a Punk level: the higher the meter, the less the room behaves. A STRUM is replaced by
  * the player's own bit for that level. Everything else keeps its recipe and gets something silly before and after it.
  * @param {object} data battlefx.json (`toon`)
  * @param {{kind: string, id?: string, quiet?: boolean, toon?: number}} ev
