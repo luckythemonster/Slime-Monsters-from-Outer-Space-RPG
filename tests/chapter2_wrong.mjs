@@ -115,6 +115,7 @@ async function main() {
       const s = window.__slime;
       s.autoAdvance(false);
       await s.loadSave(o.save);
+      s.state.slot = 1; // these games are on page 1, the way a loaded one is
       const st = s.state;
       if (o.four) for (const id of ['diego', 'warner']) if (!st.party.has(id)) s.addParty(id);
       for (const m of st.party.members) {

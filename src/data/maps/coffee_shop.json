@@ -127,7 +127,8 @@
       "type": "object",
       "x": 16,
       "y": 2,
-      "script": "npc_cafe_corkboard"
+      "script": "npc_cafe_corkboard",
+      "marker": "inventory.has('flyer_blank') && !flags.flyerPosted"
     },
     {
       "id": "bathroom",

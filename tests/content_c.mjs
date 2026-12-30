@@ -215,6 +215,7 @@ async function main() {
 
     // --- new game + the flag spine up to the chosen stage --------------------------------------
     await ev(() => window.__slime.newGame());
+    await ev(() => { window.__slime.state.slot = 1; }); // these games are on page 1, the way a loaded one is
     await ev(() => { window.__slime.textInstant(true); window.__slime.autoAdvance(true); window.__slime.chooseIndex = 0; });
     await waitIdle();
     await ev((stage) => {

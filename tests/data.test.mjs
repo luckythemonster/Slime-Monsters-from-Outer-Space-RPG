@@ -580,6 +580,10 @@ group('maps', (check) => {
       if (e.condition) {
         try { tokenize(e.condition); } catch (err) { check(false, `map ${id}/${e.id}: condition parse: ${err.message}`); }
       }
+      if (e.marker !== undefined) {
+        check(e.type === 'object' && !!e.script, `map ${id}/${e.id}: a marker stands over an object with a script`);
+        try { tokenize(e.marker); } catch (err) { check(false, `map ${id}/${e.id}: marker parse: ${err.message}`); }
+      }
     }
   }
 });

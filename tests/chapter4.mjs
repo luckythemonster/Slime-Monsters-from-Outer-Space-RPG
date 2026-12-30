@@ -161,7 +161,7 @@ async function main() {
     const FROM_MID = !!process.env.CH4_FROM_MID;
     if (FROM_MID) {
       const midFix = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch04_mid.json'), 'utf8'));
-      await ev(async (o) => { await window.__slime.loadSave(o); }, midFix);
+      await ev(async (o) => { await window.__slime.loadSave(o); window.__slime.state.slot = 1; }, midFix);
       p = await driveIdle('from the midpoint fixture');
       notes.push('CH4_FROM_MID: part one skipped');
     } else {

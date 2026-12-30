@@ -135,6 +135,7 @@ async function main() {
     await page.goto(url, { waitUntil: 'load', timeout: READY_TIMEOUT_MS });
     await waitFn(() => window.__slime && window.__slime.isReady, null, READY_TIMEOUT_MS);
     await ev(() => window.__slime.newGame());
+    await ev(() => { window.__slime.state.slot = 1; }); // these games are on page 1, the way a loaded one is
     await ev(() => { window.__slime.textInstant(true); window.__slime.autoAdvance(true); });
     await waitIdle();
 

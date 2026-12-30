@@ -293,6 +293,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
   const pickFor = (m) => {
     const head = uiPlan[0];
     if (head && head.match(m.labels)) { uiPlan.shift(); return typeof head.pick === 'function' ? head.pick(m.labels) : head.pick; }
+    if (/^WRITE OVER PAGE/.test(m.labels[0])) return m.labels.indexOf('YES');
     return defaultPick(m.labels, m);
   };
   /** Every menu the driver answered: { labels, pick } (a gray row that could not be picked shows up here). */

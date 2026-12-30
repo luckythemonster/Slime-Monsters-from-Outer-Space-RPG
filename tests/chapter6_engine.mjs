@@ -60,7 +60,7 @@ async function main() {
     while (Date.now() - t0 < timeout) { last = await x(); if (pred(last)) return last; await sleep(every); }
     throw new Error(`timeout: ${label}; last=${JSON.stringify(last)}`);
   };
-  const load = async (over) => { d.resetPlan(); await ev(async (o) => { const s = window.__slime; s.services.input.releaseAll(); s.lean = null; await s.loadSave(o); s.state.party.healAll(); }, { ...START, chapter: 6, ...over, flags: { ...FLAGS, ...(over.flags || {}) }, vars: { ...START.vars, ...(over.vars || {}) } }); };
+  const load = async (over) => { d.resetPlan(); await ev(async (o) => { const s = window.__slime; s.services.input.releaseAll(); s.lean = null; await s.loadSave(o); s.state.slot = 1; s.state.party.healAll(); }, { ...START, chapter: 6, ...over, flags: { ...FLAGS, ...(over.flags || {}) }, vars: { ...START.vars, ...(over.vars || {}) } }); };
   const section = async (name, title, fn) => {
     if (ONLY.length && !ONLY.includes(name)) return;
     const t0 = Date.now();
@@ -204,7 +204,7 @@ async function main() {
       await ev(() => { window.__slime.textInstant(true); });
       const roof = { map: 'ch06_roof', x: 12, y: 15, facing: 'up', flags: { ch06_golem: true, ch06_broadcast: true, ch06_rigged: true, ch06_onRoof: true, visited_ch06_roof: true } };
       const dark = async () => {
-        await ev(async (o) => { const s = window.__slime; s.lastErrors.length = 0; await s.loadSave(o); }, { ...START, chapter: 6, ...roof, flags: { ...FLAGS, ...roof.flags, ch06_collided: true } });
+        await ev(async (o) => { const s = window.__slime; s.lastErrors.length = 0; await s.loadSave(o); s.state.slot = 1; }, { ...START, chapter: 6, ...roof, flags: { ...FLAGS, ...roof.flags, ch06_collided: true } });
         await until('D on the roof', (q) => q.scene === 'Explore' && q.idle);
         await ev(() => { window.__slime.explore().runner.run('ch06_intermission'); });
         await until('D the dark', (q) => q.part === 'dark' || q.part === 'word', 30_000, 5);

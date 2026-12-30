@@ -673,10 +673,13 @@ async function main() {
       const cafeIds = p.entities.map((e) => e.id);
       check('S7 café roster present', ['barista', 'screenwriter', 'poet', 'intern', 'brian', 'pedalboard'].every((id) => cafeIds.includes(id)), cafeIds);
       await shot('ch1_08_cafe');
+      const markers = () => ev(() => window.__slime.snapshot().hints.markers);
+      check('S7 the corkboard is marked while the flyer is blank', (await markers()).join() === 'corkboard', await markers());
       p = await walk('UUUUUUUUU RRRRRR u', 'to the corkboard');
       await press('confirm');
       p = await driveIdle('CS-07 the flyer');
       check('S7 CS-07 posted the flyer (SEEKING RHYTHMIC VESSEL)', p.snap.flags.flyerPosted === true && p.snap.vars.flyerText === 2 && !has(p.snap, 'flyer_blank'), { flags: p.snap.flags.flyerPosted, vars: p.snap.vars, inv: p.snap.inventory });
+      check('S7 the flyer is up: the mark is gone', (await markers()).length === 0, await markers());
       // buy one Pizza Slice at the counter ($8 → $5)
       uiPlan.push(
         { match: (l) => l[0] === 'BUY', pick: 0 },

@@ -159,6 +159,7 @@ async function main() {
     check('title scene up', (await scene()) === 'Title', await scene());
 
     await ev(() => window.__slime.newGame());
+    await ev(() => { window.__slime.state.slot = 1; }); // these games are on page 1, the way a loaded one is
     await ev(() => { window.__slime.textInstant(true); window.__slime.autoAdvance(true); });
     await waitIdle();
     await warp('dev_ext', 3, 6, 'right');

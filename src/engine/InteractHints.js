@@ -7,11 +7,14 @@
 //           tile instead.
 //   bubble  whatever the player is facing that CONFIRM would open (an object, a person, Bajonka) gets a small
 //           speech bubble over it, looked at or not.
+//   marker  an object the story is waiting on (`"marker": "<condition>"` on the entity) has a yellow `!` bubble standing
+//           over it for as long as the condition holds, looked at or not.
 //   price   in a room that is listening (Noise.js), what the faced thing or door costs, in lit pips over it.
-// Both hide whenever the player is not in control: a cutscene, a window, a fade, a battle.
+// All of them hide whenever the player is not in control: a cutscene, a window, a fade, a battle.
 import { TILE, DEPTH } from '../config.js';
 import { services } from './services.js';
 import { DELTA } from './Entities.js';
+import { evaluate } from './Conditions.js';
 import { Breath, canBreathe } from './BreathFilter.js';
 import { PIP } from '../ui/ListMenu.js';
 
@@ -20,6 +23,7 @@ const GLINT_PERIOD_MS = 2200;
 /** One twinkle: small, big, small, 110 ms each; dark for the rest of the period. */
 const GLINT_STEPS = [['hint_glint_a', 110], ['hint_glint_b', 220], ['hint_glint_a', 330]];
 const BUBBLE_FRAME = 'hint_talk';
+const MARKER_FRAME = 'hint_marker';
 const BOB_MS = 400;
 /** Breath intensity: a floor you can spot across the room, full bloom one tile away. */
 const BREATH_AMBIENT = 0.15;
@@ -53,6 +57,8 @@ export default class InteractHints {
     /** @type {Map<string, {entity: any, ctrl: Breath, exhaleAt?: number, from?: number}>} */
     this.breaths = new Map();
     this.breathOk = canBreathe(scene);
+    /** @type {Map<string, Phaser.GameObjects.Image>} */
+    this.markers = new Map();
     this.bubble = null;
     this.target = null;
     this.pips = [];
@@ -61,7 +67,7 @@ export default class InteractHints {
 
   get ready() {
     const tex = this.scene.textures.exists(UI_KEY) ? this.scene.textures.get(UI_KEY) : null;
-    return !!tex && tex.has(BUBBLE_FRAME) && GLINT_STEPS.every(([f]) => tex.has(f));
+    return !!tex && tex.has(BUBBLE_FRAME) && tex.has(MARKER_FRAME) && GLINT_STEPS.every(([f]) => tex.has(f));
   }
 
   /** Height in px of what the entity shows: its sprite, or one tile for an object drawn in the map. */
@@ -173,6 +179,20 @@ export default class InteractHints {
     if (g) { g.img.destroy(); this.glints.delete(id); }
   }
 
+  /** The `!` over every object whose `marker` condition holds. The faced one gives way to the talk bubble. */
+  updateMarkers(time, active) {
+    const scene = this.scene;
+    const wants = (e) => !!e && !!e.def.marker && evaluate(e.def.marker, services.state);
+    for (const [id, img] of this.markers) if (!wants(scene.entities.get(id))) { img.destroy(); this.markers.delete(id); }
+    for (const e of scene.entities.values()) {
+      if (!wants(e)) continue;
+      let img = this.markers.get(e.id);
+      if (!img) { img = scene.add.image(0, 0, UI_KEY, MARKER_FRAME).setOrigin(0.5, 1).setDepth(DEPTH.OVER + 1); this.markers.set(e.id, img); }
+      const bob = Math.floor(time / BOB_MS) % 2;
+      img.setVisible(active && this.target !== e).setPosition(Math.round(e.x), Math.round(e.y - this.heightOf(e) - 1 - bob));
+    }
+  }
+
   /** @param {number} time scene clock, ms  @param {boolean} active the player is in control */
   update(time, active) {
     this.now = time;
@@ -198,6 +218,7 @@ export default class InteractHints {
     }
     // Bubble: over whatever CONFIRM would open.
     this.target = active ? this.facing() : null;
+    this.updateMarkers(time, active);
     this.drawPrice(active ? this.priceOf(this.target) : null);
     if (!this.target) { if (this.bubble) this.bubble.setVisible(false); return; }
     if (!this.bubble) this.bubble = scene.add.image(0, 0, UI_KEY, BUBBLE_FRAME).setOrigin(0.5, 1).setDepth(DEPTH.OVER + 2);
@@ -212,6 +233,7 @@ export default class InteractHints {
       price: this.price,
       talk: this.target && this.bubble && this.bubble.visible ? this.target.id : null,
       glints: [...this.glints.keys()].sort(),
+      markers: [...this.markers.entries()].filter(([, img]) => img.visible).map(([id]) => id).sort(),
       breathing: [...this.breaths.entries()].filter(([, b]) => b.exhaleAt === undefined).map(([id]) => id).sort(),
       breath: Object.fromEntries([...this.breaths.entries()].map(([id, b]) => [id, Math.round(b.ctrl.intensity * 100) / 100])),
     };
@@ -220,6 +242,8 @@ export default class InteractHints {
   destroy() {
     for (const id of [...this.glints.keys()]) this.dropGlint(id);
     for (const id of [...this.breaths.keys()]) this.dropBreath(id);
+    for (const img of this.markers.values()) img.destroy();
+    this.markers.clear();
     if (this.bubble) { this.bubble.destroy(); this.bubble = null; }
     for (const r of this.pips) r.destroy();
     this.pips = [];
