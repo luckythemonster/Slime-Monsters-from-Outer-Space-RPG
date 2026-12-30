@@ -308,7 +308,7 @@ export class GameState {
       const raw = this.storage.getItem(GameState.key(slot));
       if (!raw) return null;
       const o = JSON.parse(raw);
-      const lead = (o.party || [])[0];
+      const lead = (o.party || []).find((m) => m.id === 'lucky') || (o.party || [])[0];
       return {
         slot, map: o.map, chapter: o.chapter, playtimeMs: o.playtimeMs, savedAt: o.savedAt,
         party: (o.party || []).map((m) => m.id),

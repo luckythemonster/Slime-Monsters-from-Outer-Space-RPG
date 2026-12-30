@@ -983,6 +983,24 @@ group('Chapter 8: who walks in front', (check) => {
   check(leaderOf(null) === null, 'and nobody is nobody');
 });
 
+group('The band\'s order', (check) => {
+  const st = state();
+  st.vars.leader = null;
+  for (const id of ['phoenix', 'diego']) st.party.add(id);
+  const was = st.party.members.map((m) => m.id);
+  const last = was[was.length - 1];
+  st.party.get('lucky').level = 7;
+  check(st.party.swap('lucky', last) && st.party.members[0].id === last && st.party.members[was.length - 1].id === 'lucky', 'two members trade places');
+  check(!st.party.swap('lucky', 'lucky') && !st.party.swap('lucky', 'nobody') && st.party.size === was.length, 'nobody trades with themselves, or with somebody who is not here');
+  check(leaderOf(st).id === 'lucky', 'Lucky still walks in front');
+  const back = new GameState(gameData, null).fromJSON(JSON.parse(JSON.stringify(st.toJSON())));
+  check(back.party.members.map((m) => m.id).join() === st.party.members.map((m) => m.id).join(), 'the order is in the save');
+  const box = new Map();
+  const kept = new GameState(gameData, { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) }).fromJSON(st.toJSON());
+  kept.save(1);
+  check(kept.peekSave(1).level === 7, 'the save page still shows Lucky\'s level');
+});
+
 group('Chapter 9: the count', (check) => {
   const beat = 480; const four = beat * 3; const w = TIMING_WINDOWS.normal;
   check(judgeCount(-1, beat, 'normal') === null, 'nothing has been counted yet');

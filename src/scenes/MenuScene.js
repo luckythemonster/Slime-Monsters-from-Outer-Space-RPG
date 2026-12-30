@@ -4,6 +4,7 @@
 //   - Every cursor stays where it was left: after using an item, after equipping, on the way back out, and the next
 //     time the menu is opened. `state.menus` holds them (never saved).
 //   - What just happened is a note in the hint window. Nothing makes the player wait.
+//   - Left or right from the main list goes to the band window, where two members trade places (`arrange`).
 //   - Cancel and Escape go back one list. C (or Start) closes the menu from anywhere.
 // TABS is the clipboard's own page (ui/TabsPage.js): it joins the list the first time a tab or a credit is held.
 // ZINE is Δ TRANSMISSION (ui/ZinePage.js): it joins the list when the first issue comes, at the end of Chapter 1.
@@ -12,7 +13,7 @@
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { audioCall } from '../engine/Audio.js';
-import { SECOND_STICKER, isLocked, slotKind, slotsOf } from '../engine/Party.js';
+import { SECOND_STICKER, isLocked, leaderOf, slotKind, slotsOf } from '../engine/Party.js';
 import { applyOptimize, fitsMember, optimizable, optimizePlan } from '../engine/Optimize.js';
 import { riffs as RIFFS } from '../engine/battle/data.js';
 import { coverFor, ensureCovers } from '../engine/Covers.js';
@@ -68,6 +69,8 @@ const gearRowH = (slots) => (slots > 4 ? GEAR_ROW_H - 1 : GEAR_ROW_H);
 const OPTIMIZE = 'optimize';
 const LEGEND = {
   top: 'Z PICK   X BACK   C CLOSE',
+  band: 'Z PICK   > BAND ORDER   X BACK   C CLOSE',
+  arrange: 'Z PICK   < MENU   X BACK   C CLOSE',
   member: '< > MEMBER   X BACK   C CLOSE',
   options: '< > CHANGE   X BACK   C CLOSE',
 };
@@ -135,9 +138,11 @@ export default class MenuScene extends Phaser.Scene {
       const rowH = items.length >= FULL_FROM ? FULL_ROW_H : items.length >= TIGHTEST_FROM ? TIGHTEST_ROW_H : tight ? TIGHT_ROW_H : ROW_H;
       this.squeeze = tight ? items.length * rowH - NAV_ROWS * ROW_H : this.extraRows * ROW_H;
       this.drawBand();
-      this.frame.legend(LEGEND.top);
-      const idx = await this.list('top', items, 0, { x: NAV.x, y: NAV.y, width: NAV.w, height: NAV.h + this.squeeze, rowH });
+      const several = this.state.party.members.length > 1;
+      this.frame.legend(several ? LEGEND.band : LEGEND.top);
+      const idx = await this.list('top', items, 0, { x: NAV.x, y: NAV.y, width: NAV.w, height: NAV.h + this.squeeze, rowH, sides: several });
       if (this.closed) return;
+      if (idx === SIDE.LEFT || idx === SIDE.RIGHT) { await this.arrange(); continue; }
       if (idx < 0) { this.close(); return; }
       switch (rows[idx]) {
         case 'Items': await this.items(); break;
@@ -173,17 +178,19 @@ export default class MenuScene extends Phaser.Scene {
     const { manifest } = services.data;
     const def = this.state.party.def(m.id);
     const pl = this.explore && this.explore.player;
-    const mood = pl && m === this.state.party.members[0] ? pl.sheet : null;
+    const mood = pl && m === leaderOf(this.state) ? pl.sheet : null;
     const fits = (k) => { const e = k && manifest && manifest[k]; return e && e.frameWidth <= 24 && e.frameHeight <= 32; };
     const sheet = [mood, def.sprite].find(fits);
     return sheet ? dressedSheet(this.ui, manifest, sheet, m.equip) : null;
   }
 
-  /** The band and the money, beside the main list. */
-  drawBand() {
+  /** How far apart the members are in the band window. */
+  get bandStep() { return Math.min(36, Math.floor((BAND.h - 12) / Math.max(1, this.state.party.members.length))); }
+
+  /** The band and the money, beside the main list. `held` is the member who is about to trade places. */
+  drawBand(held = null) {
     const p = this.state.party;
-    const n = Math.max(1, p.members.length);
-    const step = Math.min(36, Math.floor((BAND.h - 12) / n));
+    const step = this.bandStep;
     const room = step >= 28; // six or more (the debug menu can do it): the AMP line goes
     this.frame.pane('band', BAND, (d) => {
       p.members.forEach((m, i) => {
@@ -193,7 +200,7 @@ export default class MenuScene extends Phaser.Scene {
         const y = BAND.y + 8 + i * step;
         const down = m.hp <= 0;
         d.sprite(BAND.x + 16, y + 24, this.spriteOf(m));
-        d.text(x, y, p.def(m.id).name, down ? COLORS.red : this.benchNote(m) ? COLORS.disabled : COLORS.text);
+        d.text(x, y, p.def(m.id).name, m.id === held ? COLORS.yellow : down ? COLORS.red : this.benchNote(m) ? COLORS.disabled : COLORS.text);
         d.right(right, y, `Lv${p.levelOf(m.id)}`, COLORS.tip);
         d.small(x, y + 10, down ? 'DOWN' : `HP ${m.hp}/${s.maxHp}`, down ? COLORS.red : COLORS.text);
         d.bar(x + 68, y + 12, right - x - 68, m.hp, s.maxHp, HP_COLOR);
@@ -215,6 +222,41 @@ export default class MenuScene extends Phaser.Scene {
       }
       if (!squeeze) d.small(CASH.x + 8, CASH.y + 19, `PLAYED ${played}`);
     });
+  }
+
+  /**
+   * The band's order: pick a member in the band window, pick another, and they trade places. The cursor is the only
+   * thing drawn; the rows are the window's own. Cancel lets go of the first one, then goes back to the main list.
+   */
+  async arrange() {
+    const p = this.state.party;
+    const { members } = p;
+    const name = (m) => p.def(m.id).name;
+    const at = { x: BAND.x - 12, y: BAND.y - 2, width: BAND.w, height: BAND.h, rowH: this.bandStep, bare: true };
+    let note = '';
+    this.frame.legend(LEGEND.arrange);
+    while (!this.closed) {
+      const front = name(leaderOf(this.state));
+      const rows = members.map((m) => ({ id: m.id, label: name(m), hint: [this.benchNote(m), `Move ${name(m)}?`, `${front} walks in front, whatever the order.`].filter(Boolean).join('\n') }));
+      const i = await this.list('order', rows, 1, { ...at, sides: true, note });
+      if (this.closed) return;
+      if (i < 0) break;
+      note = '';
+      const a = members[i];
+      this.drawBand(a.id);
+      const spots = members.map((m) => ({ id: m.id, label: name(m), hint: m === a ? `Who trades places with ${name(a)}?` : `${name(a)} and ${name(m)} trade places.` }));
+      const j = await this.list('place', spots, 2, { ...at, memory: { id: a.id } });
+      if (this.closed) return;
+      this.release('place');
+      const b = members[j];
+      if (b && p.swap(a.id, b.id)) {
+        this.explore?.reorderFollowers();
+        audioCall('sfx', 'item');
+        note = `${name(a)} and ${name(b)} traded places.`;
+      }
+      this.drawBand();
+    }
+    this.release('order');
   }
 
   /** The Explore scene this menu sits over (paused). */

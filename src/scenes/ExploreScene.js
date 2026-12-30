@@ -1115,6 +1115,18 @@ export default class ExploreScene extends Phaser.Scene {
         f.setVisible(!f.hiddenByScript);
       }
     });
+    this.followers.sort((a, b) => want.indexOf(a.memberId) - want.indexOf(b.memberId));
+  }
+
+  /** The player changed the band's order (the pause menu): the line re-forms on the tiles it is standing on. */
+  reorderFollowers() {
+    const inLine = () => this.followers.filter((f) => !f.fetching && !f.twinAt && !f.shadowed && f.visible);
+    const before = inLine();
+    const spots = before.map((f) => ({ x: f.tileX, y: f.tileY, facing: f.facing }));
+    this.refreshFollowers();
+    if (before.some((f) => f.moving)) return; // mid-step: they sort themselves out on the next one
+    const now = inLine();
+    if (now.length === spots.length) now.forEach((f, i) => { f.setTile(spots[i].x, spots[i].y); f.face(spots[i].facing); });
   }
 
   /** The leader started a step from (fromX, fromY): every follower moves into the tile ahead of it. */
