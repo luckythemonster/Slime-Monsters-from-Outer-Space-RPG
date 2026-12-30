@@ -590,7 +590,7 @@ async function main() {
     check('S3 crater, tipped dumpsters, drone wreck, Bajonka cameo present', ['crater', 'dumpster_3', 'dumpster_4', 'drone_wreck', 'bajonka_cameo'].every((id) => !!ent(p, id)), p.entities.map((e) => e.id));
     check('S3 Phoenix trails as a follower', p.followers.some((f) => f.id === 'phoenix'), p.followers);
     check('S3 Bajonka is introduced: Lucky\'s dog, the manager, the save, the battle command', seenLine('lucky', "That's Bajonka. She's my dog. As much as she's anybody's.") && seenLine('lucky', "She does that. She's our manager.") && seen.some((l) => /^TIP: Bajonka is how you save/.test(l.text)) && seen.some((l) => /^TIP: BAJONKA is a battle command/.test(l.text)), seen.filter((l) => l.map === 'alley').map((l) => l.text));
-    check('S3 the first page is the one picked: PAGE 2, and the autosave after it went there too', JSON.stringify(await ev(() => [1, 2, 3].map((n) => window.__slime.state.hasSave(n)))) === '[false,true,false]' && p.snap.vars.saveCount === 1 && p.snap.vars.lastAutosave === 'alley', p.snap.vars);
+    check('S3 the first page is the one picked: PAGE 2, and nothing else is written', JSON.stringify(await ev(() => [1, 2, 3].map((n) => window.__slime.state.hasSave(n)))) === '[false,true,false]' && p.snap.vars.saveCount === 1 && p.snap.vars.lastCheckpoint === 'alley', p.snap.vars);
     await shot('ch1_03b_alley');
     // the alley loot and the dog on the crate
     p = await walk('LLLLLLLu', 'to the tipped dumpster');
@@ -652,7 +652,7 @@ async function main() {
     check('S5 pause menu EQUIP: Beat-Up Bass on Phoenix, the Trash Bag back in the bag', uiPlan.length === 0 && member(p.snap, 'phoenix').equip.instrument === 'beatup_bass' && !has(p.snap, 'beatup_bass') && has(p.snap, 'trash_bag'), { plan: uiPlan.length, phoenix: member(p.snap, 'phoenix'), inv: p.snap.inventory });
     uiPlan.length = 0;
     p = await walk('RRRRRRRRRR DD', 'to the door');
-    check('S5 autosave 2 at the apartment door', p.snap.flags.trig_apartment_autosave_door === true && p.snap.vars.lastAutosave === 'apartment', p.snap.vars);
+    check('S5 checkpoint 2 at the apartment door', p.snap.flags.trig_apartment_autosave_door === true && p.snap.vars.lastCheckpoint === 'apartment', p.snap.vars);
     p = await walk('D', 'apartment door');
     check('S6 apartment door → street (12,9)', p.snap.map === 'street_cedar' && at(p, 12, 9), pos(p));
 
@@ -665,7 +665,7 @@ async function main() {
       if (p.player.y === 10) p = await walk('U', 'up to the sidewalk');
       while (p.player.x < 17) p = await walk('R', 'along the sidewalk');
       if (attempt === 0) {
-        check('S6 towers autosave fired on the first step', p.snap.flags.trig_street_cedar_towers_autosave === true && p.snap.vars.lastAutosave === 'street_cedar', p.snap.vars);
+        check('S6 towers checkpoint fired on the first step', p.snap.flags.trig_street_cedar_towers_autosave === true && p.snap.vars.lastCheckpoint === 'street_cedar', p.snap.vars);
         await shot('ch1_07_street_hub');
       }
       p = await walk('U RRR', 'café door');
@@ -698,22 +698,22 @@ async function main() {
       check('S7 at (10,11) above the door', at(p, 10, 11), pos(p));
       p = await walk('d', 'CS-08 Brian'); // one press: the trigger tile teleports us back to (10,11)
       check('S7 CS-08: Brian joined second; two coffees; Ryan called', p.snap.flags.brianJoined === true && party(p.snap) === 'lucky,phoenix,brian' && qty(p.snap, 'coffee') === 2 && p.snap.flags.ryanCalled === true && p.snap.flags.brianCalledRyan === true, { party: party(p.snap), flags: p.snap.flags, inv: p.snap.inventory });
-      check('S7 back in the café at (10,11); Brian is a follower; CS-08 autosaved', p.snap.map === 'coffee_shop' && at(p, 10, 11) && p.followers.some((f) => f.id === 'brian') && p.snap.vars.lastAutosave === 'coffee_shop', { pos: pos(p), followers: p.followers, vars: p.snap.vars });
+      check('S7 back in the café at (10,11); Brian is a follower; CS-08 left a checkpoint', p.snap.map === 'coffee_shop' && at(p, 10, 11) && p.followers.some((f) => f.id === 'brian') && p.snap.vars.lastCheckpoint === 'coffee_shop', { pos: pos(p), followers: p.followers, vars: p.snap.vars });
       await shot('ch1_08c_cafe_brian');
       p = await walk('DD', 'leave the café');
       check('S6 café door → street (20,9); the Brian trigger did not re-fire', p.snap.map === 'street_cedar' && at(p, 20, 9), pos(p));
     };
     await cafeVisit(0);
 
-    // ==== S6: the two chokepoint fights and the rail (phase B2; retried from the CS-08 autosave) ===========
+    // ==== S6: the two chokepoint fights and the rail (phase B2; retried from the CS-08 checkpoint) ===========
     await withRetries('hub chokepoints', async (attempt) => {
       p = await probe();
       if (attempt > 0) {
-        // CONTINUE loads the newest page: the CS-08 autosave in the café (Brian in the band), or, from an
-        // older build of the content, the towers autosave on the sidewalk, in which case the café is redone.
-        check(`S6 retry ${attempt}: CONTINUE loaded an autosave with the hub open`, (p.snap.map === 'coffee_shop' || p.snap.map === 'street_cedar') && p.snap.flags.hubOpen === true, pos(p));
+        // TRY AGAIN goes to the newest checkpoint: the CS-08 one in the café (Brian in the band), or, from an
+        // older build of the content, the towers checkpoint on the sidewalk, in which case the café is redone.
+        check(`S6 retry ${attempt}: TRY AGAIN went to a checkpoint with the hub open`, (p.snap.map === 'coffee_shop' || p.snap.map === 'street_cedar') && p.snap.flags.hubOpen === true, pos(p));
         if (p.snap.map === 'coffee_shop') {
-          check(`S6 retry ${attempt}: the café page has Brian and the call`, at(p, 10, 11) && p.snap.flags.brianJoined === true && p.snap.flags.ryanCalled === true, { pos: pos(p), flags: p.snap.flags });
+          check(`S6 retry ${attempt}: the café checkpoint has Brian and the call`, at(p, 10, 11) && p.snap.flags.brianJoined === true && p.snap.flags.ryanCalled === true, { pos: pos(p), flags: p.snap.flags });
           p = await walk('DD', 'retry: leave the café');
         } else if (p.snap.flags.brianJoined !== true) {
           await cafeVisit(attempt);
@@ -747,7 +747,7 @@ async function main() {
       check('S8 TWENTY MINUTES OF LIGHT RAIL LATER (no record store) → city_sound_hall (3,6); rodeRail', p.snap.map === 'city_sound_hall' && at(p, 3, 6) && p.snap.flags.rodeRail === true, pos(p));
       check('S8 Lucky corrects the rail card once ("Twenty-six. There was a goose.")', seenLine('lucky', 'Twenty-six. There was a goose.') && p.snap.flags.railCardCorrected === true, p.snap.flags.railCardCorrected);
     });
-    check('S8 autosave 3 on entering the hall', p.snap.vars.lastAutosave === 'city_sound_hall', p.snap.vars);
+    check('S8 checkpoint 3 on entering the hall', p.snap.vars.lastCheckpoint === 'city_sound_hall', p.snap.vars);
     check('S8 XP after the hub: Lucky 26 (L3), Phoenix 26 (L3), Brian fixed L3', (member(p.snap, 'lucky') || {}).xp === 26 && (member(p.snap, 'phoenix') || {}).level === 3 && (member(p.snap, 'brian') || {}).level === 3, p.snap.party);
 
     // ==== S8–S10: City Sound hallway, Room 4, the audition, the contract, ONE MONTH LATER (phase C) ====
@@ -766,7 +766,7 @@ async function main() {
         const peek = await ev(() => ({ slot: window.__slime.state.slot, has2: window.__slime.state.hasSave(2), peek: window.__slime.state.peekSave(2) }));
         check('S8 initialed PAGE 2 (saveCount 4, slot 2, page 2 holds the hall)', p.snap.vars.saveCount === 4 && peek.slot === 2 && peek.has2 && peek.peek && peek.peek.map === 'city_sound_hall', { vars: p.snap.vars, peek });
       } else {
-        check(`S8 retry ${attempt}: CONTINUE loaded PAGE 2 outside Room 4`, p.snap.map === 'city_sound_hall' && at(p, 20, 6) && p.snap.flags.hasBajonka === true, pos(p));
+        check(`S8 retry ${attempt}: TRY AGAIN went to PAGE 2 outside Room 4`, p.snap.map === 'city_sound_hall' && at(p, 20, 6) && p.snap.flags.hasBajonka === true, pos(p));
       }
       // Room 4 runs CS-10 → CS-11 → AUDITION → CS-12 (contract, PAGE 2) → ONE MONTH LATER → CS-13 → the
       // Chorus → CS-14 with no idle moment, so the step into the room settles only at the ultimatum.
@@ -842,7 +842,7 @@ async function main() {
         p = await driveIdle('night save');
         check('S11 initialed PAGE 2 outside Palmer\'s (saveCount 6)', p.snap.vars.saveCount === 6 && (await ev(() => window.__slime.state.peekSave(2).map)) === 'street_cedar', p.snap.vars);
       } else {
-        check(`S11 retry ${attempt}: CONTINUE loaded PAGE 2 outside Palmer's`, p.snap.map === 'street_cedar' && at(p, 6, 9), pos(p));
+        check(`S11 retry ${attempt}: TRY AGAIN went to PAGE 2 outside Palmer's`, p.snap.map === 'street_cedar' && at(p, 6, 9), pos(p));
       }
       p = await walk('U', 'Palmer\'s door');
       check('S12 Palmer\'s door → palmers (8,12); "we kept the weed"', p.snap.map === 'palmers' && at(p, 8, 12) && qty(p.snap, 'half_ounce') === 4, pos(p));
@@ -879,7 +879,7 @@ async function main() {
     check('S13 PLEAD carries the complicity line after "One more show."', seen.findIndex((l) => l.who === 'narrator' && l.text === 'He already let go once. That was the show.') > seen.findIndex((l) => l.who === 'lucky' && l.text.includes('One more show')), seen.filter((l) => l.map === 'palmers_rubble').map((l) => `${l.who}: ${l.text}`));
     const exploresBeforeEnd = p.exploreSeen; // the next chapter starts a fresh Explore scene; the rubble teleport did not
     // The chapter walks straight into Chapter 2 (Chapters.js, {"nextChapter"}): THE NEXT MORNING, then the apartment, and no
-    // title screen. ch02_start autosaves over the page Bajonka just took, so the end of Chapter 1 is kept as it is written.
+    // title screen. The end of Chapter 1 is kept as it is written.
     await ev(() => {
       const st = window.__slime.state;
       const write = st.save.bind(st);

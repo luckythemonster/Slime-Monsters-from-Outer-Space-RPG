@@ -123,7 +123,7 @@
     { "say": "A crack in the curtains. Take the stage?", "who": "narrator" },
     { "choice": [
       { "text": "Take the stage", "then": [
-        { "save": { "auto": true } },
+        { "checkpoint": true },
         { "run": "ch03_main_course" }
       ] },
       { "text": "Not yet" }
@@ -177,7 +177,7 @@
     { "say": "I was wearing the glasses! I said 'synergy'!", "who": "lucky", "portrait": "lucky_deflated" },
     { "say": "Wardrobe doesn't replace the inner truth of the character, Lucky. I expected better. Now please shoot something, I'm getting warm.", "who": "shannon", "portrait": "shannon_notes" },
     { "set": { "flags.ch03_domeStarted": true } },
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "sprite": { "who": "player", "sheet": "lucky_rage" } },
     { "say": "Fine. Let's do some inner truth. 1, 2, 3, 4!", "who": "lucky", "portrait": "lucky_rage" },
     { "battle": "ch03_dinner_service", "onWin": [{ "run": "ch03_vacuum" }] }

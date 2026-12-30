@@ -29,7 +29,7 @@ import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 export const COMMANDS = new Set([
   'say', 'choice', 'if', 'set', 'inc', 'give', 'take', 'party', 'move', 'face', 'teleport',
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
-  'battle', 'scene', 'save', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
+  'battle', 'scene', 'save', 'checkpoint', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
   'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term', 'newsreel', 'clause', 'weld',
@@ -52,6 +52,8 @@ const END = Symbol('end');
 export const SAVE_PROMPT = 'INITIAL HERE?';
 /** Clipboard menu geometry: a 240 px window at x 8 holds 8 px pad + 10 px cursor gutter + 26 x 8 px columns (= 234 <= 240). */
 export const PROMPT_COLS = 26;
+/** Rows on the clipboard at once, the prompt's own included. The rest scroll under the prompt. */
+const CLIPBOARD_ROWS = 6;
 
 /** Pick the command key out of a command object. */
 export function commandKey(cmd) {
@@ -1180,34 +1182,27 @@ export class EventRunner {
     return PARAMS.slot || this.state.slot || 0;
   }
 
-  /** Autosave to the active slot ({"save": {"auto": true}}). Does not bump saveCount. Says where it went, and does not wait. */
-  autosave() {
-    const slot = this.activeSlot();
-    if (!slot) { this.toast('Not saved. You have no PAGE. Find the dog.'); return 0; }
-    try {
-      this.state.save(slot);
-      this.state.set('vars.lastAutosave', this.state.map);
-      this.toast(`Saved to PAGE ${slot}.`);
-      return slot;
-    } catch (err) {
-      console.warn('[script] autosave failed', err);
-      return 0;
-    }
+  /**
+   * {"checkpoint": true}: remember this moment for TRY AGAIN after a game over. It writes no page and says nothing. The
+   * game never saves by itself: only the clipboard writes to a page.
+   */
+  cmd_checkpoint() {
+    this.state.set('vars.lastCheckpoint', this.state.map);
+    this.state.markCheckpoint();
   }
 
   /** One menu row per save page (slot) for the clipboard prompt (SaveSlots.js). */
   slotRows() { return slotRows(this.state); }
 
   /**
-   * {"save": true} / {"save": {"prompt": "INITIAL HERE TO…"}} → the clipboard prompt; {"save": {"auto": true}}
-   * → an autosave, with a toast that names the page. A manual save bumps vars.saveCount, restores AMP and plays `save`. With no `prompt` it is
+   * {"save": true} / {"save": {"prompt": "INITIAL HERE TO…"}} → the clipboard prompt, the only thing that
+   * writes a page. A save bumps vars.saveCount, restores AMP and plays `save`. With no `prompt` it is
    * the save point's own (`prompt` on the entity whose script this is), then the default.
    * `"pages": true` keeps the Band Agreement's page count true (`vars.contractPages`: three, one for every page
    * initialed and one for every page BAJONKA added). A save that is initialed signs BAJONKA's new page too when
-   * one is due (`flags.bajonkaPageDue`); DECLINE and an autosave leave it due. `"away": true` is a clipboard with no dog at it.
+   * one is due (`flags.bajonkaPageDue`); DECLINE leaves it due. `"away": true` is a clipboard with no dog at it.
    */
   async cmd_save(arg, cmd, ctx) {
-    if (arg && typeof arg === 'object' && arg.auto) { this.autosave(); return; }
     const opts = arg && typeof arg === 'object' ? arg : {};
     const point = ctx && ctx.entity && ctx.entity.def ? ctx.entity.def : null;
     const prompt = opts.prompt || (point && point.type === 'save' && point.prompt) || SAVE_PROMPT;
@@ -1237,7 +1232,7 @@ export class EventRunner {
       for (;;) {
         const print = (i) => { if (typeof this.ui.slotPhoto === 'function') this.ui.slotPhoto((rows[i] && rows[i].photo) || null); };
         print(at);
-        idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, cancelable: true, selected: at, onMove: print });
+        idx = await this.ui.menu(rows, { x: 8, y: 96, width: 240, rows: CLIPBOARD_ROWS, pin: first, cancelable: true, selected: at, onMove: print });
         print(-1);
         if (idx === readAt && readAt >= 0) { await this.readAgreement(ctx); at = readAt; continue; }
         if (idx === weldAt && weldAt >= 0) { await this.ui.weld({}); at = weldAt; continue; }

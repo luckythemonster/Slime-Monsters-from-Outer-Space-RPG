@@ -75,12 +75,12 @@ ch05_apartment  ch05_meterTaught -> six tufts (vars.ch05_fur; the third runs ch0
   -> ch05_furDone -> the hall door
 ch05_closet  ch05_sanctuary -> the toaster [Seat the catch] -> ch05_hum -> ch05_hummed
   EMBARGO: AUDIT PENDING; ch05_puddle (Lucky is a puddle)
-ch05_hall -> ch05_apartment, the rug -> ch05_confession -> ch05_math -> cyan (Phoenix) -autosave-
+ch05_hall -> ch05_apartment, the rug -> ch05_confession -> ch05_math -> cyan (Phoenix) -checkpoint-
   -> ch05_the_audit -> ch05_audited -> ch05_ticket_closed -save-> ch05_midpoint
 ch05_start_two (the save's own onEnter)  EMBARGO: DAY 21 / 30 -> ch05_sprint -> ch05_loophole (silent riffs open)
 ch05_stairs  two chokepoints -> the bins -> ch05_recycled -> back upstairs -> ch05_stand_up (DAY 29 / 30)
   -> ch05_plate -> ch05_closet: ch05_weapon -> paperwork -> ch05_filed (+formal_grievance)
-  -autosave-> ch05_mail_slot -> ch05_osmium_dozen -> ch05_dozenDown (+packing_slip) -> ch05_blind_spot -> peteGone
+  -checkpoint-> ch05_mail_slot -> ch05_osmium_dozen -> ch05_dozenDown (+packing_slip) -> ch05_blind_spot -> peteGone
   -> ch05_final_minute -> ch05_lifted (embargo off; -embargo_terms; +word krrrraaannnggggg) -> cyan off
   -> ch05_tilt -> ch5Complete -save-> ch06_start
 Side flags (never gate the spine): cleared_<enemyId>, trig_<map>_<id>, ch05_saidNo, ch05_catSeen, ch05_downstairs,
@@ -101,7 +101,7 @@ a `next` line that says something at every step of the critical path (the Chapte
 |---|---|---|---|---|---|
 | `ch05_apartment` | Phoenix's apartment (a copy) | 16x14 | `interiors` | W -> hall; S -> stairs (part two) | by the sofa |
 | `ch05_hall` | The hallway | 16x14 | `interiors` | E -> apartment; W -> closet | no |
-| `ch05_closet` | The Sanctuary | 16x14 | `interiors` | E -> hall | no (autosave when the grievance is filed) |
+| `ch05_closet` | The Sanctuary | 16x14 | `interiors` | E -> hall | no (checkpoint when the grievance is filed) |
 | `ch05_stairs` | The stairwell | 16x30 | `interiors` | N -> apartment; the downstairs door, puddle only | no |
 | `ch05_downstairs` | Downstairs | 16x14 | `interiors` | the same door | no |
 
@@ -637,7 +637,7 @@ The one rule: **answer the question in a complete sentence.**
   synergizing our holistic silence deliverables to align with Vanguard core competencies. Writing us up would
   negatively impact your quarterly synergy metrics, Kevin." He drops the pen. `say kevin small:true` "My... my
   metrics?" One cyan hand on his shoulder. "Close the ticket, Kevin. Let's touch base offline in Q4. Pivot." -> `win`.
-- **Loss.** FINDINGS 100. `onLose: gameover`. The retry is the autosave at the door.
+- **Loss.** FINDINGS 100. `onLose: gameover`. The retry is the checkpoint at the door.
 - Reward: 150 XP to the whole band, $0.
 - **Modeled** (400 fights a cell). A player who answers the question wins in about five and a half rounds with FINDINGS
   near 20: every time on EASY, 96 in 100 on NORMAL, 89 on HARD. One who only makes sentences wins in about six with
@@ -675,7 +675,7 @@ The one rule: **a rhythm fight you cannot hear.**
   player lets through is a real one: a bad kick drum, in 11/4, at full volume.
 - **TIMING** applies as everywhere. AUTO lands every press and asks only for the direction. EASY charges a letter for
   every second miss.
-- **Loss.** Ten letters. `onLose: gameover`. The retry is the autosave at the closet.
+- **Loss.** Ten letters. `onLose: gameover`. The retry is the checkpoint at the closet.
 - Reward: 160 XP to the whole band, $0.
 - **Modeled.** A player who lands 85% never loses and takes about eight bars. At 70%, LISTENing at seven letters, they
   win practically always. At 60%, about nineteen times in twenty. At 50%, three in four.

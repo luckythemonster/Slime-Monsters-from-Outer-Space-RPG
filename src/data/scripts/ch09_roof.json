@@ -232,7 +232,7 @@
     {"say": "The billboard sets down on the boulevard, a little crooked.", "who": "narrator", "box": "bottom"},
     {"wait": 300},
     {"say": "That is not a parking spot, man.", "who": "diego", "box": "bottom"},
-    {"save": {"auto": true}}
+    {"checkpoint": true}
   ],
 
   "ch09_look_intercom": [

@@ -2,7 +2,7 @@
 // Chapter 1 played WRONG: every choice branch, every losable battle lost, BAIL from every hub fight,
 // every refusal, every shop edge, the menu key during every kind of cutscene, every NPC and object on
 // every map (day and night rosters, two presses each), every map edge and solid, every exit from both
-// sides, every save page and autosave reloaded, the optional fights to L8, the M/F toggles, and one
+// sides, every save page and checkpoint reloaded, the optional fights to L8, the M/F toggles, and one
 // segment at real speed (no ?fast=1). The debug API (warp / setFlag / give / addParty / load / save)
 // is used freely: the goal is branch coverage, not honesty (tests/chapter1.mjs is the honest run).
 //
@@ -700,6 +700,14 @@ async function main() {
       await ev((n) => { window.__slime.load(n).catch(() => {}); return true; }, slot);
       return driveIdle(label, { timeout: 60_000 });
     };
+    /** A game over, from wherever the band stands, and TRY AGAIN: back to the newest checkpoint or page. */
+    const tryAgain = async (label) => {
+      const go0 = (await probe()).gameOverSeen;
+      await ev(() => { window.__slime.setFlag('flags.lostSince', true); window.__slime.explore().gameOver(); return true; });
+      const p = await drive(`${label}: TRY AGAIN`, (q) => q.gameOverSeen > go0 && q.scene === 'Explore' && idleOnMap(q), { allowGameOver: true, timeout: 60_000 });
+      await check(`${label}: what happened since is undone`, p.snap.flags.lostSince !== true, p.snap.flags.lostSince);
+      return p;
+    };
     const runScript = (id) => ev((sid) => { window.__slime.runScript(sid).catch(() => {}); return true; }, id);
     const flags = (obj) => ev((o) => { for (const [k, v] of Object.entries(o)) window.__slime.setFlag(k.includes('.') ? k : `flags.${k}`, v); return true; }, obj);
     const setup = async (spec) => {
@@ -815,15 +823,12 @@ async function main() {
         p = await drive(`CS-08 after flyer ${k}`, (q) => idleOnMap(q) && q.snap.flags.brianJoined === true, { timeout: 90_000 });
         const brianLines = seen.slice(before).filter((t) => t.who === 'brian');
         await check(`flyer ${k}: CS-08's opener echoes the flyer (${openers[k]})`, brianLines.length > 0 && brianLines[0].text.includes(openers[k]), brianLines.slice(0, 2));
-        await check(`flyer ${k}: Brian joined second, two coffees, Ryan called, back at (10,11), autosaved in the café`, party(p.snap) === 'lucky,phoenix,brian' && qty(p.snap, 'coffee') >= 2 && p.snap.flags.ryanCalled === true && p.snap.map === 'coffee_shop' && at(p, 10, 11) && p.snap.vars.lastAutosave === 'coffee_shop', { party: party(p.snap), pos: pos(p), vars: p.snap.vars });
+        await check(`flyer ${k}: Brian joined second, two coffees, Ryan called, back at (10,11), a checkpoint in the café`, party(p.snap) === 'lucky,phoenix,brian' && qty(p.snap, 'coffee') >= 2 && p.snap.flags.ryanCalled === true && p.snap.map === 'coffee_shop' && at(p, 10, 11) && p.snap.vars.lastCheckpoint === 'coffee_shop', { party: party(p.snap), pos: pos(p), vars: p.snap.vars });
         await ev(() => { const st = window.__slime.state; st.inventory.remove('coffee', 2); });
       }
-      // the café autosave reloads where it was taken
-      const slot = await ev(() => window.__slime.state.slot || 1);
-      const peek = await ev((n) => window.__slime.state.peekSave(n), slot);
-      await check('café autosave page holds the café', !!peek && peek.map === 'coffee_shop' && peek.party.join(',') === 'lucky,phoenix,brian', peek);
-      const p = await loadSlot(slot, 'load the café autosave');
-      await check('__slime.load(café autosave): map, (10,11), party, flags, followers', p.snap.map === 'coffee_shop' && at(p, 10, 11) && party(p.snap) === 'lucky,phoenix,brian' && p.snap.flags.brianJoined === true && p.snap.flags.ryanCalled === true && p.followers.map((f) => f.id).join(',') === 'phoenix,brian', { pos: pos(p), party: party(p.snap), followers: p.followers });
+      // the café checkpoint goes back to where it was taken
+      const p = await tryAgain('the café checkpoint');
+      await check('café checkpoint: map, (10,11), party, flags, followers', p.snap.map === 'coffee_shop' && at(p, 10, 11) && party(p.snap) === 'lucky,phoenix,brian' && p.snap.flags.brianJoined === true && p.snap.flags.ryanCalled === true && p.followers.map((f) => f.id).join(',') === 'phoenix,brian', { pos: pos(p), party: party(p.snap), followers: p.followers });
     });
 
     // ==== S3: the four jukebox songs ========================================================================
@@ -1170,28 +1175,28 @@ async function main() {
     // ==== S15: a New Game beside old ones never writes over a page nobody picked ==============================
     await section('S15 old pages', async () => {
       const OLD = JSON.stringify({ version: 2, chapter: 5, map: 'apartment', x: 3, y: 7, facing: 'down', flags: { oldGame: true }, vars: {}, money: 1, party: [{ id: 'lucky', level: 9 }], roster: ['lucky'], inventory: [], savedAt: '2020-01-01T00:00:00.000Z' });
-      const fill = (taken) => ev(({ old, pages }) => { for (const n of [1, 2, 3]) { if (pages.includes(n)) window.localStorage.setItem(`smfos.save.${n}`, old); else window.localStorage.removeItem(`smfos.save.${n}`); } }, { old: OLD, pages: taken });
+      const fill = (taken) => ev(({ old, pages }) => { for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) { if (pages.includes(n)) window.localStorage.setItem(`smfos.save.${n}`, old); else window.localStorage.removeItem(`smfos.save.${n}`); } }, { old: OLD, pages: taken });
+      const ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9];
       const raw = (n) => ev((k) => window.localStorage.getItem(`smfos.save.${k}`), n);
       const meet = async (label) => {
         await setup({ slot: null, flags: SPINE_HUB, party: ['phoenix'], map: 'alley', x: 18, y: 6, facing: 'right' });
         await ev(() => { const ui = window.__slime.services.ui; if (!ui.__toasts) { ui.__toasts = []; const t = ui.toast.bind(ui); ui.toast = (text, ...a) => { ui.__toasts.push(text); return t(text, ...a); }; } ui.__toasts.length = 0; });
         const { p } = await interact(label);
         await runScript('ep0_week_autosave');
-        await driveIdle(`${label}: an autosave`);
+        await driveIdle(`${label}: a checkpoint`);
         return { p, toasts: await ev(() => window.__slime.services.ui.__toasts.slice()) };
       };
       await fill([1]);
       choice.clipboard = 'decline';
       let r = await meet('the introduction, declined');
       await check('an old save that never met her gets the introduction at the crate', r.p.snap.flags.bajonkaMet === true, r.p.snap.flags);
-      const NOT_SAVED = 'Not saved. You have no PAGE. Find the dog.';
-      await check('declined: the autosave writes no page, and says so; the old game on PAGE 1 is untouched', (await raw(1)) === OLD && !(await raw(2)) && !(await raw(3)) && r.toasts.join('|') === NOT_SAVED, r.toasts);
+      await check('declined: the checkpoint writes no page and says nothing; the old game on PAGE 1 is untouched', (await raw(1)) === OLD && !(await raw(2)) && !(await raw(3)) && r.toasts.length === 0, r.toasts);
       await fill([]);
       r = await meet('no pages at all, declined');
-      await check('declined with PAGE 1 empty: the autosave does not take it', !(await raw(1)) && !(await raw(2)) && !(await raw(3)) && r.toasts.join('|') === NOT_SAVED, r.toasts);
-      await fill([1, 2, 3]);
+      await check('declined with every page empty: nothing is written', !(await raw(1)) && !(await raw(2)) && !(await raw(3)) && r.toasts.length === 0, r.toasts);
+      await fill(ALL);
       r = await meet('every page taken, declined');
-      await check('every page taken and none picked: nothing is written, and it says so', (await raw(1)) === OLD && (await raw(2)) === OLD && (await raw(3)) === OLD && r.toasts.join('|') === NOT_SAVED, r.toasts);
+      await check('every page taken and none picked: nothing is written', (await raw(1)) === OLD && (await raw(2)) === OLD && (await raw(3)) === OLD && r.toasts.length === 0, r.toasts);
       // Confirm, blind, on an open clipboard: the cursor is on DECLINE. On the question it is on NO.
       const cursor = async (label, taken, want) => {
         await fill(taken);
@@ -1202,21 +1207,21 @@ async function main() {
         await check(`${label}: the cursor starts on ${want}`, on.startsWith(want), on);
       };
       choice.clipboard = 'decline';
-      await cursor('every page taken', [1, 2, 3], 'DECLINE');
+      await cursor('every page taken', ALL, 'DECLINE');
       await cursor('PAGE 1 taken', [1], 'PAGE 2');
-      await fill([1, 2, 3]);
+      await fill(ALL);
       choice.clipboard = 3;
       uiPlan.push({ match: (l) => /^INITIAL HERE/.test(l[0]), pick: (l) => l.findIndex((t) => /^PAGE 1/.test(t)) }, { match: (l) => l[0] === 'WRITE OVER PAGE 1?', pick: (l) => l.indexOf('NO') }, { match: (l) => /^INITIAL HERE/.test(l[0]), pick: (l) => l.indexOf('DECLINE') });
       r = await meet('PAGE 1 picked, then NO');
-      await check('NO goes back to the clipboard and the old game stays', uiPlan.length === 0 && (await raw(1)) === OLD && r.toasts.join('|') === NOT_SAVED, { plan: uiPlan.length, toasts: r.toasts });
+      await check('NO goes back to the clipboard and the old game stays', uiPlan.length === 0 && (await raw(1)) === OLD && r.toasts.length === 0, { plan: uiPlan.length, toasts: r.toasts });
       uiPlan.length = 0;
       r = await meet('every page taken, PAGE 3 picked');
-      await check('PAGE 3 picked: the save and the autosave go there and nowhere else', (await raw(1)) === OLD && (await raw(2)) === OLD && (await raw(3)) !== OLD && r.toasts.join('|') === 'Saved to PAGE 3. Bajonka sneezes.|Saved to PAGE 3.', r.toasts);
+      await check('PAGE 3 picked: the save goes there and nowhere else, and the checkpoint after it leaves the page alone', (await raw(1)) === OLD && (await raw(2)) === OLD && (await raw(3)) !== OLD && r.toasts.join('|') === 'Saved to PAGE 3. Bajonka sneezes.' && (await ev(() => JSON.parse(localStorage.getItem('smfos.save.3')).vars.lastCheckpoint)) === undefined, r.toasts);
       choice.clipboard = 'decline';
       await fill([]);
     });
 
-    // ==== S8: saves at every Bajonka and after every autosave =================================================
+    // ==== S8: saves at every Bajonka and at every checkpoint =================================================
     await section('S8 saves', async () => {
       await ev(() => { for (const n of [1, 2, 3]) window.__slime.state.deleteSave(n); });
       const reloadCheck = async (label, slot, want) => {
@@ -1226,25 +1231,31 @@ async function main() {
         await check(`${label}: page ${slot} reloads map/position/party/flags/followers`, ok && !!peek && peek.map === want.map, { peek, pos: pos(p), party: party(p.snap), followers: p.followers, flags: Object.fromEntries(Object.keys(want.flags || {}).map((k) => [k, p.snap.flags[k]])) });
         return p;
       };
-      // autosave: the apartment door (weekLater)
+      const retryCheck = async (label, want) => {
+        const p = await tryAgain(label);
+        const ok = p.snap.map === want.map && at(p, want.x, want.y) && party(p.snap) === want.party && Object.entries(want.flags || {}).every(([k, v]) => p.snap.flags[k] === v) && p.followers.map((f) => f.id).join(',') === want.party.split(',').slice(1).join(',');
+        await check(`${label}: TRY AGAIN restores map/position/party/flags/followers`, ok, { pos: pos(p), party: party(p.snap), followers: p.followers });
+        return p;
+      };
+      // checkpoint: the apartment door (weekLater)
       let p = await setup({ flags: SPINE_HUB.filter((f) => f !== 'visited_apartment'), party: ['phoenix'], map: 'apartment', x: 12, y: 11, facing: 'down' });
       await press('down');
-      p = await driveIdle('apartment door autosave');
-      await check('apartment door autosave (vars.lastAutosave = apartment, page 1)', p.snap.flags.trig_apartment_autosave_door === true && p.snap.vars.lastAutosave === 'apartment' && p.saves[0] === true, { vars: p.snap.vars, saves: p.saves });
-      await reloadCheck('apartment autosave', 1, { map: 'apartment', x: 12, y: 12, party: 'lucky,phoenix', flags: { weekLater: true, trig_apartment_autosave_door: true } });
-      // autosave: the Towers sidewalk
+      p = await driveIdle('apartment door checkpoint');
+      await check('apartment door checkpoint (vars.lastCheckpoint = apartment), and no page written', p.snap.flags.trig_apartment_autosave_door === true && p.snap.vars.lastCheckpoint === 'apartment' && p.saves.every((v) => !v), { vars: p.snap.vars, saves: p.saves });
+      await retryCheck('apartment checkpoint', { map: 'apartment', x: 12, y: 12, party: 'lucky,phoenix', flags: { weekLater: true, trig_apartment_autosave_door: true } });
+      // checkpoint: the Towers sidewalk
       await flags({ trig_street_cedar_towers_autosave: false });
       p = await warp('street_cedar', 10, 9, 'right');
       await press('right');
-      p = await driveIdle('towers autosave');
-      await check('towers autosave on the sidewalk', p.snap.flags.trig_street_cedar_towers_autosave === true && p.snap.vars.lastAutosave === 'street_cedar', p.snap.vars);
-      await reloadCheck('towers autosave', 1, { map: 'street_cedar', x: 11, y: 9, party: 'lucky,phoenix', flags: { trig_street_cedar_towers_autosave: true } });
-      // autosave: the hall (onFirstEnter) → then the DECLINE / PAGE 1 at the hall Bajonka
+      p = await driveIdle('towers checkpoint');
+      await check('towers checkpoint on the sidewalk', p.snap.flags.trig_street_cedar_towers_autosave === true && p.snap.vars.lastCheckpoint === 'street_cedar', p.snap.vars);
+      await retryCheck('towers checkpoint', { map: 'street_cedar', x: 11, y: 9, party: 'lucky,phoenix', flags: { trig_street_cedar_towers_autosave: true } });
+      // checkpoint: the hall (onFirstEnter) → then the DECLINE / PAGE 1 at the hall Bajonka
       await flags({ flyerPosted: true, brianJoined: true, ryanCalled: true, ryanArrived: true, hasBajonka: true, visited_city_sound_hall: false });
       await ev(() => window.__slime.addParty('brian'));
       p = await warp('city_sound_hall', 20, 6, 'down');
-      await check('hall autosave on first entry', p.snap.vars.lastAutosave === 'city_sound_hall' && p.saves[0] === true, p.snap.vars);
-      await reloadCheck('hall autosave', 1, { map: 'city_sound_hall', x: 20, y: 6, party: 'lucky,phoenix,brian', flags: { hasBajonka: true } });
+      await check('hall checkpoint on first entry', p.snap.vars.lastCheckpoint === 'city_sound_hall' && p.saves.every((v) => !v), p.snap.vars);
+      await retryCheck('hall checkpoint', { map: 'city_sound_hall', x: 20, y: 6, party: 'lucky,phoenix,brian', flags: { hasBajonka: true } });
       await place(20, 6, 'down');
       choice.clipboard = 'decline';
       let r = await interact('hall clipboard: DECLINE');
@@ -1846,15 +1857,15 @@ async function main() {
         await check('real speed: the mmf twins fired at slow speed', at(p, 7, 11) && p.snap.flags.trig_pod_bay_dad_1_mmf === true, p.snap.flags);
         await press('left');
         await press('confirm');
-        choice.clipboard = 1; // an autosave needs a page the player picked
+        choice.clipboard = 1;
         const t1 = Date.now();
         p = await drive('real speed: EJECT → freefall → crash → drone', (q) => idleOnMap(q) && q.snap.map === 'alley' && q.snap.flags.droneDefeated === true, { timeout: 170_000 });
         mark('eject to drone down');
         await check('real speed: freefall ran its full course (not skipped) and tagged billboards', typeof p.snap.vars.billboardsTagged === 'number' && Date.now() - t1 >= 24_000, { vars: p.snap.vars, ms: Date.now() - t1 });
-        await check('real speed: the drone fell, Phoenix joined, autosave 1 in the alley', p.snap.flags.phoenixJoined === true && party(p.snap) === 'lucky,phoenix' && p.snap.vars.lastAutosave === 'alley' && p.saves[0] === true && p.snap.party.find((m) => m.id === 'lucky').equip.wear === 'slime_sunglasses', { party: party(p.snap), vars: p.snap.vars, saves: p.saves });
-        p = await loadSlot(1, 'real speed: reload the alley autosave');
+        await check('real speed: the drone fell, Phoenix joined, PAGE 1 initialed in the alley', p.snap.flags.phoenixJoined === true && party(p.snap) === 'lucky,phoenix' && p.snap.vars.lastCheckpoint === 'alley' && p.saves[0] === true && p.snap.party.find((m) => m.id === 'lucky').equip.wear === 'slime_sunglasses', { party: party(p.snap), vars: p.snap.vars, saves: p.saves });
+        p = await loadSlot(1, 'real speed: reload the alley page');
         mark('reload');
-        await check('real speed: the alley autosave reloads (alley, the band, droneDefeated, Phoenix trailing)', p.snap.map === 'alley' && party(p.snap) === 'lucky,phoenix' && p.snap.flags.droneDefeated === true && p.followers.some((f) => f.id === 'phoenix'), { pos: pos(p), party: party(p.snap), followers: p.followers });
+        await check('real speed: the alley page reloads (alley, the band, droneDefeated, Phoenix trailing)', p.snap.map === 'alley' && party(p.snap) === 'lucky,phoenix' && p.snap.flags.droneDefeated === true && p.followers.some((f) => f.id === 'phoenix'), { pos: pos(p), party: party(p.snap), followers: p.followers });
         report.realSpeedMs = Date.now() - t0;
         // The budget is a hang guard, not a pace target: the page open alone runs 5 to 20 s on software GL, and the
         // same build has measured 189 s and 243 s on one machine. realSpeedMarks says where the time went.

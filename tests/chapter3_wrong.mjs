@@ -7,11 +7,11 @@
 // with a cart in it, the quiet sting and the small count-in. OVERDUE left, shelved clean, caught on the field, caught
 // in a fight and still open at the dock. The three credits and the rumor, before the set and after it. The Library
 // of Things refusing to buy, and the contract gag once. BAJONKA: no legend in QUIET, PLEASE, the lesson with
-// Phoenix down, the legend gray with a page due, a declined save and an autosave each leaving it due, the page read
+// Phoenix down, the legend gray with a page due, a declined save and a checkpoint each leaving it due, the page read
 // once, a second call, a call while SHUSHED, the last one standing served, the Card Catalog served and a Silverfish
 // it called stacked, the Tomato served, the wasted call in the set, and no legend at the Great Tuber. The gates.
 // The Tomato fought before TALK and talked down after it. The set off the crash, with a wipe and with Lucky out of
-// AMP. The Great Tuber lost on hits and retried from its autosave, the potato mark, Diego's kit, the sticker and no
+// AMP. The Great Tuber lost on hits and retried from its checkpoint, the potato mark, Diego's kit, the sticker and no
 // sticker. The clock spun down and already out, the number typed and skipped. The stage edge refused, and sat down on
 // with twelve and with thirteen; [Slap it] and [Read it] asked for, and gray. The midpoint save loaded cold. Everything
 // that talks on every map, every edge, every exit both ways.
@@ -21,7 +21,7 @@
 // sting in thirteen once. The pane and the collar, and the Floor Unit docked. The Ice Sculpture melting, leaning,
 // calving and served. The Thought Leader beaten, talked home and served, his Green Drinks paid once. SMALL PLATES
 // with its locks, bailed on and won by talking; "synergy" said and not said. Networking sincere, on jargon and played.
-// The Dome lost with nobody tapping and retried from its autosave, the last clipboard declined. The Dome with every
+// The Dome lost with nobody tapping and retried from its checkpoint, the last clipboard declined. The Dome with every
 // part of it: Laserstein served, the Truffle walked, NOTED, SEAR tuned through, the emitters down and rebooted, each
 // new Sync used and gray with its reason. Everything that talks on every mansion map, every edge, every exit both
 // ways, and [Not yet] at the curtain.
@@ -899,7 +899,7 @@ async function main() {
       check('I with TALK: Diego talks the Tomato down, and it rolls home', p.snap.flags.ch03_tomatoTalked === true && !ent(p, 'tomato') && recHas(rec2, 'The tomato rolls home.'), { talked: p.snap.flags.ch03_tomatoTalked, said: seen.slice(n).filter((l) => l.who === 'diego').map((l) => l.text).slice(0, 4) });
     });
 
-    // ==== J1: the stage steps refused; THE SET with a page due: the autosave leaves it due ======================
+    // ==== J1: the stage steps refused; THE SET with a page due: the checkpoint leaves it due ======================
     await section('J1 the set, a page due', async () => {
       let p = await setup('J1', { through: 'merch', map: 'ch03_library', x: 20, y: 16, flags: { bajonkaPageDue: true } });
       choice.set = 'Not yet';
@@ -911,13 +911,13 @@ async function main() {
       let atWindow = null;
       d.onBattleMenu = async (q) => {
         if (atWindow || !luckyWindow(q, 'ch03_tantrum')) return;
-        atWindow = { last: q.snap.vars.lastAutosave, due: q.snap.flags.bajonkaPageDue, dog: q.battle.commands.find((c) => c.id === 'bajonka') || null, saved: await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')).flags.bajonkaPageDue) };
+        atWindow = { last: q.snap.vars.lastCheckpoint, due: q.snap.flags.bajonkaPageDue, dog: q.battle.commands.find((c) => c.id === 'bajonka') || null, saved: await ev(() => JSON.parse(window.__slime.state.checkpoint).flags.bajonkaPageDue) };
       };
       p = await goTo(17, 7, 'J1 below the stage steps');
       await press('up');
       p = await drive('J1 THE SET', (x) => idleOnMap(x) && x.snap.flags.ch03_setPlayed === true, { timeout: 240_000 });
       d.onBattleMenu = null;
-      check('J1 the autosave before the set leaves the page due', !!atWindow && atWindow.last === 'ch03_library' && atWindow.due === true && atWindow.saved === true, atWindow);
+      check('J1 the checkpoint before the set leaves the page due', !!atWindow && atWindow.last === 'ch03_library' && atWindow.due === true && atWindow.saved === true, atWindow);
       const dog = atWindow && atWindow.dog;
       check('J1 and in the set the legend is gray with its reason', !!dog && dog.disabled && dog.reason === 'There is a page to initial.', dog);
     });
@@ -959,7 +959,7 @@ async function main() {
       check('J2 no legend at the Great Tuber: Diego alone, and no BAJONKA on any window', tub.length > 0 && tub.every((w) => w.who === 'diego' && !cmdOf(w, 'bajonka')), tub.slice(0, 2).map((w) => ({ who: w.who, cmds: w.commands.map((c) => c.id) })));
     });
 
-    // ==== M: the Great Tuber lost on hits and retried from its autosave; the mark, Diego's kit, the sticker =========
+    // ==== M: the Great Tuber lost on hits and retried from its checkpoint; the mark, Diego's kit, the sticker =========
     await section('M the Great Tuber', async () => {
       planFn = (b) => {
         const t = b.enemies.find((c) => c.id === 'great_tuber');
@@ -973,7 +973,7 @@ async function main() {
       check('M hitting it: it internalizes every hit, grows, and fills Young Adult', p.scene === 'GameOver' && hits >= 4 && recHas(rec, 'The Great Tuber spirals. It fills Young Adult.'), { hits, texts: recTexts(rec).slice(-6) });
       check('M a Shush inside it: she means it, and it climbs', recEv(rec, 'shush').length >= 1 && recHas(rec, 'It thinks she means it.'), recEv(rec, 'shush'));
 
-      // CONTINUE: the autosave, the retry, and a reader this time.
+      // TRY AGAIN: the checkpoint, the retry, and a reader this time.
       let dt = 0;
       const marks = [];
       d.onBattleMenu = async (q) => {
@@ -999,10 +999,10 @@ async function main() {
       };
       const n = seen.length;
       await clearRec();
-      p = await drive('M game over → CONTINUE → the retry → won', (x) => idleOnMap(x) && x.snap.flags.evictionFinalized === true, { allowGameOver: true, timeout: 300_000 });
+      p = await drive('M game over → TRY AGAIN → the retry → won', (x) => idleOnMap(x) && x.snap.flags.evictionFinalized === true, { allowGameOver: true, timeout: 300_000 });
       d.onBattleMenu = null;
       rec = await lastRec('ch03_great_tuber');
-      check('M CONTINUE: the autosave in Young Adult, and the merch agrees with itself again', since(n, 'narrator', 'The merch agrees with itself. Again.') && p.snap.flags.tuberDone === true, seen.slice(n).map((l) => l.text).slice(0, 6));
+      check('M TRY AGAIN: the checkpoint in Young Adult, and the merch agrees with itself again', since(n, 'narrator', 'The merch agrees with itself. Again.') && p.snap.flags.tuberDone === true, seen.slice(n).map((l) => l.text).slice(0, 6));
       const third = marks.find((m) => m.turn === 3);
       // (A finishing handle is always marked, and carries `fit`; a handle the mercy marks does not.)
       const mercy = (m) => m.menu.filter((e) => e.mark && !e.fit);
@@ -1560,7 +1560,7 @@ async function main() {
     });
 
     // ==== Y1: the Dome on the free accent alone, to the mercy line; the Truffle stacked; lost to DONENESS and retried
-    //      from the silent autosave, the Truffle beaten; rent with less than $4; the last clipboard declined =========
+    //      from the silent checkpoint, the Truffle beaten; rent with less than $4; the last clipboard declined =========
     await section('Y1 the Dome, lost and retried', async () => {
       let p = await msetup('Y1', { through: 'water', map: 'ch03_dining_hall', x: 14, y: 16, facing: 'up', money: 2, save: true });
       await ev(gridEarFn, null);
@@ -1595,20 +1595,20 @@ async function main() {
       check('Y1 DONENESS reaches 100: "Dinner is served."', recHas(rec, 'Dinner is served.') && p.scene === 'GameOver', recTexts(rec).slice(-4));
       check('Y1 the curtain lifts THE COLLAR: Lucky is out of the turtleneck, and SLIME is open in the Dome', windows.filter((w) => w.id === 'ch03_dinner_service' && w.who === 'lucky').every((w) => !(w.riffs || []).some((x) => x.reason === 'It is under the collar.')) && (await ev(() => window.__slime.state.party.get('lucky').equip.wear)) !== 'black_turtleneck', null);
 
-      // CONTINUE: the silent autosave after the curtain, the retry, and the band plays it right this time.
+      // TRY AGAIN: the silent checkpoint after the curtain, the retry, and the band plays it right this time.
       await ev(gridEarFn, [1, 1, 1, 1, 1]);
       planFn = (b) => mansionPlan(b);
       choice.save = 'DECLINE';
       const n1 = seen.length;
       await clearRec();
-      p = await drive('Y1 game over -> CONTINUE -> the retry', (x) => x.scene === 'Battle', { allowGameOver: true, predFirst: true, timeout: 120_000 });
-      check('Y1 CONTINUE: the silent autosave, "From the top.", and the main course is not served twice', since(n1, 'shannon', 'From the top. And this time, mean it.') && count(n0, 'lucky', 'Quiet. Laserstein is bringing out the main course.') === 1, seen.slice(n1).map((l) => l.text).slice(0, 4));
+      p = await drive('Y1 game over -> TRY AGAIN -> the retry', (x) => x.scene === 'Battle', { allowGameOver: true, predFirst: true, timeout: 120_000 });
+      check('Y1 TRY AGAIN: the silent checkpoint, "From the top.", and the main course is not served twice', since(n1, 'shannon', 'From the top. And this time, mean it.') && count(n0, 'lucky', 'Quiet. Laserstein is bringing out the main course.') === 1, seen.slice(n1).map((l) => l.text).slice(0, 4));
       p = await drive('Y1 the retry -> the vacuum -> rent -> the stinger -> the clipboard', (q) => q.scene === 'Title' && !!menu(q), { predFirst: true, timeout: 600_000 });
       rec = await lastRec('ch03_dinner_service');
       const truffle = (rec ? rec.enemies : []).filter((c) => c.id === 'truffle').map((c) => c.uid);
       check('Y1 the retry is won: the Dome comes down, and the Truffle never walks', p.snap.flags.domeDown === true && truffle.length > 0 && recEv(rec, 'ko').some((e) => e.who === (rec.enemies.find((c) => c.id === 'the_dome') || {}).uid) && !recHas(rec, 'It does not look back.'), { truffle, ko: recEv(rec, 'ko').map((e) => e.who) });
       const autos = d.menus.slice(m0).filter((m) => m.labels.includes('DECLINE'));
-      check('Y1 the autosaves ask nothing: the only clipboard is the last one', autos.length === 1 && autos[0].labels.slice(0, 2).join(' ').includes('INITIAL HERE TO END CHAPTER 3') && autos[0].labels[autos[0].pick] === 'DECLINE', autos.map((m) => m.labels));
+      check('Y1 the checkpoints ask nothing: the only clipboard is the last one', autos.length === 1 && autos[0].labels.slice(0, 2).join(' ').includes('INITIAL HERE TO END CHAPTER 3') && autos[0].labels[autos[0].pick] === 'DECLINE', autos.map((m) => m.labels));
       const status = await ev(() => window.__w3.status.slice());
       check('Y1 two dollars at the rent: autopay takes nothing', p.snap.money === 2 && !status.some((t) => /AUTOPAY/.test(t || '')) && since(n1, 'phoenix', 'My brain thinks it always leaves four.'), { money: p.snap.money, status: status.filter(Boolean).slice(-4) });
       const kept = await ev(() => [1, 2, 3].map((k) => JSON.parse(localStorage.getItem(`smfos.save.${k}`) || 'null')).filter(Boolean).map((s) => ({ map: s.map, end: !!s.flags.ch3Complete, dome: !!s.flags.ch03_domeStarted })));

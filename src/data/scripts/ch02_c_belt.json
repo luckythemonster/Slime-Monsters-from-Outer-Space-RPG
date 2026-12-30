@@ -14,7 +14,7 @@
   ],
 
   "ch02_welcome_fight": [
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "battle": "ch02_welcome", "onWin": [
       { "set": { "flags.cleared_ch02_welcome": true } },
       { "run": "ch02_after_fight" }

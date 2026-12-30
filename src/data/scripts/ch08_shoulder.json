@@ -12,7 +12,7 @@
     { "sfx": "kurt_note" }, { "camera": { "shake": 700, "intensity": 0.004} },
     { "wait": 900},
     { "say": "They keep what they played for him. SLOW BEAT. DRONE. COMMUNE. REST.", "who": "narrator", "window": "tip" },
-    { "save": { "auto": true} }
+    { "checkpoint": true }
   ],
 
   "ch08_button": [

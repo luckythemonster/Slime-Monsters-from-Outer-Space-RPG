@@ -177,7 +177,7 @@
   ],
 
   "ch02_take_stage": [
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "set": { "flags.onStageBelt": true } },
     { "blackout": { "ms": 200, "hold": 300 }, "then": [
       { "setEntity": { "id": "player", "x": 24, "y": 10, "facing": "left" } },
@@ -226,7 +226,7 @@
     { "say": "The roof comes in. Slabs of it land in the pit. Three Riot Drones come down through the hole.", "who": "narrator" },
     { "camera": { "follow": "player" } },
     { "set": { "flags.breachStarted": true } },
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "battle": "ch02_riot_solo", "onWin": [
       { "run": "ch02_after_riot" }
     ], "onLose": "gameover" }

@@ -75,7 +75,7 @@
     { "say": "The monitor shows the Main Stage. The final is about to start.", "who": "narrator" },
     { "choice": [
       { "text": "Watch", "then": [
-        { "save": { "auto": true } },
+        { "checkpoint": true },
         { "run": "ch04_final" }
       ] },
       { "text": "Not yet" }
@@ -153,7 +153,7 @@
     { "camera": { "follow": "player" } },
     { "party": { "heal": 0.2 } },
     { "set": { "flags.ch04_fingerStarted": true } },
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "run": "ch04_finger_count_in" }
   ],
 

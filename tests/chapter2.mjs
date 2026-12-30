@@ -142,7 +142,7 @@ async function main() {
     p = await interact(6, 9, 'the spiral');
     p = await interact(7, 9, 'the van door');
     p = await drive('title card -> the van -> the lanes', (q) => idleOnMap(q) && q.snap.map === 'ch02_lanes');
-    check('S4 [Get in]: an autosave, the title card, the drive', p.snap.flags.vanBoarded === true && cards.some((c) => c.type === 'card') && seenLine('lucky', "Take the next orbital exit, Phoenix. And don't clip the toll booth, I don't want to know who Bajonka stole this van from."), cards);
+    check('S4 [Get in]: a checkpoint, the title card, the drive', p.snap.flags.vanBoarded === true && cards.some((c) => c.type === 'card') && seenLine('lucky', "Take the next orbital exit, Phoenix. And don't clip the toll booth, I don't want to know who Bajonka stole this van from."), cards);
     check('S4 Diego on the stars, verbatim', seenLine('diego', 'Man, the stars out here are heavy. Really makes you feel small, you know?'), null);
     check('S5 on Orbital Route 4 as the van, nobody following', p.player.sheet === 'van_map' && p.followers.length === 0 && at(p, 2, 8), { sheet: p.player.sheet, pos: pos(p) });
     check('S5 the drive plays the tape (band_spud_nothin)', p.music === 'band_spud_nothin', p.music);

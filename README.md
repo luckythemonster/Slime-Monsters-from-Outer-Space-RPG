@@ -34,9 +34,9 @@ Open the URL Vite prints (http://localhost:5173). The game renders at
 
 A standard gamepad also works (d-pad to move, A confirm, B cancel, Start menu).
 
-Saves live in the browser's localStorage (three slots). Bajonka the dog is the
-save point from City Sound onward, and the game autosaves at set points along
-the way, before the fights that can end a run.
+Saves live in the browser's localStorage (nine slots, called pages). Bajonka the dog is
+the save point from the alley onward. The game never saves by itself. Lose a fight and
+TRY AGAIN goes back to just before it.
 
 ## Build a static copy
 

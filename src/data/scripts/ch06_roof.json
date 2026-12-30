@@ -103,7 +103,7 @@
     { "say": "Kurt has not moved. It is a very long time until his one.", "who": "narrator" },
     { "set": { "flags.ch06_onRoof": true} },
     { "camera": { "follow": "player" } },
-    { "save": { "auto": true} },
+    { "checkpoint": true },
     { "run": "ch06_duel" }
   ],
 

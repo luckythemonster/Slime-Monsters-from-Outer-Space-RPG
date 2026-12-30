@@ -58,9 +58,9 @@ first-time reader.
 |---|---|---|---|---|---|
 | 10 | Between rounds | 1 | `ch04_grounds`, `ch04_lot`, `ch04_backstage` | free roam; tier 2 on the PRACTICE page. Optional: THE LOT (**`ch04_the_lot`**), TWO WATERS, LINER NOTES | 4 (+13) |
 | 11 | The Tall Guitarist | 1 | `ch04_main_stage` | CS4-12 `ch04_tall_guitarist` (the table; the glass; the sponsor) | 2 |
-| 12 | Taking the stage | 1 | `ch04_backstage` | CS4-13 `ch04_monitor` (a math test and a dentist appointment); autosave | 2 |
+| 12 | Taking the stage | 1 | `ch04_backstage` | CS4-13 `ch04_monitor` (a math test and a dentist appointment); checkpoint | 2 |
 | 13 | **Boss, phase 1** | 2 | `ch04_main_stage` | **`ch04_great_big_thing`** (four against thirteen); CS4-14 `ch04_ruling` (the lyric; BZZZZT; tacky and boring; the word) | 11 |
-| 14 | The load-in | 2 | `ch04_main_stage` | CS4-15 `ch04_load_in` (grease; syrup; "Sorry about your divorce."); autosave | 2 |
+| 14 | The load-in | 2 | `ch04_main_stage` | CS4-15 `ch04_load_in` (grease; syrup; "Sorry about your divorce."); checkpoint | 2 |
 | 15 | **Boss, phase 2** | 2 to 3 | `ch04_main_stage` | **`ch04_the_finger`** (THE JUDGES' TABLE; no HP) | 10 |
 | 16 | The approval | 1 | `ch04_main_stage` | CS4-16 `ch04_approval` (the thumb; the chip; Greg; the ledger) | 3 |
 | 17 | The warzone | 2 to 1 | `ch04_apartment` | CS4-17 `ch04_warzone` (the crater; the window); CS4-18 `ch04_transaction` (CANCELLED; the puddle; four dollars) | 4 |
@@ -84,12 +84,12 @@ ch04_apartment  solo: Bajonka, on screen. ch04_counter_offensive: ch04_stash -> 
   -> ch04_armed -> ch04_friendly_fire -> ch04_kaboom -> back to ch04_strip, the gate
 ch04_grounds  ch04_gate -> two chokepoints -> the backstage door (wristband)
 ch04_backstage  ch04_waiting_room -> ch04_nice_bassist -> metGreg, ch04_sawRig -> the Side Stage door opens
-ch04_side_stage  ch04_side_stage -> stage steps [Take the stage] (autosave): ch04_round_one
+ch04_side_stage  ch04_side_stage -> stage steps [Take the stage] (checkpoint): ch04_round_one
   -> ch04_bring_it_back -> ch04_roundOne (vars.ch04_listDepth 0..7; vars.crowdBank += 30..44)
   -> ch04_sanitation (+poncho; +sticker_greats at 7) -save-> ch04_midpoint
 ch04_grounds / ch04_lot / ch04_backstage  free roam -> the Main Stage door (flags.ch04_midpoint)
-ch04_main_stage  ch04_tall_guitarist -> ch04_sawJudges -> backstage monitor: ch04_monitor (autosave)
-  -> ch04_great_big_thing -> ch04_ruling -> alibiBuzzed (+word bzzzzt) -> ch04_load_in (autosave)
+ch04_main_stage  ch04_tall_guitarist -> ch04_sawJudges -> backstage monitor: ch04_monitor (checkpoint)
+  -> ch04_great_big_thing -> ch04_ruling -> alibiBuzzed (+word bzzzzt) -> ch04_load_in (checkpoint)
   -> ch04_the_finger -> ch04_thumb (vars.crowdBank += 40..60) -> ch04_approval (+rent_coupon; ch04_ledgerSeen)
 ch04_apartment  ch04_warzone -> ch04_transaction -> evictionCancelled (-rent_coupon; money falls to 4)
   -> the guitar case [Pick it up]: ch04_panopticon -> embargo (RIFF closed), EMBARGO: DAY 1 / 30
@@ -117,8 +117,8 @@ sitting there when the band arrives (call 7).
 | `ch04_grounds` | The festival grounds | 36x24 | `wasteland` | `ch04_strip` | W -> strip; S -> lot; N -> backstage (wristband); NW -> Side Stage; NE -> Main Stage | by hospitality, in the shade |
 | `ch04_lot` | Lot C | 30x18 | `wasteland` | `ch04_lot`, low | N -> grounds | no |
 | `ch04_backstage` | The staging area | 24x14 | `backstage` | `ch04_backstage` | S -> grounds; W -> Side Stage wings; E -> Main Stage wings | on the bench, at the cold end |
-| `ch04_side_stage` | The Side Stage | 24x16 | `backstage` | none, then per scene | E -> backstage; S -> grounds | no (autosave at the steps) |
-| `ch04_main_stage` | The Main Stage | 32x20 | `backstage` | `ch04_main_stage` | W -> backstage; S -> grounds | no (autosave at the monitor) |
+| `ch04_side_stage` | The Side Stage | 24x16 | `backstage` | none, then per scene | E -> backstage; S -> grounds | no (checkpoint at the steps) |
+| `ch04_main_stage` | The Main Stage | 32x20 | `backstage` | `ch04_main_stage` | W -> backstage; S -> grounds | no (checkpoint at the monitor) |
 | `ch04_apartment` | Phoenix's apartment (a copy) | 16x14 | `interiors` | `ch04_bajonka`, then none | cutscene and solo only | the end-of-chapter save, on top of the fridge |
 
 Seven. Every map lists `"encounters": { "rate": 0, "pool": [] }`: on-map enemies only. Every map names a
@@ -618,7 +618,7 @@ Chapter 5's to place.
 - **Resuming.** `ch04_strip_enter`, `ch04_backstage_enter` and `ch04_apartment_enter` read the retry flags:
   a game closed in the sequence resumes on top of the cabinets with the objectives done kept; a retry of the
   opening round skips CS4-10 to the count-in; a retry of THE FINGER skips CS4-15 to the count-in.
-- **Solo saves.** The sequence has no save point. The autosave before it is the gate's.
+- **Solo saves.** The sequence has no save point. The checkpoint before it is the gate's.
 
 ## Battle additions
 
@@ -859,7 +859,7 @@ drawn. The whole fight is the threat.
   120. After the third, Diego asks on his own. "Diego cannot not ask." *(new)* The fight always ends on the list.
 - **The crowd comes back.** The round banks `30 + 2 x depth` into `vars.crowdBank`, where depth is the
   number of names heard, 1 to 7. That is 32 to 44, which is more than CROWD lost.
-- **Loss.** The band is down. `onLose: gameover`. The retry is the autosave at the steps.
+- **Loss.** The band is down. `onLose: gameover`. The retry is the checkpoint at the steps.
 - Reward: 110 XP fixed, $25 (a per diem, in an envelope marked OPENING ROUND). PONCHO and the sticker are
   CS4-11's.
 - **Tuning** (level 14, 200 simulated fights a case, NORMAL). A player who dodges half of chorus one loses
@@ -896,7 +896,7 @@ The one rule: **he hits where four is. Do not be there.**
   first, his next turn is not on the schedule. The SETLIST shows it in red: THE LYRIC. Text: "Alibi steps to
   the microphone. He has calculated what this room needs." *(new)* -> `win`, with no sting (`noSting`), and
   CS4-14 plays. Salamander does not have to be down.
-- **Loss.** The band is down. `onLose: gameover`. The retry is the autosave at the monitor.
+- **Loss.** The band is down. `onLose: gameover`. The retry is the checkpoint at the monitor.
 - Reward: 150 XP fixed, $0.
 - **Tuning** (level 14 to 15). A player who dodges half of what can be dodged reaches the lyric in seven or
   eight rounds with about 45% of the pool gone. A player who dodges nothing gets there too, with Diego and the
@@ -950,7 +950,7 @@ The one rule: **loud, not right.**
   for each X that never lit, plus 5 if no action all fight was `clean`: 40 to 60.
 - **Loss.** Three X's: `say tall_guitarist` "Thank you. Next." *(new)* Or the end of round 14 with the bar not
   full: the same line. Or the band is down, which nothing here is trying to do. `onLose: gameover`. The retry
-  is the autosave before the count-in.
+  is the checkpoint before the count-in.
 - Reward: 130 XP fixed, $0, the rent coupon (CS4-16).
 - **Tuning** (level 15, NORMAL). A player on three accents in five, who never tunes and uses the word on one
   reach, fills the bar in nine to ten rounds with one X. A player on every accent fills it in four or five.
@@ -970,8 +970,8 @@ whole band, on the flatbed. Punk 1. Music `band_hunger`, the song from the other
 - Reward: 40 XP, $0, and **one jammy** each for Lucky, Phoenix, Diego and Sticky, the sticker LOT C, and 15
   crowd.
 
-**Loss handling.** `onLose: gameover` on every losable fight. Game Over offers the last initialed page: a save
-point, the autosave at the Side Stage steps, the autosave at the monitor, or the autosave before THE FINGER.
+**Loss handling.** `onLose: gameover` on every losable fight. Game Over offers TRY AGAIN from the newest of: a save
+point, the checkpoint at the Side Stage steps, the checkpoint at the monitor, or the checkpoint before THE FINGER.
 
 ## Party and progression
 

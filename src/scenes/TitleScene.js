@@ -5,7 +5,7 @@ import { markReady } from '../engine/Debug.js';
 import { audioCall } from '../engine/Audio.js';
 import { nextChapterEntry } from '../engine/Chapters.js';
 import { runOptions } from '../ui/Options.js';
-import { slotRows, savedSlots } from '../engine/SaveSlots.js';
+import { slotRows } from '../engine/SaveSlots.js';
 import { latestPhoto } from '../engine/Photos.js';
 import { ITEM_NO, ITEM_NO_LABEL, PRICE_GUN_HOLD_MS, jukeboxRows } from '../engine/Secrets.js';
 import { PIXEL_FONT, WIDTH, HEIGHT, PARAMS, FADE_MS, SAVE_SLOTS, scaleMs } from '../config.js';
@@ -98,17 +98,17 @@ export default class TitleScene extends Phaser.Scene {
   }
 
   /**
-   * The page CONTINUE loads. With one page initialed (or `?slot=N`) that page, no menu. With more, a list of
-   * every page, unsigned ones grayed, the cursor on the most recent. Returns 0 on cancel.
+   * The page CONTINUE loads: a list of every page, unsigned ones grayed, the cursor on the most recent. `?slot=N` skips
+   * the list. Returns 0 on cancel.
    * @param {number} latest the most recently initialed page
    */
   async pickSlot(latest) {
     const state = services.state;
-    if (PARAMS.slot || savedSlots(state).length < 2) return latest;
+    if (PARAMS.slot) return latest;
     const rows = slotRows(state, { disableEmpty: true });
     const print = (i) => services.ui.slotPhoto((rows[i] && rows[i].photo) || null);
     print(latest - 1);
-    const idx = await services.ui.menu(rows, { x: 8, y: 112, width: 240, cancelable: true, selected: latest - 1, onMove: print });
+    const idx = await services.ui.menu(rows, { x: 8, y: 112, width: 240, rows: 5, cancelable: true, selected: latest - 1, onMove: print });
     print(-1);
     return idx >= 0 && idx < SAVE_SLOTS && state.hasSave(idx + 1) ? idx + 1 : 0;
   }
@@ -153,7 +153,7 @@ export default class TitleScene extends Phaser.Scene {
       const hasSave = slot > 0;
       const ahead = hasSave ? state.peekSave(slot)?.ahead : null; // a finished chapter: say what CONTINUE opens
       // Both rows carry a hint so the hint window under the menu is never blank.
-      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : savedSlots(state).length > 1 ? 'Pick a page.' : ahead ? `Chapter ${ahead.n}: ${ahead.title}` : `Page ${slot}` }, { label: 'Options', hint: 'Timing, volume, text.' },
+      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : ahead ? `Chapter ${ahead.n}: ${ahead.title}` : 'Pick a page.' }, { label: 'Options', hint: 'Timing, volume, text.' },
         ...(services.settings && services.settings.jukebox ? [{ label: 'JUKEBOX', hint: 'What this machine has heard.' }] : [])];
       this.menuUp = true;
       const idx = await services.ui.menu(items, { x: 72, y: 124, cancelable: false });
@@ -164,7 +164,6 @@ export default class TitleScene extends Phaser.Scene {
       if (idx === 2) { await runOptions(services.ui, services.settings, () => this.closed); continue; }
       if (idx === 0) { state.newGame(); await this.startExplore(); return; }
       if (idx !== 1 || !hasSave) continue;
-      // More than one page initialed: the player picks which. One page: nothing to choose, it loads.
       const pick = await this.pickSlot(slot);
       if (this.closed) return;
       if (!pick) continue; // cancel: back to the title menu

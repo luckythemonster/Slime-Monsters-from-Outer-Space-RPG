@@ -234,7 +234,7 @@ async function main() {
       const auto = await ev(() => { const s = window.__slime; s.cards = 'any'; s.seed = 3; return true; });
       const n1 = seen.length;
       p = await drive('D CONTINUE -> the door', (q) => q.scene === 'Battle' && q.battle && q.battle.menu && q.battle.menu.kind === 'cards', { predFirst: true, allowGameOver: true, timeout: 120_000 });
-      check('D CONTINUE is the autosave at the door: Kevin again, and not the confession', auto && p.snap.flags.ch05_atDoor === true && since(n1, 'kevin', 'I am here to evict you.') && !since(n1, 'phoenix', 'I am optimized.'), seen.slice(n1));
+      check('D TRY AGAIN is the checkpoint at the door: Kevin again, and not the confession', auto && p.snap.flags.ch05_atDoor === true && since(n1, 'kevin', 'I am here to evict you.') && !since(n1, 'phoenix', 'I am optimized.'), seen.slice(n1));
       check('D and he starts over', p.battle.menu.cards.every((c) => !c.heard), p.battle.menu.cards);
       p = await drive('D sentences about something else -> Day 21', (q) => q.snap.flags.ch05_catSeen === true && idleOnMap(q), { allowGameOver: true, timeout: 150_000 });
       check('D sentences that miss the question still close the ticket', since(n1, 'kevin', 'My... my metrics?') && since(n1, 'kevin', 'Ticket closed.'), seen.slice(n1).filter((l) => l.who === 'kevin').map((l) => l.text));
