@@ -97,7 +97,7 @@ export default class TermsPage {
     const lines = [];
     if (this.mode === 'read') {
       for (const t of wrapWords(r.text, INFO_COLS)) lines.push([t, COLORS.pink]);
-      lines.push([`${r.words} WORDS   ${r.breath} BREATH   POW ${r.pow}   ${r.tiles} LONG`, COLORS.blue]);
+      lines.push([`${r.words} WORDS  ${r.breath} BREATH  POW ${r.pow}  ${r.tiles} LONG`, COLORS.blue]);
       if (r.source) for (const t of wrapWords(r.source, INFO_COLS)) lines.push([t, COLORS.text]);
       if (r.note) for (const t of wrapWords(r.note, INFO_COLS)) lines.push([t, COLORS.beige]);
     } else {

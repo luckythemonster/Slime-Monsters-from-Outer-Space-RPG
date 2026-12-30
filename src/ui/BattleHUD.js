@@ -116,6 +116,7 @@ function arrow(scene, x, y, dir, color) {
 const colsIn = (w) => Math.floor((w - 16) / CHAR_W);
 const MSG_COLS = Math.floor((LAYOUT.message.w - 8) / CHAR_W); // 29
 const MSG_MAX_LINES = 3;
+const REWARD_ROWS = 9; // to a page of the SET BREAK window
 const MULTILINE = { lineSpacing: LINE_H - FONT_SIZE - 2 };
 
 /** The message strip never cuts a line: text wider than 29 columns wraps onto up to three rows. */
@@ -1307,7 +1308,10 @@ export default class BattleHUD {
     return uid;
   }
 
-  /** "SET BREAK": XP, $, drops, level-ups with new riffs. Waits for confirm. */
+  /**
+   * "SET BREAK": XP, $, drops, level-ups with new riffs. Waits for confirm. Nine rows to a page: a whole band that
+   * levels needs more than one. A mark in the corner says there is another, and confirm turns to it.
+   */
   async rewards(summary, model) {
     const L = LAYOUT.rewards;
     const lines = [{ t: 'SET BREAK', c: COLORS.yellow }, { t: `XP +${summary.xp}   $ +${summary.money}`, c: COLORS.text }];
@@ -1327,15 +1331,19 @@ export default class BattleHUD {
       for (const r of up.riffs) for (const row of wrapWords(`+${r}`, cols - 1)) lines.push({ t: ` ${row}`, c: COLORS.text });
     }
     // Cut to what there is to say, and centred where the full window would be.
-    const h = Math.min(L.h, 14 + Math.min(9, lines.length) * LINE_H);
+    const h = Math.min(L.h, 14 + Math.min(REWARD_ROWS, lines.length) * LINE_H);
     const y = L.y + Math.floor((L.h - h) / 2);
     const win = new Window(this.scene, L.x, y, L.w, h, { depth: DEPTH.rewards });
     await win.open(!!services.ui?.textInstant);
-    const texts = lines.slice(0, 9).map((l, i) => this.scene.add.text(L.x + 8, y + 8 + i * LINE_H, l.t, textStyle(l.c)).setDepth(DEPTH.rewards + 2));
-    const p = new Prompt(this);
-    this.activeMenu = p;
-    await p.open();
-    for (const t of texts) t.destroy();
+    for (let at = 0; at < lines.length; at += REWARD_ROWS) {
+      const objs = lines.slice(at, at + REWARD_ROWS).map((l, i) => this.scene.add.text(L.x + 8, y + 8 + i * LINE_H, l.t, textStyle(l.c)).setDepth(DEPTH.rewards + 2));
+      if (at + REWARD_ROWS < lines.length && hasFrame(this.scene, 'arrow_more')) objs.push(this.scene.add.image(L.x + L.w - 14, y + 10, UI_KEY, 'arrow_more').setOrigin(0, 0).setDepth(DEPTH.rewards + 2));
+      const p = new Prompt(this);
+      this.activeMenu = p;
+      await p.open();
+      for (const o of objs) o.destroy();
+      if (this.gone) return; // the scene went away under it
+    }
     await win.close(!!services.ui?.textInstant);
     win.destroy();
   }
@@ -1354,6 +1362,7 @@ export default class BattleHUD {
   }
 
   destroy() {
+    this.gone = true;
     this.closeMenus();
     for (const c of this.setlistCells) { c.rect.destroy(); c.letter.destroy(); c.cross.destroy(); }
     this.setlistCells = [];

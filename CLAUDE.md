@@ -32,6 +32,7 @@ node tests/chapters.mjs     # browser: every chapter leads into the next one, no
 node tests/gear.mjs         # browser: equipment drawn on the map and battle sprites
 node tests/debug.mjs        # browser: the debug menu (ARCHITECTURE.md section 9.1)
 node tests/menus.mjs        # browser: the pause and debug menus keep their place
+node tests/menufit.mjs      # browser: every menu fits on the screen, on a save that holds everything
 node tests/battlefx.mjs     # browser: every battle animation plays and cleans up (ARCHITECTURE.md section 8.7)
 node tests/chapter2.mjs     # browser: one chapter's honest playthrough (chapter2_wrong.mjs is its twin)
 node tests/secrets.mjs      # browser: the manual's secrets (secrets_wrong.mjs is its twin; docs/MANUAL_SECRETS_DESIGN.md)

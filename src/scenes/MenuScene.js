@@ -206,13 +206,16 @@ export default class MenuScene extends Phaser.Scene {
     const played = `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`;
     const squeeze = this.squeeze || 0;
     this.frame.pane('cash', { ...CASH, y: CASH.y + squeeze, h: CASH.h - squeeze }, (d) => {
-      d.text(CASH.x + 8, CASH.y + squeeze + 7, `$${this.state.money}`, COLORS.yellow);
+      const cash = `$${this.state.money}`;
+      // Squeezed, there is one line. SCRAP is worth more on it than the clock is. A lot of money goes in small type to
+      // leave it room, and more than that has the line to itself.
+      const side = this.state.scrap > 0 ? `${this.state.scrap} SCRAP` : played;
+      const room = CASH.w - 16 - 4 - side.length * 6;
+      const tiny = squeeze > 0 && cash.length * 8 > room && cash.length * 6 <= room;
+      if (tiny) d.small(CASH.x + 8, CASH.y + squeeze + 8, cash, COLORS.yellow);
+      else d.text(CASH.x + 8, CASH.y + squeeze + 7, cash, COLORS.yellow);
       if (this.state.scrap > 0 && !squeeze) d.right(CASH.x + CASH.w - 8, CASH.y + 7, `${this.state.scrap} SCRAP`, COLORS.tip);
-      if (squeeze) {
-        // One line is left. SCRAP is worth more on it than the clock is.
-        const side = this.state.scrap > 0 ? `${this.state.scrap} SCRAP` : played;
-        d.small(CASH.x + CASH.w - 8 - side.length * 6, CASH.y + squeeze + 8, side);
-      }
+      if (squeeze && (tiny || cash.length * 8 <= room)) d.small(CASH.x + CASH.w - 8 - side.length * 6, CASH.y + squeeze + 8, side);
       if (!squeeze) d.small(CASH.x + 8, CASH.y + 19, `PLAYED ${played}`);
     });
   }
@@ -451,7 +454,7 @@ export default class MenuScene extends Phaser.Scene {
       const plan = optimizePlan(this.state, optimizable(this.state));
       const rows = [...this.memberRows(members), { id: OPTIMIZE, label: 'Optimize', gray: !plan.length, hint: plan.length ? 'The best of the bag, for the whole band. Stickers stay put.' : 'Nothing in the bag beats what the band has on.' }];
       const mi = await this.list('equip', rows, 1, {
-        x: WHO.x, y: WHO.y, width: WHO.w, height: WHO.h, rows: rows.length > 5 ? 6 : 5, rowH: rows.length > 5 ? 10 : 12, title: 'EQUIP', note,
+        x: WHO.x, y: WHO.y, width: WHO.w, height: WHO.h, rows: rows.length > 5 ? 6 : 5, rowH: rows.length > 5 ? 9 : 12, title: 'EQUIP', note,
         onMove: (i) => { if (members[i]) { this.drawStats(members[i]); this.drawGear(members[i]); } else this.drawPlan(plan); },
       });
       note = '';
