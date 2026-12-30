@@ -725,7 +725,7 @@ async function main() {
       planOverride = (b, me) => {
         const tg = b.enemies.find((e) => e.id === 'tall_guitarist');
         if (me && tg && b.commands.some((c) => c.id === 'noise' && !c.disabled) && (b.noise || []).some((x) => x.id === 'bzzzzt' && !x.disabled)) { buzzed++; return { cmd: 'noise', entry: 'bzzzzt', target: tg.uid }; }
-        // Loud but off the cycle: Toon for the word, and nothing in THE FINGER.
+        // Loud but off the cycle: Punk for the word, and nothing in THE FINGER.
         return { cmd: 'strum' };
       };
       let p = await drive('N the first reach, and his next turn', inBattle('ch04_the_finger', 5), { timeout: 300_000, predFirst: true });

@@ -121,7 +121,7 @@ hits hardest. The player has to walk to read it.
 | PROOF OF PAYMENT REQUIRED | 4 | PAST DUE: the Fare Citation | takes one buff off |
 | VIOLATORS WILL BE TOWED | 4 | PAST DUE: `flags.tollClipped` | bottom of the SETLIST |
 | SUBJECT TO LATE FEES | 4 | PAST DUE: the Library Late Fee | TEMPO DOWN, 2 rounds |
-| DISTURBING THE PEACE | 3 | PAST DUE: the Noise Complaint | +10 Toon |
+| DISTURBING THE PEACE | 3 | PAST DUE: the Noise Complaint | +10 Punk |
 | DO NOT IMMERSE IN WATER | 5 | LOST AND FOUND: the toaster | SLIMED |
 | MAXIMUM LOAD 138 POUNDS | 4 | LOST AND FOUND: the Folding Table | 30% DAZED |
 | EXACT CHANGE ONLY | 3 | LOST AND FOUND: the Toll Booth | ignores DEF |
@@ -454,7 +454,7 @@ it, in an order she picks from the save's seed: "DIEGO. PHOENIX. LUCKY."
 
 - An enemy knocked out by the next name on the slip stays down. Knocked out by anybody else, it gets up at a third of its
   HP. `say shannon` "Back to one." *(new)*
-- So the player has to hold back, set up and hand off. AUTO is off. Status damage belongs to whoever caused it. Toon 2's
+- So the player has to hold back, set up and hand off. AUTO is off. Status damage belongs to whoever caused it. Punk 2's
   bounce belongs to whoever threw the word.
 - If the next name on the slip is down, Shannon helps them up once, at a quarter: "You're on. Get up." *(new)*
 - The third one down in order: `say shannon` "...That was a scene." *(new)* 90 XP and a jammy for everyone.
@@ -463,7 +463,7 @@ it, in an order she picks from the save's seed: "DIEGO. PHOENIX. LUCKY."
 ### `ch07_repo_mech` BOSS: THE REPO-MECH & SALVAGE SWARM
 
 Lucky, Phoenix, Diego and Shannon. Sticky is behind them at the forge and cannot be hit. `noFlee` ("It has a lien on the
-exit." *(new)*). Toon starts at 2 and does not fall below it. The Repo-Mech, two Salvage Bits, and more on the way,
+exit." *(new)*). Punk starts at 2 and does not fall below it. The Repo-Mech, two Salvage Bits, and more on the way,
 three at most. 400
 XP, 0 SCRAP: there is nothing left of it but the word.
 
@@ -687,7 +687,7 @@ the player.
 |---|---|---|---|
 | E7-1 | The word bank: clauses as data, words, Breath, power and length worked out in one pure module; `vars.terms` | `Terms.js`, `terms.json`, a TERMS page | none; it is the chapter |
 | E7-2 | TERMS in a fight: a panel that builds a line, Breath on a member, the VOICE branch moved onto it, a riff list split by branch when the slot is empty | `BattleModel`, `ui/TermsPanel.js`, `BattleHUD` | a plain list of clauses, one a turn |
-| E7-3 | Clause blocks on the battle stage | `BattleScene`, `battlefx` | a word at Toon 2 size |
+| E7-3 | Clause blocks on the battle stage | `BattleScene`, `battlefx` | a word at Punk 2 size |
 | E7-4 | [Shout] on the map: gaps, piers, blocks that are floor and wall, kept in the save by map | `ExploreScene`, `Clause.js`, beside `Puddle.js` | each gap takes one named clause |
 | E7-5 | `accepts` on an enemy; a stage bar fed by words; an instrument equipped in the middle of a fight | `BattleModel`, `scripts/ch07.js` | none needed; `setStageBar` exists |
 | E7-6 | A stance the player can toggle; Fine Print; FOUR NOTES; Block the Scene; transposed riffs | `BattleModel`, `riffs.json` | Cyan only by script |

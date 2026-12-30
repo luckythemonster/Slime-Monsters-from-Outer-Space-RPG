@@ -44,7 +44,7 @@ function ep0_drone() {
     onHpBelow(m, who) {
       if (who !== 'drone') return;
       m.text('RETRIEVAL TARGET IS NONCOMPLIANT.');
-      m.toast('The TOON meter is filling. Every level hits harder. At 25 you can make NOISE.', TIP);
+      m.toast('The PUNK meter is filling. Every level hits harder. At 25 you can make NOISE.', TIP);
     },
     onDefeat(m, who) {
       if (who !== 'drone') return;
@@ -120,7 +120,7 @@ function ep0_rehearsal() {
   return {
     onStart(m) {
       m.transform('ryan', { form: 'possessed' });
-      m.toast('Hit the chorus. Get to Toon 2.', TIP);
+      m.toast('Hit the chorus. Get to Punk 2.', TIP);
     },
     onAction(m, actor, action) {
       if (action.cmd === 'noise' && action.word === 'kraaang') finale(m);
@@ -175,7 +175,7 @@ function ep0_zerkel() {
 
 /**
  * B-11 `ep0_palmers_set` — THE SET: cops, backup, Pocket Ryan, the one choice Ryan gets all game, then The Eternity.
- * Toon 3 / round 6 / the last cop gone, whichever comes first, puts the question: [Keep fighting it] / [Let go].
+ * Punk 3 / round 6 / the last cop gone, whichever comes first, puts the question: [Keep fighting it] / [Let go].
  * From the question on the fight cannot be lost (HP floors at 1) and the end check waits on the answer. [Let go]
  * arms at once and Ryan's next turn levels the bar. [Keep fighting it] holds the possession for two of Ryan's
  * turns ("[Holding it.]", "[Holding it. Holding it.]") while the walls keep fighting, then his third turn gives up

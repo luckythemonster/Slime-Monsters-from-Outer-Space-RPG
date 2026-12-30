@@ -16,7 +16,7 @@
     "proof_of_payment": { "text": "PROOF OF PAYMENT REQUIRED", "source": "THE FARE CITATION", "pastDue": { "item": "fare_citation" }, "kicker": { "removeBuff": true }, "note": "Takes one buff off." },
     "violators": { "text": "VIOLATORS WILL BE TOWED", "source": "THE TOLL BOOTH", "pastDue": { "flag": "tollClipped" }, "kicker": { "toBottom": true }, "note": "Bottom of the SETLIST." },
     "late_fees": { "text": "SUBJECT TO LATE FEES", "source": "THE LIBRARY", "pastDue": { "item": "library_late_fee" }, "kicker": { "status": { "id": "TEMPO_DOWN", "turns": 2 } }, "note": "TEMPO DOWN for 2." },
-    "disturbing": { "text": "DISTURBING THE PEACE", "source": "THE NOISE COMPLAINT", "pastDue": { "item": "noise_complaint" }, "kicker": { "toon": 10 }, "note": "+10 Toon." },
+    "disturbing": { "text": "DISTURBING THE PEACE", "source": "THE NOISE COMPLAINT", "pastDue": { "item": "noise_complaint" }, "kicker": { "toon": 10 }, "note": "+10 Punk." },
     "do_not_immerse": { "text": "DO NOT IMMERSE IN WATER", "source": "THE TOASTER", "kicker": { "status": { "id": "SLIMED", "turns": 3 } }, "note": "SLIMED." },
     "maximum_load": { "text": "MAXIMUM LOAD 138 POUNDS", "source": "THE FOLDING TABLE", "kicker": { "status": { "id": "DAZED", "turns": 1, "chance": 30 } }, "note": "30% DAZED." },
     "exact_change": { "text": "EXACT CHANGE ONLY", "source": "THE TOLL BOOTH", "kicker": { "ignoreDef": true }, "note": "Ignores DEF." },

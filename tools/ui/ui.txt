@@ -27,7 +27,7 @@ palette:
   o = #e88830     # orange
   m = #9aa0a8     # gray mid (clip, auto icon)
   s = #30303c     # shadow (black meter highlight)
-  u = #a050c0     # purple meter (Toon 4)
+  u = #a050c0     # purple meter (Punk 4)
   U = #6a2a8a     # purple meter shadow
   t = #c89060     # potato / skin shadow (Chapter 3 icons)
   b = #7c4c2c     # potato shade, wood

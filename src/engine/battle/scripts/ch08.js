@@ -124,7 +124,7 @@ function ch08_duel() {
   };
   /** The song is his chord, and whatever the band got right this round. */
   const mix = (m) => m.emit({ type: 'music', mute: [...Object.entries(VOICES).filter(([who]) => !right.has(who)).map(([, v]) => v), ...(right.has('sticky') ? ['wind'] : [])] });
-  /** Toon only goes down here. */
+  /** Punk only goes down here. */
   const settleToon = (m) => {
     const cap = Math.max(0, Math.round(50 * (1 - planet / 100)));
     if (m.meter > cap) m.setMeter(cap, { source: 'chord' });

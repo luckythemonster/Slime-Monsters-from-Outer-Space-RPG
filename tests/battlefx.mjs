@@ -4,7 +4,7 @@
 //      one ends by itself, leaves nothing on the screen and puts every sprite back on its mark.
 //      In every Sync the two of them end up beside each other.
 //   B. The same for every enemy skill in the game, and for every status mark, hit spark and grid accent.
-//   T. The same at Toon 1, 2 and 3, where every action turns into something sillier: every STRUM at every level, every
+//   T. The same at Punk 1, 2 and 3, where every action turns into something sillier: every STRUM at every level, every
 //      other action at one of them, until every silly bit has had its turn. They end too, leave
 //      nothing, and give every body its own size back.
 //   C. A fight played with the confirm key: the model's own events reach the player, and between turns nobody is
@@ -118,20 +118,20 @@ async function main() {
     r = await page.evaluate(playAll, small);
     check(`B all ${small.length} marks, sparks and accents`, r.played === small.length && r.bad.length === 0, r);
 
-    // ---- T: the same at each Toon level ----
+    // ---- T: the same at each Punk level ----
     for (const toon of [1, 2, 3]) {
       const strums = band.filter((x) => x.kind === 'strum');
       // A STRUM is its own thing at each level, so all of them, twice. The rest share the bits: each at one level.
       const rows = [...strums, ...strums, ...band.filter((x, i) => x.kind !== 'strum' && i % 3 === toon - 1), ...foes.filter((_, i) => i % 18 === toon), ...fx.accents.map((_, i) => ({ kind: 'accent', i, id: `accent_${i}`, who: 'sticky', target: 'enemy' }))].map((x) => ({ ...x, toon }));
       r = await page.evaluate(playAll, rows);
-      check(`T Toon ${toon}: all ${rows.length} play, end, and leave the stage as it was`, r.played === rows.length && r.bad.length === 0, r);
+      check(`T Punk ${toon}: all ${rows.length} play, end, and leave the stage as it was`, r.played === rows.length && r.bad.length === 0, r);
       const missed = await page.evaluate((n) => {
         const t = window.__slime.battle.fx, all = t.data.toon, out = [];
         for (const k of ['wind', 'hit', 'glad', 'ouch', 'accent']) if ((t.turns.get(`${k}.${n}`) || 0) < all[k][n - 1].length) out.push(k);
         for (const [k, v] of Object.entries(all.strum)) if (k !== 'default' && k !== 'shannon' && (t.turns.get(`strum.${k}.${n}`) || 0) < v[n - 1].length) out.push(`strum.${k}`);
         return out;
       }, toon);
-      check(`T Toon ${toon}: every silly bit had its turn`, missed.length === 0, missed);
+      check(`T Punk ${toon}: every silly bit had its turn`, missed.length === 0, missed);
     }
 
     // ---- D: the debug menu (while this fight is still untouched) ----
@@ -187,7 +187,7 @@ async function main() {
     const hers = (await page.evaluate(() => window.__slime.battle.fxRows().filter((q) => !q.foe))).filter((x) => x.who === 'shannon');
     const all = [...hers, ...[1, 2, 3].flatMap((toon) => [...hers, ...hers].map((x) => ({ ...x, toon })))];
     r = await page.evaluate(playAll, all);
-    check(`S all ${hers.length} of Shannon's play at every Toon, end, and leave the stage as it was`, hers.length >= 3 && r.played === all.length && r.bad.length === 0, r);
+    check(`S all ${hers.length} of Shannon's play at every Punk, end, and leave the stage as it was`, hers.length >= 3 && r.played === all.length && r.bad.length === 0, r);
     const hersMissed = await page.evaluate(() => { const t = window.__slime.battle.fx; return [1, 2, 3].filter((n) => (t.turns.get(`strum.shannon.${n}`) || 0) < t.data.toon.strum.shannon[n - 1].length); });
     check('S and every silly bit of hers had its turn', hersMissed.length === 0, hersMissed);
 

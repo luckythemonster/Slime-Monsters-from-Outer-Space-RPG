@@ -1948,7 +1948,7 @@ export default class BattleScene extends Phaser.Scene {
         await this.transform(ev);
         break;
       case 'stance': {
-        // CYAN, on or off: the sheet, the face and the color of the TOON label.
+        // CYAN, on or off: the sheet, the face and the color of the PUNK label.
         const v = this.actors.get(ev.who);
         if (v) { this.applySheet(v, this.resolveSheet(v.c)); this.sfx('slime_pop'); if (v.c.ko) this.showKoFrame(v); }
         this.hud.setMeter(m.meter, m.toonLevel, { beige: ev.beige });
@@ -2235,7 +2235,7 @@ export default class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** Every hit spawns a small POW / THWAP / BONK word scaled by Toon level (level 1+). */
+  /** Every hit spawns a small POW / THWAP / BONK word scaled by Punk level (level 1+). */
   hitWord(view, ev) {
     const lvl = this.model.toonLevel;
     // A grid hit always prints its accent's sound over the target: CLANG, SPLAT, BAM, WHIRR, CRASH!
@@ -2253,7 +2253,7 @@ export default class BattleScene extends Phaser.Scene {
     this.tweens.add({ targets: obj, y: y - 6, duration: scaleMs(200), ease: 'Quad.easeOut', onUpdate: () => { obj.y = Math.round(obj.y); }, onComplete: () => this.burstWord(obj, { shards: 8 }) });
   }
 
-  /** Toon 2: the word off a hit is an object. It hops from the enemy it came off to the next one over, and bursts. */
+  /** Punk 2: the word off a hit is an object. It hops from the enemy it came off to the next one over, and bursts. */
   async throwWord(ev) {
     const a = this.actors.get(ev.from), b = this.actors.get(ev.target);
     if (!a || !b) return;
@@ -2320,7 +2320,7 @@ export default class BattleScene extends Phaser.Scene {
   }
 
   /**
-   * NOISE words: Toon ≥ 2 letters are physical (fall in with a bounce, hold a beat, then burst into their own
+   * NOISE words: Punk ≥ 2 letters are physical (fall in with a bounce, hold a beat, then burst into their own
    * pixels); below, they pop in place and burst. The battle does not wait on the hold or the burst. One word
    * stays up: the Eternity's scripted THUD, which destruction() throws at the ceiling and bursts there.
    */
@@ -3105,7 +3105,7 @@ export default class BattleScene extends Phaser.Scene {
     if (level >= 3) this.hud.setTear(level >= 4 ? 3 : 2);
     if (level >= 4) { this.hud.setMoodColor('purple'); this.shakeFor(4, scaleMs(400)); }
     else this.shakeFor(1, scaleMs(120));
-    this.hud.showMessage(`TOON ${level}! Hits do +${toonDamagePct(level)}%.`);
+    this.hud.showMessage(`PUNK ${level}! Hits do +${toonDamagePct(level)}%.`);
     await this.wait(T.status);
   }
 

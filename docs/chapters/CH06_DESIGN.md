@@ -319,7 +319,7 @@ number says so: `0`, "Below the deductible." The deductible is on the slip besid
 end of every round and stops at 60.
 
 - Many small hits are worthless. One big one is worth the AMP. Sticky's thirteen and Down the Stairs are the wrong
-  tools, and Heavy, Power Chord and a crit are the right ones. TOON is worth saving for one word.
+  tools, and Heavy, Power Chord and a crit are the right ones. PUNK is worth saving for one word.
 - Its turn is two Stamps (PHYS 70 each). Every fourth round it announces ACT OF GOD (NOISE 100, everyone), and BZZZZT
   cancels it: "Not covered." *(new)*
 - It is the opposite of the next fight, on purpose. Here the size of a number is all that matters.

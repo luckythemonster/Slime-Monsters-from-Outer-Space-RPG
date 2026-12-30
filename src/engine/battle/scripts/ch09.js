@@ -234,7 +234,7 @@ const noVisa = (lines) => () => {
 // ---- DAD ------------------------------------------------------------------------------------------------------------
 
 /**
- * The numbers. `talk`: balloons a round, above and below half. `pow`: a balloon that lands. `slap`: the Toon for one that
+ * The numbers. `talk`: balloons a round, above and below half. `pow`: a balloon that lands. `slap`: the Punk for one that
  * does not. `dull`: what each step of beige takes off Lucky. `agree`: the step that takes a turn, and where it leaves
  * them. `heal`: what ARGUE gives him. `clip`: the share of HP the clipping comes under. `rage`: the round after it.
  */

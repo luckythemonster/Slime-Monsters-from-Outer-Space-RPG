@@ -510,8 +510,8 @@ operators `! && || == != < <= > >= + -`, parentheses, numbers, single-quoted str
                "chops": 0, "nodes": [], "breath": null } ],   // skill points, owned tree nodes, Lucky's Breath pool (docs/PROGRESSION.md)
   "roster": ["lucky", "phoenix", "ryan"],      // everyone who has ever joined (for menus/story)
   "inventory": [ { "id": "pizza_slice", "qty": 2 } ],
-  "meter": 0,                                  // the Toon meter carried into the next battle: half of where a win or a flee left it, 0 after a loss; an encounter's toonStart overrides it
-  "words": [],                                 // NOISE words collected from set pieces (Chapter 1's three come by Toon level)
+  "meter": 0,                                  // the Punk meter carried into the next battle: half of where a win or a flee left it, 0 after a loss; an encounter's toonStart overrides it
+  "words": [],                                 // NOISE words collected from set pieces (Chapter 1's three come by Punk level)
   "stickers": [],                              // the sticker sheet: stickers owned and not on an instrument
   "scrap": 0,                                  // the Disc 2 currency
   "playtimeMs": 123456,
@@ -605,7 +605,7 @@ level_up, item, door, sneeze, feedback, drum_hit, cymbal, ko, flee, save`. Chapt
 bonk_hull, validate, squelch_big, fuzz_click, lock_on, zap, roof_boom, rifle_clatter, clipboard_slap, phone_buzz, crash_big`.
 Chapter 3 adds `shush, letter_on, squeak, tick, stamp, whisper, page_turn, tick_138, table_clack, stool_scrape,
 tin_clank, scribble, book_slide`. Chapter 6 adds `lean_low, lean_slide, cups, letter_land, rust_sheet, sticky_spark,
-yacht_jump, pod_air, adjuster_stamp, cloth_pat`. The TOON meter has `boing, honk, slide_up, splat, piano_crash, moo, strike`. Every recipe lasts 3 seconds or less.
+yacht_jump, pod_air, adjuster_stamp, cloth_pat`. The PUNK meter has `boing, honk, slide_up, splat, piano_crash, moo, strike`. Every recipe lasts 3 seconds or less.
 
 `audio.cutAll()` stops every voice at once, tails included.
 
@@ -724,7 +724,7 @@ After a fight a member who is down stays down (HP 0, `status: ['KO']`) until a r
 - **Encounter fields:** `"musicContinue": true` (the song already playing carries on: no restart, no win sting), `"countIn": "warner" |
   "lucky" | "none"`, `"bpm"`, `"groove": 3` (pips under the lamp, set by `{ type: 'groove' }` events), `"status": { "diego": ["HIDING"] }`.
 - **Hooks** added: `onSkip(model, actor, reason)`, `onLockBreak(model, enemy, lock)`. **Events** added: `timing`, `lock`, `lockBreak`,
-  `rally`, `groove`, `bounce` (Toon 2: a word hops to the next enemy), `toonSave` (Toon 3), `stage` (a scripted piece of staging: the leg, dust) and `plan`.
+  `rally`, `groove`, `bounce` (Punk 2: a word hops to the next enemy), `toonSave` (Punk 3), `stage` (a scripted piece of staging: the leg, dust) and `plan`.
 - **Rewards.** `model.bonusMoney` is added to a win (the Toll Booth's till). A sticker with `"moneyPct"` adds that share of the fight's
   money. A rig with `"strumAmp"` changes what STRUM puts in the tank.
 
@@ -746,7 +746,7 @@ and `decide()` holds the enemy to it).
 
 - **The room's word** (`model.noise`, from the map's `noise` through `buildBattle({ noise })`). `model.loudness(actor, action)` says how
   many letters an action lights; `addNoise(n)` lights them; the tenth is `shush()` once the action has resolved (every member SHUSHED for
-  two rounds, Toon -25, every enemy with `traits.loud` DAZED). The end of a round puts out `decay`. An encounter with `"noise": "stage"`
+  two rounds, Punk -25, every enemy with `traits.loud` DAZED). The end of a round puts out `decay`. An encounter with `"noise": "stage"`
   draws the word under a paper slip and lights nothing; `"noiseStart": n` opens it with n lit. A move's `"loud": n` overrides its row and
   `"silent": true` makes it 0. Hooks: `onNoise(model, letters, delta)`, `onShush(model, n)`. Events: `noise` (`all: true` lights every
   letter at once), `shush` (`long: true` is the twelve-letter word).
@@ -784,12 +784,12 @@ and `decide()` holds the enemy to it).
   member with `traits.keepsTheBeat` on a landed accent, an `ignoresDampened` move, or a hit through a crack. `addCrack(target)` sets one
   (Sticky's STRUM, Odd Accent, `"crack": true`; `MAX_CRACKS` at most); the next hit spends it. Event: `crack` (`{ target, cracks, spent }`).
 - **Stage bars.** `model.setStageBar('left' | 'right', { label, value, max, at } | null)`: two bars across the stage a script owns (SHIELD,
-  DONENESS). `at: 'top'` hangs one under the TOON meter, for a fight whose enemy talks (CROWD), because its bubble needs the lip. Under a bar
+  DONENESS). `at: 'top'` hangs one under the PUNK meter, for a fight whose enemy talks (CROWD), because its bubble needs the lip. Under a bar
   on the lip a bubble starts a row lower and is set in small type, and the 32 px enemies stay on the front line.
   Event: `stageBar`.
 - **The pit.** `makePit({ add })` (`src/engine/battle/Pit.js`) is for a script that owns a CROWD meter: the script calls
   `pit.round`, `pit.action` and `pit.roundEnd` from its own hooks, `add(m, n)` moves its meter, and `pit.bank(m)`, at the end, returns what the pit
-  paid and cost and counts it in `vars.pit` (`played`, `heckled`, `net`). It opens at Toon 2 (`PIT.toon`), asks for a riff on its even rounds (`pitRiffs`, turned by the round, no
+  paid and cost and counts it in `vars.pit` (`played`, `heckled`, `net`). It opens at Punk 2 (`PIT.toon`), asks for a riff on its even rounds (`pitRiffs`, turned by the round, no
   dice; `PIT.pay`), and is heckled on the odd ones (`PIT.heckle`, unless a party NOISE that round). The script sets `m.pit`.
   Events: `pit` (`{ request, who, name }`) and `stage` with `fx: 'pit'` and `act` open, request, cheer, heckle, hush, laugh or
   settle, which `BattleScene.playPit` draws (`scene.pitView` is the test hook).
@@ -876,7 +876,7 @@ and `decide()` holds the enemy to it).
 ### 8.5 Chapter 5 in the model
 
 - **Stances** (`setup.js` `stanceOf`). `stances.<id>` on a character is a flag and what it does while it is set: `sheet`,
-  `battleSheet`, `portrait`, `dmgPct`, `hit100`, `noCrit`, `halvesToon`, `beige` (the TOON label), and `locks` in the
+  `battleSheet`, `portrait`, `dmgPct`, `hit100`, `noCrit`, `halvesToon`, `beige` (the PUNK label), and `locks` in the
   encounter's own shape (`branch`, `riff`, `cmd`, `freq`, each with a `reason`). A Sync is closed when either partner's
   stance closes it. The map uses `sheet`. Phoenix's `cyan` is the first.
 - **The card hand** (`Cards.js`). An encounter with `"cards": true` replaces the command window with `ui/CardPanel.js`.
@@ -890,7 +890,7 @@ and `decide()` holds the enemy to it).
 - **The question.** `{ type: 'bubble', who, text, beside: true }` puts an enemy's bubble between the left wall and its body, under the
   stage bars, so it covers neither. `text: null` takes it down.
 - **A set.** `SETS` in `src/ui/BattleBackground.js` holds painted things that stand once in front of a background's repeating tile (the
-  front door). A set goes with the room at Toon 4.
+  front door). A set goes with the room at Punk 4.
 
 - **The contract, read closely.** `STATE_LOCKS` rows take `unless` and `and`. While `flags.embargo` is set RIFF is closed;
   once `flags.ch05_loophole` is set only what sounds is (`"sound": true`, which reads `riffSounds(riff)`: the riff's own
@@ -971,11 +971,11 @@ and BAIL, every enemy skill, every status, and the spark of a hit. They are data
 | `sweep`, `screen`, `shake`, `text` | The room: a bar across one side, a color over it (never more than half), a jolt, letters off somebody |
 | `rubber`, `toss`, `crush`, `cross` | A cartoon: a body bent (`shape` squash, stretch, jelly, pancake, accordion, balloon, giant, tiny or thin), thrown up and landing flat, under something heavy, in the way of something passing |
 
-**Toon.** What an action turns into at Toon 1, 2 and 3 is `toon` in the same file. `toonRecipe` in `fx.js` picks by the event's `toon`, the
+**Punk.** The meter reads PUNK everywhere a player can see it. The code, the data keys and the save call it `toon`. What an action turns into at Punk 1, 2 and 3 is `toon` in the same file. `toonRecipe` in `fx.js` picks by the event's `toon`, the
 level the hit is worth (`m.hitToon`). `toon.strum.<member>` replaces that member's STRUM (`default` is for whoever has none).
 `wind` goes before a riff, `hit` after one that lands on the enemy and `glad` after one for the band. An item gets the last two. `ouch`
 is the band being hit and `accent` a grid's accent. Each is three lists, one for each level, and a list takes turns, so the same bit
-does not come twice running. A quiet fight, a command and Toon 0 have none. A recipe with `toon` may run 1.6 seconds longer before it is
+does not come twice running. A quiet fight, a command and Punk 0 have none. A recipe with `toon` may run 1.6 seconds longer before it is
 cleared. A sprite wider than 64 px is scenery: it gives a little when it is bent, and is never thrown. Bodies bend to the whole pixel.
 The debug menu's ANIMATIONS plays each action at the level the fight is at.
 
@@ -1016,7 +1016,7 @@ sound. `tests/battlefx.mjs` plays them all. To watch one, open the debug menu in
   the map script does it after the win (`give` with `equip`).
 - **The swing.** `setFinale({ who, name, pow, style, word })` is the one-line window. `style` names the animation and `word` the
   letters it lands on. A move with `"crit": true` is always a crit.
-- **A floor under the Toon.** `model.meterFloor` is the lowest the meter goes in that fight.
+- **A floor under the Punk.** `model.meterFloor` is the lowest the meter goes in that fight.
 - **`thin`** is an event: the battle song gives up voices, as `songThin` does on the map.
 - **ACCEPTED.** The trait `accepts` stamps a clause the enemy has heard before. `ch07_repo_mech` keeps the HUBCAP bar, the walker's
   notices and the birth; `ch07_scene_study` keeps the slip (`vars.ch07_sceneOrder`) and reads who landed a hit from `target.lastBy`.

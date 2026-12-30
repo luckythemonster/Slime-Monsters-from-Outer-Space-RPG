@@ -56,7 +56,7 @@
 - The poopoopeepee man says every name on his list with the same reverence, the first and the last. For him the two meanings of the word are interchangeable. He does not see the connection and goes with it. Nobody corrects him. *(canon, Lucky)*
 - Lucky talks to the machinery and never to the player: time cards, tutorials, the win sting, the game-over screen. The machinery answers in system text or not at all, and it never gives in until the last card. Nobody else in the band does it, and nobody comments. The asides stop the morning Lucky goes clear and come back with the color. The first time Lucky looks at the player is Chapter 12, Phase 3. The rules are under "Lucky and the fourth wall" below; each chapter's gags are in its brief.
 - Sound effects are objects. Every chapter ends broke; if a chapter ends with money, it is a countdown.
-- Toon Level: 0 static, 1 shake, 2 SFX letters become objects, 3 the UI frame tears, 4 the art style ruptures.
+- Toon Level: 0 static, 1 shake, 2 SFX letters become objects, 3 the UI frame tears, 4 the art style ruptures. It rates a scene and nobody in the game says it. The battle meter on the same scale is PUNK *(canon, Lucky)*. The machine counts it. No band member says their own number *(proposal)*.
 
 ## Chapters
 
@@ -287,7 +287,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   Nobody on stage looks at it and nobody says what it is *(new)*. Where else it appears is open.
   As built: a song is a round. Round 1 is the first song on the plate, round 2 the second, and after the last
   song the rounds are plain. The page shows Lucky's name for the song under the pen, and what it does. Monsters:
-  Toon +6. Inflation: Toon +10, and the band deals 15% less. Vermis Aeternus: 3 AMP back to everyone at the end.
+  Punk +6. Inflation: Punk +10, and the band deals 15% less. Vermis Aeternus: 3 AMP back to everyone at the end.
   Spud Nothin': the band deals 15% more. The Eclipse of Liberation: the band plays before anybody. Red Star
   Vanguard: the band plays last and takes 20% less. The band has
   the first three in Chapters 1 and 2, three to a plate, and all six from Chapter 4, four to a plate. Disc 1 has
@@ -341,7 +341,7 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   Chapter 11's is the prison guard's. Bajonka can be in the photo, sitting. Disc 1's six *(new)*, by the
   Sharpie on the strip: NO DRUMMER (Lucky and Phoenix), WE ARE ALL SLIME (Warner is in it), RENT PAID, DAY 1 / 30,
   DAY 31, and NO GUITAR, where Phoenix is a puddle. Bajonka is in all six.
-- **The pit.** The crowd in a gig fight is a third party the player can see. At Toon 2 a pit opens. People shout
+- **The pit.** The crowd in a gig fight is a third party the player can see. At Punk 2 a pit opens. People shout
   requests, and playing the riff they asked for pays CROWD. A heckler costs it. Jim's STAGE DIVE in Chapter 11 lands
   in it. Only fights with a CROWD meter have one. As built *(new)*: five people with their backs to the room, at
   the lip of the stage. Every other round one of them shouts for a riff the band knows, and the name stays under
@@ -522,7 +522,7 @@ Each chapter's gags are in its brief, under "Fourth wall". David in the sound bo
 
 ## Decisions (Lucky)
 
-The eight open questions, answered, plus Lucky's later decisions (9 to 43), which supersede 2 and 3 as first written. Each line is what is now canon; every beat it touched above ends with *(canon, Lucky)*.
+The eight open questions, answered, plus Lucky's later decisions (9 to 45), which supersede 2 and 3 as first written. Each line is what is now canon; every beat it touched above ends with *(canon, Lucky)*.
 
 1. **Ryan never comes back.** The structure-lens alternative, without a returning bandmate: the answer to the drummer problem is Sticky on the kit and Lucky counting him in; Ryan's "because they suck" is said off-screen and surfaces only as a zine quote Phoenix hides (Ch 8 stinger), landing on Lucky in Dad's fight (Ch 9). Ch 10's second boss is now THE RETENTION UNIT (the Vanguard's quantized Eternity, beaten on Lucky's changes and Sticky's 13/8), its climax is the fence, and the chapter ends "We have a drummer." Ch 12's Eternity limit break is replaced by Phoenix's root note on Greg's bass (the plumbing). The Tinny Ride Cymbal rides to Ch 10 and is hung on the wire; it never pays off mechanically, on purpose. Ch 2 beat 4 moved to Ch 8–9. Warner still fills in on tour before Sticky; Diego still replaces Brian.
 2. **The Han Solo moment is Bajonka's.** Ch 9, Dad's star-cruiser, a stolen billboard, "is that a dog?", and the beam blown by Lucky's own chord on Lucky's own count-in.
@@ -568,6 +568,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 43), whic
 42. **Nine Mikes.** Lucky: eight minor NPCs through the game are named Mike, Mikes I to VIII, and a player who finds all eight finds a ninth somewhere else: Mike IX of Eyehategod. Mikes I to VIII are original characters. How Mike IX shows up is Lucky's to say, because he is a real musician and "a name is not a picture" covers him. Lucky's answer: he is named and never drawn. He is behind a door or in the dark, and all the player gets is his name and a voice. No sprite, no portrait.
 43. **Six answers from the ideas list.** The setlist is in, and its songs carry the real band's seven titles, listed under "The setlist". The band photo is taken by somebody else each chapter: a fan, someone taking a picture of something nearby, a prison guard. The pedal circuits are Lucky's thirteen: fuzz, octave fuzz, germanium fuzz, overdrive, transparent overdrive, distortion, chorus, vibrato, boost, crackly boost, compressor, preamp and EQ. Seven of the crate's records are Lucky's, each with a cover that nods to the record it is a joke about; they are listed under "Crate digging". The longbox has six covers for the issues that exist and six for the ones that never got drawn. Lucky does not like their Mom, which is why no card is ever sent.
 44. **The handbook, its door and its six secrets.** Lucky asked for a manual with clues and easter eggs. Asked whether the game should ever ask for the manual: "yes." Asked whether the Blue Line's operator door is where it asks: "yes." Asked which of the six secrets to build: "all." The form number, each secret's trigger, every line and what each one pays are proposal. They are in "The whole game" under "The handbook" and in `docs/MANUAL_SECRETS_DESIGN.md`, which keeps its own open questions with their Defaults. The ninth Mike (decision 42) is at the claims window, and he stays named and never drawn. The booklet itself is not in this repository.
+45. **The battle meter is PUNK.** Lucky: "toon level" did not fit the game. Of rock, punk, slime level, slimecore and slime, Lucky picked punk. The bar, the tips and every effect say PUNK. The comics keep their Toon Level for how cartoonish a page is.
 
 **What the slice picked up (all in the Chapter 1 build).** (a) The [Keep fighting it] / [Let go] choice in THE SET, with `eternityChoice` remembered; [Keep fighting it] holds two more turns and it happens anyway. (b) The quit scene branches on it: [Let go] adds [That wasn't the goo.] [That was me.]; [Keep fighting it] adds [I didn't let go.] [It didn't matter.]. (c) The old-band seeds have no names: Dad's third floor line is "Your little band 'found itself.' In a storage unit. What kind of a brand is that?"; the Pod 3 nameplate is "POD 3. RESERVED. The name is scratched off." with Lucky's "…They're late. They're always late."; the flag is `flags.readPod3`. (d) Ryan's stage fright and the heckle: Brian's "He doesn't gig." exchange in the café, the small captions before the set, the Denim Boy (`npc_denim`, in Palmer's and in the rubble) and his "You guys suck!", and the aftermath captions [Every person in this room was looking at me.] [The guy in denim says we suck.]. (e) Zerkel Pit PunX Fest: its own played scene under THAT SUMMER, between ONE MONTH LATER and ALMOST A YEAR LATER; Ryan says his line, and Lucky gets [Say something] / [Let it go] (`vars.zerkelChoice`, `flags.zerkelLetGo`). (f) Brian's field and battle sprites are the jar; his portraits are still the normal guy; the ultimatum's X-ray is the tiny living room. (g) Onboarding: the beige TIP in the pod bay with "Who's that?" / "That's onboarding.", and every how-to line in the chapter in the same beige (the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, the freefall's X: SKIP). (h) The two corrected cards: "Twenty-six. There was a goose." on the first light rail ride (`flags.railCardCorrected`) and "Eight days." before "Nobody came."
 

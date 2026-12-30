@@ -60,7 +60,7 @@
             "tier": 2,
             "name": "Loud, Not Right",
             "riff": "loud_not_right",
-            "help": "8 AMP. POW 200, hits 70% of the time. Cannot miss at Toon 2 or above."
+            "help": "8 AMP. POW 200, hits 70% of the time. Cannot miss at Punk 2 or above."
           },
           {
             "id": "drop_tune",
@@ -104,14 +104,14 @@
             "tier": 1,
             "name": "This One's Called",
             "riff": "this_ones_called",
-            "help": "4 AMP. +10 Toon, and the next riff anyone plays costs no AMP."
+            "help": "4 AMP. +10 Punk, and the next riff anyone plays costs no AMP."
           },
           {
             "id": "banter",
             "tier": 1,
             "name": "Banter",
             "riff": "banter",
-            "help": "3 AMP. One enemy's ATK down 20% for 3 rounds, +5 Toon."
+            "help": "3 AMP. One enemy's ATK down 20% for 3 rounds, +5 Punk."
           },
           {
             "id": "inner_truth",
@@ -184,7 +184,7 @@
             "tier": 2,
             "name": "Mach 2",
             "riff": "mach_2",
-            "help": "6 AMP. TEMPO UP on Lucky for 3 rounds, +6 Toon."
+            "help": "6 AMP. TEMPO UP on Lucky for 3 rounds, +6 Punk."
           },
           {
             "id": "biomass",
@@ -308,7 +308,7 @@
             "tier": 3,
             "name": "It's a Mistake",
             "passive": "its_a_mistake",
-            "help": "Always on. A miss by the band gives back half its AMP, and 6 Toon."
+            "help": "Always on. A miss by the band gives back half its AMP, and 6 Punk."
           },
           {
             "id": "overthink",
@@ -424,7 +424,7 @@
             "tier": 3,
             "name": "Feedback Loop",
             "riff": "feedback_loop",
-            "help": "9 AMP. Two hits at POW 100, +5 Toon each."
+            "help": "9 AMP. Two hits at POW 100, +5 Punk each."
           },
           {
             "id": "wah",
@@ -540,7 +540,7 @@
             "tier": 3,
             "name": "Man.",
             "riff": "man",
-            "help": "Free, once a round. One word. +8 Toon, 30% DAZED, and it is still his turn."
+            "help": "Free, once a round. One word. +8 Punk, 30% DAZED, and it is still his turn."
           }
         ]
       }

@@ -43,7 +43,7 @@ export const EVENT_TYPES = [
   'cards', 'hush',
   // Chapter 6: the letters of the chord in the sky; the last command in the window.
   'letter', 'finale',
-  // Toon 2 and 3: a word that bounces onto the next enemy; a knockout the meter paid for.
+  // Punk 2 and 3: a word that bounces onto the next enemy; a knockout the meter paid for.
   'bounce', 'toonSave',
   // Chapter 7: Lucky's Breath; a clause that has landed on the stage; ACCEPTED.
   // An instrument put in somebody's hands in the middle of a fight; how many voices the song has given up.
@@ -60,11 +60,11 @@ export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
 /** Commands a member can have besides the six: TALK takes BAIL's place in Diego's window, BAJONKA is Lucky's legend. */
 export const EXTRA_COMMANDS = ['talk', 'bajonka'];
 export const ROSTER_ORDER = ['lucky', 'phoenix', 'brian', 'diego', 'ryan', 'warner', 'sticky', 'shannon'];
-/** The words every band has: three by Toon level, three only a script can fire. */
+/** The words every band has: three by Punk level, three only a script can fire. */
 const NOISE_WORDS = ['pop', 'kraaang', 'krathoom', 'doom', 'crack', 'thud'];
 // ENCORE (the Lighter): the share of max HP a member stands back up with when the room calls them back.
 const ENCORE_PCT = 25;
-/** Toon a timed action adds when it lands on the crash (docs/chapters/CH02_DESIGN.md "The beat"). */
+/** Punk a timed action adds when it lands on the crash (docs/chapters/CH02_DESIGN.md "The beat"). */
 export const TOON_ON_CRASH = 6;
 /** PRACTICE nodes that are always on (src/data/practice.json `passive`). Every other node teaches a riff. */
 /** What the cycle judge hears: the band actions that make a sound. TUNE, ITEM, TALK and BAJONKA are silent. */
@@ -90,12 +90,12 @@ export const SIDECHAIN = { pct: 30, max: 3 };
 // ---- Chapter 3 (docs/chapters/CH03_DESIGN.md "Battle additions") -----------------------------------------------
 /** Said once a save, the first time the band gets there. */
 export const TOON_TIPS = {
-  2: 'TOON 2. Words are objects. They bounce onto the next enemy.',
-  3: 'TOON 3. Once a fight, a hit that would knock you out costs a level instead.',
+  2: 'PUNK 2. Words are objects. They bounce onto the next enemy.',
+  3: 'PUNK 3. Once a fight, a hit that would knock you out costs a level instead.',
 };
-/** The Shush takes this much Toon. */
+/** The Shush takes this much Punk. */
 export const SHUSH_TOON = 25;
-/** Letters a word lights, by its Toon level: 4, 6, and all of them. */
+/** Letters a word lights, by its Punk level: 4, 6, and all of them. */
 const WORD_LOUD = [0, 4, 6, Infinity];
 /** DRAGGING: Phoenix is playing heavy. LOW riffs gain a tenth. */
 export const DRAGGING_LOW_MULT = 1.1;
@@ -167,7 +167,7 @@ export class BattleModel {
    * @param {{riffs: object, items: object, equipment: object, enemies: object, characters?: object, xpTable?: number[]}} o.data
    * @param {{id: string, qty: number}[]} [o.inventory] consumable snapshot (mutated; see `itemsUsed`)
    * @param {import('./rng.js').Rng} [o.rng]
-   * @param {number} [o.meter] starting Toon meter (carryover or encounter.toonStart)
+   * @param {number} [o.meter] starting Punk meter (carryover or encounter.toonStart)
    * @param {object} [o.flags] GameState.flags (scripts read/write it)
    * @param {object} [o.script] hooks { onStart, onRound, onTurnStart, onAction, onToon, onHpBelow, onDefeat, hpBelow: [{who, pct}] }
    * @param {number} [o.money]
@@ -330,7 +330,7 @@ export class BattleModel {
       moodLock: seed.moodLock || null,
       status, ko: (seed.hp ?? 1) <= 0 || status.some((s) => s.id === 'KO'), fled: false, offPanel: false,
       acted: false, tuning: false, usedRows: new Set(), hit100: !!seed.hit100, noCrit: !!seed.noCrit,
-      /** A stance (setup.js `stanceOf`): its name, the damage it adds, what it closes, and what it does to Toon. */
+      /** A stance (setup.js `stanceOf`): its name, the damage it adds, what it closes, and what it does to Punk. */
       quietStrum: seed.quietStrum || null,
       stance: seed.stance || null, dmgPct: seed.dmgPct || 0, locks: [...(seed.locks || [])], halvesToon: !!seed.halvesToon, beige: !!seed.beige,
       /** The pedalboard (engine/Weld.js `chainFx`), worked out for this fight, and the other half of a CYAN toggle. */
@@ -420,7 +420,7 @@ export class BattleModel {
   drummer() { return this.living('party').find((c) => c.traits && c.traits.drummer) || null; }
   party() { return this.combatants.filter((c) => c.side === 'party' && c.present); }
   enemies() { return this.combatants.filter((c) => c.side === 'enemy' && c.present); }
-  /** True while the TOON label is beige: Brian is on stage, or somebody is in a stance that has no use for it. */
+  /** True while the PUNK label is beige: Brian is on stage, or somebody is in a stance that has no use for it. */
   toonBeige() { return this.hasBrian() || this.party().some((c) => c.beige || this.equipped(c).some((g) => g.beige)); }
   hasBrian() { return this.combatants.some((c) => c.side === 'party' && c.present && c.traits && c.traits.marketAlignment); }
   warn(msg) { this.warnings.push(msg); }
@@ -730,7 +730,7 @@ export class BattleModel {
     const list = [
       { id: 'strum', label: this.quiet && c.quietStrum ? c.quietStrum.label : 'STRUM', disabled: this.targetable('enemy').length === 0, reason: 'Nothing to hit.' },
       this.noGuitar(c) ? { id: 'riff', label: 'TERMS', panel: 'terms', disabled: deaf, reason: 'DEAF' } : { id: 'riff', label: 'RIFF', disabled: deaf || this.knownRiffs(c).length + this.syncMenu(uid).length === 0, reason: deaf ? 'DEAF' : 'no riffs yet' },
-      { id: 'noise', label: 'NOISE', disabled: !!c.traits.noNoise || deaf || this.toonLevel < 1, reason: c.traits.noNoise || (deaf ? 'DEAF' : 'needs Toon 1') },
+      { id: 'noise', label: 'NOISE', disabled: !!c.traits.noNoise || deaf || this.toonLevel < 1, reason: c.traits.noNoise || (deaf ? 'DEAF' : 'needs Punk 1') },
       { id: 'item', label: 'ITEM', disabled: items.length === 0, reason: 'no items' },
       { id: 'tune', label: 'TUNE', disabled: false },
       // Diego does not walk out of a conversation: once he has TALK it takes BAIL's place in his window.
@@ -971,7 +971,7 @@ export class BattleModel {
     const c = this.find(uid);
     const riffs = this.data.riffs || {};
     const lvl = this.toonLevel;
-    // Collected words (SQUELCH, from the landing) sit with the Toon-level words, in level order, ahead of the scripted three.
+    // Collected words (SQUELCH, from the landing) sit with the Punk-level words, in level order, ahead of the scripted three.
     const extra = this.words.filter((w) => riffs[w] && riffs[w].kind === 'noise' && !NOISE_WORDS.includes(w));
     const order = [...NOISE_WORDS.filter((w) => riffs[w] && !riffs[w].scripted), ...extra]
       .sort((a, b) => (riffs[a].level - riffs[b].level))
@@ -983,7 +983,7 @@ export class BattleModel {
       else if (this.lockFor(c, { cmd: 'noise' })) reason = this.lockFor(c, { cmd: 'noise' });
       else if (c.traits.noNoise) reason = c.traits.noNoise;
       else if (hasStatus(c, 'DEAF')) reason = 'DEAF';
-      else if (lvl < n.level) reason = `needs Toon ${n.level}`;
+      else if (lvl < n.level) reason = `needs Punk ${n.level}`;
       else if (n.cancel && !this.living('enemy').some((e) => this.announced(e))) reason = 'Nothing to cancel.';
       return { id: w, kind: 'noise', label: n.name, cost: n.toonCost ?? n.cost ?? n.level * 25, level: n.level, disabled: !!reason, reason, desc: n.desc || '', target: n.target || 'enemy' };
     });
@@ -1513,7 +1513,7 @@ export class BattleModel {
       actor.lastRiff = played;
     }
     if (actor.lostLock && a.cmd === 'skill') actor.lostLock = false; // the turn after a broken lock has been spent (Bump)
-    // A BAJONKA turn adds nothing to the Toon meter: nobody saw anything.
+    // A BAJONKA turn adds nothing to the Punk meter: nobody saw anything.
     if (actor.side === 'party' && a.cmd !== 'bajonka') {
       if (actor.auto) {
         const per = (actor.forms && actor.form && actor.forms[actor.form] && actor.forms[actor.form].toonPerAction) ?? actor.toonPerAction;
@@ -1596,7 +1596,7 @@ export class BattleModel {
 
   /**
    * Letters an action lights. STRUM 1; a riff with a `freq` 2, or 3 when it hits everyone or several times; a Sync
-   * 4; a word 4, 6 or all of them by its Toon level; TUNE puts one out; everything else is silent. `loud` on a riff
+   * 4; a word 4, 6 or all of them by its Punk level; TUNE puts one out; everything else is silent. `loud` on a riff
    * or an enemy's move overrides its row, and `silent` means 0. Enemies are quiet unless a move says otherwise.
    */
   loudness(actor, a) {
@@ -1644,7 +1644,7 @@ export class BattleModel {
   }
 
   /**
-   * The Shush: the word fills the screen, every band member is SHUSHED until the end of the next round, the Toon
+   * The Shush: the word fills the screen, every band member is SHUSHED until the end of the next round, the Punk
    * meter loses 25, every loud enemy is DAZED for a round, and the word goes dark. A setback, never a loss.
    */
   shush({ scripted = false } = {}) {
@@ -2826,7 +2826,7 @@ export class BattleModel {
       const o = this.find(move.otherStatus.who);
       if (o && this.isAlive(o)) this.inflict(o, move.otherStatus.id, move.otherStatus.turns);
     }
-    if (move.meterTo !== undefined) { this.setMeter(move.meterTo, { source: 'riff' }); this.text('Toon drains out of the room.'); }
+    if (move.meterTo !== undefined) { this.setMeter(move.meterTo, { source: 'riff' }); this.text('Punk drains out of the room.'); }
     if (move.healPct && (move.target === 'self' || source === 'riff')) this.healHp(actor, Math.floor((actor.maxHp * move.healPct) / 100));
 
     for (const target of targets) {
@@ -2925,8 +2925,8 @@ export class BattleModel {
   }
 
   /**
-   * Toon 2: words are objects. The word off a hit on one enemy lands on the next one over, for a share of the damage.
-   * It is not a hit of its own: no roll, no crit, no status, no Toon. It leaves alone what has no HP, what is rated
+   * Punk 2: words are objects. The word off a hit on one enemy lands on the next one over, for a share of the damage.
+   * It is not a hit of its own: no roll, no crit, no status, no Punk. It leaves alone what has no HP, what is rated
    * for four-four, and anyone who is being talked down. A fight with no sound has no words.
    */
   bounceWord(actor, from, dealt, source) {
@@ -3245,7 +3245,7 @@ export class BattleModel {
       landed = true;
       dmg = target.hp - 1;
     }
-    // Toon 3: nobody falls until they look down. Once a fight, the meter pays a level for it.
+    // Punk 3: nobody falls until they look down. Once a fight, the meter pays a level for it.
     let paid = false;
     if (dmg >= target.hp && target.hp > 0 && target.side === 'party' && by && !scripted && this.toonLevel === F.TOON_SAVE_LEVEL && !this.toonSaved) {
       this.toonSaved = true;
@@ -3296,7 +3296,7 @@ export class BattleModel {
       }
       if (stacked) {
         // BAJONKA stacked it: it has fallen, for the hooks and the rewards. It is not knocked out on screen. It is at
-        // the back of the audience in a bow, and nobody saw, so nothing goes on the Toon meter.
+        // the back of the audience in a bow, and nobody saw, so nothing goes on the Punk meter.
         this.emit({ type: 'stack', who: target.uid });
         this.text(stacked);
         this.checkEnd();
@@ -3398,7 +3398,7 @@ export class BattleModel {
     }
   }
 
-  /** Add Toon points (party-only fills). Brian halves; player cap 99. */
+  /** Add Punk points (party-only fills). Brian halves; player cap 99. */
   addToon(points, source = '') {
     if (points <= 0 || this.meter >= this.meterCap) return 0;
     const gain = F.toonGain(points, { halved: this.hasBrian() || this.party().some((c) => c.halvesToon || hasFlag(c, 'halvesToon') || this.equipped(c).some((g) => g.halvesToon)) });
@@ -3420,7 +3420,7 @@ export class BattleModel {
       for (let l = this.toonFired + 1; l <= lvl; l++) {
         this.emit({ type: 'toon', level: l });
         this.toonFired = l;
-        // The first time the band gets to Toon 2 and Toon 3, what the level does.
+        // The first time the band gets to Punk 2 and Punk 3, what the level does.
         if (TOON_TIPS[l] && !this.flags[`toonTip${l}`]) { this.flags[`toonTip${l}`] = true; this.toast(TOON_TIPS[l], { tip: true }); }
         this.hook('onToon', l);
       }

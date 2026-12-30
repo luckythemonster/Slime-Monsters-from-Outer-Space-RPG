@@ -423,7 +423,7 @@ it, one after another.
 | after | He finishes the sentence. It lands |
 
 - **The tip**, on screen until the first good slap: "When the edge flashes, press Z to slap it."
-- **Slapped:** the box tears off and the rest of the sentence with it. No damage. Toon +4.
+- **Slapped:** the box tears off and the rest of the sentence with it. No damage. Punk +4.
 - **Early:** the arm goes through and takes half a second to come back. One early press can still be saved. Mashing
   cannot. The first time: "He hasn't got to the point yet." *(new)*
 - **Landed:** full damage, NOISE, POW 120, to whoever's row it is on. **It stays there** to the end of the next round,
@@ -603,8 +603,8 @@ ribbon cutting, Lucky afterward: "It was a good guitar." `say diego` "It wasn't,
 ## Items and money
 
 - **Key items:** `clipping`, `invoice_beam`, `credit_ch09`, `tab_circuit`.
-- **Gear:** `vanguard_badge`. WEAR. DEF +12, the best in the game, and a dental plan: 5% back a round. Toon gains are halved
-  while anybody wears it and the TOON label turns beige. The game does not comment. It shows on the sprite.
+- **Gear:** `vanguard_badge`. WEAR. DEF +12, the best in the game, and a dental plan: 5% back a round. Punk gains are halved
+  while anybody wears it and the PUNK label turns beige. The game does not comment. It shows on the sprite.
 - **Drops:** half-ounces, coffee, loyalty points (nothing takes them).
 
 **Money.** It opens at $0 and it ends at $0.
@@ -696,7 +696,7 @@ roof. None of them is near UNIT 3 or LUCKY: COME HOME.
 |---|---|---|---|
 | E9-1 | Balloons: a box that grows over a named part of the HUD, a breath to press on, torn or landed, and stays on a row. Click track, second tell, wide and AUTO | a pure `Balloon.js`; `BattleScene`, `BattleHUD`; built on Chapter 5's slap | the balloon on the stage above the band, not on the HUD |
 | E9-2 | Dad's lines from the save: ordered, skipped when they do not apply, with an answer for zero and for no counters | `scripts/ch09.js`, `Stats.js` | none needed |
-| E9-3 | Beige: five steps, Lucky's palette, a turn that is not the player's, support that takes it off | `scripts/ch09.js`, the palette swap Toon uses | a number beside Lucky's name |
+| E9-3 | Beige: five steps, Lucky's palette, a turn that is not the player's, support that takes it off | `scripts/ch09.js`, the palette swap Punk uses | a number beside Lucky's name |
 | E9-4 | ARGUE: a row at the top of the list whose label is a different line each time | `setPart`, which exists | none needed |
 | E9-5 | The roll call: the field's command window, going gray a row at a time and lighting again | `FieldCommandWindow`, `lock` and `unlock`, which exist | none needed |
 | E9-6 | The count: four numbers on the beat and one press on the last, on the map and in a fight | `BeatClock.judge`; a script command `count` | a press with no timing |

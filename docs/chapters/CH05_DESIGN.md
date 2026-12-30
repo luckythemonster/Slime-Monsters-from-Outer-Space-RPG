@@ -160,7 +160,7 @@ item, "$60. Payable to the building. The building is the Vanguard." *(new)* It i
 paid and it never leaves.
 
 **In a fight** the word is the map's, as in the Library, and full is the shipped Shush under this map's name: everyone
-SHUSHED for two rounds, Toon -25. The word reads ANOMALY.
+SHUSHED for two rounds, Punk -25. The word reads ANOMALY.
 
 ## Lucky as a puddle
 
@@ -187,8 +187,8 @@ tall. All three eyes show.
 
 ## Cyan
 
-PROGRESSION's stance, forced from CS5-06 to CS5-16 (`flags.cyan`). Damage +25%, hit 100%, crit 0, Toon gains halved,
-BRAIN locked, no Syncs. The TOON label turns beige. New sheets `phoenix_cyan` and `phoenix_cyan_battle` are not
+PROGRESSION's stance, forced from CS5-06 to CS5-16 (`flags.cyan`). Damage +25%, hit 100%, crit 0, Punk gains halved,
+BRAIN locked, no Syncs. The PUNK label turns beige. New sheets `phoenix_cyan` and `phoenix_cyan_battle` are not
 recolors: no glasses, no sweat, a smooth outline, eyes that do not blink. Gear layers sit on them.
 
 - Phoenix never says "my brain thinks" while Cyan. A data test holds it: no line from `phoenix` between CS5-06 and
@@ -702,7 +702,7 @@ The critical path arrives at level 16 with 1,446 XP. Level 17 is 1,625, 18 is 1,
 reason Chapter 4's did. Everyone gets full XP from the solo fights, as PROGRESSION says. No tier opens.
 
 What the chapter gives for free: PUDDLE (Lucky), CYAN (forced, then gone until Chapter 7), and the word
-**KRRRRAAANNNGGGGG** (Toon 3): NOISE on all enemies at POW 240, and the band's AMP refills.
+**KRRRRAAANNNGGGGG** (Punk 3): NOISE on all enemies at POW 240, and the band's AMP refills.
 
 ## Enemies
 
@@ -798,7 +798,7 @@ game so far. `rehearsal` comes back for Day 31.
 | E5-3 | The puddle: a player form with `low` tiles, no hands, no run; [Pour] | `ExploreScene`, `Entities` | each gap is a `choice` that moves Lucky through |
 | E5-4 | `beams`: sweeping lines, gap tiles as cover, a put-back point | `ExploreScene`, `MapLoader` | lines that blink on and off in place |
 | E5-5 | `say` with `live: true`: a box that closes itself and does not lock the player; it covers rows 10 to 13 from `beams` | `UIScene`, `EventRunner` | the box is a modal pause that also freezes the grid, and Lucky moves three tiles under it by script |
-| E5-6 | The Cyan stance: a flag that swaps a member's sheets, locks and numbers, and the beige TOON label | `setup.js`, `BattleModel`, `BattleHUD`, `Gear` | an encounter `locks` list and a stat status |
+| E5-6 | The Cyan stance: a flag that swaps a member's sheets, locks and numbers, and the beige PUNK label | `setup.js`, `BattleModel`, `BattleHUD`, `Gear` | an encounter `locks` list and a stat status |
 | E5-7 | The embargo lock by loudness, once `ch05_loophole` | `setup.js`, `BattleModel.lockFor` | a list of open riff ids |
 | E5-8 | Silence: no song, sting, voice or level-up jingle under a flag; renamed STRUMs | `BattleScene`, `Audio` | `music: null` and `noSting` on each encounter |
 | E5-9 | The card hand: a command window of cards, CIRCLE BACK, sentences, a second bar that loses | `BattleModel` (pure), `BattleScene`, a card panel | TALK's window: three handles a round, one that fits |

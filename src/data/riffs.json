@@ -119,7 +119,7 @@
     "target": "enemy",
     "scan": true,
     "toon": 5,
-    "desc": "Scan an enemy. +5 Toon."
+    "desc": "Scan an enemy. +5 Punk."
   },
   "puddle": {
     "name": "Puddle",
@@ -252,7 +252,7 @@
     "target": "self",
     "meterTo": 0,
     "healPct": 50,
-    "desc": "Toon to 0. Heals Brian 50%."
+    "desc": "Punk to 0. Heals Brian 50%."
   },
   "heavy": {
     "name": "Heavy",
@@ -350,7 +350,7 @@
     "target": "self",
     "toon": 10,
     "freeNextRiff": true,
-    "desc": "+10 Toon. The next riff is free."
+    "desc": "+10 Punk. The next riff is free."
   },
   "banter": {
     "name": "Banter",
@@ -365,7 +365,7 @@
       "turns": 3
     },
     "toon": 5,
-    "desc": "Enemy ATK -20% for 3. +5 Toon."
+    "desc": "Enemy ATK -20% for 3. +5 Punk."
   },
   "long_leg": {
     "name": "Long Leg",
@@ -574,7 +574,7 @@
     "healPct": 25,
     "cureAll": true,
     "toon": 10,
-    "desc": "Both heal 25%, cured. +10 Toon.",
+    "desc": "Both heal 25%, cured. +10 Punk.",
     "sync": [
       "lucky",
       "phoenix"
@@ -611,7 +611,7 @@
     "pow": 220,
     "target": "allEnemies",
     "toon": 15,
-    "desc": "All enemies. +15 Toon.",
+    "desc": "All enemies. +15 Punk.",
     "sync": [
       "lucky",
       "phoenix"
@@ -976,7 +976,7 @@
     "target": "enemy",
     "hitPct": 70,
     "sureAtToon": 2,
-    "desc": "Single. Hits 70%. Cannot miss at Toon 2."
+    "desc": "Single. Hits 70%. Cannot miss at Punk 2."
   },
   "drop_tune": {
     "name": "Drop Tune",
@@ -1038,7 +1038,7 @@
       "turns": 3
     },
     "toon": 6,
-    "desc": "TEMPO UP on Lucky for 3. +6 Toon."
+    "desc": "TEMPO UP on Lucky for 3. +6 Punk."
   },
   "biomass": {
     "name": "Biomass",
@@ -1274,11 +1274,11 @@
   "four_notes": {"name": "Four Notes", "kind": "riff", "who": "phoenix", "node": "four_notes", "branch": "synth", "amp": 2, "target": "party", "note": true, "desc": "One note. The band hits 5% harder until the end."},
   "arpeggio": {"name": "Arpeggio", "kind": "riff", "who": "phoenix", "node": "arpeggio", "branch": "synth", "amp": 6, "freq": "NOISE", "pow": 50, "target": "allEnemies", "scatter": 4, "spread": true, "desc": "Four hits, spread around."},
   "patch": {"name": "Patch", "kind": "riff", "who": "phoenix", "node": "patch", "branch": "synth", "amp": 3, "target": "ally", "notSelf": true, "allyAmp": 6, "desc": "An ally gains 6 AMP."},
-  "feedback_loop": {"name": "Feedback Loop", "kind": "riff", "who": "diego", "node": "feedback_loop", "amp": 9, "freq": "HIGH", "pow": 100, "hits": 2, "toonPerHit": 5, "target": "enemy", "desc": "Two hits. +5 Toon each."},
+  "feedback_loop": {"name": "Feedback Loop", "kind": "riff", "who": "diego", "node": "feedback_loop", "amp": 9, "freq": "HIGH", "pow": 100, "hits": 2, "toonPerHit": 5, "target": "enemy", "desc": "Two hits. +5 Punk each."},
   "wah": {"name": "Wah", "kind": "riff", "who": "diego", "node": "wah", "amp": 8, "freq": "HIGH", "pow": 160, "target": "enemy", "status": {"id": "WAH", "chance": 100}, "desc": "Single. Its next attack misses."},
   "chill": {"name": "Chill", "kind": "riff", "who": "diego", "node": "chill", "amp": 9, "target": "enemy", "status": {"id": "CHILL", "chance": 100, "turns": 1}, "desc": "One enemy's next action waits a round."},
   "real_estate": {"name": "Real Estate", "kind": "riff", "who": "diego", "node": "real_estate", "amp": 10, "target": "enemy", "stripStrongest": true, "status": {"id": "OFF_MARKET", "chance": 100, "turns": 3}, "desc": "Strips its best buff. No new ones for 3."},
-  "man": {"name": "Man.", "kind": "riff", "who": "diego", "node": "man", "amp": 0, "target": "enemy", "toon": 8, "status": {"id": "DAZED", "chance": 30, "turns": 1}, "keepTurn": true, "once": "round", "desc": "+8 Toon. 30% DAZED. Keeps the turn."},
+  "man": {"name": "Man.", "kind": "riff", "who": "diego", "node": "man", "amp": 0, "target": "enemy", "toon": 8, "status": {"id": "DAZED", "chance": 30, "turns": 1}, "keepTurn": true, "once": "round", "desc": "+8 Punk. 30% DAZED. Keeps the turn."},
   "fifteen_minutes": {"name": "Fifteen Minutes", "kind": "riff", "who": "sticky", "node": "fifteen_minutes", "amp": 0, "target": "self", "hold": [1, 2, 3.5], "silent": true, "anim": "riff", "desc": "Wait. The next hit is double. Wait twice: x3.5."},
   "fill": {"name": "Fill", "kind": "riff", "who": "sticky", "node": "fill", "amp": 8, "freq": "PHYS", "pow": 150, "target": "allEnemies", "scatter": 1, "cueNext": true, "anim": "riff", "desc": "Random enemy. The next bandmate goes at once."},
   "rip": {"name": "Rip", "kind": "riff", "who": "sticky", "node": "rip", "amp": 9, "freq": "PHYS", "pow": 110, "vsStuck": 2, "stripDef": true, "target": "enemy", "anim": "riff", "desc": "Double against STUCK. Its DEF buffs come off."},
