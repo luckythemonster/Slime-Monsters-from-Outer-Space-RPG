@@ -348,8 +348,8 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   their feet for two rounds. On the rounds between, somebody at the back shouts "TURN IT DOWN!" and costs CROWD at
   the end of the round, unless the band plays a NOISE first. What the pit paid and cost goes in the crowd bank.
   Disc 1 has one fight with a CROWD meter, the poopoopeepee man's, so Disc 1 has one pit.
-- **Ringing.** After a very loud fight the next map's music is muffled for a few seconds, with a faint ring over
-  it. Earplugs prevent it, on Lucky: the player hears through them. The gigs and the loudest bosses are the very
+- **Ringing.** After a very loud fight the next map's music is muffled for two or three seconds, with a faint ring
+  over it. Earplugs prevent it, on Lucky: the player hears through them. The gigs and the loudest bosses are the very
   loud fights. It costs nothing but the sound. Nobody explains it.
 - **Words stay where they land.** The letters of the sound effect that ends a boss stay on the map as scenery.
   They are still lying there on any return. Disc 1's letters drift through the Chapter 7 debris. Nobody remarks

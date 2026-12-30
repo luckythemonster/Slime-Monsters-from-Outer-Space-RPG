@@ -251,9 +251,10 @@ export class AudioEngine {
 
   /**
    * Ringing ears: the music bus goes through a low-pass that opens back up over `seconds`, and a faint high tone
-   * fades out over it. Sound effects are not muffled. Nothing is put in the graph until the first ring.
+   * fades out over it. Sound effects are not muffled. The filter is in the graph only while the ears ring, so
+   * nothing can stay muffled after it.
    */
-  ring({ seconds = 6, hz = 5200, level = 0.03 } = {}) {
+  ring({ seconds = 2.5, hz = 5200, level = 0.03 } = {}) {
     const ctx = this.context;
     if (this.offline || typeof ctx.createBiquadFilter !== 'function' || typeof ctx.createOscillator !== 'function') return this;
     const now = ctx.currentTime;
@@ -263,11 +264,11 @@ export class AudioEngine {
       f.type = 'lowpass';
       f.Q.value = 0.5;
       f.frequency.value = open;
-      this.musicBus.disconnect();
-      this.musicBus.connect(f);
       f.connect(this.master);
       this._muffle = f;
     }
+    this.musicBus.disconnect();
+    this.musicBus.connect(this._muffle);
     const freq = this._muffle.frequency;
     freq.cancelScheduledValues(now);
     freq.setValueAtTime(450, now);
@@ -284,7 +285,14 @@ export class AudioEngine {
     g.connect(this.sfxBus);
     osc.start(now);
     osc.stop(now + seconds + 0.05);
-    osc.onended = () => { try { g.disconnect(); } catch (_) { /* noop */ } };
+    this._ringTone = osc;
+    osc.onended = () => {
+      try { g.disconnect(); } catch (_) { /* noop */ }
+      if (this._ringTone !== osc) return; // a later ring has the filter now
+      this._ringTone = null;
+      this.musicBus.disconnect();
+      this.musicBus.connect(this.master);
+    };
     /** When the ears are clear again, on the context's clock. */
     this.ringingUntil = now + seconds;
     return this;
@@ -424,6 +432,7 @@ export class AudioEngine {
 
   /** Stop everything, disconnect, and close the context if the engine created it. */
   destroy() {
+    this._ringTone = null;
     this._stopCurrent(0);
     for (const seq of Array.from(this._fading)) seq.stop({ fade: 0 });
     this._fading.clear();

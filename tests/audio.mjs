@@ -434,6 +434,43 @@ try {
     thinRt.whole > 0.01 && thinRt.muted.join() === thinRt.names.join() && thinRt.none < 2e-3 && thinRt.one.join() === thinRt.names[0] && thinRt.some > 0.005, thinRt);
   check('thin, live: a song with no list plays whole, and the level is the engine\'s until it is set back', thinRt.other.rms > 0.01 && thinRt.other.muted.length === 0 && thinRt.other.level === 1 && thinRt.level === 0, thinRt.other);
 
+  // Palmer's: a song that stops while the ears ring, silence until the ring is over, then the next song. The filter
+  // froze half open there (nothing ran through it to move it) and the rest of the chapter played dull.
+  const ringGap = await page.evaluate(async () => {
+    const h = window.__audioHarness;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const bright = async () => {
+      const bins = new Float32Array(h.analyser.frequencyBinCount);
+      const from = Math.ceil(3000 / (h.ctx.sampleRate / h.analyser.fftSize));
+      let best = -Infinity;
+      for (let i = 0; i < 16; i++) {
+        h.analyser.getFloatFrequencyData(bins);
+        let sum = 0;
+        for (let k = from; k < bins.length; k++) sum += 10 ** (bins[k] / 10);
+        best = Math.max(best, 10 * Math.log10(sum || 1e-12));
+        await wait(50);
+      }
+      return best;
+    };
+    const smoothing = h.analyser.smoothingTimeConstant;
+    h.analyser.smoothingTimeConstant = 0;
+    h.play('unpaid_bills', { fade: 0 });
+    await wait(400);
+    const clear = await bright();
+    h.engine.ring({ seconds: 2.5, level: 0.0002 });
+    await wait(1100);
+    h.stop({ fade: 0.1 });
+    await wait(2000);
+    h.play('unpaid_bills', { fade: 0 });
+    await wait(400);
+    const after = await bright();
+    h.analyser.smoothingTimeConstant = smoothing;
+    h.stop({ fade: 0 });
+    await wait(120);
+    return { clear, after };
+  });
+  check('ringing: a song that stops in the middle of it does not leave the next one muffled', ringGap.after > ringGap.clear - 6, ringGap);
+
   // --- ringing: the music goes dull and comes back, and nothing is left in the way ---
   const ringRt = await page.evaluate(async () => {
     const h = window.__audioHarness;
@@ -460,19 +497,32 @@ try {
     await wait(400);
     const clear = await peak();
     const before = h.engine.isRinging;
-    h.engine.ring({ seconds: 3, level: 0.0002 });
+    const inFilter = () => !!h.engine._ringTone;
+    h.engine.ring({ level: 0.0002 });
     const during = h.engine.isRinging;
-    await wait(350);
+    const lasts = h.engine.ringingUntil - h.ctx.currentTime;
+    await wait(150);
     const dull = await peak();
-    await wait(2400);
+    // A second ring before the first is over: the first one's end must not cut it short.
+    h.engine.ring({ seconds: 3, level: 0.0002 });
+    await wait(2000);
+    const second = { ringing: h.engine.isRinging, filtered: inFilter() };
+    await wait(1300);
+    // The filter shut tight: if the music still went through it, it would be dull now.
+    const left = inFilter();
+    h.engine._muffle.frequency.cancelScheduledValues(0);
+    h.engine._muffle.frequency.value = 450;
     const after = { rms: await peak(), ringing: h.engine.isRinging, song: h.engine.currentMusic };
     h.analyser.smoothingTimeConstant = smoothing;
     h.stop({ fade: 0 });
     await wait(120);
-    return { clear, dull, before, during, after };
+    return { clear, dull, before, during, lasts, second, left, after };
   });
   check('ringing: the music is muffled while the ears ring, and it comes back whole',
     ringRt.before === false && ringRt.during === true && ringRt.dull < ringRt.clear - 12 && ringRt.after.ringing === false && ringRt.after.rms > ringRt.clear - 6 && ringRt.after.song === 'battle', ringRt);
+
+  check('ringing: it is short, a second ring gets its whole length, and the filter is out of the way when it ends',
+    ringRt.lasts > 1 && ringRt.lasts <= 3 && ringRt.second.ringing && ringRt.second.filtered && ringRt.left === false, ringRt);
 
   // --- realtime SFX ---
   const sfxRt = await page.evaluate(async () => {
