@@ -181,6 +181,15 @@ async function main() {
     check('facing right', walked.facing === 'right', walked.facing);
     await shot('explore_walk');
 
+    // --- a tap turns, a hold walks (src/engine/Steering.js), as a player's finger has it -------------
+    const finger = async (dir, ms) => { await ev(([d, n]) => window.__slime.hold(d, n), [dir, ms]); await waitIdle(); await page.waitForTimeout(60); return snap(); };
+    const tapped = await finger('left', 40);
+    check('a tap at a new side turns and does not move', tapped.x === walked.x && tapped.y === walked.y && tapped.facing === 'left', { x: tapped.x, facing: tapped.facing });
+    const again = await finger('left', 40);
+    check('a tap the way they face is one step', again.x === walked.x - 1 && again.facing === 'left', { x: again.x, facing: again.facing });
+    const held = await finger('right', 180);
+    check('a new side, held, turns and then walks', held.x === walked.x && held.facing === 'right', { x: held.x, facing: held.facing });
+
     // --- wall: dumpster above (5,6) -------------------------------------------------------------
     await press('up');
     const bumped = await snap();

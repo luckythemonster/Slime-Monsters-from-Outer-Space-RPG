@@ -279,7 +279,7 @@ CS4-03 to CS4-05 have none: in that sequence she is on screen, by Lucky's word.
 5. `camera pan` up to the top of the kitchen cabinets. Hidden in the deep shadow there, Bajonka is watching
    them (`bajonka_ops`, `crouch`). Her eyes are two glowing slits. They narrow.
 6. `say narrator` "The disrespect is palpable." *(new; the comic's panel note)* `music ch04_bajonka`.
-7. `tip` "You are management. Arrows move. Confirm acts. Cancel rolls." *(new)*
+7. `tip` "You are management. Arrows move, a tap turns. Confirm acts. Cancel rolls." *(new)*
    Control passes to Bajonka (Solo, under UI and presentation).
 
 ### CS4-04 `ch04_counter_offensive` (the sequence) Toon 2

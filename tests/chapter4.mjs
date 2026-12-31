@@ -200,7 +200,7 @@ async function main() {
     check('4 MEANWHILE, and the card', cards.some((c) => c.type === 'caption' && c.text === 'MEANWHILE') && cards.filter((c) => c.type === 'card').length >= 2, cards.filter((c) => c.type === 'card' || c.type === 'caption'));
     check('4 "Good boy, Pete." and the disrespect', seenLine('shannon', 'Good boy, Pete. You keep an eye on that wall.') && seenLine('narrator', 'The disrespect is palpable.'), null);
     check('4 she is alone on top of the cabinets, and the room is hers', x.map === 'ch04_apartment' && x.player.x === 12 && x.player.y === 1 && x.solo && x.solo.level === 'high' && x.followers === 0 && x.solo.objective === 'descend', { player: x.player, solo: x.solo });
-    check('4 the tip names her three buttons', (await toasts()).includes('You are management. Arrows move. Confirm acts. Cancel rolls.'), null);
+    check('4 the tip names her three buttons', (await toasts()).includes('You are management. Arrows move, a tap turns. Confirm acts. Cancel rolls.'), null);
 
     // 1. Down the back of the cabinets.
     x = await keys('RRDc', 'DROP');

@@ -318,6 +318,12 @@ async function main() {
       x = await keys('LDDDDRc');
       check('A VAULT: over the counter onto the tile behind it', at(x, 9, 6) && x.solo.log.includes('vault'), { player: x.player, log: x.solo.log });
 
+      // A player's tap, not the driver's: she turns on the spot (src/engine/Steering.js).
+      await ev(() => window.__slime.hold('left', 40));
+      await sleep(80);
+      x = await extra();
+      check('A a tap at a new side turns her and she stays put', at(x, 9, 6) && x.player.facing === 'left', x.player);
+
       // A glance: the tell, the tinted tiles, and a ROLL that goes under it.
       x = await keys('ULLL');
       check('A in place for the glance', at(x, 6, 5) && x.player.facing === 'left', x.player);
