@@ -191,3 +191,5 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
 - A driver timeout prints `at`: the script, the index and the command the runner was on. Start there.
 - `tests/chapter7.mjs` hit a game over once in "to the suit: step", in a field fight with an unseeded RNG and three suites running. If it
   recurs, seed the fights or heal before the walk. Do not delete the check.
+- `tests/chapter7_wrong.mjs` section B lost its fight once ("game over: B the neck") with three suites running, then passed twice alone (`CH7W_ONLY=B`).
+  One person fights it with one sentence and an unseeded RNG. If it recurs, seed the fight. Do not delete the check.
