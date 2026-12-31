@@ -110,7 +110,7 @@ No fight. Chapter 10 already has two bosses and the rider. This is the gag landi
 - **The booking.** He is the house act at the Vanguard's "Authentic Dive Experience." Brian booked him as a pre-approved amount of danger. The marquee reads TONIGHT: THE P. MAN. A laminated card taped to his monitor reads IMMINENT: 0% (PER MANAGEMENT).
 - **The lineup.** Earl is on bass. The guitarist and the drummer are two people nobody has seen before, in price-tagged leather jackets, the same wardrobe department as the cop in Chapter 1.
 - **The old lineup.** The two session players from Chapter 4 work the gift-shop register now. When he walks past they look at the floor. Talk to them: "We don't do live work anymore."
-- **Him.** He is not bitter about the card. He sees Diego across the room: "You asked." If the player heard the whole list in Chapter 4, he adds: "All seven."
+- **Him.** He is not bitter about the card. He sees Diego across the room: "You asked." If the player heard the whole list in Chapter 4, he adds: "All eight." (`vars.ch04_listDepth` is 8. It is 7 on a save from before the list had Dave Matthews on it: 7 counts as the whole list if the band has the ONE OF THE GREATS sticker.)
 - **Phoenix:** "My brain thinks those are different guys." Earl: "Yep."
 - **The payoff.** When the band comes back through Palmer's II from the north woods, the stage has Earl, two instruments on stands, and a flyer on the corkboard: HELP WANTED. GUITAR, DRUMS. STRONG STOMACH. Nobody says what happened. The card on the monitor still reads 0%.
 

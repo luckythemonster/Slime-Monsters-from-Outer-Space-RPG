@@ -122,11 +122,11 @@ If anyone presses him on how the two things connect: "I don't know what one has 
 
 ### The list
 
-*(canon, Lucky: the list gets progressively worse, the player can cut it off at any point, one name on it is the Beatle who did the scatting on "Come Together," and it ends on "GG Allin.")*
+*(canon, Lucky: the list gets progressively worse, the player can cut it off at any point, one name on it is the Beatle who did the scatting on "Come Together," Dave Matthews is on it because of the bus, and it ends on "GG Allin.")*
 
 After the first answer the prompt is **[Keep asking] / [That's enough]**. Each [Keep asking] gets one more name, delivered with the same reverence as the first. [That's enough] at any point ends it and nothing further is lost. Most players will stop early. The rest is an easter egg that gets worse the deeper it goes.
 
-The order (proposal, except the first and the last):
+The order (proposal, except the first and the last two):
 
 1. "Ella Fitzgerald."
 2. "Louis Armstrong."
@@ -134,9 +134,10 @@ The order (proposal, except the first and the last):
 4. "John Lennon." Diego: "Okay. That one's rock and roll, man." THE POOPOOPEEPEE MAN: "They all are. 'Come Together.'" It is the one time on the whole list that he answers the question he was asked. Nobody notices, including him.
 5. "Scatman Crothers." Earl looks at the floor.
 6. "Scatman John." Phoenix: "My brain thinks he's just reading names with the word in them now."
-7. "GG Allin."
+7. "Dave Matthews." *(canon, Lucky: because of the bus)* Diego: "That was a bus, man." *(new)* Nobody explains it.
+8. "GG Allin."
 
-The last one is the only name on the list that means the other thing. He does not mark the difference.
+The last two are the only names on the list that mean the other thing. He does not mark the difference.
 
 > Diego: "That one's not a jazz singer, man."
 >

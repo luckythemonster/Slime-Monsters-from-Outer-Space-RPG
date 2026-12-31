@@ -310,7 +310,7 @@ What one chapter writes and a later one reads. Add a row whenever a chapter crea
 | `flags.ch03_smallPlatesDone`, the tabs held | Ch 3, SMALL PLATES; the boards | the TABS page | optional |
 | The XXX-666 | Ch 4 seen, Ch 5 slip, Ch 10 burnt out | Ch 11 STICKY-R | thirteenth of a baker's dozen |
 | Greg's bass | Ch 4 | Ch 12 | it is a rascal |
-| How far down the list the player got (0 to 7) | Ch 4, the opening round | Ch 10 ("You asked." / "All seven.") | all seven also awards the ONE OF THE GREATS sticker |
+| How far down the list the player got (0 to 8) | Ch 4, the opening round | Ch 10 ("You asked." / "All eight.") | all eight also awards the ONE OF THE GREATS sticker |
 | The poopoopeepee man's first band (two session players) | Ch 4 | Ch 10 (the gift-shop register) | same Earl, new band |
 | PONCHO (WEAR) | Ch 4 | any | never needed |
 | `flags.embargo`, EMBARGO TERMS (key item), `vars.deadlineLabel` EMBARGO, DAY 1 / 30 | Ch 4, the guitar case | Ch 5 | RIFF is gray in every fight, "The contract." |

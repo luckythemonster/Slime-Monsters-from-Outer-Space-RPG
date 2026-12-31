@@ -384,7 +384,7 @@ shows. Brian's and Ryan's gear is locked and their sprites do not change.
   SHHHH (the wearer's first action each fight is silent), DISQUALIFIED: EXCESSIVE TONNAGE (+15% damage, SPD
   down 2), ON THIS SITE NOTHING HAPPENED (immune to OUT OF TUNE).
 - In Chapter 4: LOT C (the lot's sticker: the wearer starts every fight with +10 Punk) and ONE OF THE GREATS
-  (all seven names on the poopoopeepee man's list: the wearer's timed riffs also land up to 60 ms late).
+  (all eight names on the poopoopeepee man's list: the wearer's timed riffs also land up to 60 ms late).
 
 ### Disc 1: bought and found
 

@@ -123,9 +123,9 @@ export const ANNOUNCEMENTS = [
   'It is IMMINENT.',
 ];
 /** The list, as the bible has it. Names he says: none appears, none gets a line, none gets a picture. */
-export const THE_LIST = ['Ella Fitzgerald.', 'Louis Armstrong.', 'Cab Calloway.', 'John Lennon.', 'Scatman Crothers.', 'Scatman John.', 'GG Allin.'];
+export const THE_LIST = ['Ella Fitzgerald.', 'Louis Armstrong.', 'Cab Calloway.', 'John Lennon.', 'Scatman Crothers.', 'Scatman John.', 'Dave Matthews.', 'GG Allin.'];
 /** What each name strikes off the SETLIST: the turn he will not get to. */
-const STRUCK = ['FRONT ROW', 'ROWS TWO AND THREE', 'ALL OF YOU', 'IMMINENT', 'THE BREATH', 'THE CHORUS', 'THE ENCORE'];
+const STRUCK = ['FRONT ROW', 'ROWS TWO AND THREE', 'ALL OF YOU', 'IMMINENT', 'THE BREATH', 'THE CHORUS', 'THE OTHER CHORUS', 'THE ENCORE'];
 const ROOM = [
   'A poncho opens in the front row.',
   'Then an umbrella.',
@@ -190,6 +190,8 @@ function ch04_bring_it_back() {
     } else if (d === 6) {
       m.say('phoenix', "My brain thinks he's just reading names with the word in them now.", { portrait: 'phoenix_deadpan' });
     } else if (d === 7) {
+      m.say('diego', 'That was a bus, man.');
+    } else if (d === 8) {
       m.say('diego', "That one's not a jazz singer, man.");
       m.say('ppp', 'Same thing.');
       m.say('earl', "Yep, that's the list.");

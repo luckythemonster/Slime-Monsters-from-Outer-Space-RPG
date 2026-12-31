@@ -85,7 +85,7 @@ ch04_apartment  solo: Bajonka, on screen. ch04_counter_offensive: ch04_stash -> 
 ch04_grounds  ch04_gate -> two chokepoints -> the backstage door (wristband)
 ch04_backstage  ch04_waiting_room -> ch04_nice_bassist -> metGreg, ch04_sawRig -> the Side Stage door opens
 ch04_side_stage  ch04_side_stage -> stage steps [Take the stage] (checkpoint): ch04_round_one
-  -> ch04_bring_it_back -> ch04_roundOne (vars.ch04_listDepth 0..7; vars.crowdBank += 30..44)
+  -> ch04_bring_it_back -> ch04_roundOne (vars.ch04_listDepth 0..8; vars.crowdBank += 30..46)
   -> ch04_sanitation (+poncho; +sticker_greats at 7) -save-> ch04_midpoint
 ch04_grounds / ch04_lot / ch04_backstage  free roam -> the Main Stage door (flags.ch04_midpoint)
 ch04_main_stage  ch04_tall_guitarist -> ch04_sawJudges -> backstage monitor: ch04_monitor (checkpoint)
@@ -439,7 +439,7 @@ player. Nobody in the room sees any of it (call 6). She makes no sound and has n
 5. `say phoenix` "My brain thinks there were four of them." *(new)* `say diego` "They had a vibe of leaving,
    man. The whole time." *(new)*
 6. `give poncho` (toast: "Got the PONCHO. Taken from the front row. It is dry."). With `vars.ch04_listDepth ==
-   7`: `give sticker_greats` (toast: "Got the sticker ONE OF THE GREATS.").
+   8`: `give sticker_greats` (toast: "Got the sticker ONE OF THE GREATS.").
 7. `deadline` value 14 HOURS. `teleport` `ch04_backstage`. The board has its new line (wet paint).
 8. `save`. `set flags.ch04_midpoint`. Control.
 
@@ -853,16 +853,17 @@ drawn. The whole fight is the threat.
      Together.'" Nobody notices that he answered the question.
   5. "Scatman Crothers." Earl looks at the floor (`anim earl earl_floor`).
   6. "Scatman John." `say phoenix` "My brain thinks he's just reading names with the word in them now."
-  7. "GG Allin." `say diego` "That one's not a jazz singer, man." `say ppp` "Same thing." `say earl` "Yep,
+  7. "Dave Matthews." *(canon, Lucky)* `say diego` "That was a bus, man." *(new)*
+  8. "GG Allin." `say diego` "That one's not a jazz singer, man." `say ppp` "Same thing." `say earl` "Yep,
      that's the list."
   The names are names he says. None of them appears, none gets a line, and none gets a picture.
-- **The end.** [That's enough] at any point, or the seventh name: the judges' buzzer. `sfx zap`. -> `win`. He
+- **The end.** [That's enough] at any point, or the eighth name: the judges' buzzer. `sfx zap`. -> `win`. He
   bows.
 - **If nobody asks.** The choruses come round again and get longer: eight syllables at NOISE 90, then ten at
   120. After the third Diego asks on his own, and the same exchange plays. "Diego cannot not ask." *(new)* The
   fight always ends on the list.
 - **The crowd comes back.** The round banks `30 + 2 x depth` into `vars.crowdBank`, where depth is the
-  number of names heard, 1 to 7. That is 32 to 44, which is more than CROWD lost.
+  number of names heard, 1 to 8. That is 32 to 46, which is more than CROWD lost.
 - **Loss.** The band is down. `onLose: gameover`. The retry is the checkpoint at the steps.
 - Reward: 110 XP fixed, $25 (a per diem, in an envelope marked OPENING ROUND). PONCHO and the sticker are
   CS4-11's.
@@ -1093,7 +1094,7 @@ Checkers, and they are in armor.
 | `smoker_cab` | Brisket Smoker Cab | rig | Lucky, Phoenix | AMP +6; STRUM gives 1 more AMP | $66 | "It was a smoker. It is a cab. It is still a smoker." |
 | `festival_lanyard` | Festival Lanyard | wear | Lucky, Phoenix, Diego | DEF +6 | $26 | "ACCESS: SOME." |
 | `poncho` | PONCHO | wear | Lucky, Phoenix, Diego | DEF +3 | not sold | "Taken from the front row. It was never needed." |
-| `sticker_greats` | ONE OF THE GREATS | sticker | | the wearer's timed riffs also land up to 60 ms late | reward | all seven names |
+| `sticker_greats` | ONE OF THE GREATS | sticker | | the wearer's timed riffs also land up to 60 ms late | reward | all eight names |
 | `sticker_lot_c` | LOT C | sticker | | the wearer starts every fight with +10 Punk | reward | THE LOT |
 | `sticker_tonnage` | DISQUALIFIED: EXCESSIVE TONNAGE | sticker | | damage +15%, SPD -2 (PROGRESSION's) | $5, the honor box | Kurt's table |
 
@@ -1292,11 +1293,11 @@ Nothing here changes the save format. The save stays `version: 2`.
   animates a Bajonka sprite outside a `blackout`, except `ch04_usurper`, `ch04_counter_offensive` and
   `ch04_friendly_fire` (the shipped rule, with Lucky's one exception written in by name); only `ch04_apartment`
   carries `solo`; `bajonka_ops` has every anim the objectives name, and no script gives her a line; the list
-  has seven names in the brief's order, starts with Ella Fitzgerald and ends with GG Allin; no enemy id or
+  has eight names in the brief's order, starts with Ella Fitzgerald and ends with GG Allin; no enemy id or
   name contains "potato"; `ch05_start.json` is the new seeded start.
 - **`tests/battle.test.mjs`**: a dodged hit misses and an undodged one lands; `judgeSwing` (late lands, clean
   misses, WIDE, AUTO); a volley loses a syllable to Sticky and more to his accents; IMMINENT cannot be held
-  under its floor; the list ends the fight at every depth, and at depth 7 Earl speaks; the third chorus makes
+  under its floor; the list ends the fight at every depth, and at depth 8 Earl speaks; the third chorus makes
   Diego ask; the quantized schedule does not slip when a step is lost; `judgeOffGrid` (an accent dodges, a
   mark crits, the first accent does not count, no drummer means no dodge); the buzzer ends phase 1 at 35% and
   at round 9; every `onCycle` case moves THE FINGER by its number; the reach is withdrawn by 12 points and by
@@ -1307,7 +1308,7 @@ Nothing here changes the save format. The save stays `version: 2`.
   lamp's pip, notch and marks; the command window in the field.
 - **`tests/chapter4.mjs`**, the honest playthrough, from `tests/fixtures/ch04_start.json` to the title: every
   cutscene's canon lines in order (the comic's and the brief's, checked as strings); the sequence done in
-  order; the opening round won at depth 7; both sidequests; tier 2 bought; phase 1 to the lyric; THE FINGER
+  order; the opening round won at depth 8; both sidequests; tier 2 bought; phase 1 to the lyric; THE FINGER
   filled; the coupon; four dollars; RIFF gray; `ch4Complete`. It writes `ch04_mid.json` and, with
   `CH4_END_FIXTURE_OUT`, `ch05_start.json`.
 - **`tests/chapter4_wrong.mjs`**, the twin. Sections: (A) the gate is shut before the Scout, and the
@@ -1360,7 +1361,7 @@ Two pull requests. Each slice is a commit that ends green.
 3. **The sequence is a comic page the player performs, and it needs about forty frames of one dog.** If it
    reads as busywork it loses FORM and the treats first, then goes to its fallback. The fallback keeps her on
    screen and loses nothing the story needs.
-4. **The list says real names.** It is Lucky's exception, in `CLAUDE.md`. The data test holds the seven names
+4. **The list says real names.** It is Lucky's exception, in `CLAUDE.md`. The data test holds the eight names
    and their order, so nothing can be added by accident.
 5. **88 is a lot at level 14.** It is the Chapter 10 number and the reason to learn the dodge. The simulation
    decides whether the first strike of the fight is aimed at Phoenix, who can take it.
@@ -1525,7 +1526,7 @@ Rows for the roadmap's carry-over ledger, added when the chapter is built.
 | Pete, unharmed; PENDING | CS4-05 | Ch 5: the dossier; Ch 11: filed |
 | `flags.metGreg`; Greg's bass | CS4-08 | Ch 12: the rascal |
 | `flags.ch04_sawRig`; the XXX-666 under its cover | the riser | Ch 5: QTY 13, SHIPPED 12; Ch 10; Ch 11 |
-| `vars.ch04_listDepth` (0 to 7) | the opening round | Ch 10: "You asked." / "All seven." |
+| `vars.ch04_listDepth` (0 to 8) | the opening round | Ch 10: "You asked." / "All eight." |
 | The poopoopeepee man's first band, gone; Earl | CS4-11 | Ch 10: the gift-shop register; same Earl, new band |
 | PONCHO (WEAR) | CS4-11 | any; never needed |
 | The board: EXCESSIVE TONNAGE, SANITATION, DETONATION | `ch04_board` | Ch 6: Kurt; Ch 11: Sledge, under the same board |

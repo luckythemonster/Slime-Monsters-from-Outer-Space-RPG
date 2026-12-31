@@ -4384,7 +4384,7 @@ group('script: ch04_bring_it_back', (check) => {
   const isMan = (m, t) => t.actor.id === 'ppp_man';
   /** What the crowd had banked when Chapter 3 ended. */
   const BANK0 = (CH4_START.vars && CH4_START.vars.crowdBank) || 0;
-  check(JSON.stringify(THE_LIST) === JSON.stringify(['Ella Fitzgerald.', 'Louis Armstrong.', 'Cab Calloway.', 'John Lennon.', 'Scatman Crothers.', 'Scatman John.', 'GG Allin.']), 'the list is the bible\'s, seven names, in order');
+  check(JSON.stringify(THE_LIST) === JSON.stringify(['Ella Fitzgerald.', 'Louis Armstrong.', 'Cab Calloway.', 'John Lennon.', 'Scatman Crothers.', 'Scatman John.', 'Dave Matthews.', 'GG Allin.']), 'the list is the bible\'s, eight names, in order');
   check(ANNOUNCEMENTS.length === 4 && ANNOUNCEMENTS[3] === 'It is IMMINENT.', 'four announcements');
   {
     const m = open();
@@ -4458,17 +4458,18 @@ group('script: ch04_bring_it_back', (check) => {
     check(encounters[B].rewardLine === 'A per diem, in an envelope marked OPENING ROUND.' && encounters[B].swing === true && encounters[B].noFlee === true, 'the envelope; swung; no fleeing');
   }
   {
-    // All seven names.
+    // All eight names.
     const m = open();
     const pol = ch4Policy({ p: 0, ask: true });
     run4(m, pol, { dodge: 1, choose: 0 });
     const names = saysOf(m).filter((s) => s.startsWith('ppp:') && THE_LIST.includes(s.slice(5)));
-    check(m.result === 'win' && names.map((s) => s.slice(5)).join('|') === THE_LIST.join('|'), 'kept asking: all seven, in order, each once');
-    check(m.vars.ch04_listDepth === 7 && m.vars.crowdBank === BANK0 + 44 + m.pit.net && m.events.filter((e) => e.type === 'prompt').length === 6, 'depth 7, 44 banked, six prompts');
+    check(m.result === 'win' && names.map((s) => s.slice(5)).join('|') === THE_LIST.join('|'), 'kept asking: all eight, in order, each once');
+    check(m.vars.ch04_listDepth === 8 && m.vars.crowdBank === BANK0 + 46 + m.pit.net && m.events.filter((e) => e.type === 'prompt').length === 7, 'depth 8, 46 banked, seven prompts');
     const says = saysOf(m);
     const i = (line) => says.indexOf(line);
     check(i("diego: Okay. That one's rock and roll, man.") === i('ppp: John Lennon.') + 1 && i("ppp: They all are. 'Come Together.'") === i('ppp: John Lennon.') + 2, 'John Lennon, and he answers the question');
     check(i("phoenix: My brain thinks he's just reading names with the word in them now.") === i('ppp: Scatman John.') + 1, 'Scatman John, and Phoenix');
+    check(i('diego: That was a bus, man.') === i('ppp: Dave Matthews.') + 1, 'Dave Matthews, and Diego');
     check(says.slice(-3).join('|') === "diego: That one's not a jazz singer, man.|ppp: Same thing.|earl: Yep, that's the list.", 'GG Allin, and Earl has the last word');
     check(m.events.some((e) => e.type === 'anim' && e.who === 'earl_man' && e.key === 'floor'), 'Earl looks at the floor at Scatman Crothers');
     const depth3 = open();
