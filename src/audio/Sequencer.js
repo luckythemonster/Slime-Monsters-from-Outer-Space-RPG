@@ -77,10 +77,20 @@ export function validateSong(song) {
     if (ch.volume != null && !(ch.volume >= 0)) errs.push(`${id}/${name}: volume must be >= 0`);
     if (!ch.patterns || typeof ch.patterns !== 'object') { errs.push(`${id}/${name}: missing patterns`); continue; }
     const kind = ch.wave === 'noise' ? 'drum' : 'note';
+    // A free channel (`chain`) has a bar of its own: `bar` tokens long, each `every` steps of the song's grid.
+    let tokensPerBar = stepsPerBar;
+    if (ch.chain !== undefined) {
+      if (!Array.isArray(ch.chain) || !ch.chain.length) errs.push(`${id}/${name}: chain must be a non-empty array of pattern names (null is a bar of rest)`);
+      else for (const pname of ch.chain) if (pname !== null && !Object.prototype.hasOwnProperty.call(ch.patterns, pname)) errs.push(`${id}/${name}: chain names unknown pattern "${pname}"`);
+      if (!(Number.isInteger(ch.bar) && ch.bar > 0)) errs.push(`${id}/${name}: a channel with a chain needs bar, its tokens to a bar`);
+      if (ch.every !== undefined && !(Number.isInteger(ch.every) && ch.every > 0)) errs.push(`${id}/${name}: every must be a positive integer`);
+      if (song.loop === false) errs.push(`${id}/${name}: a channel with a chain loops, so the song must`);
+      tokensPerBar = ch.bar;
+    }
     for (const [pname, pat] of Object.entries(ch.patterns)) {
       if (typeof pat !== 'string') { errs.push(`${id}/${name}/${pname}: pattern must be a string`); continue; }
       const toks = tokenizePattern(pat);
-      if (toks.length !== stepsPerBar) errs.push(`${id}/${name}/${pname}: ${toks.length} tokens, expected ${stepsPerBar}`);
+      if (toks.length !== tokensPerBar) errs.push(`${id}/${name}/${pname}: ${toks.length} tokens, expected ${tokensPerBar}`);
       toks.forEach((t, i) => {
         try { parseToken(t, kind); } catch (e) { errs.push(`${id}/${name}/${pname} step ${i}: ${e.message}`); }
       });
@@ -119,6 +129,7 @@ export function validateSong(song) {
     for (const [name, pname] of Object.entries(bar)) {
       const ch = song.channels[name];
       if (!ch) { errs.push(`${id}: order[${b}] names unknown channel "${name}"`); continue; }
+      if (ch.chain) errs.push(`${id}: order[${b}] names "${name}", which has a chain of its own`);
       if (pname != null && !(ch.patterns && Object.prototype.hasOwnProperty.call(ch.patterns, pname))) {
         errs.push(`${id}: order[${b}].${name} = "${pname}" is not a pattern of that channel`);
       }
@@ -131,6 +142,10 @@ export function validateSong(song) {
  * Flatten a song into per-channel event lists indexed by absolute song step.
  * Holds ('=') extend the previous note, even across bars; a slide ('~') starts from
  * the previous note on the same channel. Short patterns are padded with rests.
+ *
+ * A channel with a `chain` is free of the song's bars: its patterns play in the chain's order, `bar` tokens to a
+ * pattern and `every` grid steps to a token, and it comes round after its own `cycle`, whatever the others do. Four
+ * free channels in four time signatures share nothing but the grid (engine/FourTrack.js).
  */
 export function compileSong(song) {
   const bpm = song.bpm;
@@ -151,15 +166,17 @@ export function compileSong(song) {
     const isNoise = ch.wave === 'noise';
     const kind = isNoise ? 'drum' : 'note';
     const tokens = [];
-    song.order.forEach((bar) => {
-      const pname = bar ? bar[name] : null;
+    const free = Array.isArray(ch.chain);
+    const every = free ? ch.every ?? 1 : 1;
+    const tokensPerBar = free ? ch.bar : stepsPerBar;
+    (free ? ch.chain : song.order.map((bar) => (bar ? bar[name] : null))).forEach((pname) => {
       let toks = [];
       if (pname != null) {
         const pat = ch.patterns && ch.patterns[pname];
         if (pat == null) throw new Error(`Sequencer: ${song.id}/${name}: unknown pattern "${pname}"`);
-        toks = tokenizePattern(pat).slice(0, stepsPerBar);
+        toks = tokenizePattern(pat).slice(0, tokensPerBar);
       }
-      while (toks.length < stepsPerBar) toks.push('.');
+      while (toks.length < tokensPerBar) toks.push('.');
       tokens.push(...toks);
     });
     const parsed = tokens.map((t, i) => {
@@ -171,11 +188,11 @@ export function compileSong(song) {
     for (let i = 0; i < parsed.length; i++) {
       const p = parsed[i];
       if (p.type === 'rest' || p.type === 'hold') continue;
-      if (p.type === 'drum') { events.push({ step: i, drum: p.drum, accent: p.accent }); continue; }
+      if (p.type === 'drum') { events.push({ step: i * every, drum: p.drum, accent: p.accent }); continue; }
       let hold = 1;
       while (i + hold < parsed.length && parsed[i + hold].type === 'hold') hold++;
       const freq = midiToFreq(p.midi + transpose);
-      events.push({ step: i, note: p.note, freq, holdSteps: hold, accent: p.accent, slideFrom: p.slide ? lastFreq : null });
+      events.push({ step: i * every, note: p.note, freq, holdSteps: hold * every, accent: p.accent, slideFrom: p.slide ? lastFreq : null });
       lastFreq = freq;
     }
     const byStep = new Map();
@@ -185,7 +202,7 @@ export function compileSong(song) {
     }
     channels.push({
       name, cfg: ch, wave: ch.wave, isNoise, volume: (ch.volume ?? 0.5) * songVolume,
-      env: ch.env || null, events, byStep,
+      env: ch.env || null, events, byStep, cycle: free ? tokens.length * every : 0, every,
     });
   }
   // `accents` (1-based beats) marks the strong beats of an odd bar: Sticky's 13 is [1, 4, 7, 10, 12] (3 3 3 2 2).
@@ -274,6 +291,20 @@ export class Sequencer {
       };
       this._timer = setTimeout(loop, this.interval);
     }
+    return this;
+  }
+
+  /**
+   * Swap in an edited copy of the song without a stop: what is already scheduled plays out, and the next step comes
+   * from the new one. The step count carries on, so a changed note is heard the next time round. A new tempo starts at
+   * the next unscheduled step.
+   */
+  update(song) {
+    const next = compileSong(song);
+    const at = this.startTime + this._nextStep * this.compiled.stepDur;
+    this.song = song;
+    this.compiled = next;
+    this.startTime = at - this._nextStep * next.stepDur;
     return this;
   }
 
@@ -372,7 +403,7 @@ export class Sequencer {
       if (when >= time) break;
       const songStep = this._songStep(step);
       if (songStep < 0) break;
-      this._scheduleStep(songStep, when);
+      this._scheduleStep(songStep, when, step);
       this._nextStep++;
     }
     return this._nextStep;
@@ -389,11 +420,11 @@ export class Sequencer {
     return b ? b.base + (b.to - b.base) * Math.max(0, Math.min(1, (t - b.from) / b.over)) : 0;
   }
 
-  _scheduleStep(songStep, when) {
+  _scheduleStep(songStep, when, step = songStep) {
     const c = this.compiled;
     for (const ch of c.channels) {
       if (this._muted.has(ch.name)) continue;
-      const evs = ch.byStep.get(songStep);
+      const evs = ch.byStep.get(ch.cycle ? step % ch.cycle : songStep);
       if (!evs) continue;
       for (const ev of evs) {
         const vol = ch.volume * (ev.accent ? ACCENT_GAIN : 1);
@@ -401,11 +432,12 @@ export class Sequencer {
           this.synth.drum(ev.drum, { when, volume: vol });
           continue;
         }
-        const gate = Math.max(0.01, ev.holdSteps * c.stepDur - Math.min(0.012, c.stepDur * 0.15));
+        const token = c.stepDur * ch.every;
+        const gate = Math.max(0.01, ev.holdSteps * c.stepDur - Math.min(0.012, token * 0.15));
         this.synth.tone({
           wave: ch.wave, duty: ch.cfg.duty, freq: ev.freq, when, duration: gate, volume: vol,
           env: ch.env, slideFrom: ev.slideFrom || undefined,
-          slideTime: ch.cfg.slideTime ?? Math.min(0.08, c.stepDur * 0.9),
+          slideTime: ch.cfg.slideTime ?? Math.min(0.08, token * 0.9),
           vibrato: ch.cfg.vibrato, detune: (ch.cfg.detune || 0) + this._bendAt(when),
         });
       }

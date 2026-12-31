@@ -415,6 +415,21 @@ async function main() {
     t = await until('the pages', (q) => q && q.labels && !q.labels.includes('Continue') && q.state === 'open');
     check('the title lists nine pages', t.labels.length === 9, t.labels);
     await fits('title pages');
+    await press('cancel');
+    // The four-track: its tapes, its board and a part of each kind, in the longest time signature.
+    await until('the title again', (q) => q && q.labels && q.labels.includes('Continue') && q.state === 'open');
+    await pick('Four-Track');
+    await until('the tapes', (q) => q && q.labels && q.labels.length === 6 && q.state === 'open');
+    await fits('four-track tapes');
+    await press('confirm');
+    await open('the board', 'fourtrack');
+    await fits('four-track board', 10, ['down', 'right', 'down']);
+    for (const v of ['guitar', 'drums']) {
+      await page.evaluate((id) => { const u = window.__slime.services.ui; const w = u._stack[u._stack.length - 1]; w.tape.voices[id].meter = '13/8'; w.tape.key = 3; w.at.row = id === 'guitar' ? 0 : 3; w.at.col = 0; }, v);
+      await press('confirm');
+      await fits(`four-track ${v}`, 13, ['down', 'right']);
+      await press('cancel');
+    }
   } catch (err) {
     check('ran to the end', false, String(err && err.stack ? err.stack : err));
     await page.screenshot({ path: path.join(SHOTS, 'fit_error.png') }).catch(() => {});

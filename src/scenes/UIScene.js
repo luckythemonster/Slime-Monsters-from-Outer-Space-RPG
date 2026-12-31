@@ -17,6 +17,7 @@
 //   ui.dial({ label, wheels, set }) -> Promise<string|null>   (a row of wheels: docs/MANUAL_SECRETS_DESIGN.md E-1)
 //   ui.knock({ steps, want }) -> Promise<boolean|null>        (a bar of plain steps, knocked with confirm: E-2)
 //   ui.jukebox(rows) -> Promise<void>                        (the title's sound test: E-6)
+//   ui.fourTrack(opts) -> Promise<{type}>                    (the song maker's page: ui/FourTrackPage.js)
 //   ui.status(text | null)                                   (small persistent window, top-right: shop money)
 //   ui.fade('out'|'in', ms = 400, color = 0x000000) / ui.flash(ms = 150, color = 0xffffff) -> Promise<void>
 //   ui.setTextInstant(bool); ui.setAutoAdvance(bool); ui.chooseIndex = 0   (test hooks)
@@ -52,6 +53,7 @@ import Dial from '../ui/Dial.js';
 import KnockWindow from '../ui/KnockWindow.js';
 import ShortSet from '../ui/ShortSet.js';
 import Jukebox from '../ui/Jukebox.js';
+import FourTrackPage from '../ui/FourTrackPage.js';
 import CountIn from '../ui/CountIn.js';
 import FieldCommandWindow from '../ui/FieldCommandWindow.js';
 import RollCall from '../ui/RollCall.js';
@@ -347,6 +349,12 @@ export default class UIScene extends Phaser.Scene {
   /** The JUKEBOX page (ui/Jukebox.js): the songs this machine has heard. Resolves when it is put away. */
   jukebox(rows) {
     const page = new Jukebox(this, rows);
+    return this._runModal(page, () => page.show());
+  }
+
+  /** The FOUR-TRACK (ui/FourTrackPage.js): one song's voices, parts and settings. Resolves with why it was left. */
+  fourTrack(opts) {
+    const page = new FourTrackPage(this, opts);
     return this._runModal(page, () => page.show());
   }
 

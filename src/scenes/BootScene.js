@@ -6,6 +6,7 @@ import { loadData, manifestFile } from '../engine/Data.js';
 import { GameState } from '../engine/GameState.js';
 import { Input } from '../engine/Input.js';
 import { makeAudioShim, isAudioEngine } from '../engine/Audio.js';
+import { isTapeId } from '../engine/FourTrack.js';
 import { Settings } from '../engine/Settings.js';
 import { PARAMS, PIXEL_FONT, WIDTH, HEIGHT } from '../config.js';
 import { registerAtlasFrames, hasUiFrames, UI_KEY, REQUIRED_FRAMES } from '../ui/atlas.js';
@@ -60,8 +61,9 @@ export default class BootScene extends Phaser.Scene {
     services.settings = new Settings();
     services.settings.onChange = applySettings;
     applySettings(services.settings.values);
-    // Every song that starts goes on this machine's list (the JUKEBOX, docs/MANUAL_SECRETS_DESIGN.md E-5).
-    if (services.audio) services.audio.onMusic = (id) => services.settings.noteHeard(id);
+    // Every song that starts goes on this machine's list (the JUKEBOX, docs/MANUAL_SECRETS_DESIGN.md E-5). The
+    // player's own are on it already (engine/FourTrack.js).
+    if (services.audio) services.audio.onMusic = (id) => { if (!isTapeId(id)) services.settings.noteHeard(id); };
 
     this.scene.launch('UI');
     const ui = this.scene.get('UI');

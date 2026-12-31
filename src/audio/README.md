@@ -30,6 +30,8 @@ audio.mute(true);
 audio.stopMusic({ fade: 1 });
 ```
 
+`audio.updateSong(song)` swaps in an edited copy of a registered song without stopping it.
+
 Songs from `songs/index.js` are registered automatically; `audio.registerSong(song)` adds more
 (it validates the song and throws a message listing every problem).
 
