@@ -212,8 +212,10 @@ flags.ch06_sawRack`). `say phoenix` "My brain thinks that isn't us." *(new)* NEX
 2. **Ten seconds.** After the first, one word, small, white, in the middle: **INTERMISSION**. No music, no cursor, no
    blink. No key does anything, the pause key included.
 3. In the dark the collision is applied (What the collision takes), `flags.ch06_collided` and `flags.disc2` are set and
-   `save auto` writes the page, already standing on `ch06_asteroid`. A player who believes it and quits is not
-   punished. CONTINUE opens on step 4 of this scene, and the page on the title screen already says DISC 2.
+   there is a `checkpoint`, already standing on `ch06_asteroid`. `hold` keeps the player's place outside the pages. A
+   player who believes it and quits is not punished: CONTINUE lists the pages with one more row on top, under the
+   cursor, `INTERMISSION 13:54 LV19`, hint "It was still on." *(new)*. It opens on step 4 of this scene. No page is
+   written, and the older pages can still be picked. Once the card is turned the place is let go and the row is gone.
 4. A card, in the game's own title lettering: **PLEASE TURN THE CARTRIDGE OVER.** It waits for confirm. On confirm it
    turns, in four frames. There is fine print on the back, too small and too short a time to read. Chapter 7 finds it.
 5. One save row, as the clipboard draws it: `PAGE 1  CH6 13:54 LV19`. The first six letters are struck out and typed
@@ -591,7 +593,8 @@ seconds; the card; DISC 2; the look away; the cymbal in the seat belt; the depos
 15. **ONE MORE CHORD does real damage**, and the number is kept.
 16. **Damage dealt to Kurt is saved** for Chapter 8 to read.
 17. **The Adjuster is the opposite fight.** Size of hit is everything, one door before a fight where it is nothing.
-18. **The checkpoint is inside the ten seconds**, in memory. The next page is the clipboard's.
+18. **The checkpoint is inside the ten seconds**, in memory. The held place is the one thing
+    written outside a page, for this scene alone. The next page is the clipboard's.
 19. **No shop, no gear and no jammy.** PROGRESSION's table lists ten jammy fights and twelve chapters.
 20. **New names:** the Claims Adjuster, the Moving Dolly, the Exit Sign, the Loose Washer, GRINDING, HEAVIER RIFF (the
     comic's). None is a real person's.

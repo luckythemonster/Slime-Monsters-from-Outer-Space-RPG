@@ -46,7 +46,7 @@ async function main() {
   const defaultPick = (labels, m) => {
     const l0 = labels[0] || '';
     if (answer[l0] !== undefined) return answer[l0];
-    if (/^(PAGE|DISC) \d /.test(l0) && m) return m.selected;
+    if (/^((PAGE|DISC) \d |INTERMISSION )/.test(l0) && m) return m.selected;
     if (l0 === 'New Game') return labels.indexOf('Continue');
     if (/^INITIAL HERE/.test(l0)) return labels.findIndex((l) => /^(PAGE 1|DISC 2)/.test(l));
     if (['[Kick it loose]', '[Set up]'].includes(l0)) return 0;
@@ -143,6 +143,7 @@ async function main() {
 
     await section('C the Duel, flat on the roof', async () => {
       await setup('C', { map: 'ch06_roof', x: 12, y: 15, facing: 'up', flags: RIGGED, idle: false, hp: 9 });
+      await ev(() => { window.__slime.seed = 7; });
       planFn = () => ({ cmd: 'strum', target: 'kurt' });
       await drive('C the last line', (q) => !!(q.battle && q.battle.menu && q.battle.menu.items && q.battle.menu.items[0] && q.battle.menu.items[0].id === 'finale'), { predFirst: true, timeout: 300_000 });
       const m = await model();
@@ -168,7 +169,11 @@ async function main() {
       await dark('E the dark');
       const p = await d.boot();
       check('E they believed it', p.scene === 'Title', p.scene);
+      const page = await save1();
+      check('E no page was written: page 1 is still the roof', page.map === 'ch06_roof' && !page.flags.disc2, page.map);
       const q = await ashore('E CONTINUE');
+      check('E the list had one more row, INTERMISSION, and the cursor was on it', d.menus.some((m) => /^INTERMISSION \d\d:\d\d LV\d+$/.test(m.labels[0]) && m.labels.length === 10 && m.pick === 0), d.menus.slice(-2));
+      check('E and once the card is turned it is let go', (await ev(() => window.__slime.state.peekHeld())) === null && (await ev(() => window.__slime.state.slot)) === 1);
       check('E and were not punished', q.snap.map === 'ch06_asteroid' && q.snap.vars.resumeAt == null && q.snap.flags.disc2 === true, q.snap.vars.resumeAt);
       // A page initialed by hand after that is an ordinary page.
       await ev(() => { window.__slime.state.save(1); });

@@ -7,6 +7,14 @@ import { latestPhoto } from './Photos.js';
 /** Slot hint window: 240 px wide, 28 columns, at most two rows (ListMenu wraps hints). */
 const HINT_COLS = 28;
 
+const clock = (ms) => { const mins = Math.floor((ms || 0) / 60000); return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`; };
+
+/** The title's extra row for a game that was quit during the INTERMISSION (GameState.hold), or null. */
+export function heldRow(state) {
+  const held = state.peekHeld();
+  return held ? { label: `INTERMISSION ${clock(held.playtimeMs)}${held.level ? ` LV${held.level}` : ''}`, hint: 'It was still on.' } : null;
+}
+
 /**
  * @param {import('./GameState.js').default} state
  * @param {{ disableEmpty?: boolean }} [opts] disableEmpty grays the unsigned pages (nothing to load there)
@@ -19,8 +27,7 @@ export function slotRows(state, { disableEmpty = false } = {}) {
   for (let slot = 1; slot <= SAVE_SLOTS; slot++) {
     const peek = state.peekSave(slot);
     if (!peek) { rows.push({ label: `PAGE ${slot}  - unsigned -`, hint: 'Nobody has initialed this page.', disabled: disableEmpty || undefined }); continue; }
-    const mins = Math.floor((peek.playtimeMs || 0) / 60000);
-    const time = `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+    const time = clock(peek.playtimeMs);
     const lv = peek.level;
     const map = (data.maps && data.maps[peek.map] && data.maps[peek.map].name) || peek.map || '?';
     const names = (peek.party || []).map((id) => (chars[id] ? chars[id].name : id)).join(' ');

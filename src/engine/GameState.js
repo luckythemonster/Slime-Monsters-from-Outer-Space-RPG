@@ -3,7 +3,7 @@
 import { Party } from './Party.js';
 import { Inventory } from './Inventory.js';
 import { chapterAhead } from './Chapters.js';
-import { SAVE_PREFIX, SAVE_SLOTS } from '../config.js';
+import { HELD_KEY, SAVE_PREFIX, SAVE_SLOTS } from '../config.js';
 import { bump, ensureStats, logMoney, noteLine } from './Stats.js';
 import { ensureZine } from './Zine.js';
 import { ensureCoverVars } from './Covers.js';
@@ -304,6 +304,39 @@ export class GameState {
     this.fromJSON(JSON.parse(checkpoint));
     this.checkpoint = checkpoint;
     this.slot = slot;
+    return true;
+  }
+
+  /**
+   * Hold the player's place outside the pages, for the one scene that looks like the machine was switched off (the
+   * INTERMISSION). A player who believes it and quits finds it on CONTINUE. No page is written.
+   */
+  hold() {
+    if (!this.storage) return;
+    try { this.storage.setItem(HELD_KEY, JSON.stringify({ ...this.toJSON(), slot: this.slot })); } catch { /* storage full: the pages still stand */ }
+  }
+
+  /** The place is let go: the player sat through it. */
+  letGo() { if (this.storage) try { this.storage.removeItem(HELD_KEY); } catch { /* nothing to let go */ } }
+
+  /** The held place as { chapter, playtimeMs, level }, or null. */
+  peekHeld() {
+    if (!this.storage) return null;
+    try {
+      const o = JSON.parse(this.storage.getItem(HELD_KEY));
+      if (!o || !o.party) return null;
+      const lead = o.party.find((m) => m.id === 'lucky') || o.party[0];
+      return { chapter: o.chapter, playtimeMs: o.playtimeMs || 0, level: lead ? lead.level : undefined };
+    } catch { return null; }
+  }
+
+  /** Go back to the held place, on the page that game was on. False when there is none. */
+  loadHeld() {
+    if (!this.peekHeld()) return false;
+    const { slot, ...obj } = JSON.parse(this.storage.getItem(HELD_KEY));
+    this.fromJSON(obj);
+    this.slot = slot || null;
+    this.checkpoint = JSON.stringify(obj);
     return true;
   }
 

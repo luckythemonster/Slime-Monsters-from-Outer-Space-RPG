@@ -83,6 +83,8 @@ export const DEPTH = {
 
 /** localStorage key prefix for saves (`smfos.save.1`…`smfos.save.9`). */
 export const SAVE_PREFIX = 'smfos.save.';
+/** Where the game holds the player's place while the INTERMISSION runs. Not a page (GameState.hold). */
+export const HELD_KEY = 'smfos.intermission';
 export const SAVE_SLOTS = 9;
 
 /** Default fade/transition duration in ms. */
