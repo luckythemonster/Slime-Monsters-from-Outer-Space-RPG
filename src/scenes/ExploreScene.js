@@ -853,7 +853,8 @@ export default class ExploreScene extends Phaser.Scene {
     if (def.chatter && !this.chatter) {
       this.chatter = new Chatter(def.chatter, {
         pick: (sets) => currentChatter(sets, evaluate, this.state),
-        say: (line) => services.ui.live(this.runner.sayOpts(line.text, line)),
+        // Where the box is cover from the scan it stays over the floor it covers, whoever is standing there.
+        say: (line) => services.ui.live(this.runner.sayOpts(line.text, { ...line, live: !!def.beams })),
         isOpen: () => services.ui.isLive(),
         hush: () => services.ui.closeLive(),
         done: (set) => this.state.set(set.once, true),
