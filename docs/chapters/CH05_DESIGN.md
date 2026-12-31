@@ -304,11 +304,23 @@ The third tuft runs CS5-02. After the sixth, NEXT: "The closet, end of the hall.
 
 Two screens. The hall teaches gaps: radiator, shoe rack, phone table, three lines on a slow period. The last stretch
 has no gap, and its only cover is the box. The living room is the same idea with the furniture. The talk, in `live`
-boxes, loops until the player is through. All *(new)*:
+boxes, never stops while the player is out there, because it is cover. It never starts over either: each room has its
+own talk, and when that is said Phoenix counts out loud. All *(new)*:
+
+In the hall:
 
 - `diego` "It said random, man." / `phoenix` "My brain thinks it said Sector 4. We are Sector 4."
 - `phoenix` "My brain thinks somebody made a sound." / `diego` "It was a nice sound." / `phoenix` "It was two sounds."
-- `diego` "Do we tidy up?" / `phoenix` "My brain thinks there is a crater."
+- `diego` "Should we stop talking?" / `phoenix` "My brain thinks we keep talking. It cannot see through talking." /
+  `diego` "What do we talk about?" / `phoenix` "My brain thinks numbers."
+- Then `phoenix` "My brain thinks that was red line number 4." Then 5, and on up.
+
+In the living room:
+
+- `diego` "Do we tidy up?" / `phoenix` "My brain thinks there is a crater." / `diego` "We could put the rug on it." /
+  `phoenix` "My brain thinks the rug is the only thing we own that is quiet." / `diego` "I'd stand on it, man. If I was
+  scared."
+- Then `phoenix` "My brain thinks it has looked at the rug 4 times." Then 5, and on up.
 
 The rug ends it, in the middle of the floor.
 

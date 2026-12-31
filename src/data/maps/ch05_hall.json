@@ -46,13 +46,14 @@
   "puddle": {"low": [[2, 3], [5, 4], [9, 4], [12, 8]]},
   "beams": {"condition": "flags.ch05_puddle && !flags.ch05_confessed", "lines": [{"axis": "x", "from": 3, "to": 8, "span": [4, 5], "period": 5200}, {"axis": "x", "from": 6, "to": 12, "span": [4, 5], "period": 6000, "phase": 2500}, {"axis": "y", "from": 4, "to": 9, "span": [11, 12], "period": 4800}, {"axis": "y", "from": 10, "to": 11, "span": [13, 14], "period": 700}], "start": {"x": 2, "y": 3}, "say": "UNCLASSIFIED LIQUID.", "counter": "ch05_scans"},
   "chatter": [
-    {"condition": "flags.ch05_puddle && !flags.ch05_confessed", "gap": 1300, "lines": [{"who": "diego", "text": "It said random, man."}, {"who": "phoenix", "text": "My brain thinks it said Sector 4. We are Sector 4."}, {"who": "phoenix", "text": "My brain thinks somebody made a sound."}, {"who": "diego", "text": "It was a nice sound."}, {"who": "phoenix", "text": "It was two sounds."}, {"who": "diego", "text": "Do we tidy up?"}, {"who": "phoenix", "text": "My brain thinks there is a crater."}]}
+    {"condition": "flags.ch05_puddle && !flags.ch05_confessed", "gap": 1300, "lines": [{"who": "diego", "text": "It said random, man."}, {"who": "phoenix", "text": "My brain thinks it said Sector 4. We are Sector 4."}, {"who": "phoenix", "text": "My brain thinks somebody made a sound."}, {"who": "diego", "text": "It was a nice sound."}, {"who": "phoenix", "text": "It was two sounds."}, {"who": "diego", "text": "Should we stop talking?"}, {"who": "phoenix", "text": "My brain thinks we keep talking. It cannot see through talking."}, {"who": "diego", "text": "What do we talk about?"}, {"who": "phoenix", "text": "My brain thinks numbers."}],
+     "from": 4, "tail": [{"who": "phoenix", "text": "My brain thinks that was red line number {n}."}]}
   ],
   "underBox": [
     {"flag": "ch05_underBox", "text": "It's nice under here."}
   ],
   "next": [
-    {"if": "flags.ch05_puddle && !flags.ch05_confessed", "hint": "Home. Gap to gap. Then wait for the talking.", "at": [15, 10]},
+    {"if": "flags.ch05_puddle && !flags.ch05_confessed", "hint": "Home. Gap to gap. No gap? Go under a text box.", "at": [15, 10]},
     {"if": "flags.ch05_plate && !flags.ch05_filed", "hint": "The closet.", "at": [2, 3]},
     {"if": "flags.ch05_furDone", "hint": "The closet.", "at": [2, 3]},
     {"hint": "Back for the rest of the fur.", "at": [15, 10]}

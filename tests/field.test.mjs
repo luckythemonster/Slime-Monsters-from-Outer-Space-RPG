@@ -315,6 +315,21 @@ group('chatter: talk that does not stop the player', (check) => {
   check(hushed === 1 && said[said.length - 1] === 'B', 'the story moves on: the old set is cut off and the new one starts');
 });
 
+group('chatter: a talk that has to go on does not start over', (check) => {
+  const said = [];
+  let open = false;
+  const run = (set, n) => {
+    said.length = 0;
+    const c = new Chatter([set], { pick: (x) => x[0], say: (l) => { said.push(l.text); open = true; return new Promise(() => {}); }, isOpen: () => open, hush: () => {} });
+    for (let i = 0; said.length < n && i < 9999; i++) { open = false; c.update(100, true); }
+    return [...said];
+  };
+  check(run({ gap: 0, from: 4, lines: [{ text: 'a' }, { text: 'b' }], tail: [{ text: 'c {n}' }, { text: 'd' }] }, 6).join() === 'a,b,c 4,d,c 5,d', `the tail goes round and counts: ${said.join()}`);
+  // Chapter 5's puddle run is played under these boxes, so they never stop, and no two in a row of rooms are the same.
+  const heard = ['ch05_hall', 'ch05_apartment'].flatMap((id) => run(JSON.parse(readFileSync(new URL(`../src/data/maps/${id}.json`, import.meta.url), 'utf8')).chatter[0], 40));
+  check(heard.length === 80 && new Set(heard).size === 80, 'Diego and Phoenix never say the same line twice while Lucky is a puddle');
+});
+
 await groupAsync('van talk: a chatter set that is said once', async (check) => {
   // Van talk: a set with `once` is said through one time, ever.
   const st = state();

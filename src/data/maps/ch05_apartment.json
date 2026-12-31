@@ -53,7 +53,8 @@
   "puddle": {"low": [[0, 11], [2, 6], [3, 6], [2, 8], [5, 7], [11, 7]]},
   "beams": {"condition": "flags.ch05_puddle && !flags.ch05_confessed", "lines": [{"axis": "x", "from": 1, "to": 13, "span": [6, 12], "period": 5600}, {"axis": "y", "from": 6, "to": 12, "span": [1, 14], "period": 4600, "phase": 2300}], "start": {"x": 0, "y": 11}, "say": "UNCLASSIFIED LIQUID.", "counter": "ch05_scans"},
   "chatter": [
-    {"condition": "flags.ch05_puddle && !flags.ch05_confessed", "gap": 1300, "lines": [{"who": "diego", "text": "It said random, man."}, {"who": "phoenix", "text": "My brain thinks it said Sector 4. We are Sector 4."}, {"who": "phoenix", "text": "My brain thinks somebody made a sound."}, {"who": "diego", "text": "It was a nice sound."}, {"who": "phoenix", "text": "It was two sounds."}, {"who": "diego", "text": "Do we tidy up?"}, {"who": "phoenix", "text": "My brain thinks there is a crater."}]}
+    {"condition": "flags.ch05_puddle && !flags.ch05_confessed", "gap": 1300, "lines": [{"who": "diego", "text": "Do we tidy up?"}, {"who": "phoenix", "text": "My brain thinks there is a crater."}, {"who": "diego", "text": "We could put the rug on it."}, {"who": "phoenix", "text": "My brain thinks the rug is the only thing we own that is quiet."}, {"who": "diego", "text": "I'd stand on it, man. If I was scared."}],
+     "from": 4, "tail": [{"who": "phoenix", "text": "My brain thinks it has looked at the rug {n} times."}]}
   ],
   "underBox": [
     {"flag": "ch05_underBox", "text": "It's nice under here."}
