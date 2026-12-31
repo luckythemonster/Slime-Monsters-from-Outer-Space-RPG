@@ -136,7 +136,7 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
   }
 
   async function buyLoop() {
-    let sel = 0;
+    const memory = {}; // the cursor, and the place in a list that scrolls
     for (;;) {
       const ids = stockFor(shop, state);
       if (!ids.length) { await ui.say({ text: 'Nothing on the shelf.', who: 'narrator' }); return; }
@@ -148,9 +148,8 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
         const row = shopRow(shelf, money(price), BUY_COLS);
         return { id, price, label: row.label, hint: `${row.cut ? `${shelf}. ` : ''}${d.desc || ''}`, disabled: price > state.money };
       });
-      const i = await ui.menu(rows, { x: 8, y: 32, cancelable: true, selected: sel });
+      const i = await ui.menu(rows, { x: 8, y: 32, cancelable: true, memory });
       if (i < 0) return;
-      sel = i;
       const row = rows[i];
       const d = defOf(row.id);
       const isGear = d && d.type === 'equipment';
@@ -166,7 +165,7 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
   }
 
   async function sellLoop() {
-    let sel = 0;
+    const memory = {}; // the cursor, and the place in a list that scrolls
     for (;;) {
       const entries = inv.list();
       if (!entries.length) { await ui.say({ text: 'You have nothing to sell.', who: 'narrator' }); return; }
@@ -184,9 +183,8 @@ export async function runShop(shopId, { shops, state, ui, audio }) {
         };
       });
       if (rows.every((r) => r.disabled)) { await ui.say({ text: `${shop.name} won't take any of that.`, who: 'narrator' }); return; }
-      const i = await ui.menu(rows, { x: 8, y: 32, cancelable: true, selected: sel });
+      const i = await ui.menu(rows, { x: 8, y: 32, cancelable: true, memory });
       if (i < 0) return;
-      sel = i;
       const row = rows[i];
       const qty = await pickQty(row.qty, row.price, 'Sell');
       if (!qty) continue;

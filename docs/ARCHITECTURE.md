@@ -1225,12 +1225,19 @@ ui.setTextInstant(bool); ui.setAutoAdvance(bool); ui.chooseIndex = 0   // test h
 ui.isBusy()                                // true while a box/menu/caption is open
 ui.closeAll()                              // used by scene changes / game over
 ```
+**A list always fits on the screen.** `ui.menu` and `ui.choice` take rows out of a list that is too tall for the 224 px
+screen, its hint window counted, and it scrolls: marks beside the rows, left and right a window at a time. Nothing has to
+ask for it. A list with a fixed `height` sizes itself and needs `rows`. A hint with more words than its window holds is set
+in small type. The SET BREAK window has nine rows to a page, and confirm turns it. `tests/menufit.mjs` opens every menu on a
+save that holds everything and measures it: a new page goes in there. The pause menu's main list is full at thirteen rows.
+
 `ui.menu` takes more options, all optional. The pause menu and the debug menu use them:
 
 | Option | What it does |
 |---|---|
 | `memory: {}` | An object the menu keeps its row in (`id`, `index`, `top`). Open a menu with the same object and the cursor is where it was, by the row's `id` when it has one, else at the same place in the list. The pause menu's live in `state.menus`, which is never saved and is empty after a new game or a load. |
 | `rows: n` | At most `n` rows on screen; the rest scrolls. Left and right move a window at a time, or from group to group when the items carry `group`. |
+| `pin: n` | The first `n` rows stay put at the top while the rest scroll (the clipboard's prompt). |
 | `keep: 'key'` | The list stays on screen after it answers, its cursor dimmed, until a menu with the same key opens, `releaseKept` or `closeAll`. A cancel closes it. |
 | `title`, `tag` | A title line, and small type at its right end. A list that scrolls adds its place (`43/60`). |
 | `hintBox`, `note` | Where the hint window goes, and a green line that holds it until the cursor moves (what just happened). |

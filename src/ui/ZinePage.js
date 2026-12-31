@@ -147,7 +147,7 @@ export default class ZinePage {
       a.setTint(BLACK).setTintMode(Phaser.TintModes.FILL);
       this.objs.push(a);
     }
-    if (this.top > 0) this._small(RIGHT - 6, BODY_TOP - 4, '^', FAINT);
+    if (this.top > 0) this._small(RIGHT - 66, PAGE.y + 24, '^', FAINT);
   }
 
   _drawBlock(b, y) {
