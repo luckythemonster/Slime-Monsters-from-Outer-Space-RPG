@@ -439,6 +439,11 @@ needs from the engine, and what the shipped chapters owe it, is in `docs/ROADMAP
   QUIET on the third and SHHH on the fifth.
 - **Phoenix's count.** The game counts every "My brain thinks" Phoenix says on screen. The credits show the
   number, and under it: "I think": 1.
+- **The four-track.** Four-Track on the title menu lets the player write songs: guitar, lead, bass and drums, each in
+  its own time signature. When Sticky is on drums his track is in 13/8, and the others can change theirs to make room
+  for polyrhythms *(canon, Lucky)*. He is on drums once he has joined the band on any save page; before that it is a
+  drum machine *(new)*. Against a voice in 4/4 he lands on the one with it every thirteen bars. The songs are the
+  player's. No character mentions them.
 - **The handbook.** The game comes with a printed booklet. In the fiction it is a Vanguard onboarding handbook,
   FORM 13-B, that the band stole and wrote on. No character mentions it, and the booklet never says there is a
   secret. One door asks for it and six secrets lean on it *(canon, Lucky: the door, and all six)*. None is on the

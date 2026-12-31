@@ -199,6 +199,13 @@ export class AudioEngine {
     return seq;
   }
 
+  /** Register an edited song under the id it already has. If it is playing, it changes under the needle and does not stop. */
+  updateSong(song) {
+    this.registerSong(song);
+    if (this.current && this.current.id === song.id && this.current.seq.isPlaying) this.current.seq.update(song);
+    return song;
+  }
+
   /** Fade out and stop the current song. */
   stopMusic({ fade = 0.5 } = {}) {
     this._stopCurrent(this.offline ? 0 : Math.max(0, fade));

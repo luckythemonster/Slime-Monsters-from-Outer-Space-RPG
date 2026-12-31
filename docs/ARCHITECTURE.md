@@ -102,6 +102,7 @@ src/
     WeldPage.js             the forge: WELD, SOLDER, PEDALS, BOARD
     Dial.js                 a row of wheels, for a form number, a barcode or a name (section 6.3)
     KnockWindow.js          a bar of plain steps, knocked with confirm (section 6.3)
+    FourTrack.js, FourTrackPage.js   the title's song maker (section 7)
     Jukebox.js              the title's JUKEBOX: the songs this machine has heard (section 6.3)
     Practice.js             runs the PRACTICE page
     PracticePanel.js        draws the PRACTICE grid
@@ -621,6 +622,21 @@ A song can list `thin: [channel, …]`, the voices it gives up in order; `audio.
 whatever plays until it is set back to 0. The field sets it from the room's word (`noise.thin`: a voice per that many letters).
 A battle script thins its own song with `m.emit({ type: 'music', thin: n })` (the Great Tuber, a voice thicker at each size),
 and the battle sets it back to 0 when it ends.
+
+**A voice with a bar of its own.** A channel can carry a `chain` in place of a line in the song's `order`: a list of its own
+pattern names (null is a bar of rest), `bar` (tokens to a pattern) and `every` (grid steps to a token). It loops by itself, on the
+song's grid and on nothing else, so four channels can be in four time signatures. The song must loop, and its `order` can be
+`[{}]`. `audio.updateSong(song)` swaps in an edited copy of a song under its own id without stopping it.
+
+**The four-track** (`src/engine/FourTrack.js`, `src/ui/FourTrackPage.js`, `src/ui/FourTrack.js`). Four-Track on the title menu is the
+song maker: six tapes, each with a guitar, a lead, a bass and drums, four parts to a voice and a chain of eight. A tape is kept in
+`smfos.songs` in localStorage, outside the save pages, and is written after every change. Notes are rows of the tape's scale, so a
+new key or scale moves the whole tune. Each voice has its own time signature from `METERS`; the two marked T are in triplets. A
+part always keeps 26 steps, so a change of time signature hides notes and never deletes them. Once any save page has Sticky in
+the party (`stickyOnKit`), the drums are his: 13/8, and it cannot be changed. `meeting(tape)` is how often every voice that sounds
+lands on a one together, and the page's frame lights when they do (window type `fourtrack`). `tapeSong()` turns a tape into a song
+with the id `tape_<n>`, twelve grid steps to the quarter, in thirteen when the drums are. The JUKEBOX lists the tapes last
+(`tapeRows`), and they are never in `settings.heard`.
 
 **The click track** (`src/engine/battle/ClickTrack.js`). With CLICK on in Options, a timed prompt calls `scene.click(ms)` once a frame with the
 distance to its nearest target, and `count_click` sounds on the target: the crash (with the beats before it counted in, lower and quieter), the back third of a swung beat, an accent in a
@@ -1215,6 +1231,7 @@ ui.statusPage(pages, memory)               // the pause menu's Status page (ui/S
 ui.keepWidget(key, w) / ui.releaseKept(key?)  // widgets left on screen under the ones they opened; closeAll() lets go of all of them
 ui.caption(text, ms = 1500, { style })     // centered title card over black; style 'plain' | 'tape' | 'flyer'
 ui.card(opts) / ui.insert(opts)            // the {"card"} and {"insert"} script commands
+ui.fourTrack(opts)   // the song maker's page (section 7): { type: 'back' | 'title' | 'wipe' }
 ui.dial(opts) / ui.knock(opts) / ui.jukebox(rows)  // the manual's secrets (section 6.3): what was entered | true, false or null | nothing
 ui.status(text | null)                     // small persistent window, top right (the shop's money)
 ui.coversTop()                             // true while a top dialogue box or the cash window hides the deadline tag

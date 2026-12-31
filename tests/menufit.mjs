@@ -288,11 +288,24 @@ async function main() {
     }
 
     // ---- the clipboard, with every row it can have ----
-    await page.evaluate(() => { const s = window.__slime; for (const n of [1, 2, 3]) s.state.save(n); });
-    await run([{ save: {} }]);
+    await page.evaluate(() => { const s = window.__slime; for (let n = 1; n <= 9; n++) s.state.save(n); });
+    await run([{ save: { prompt: 'INITIAL HERE TO ACKNOWLEDGE RHYTHM SECTION' } }]);
     let t = await until('the clipboard', (q) => q && q.labels && q.labels.includes('DECLINE') && q.state === 'open');
     check('the clipboard has COVER, READ, WELD and REARRANGEMENT', ['COVER', 'READ', 'WELD', 'REARR'].every((r) => t.labels.some((l) => l.startsWith(r))), t.labels);
     await fits('clipboard');
+    // The prompt stays put and whole while the pages scroll under it.
+    const prompt = await page.evaluate(async () => {
+      const s = window.__slime;
+      const cut = [];
+      for (let i = 0; i < window.__fit.top().labels.length; i++) {
+        const words = s.services.ui.children.list.filter((o) => o.visible && typeof o.text === 'string').map((o) => o.text.trim());
+        for (const w of ['INITIAL HERE TO', 'ACKNOWLEDGE RHYTHM SECTION']) if (!words.includes(w)) cut.push([i, w]);
+        s.services.ui.press('down');
+        await s.steps(1);
+      }
+      return cut;
+    });
+    check('clipboard: the prompt is whole on every row', prompt.length === 0, prompt.slice(0, 6));
     for (const [row, type, steps, keys] of [['COVER', 'menu', 0, ['down']], ['REARR', 'menu', 0, ['down']], ['WELD', null, 12, ['down', 'right', 'down']]]) {
       await pick(row);
       await until(row, (q) => q && q.state === 'open' && !(q.labels && q.labels.includes('DECLINE')) && (!type || q.type === type));
@@ -390,6 +403,33 @@ async function main() {
       return { over, turns, bad: [...bad], names: levelups.length, told: [...words].filter((w) => / LV 30!/.test(w)).length };
     });
     check('fight SET BREAK: on the screen, on more than one page, and everybody who leveled is named', pages.over && pages.turns > 1 && !pages.bad.length && pages.told === pages.names, pages);
+
+    // ---- the title, its list of pages, and the game over ----
+    await page.evaluate(() => { const s = window.__slime; s.state.markCheckpoint(); s.battle.scene.start('GameOver'); });
+    await until('TRY AGAIN', (q) => q && q.labels && q.labels.includes('TRY AGAIN') && q.state === 'open');
+    await fits('game over');
+    await pick('TITLE');
+    await until('the title', (q) => q && q.labels && q.labels.includes('Continue') && q.state === 'open');
+    await fits('title');
+    await pick('Continue');
+    t = await until('the pages', (q) => q && q.labels && !q.labels.includes('Continue') && q.state === 'open');
+    check('the title lists nine pages', t.labels.length === 9, t.labels);
+    await fits('title pages');
+    await press('cancel');
+    // The four-track: its tapes, its board and a part of each kind, in the longest time signature.
+    await until('the title again', (q) => q && q.labels && q.labels.includes('Continue') && q.state === 'open');
+    await pick('Four-Track');
+    await until('the tapes', (q) => q && q.labels && q.labels.length === 6 && q.state === 'open');
+    await fits('four-track tapes');
+    await press('confirm');
+    await open('the board', 'fourtrack');
+    await fits('four-track board', 10, ['down', 'right', 'down']);
+    for (const v of ['guitar', 'drums']) {
+      await page.evaluate((id) => { const u = window.__slime.services.ui; const w = u._stack[u._stack.length - 1]; w.tape.voices[id].meter = '13/8'; w.tape.key = 3; w.at.row = id === 'guitar' ? 0 : 3; w.at.col = 0; }, v);
+      await press('confirm');
+      await fits(`four-track ${v}`, 13, ['down', 'right']);
+      await press('cancel');
+    }
   } catch (err) {
     check('ran to the end', false, String(err && err.stack ? err.stack : err));
     await page.screenshot({ path: path.join(SHOTS, 'fit_error.png') }).catch(() => {});
