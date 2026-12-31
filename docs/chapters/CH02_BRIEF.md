@@ -122,7 +122,7 @@ The one rule: **Lucky only hits hard on Warner's crash.**
 - **The rally.** Staying on the beat brings the others back. Phoenix first, then Diego. Diego's line from behind
   the amp is canon: "That was actually a really nice phrasing, man."
 - **Drones.** Three armored spheres. A targeting laser telegraphs the next stun-blast. ZAP.
-- **Cannot flee. Can be lost.** Autosave before it, like every scripted battle.
+- **Cannot flee. Can be lost.** Checkpoint before it, like every scripted battle.
 - **After.** "Show's over! Load out!"
 
 Decide in the spec: Warner's control. Proposal: the player controls him in ordinary fights and he is AUTO in

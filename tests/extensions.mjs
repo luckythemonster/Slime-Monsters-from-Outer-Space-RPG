@@ -3,7 +3,7 @@
 // serves dist/ (or EXT_DIST), boots it headless with `?fast=1` and drives the dev fixtures
 // (src/data/maps/dev_ext.json + src/data/scripts/dev.json) through window.__slime:
 //   {var:} markup, set-expressions, tape/flyer captions, the insert window, Dad's FF window + collapse,
-//   Ryan's shaking caption, camera bend/tear/mosaic, autosave + the clipboard save prompt (saveCount),
+//   Ryan's shaking caption, camera bend/tear/mosaic, the checkpoint + the clipboard save prompt (saveCount),
 //   followers trailing, a 64×24 object sliding, footprints, onEnter arrays, the night overlay,
 //   shop BUY and SELL, the C/M/F keys and the Freefall scene end to end.
 // Screenshots go to tests/screenshots/ext_*.png. Prints one JSON line and exits non-zero on failure.
@@ -246,7 +246,7 @@ async function main() {
     await ev(() => window.__slime._fx);
     check('fx objects cleaned up', (await ev(() => window.__slime.explore().fx.objects.length)) === 0);
 
-    // --- E15 large objects + E13 autosave ---------------------------------------------------------
+    // --- E15 large objects + E13 checkpoint ---------------------------------------------------------
     const crash0 = (await snap()).entities.find((e) => e.id === 'crash');
     check('64x24 object spans 4 tiles', crash0 && crash0.w === 4 && crash0.footprint[0] === 4 && crash0.x === 6, crash0);
     await runScript('dev_ext_objects');
@@ -256,8 +256,8 @@ async function main() {
     const crash1 = s2.entities.find((e) => e.id === 'crash');
     check('CRASH slid RRR to x 9', crash1 && crash1.x === 9 && crash1.y === 10, crash1);
     check('spawned 24x24 object moved and despawned', !s2.entities.some((e) => e.id === 'g') && s2.flags.extObjectsDone === true, s2.entities.map((e) => e.id));
-    const auto = await ev(() => ({ has: window.__slime.state.hasSave(1), peek: window.__slime.state.peekSave(1) }));
-    check('autosave wrote slot 1 silently (no saveCount bump)', auto.has && auto.peek && auto.peek.map === 'dev_ext' && s2.vars.saveCount === 4, { auto, saveCount: s2.vars.saveCount });
+    const cp = await ev(() => { const o = JSON.parse(window.__slime.state.checkpoint); return { map: o.map, last: o.vars.lastCheckpoint }; });
+    check('the checkpoint is in memory (no saveCount bump)', cp.map === 'dev_ext' && cp.last === 'dev_ext' && s2.vars.saveCount === 4, { cp, saveCount: s2.vars.saveCount });
 
     // --- waited anim right after a scripted move (the deferred idle must not clobber it) ------------
     await runScript('dev_ext_anim_after_move');
@@ -282,7 +282,7 @@ async function main() {
     await press('confirm');
     await waitTop((t) => t.type === 'menu');
     t = await top();
-    check('save prompt uses the entity prompt and lists 3 pages + decline', t.labels[0] === 'INITIAL HERE TO TEST' && t.labels.length === 5 && /^PAGE 1/.test(t.labels[1]) && t.labels[4] === 'DECLINE', t.labels);
+    check('save prompt uses the entity prompt and lists 9 pages + decline', t.labels[0] === 'INITIAL HERE TO TEST' && t.labels.length === 11 && /^PAGE 1/.test(t.labels[1]) && t.labels[10] === 'DECLINE', t.labels);
     await shot('ext_save_prompt');
     await press('confirm'); // PAGE 1
     await waitIdle();

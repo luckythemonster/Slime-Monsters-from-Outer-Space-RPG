@@ -81,9 +81,9 @@ export const DEPTH = {
   UI: 1000,
 };
 
-/** localStorage key prefix for saves (`smfos.save.1`…`smfos.save.3`). */
+/** localStorage key prefix for saves (`smfos.save.1`…`smfos.save.9`). */
 export const SAVE_PREFIX = 'smfos.save.';
-export const SAVE_SLOTS = 3;
+export const SAVE_SLOTS = 9;
 
 /** Default fade/transition duration in ms. */
 export const FADE_MS = 400;

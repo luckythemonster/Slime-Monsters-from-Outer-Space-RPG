@@ -98,7 +98,7 @@ async function main() {
     }
 
     // DECLINE on the last clipboard: the chapter still leads on.
-    await finish(1, { pick: 5 });
+    await finish(1, { pick: 11 });
     if (await until('DECLINE: Chapter 2 opens anyway', settled, 2)) {
       const s = await ev(() => ({ titles: window.__titles, saves: window.__saves.map((x) => x.chapter) }));
       check('DECLINE: nothing was written at the end of Chapter 1, and no title screen', s.titles === 0 && !s.saves.includes(1), s);

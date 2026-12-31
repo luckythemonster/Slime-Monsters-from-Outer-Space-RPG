@@ -18,7 +18,7 @@
   ],
 
   "ep0_street_autosave": [
-    { "save": { "auto": true } }
+    { "checkpoint": true }
   ],
 
   "ep0_street_rail": [

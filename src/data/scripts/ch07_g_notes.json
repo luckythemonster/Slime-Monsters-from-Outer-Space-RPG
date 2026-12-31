@@ -97,7 +97,7 @@
   ],
 
   "ch07_repo": [
-    { "save": { "auto": true} },
+    { "checkpoint": true },
     { "face": { "who": "player", "toward": "sticky_forge" } },
     { "say": "Is it done?", "who": "lucky", "portrait": "lucky_resolve" },
     { "say": "CLANK.", "who": "sticky" },

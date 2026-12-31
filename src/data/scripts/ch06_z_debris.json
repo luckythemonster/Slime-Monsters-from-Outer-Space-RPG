@@ -6,7 +6,7 @@
     { "set": { "flags.ch06_collided": true, "flags.disc2": true, "vars.ch06_vanMoney": "money", "vars.resumeAt": "ch06_card" } },
     { "deadline": null},
     { "teleport": { "map": "ch06_asteroid", "x": 12, "y": 8, "facing": "down", "fade": false} },
-    { "save": { "auto": true} },
+    { "checkpoint": true },
     { "scene": "intermission" },
     { "run": "ch06_debris" }
   ],

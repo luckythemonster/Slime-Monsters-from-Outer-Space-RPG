@@ -350,7 +350,7 @@ stairs do now.
 ## Battles
 
 All six are on-map, optional and stay dead (`setOnWin: flags.cleared_<id>`). All can be fled, like the hub's. A
-loss is a Game Over and a Continue from the last save: in window A that is autosave 2b at the end of CS-08, right
+loss is a Game Over and a TRY AGAIN from the last page or checkpoint: in window A that is checkpoint 2b at the end of CS-08, right
 before the rail; in window C it is Bajonka outside Palmer's or in the store.
 
 | id | Enemy | px | HP | ATK | DEF | SPD | XP | $ | Weak / resist | Flavor (Phoenix's scan) |

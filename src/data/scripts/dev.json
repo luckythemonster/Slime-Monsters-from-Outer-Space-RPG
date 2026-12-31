@@ -539,9 +539,7 @@
       "despawn": "g"
     },
     {
-      "save": {
-        "auto": true
-      }
+      "checkpoint": true
     },
     {
       "set": {

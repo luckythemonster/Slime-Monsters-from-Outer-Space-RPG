@@ -193,6 +193,6 @@
     {"wait": 500},
     {"camera": {"follow": "player"}},
     {"set": {"flags.ch09_quietStreet": false}},
-    {"save": {"auto": true}}
+    {"checkpoint": true}
   ]
 }

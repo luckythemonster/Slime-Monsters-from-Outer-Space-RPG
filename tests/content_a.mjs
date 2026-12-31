@@ -185,7 +185,7 @@ async function main() {
     s = await snap();
     check('Pod 3 nameplate sets flags.readPod3', s.flags.readPod3 === true, s.flags);
 
-    // --- CS-03 EJECT → Freefall → alley CS-04 (crash, Phoenix, drone tutorial, join, autosave) ---
+    // --- CS-03 EJECT → Freefall → alley CS-04 (crash, Phoenix, drone tutorial, join, checkpoint) ---
     await warp('pod_bay', 7, 11, 'left');
     await step('confirm');
     s = await snap();
@@ -197,7 +197,7 @@ async function main() {
     const ents = (s.entities || []).map((e) => e.id);
     check('crater, tipped dumpsters, drone wreck, Bajonka cameo present', ['crater', 'dumpster_3', 'dumpster_4', 'drone_wreck', 'bajonka_cameo'].every((id) => ents.includes(id)), ents);
     check('drone and CRASH word despawned; Phoenix NPC replaced by follower', !ents.includes('drone') && !ents.includes('crash_fx') && (s.entities || []).some((e) => e.id === 'phoenix' && e.type === 'follower'), ents);
-    check('autosave 1 landed in a slot', (await ev(() => [1, 2, 3].some((n) => window.__slime.state.hasSave(n)))) === true);
+    check('checkpoint 1 in the alley, held in memory', (await ev(() => JSON.parse(window.__slime.state.checkpoint).map)) === 'alley');
     check('scene is Explore after the tutorial battle', (await scene()) === 'Explore', await scene());
     await shot('content_a_alley');
 
@@ -257,10 +257,10 @@ async function main() {
     s = await snap();
     check('Bajonka on the couch arm has her line', s.flags.aptBajonkaRead === true, s.flags);
 
-    // leaving: the once-only autosave trigger in front of the door after weekLater
+    // leaving: the once-only checkpoint trigger in front of the door after weekLater
     await warp('apartment', 12, 11, 'down'); await step('down');
     s = await snap();
-    check('autosave 2 trigger fired at the door', s.flags.trig_apartment_autosave_door === true && s.vars.lastAutosave === 'apartment', { flags: s.flags.trig_apartment_autosave_door, last: s.vars.lastAutosave });
+    check('checkpoint 2 trigger fired at the door', s.flags.trig_apartment_autosave_door === true && s.vars.lastCheckpoint === 'apartment', { flags: s.flags.trig_apartment_autosave_door, last: s.vars.lastCheckpoint });
 
     // --- cutscene maps: layout screenshots ----------------------------------------------------
     await warp('rooftops', 5, 10, 'right');

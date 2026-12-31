@@ -400,7 +400,7 @@
     { "run": "ep0_alley_manager" },
     { "say": "Come on. I've got a bin you can sleep in.", "who": "phoenix" },
     { "music": "pothole" },
-    { "save": { "auto": true } }
+    { "checkpoint": true }
   ],
   "ep0_alley_manager": [
     { "face": { "who": "player", "toward": "bajonka_cameo" } },
@@ -433,9 +433,9 @@
     { "face": { "who": "player", "toward": "bajonka_cameo" } },
     { "save": { "prompt": "INITIAL HERE TO ACKNOWLEDGE DOG" } },
     { "if": "vars.saveCount", "then": [
-      { "say": "TIP: The game also saves itself to your PAGE. It says so when it does.", "who": "narrator", "window": "tip" }
+      { "say": "TIP: The game never saves by itself. Find Bajonka, pick a PAGE.", "who": "narrator", "window": "tip" }
     ], "else": [
-      { "say": "TIP: No PAGE, no saving. Talk to Bajonka when you want one.", "who": "narrator", "window": "tip" }
+      { "say": "TIP: Not saved. The game never saves by itself. Talk to Bajonka when you want a PAGE.", "who": "narrator", "window": "tip" }
     ] },
     { "say": "What does she manage?", "who": "phoenix" },
     { "face": { "who": "player", "toward": "phoenix" } },
