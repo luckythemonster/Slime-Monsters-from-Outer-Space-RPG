@@ -4436,13 +4436,18 @@ group('script: ch04_bring_it_back', (check) => {
     check(hitsOf(m, from).length === 0 && textsOf(m, from).includes('That was it. That was the whole thing.') && man(m).bar.value === 40, 'all dodged: nothing lands, and IMMINENT falls to 40');
     // TALK: one question from the start, the other after the first chorus.
     const diego = m.find('diego');
-    check(m.talkMenu(diego.uid, man(m).uid).map((e) => e.id).join() === 'connected,greats' && toastsOf(m, from).includes('Diego has a new question. TALK.'), 'after the first chorus TALK gains "Which greats?"');
+    check(m.talkMenu(diego.uid, man(m).uid).map((e) => e.id).join() === 'greats,connected' && toastsOf(m, from).includes('Diego has a new question. TALK.'), 'after the first chorus TALK gains "Which greats?"');
     const fresh = open();
     check(fresh.talkMenu('diego', man(fresh).uid).map((e) => e.id).join() === 'connected', 'before it there is one question');
     fresh.advance();
     fresh.act('diego', { cmd: 'talk', target: man(fresh).uid, handle: 'connected' });
     check(saysOf(fresh).join('|') === "diego: How are those connected?|ppp: I don't know what one has to do with the other. I do both." && fresh.flags.ch04_askedConnection === true && man(fresh).bar.value === 30, 'the first question: his answer, a flag, and the bar does not move');
     check(enemies.ppp_man.talk.states[0].handles.length === 1, 'the data keeps one handle: the fight adds the other to its own copy');
+    // One ASK is enough: the answered question leaves and the next one is there, chorus or no chorus.
+    check(fresh.talkMenu('diego', man(fresh).uid).map((e) => e.id).join() === 'greats' && toastsOf(fresh).includes('Diego has a new question. TALK.'), 'once he has answered, TALK is "Which greats?" and nothing else');
+    run4(fresh, tune, { dodge: 1, until: (mm, tt) => mm.round === 2 && tt.actor.id === 'diego' });
+    fresh.act('diego', { cmd: 'talk', target: man(fresh).uid, handle: 'greats' });
+    check(saysOf(fresh).includes('ppp: Ella Fitzgerald.') && saysOf(fresh).includes('ppp: One of the greats.') && !fresh.events.some((e) => e.type === 'volley') && !!fresh.advance().prompt, 'asked again in round 2: the joke and the list, with no chorus yet');
     // The joke, and the list for as long as the player keeps asking.
     t = run4(m, idle, { until: (mm, tt) => tt.actor.id === 'diego' });
     const at = m.events.length;

@@ -830,8 +830,9 @@ drawn. The whole fight is the threat.
   breath: "Dodge on the back of the beat. Earl's bass is where it is." After a clean miss: "Too clean. Later."
 - **TALK.** From the first round, Diego's TALK on him has one entry: "How are those connected?" *(new)* The
   answer: "I don't know what one has to do with the other. I do both." *(brief)* It costs him nothing
-  (`flags.ch04_askedConnection`). After the first chorus TALK gains the entry the fight is about: **"Which
-  greats?"**
+  (`flags.ch04_askedConnection`). That question then leaves the list, and the entry the fight is about takes its
+  place: **"Which greats?"** It opens on that first answer or after the first chorus, whichever comes first, so
+  asking him twice always gets to the joke.
 - **The joke**, when Diego asks, as the brief has it:
   - `say diego` "Which greats, man? Like, of days gone by. Who was into scat?"
   - `say ppp` (no pause) "Ella Fitzgerald."

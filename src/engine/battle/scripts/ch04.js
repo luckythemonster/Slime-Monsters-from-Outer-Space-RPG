@@ -112,7 +112,7 @@ function ch04_the_line() {
  * interrupts him: his next turn is the breath, and
  * then he scats: a volley on the swing grid, which as far as he is concerned is the thing he promised. The bar falls
  * to 40 and it starts again, longer each time. Diego's TALK ends it: "Which greats?", and then the list, for as long
- * as the player keeps asking. After the third chorus Diego asks on his own. The fight always ends on the list.
+ * as the player keeps asking. That question opens on the first answer he gives, or after the first chorus. After the third chorus Diego asks on his own. The fight always ends on the list.
  */
 export const PPP = { announce: 25, hit: 3, crit: 6, cap: 6, after: 40, crowd: 60, crowdFall: 8, bank: 30, bankPerName: 2, inches: 6 };
 export const ANNOUNCEMENTS = [
@@ -146,10 +146,22 @@ function ch04_bring_it_back() {
   let fullTold = false;
   let cleanTold = false;
   let breathTold = false;
+  let greatsOpen = false;
   const man = (m) => m.enemies().find((c) => c.id === 'ppp_man');
   const setBar = (m, t, v) => m.changeBar(t, v - t.bar.value, { force: true, source: 'script' });
   // The pit is the band's side of the room: what it pays and what a heckler costs moves CROWD, and goes in the bank.
   const pit = makePit({ add: (m, n) => { crowd = Math.max(0, Math.min(100, crowd + n)); m.setStageBar('right', { value: crowd }); } });
+
+  /**
+   * The question the fight is about goes on top of his TALK list. `retire`: a handle that has had its answer and
+   * leaves. The record's states are the data's own, so the list is replaced, not written to.
+   */
+  const openGreats = (m, t, retire = null) => {
+    t.talk.states = t.talk.states.map((st) => ({ ...st, handles: [GREATS, ...(st.handles || []).filter((h) => h.id !== GREATS.id && h.id !== retire)] }));
+    if (greatsOpen) return;
+    greatsOpen = true;
+    if (m.hasTalk(m.find('diego'))) m.toast('Diego has a new question. TALK.', TIP);
+  };
 
   const end = (m) => {
     if (done) return;
@@ -278,6 +290,7 @@ function ch04_bring_it_back() {
       if (res.handle === 'connected') {
         m.say('ppp', "I don't know what one has to do with the other. I do both.");
         m.flags.ch04_askedConnection = true;
+        openGreats(m, t, 'connected');
       } else if (res.handle === 'greats') joke(m);
     },
     onVolley(m, actor) {
@@ -288,11 +301,7 @@ function ch04_bring_it_back() {
       if (!m.living('party').length) return; // the band is down: the loss is the model's
       m.text('That was it. That was the whole thing.');
       setBar(m, actor, PPP.after);
-      if (choruses === 1) {
-        // The question the fight is about. The record's states are the data's own, so the list is replaced, not pushed to.
-        actor.talk.states = actor.talk.states.map((st) => ({ ...st, handles: [...(st.handles || []), GREATS] }));
-        if (m.hasTalk(m.find('diego'))) m.toast('Diego has a new question. TALK.', TIP);
-      }
+      if (!greatsOpen) openGreats(m, actor);
       if (choruses >= 3) {
         m.text('Diego cannot not ask.');
         joke(m, true);
