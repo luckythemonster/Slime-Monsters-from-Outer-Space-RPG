@@ -167,6 +167,8 @@ async function main() {
       await sleep(500);
       let a = await x();
       check('C the card waits for CONFIRM', a.part === 'card' && a.waiting, a.part);
+      check('C the collision wrote no page', (await ev(() => localStorage.getItem('smfos.save.1'))) === null);
+      await ev(() => localStorage.setItem('smfos.save.1', window.__slime.state.checkpoint)); // the page this game is on
       await press('confirm');
       a = await until('C the row', (q) => q.part === 'row');
       check('C the page as it was', /^PAGE 1 {2}CH6/.test(a.row), a.row);
@@ -223,12 +225,12 @@ async function main() {
       check('D every key pressed, and it is still ten seconds', a.part === 'card' && n > 30 && a.elapsed >= 9_500 && a.elapsed < 13_000, { part: a.part, elapsed: a.elapsed, keys: n });
       check('D the word comes after the first second', word >= 800 && word < 2_500, word);
       check('D nothing pressed in the dark presses the card', a.waiting, a);
-      // Quit in the middle of it.
+      // A page made in the middle of it, as the game used to: it goes on from the card.
       await dark();
       await sleep(4_000);
       check('D in the middle of the ten', (await x()).part === 'word', (await x()).part);
       // A second page, so that CONTINUE asks which.
-      await ev((o) => { localStorage.setItem('smfos.save.2', JSON.stringify(o)); }, START);
+      await ev((o) => { localStorage.setItem('smfos.save.1', window.__slime.state.checkpoint); localStorage.setItem('smfos.save.2', JSON.stringify(o)); }, START);
       const p = await d.boot();
       check('D quit, and back at the title', p.scene === 'Title', p.scene);
       let row = null;

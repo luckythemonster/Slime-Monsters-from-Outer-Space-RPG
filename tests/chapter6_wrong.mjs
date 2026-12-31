@@ -58,6 +58,7 @@ async function main() {
   const { ev, press, drive, driveIdle, goTo, interact, seen, inserts } = d;
   const since = (n, who, text) => seen.slice(n).some((l) => (!who || l.who === who) && l.text.includes(text));
   const model = () => ev(() => { const b = window.__slime.services.battle; const m = b && b.model; if (!m) return null; const k = m.enemies().find((c) => c.id === 'kurt'); return { round: m.round, dealt: m.dealt, bar: k ? k.bar.value : null, wiped: !!m.wipeFired, party: m.party().map((c) => [c.id, c.hp, !!c.ko]) }; });
+  const held = () => ev(() => JSON.parse(window.__slime.state.checkpoint));
   const save1 = () => ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
   const lean = () => ev(() => { const ex = window.__slime.explore(); return ex && ex.lean ? ex.lean.debug() : null; });
   const note = async (label) => { const l = await lean(); await ev(() => { window.__slime.explore().lean.clock.ms = 11_800; }); for (let i = 0; i < 200; i++) { const now = await lean(); if (now && now.flips !== l.flips && !now.busy) return driveIdle(`${label}: after the note`); await sleep(50); } throw new Error(`${label}: no note`); };
@@ -134,7 +135,7 @@ async function main() {
       check('B the numbers are the numbers', [1, 2, 3, 4, 5, 6].map((r) => bars[r]).join() === '0,12,26,42,60,80', bars);
       check('B Diego said it, and he cannot hear anybody', talked && (await ev(() => window.__slime.services.battle.model.flags.ch06_talkedKurt)) === true, talked);
       await dark('B the dark');
-      const s = await save1();
+      const s = await held();
       check('B the last chord is real', s.vars.ch06_lastChord >= 700 && s.vars.ch06_dealt === s.vars.ch06_lastChord, { l: s.vars.ch06_lastChord, d: s.vars.ch06_dealt });
       const q = await ashore('B');
       check('B the same rock', q.snap.map === 'ch06_asteroid', q.snap.map);
@@ -206,7 +207,7 @@ async function main() {
       await ev(() => { window.__slime.beat = 'on'; });
       planFn = () => ({ cmd: 'tune' });
       await dark('G the dark');
-      const s = await save1();
+      const s = await held();
       const slots = Object.fromEntries(gear);
       const left = s.inventory.map((e) => e.id).filter((id) => slots[id]);
       check('G no RIG and no WEAR came along in the bag', left.every((id) => !['rig', 'wear'].includes(slots[id])), left);
