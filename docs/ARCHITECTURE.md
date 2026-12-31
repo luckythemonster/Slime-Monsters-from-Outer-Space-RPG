@@ -1106,7 +1106,7 @@ window.__slime = {
   setFlag(path, value), give(itemId, qty), setMoney(n), addParty(id), removeParty(id),
   startBattle(encounterId, {ambush}), // resolves with 'win' | 'lose' | 'flee'; ambush: true → enemies act first in round 1
   runScript(scriptId),          // resolves when done
-  press(action),                // 'up','down','left','right','confirm','cancel','menu','run' — simulated key tap
+  press(action),                // 'up','down','left','right','confirm','cancel','menu','run' — simulated key tap (a direction walks one tile, section 12.3)
   hold(action, ms),
   toggle(name),                 // the toggles the keyboard has (mute, fullscreen)
   muted,                        // whether the audio engine is muted
@@ -1308,7 +1308,11 @@ the song that was current when it launched the sub-scene — a script's cue, or 
 never the map's own song; RESUME (the pause menu closed) leaves the music alone.
 Movement is **grid-locked 4-direction tile stepping** (FF/Pokémon style) with smooth interpolation:
 walk 7 tiles/s, run 11 tiles/s, a puddle 5.25; input is buffered so holding a key chains steps. The player never occupies
-a solid tile or an entity's tile. `Debug.press('up')` therefore moves exactly one tile, which tests rely on.
+a solid tile or an entity's tile. **A tap turns, a hold walks** (`src/engine/Steering.js`, on every map and in solo):
+standing still, a direction the player is not facing turns them, and becomes a step once it has been held 110 ms
+(`TURN_MS`). The way they already face walks at once, and so does any direction while they are walking, so a corner never
+hitches. `Debug.press('up')` skips the turn and moves exactly one tile, which tests rely on; `Debug.hold('up', 40)` is a
+player's tap and `Debug.hold('up', 200)` a player's step.
 Interact = `confirm` while facing an entity that has a `script` (or a `save` entity). Enemies are engaged by
 touch (section 4): a blocked step by the player into an enemy, or by an enemy into the player, calls
 `explore.onEnemyTouch(enemy, { initiator })`, as do a chaser reaching the next tile and `confirm` facing one.

@@ -140,10 +140,13 @@ export function installDebug(game) {
     runScript(scriptId) { return requireExplore().runner.run(scriptId); },
 
     async press(action) {
+      // On a map a direction is one tile, even at a new side, where a player's own tap only turns (engine/Steering.js).
+      services.input.stride = action;
       services.input.simulate(action);
-      await steps(2);
+      try { await steps(2); } finally { services.input.stride = null; }
       await waitFor(() => { const ex = explore(); return !ex || !ex.player || !ex.player.moving; }, 3000);
     },
+    /** The key as a player's finger has it: down for `ms` of game time. */
     hold(action, ms) { return services.input.hold(action, ms); },
     camera(fx) { return requireExplore().camera(fx); },
     toggle(name) { return services.input.toggle(name); },

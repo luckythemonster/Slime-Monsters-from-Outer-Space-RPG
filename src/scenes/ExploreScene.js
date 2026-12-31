@@ -17,6 +17,7 @@ import { audioCall, mapMusic, mapMusicVolume, takeRinging } from '../engine/Audi
 import InteractHints from '../engine/InteractHints.js';
 import { NextLine } from '../engine/NextLine.js';
 import { Solo, soloActive } from '../engine/Solo.js';
+import { Steering } from '../engine/Steering.js';
 import { LeanField, leanStepMs } from '../engine/Lean.js';
 import { BeamField } from '../engine/Beams.js';
 import { Chatter, current as currentChatter } from '../engine/Chatter.js';
@@ -84,7 +85,7 @@ export default class ExploreScene extends Phaser.Scene {
     this.lockCount = 0;
     this.transitioning = false;
     this.leaving = false;
-    this.queuedDir = null;
+    this.steering = new Steering();
     this.runner = null;
     this.overlay = null;
     this.lights = [];
@@ -285,7 +286,7 @@ export default class ExploreScene extends Phaser.Scene {
     cam.setBounds(0, 0, this.built.width * TILE, this.built.height * TILE);
     cam.startFollow(this.player, true, 1, 1);
     this.state.setPosition(mapId, this.player.tileX, this.player.tileY, this.player.facing);
-    this.queuedDir = null;
+    this.steering.reset();
     const song = this.unheard ? null : mapMusic(def, this.state);
     if (song) audioCall('playMusic', song, { fade: 0.5, volume: mapMusicVolume(def) });
     else if (!this.gray) audioCall('stopMusic', { fade: 0.5 }); // a newsreel's footage keeps the newsreel's band
@@ -809,7 +810,7 @@ export default class ExploreScene extends Phaser.Scene {
   /** Counter-based so nested scripts/encounters can each lock and unlock. */
   lockInput(on) {
     this.lockCount = on ? this.lockCount + 1 : Math.max(0, this.lockCount - 1);
-    if (on) this.queuedDir = null;
+    if (on) this.steering.reset();
   }
 
   /** The map's own collision: its solid tiles and its edges. */
@@ -1229,13 +1230,11 @@ export default class ExploreScene extends Phaser.Scene {
     if (this.solo) { this.solo.update(time, false); return; }
     if (input.justPressed('menu')) { this.openMenu(); return; }
     if (input.justPressed('confirm') && !this.player.moving) { this.interact(); return; }
-    if (this.player.moving) {
-      for (const d of ['up', 'down', 'left', 'right']) if (input.justPressed(d)) this.queuedDir = d;
-      return;
-    }
-    const dir = this.queuedDir || input.heldDirection();
-    this.queuedDir = null;
-    if (!dir) return;
+    if (this.player.moving) { this.steering.during(input); return; }
+    const move = this.steering.next(input, time, this.player.facing);
+    if (!move) return;
+    const { dir } = move;
+    if (!move.walk) { this.player.face(dir); return; }
     const speed = isPuddle(this.state) ? 'puddle' : this.mapDef.slow && evaluate(this.mapDef.slow, this.state) ? 'slow' : input.isDown('run') ? 'run' : 'walk';
     this.player.step(dir, this.lean ? leanStepMs(speed, dir, this.lean.down) : speed, { ghost: false });
   }

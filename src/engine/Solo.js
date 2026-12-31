@@ -353,24 +353,21 @@ export class Solo {
     if (locked) { this.lastInput = time; this.clearTints(); return; }
     this.tickWatchers(time);
     this.tickThrows(time);
-    if (this.busy || this.sitting) return;
+    if (this.busy || this.sitting) { this.scene.steering.reset(); return; }
     if (input.justPressed('menu')) {
       this.lastInput = time;
       if (this.def.paused) this.scene.runner.run([{ say: this.def.paused, who: 'narrator' }], { scriptId: 'solo_paused' });
       return;
     }
-    if (p.moving) {
-      for (const d of ['up', 'down', 'left', 'right']) if (input.justPressed(d)) this.scene.queuedDir = d;
-      return;
-    }
+    if (p.moving) { this.scene.steering.during(input); return; }
     // A move can end on a tile an objective only asks her to reach (the DROP, the ROLL under the table).
     if (input.justPressed('confirm')) { this.lastInput = time; this.idled = false; this.confirm().then(() => this.arrived()); return; }
     if (input.justPressed('cancel')) { this.lastInput = time; this.idled = false; this.roll().then(() => this.arrived()); return; }
-    const dir = this.scene.queuedDir || input.heldDirection();
-    this.scene.queuedDir = null;
-    if (dir) {
+    const move = this.scene.steering.next(input, time, p.facing);
+    if (move) {
       this.lastInput = time; this.idled = false;
-      p.step(dir, this.def.stepMs || 120, { ghost: false }).then((ok) => { if (ok) this.arrived(); });
+      if (!move.walk) { p.face(move.dir); return; }
+      p.step(move.dir, this.def.stepMs || 120, { ghost: false }).then((ok) => { if (ok) this.arrived(); });
       return;
     }
     // A player who puts the pad down: after a while she runs FORM once, slowly, by herself.

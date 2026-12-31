@@ -23,6 +23,7 @@ import { slotRows } from '../src/engine/SaveSlots.js';
 import { services } from '../src/engine/services.js';
 import { VIOLATIONS, PAGES, CASES, STAMPS, PAGES_PER_STAMP, COUNTS, stampPage } from '../src/engine/Paperwork.js';
 import { optionRows } from '../src/ui/Options.js';
+import { Steering, TURN_MS } from '../src/engine/Steering.js';
 import { evaluate } from '../src/engine/Conditions.js';
 import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { SLOW_BPM, SLOW_MS, SlowHold, armAt, armPose, chordOffset } from '../src/engine/SlowBeat.js';
@@ -1066,6 +1067,28 @@ group('Chapter 9: whose invoice it is', (check) => {
   st.addMoney(-5, 'BEAM EXTRACTION', 'bajonka');
   const line = ledgerPage(st).lines.find((l) => l.t === 'BEAM EXTRACTION');
   check(st.money === 0 && line && line.a === -5 && line.by === 'bajonka', 'it is on the ledger with her mark', line);
+});
+
+group('a tap turns, a hold walks', (check) => {
+  const pad = (held = null, just = [], stride = null) => ({ stride, heldDirection: () => held, justPressed: (d) => just.includes(d) });
+  const is = (m, dir, walk) => !!m && m.dir === dir && m.walk === walk;
+  let s = new Steering();
+  check(is(s.next(pad('up', ['up']), 0, 'left'), 'up', false), 'a new side turns first');
+  check(s.next(pad('up'), TURN_MS - 1, 'up') === null, 'and waits');
+  check(s.next(pad(), TURN_MS, 'up') === null && is(s.next(pad('left', ['left']), 9999, 'up'), 'left', false), 'let go: only a turn, and the next one starts over');
+  s = new Steering(); s.next(pad('up', ['up']), 0, 'left');
+  check(is(s.next(pad('up'), TURN_MS, 'up'), 'up', true), 'held: it walks');
+  s.during(pad('up'));
+  check(is(s.next(pad('right'), 500, 'up'), 'right', true), 'a corner taken while walking never waits');
+  check(is(new Steering().next(pad('up', ['up']), 0, 'up'), 'up', true), 'the way they face walks at once');
+  check(is(new Steering().next(pad(null, ['down']), 0, 'up'), 'down', false), 'a tap shorter than a frame still turns');
+  s = new Steering(); s.during(pad('up', ['left']));
+  check(is(s.next(pad(), 0, 'up'), 'left', false), 'a tap mid-step turns when the step ends');
+  s.during(pad('up', ['left']));
+  check(is(s.next(pad('up'), 0, 'up'), 'left', true), 'unless a direction is held: then it is a corner');
+  s.during(pad('up', ['left'])); s.reset();
+  check(s.next(pad(), 0, 'up') === null, 'a script that takes the player forgets it');
+  check(is(new Steering().next(pad('up', ['up'], 'up'), 0, 'left'), 'up', true), 'Debug.press skips the turn');
 });
 
 process.stdout.write(`${JSON.stringify({ test: 'field.test', ok: failures === 0, checks: total, failures })}\n`);

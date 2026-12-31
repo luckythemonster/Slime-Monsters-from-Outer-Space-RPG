@@ -16,7 +16,7 @@
     { "wait": 500 },
     { "say": "The disrespect is palpable.", "who": "narrator" },
     { "camera": { "follow": "player" } },
-    { "toast": "You are management. Arrows move. Confirm acts. Cancel rolls.", "tip": true }
+    { "toast": "You are management. Arrows move, a tap turns. Confirm acts. Cancel rolls.", "tip": true }
   ],
 
   "ch04_apartment_enter": [

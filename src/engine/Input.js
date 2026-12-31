@@ -41,6 +41,8 @@ export class Input {
     this.pendingUps = [];
     /** step counter (used by Debug.press to wait a tick) */
     this.step = 0;
+    /** A direction that walks without turning first (Debug.press sets it for its tap; engine/Steering.js reads it). */
+    this.stride = null;
     /** What the player touched last, 'keys' or 'pad': a key legend on screen names that device's button. */
     this.lastDevice = 'keys';
     /** The physical key behind the last press, or null after the pad: Escape and C are both `menu`, and one is also cancel. */
