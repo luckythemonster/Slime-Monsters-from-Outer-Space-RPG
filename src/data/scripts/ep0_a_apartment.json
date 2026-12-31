@@ -127,6 +127,10 @@
     { "say": "There's a mirror in there. I don't recommend it.", "who": "phoenix" }
   ],
 
+  "ep0_apt_hall_door": [
+    { "say": "The hall. It has one closet, and everybody's brooms.", "who": "narrator" }
+  ],
+
   "ep0_apt_poster_1": [
     { "say": "RAT FIGHT — DULUTH", "who": "narrator" }
   ],

@@ -631,10 +631,10 @@ async function main() {
     p = await walk('R u', 'face Bajonka on the couch');
     await press('confirm'); p = await driveIdle('couch bajonka');
     check('S5 Bajonka on the couch arm has her line and the clipboard (saveCount 3)', p.snap.flags.aptBajonkaRead === true && p.snap.vars.saveCount === 3, p.snap.vars);
-    p = await walk('R UUUU RRRRR u', 'to the fridge');
+    p = await walk('D RRRRRRRR UUUUU LL u', 'to the fridge');
     await press('confirm'); p = await driveIdle('fridge');
     check('S5 fridge gives Pizza Slice + Tater Tot Hotdish once', p.snap.flags.fridgeLooted === true && qty(p.snap, 'pizza_slice') === 2 && qty(p.snap, 'hotdish') === 1, p.snap.inventory);
-    p = await walk('DDDDDDD LLLLLLLL u', 'to the bass stand');
+    p = await walk('RR DDDDD LLLLLLLL DD LL u', 'to the bass stand');
     await press('confirm'); p = await driveIdle('bass stand');
     check('S5 bass stand gives the Beat-Up Bass', p.snap.flags.bassTaken === true && has(p.snap, 'beatup_bass'), p.snap.inventory);
     // EQUIP it on Phoenix from the pause menu (menu → Equip → Phoenix → Inst → Beat-Up Bass → back out)

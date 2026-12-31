@@ -323,7 +323,7 @@
     { "set": { "meter": 0 } },
     { "move": { "who": "player", "path": "UUUU", "band": true } },
     { "spawn": { "id": "shannon_in", "sprite": "shannon", "x": 12, "y": 13, "facing": "up", "type": "npc" } },
-    { "move": { "who": "shannon_in", "path": "ULUUUUUUUULLLLLU" } },
+    { "move": { "who": "shannon_in", "path": "ULUUULLLLUUUUUUL" } },
     { "despawn": "armchair" },
     { "move": { "who": "shannon_in", "path": "U" } },
     { "face": { "who": "shannon_in", "dir": "down" } },

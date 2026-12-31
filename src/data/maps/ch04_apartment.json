@@ -19,7 +19,7 @@
     "c": "wall_poster_c",
     "W": "window_billboard",
     "B": "bathroom_door",
-    "d": "doorway",
+    "d": "doorway", "o": "doorway", "$": "wall_bills_a", "%": "wall_bills_b",
     ".": "wood_floor",
     "r": "rug",
     "l": "linoleum",
@@ -38,19 +38,35 @@
   "layers": {
     "ground": [
       "TTTTTTTTTTTTTTTT",
-      "#B#a#cW#bSSSSSS#",
-      "#.......KlFllll#",
+      "#BbaWcb$%SSSSSS#",
+      "#.......Kllllll#",
       "#.......Kllllll#",
       "#.......Kllllll#",
       "#.......kKKllKK#",
-      "#.[]s.........R#",
-      "#..........=...#",
       "#..............#",
-      "#.~............#",
+      "#..............#",
+      "#..............#",
+      "#..............#",
       "#...........rr.#",
-      "#.......C......#",
+      "o.......C......#",
       "#..............#",
       "TTTTTTTTTTTTdTTT"
+    ],
+    "deco": [
+      "                ",
+      "                ",
+      "          F     ",
+      "                ",
+      "                ",
+      "                ",
+      "  []s         R ",
+      "      =    =    ",
+      "                ",
+      "  ~          S  ",
+      "                ",
+      "                ",
+      "                ",
+      "                "
     ]
   },
   "spawn": {
@@ -373,6 +389,14 @@
       "sprite": "obj_milk_crate",
       "x": 3,
       "y": 9,
+      "solid": true
+    },
+    {
+      "id": "hall_door",
+      "type": "object",
+      "x": 0,
+      "y": 11,
+      "script": "ep0_apt_hall_door",
       "solid": true
     },
     {
