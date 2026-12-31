@@ -88,6 +88,7 @@ export class Entity extends Phaser.GameObjects.Sprite {
     this.pathDone = null;
     this.emoteObj = null;
     this.emoteTimer = null;
+    this.emoteDone = null;
     /** Tiles wide the sprite is centred on (E15). */
     this.w = w;
     /** Solid footprint [w, h] in tiles, bottom-anchored. */
@@ -344,7 +345,23 @@ export class Entity extends Phaser.GameObjects.Sprite {
     this.play(key, false);
     const anim = this.scene.anims.get(key);
     if (!wait || !anim || anim.repeat === -1) return Promise.resolve();
-    return new Promise((resolve) => this.once(`animationcomplete-${key}`, () => resolve()));
+    return new Promise((resolve) => {
+      // The wait ends when the animation does, and also when something else cuts it short: another animation, a
+      // stop, a new sheet, the entity leaving the map. A wait that only listens for the end is a frozen scene.
+      const done = () => {
+        this.off(`animationcomplete-${key}`, done);
+        this.off('animationstop', done);
+        this.off('animationstart', cut);
+        this.off('destroy', gone);
+        resolve();
+      };
+      const cut = (next) => { if (next !== anim) done(); };
+      const gone = (e, fromScene) => { if (!fromScene) done(); }; // the whole scene going takes its scripts with it
+      this.on(`animationcomplete-${key}`, done);
+      this.on('animationstop', done);
+      this.on('animationstart', cut);
+      this.on('destroy', gone);
+    });
   }
 
   /** Top of the sprite in world pixels (for emotes). */
@@ -380,17 +397,18 @@ export class Entity extends Phaser.GameObjects.Sprite {
       callback: () => { i = Math.min(i + 1, EMOTE_BOING.length - 1); this.emoteDy = EMOTE_BOING[i]; this._placeEmote(); },
     });
     return new Promise((resolve) => {
-      this.emoteTimer = scene.time.delayedCall(scaleMs(ms), () => {
-        boing.remove();
-        this.hideEmote();
-        resolve();
-      });
+      this.emoteDone = () => { boing.remove(); resolve(); };
+      this.emoteTimer = scene.time.delayedCall(scaleMs(ms), () => this.hideEmote());
     });
   }
 
+  /** The bubble goes, and whoever waited on it goes on: at the end of its time, or cut short by another one. */
   hideEmote() {
     if (this.emoteTimer) { this.emoteTimer.remove(); this.emoteTimer = null; }
     if (this.emoteObj) { this.emoteObj.destroy(); this.emoteObj = null; }
+    const done = this.emoteDone;
+    this.emoteDone = null;
+    if (done) done();
   }
 
   // ---- movement ----------------------------------------------------------------------------------
@@ -592,6 +610,7 @@ export class Entity extends Phaser.GameObjects.Sprite {
   }
 
   destroy(fromScene) {
+    if (fromScene) this.emoteDone = null; // the whole scene going takes its scripts with it
     this.hideEmote();
     super.destroy(fromScene);
   }

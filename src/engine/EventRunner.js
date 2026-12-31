@@ -133,6 +133,7 @@ export class EventRunner {
     this.shops = shops || (services.data && services.data.shops) || {};
     this.depth = 0;
     this.destroyed = false;
+    this.at = null;
     /** Where the last dialogue box sat (placeFor). */
     this.place = 'bottom';
   }
@@ -190,6 +191,7 @@ export class EventRunner {
       const cmd = cmds[i];
       const key = commandKey(cmd);
       if (!key) throw new Error(`unknown command ${JSON.stringify(cmd)}`);
+      this.at = { script: ctx.scriptId, i, cmd }; // the command it is on: what a stuck scene is waiting for
       let result = key === 'goto' ? { goto: cmd.goto } : await this[`cmd_${key}`](cmd[key], cmd, ctx);
       if (result === END) return END;
       if (result && result.goto !== undefined) {

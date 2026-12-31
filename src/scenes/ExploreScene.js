@@ -166,11 +166,15 @@ export default class ExploreScene extends Phaser.Scene {
     // under a black camera: the old chapter's last map is loaded but never shown, and its enter hooks do not run.
     const chapterEntry = d.chapterEntry && data.scripts[d.chapterEntry] ? d.chapterEntry : null;
     if (chapterEntry) this.cameras.main.fadeOut(1, 0, 0, 0);
+    // The scene can start over (a load) while this waits on the fade or on the line after a game over. What was
+    // waiting belongs to the old run: carrying on would run the new map's enter script a second time beside the first.
+    const { runner } = this;
     services.ui.fade('in', scaleMs(FADE_MS)).then(async () => {
+      if (runner.destroyed) return;
       this.transitioning = false;
       if (chapterEntry) { this.runner.run(chapterEntry, { hook: 'chapter' }); return; }
       await this.breakupLine();
-      this.enterMap();
+      if (!runner.destroyed) this.enterMap();
     });
   }
 
@@ -634,7 +638,9 @@ export default class ExploreScene extends Phaser.Scene {
     const flag = `visited_${this.mapId}`;
     const first = !this.state.flags[flag];
     if (first) this.state.set(`flags.${flag}`, true);
+    const { runner } = this;
     if (first) await this.runHooks(def.onFirstEnter, 'first');
+    if (runner.destroyed) return; // started over in the middle of it
     await this.runHooks(def.onEnter, 'enter');
   }
 
@@ -642,8 +648,9 @@ export default class ExploreScene extends Phaser.Scene {
     if (!hooks || this.mapDef === null) return;
     const list = Array.isArray(hooks) ? hooks : [hooks];
     const mapId = this.mapId;
+    const { runner } = this;
     for (const h of list) {
-      if (mapId !== this.mapId) return; // a hook teleported away
+      if (mapId !== this.mapId || runner.destroyed) return; // a hook teleported away, or the scene started over
       const entry = typeof h === 'string' ? { script: h } : h;
       if (!entry || !entry.script) continue;
       if (entry.condition && !evaluate(entry.condition, this.state)) continue;
@@ -662,13 +669,16 @@ export default class ExploreScene extends Phaser.Scene {
   async changeMap(mapId, x, y, facing, { fade = true } = {}) {
     if (this.transitioning) return;
     this.transitioning = true;
+    const { runner } = this;
     try {
       if (fade) await services.ui.fade('out', scaleMs(FADE_MS));
+      if (runner.destroyed) return; // the scene started over in the dark: this map change belonged to the old run
       this.loadMap(mapId, x, y, facing);
       if (fade) await services.ui.fade('in', scaleMs(FADE_MS));
     } finally {
-      this.transitioning = false;
+      if (!runner.destroyed) this.transitioning = false;
     }
+    if (runner.destroyed) return;
     await this.enterMap();
   }
 

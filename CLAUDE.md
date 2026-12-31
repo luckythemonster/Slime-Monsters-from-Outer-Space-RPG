@@ -184,8 +184,10 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   (`WRONG_ONLY="S7 scripted battles"`). If it recurs, tap more than five times. Do not delete the check.
 - `tests/chapter6_wrong.mjs` section C used to miss "everybody went down and nobody lost" now and then: whether the whole band is down at the same
   moment hung on an unseeded RNG. The duel is seeded now. If it fails again it is something new. Do not delete the check.
-- `tests/chapter4_wrong.mjs` section K timed out once on "K then on the lurch, to the thumb" with three suites running: the band home that
-  night, a script still running and nothing on screen. It passed alone (`CH4W_ONLY=K`), and the night scene played ten times in a row without
-  a stall. If it recurs, log which command the runner is on. Do not delete the check.
+- `tests/chapter4_wrong.mjs` section K used to time out now and then on "K then on the lurch, to the thumb", the band home that night and a script still
+  running. Section J ends on a game over, and K loaded its save while the line after it ("We did not break up.") was still up. The old run went on in the
+  new one, so the boss's opening script ran twice and the second copy waited for ever. A run that has been replaced stops now (`ExploreScene.create`,
+  and "a load over that line enters the new map once" in `tests/explore.mjs`). If it times out again it is something new. Do not delete the check.
+- A driver timeout prints `at`: the script, the index and the command the runner was on. Start there.
 - `tests/chapter7.mjs` hit a game over once in "to the suit: step", in a field fight with an unseeded RNG and three suites running. If it
   recurs, seed the fights or heal before the walk. Do not delete the check.

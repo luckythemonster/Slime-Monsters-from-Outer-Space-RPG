@@ -66,6 +66,7 @@ src/
     Chapters.js             the chapter table: each chapter's complete flag and entry script (section 6.2)
     Secrets.js              the manual's secrets: the dial's wheels, the knock, the save run, the clock, the barcode (section 6.3). Pure
     InteractHints.js        the tell on unread objects (breath on sprites, pink glint on tiles) and the bubble over what CONFIRM opens (`flags.looked_<map>_<id>`)
+    WallClock.js            tweens carry on when the computer's clock is set back (Phaser times them by the wall clock)
     BreathFilter.js         the breathing-matter filter: whole-pixel row wave and a palette-cycling 1 px halo
     Debug.js                window.__slime API (section 9)
     battle/
@@ -389,7 +390,7 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"teleport": {"map": "apartment", "x": 5, "y": 6, "facing": "down"}}` | Change map with fade. `"fade": false` cuts instead (a script that has already faded the camera out). |
 | `{"spawn": {"id": "ryan", "sprite": "ryan", "x": 1, "y": 5, "facing": "right"}}` / `{"despawn": "ryan"}` | Temporary entities for cutscenes. `"lift": 14` draws the entity that many pixels above its tile (carried over a crowd); `setEntity` takes it too. |
 | `{"sprite": {"who": "ryan", "sheet": "ryan_eternity"}}` / `{"anim": {"who": "ryan", "key": "ryan_drum", "wait": false}}` | Swap sheet / play animation. `key` can be the short name (`gear_up`): it is looked up on the entity's current sheet when no animation has that full key. A waited-on `anim` (no `"wait": false`) on an entity that is still on a scripted `move` starts when the move ends. |
-| `{"emote": {"who": "lucky", "type": "!"}}` | Emote bubble: `! ? … ♪ ♥ zzz`. |
+| `{"emote": {"who": "lucky", "type": "!"}}` | Emote bubble: `! ? … ♪ ♥ zzz`. A waited-on emote or animation that is cut short (another one, the entity gone) ends the wait. |
 | `{"camera": {"shake": 400, "intensity": 0.01}}` / `{"camera": {"flash": 200, "color": "#ffffff"}}` / `{"camera": {"fade": "out", "ms": 400}}` / `{"camera": {"pan": {"x":..,"y":..,"ms":..}}}` / `{"camera": {"follow": "player"}}` | Camera effects. Three more are counted in frames: `{"camera": {"bend": 60}}` (the screen border waves), `{"camera": {"tear": 6, "frames": 6}}` (the panel tears by that many px and snaps back), `{"camera": {"mosaic": 10}}` (pixelate out and back). |
 | `{"wait": 500}` | Milliseconds. |
 | `{"blackout": {"ms": 300, "hold": 400, "refresh": true}, "then": [ … ]}` | The lights go out over `ms`, the `then` block runs on a black screen (dialogue boxes still show), the screen holds `hold` ms, and the lights come up on the result. `refresh` re-evaluates the map's entity conditions in the dark, so a save point that moved is in place before the lights come up. Every time Bajonka acts in a room uses it (`docs/STORY_BIBLE.md`, voice rules). |
