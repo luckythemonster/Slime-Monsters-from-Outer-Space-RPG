@@ -48,8 +48,8 @@
     { "say": "He said 'until.' Everyone heard it.", "who": "narrator" },
     { "party": { "add": "warner", "toast": "Warner joined. For now." } },
     { "set": { "flags.warnerJoined": true } },
-    { "move": { "who": "diego", "path": "UUUUUUUULLLLLL", "wait": false } },
-    { "move": { "who": "warner", "path": "UUUUUUUUUUULLLLLLLLL" } },
+    { "move": { "who": "diego", "path": "UULLLLLUUUUUULLL", "wait": false } },
+    { "move": { "who": "warner", "path": "UUUUULLLLLUUUUULLLLU" } },
     { "face": { "who": "diego", "dir": "up" } },
     { "face": { "who": "warner", "dir": "up" } },
     { "blackout": { "ms": 300, "hold": 500, "refresh": true }, "then": [

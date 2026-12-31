@@ -203,8 +203,8 @@ in silver and festival-goers in linen. The glass the Tall Guitarist drinks from 
 A copy of `apartment`, so that the shipped map and the tests of three chapters are not touched (as `ch03_van`
 was). It has three states by flag: the day of the sequence, scorched (`ch04_kaboom`), and the night
 (`ch04_thumb`). The kitchen is the linoleum strip at the top right: the counter, the fridge, and a loose
-floorboard at the counter's foot. For the sequence the kitchen table is moved one tile so that it stands on the
-threshold's far side. Scorched: black linoleum, cabinet doors on one hinge (`over` layer), the fridge door on
+floorboard at the counter's foot. The kitchen table stands on the threshold's far side. The room is laid out as it
+is in `apartment`, tile for tile. Only what is loose differs. Scorched: black linoleum, cabinet doors on one hinge (`over` layer), the fridge door on
 the floor, a crater two tiles wide. Pete sleeps in the crater at night. The sofa has scorch marks. The guitar
 case is by the sofa.
 

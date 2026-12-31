@@ -1573,6 +1573,29 @@ group('the NEXT line', (check) => {
   check(!shows('ch04_grounds', { ch04_roundOne: true, ch04_midpoint: true, ch04_sawJudges: true, ch04_finalStarted: true }), 'after the final starts, the festival says nothing');
 });
 
+group("Phoenix's apartment is one room", (check) => {
+  // Four maps, one apartment (docs/DESIGN.md, `apartment`). Walls, doors, window, posters, kitchen and radiator stay
+  // where they are from Chapter 1 to Chapter 6. The furniture moves; so do the bills, which come down when the rent is paid.
+  const IDS = ['apartment', 'ch04_apartment', 'ch05_apartment', 'ch06_apartment'];
+  const FIXED = /^(wall_plaster|wall_plaster_top|wall_poster_[abc]|window|bathroom_door|doorway|linoleum|counter|counter_corner|fridge|radiator|cabinet)$/;
+  const fixture = (id, x, y) => {
+    const m = maps[id];
+    for (const name of ['deco', 'ground']) {
+      let t = m.legend[(m.layers[name]?.[y] || '')[x]];
+      if (!t) continue;
+      if (/^window_/.test(t)) t = 'window';
+      if (/^wall_bills_/.test(t)) t = 'wall_plaster';
+      if (t === 'shelf' && y === 1) t = 'cabinet'; // over the kitchen; the one on the floor is Lucky's bin
+      if (FIXED.test(t)) return t;
+    }
+    return 'floor';
+  };
+  for (const id of IDS.slice(1)) for (let y = 0; y < 14; y++) for (let x = 0; x < 16; x++) {
+    const was = fixture('apartment', x, y), is = fixture(id, x, y);
+    check(was === is, `${id} (${x},${y}): ${is}, and it is ${was} in Chapter 1`);
+  }
+});
+
 // ---------------------------------------------------------------------------------------------
 // Chapter 6 (docs/chapters/CH06_DESIGN.md "Tests").
 

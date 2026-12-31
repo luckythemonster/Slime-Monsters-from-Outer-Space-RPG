@@ -252,9 +252,9 @@ async function main() {
       }
       // The apartment before the knock.
       let n = seen.length;
-      p = await interact(11, 2, 'the cupboard');
+      p = await interact(11, 1, 'the cupboard');
       check('A the cupboard: two Tupperware, once', qty(p.snap, 'tupperware') === 2 && since(n, 'narrator', 'Two containers with lids that fit.'), p.snap.inventory);
-      p = await interact(11, 2, 'the cupboard again');
+      p = await interact(11, 1, 'the cupboard again');
       check('A the cupboard again: one lid, no more Tupperware', qty(p.snap, 'tupperware') === 2 && since(n, 'narrator', 'The cupboard. One lid is left. It fits nothing.'), qty(p.snap, 'tupperware'));
       p = await sweep('A before the knock');
       check('A Bajonka is on the couch with the clipboard until the band is four', !!ent(p, 'bajonka_ch2') && hasMenu('INITIAL HERE?').length + d.menus.filter((x) => x.labels.includes('DECLINE')).length > 0, p.entities.map((e) => e.id));

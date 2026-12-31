@@ -10,11 +10,11 @@
   "battleBackground": "doorway",
   "followers": false,
   "encounters": {"rate": 0, "pool": []},
-  "legend": {"T": "wall_plaster_top", "#": "wall_plaster", "D": "dark", "d": "doorway", "a": "wall_poster_a", "b": "wall_poster_b", "W": "window_night", "B": "bathroom_door", "o": "doorway", ".": "wood_floor_clean", "r": "rug", "m": "carpet_stained", "l": "linoleum", "[": "couch_l", "]": "couch_r", "F": "fridge", "K": "counter", "k": "counter_corner", "R": "radiator", "S": "shelf"},
+  "legend": {"T": "wall_plaster_top", "#": "wall_plaster", "D": "dark", "d": "doorway", "a": "wall_poster_a", "b": "wall_poster_b", "c": "wall_poster_c", "W": "window_night", "B": "bathroom_door", "o": "doorway", ".": "wood_floor_clean", "r": "rug", "m": "carpet_stained", "l": "linoleum", "[": "couch_l", "]": "couch_r", "F": "fridge", "K": "counter", "k": "counter_corner", "R": "radiator", "S": "shelf"},
   "layers": {
     "ground": [
       "TTTTTTTTTTTTTTTT",
-      "#B#aW###bSSSSSS#",
+      "#BbaWcb##SSSSSS#",
       "#.......KlFllll#",
       "#.......Kllllll#",
       "#.......Kllllll#",

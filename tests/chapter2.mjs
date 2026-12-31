@@ -120,7 +120,7 @@ async function main() {
     await d.shot('ch2_01b_apartment');
 
     // The cupboard: two containers with lids that fit.
-    p = await interact(11, 2, 'the cupboard');
+    p = await interact(11, 1, 'the cupboard');
     check('S1 the cupboard gives Tupperware x2', qty(p.snap, 'tupperware') === 2 && p.snap.flags.ch02_tupperwareTaken === true, p.snap.inventory);
 
     // ==== S2 / S3: both doors ==============================================================================
@@ -130,8 +130,8 @@ async function main() {
     check('S2 Diego joined at Lucky\'s level and XP, with the Mohawk in the bag', p.snap.flags.diegoJoined === true && member(p.snap, 'diego') && member(p.snap, 'diego').level === member(p.snap, 'lucky').level && member(p.snap, 'diego').xp === member(p.snap, 'lucky').xp && has(p.snap, 'the_mohawk'), member(p.snap, 'diego'));
     check('S3 Warner: the wave line, verbatim, and "until"', seenLine('warner', 'Is this the band from the... the wave? Sorry, I had midterms.') && seenLine('warner', 'Sure. Yes. Until finals.') && seenLine('narrator', "He said 'until.' Everyone heard it."), null);
     check('S3 party = lucky,phoenix,diego,warner; Warner sits at Lucky\'s level', party(p.snap) === 'lucky,phoenix,diego,warner' && p.snap.flags.warnerJoined === true, party(p.snap));
-    check('S3 Bajonka is by the door; Diego is at the window, Warner at the posters', !!ent(p, 'bajonka_door') && !!ent(p, 'diego') && ent(p, 'diego').x === 6 && ent(p, 'diego').y === 2 && !!ent(p, 'warner') && ent(p, 'warner').x === 3, p.entities.filter((e) => ['bajonka_door', 'diego', 'warner'].includes(e.id)));
-    p = await interact(6, 2, 'Diego at the window');
+    check('S3 Bajonka is by the door; Diego is at the window, Warner at the posters', !!ent(p, 'bajonka_door') && !!ent(p, 'diego') && ent(p, 'diego').x === 4 && ent(p, 'diego').y === 2 && !!ent(p, 'warner') && ent(p, 'warner').x === 3, p.entities.filter((e) => ['bajonka_door', 'diego', 'warner'].includes(e.id)));
+    p = await interact(4, 2, 'Diego at the window');
     check('S3 Diego on the billboard', seenLine('diego', "That billboard has never blinked, man."), null);
 
     // ==== S4: the curb =====================================================================================
