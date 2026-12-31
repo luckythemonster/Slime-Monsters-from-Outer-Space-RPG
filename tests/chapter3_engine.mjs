@@ -687,7 +687,7 @@ async function main() {
       await press('confirm');
       const r = await settle('D the clipboard', (xx, p) => p.ui && p.ui.top && p.ui.top.type === 'menu' && p.ui.top.state === 'open');
       const labels = r.p.ui.top.labels;
-      check('D the prompt, three pages and DECLINE', labels[0] === 'INITIAL HERE. QUIETLY.' && labels.filter((l) => /^PAGE \d/.test(l)).length === 3 && labels[labels.length - 1] === 'DECLINE', labels);
+      check('D the prompt, nine pages and DECLINE', labels[0] === 'INITIAL HERE. QUIETLY.' && labels.filter((l) => /^PAGE \d/.test(l)).length === 9 && labels[labels.length - 1] === 'DECLINE', labels);
       const h1 = (await extra()).deadline.left;
       await sleep(700);
       x = await extra();

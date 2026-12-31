@@ -72,9 +72,11 @@ export default class StatusPage {
     });
     g.fillStyle(0x5c6068, 1);
     g.fillRect(LEFT, y + 86, RIGHT - LEFT, 1);
+    // Four slots. A guitar with a second sticker makes five, and they sit closer.
+    const [gearY, gearH] = p.gear.length > 4 ? [y + 91, 10] : [y + 94, 12];
     p.gear.forEach(([slot, name], k) => {
-      small(LEFT, y + 94 + k * 12, slot, COLORS.tip);
-      small(LEFT + 66, y + 94 + k * 12, name, name === '-' ? COLORS.disabled : COLORS.text);
+      small(LEFT, gearY + k * gearH, slot, COLORS.tip);
+      small(LEFT + 66, gearY + k * gearH, name, name === '-' ? COLORS.disabled : COLORS.text);
     });
     const cols = Math.floor((HINT_BOX.w - 16) / 8);
     add(ui.add.text(HINT_BOX.x + 8, HINT_BOX.y + 8, wrapWords(p.note, cols, 3).join('\n'), textStyle(COLORS.text, { lineSpacing: 2 })));

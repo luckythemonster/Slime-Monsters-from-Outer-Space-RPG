@@ -1,6 +1,6 @@
 {
   "ep0_cs_hall_autosave": [
-    { "save": { "auto": true } }
+    { "checkpoint": true }
   ],
 
   "ep0_ryan_arrives": [

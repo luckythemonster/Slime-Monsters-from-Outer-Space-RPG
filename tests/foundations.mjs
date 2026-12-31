@@ -170,7 +170,7 @@ async function main() {
     const opened = await ev(() => window.__slime.snapshot());
     check('CONTINUE on a finished Chapter 1 opens Chapter 2: THE NEXT MORNING, then the apartment', cards[0] === 'THE NEXT MORNING' && opened.chapter === 2 && opened.flags.ch1Complete === true, { cards, chapter: opened.chapter });
     const moved = await ev(() => JSON.parse(window.localStorage.getItem('smfos.save.2')));
-    check('the page it came from moved on with the band: a version 2 save at the start of Chapter 2', moved.version === 2 && moved.chapter === 2 && moved.map === 'apartment', { version: moved.version, chapter: moved.chapter, map: moved.map });
+    check('the page it came from is as it was: walking into Chapter 2 writes nothing', moved.version === 1 && moved.chapter === 1 && moved.map === 'palmers_rubble', { version: moved.version, chapter: moved.chapter, map: moved.map });
     await page.waitForTimeout(200);
     await shot('foundations_ch2_opening');
     // A New Game from a fresh title screen is a new game, with no chapter card. The old page goes back first.
@@ -235,7 +235,7 @@ async function main() {
     await ev(() => window.__slime.press('confirm'));
     await waitMenu('PAGE 1');
     let pick = await topMenu();
-    check('CONTINUE with two pages opens a page list, the cursor on the newest page', pick && pick.labels.length === 3 && /^PAGE 1 +- unsigned -/.test(pick.labels[0]) && /^PAGE 2 +CH1 /.test(pick.labels[1]) && /^PAGE 3 +CH1 /.test(pick.labels[2]) && pick.selected === 2, pick);
+    check('CONTINUE with two pages opens a page list, the cursor on the newest page', pick && pick.labels.length === 9 && /^PAGE 1 +- unsigned -/.test(pick.labels[0]) && /^PAGE 2 +CH1 /.test(pick.labels[1]) && /^PAGE 3 +CH1 /.test(pick.labels[2]) && pick.selected === 2, pick);
     await shot('foundations_continue_pages');
     await ev(() => window.__slime.press('up'));
     await ev(() => window.__slime.press('up')); // PAGE 1 is unsigned: the cursor skips it

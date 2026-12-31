@@ -20,7 +20,7 @@
     { "sfx": "chair" },
     { "face": { "who": "phoenix_door", "dir": "down" } },
     { "say": "Hold my calls. I will handle the audit.", "who": "phoenix", "portrait": "phoenix_cyan" },
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "run": "ch05_audit" }
   ],
 

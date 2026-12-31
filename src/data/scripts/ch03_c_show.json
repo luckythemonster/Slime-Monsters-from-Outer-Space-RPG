@@ -230,7 +230,7 @@
   ],
 
   "ch03_double_shift": [
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "camera": { "fade": "out", "ms": 300 } },
     { "party": { "field": "warner" } },
     { "setEntity": { "id": "player", "x": 16, "y": 5, "facing": "down" } },

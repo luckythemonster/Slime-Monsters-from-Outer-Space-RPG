@@ -4,12 +4,15 @@
 //
 // The pause menu and the debug menu are built from it with a few more options (docs/ARCHITECTURE.md section 12.2):
 // `memory` (the cursor comes back to the row it left), `rows` (a list longer than its window scrolls), `keep` (a list
-// stays on screen under the one it opened), `title`, `hintBox`, `note`, `sides`, `onMove` and `bare` (only the cursor is
-// drawn: the rows are already on screen, in a pane).
+// stays on screen under the one it opened), `pin` (the first rows stay put while the rest scroll), `title`, `hintBox`, `note`, `sides`,
+// `onMove` and `bare` (only the cursor is drawn: the rows are already on screen, in a pane).
+//
+// A list always fits on the screen. One that is too tall for it, with its hint, shows as many rows as there is room for
+// and scrolls, with nothing asked for (`_fit`).
 import Window from './Window.js';
 import { CHAR_W, LINE_H, FONT_SIZE, COLORS, DEPTH, SCREEN_W, SCREEN_H, SIDE, textStyle, sfx, wrapWords } from './theme.js';
 import { UI_KEY } from './atlas.js';
-import { smallText, smallPitch } from './SmallType.js';
+import { smallText, smallPitch, SMALL_LINE_H } from './SmallType.js';
 
 const PAD = 8;
 const CURSOR_W = 10; // 8 px hand + 2 px gap
@@ -19,6 +22,7 @@ const HINT_H = 24;
 const HINT_MAX_ROWS = 3; // 84 characters at full width: the longest item description is 62
 const AUTO_MS = 60;
 const TITLE_H = 14;
+const EDGE = 4; // the closest a list that had to be made to fit comes to the top or the bottom of the screen
 
 /** The price pips: 3x6 px each, 5 px apart, 8 px clear of the longest label. */
 export const PIP = { w: 3, h: 6, pitch: 5, gap: 8, color: 0x39ff8a };
@@ -30,7 +34,7 @@ export default class ListMenu {
    *   an item may also carry `value` (drawn flush right, `valueColor`), `id` (what `memory` remembers it by) and
    *   `group` (left and right jump from group to group in a list that scrolls)
    * @param {{x?:number,y?:number,width?:number,columns?:number,cancelable?:boolean,cancelIndex?:number,selected?:number,anchor?:'center'|'bottom-right',
-   *   height?:number,rows?:number,title?:string,tag?:string,memory?:{id?:any,index?:number,top?:number},keep?:string,instant?:boolean,
+   *   height?:number,rows?:number,pin?:number,title?:string,tag?:string,memory?:{id?:any,index?:number,top?:number},keep?:string,instant?:boolean,
    *   hintBox?:{x:number,y:number,w:number,h:number},note?:string,sides?:boolean,onMove?:(index:number)=>void,depth?:number,bare?:boolean}} [opts]
    */
   constructor(ui, items, opts = {}) {
@@ -54,14 +58,12 @@ export default class ListMenu {
     this.memory = opts.memory || null;
     this.keep = opts.keep || null;
     this.instant = !!opts.instant;
-    this.hintBox = opts.hintBox || null;
     this.note = opts.note || '';
     this.sides = !!opts.sides;
     this.bare = !!opts.bare;
     this.onMove = typeof opts.onMove === 'function' ? opts.onMove : null;
     // Rows on screen at once. Without `rows` the window is as tall as the list.
     this.visible = Math.max(1, Math.min(this.rows, (opts.rows | 0) || this.rows));
-    this.scrolls = this.visible < this.rows;
     this.top = 0;
     const maxLen = Math.max(1, ...this.items.map((i) => i.label.length + (i.value ? i.value.length + 1 : 0)));
     // What an option costs in letters (`loud`), drawn as lit pips in a column of their own.
@@ -71,7 +73,15 @@ export default class ListMenu {
     this.w = Math.max(16, Math.round(opts.width ?? PAD * 2 + this.cols * this.cellW + (this.cols - 1) * COL_GAP));
     this.headH = this.title ? TITLE_H : 0;
     this.rowH = Number.isFinite(opts.rowH) ? opts.rowH : LINE_H; // a list with one row too many can sit a pixel tighter
-    this.h = Math.round(opts.height ?? PAD * 2 + this.headH + this.visible * this.rowH - 2);
+    this.hasHints = this.items.some((i) => i.hint);
+    this.hintBox = opts.hintBox || null;
+    const fitted = opts.height === undefined && this._fit(opts);
+    this.scrolls = this.visible < this.rows;
+    this.pin = this.scrolls && this.cols === 1 ? Math.max(0, Math.min(this.visible - 1, opts.pin | 0)) : 0;
+    // Room for the marks beside the rows. A list that only scrolls because it had to is made wider for them instead.
+    this.gutter = this.scrolls ? 10 : 0;
+    if (fitted && opts.width === undefined) { this.gutter = 0; this.w = Math.min(SCREEN_W - 16, this.w + 10); }
+    this.h = Math.round(opts.height ?? this._tall(this.visible));
     if (Number.isFinite(opts.x)) this.x = Math.round(opts.x);
     else if (opts.anchor === 'bottom-right') this.x = SCREEN_W - 8 - this.w;
     else this.x = Math.round((SCREEN_W - this.w) / 2);
@@ -79,7 +89,7 @@ export default class ListMenu {
     if (Number.isFinite(opts.y)) this.y = Math.round(opts.y);
     else if (opts.anchor === 'bottom-right') this.y = SCREEN_H - 8 - this.h;
     else this.y = Math.round((SCREEN_H - this.h) / 2);
-    this.hasHints = this.items.some((i) => i.hint);
+    if (fitted) this.y = Math.max(EDGE, Math.min(this.y, SCREEN_H - EDGE - this.h));
     this.selected = this._firstEnabled(this._startAt(opts.selected));
     if (this.memory && Number.isInteger(this.memory.top)) this.top = this.memory.top;
     this._scroll();
@@ -94,6 +104,37 @@ export default class ListMenu {
     this.chrome = [];
     this._resolve = null;
     this._auto = null;
+  }
+
+  /** How tall the window is with `n` rows in it. */
+  _tall(n) { return PAD * 2 + this.headH + n * this.rowH - 2; }
+
+  /** The hint window: at least as wide as the list, grown to the longest hint, three rows at the most. */
+  _hintSize() {
+    const maxHint = Math.max(...this.items.map((i) => (i.hint || '').length));
+    const w = Math.min(SCREEN_W - 16, Math.max(this.w, maxHint * CHAR_W + PAD * 2));
+    const cols = Math.max(1, Math.floor((w - PAD * 2) / CHAR_W));
+    const rows = Math.min(HINT_MAX_ROWS, Math.max(1, ...this.items.map((i) => wrapWords(i.hint || '', cols).length)));
+    return { w, h: HINT_H + (rows - 1) * LINE_H, cols, rows };
+  }
+
+  /**
+   * Take rows out of the window until it and its hint are both on the screen: the hint under the list or over it,
+   * whichever leaves more rows. True when it had to.
+   */
+  _fit(opts) {
+    const hint = this.hasHints && !this.hintBox ? this._hintSize().h : 0;
+    const y = Number.isFinite(opts.y) ? Math.round(opts.y) : null;
+    const corner = opts.anchor === 'bottom-right';
+    const h = this._tall(this.visible);
+    const at = y ?? (corner ? SCREEN_H - 8 - h : Math.round((SCREEN_H - h) / 2));
+    if (at >= 0 && at + h <= SCREEN_H && (at + h + hint <= SCREEN_H || at - hint >= 0)) return false;
+    const rowsIn = (px) => Math.floor((px - this._tall(0)) / this.rowH);
+    let room;
+    if (y === null) room = rowsIn(corner ? SCREEN_H - 8 - EDGE - hint : SCREEN_H - 2 * (EDGE + hint));
+    else room = Math.max(rowsIn(SCREEN_H - EDGE - y - hint), y - hint >= 0 ? rowsIn(SCREEN_H - EDGE - y) : 0);
+    this.visible = Math.max(1, Math.min(this.visible, room));
+    return true;
   }
 
   /** The row the cursor starts on: the one `memory` left it on (by id, else the same place in the list), else `selected`. */
@@ -118,8 +159,8 @@ export default class ListMenu {
   _scroll() {
     const before = this.top;
     const r = Math.floor(this.selected / this.cols);
-    const edge = this.visible > 2 ? 1 : 0;
-    if (r - edge < this.top) this.top = r - edge;
+    const edge = this.visible - this.pin > 2 ? 1 : 0;
+    if (r - edge < this.top + this.pin) this.top = r - edge - this.pin;
     if (r + edge > this.top + this.visible - 1) this.top = r + edge - this.visible + 1;
     this.top = Math.max(0, Math.min(this.rows - this.visible, this.top));
     return this.top !== before;
@@ -160,13 +201,8 @@ export default class ListMenu {
       const b = this.hintBox;
       this.hint = { ...b, cols: Math.floor((b.w - PAD * 2) / CHAR_W), rows: Math.max(1, Math.floor((b.h - PAD * 2 + 4) / LINE_H)) };
     } else if (this.hasHints) {
-      // The hint window is at least as wide as the menu, grows to fit the longest hint and is
-      // kept inside the 8 px screen margin; a hint longer than that wraps onto a second or third row.
-      const maxHint = Math.max(...this.items.map((i) => (i.hint || '').length));
-      const hw = Math.min(SCREEN_W - 16, Math.max(this.w, maxHint * CHAR_W + PAD * 2));
-      const cols = Math.max(1, Math.floor((hw - PAD * 2) / CHAR_W));
-      const rows = Math.min(HINT_MAX_ROWS, Math.max(1, ...this.items.map((i) => wrapWords(i.hint || '', cols).length)));
-      const hh = HINT_H + (rows - 1) * LINE_H;
+      // Under the list, or over it when there is no room under it, inside the 8 px screen margin.
+      const { w: hw, h: hh, cols, rows } = this._hintSize();
       const hx = Math.max(8, Math.min(this.x, SCREEN_W - 8 - hw));
       let hy = this.y + this.h;
       if (hy + hh > SCREEN_H) hy = this.y - hh;
@@ -198,8 +234,8 @@ export default class ListMenu {
       this.tagText = add(smallText(ui, right, this.y + PAD, '', COLORS.tip).setDepth(this.depth + 2));
     }
     if (this.scrolls) {
-      const mark = (y, flip) => add(ui.add.image(right - 6, y, UI_KEY, 'arrow_more').setOrigin(0, 0).setFlipY(flip).setDepth(this.depth + 3));
-      this.upMark = mark(this._rowY(0) + TEXT_DY, true);
+      const mark = (y, flip) => add(ui.add.image(this.gutter ? right - 6 : right - 4, y, UI_KEY, 'arrow_more').setOrigin(0, 0).setFlipY(flip).setDepth(this.depth + 3));
+      this.upMark = mark(this._rowY(this.pin) + TEXT_DY, true);
       this.downMark = mark(this._rowY(this.visible - 1) + TEXT_DY, false);
     }
   }
@@ -211,17 +247,21 @@ export default class ListMenu {
     const ui = this.ui;
     for (const o of [...this.labels, ...this.values, ...this.pips]) o.destroy();
     this.labels = []; this.values = []; this.pips = [];
-    const gutter = this.scrolls ? 10 : 0;
+    const { gutter } = this;
     const last = Math.min(this.items.length, (this.top + this.visible) * this.cols);
-    for (let i = this.top * this.cols; i < last; i++) {
+    // `top` counts from the row under the pinned ones: those are drawn first, where they always are.
+    const from = (this.top + this.pin) * this.cols;
+    for (let k = from - this.pin; k < last; k++) {
+      const pinned = k < from;
+      const i = pinned ? k - from + this.pin : k;
       const it = this.items[i];
       const lx = this.x + PAD + (i % this.cols) * (this.colW + COL_GAP) + CURSOR_W;
-      const ly = this._rowY(Math.floor(i / this.cols) - this.top) + TEXT_DY;
+      const ly = this._rowY(pinned ? i : Math.floor(i / this.cols) - this.top) + TEXT_DY;
       const off = it.disabled || it.gray;
       it.cut = false;
       let label = it.label;
-      // Only a list with values or a scroll gutter cuts a name: every other caller sizes its own rows.
-      if (it.value || this.scrolls) {
+      // Only a list with values or a gutter for its marks cuts a name: every other caller sizes its own rows.
+      if (!pinned && (it.value || gutter)) {
         const room = Math.floor((this.colW - CURSOR_W - gutter) / CHAR_W) - (it.value ? it.value.length + 1 : 0);
         if (label.length > room) { label = `${label.slice(0, Math.max(1, room - 1)).trimEnd()}…`; it.cut = true; }
       }
@@ -230,8 +270,8 @@ export default class ListMenu {
         const vx = lx - CURSOR_W + this.colW - gutter - it.value.length * CHAR_W;
         this.values.push(ui.add.text(vx, ly, it.value, textStyle(off ? COLORS.disabled : it.valueColor || COLORS.tip)).setDepth(this.depth + 2));
       }
-      for (let k = 0; k < (it.loud || 0); k++) {
-        this.pips.push(ui.add.rectangle(lx + this.maxLen * CHAR_W + PIP.gap + k * PIP.pitch, ly + 1, PIP.w, PIP.h, PIP.color, 1).setOrigin(0, 0).setDepth(this.depth + 2));
+      for (let n = 0; n < (it.loud || 0); n++) {
+        this.pips.push(ui.add.rectangle(lx + this.maxLen * CHAR_W + PIP.gap + n * PIP.pitch, ly + 1, PIP.w, PIP.h, PIP.color, 1).setOrigin(0, 0).setDepth(this.depth + 2));
       }
     }
     if (this.bare) for (const o of [...this.labels, ...this.values, ...this.pips]) o.setVisible(false);
@@ -262,11 +302,25 @@ export default class ListMenu {
       // `note` is what just happened ("Lucky: +30 HP"). It holds the hint window until the cursor moves.
       const hint = this.note || `${this.items[i].cut ? `${this.items[i].label}. ` : ''}${this.items[i].hint || ''}`;
       this.hintText.setColor(this.note ? COLORS.green : COLORS.text);
-      this.hintText.setText(wrapWords(hint, this.hint.cols, this.hint.rows).join('\n'));
+      this._setHint(hint);
       this._strikeHint(this.items[i].struck && !this.note ? hint : '');
       // A row with nothing to add has no box: an empty one reads as a question that did not load.
       if (!this.hintBox && this.hintWin) this.hintWin.setVisible(!!hint);
     }
+  }
+
+  /** The words in the hint window. A hint with more rows than the window has is set in small type, so no word is lost. */
+  _setHint(hint) {
+    const { cols, rows, x, y, w, h } = this.hint;
+    this.hintSmall?.destroy();
+    this.hintSmall = null;
+    const lines = wrapWords(hint, cols);
+    const fits = lines.length <= rows;
+    this.hintText.setText(lines.join('\n')).setVisible(fits);
+    if (fits) return;
+    const small = wrapWords(hint, Math.floor((w - PAD * 2) / smallPitch(this.ui)), Math.floor((h - PAD) / SMALL_LINE_H));
+    const top = y + Math.floor((h - small.length * SMALL_LINE_H) / 2) + 1;
+    this.hintSmall = smallText(this.ui, x + PAD, top, small.join('\n'), this.note ? COLORS.green : COLORS.text).setDepth(this.depth + 2);
   }
 
   /** Move along rows (dr) or columns (dc), wrapping and skipping disabled items. */
@@ -383,6 +437,8 @@ export default class ListMenu {
     this.cursor = null;
     this.hintStrike?.destroy();
     this.hintStrike = null;
+    this.hintSmall?.destroy();
+    this.hintSmall = null;
     this.hintText?.destroy();
     this.hintText = null;
     this.hintWin?.destroy();

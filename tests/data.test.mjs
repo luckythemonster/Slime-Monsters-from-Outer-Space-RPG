@@ -778,7 +778,8 @@ group('scripts', (check) => {
         if (ins && ins.sprite && manifest && !manifest[ins.sprite]) process.stderr.write(`[data] note: script ${sid}: insert sprite "${ins.sprite}" not in manifest yet (placeholder will show)\n`);
       }
       // `pages` keeps the Band Agreement's page count; with no prompt of its own the save point's is used.
-      if (k === 'save' && cmd.save && typeof cmd.save === 'object') check(cmd.save.auto === true || typeof cmd.save.prompt === 'string' || cmd.save.pages === true, `script ${sid}: save needs {auto:true}, {prompt} or {pages:true}`);
+      if (k === 'save' && cmd.save && typeof cmd.save === 'object') check(cmd.save.auto === undefined && (typeof cmd.save.prompt === 'string' || cmd.save.pages === true), `script ${sid}: save needs {prompt} or {pages:true}, and is never automatic ({"checkpoint": true} is the retry point)`);
+      if (k === 'checkpoint') check(cmd.checkpoint === true, `script ${sid}: checkpoint takes true`);
       if (k === 'shop') check(!!shops[cmd.shop], `script ${sid}: shop "${cmd.shop}" exists in shops.json`);
       if (k === 'set') for (const [, v] of Object.entries(cmd.set)) if (typeof v === 'string' && isExpression(v)) { try { tokenize(v); } catch (err) { check(false, `script ${sid}: set expression "${v}": ${err.message}`); } }
     }

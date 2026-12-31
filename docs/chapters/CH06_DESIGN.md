@@ -38,7 +38,7 @@ Cutscene ids (CS6-nn) are script ids under `src/data/scripts/ch06_*.json`. Battl
 | 2 | Pack | 1 | `ch06_apartment` | free roam; the lean taught; save. Optional: THE DEPOSIT, LINER NOTES (`ch06_hall`, `ch06_closet`) | 3 (+11) |
 | 3 | Up | 1 to 2 | `ch06_stairs` | two on-map fights; the notice; save | 9 |
 | 4 | Pre-loss inspection | 2 | the roof door | CS6-02 `ch06_adjuster_door`; **`ch06_adjuster`** | 5 |
-| 5 | The golem | 2 | `ch06_roof` | CS6-03 `ch06_golem`; CS6-04 `ch06_broadcast`; CS6-05 `ch06_setup`; autosave | 5 |
+| 5 | The golem | 2 | `ch06_roof` | CS6-03 `ch06_golem`; CS6-04 `ch06_broadcast`; CS6-05 `ch06_setup`; checkpoint | 5 |
 | 6 | **Boss** | 1 to 3 | the roof | **`ch06_sludge_duel`**; ONE MORE CHORD | 7 |
 | 7 | INTERMISSION | none | black | CS6-06 `ch06_intermission` (ten seconds; the card; DISC 2) | 1 |
 | 8 | The asteroid | 2 to 0 | `ch06_asteroid` | CS6-07 `ch06_debris`; the search; CS6-08 `ch06_case` | 6 |
@@ -55,9 +55,9 @@ TITLE -CONTINUE (flags.ch5Complete)-> ch06_start: state.chapter = 6, ch6Started,
 ch06_apartment  ch06_leanTaught -> S door
 ch06_stairs  two chokepoints -> the top landing: ch06_noticeSeen, save -> the roof door
   -> ch06_adjuster_door -> ch06_adjuster -> ch06_adjusted -> PLANET: NEAR
-ch06_roof  ch06_golem -> ch06_broadcast -> ch06_setup -autosave- ch06_onRoof
+ch06_roof  ch06_golem -> ch06_broadcast -> ch06_setup -checkpoint- ch06_onRoof
   -> ch06_sludge_duel -> vars.ch06_dealt, vars.ch06_lastChord -> ch06_collided (the losses)
-  -> ch06_intermission -autosave, map ch06_asteroid- flags.disc2
+  -> ch06_intermission -checkpoint, map ch06_asteroid- flags.disc2
 ch06_asteroid  ch06_debris -> three things searched -> ch06_case -> ch06_guitarLost -> ch06_deposit_back -> money 0
   -> ch06_resolve (+resolve, Lucky) -> ch6Complete -save-> ch07_start
 Side flags (never gate the spine): cleared_<enemyId>, trig_<map>_<id>, ch06_depositHeld, ch06_patched, ch06_scraped,
@@ -77,7 +77,7 @@ path.
 | `ch06_hall` | The hallway | 16x14 | `interiors` | E -> apartment; W -> closet | no |
 | `ch06_closet` | The Sanctuary | 16x14 | `interiors` | E -> hall | no |
 | `ch06_stairs` | The stairs up | 16x32 | `interiors` | S -> apartment; N -> roof | the top landing |
-| `ch06_roof` | The roof | 24x18 | `minneapolis` | S -> stairs, until the setup | autosave |
+| `ch06_roof` | The roof | 24x18 | `minneapolis` | S -> stairs, until the setup | checkpoint |
 | `ch06_asteroid` | An asteroid | 20x14 | `space` | none | end of chapter |
 
 - **`ch06_apartment`**, `ch06_hall` and `ch06_closet` are copies of Chapter 5's, so the shipped maps and their tests
@@ -591,7 +591,7 @@ seconds; the card; DISC 2; the look away; the cymbal in the seat belt; the depos
 15. **ONE MORE CHORD does real damage**, and the number is kept.
 16. **Damage dealt to Kurt is saved** for Chapter 8 to read.
 17. **The Adjuster is the opposite fight.** Size of hit is everything, one door before a fight where it is nothing.
-18. **The autosave is inside the ten seconds**, so quitting is safe.
+18. **The checkpoint is inside the ten seconds**, in memory. The next page is the clipboard's.
 19. **No shop, no gear and no jammy.** PROGRESSION's table lists ten jammy fights and twelve chapters.
 20. **New names:** the Claims Adjuster, the Moving Dolly, the Exit Sign, the Loose Washer, GRINDING, HEAVIER RIFF (the
     comic's). None is a real person's.

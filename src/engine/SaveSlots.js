@@ -39,13 +39,6 @@ export function slotRows(state, { disableEmpty = false } = {}) {
   return rows;
 }
 
-/** Pages that hold a save, in page order. */
-export function savedSlots(state) {
-  const out = [];
-  for (let slot = 1; slot <= SAVE_SLOTS; slot++) if (state.hasSave(slot)) out.push(slot);
-  return out;
-}
-
 /** The first page nobody has initialed, or 0 when all of them hold a save. */
 export function firstUnsigned(state) {
   for (let slot = 1; slot <= SAVE_SLOTS; slot++) if (!state.hasSave(slot)) return slot;

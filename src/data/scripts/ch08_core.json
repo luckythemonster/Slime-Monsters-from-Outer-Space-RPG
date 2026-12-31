@@ -126,7 +126,7 @@
     { "set": { "flags.ch08_acrossThree": true} },
     { "face": { "who": "player", "dir": "up" } },
     { "say": "He's close. He's right there.", "who": "diego" },
-    { "save": { "auto": true} }
+    { "checkpoint": true }
   ],
 
   "ch08_neighbor": [

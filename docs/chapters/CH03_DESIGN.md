@@ -89,12 +89,12 @@ ch03_annex   ch03_things -> ch03_hasTable (+folding_table) ; the staff door open
 ch03_ya    tape rectangle [Set it up] -> ch03_tableSet (Warner goes on) -> ch03_library: ch03_rat_fight
   -> ch03_alibi -> alibiIn -> interact Alibi: ch03_the_foil -> metAlibi (Lucky magenta)
 ch03_ya    ch03_merch -> clockLive (vars.deadlineLeft; Phoenix DRAGGING) -> ch03_first_whisper -> talkUnlocked
-ch03_library  stage steps [Start the set] (autosave) -> ch03_tantrum -> ch03_setPlayed (vars.crowdBank += 20..40)
-  -> ch03_verdict (Lucky pale pink) -> ch03_ya: ch03_argument (autosave) -> ch03_great_tuber -> tuberDone
+ch03_library  stage steps [Start the set] (checkpoint) -> ch03_tantrum -> ch03_setPlayed (vars.crowdBank += 20..40)
+  -> ch03_verdict (Lucky pale pink) -> ch03_ya: ch03_argument (checkpoint) -> ch03_great_tuber -> tuberDone
   (+word whack) -> ch03_whack (Lucky bruised) -> ch03_rock_bottom -> evictionFinalized
 ch03_ya    thirteen potatoes (vars.ch03_potatoes; littleGuyFound) -> stage edge [Sit down]: ch03_stage_edge
   -> ch03_briefcase -> ch03_signedBlind (+contractor_waiver, +the_briefcase; Lucky glow; DRAGGING off)
-ch03_dock  ch03_warner_leaves -> warnerLeft (-warner) ; van door [Get in] (autosave): ch03_little_guy
+ch03_dock  ch03_warner_leaves -> warnerLeft (-warner) ; van door [Get in] (checkpoint): ch03_little_guy
   -> ch03_sackGiven (-raw_cosmic_potatoes), littleGuy (+little_guy) -> the second card -save-> ch03_midpoint
 ch03_van   ch03_yachts -> ch03_turtlenecks -> ch03_disguised (black_turtleneck worn by three)
   -> ch03_secret_weapon -> stickyJoined (+sticky, four jammies) -> ch03_service
@@ -103,7 +103,7 @@ ch03_service  ch03_oil -> ch03_spill -> gridTaught, sting138Once ; two chokepoin
 ch03_gala  ch03_keynote -> keynoteSeen (Diego gone) -> hors d'oeuvres table: ch03_investor (NetworkingScene)
   -> networked (+trunk_fund_card) -> ch03_hall: ch03_synergy_triad -> denimDown -> ch03_crime_scene
   -> backDoorOpen -> ch03_loadin -> ch03_loadedIn (four again)
-ch03_dining_hall  backstage [Take the stage] (autosave) -> ch03_main_course -> ch03_inner_truth
+ch03_dining_hall  backstage [Take the stage] (checkpoint) -> ch03_main_course -> ch03_inner_truth
   -> splatter, turtleneck torn -> ch03_dinner_service -> domeDown -> ch03_vacuum -> shannonRescued
   -> ch03_rent -> rentPaid (-the_briefcase; money falls to 4; RENT DUE: 30 DAYS) -> ch03_stinger
   -> ch3Complete -save-> ch04_start
@@ -136,7 +136,7 @@ sitting there when the band arrives.
 | `ch03_service` | The service corridor | 30x20 | `mansion` | `ch03_service` | S -> the van; N staff door -> gala | in the van |
 | `ch03_gala` | The gala floor | 32x22 | `mansion` | `ch03_keynote` | S -> service; W -> hall; N dome door (closed) | no |
 | `ch03_hall` | The corridor and the green room | 24x14 | `mansion` | `ch03_keynote`, low | E -> gala; back door -> service; stage door -> dining hall | in the green room doorway |
-| `ch03_dining_hall` | The dining hall, under the dome | 30x20 | `mansion` | none, then the set | backstage -> hall | no (autosave at the curtain) |
+| `ch03_dining_hall` | The dining hall, under the dome | 30x20 | `mansion` | none, then the set | backstage -> hall | no (checkpoint at the curtain) |
 | `apartment` | Phoenix's apartment (reused) | 16x14 | `interiors` | `unpaid_bills` | cutscene only in this chapter | the end-of-chapter save |
 | (scene) | Networking | n/a | drawn | `ch03_keynote` | -> `ch03_gala` | no |
 
@@ -172,7 +172,7 @@ MINNESOTA (DULUTH). ON TIME. It has never said anything else." *(new)* A punk on
 "Three bands and one librarian. She has never lost." *(new)* A Vanguard dropout by the doors: "I defected for
 the interlibrary loan." *(new)*
 **Triggers.** `onFirstEnter` -> CS3-02. After `ch03_signedBlind`, entering runs CS3-19. The van door after
-CS3-19: "Get in? [Get in] / [Not yet]". [Get in] autosaves and runs CS3-20.
+CS3-19: "Get in? [Get in] / [Not yet]". [Get in] leaves a checkpoint and runs CS3-20.
 
 ### `ch03_library` 36x28
 One big room. Towering shelves have been shoved against the walls to make a pit. The circulation desk is at the
@@ -495,7 +495,7 @@ The comic's phone says 800 credits. The shipped Chapter 2 notice says $2,112, so
 "He" is Warner. He is the only one who held the Sharpie.
 
 ### CS3-12 `ch03_double_shift` (`ch03_library`, the stage steps, [Start the set]) Toon 2
-1. Autosave. Everyone to their marks. Warner pulls himself up the steps, gray in the face, sticks hanging. He
+1. Checkpoint. Everyone to their marks. Warner pulls himself up the steps, gray in the face, sticks hanging. He
    drops onto the throne and rests his head on the snare.
    `say warner` (muffled) "I am going to die in a public library."
 2. Diego plugs in. He keeps looking east. `say narrator` "Diego is looking at the merch table. The merch table
@@ -528,7 +528,7 @@ The battle ends on the second shush. This follows it with no music.
 4. The balloons pile up. The pile shifts. The potatoes roll together and the thirteen spirals line up into
    one (`anim obj_potato_pile gather`). `camera bend`. `say narrator` "The merch agrees with itself. All at
    once." *(new)*
-5. `set flags.ch03_tuberStarted`. Autosave. -> **`ch03_great_tuber`**.
+5. `set flags.ch03_tuberStarted`. Checkpoint. -> **`ch03_great_tuber`**.
 
 ### CS3-15 `ch03_whack` Toon 2 to 1
 The fight ends on Diego's last line, and its last event is this.
@@ -657,7 +657,7 @@ Warner's first two lines of step 4 are new. What he does not say is the bible's:
 not.
 
 ### CS3-20 `ch03_little_guy` (the van door, [Get in]) Toon 1 to 2
-1. Autosave. Diego has the sack. He stops at the seed cart. `say diego` "They don't want to be merch, man.
+1. Checkpoint. Diego has the sack. He stops at the seed cart. `say diego` "They don't want to be merch, man.
    They told me." *(new)* / `say phoenix portrait:phoenix_deadpan` "My brain thinks those are the only thing
    we own." *(new)* / `say lucky` "We own a briefcase." *(new)* / `say diego` "The sign says leave one."
    *(new)* He sets the whole sack on the cart.
@@ -842,7 +842,7 @@ player knows whether that is true.
    the curtains: "Take the stage? [Take the stage] / [Not yet]".
 
 ### CS3-31 `ch03_main_course` ([Take the stage]) Toon 1
-1. Autosave. Lucky is at the crack in the curtain. The pink is boiling at the collar. `say lucky` "Quiet.
+1. Checkpoint. Lucky is at the crack in the curtain. The pink is boiling at the collar. `say lucky` "Quiet.
    Laserstein is bringing out the main course."
 2. `camera pan` through the curtain. The glass table. Eight guests. The dome and the stars. Laserstein beside
    a serving cart. He whips off the silver cover: `sfx cloche`.
@@ -876,7 +876,7 @@ player knows whether that is true.
    'synergy'!"
 6. `say shannon` "Wardrobe doesn't replace the inner truth of the character, Lucky. I expected better. Now
    please shoot something, I'm getting warm."
-7. `set flags.ch03_domeStarted`. A silent autosave (`save { auto: true }`). `sprite player lucky_rage`.
+7. `set flags.ch03_domeStarted`. A silent checkpoint (`{"checkpoint": true}`). `sprite player lucky_rage`.
    `say lucky portrait:lucky_rage` "Fine. Let's do some inner truth. 1, 2, 3, 4!" The count is the battle's
    count-in. -> **`ch03_dinner_service`**. A retry opens at the count (Shop and save scripts, Resuming).
 
@@ -1012,7 +1012,7 @@ whispered "Woo." (CS3-04), the two sting lines (Battle additions, The sting) and
 - `ch03_dining_hall_enter`: with `ch03_domeStarted` and without `domeDown`, it runs `ch03_dome_retry`. The
   curtains are down and the collar is off. `say shannon` "From the top. And this time, mean it." *(new)* /
   `say lucky portrait:lucky_rage` "1, 2, 3, 4!" -> the fight.
-- The autosaves at the stage steps, the van door and the curtain are taken before their scenes start. A load
+- The checkpoints at the stage steps, the van door and the curtain are taken before their scenes start. A load
   puts the band back at the prompt.
 
 `ch04_start` is added to `src/engine/Chapters.js` as a stub (the Chapter 4 card and TO BE CONTINUED), the way
@@ -1137,7 +1137,7 @@ page.
   reads the agreement in Chapter 7.
 - **One call a page.** The new page has to be initialed before she comes again. `set flags.bajonkaPageDue`:
   the legend goes gray, and its reason is "There is a page to initial." *(new)* Initialing at any save point
-  clears it (Shop and save scripts). An autosave does not. So she is one call between save points, and a band
+  clears it (Shop and save scripts). A checkpoint does not. So she is one call between save points, and a band
   that walks back to initial can call her again. Every call is a page and every walk back is another. The
   more the band leans on her, the thicker the agreement gets, and the rider is its last page.
 - **It is silent.** It lights no letters. On a map with a word, when the lights come up: "The word does not
@@ -1362,7 +1362,7 @@ The one rule: **every input gets worse, and each one gets worse the way Alibi sa
 
 **`ch03_great_tuber` MID-BOSS: THE GREAT TUBER.** One enemy, thirteen potatoes agreeing: 48 px, then 64, then
 96. Diego alone (`"only": ["diego"]`). `noFlee`. Punk 2. Music `ch03_great_tuber`. Background `young_adult`.
-Losable; the autosave in CS3-14 is the retry and it opens on the fight. The room's word is live and opens
+Losable; the checkpoint in CS3-14 is the retry and it opens on the fight. The room's word is live and opens
 with eight letters lit. The argument did that.
 
 The one rule: **it gets bigger when it is hit.**
@@ -1538,7 +1538,7 @@ The one rule: **the dome only breaks on thirteen.**
   runs and the window widens one step.
 - **Win.** SHIELD at 0: a forced action. Lucky's Power Chord, at full size. -> `win`, and the fight's last
   event is CS3-33's shockwave. No sting plays.
-- **Loss.** DONENESS at 100, or the band is down. `onLose: gameover`. The retry is the silent autosave before
+- **Loss.** DONENESS at 100, or the band is down. `onLose: gameover`. The retry is the silent checkpoint before
   CS3-32's last line.
 - Reward: 95 XP fixed, $0. SPLATTER and the four Syncs stay.
 - **Tuning** (level 12, an on-budget guitar, 200 simulated fights a case, NORMAL). A player who lands three
@@ -1550,9 +1550,9 @@ The one rule: **the dome only breaks on thirteen.**
   rounds. None of these cases calls BAJONKA. One call is worth one course, and a band that keeps her for SEAR
   skips a sweep.
 
-**Loss handling.** `onLose: gameover` on every losable fight. Game Over offers the last initialed page: a save
-point, the autosave at the stage steps, the autosave before the Great Tuber, the dock autosave, or the silent
-autosave before the Dome.
+**Loss handling.** `onLose: gameover` on every losable fight. Game Over offers TRY AGAIN from the newest of: a save
+point, the checkpoint at the stage steps, the checkpoint before the Great Tuber, the dock checkpoint, or the silent
+checkpoint before the Dome.
 
 ## Party and progression
 
@@ -2071,7 +2071,7 @@ part one's build.
   any order and the rumor, before the set and after it. The Library of Things refusing to buy. The contract gag,
   once. BAJONKA: no legend in QUIET, PLEASE; the teaching beat, once, with Phoenix up and with Phoenix down; a
   Silverfish stacked in the dark, and the word unlit after it; the legend gray with a page due, and its reason;
-  a declined save and an autosave, each leaving the page due; the walk back to a save point, the new page read
+  a declined save and a checkpoint, each leaving the page due; the walk back to a save point, the new page read
   once, and a second call; the last one standing served; the Card Catalog served and a Silverfish it called
   stacked; the Tomato served; a call while SHUSHED; the wasted call in the set, and Alibi's note; no legend at
   the Great Tuber. Every exit refused while Alibi stands by his case, and the stacks refused after Rat Fight.
@@ -2079,7 +2079,7 @@ part one's build.
   wipe, with Lucky out of AMP, and Alibi's notes counted to thirteen and no further. The set lighting no
   letters. The clock at 0:00 before the incident, and spun down with time left. The number typed with
   `damage_number` held, and the step skipped without it. The Great Tuber lost on six hits and retried from its
-  autosave; every miss and its answer; the potato mark after two misses; a Shush inside it; Hold Space, Positive
+  checkpoint; every miss and its answer; the potato mark after two misses; a Shush inside it; Hold Space, Positive
   Vibration and Raw Potato on it; the sticker for never hitting it, and no sticker otherwise. The stage edge
   refused with potatoes on the floor. Sitting down with twelve and with thirteen. [Slap it] and [Read it] asked
   for and not reachable. The midpoint save loaded cold.
@@ -2089,7 +2089,7 @@ part one's build.
   Sincerity, talked down with it, and beaten. SMALL PLATES refused, taken, bailed, retried, won, left with Diego
   down, and closed at load-in, with the jammy for four. [Say "synergy"] taken and passed over. Networking on
   sincerity, on jargon, on silence to the mercy line, and played by hand. The Dome on the free accent alone, to
-  the mercy line; lost to DONENESS and retried from the silent autosave; the Truffle talked down, and beaten; a
+  the mercy line; lost to DONENESS and retried from the silent checkpoint; the Truffle talked down, and beaten; a
   heckle tuned into NOTED; Sear tuned through, and eaten; both emitters down and rebooted. Each Sync used, and
   each one gray with its reason. BAJONKA: the pane gray on her cursor and the Floor Unit beside it stacked; the
   Ice Sculpture and the Thought Leader served; gray in SMALL PLATES, with its reason; Laserstein served, with

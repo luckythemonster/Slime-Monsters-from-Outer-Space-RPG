@@ -115,6 +115,8 @@ export class GameState {
     this.playtimeMs = 0;
     this.savedAt = null;
     this.slot = null;
+    /** Where TRY AGAIN goes after a game over: the newest checkpoint, initialed page or loaded page. In memory only, never in storage. @type {string|null} */
+    this.checkpoint = null;
     /** NOISE words collected from set pieces (docs/PROGRESSION.md "Words"). Chapter 1's three are learned by Punk level. @type {string[]} */
     this.words = [];
     /** The sticker sheet clipped to the Band Agreement: stickers the band owns that are not on an instrument. @type {string[]} */
@@ -275,7 +277,7 @@ export class GameState {
 
   static key(slot) { return `${SAVE_PREFIX}${slot}`; }
 
-  /** @param {number} slot 1..3 */
+  /** @param {number} slot 1..SAVE_SLOTS */
   hasSave(slot = 1) {
     if (!this.storage) return false;
     try { return this.storage.getItem(GameState.key(slot)) !== null; } catch { return false; }
@@ -288,7 +290,21 @@ export class GameState {
     this.slot = slot;
     const obj = this.toJSON();
     if (this.storage) this.storage.setItem(GameState.key(slot), JSON.stringify(obj));
+    this.checkpoint = JSON.stringify(obj);
     return obj;
+  }
+
+  /** Remember where the game stands, for TRY AGAIN. Writes no page: closing the game loses it. */
+  markCheckpoint() { this.checkpoint = JSON.stringify(this.toJSON()); }
+
+  /** Go back to the checkpoint. It stays, and so does the page this game is on. False when there is none. */
+  retry() {
+    const { checkpoint, slot } = this;
+    if (!checkpoint) return false;
+    this.fromJSON(JSON.parse(checkpoint));
+    this.checkpoint = checkpoint;
+    this.slot = slot;
+    return true;
   }
 
   /** Load from localStorage. Returns true on success. */
@@ -298,6 +314,7 @@ export class GameState {
     if (!raw) return false;
     this.fromJSON(JSON.parse(raw));
     this.slot = slot;
+    this.checkpoint = raw;
     return true;
   }
 

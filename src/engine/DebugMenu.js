@@ -16,7 +16,7 @@
 // Nothing here is reachable without `?debug=1`, and nothing here is saved: a reload turns the toggles off.
 import { services } from './services.js';
 import { ensureStats, favoriteRiff, ledgerTotals } from './Stats.js';
-import { PARAMS } from '../config.js';
+import { PARAMS, SAVE_SLOTS } from '../config.js';
 import { CHAPTERS, nextChapterEntry } from './Chapters.js';
 import * as Deadline from './Deadline.js';
 import { EQUIP_SLOTS } from './Party.js';
@@ -283,7 +283,7 @@ export function installDebugMenu(game, api) {
     return {
       label: 'SAVE', hint: 'Save here, on any page.',
       run: async (ui) => {
-        const row = await pickRow(ui, 'SAVE', [1, 2, 3].map((n) => ({ label: `PAGE ${n}`, n, hint: services.state.hasSave(n) ? 'Writes over this page.' : 'Empty page.' })));
+        const row = await pickRow(ui, 'SAVE', Array.from({ length: SAVE_SLOTS }, (_, i) => i + 1).map((n) => ({ label: `PAGE ${n}`, n, hint: services.state.hasSave(n) ? 'Writes over this page.' : 'Empty page.' })));
         if (!row) return 'back';
         api.save(row.n);
         say(`Saved to page ${row.n}.`);

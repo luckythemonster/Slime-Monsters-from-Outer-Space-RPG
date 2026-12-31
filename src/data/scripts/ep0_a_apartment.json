@@ -149,6 +149,6 @@
   ],
 
   "ep0_week_autosave": [
-    { "save": { "auto": true } }
+    { "checkpoint": true }
   ]
 }

@@ -239,7 +239,7 @@ async function main() {
       check('warped to city_sound_hall spawn', s.map === 'city_sound_hall' && s.x === 2 && s.y === 7, { map: s.map, x: s.x, y: s.y });
       check('party is Lucky, Phoenix, Brian', s.party.map((m) => m.id).join(',') === 'lucky,phoenix,brian', s.party.map((m) => m.id));
       check('Bajonka save not present before CS-09', !(s.entities || []).some((e) => e.id === 'bajonka'), (s.entities || []).map((e) => e.id));
-      check('hallway autosave happened (vars.lastAutosave)', s.vars.lastAutosave === 'city_sound_hall', s.vars);
+      check('hallway checkpoint happened (vars.lastCheckpoint)', s.vars.lastCheckpoint === 'city_sound_hall', s.vars);
       await page.waitForTimeout(200);
       await shot('content_c_01_hall');
 
@@ -403,7 +403,7 @@ async function main() {
     check('van_keys + tour_itinerary given', ['van_keys', 'tour_itinerary'].every((id) => s.inventory.some((e) => e.id === id)), s.inventory);
     check('party is Lucky + Phoenix', s.party.map((m) => m.id).join(',') === 'lucky,phoenix', s.party.map((m) => m.id));
     s = await driveUntil('the end of Chapter 1 → ch02_start → the apartment', (sn, st) => st.scene === 'Explore' && st.idle && sn.map === 'apartment' && sn.flags.ch2Started === true, SCENE_TIMEOUT_MS);
-    const endSave = await ev(() => window.__endSave || null); // the page as Bajonka took it: Chapter 2 autosaves over it
+    const endSave = await ev(() => window.__endSave || null); // the page as Bajonka took it
     check('the chapter-end page stands in the rubble with ch1Complete', !!endSave && endSave.map === 'palmers_rubble' && endSave.flags.ch1Complete === true && endSave.x === 16 && endSave.y === 9 && endSave.chapter === 1, endSave && { map: endSave.map, x: endSave.x, y: endSave.y, chapter: endSave.chapter });
     const ending = await ev(() => ({ titleSeen: window.__titleSeen, slot: window.__slime.state.slot, scene: window.__slime.scene(), cards: window.__cards.filter((t) => /NEXT MORNING/.test(t)), chapter: window.__slime.snapshot().chapter }));
     check('the title screen never came up between the chapters', ending.titleSeen === 0, ending);
@@ -411,8 +411,10 @@ async function main() {
     check('final clipboard save bumped saveCount', s.vars.saveCount === 2, s.vars);
     await page.waitForTimeout(400);
     await shot('content_c_15_end');
-    // The same page through the debug loader: Chapter 2 autosaved over it when the morning ended.
-    await ev(() => { window.__slime.autoAdvance(true); return window.__slime.load(1); });
+    const kept = await ev(() => { const o = JSON.parse(localStorage.getItem('smfos.save.1')); return { map: o.map, chapter: o.chapter }; });
+    check('Chapter 2 started and wrote nothing over that page', kept.map === 'palmers_rubble' && kept.chapter === 1, kept);
+    // The morning as a page of its own, through the debug loader.
+    await ev(() => { window.__slime.autoAdvance(true); window.__slime.save(1); return window.__slime.load(1); });
     s = await driveUntil('__slime.load(1)', (sn, st) => st.scene === 'Explore' && sn.map === 'apartment' && st.idle, 20_000);
     check('Bajonka is in the apartment with the clipboard', (s.entities || []).some((e) => e.type === 'save'), (s.entities || []).map((e) => `${e.id}:${e.type}`));
     check('__slime.load(1) lands in the apartment in Chapter 2 with ch1Complete and the band', s.map === 'apartment' && s.flags.ch1Complete === true && s.flags.ch2Started === true && s.party.map((m) => m.id).join(',') === 'lucky,phoenix', { map: s.map, party: s.party.map((m) => m.id) });

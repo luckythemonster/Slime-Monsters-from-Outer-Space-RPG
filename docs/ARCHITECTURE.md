@@ -38,7 +38,7 @@ src/
     ViewportScene.js        special full-screen cutscene: the pod bay viewport, Planet California turning, narrated
     ParkingScene.js         the parking minigame, two variants: the van and the combine (section 5.1, `scene`)
     IntermissionScene.js    the end of Disc 1: ten seconds, the cartridge card, the save row typed over (section 8.6)
-    GameOverScene.js        the game-over jingle and screen; confirm returns to Title
+    GameOverScene.js        the game-over jingle and screen; TRY AGAIN (GameState.retry) or TITLE
   engine/
     services.js             the shared service registry (section 12.1)
     Data.js                 static data registry: every JSON under src/data and the generated art, bundled by Vite
@@ -396,7 +396,8 @@ one file: `{ "alley_phoenix": [ … ], "alley_sign": [ … ] }`. Script ids are 
 | `{"music": "rehearsal"}` / `{"music": null}` / `{"sfx": "squelch"}` | Audio. `{"music": {"volume": 0.4, "ramp": 0.5}}` moves the level of the song that is playing without restarting it. `{"music": {"bend": -50, "ms": 900}}` pulls it that many cents out of tune. |
 | `{"battle": "encounterId", "onWin": [ … ], "onLose": "gameover" | [ … ]}` | Run a battle; continue after. |
 | `{"scene": "freefall", "data": {}}` | Run a special scene (`freefall`, `viewport`, `parking`, `networking`); resume after it calls back. The key is the scene's own key in lower case. `data` is handed to the scene. `"variant"` on the command is shorthand for `data.variant`: `{"scene": "parking", "variant": "combine"}`. What the scene hands back under `set` is written into GameState. `ParkingScene` has two variants, `van` (the default) and `combine`, with the same rules on a fixed 60 Hz step, and each writes its own record: `flags.parked`, `flags.bajonkaParked`, `vars.parkTries` for the van; `flags.ch02_valetDone`, `flags.bajonkaValet`, `vars.valetTries` for the combine. `ViewportScene` takes `data.captions`, a list of `{ "at": ms, "text": "…" }` on its 11 s clock (scaled under `?fast=1`), and types each one out under the frame until the next. `NetworkingScene` (Chapter 3) takes `data.intro`, the lines it opens on, and hands back `vars.ch03_roi`, `flags.ch03_roiByPlay` and `vars.ch03_pitches`. `{"scene": "paperwork"}` is the grievance (section 8.5). |
-| `{"save": true}` | Open the save prompt (Bajonka). `{"save": {"prompt": "…"}}` changes the line on the clipboard. `"away": true` is a clipboard with no dog at it: nobody sneezes. A page another game is on asks before it is written over. `{"save": {"auto": true}}` saves to the active page (`?slot=N`, else the page this game was loaded from or last initialed on; with neither it writes nothing), says so in a toast that does not hold up the script, and writes the map to `vars.lastAutosave`. |
+| `{"save": true}` | Open the save prompt (Bajonka). `{"save": {"prompt": "…"}}` changes the line on the clipboard. `"away": true` is a clipboard with no dog at it: nobody sneezes. A page another game is on asks before it is written over. It is the only thing that writes a page: the game never saves by itself. |
+| `{"checkpoint": true}` | Remember this moment (`GameState.markCheckpoint`) for TRY AGAIN after a game over, and write the map to `vars.lastCheckpoint`. In memory only: no page, no toast, and closing the game loses it. An initialed or loaded page, and a chapter's end, count as one too. |
 | `{"shop": "pawnshop"}` | Open a shop (`src/data/shops.json`). A list row is built by `shopRow(name, price, cols)` in `src/engine/Shop.js`: the name on the left, the price flush right. A name that does not fit is cut at a word, or inside its last word when a word cut would leave less than two thirds of the room, and the row's hint opens with the whole name. A `{var:name}` in an item's name is filled in. A shop's `"labels": { itemId: "NAME" }` is what that shop calls an item on its shelf (the truck's water is ARTISANAL HYDRATION); the bag keeps the item's own name. |
 | `{"run": "otherScriptId"}` | Call another script (returns when done). |
 | `{"label": "x"}` / `{"goto": "x"}` | Local jumps within the same script. |
@@ -518,7 +519,7 @@ operators `! && || == != < <= > >= + -`, parentheses, numbers, single-quoted str
   "savedAt": "2026-10-08T00:00:00Z"
 }
 ```
-`GameState` is a plain object + helper methods; scenes never mutate it except through `GameState` / `Party` / `Inventory` APIs. `localStorage` keys: `smfos.save.1..3`, `smfos.settings`, `smfos.meta`.
+`GameState` is a plain object + helper methods; scenes never mutate it except through `GameState` / `Party` / `Inventory` APIs. `localStorage` keys: `smfos.save.1..9`, `smfos.settings`, `smfos.meta`.
 
 Equipment slots are `instrument`, `rig` (the amp, the pedals), `wear` and `sticker` (the first sticker slot on the instrument). `vars.crowdBank` counts the crowd at every gig; the last boss reads it.
 
@@ -935,8 +936,8 @@ and `decide()` holds the enemy to it).
   hook is a fight that a fallen band still sees the end of.
 - **The cut.** `"endCut": true` on an encounter: the fight ends on a frame. The picture and every voice stop together,
   with no sting, no rewards window and no fade, and the black holds until a script lifts it.
-- **The end of Disc 1.** The script applies the collision, sets `flags.disc2` and `vars.resumeAt`, and autosaves before
-  `IntermissionScene` opens, so quitting in the dark loses nothing. CONTINUE runs the script `vars.resumeAt` names
+- **The end of Disc 1.** The script applies the collision, sets `flags.disc2` and `vars.resumeAt`, and leaves a checkpoint before
+  `IntermissionScene` opens, so a retry does not replay the Duel. A page or a checkpoint with it runs the script `vars.resumeAt` names
   (`nextChapterEntry`), and that script clears it. While `flags.disc2` is set `slotRows` writes DISC 2 where PAGE n was
   and moves the page number to the hint.
 - Tests can stop the lean (`__slime.lean = 'off'`), and `__slime.beat`, `.grid` and `.seed` work as before.
@@ -1171,7 +1172,7 @@ Boot → Title ⇄ (New/Continue) → Explore ──(exit)──► Explore (sam
                                    │ enemy touch / {"battle"} → Battle (Explore sleeps; UIScene stays for text)
                                    │ {"scene":"freefall" | "viewport" | "parking"} → that scene → back
                                    │ menu key → MenuScene (overlay; Explore paused)
-Battle ──win──► Explore (resume, rewards shown) ──lose──► GameOver → Title
+Battle ──win──► Explore (resume, rewards shown) ──lose──► GameOver → Explore (TRY AGAIN) or Title
 Explore ──{"nextChapter"} (chapter end, after a save)──► Explore on the next chapter's entry script (6.2)
 Explore ──{"title"} (a chapter that is not built yet)──► Title
 ```
@@ -1224,12 +1225,19 @@ ui.setTextInstant(bool); ui.setAutoAdvance(bool); ui.chooseIndex = 0   // test h
 ui.isBusy()                                // true while a box/menu/caption is open
 ui.closeAll()                              // used by scene changes / game over
 ```
+**A list always fits on the screen.** `ui.menu` and `ui.choice` take rows out of a list that is too tall for the 224 px
+screen, its hint window counted, and it scrolls: marks beside the rows, left and right a window at a time. Nothing has to
+ask for it. A list with a fixed `height` sizes itself and needs `rows`. A hint with more words than its window holds is set
+in small type. The SET BREAK window has nine rows to a page, and confirm turns it. `tests/menufit.mjs` opens every menu on a
+save that holds everything and measures it: a new page goes in there. The pause menu's main list is full at thirteen rows.
+
 `ui.menu` takes more options, all optional. The pause menu and the debug menu use them:
 
 | Option | What it does |
 |---|---|
 | `memory: {}` | An object the menu keeps its row in (`id`, `index`, `top`). Open a menu with the same object and the cursor is where it was, by the row's `id` when it has one, else at the same place in the list. The pause menu's live in `state.menus`, which is never saved and is empty after a new game or a load. |
 | `rows: n` | At most `n` rows on screen; the rest scrolls. Left and right move a window at a time, or from group to group when the items carry `group`. |
+| `pin: n` | The first `n` rows stay put at the top while the rest scroll (the clipboard's prompt). |
 | `keep: 'key'` | The list stays on screen after it answers, its cursor dimmed, until a menu with the same key opens, `releaseKept` or `closeAll`. A cancel closes it. |
 | `title`, `tag` | A title line, and small type at its right end. A list that scrolls adds its place (`43/60`). |
 | `hintBox`, `note` | Where the hint window goes, and a green line that holds it until the cursor moves (what just happened). |
