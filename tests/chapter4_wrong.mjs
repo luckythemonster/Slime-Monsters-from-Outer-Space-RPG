@@ -5,8 +5,8 @@
 // every later objective clicks, a glance sits her five times, forty seconds idle, a treat kicked back, the kick at
 // Pete pulled, the toy on the other two tiles, and KABOOM whatever was done. (C) The backstage door without the
 // wristband. (D) The opening round with nothing dodged and nobody asking, to Diego's own question. (E) [That's
-// enough] at every depth, and the sticker only at seven. (T) Diego's TALK twice, before any chorus: the first question,
-// then the joke. (F) The plants: the board before and after the round, the
+// enough] at every depth, and the sticker only at seven. (T) Diego asks nothing before the first chorus,
+// and every question after it answers his last line. (F) The plants: the board before and after the round, the
 // plate twice, Greg, Alibi once, Salamander, Earl, the steps declined, and the stands after the round.
 // Part two, from the real midpoint save: (G) THE LOT dry, then gassed. (H) TWO WATERS one short, then a water from
 // the truck. (I) Phase 1 with Sticky down: nothing dodges; a loss is a game over and CONTINUE is the monitor. (J)
@@ -28,7 +28,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT, openGame, makeDriver, mansionPlan, idleOnMap, menu, has, qty, member, ent, sleep, GameOverSignal } from './lib/harness.mjs';
-import { THE_LIST } from '../src/engine/battle/scripts/ch04.js';
+import { THE_LIST, PPP_SETUP } from '../src/engine/battle/scripts/ch04.js';
 
 const START = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch04_start.json'), 'utf8'));
 const MID = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', 'ch04_mid.json'), 'utf8'));
@@ -173,7 +173,7 @@ async function main() {
   const makePlan = (b) => {
     const me = b.party.find((c) => c.uid === b.actor);
     if (planOverride) { const r = planOverride(b, me); if (r) return r; }
-    if (asking && b.id === 'ch04_bring_it_back' && me && me.id === 'diego' && b.commands.some((c) => c.id === 'talk' && !c.disabled)) return { cmd: 'talk', entry: 'greats', target: 'ppp_man' };
+    if (asking && b.id === 'ch04_bring_it_back' && me && me.id === 'diego' && b.commands.some((c) => c.id === 'talk' && !c.disabled)) return { cmd: 'talk', entry: 'connected', target: 'ppp_man' };
     return mansionPlan(b);
   };
   const d = makeDriver(game, { defaultPick, makePlan, wants: [], notes });
@@ -528,25 +528,25 @@ async function main() {
       });
     }
 
-    // ==== T: ASK, then ask again, before he has scatted ======================================================
-    await section('T ask twice', async () => {
+    // ==== T: every question answers something he said ========================================================
+    await section('T the order of it', async () => {
       const n0 = seen.length;
       const b0 = battleLog.length;
       await setup('T', { through: 'side', map: 'ch04_side_stage', x: 12, y: 9, facing: 'up' });
+      await ev(() => { window.__slime.dodge = 'all'; return true; });
       const v0 = (await W()).volleys.length;
-      let asked = 0;
-      planOverride = (b, me) => (b.id === 'ch04_bring_it_back' && me && me.id === 'diego' ? { cmd: 'talk', entry: asked++ === 0 ? 'connected' : 'greats', target: 'ppp_man' } : null);
       await goTo(12, 6, 'T the stage steps', { until: (q) => q.runner || q.uiBusy, eager: true });
       await drive('T the round', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage' && q.snap.flags.ch04_midpoint === true && !q.runner && !q.uiBusy, { predFirst: true, timeout: 600_000 });
-      planOverride = null;
       const talks = battleLog.slice(b0).filter((e) => e.id === 'ch04_bring_it_back' && e.cmd === 'talk').map((e) => e.entry);
-      check('T two TALKs: the first question, then the greats', talks.join() === 'connected,greats', talks);
-      check('T his first answer, once', count(n0, 'ppp', "I don't know what one has to do with the other. I do both.") === 1, null);
-      check('T the joke plays', since(n0, 'diego', 'Which greats, man?') && since(n0, 'diego', "That's a jazz singer, man.") && since(n0, 'ppp', 'One of the greats.'), null);
-      const said = seen.slice(n0).filter((l) => l.who === 'ppp' && THE_LIST.includes(l.text)).map((l) => l.text);
-      check('T all seven names, in order', said.join('|') === THE_LIST.join('|'), said);
+      check('T one TALK plays it', talks.join() === 'connected', talks);
+      const lines = seen.slice(n0).map((l) => l.text);
+      const order = ['How are those connected?', "I don't know what one has to do with the other. I do both.", PPP_SETUP.greats, 'Which greats, man? Like, of days gone by. Who was into scat?', 'Ella Fitzgerald.', "That's a jazz singer, man.", 'One of the greats.'];
+      const at = lines.lastIndexOf('How are those connected?') - 1;
+      check('T he has said the word first', lines.indexOf(PPP_SETUP.scat) >= 0 && lines.indexOf(PPP_SETUP.scat) <= at, lines.indexOf(PPP_SETUP.scat));
+      check('T the word, the question, the answer, the claim, the joke: back to back', [PPP_SETUP.scat, PPP_SETUP.all].includes(lines[at]) && order.every((l, k) => lines[at + 1 + k] === l), lines.slice(Math.max(0, at), at + 9));
       const w = await W();
-      check('T no chorus was needed, and the tip said there was a question', w.volleys.length === v0 && w.toasts.includes('Diego has a new question. TALK.'), { volleys: w.volleys.length - v0 });
+      check('T one chorus came first, and the tip', w.volleys.length > v0 && w.toasts.includes('Diego has a question. TALK.'), { volleys: w.volleys.length - v0 });
+      await ev(() => { window.__slime.dodge = null; return true; });
     });
 
     // ==== F: the plants ======================================================================================
