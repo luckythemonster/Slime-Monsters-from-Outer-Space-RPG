@@ -213,6 +213,17 @@ async function main() {
       await caught('the last line, with nobody talking over it', 'ch05_hall', [12, 8], 'DDR');
       await caught('the living room, from the door', 'ch05_apartment', [0, 11], 'RR');
       await caught('the living room, from the armchair', 'ch05_apartment', [3, 6], 'D');
+      // The box is cover, so it comes up over the floor Lucky is on: never at the top, however low on the screen they are.
+      for (const [map, x, y] of [['ch05_hall', 12, 10], ['ch05_apartment', 0, 11]]) {
+        await setup(`C the box, ${map}`, { through: 'hum', map, x, y, flags: { ch05_underBox: true } });
+        const boxes = [];
+        for (const t0 = Date.now(); Date.now() - t0 < 25_000 && boxes.length < 3;) {
+          const b = await ev(() => { const l = window.__slime.services.ui._live; return l && l.state === 'complete' ? { text: l.runs.map((r) => r.text).join(' '), top: !!l.atTop } : null; });
+          if (b && !boxes.some((o) => o.text === b.text)) boxes.push(b);
+          await sleep(40);
+        }
+        check(`C ${map}: with Lucky low on the screen, the text box is down there with them`, boxes.length === 3 && boxes.every((b) => !b.top), boxes);
+      }
       // Nothing is counted against anyone: a scan is a scan.
       const n0 = seen.length;
       await setup('C hands', { through: 'hum', map: 'ch05_hall', x: 8, y: 4, facing: 'right', flags: { ch05_underBox: true } });
