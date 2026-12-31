@@ -5,7 +5,7 @@
 // every later objective clicks, a glance sits her five times, forty seconds idle, a treat kicked back, the kick at
 // Pete pulled, the toy on the other two tiles, and KABOOM whatever was done. (C) The backstage door without the
 // wristband. (D) The opening round with nothing dodged and nobody asking, to Diego's own question. (E) [That's
-// enough] at every depth, and the sticker only at seven. (T) Diego asks nothing before the first chorus,
+// enough] at every depth, and the sticker only at eight. (T) Diego asks nothing before the first chorus,
 // and every question after it answers his last line. (F) The plants: the board before and after the round, the
 // plate twice, Greg, Alibi once, Salamander, Earl, the steps declined, and the stands after the round.
 // Part two, from the real midpoint save: (G) THE LOT dry, then gassed. (H) TWO WATERS one short, then a water from
@@ -499,13 +499,13 @@ async function main() {
       check('D three choruses, none dodged', w.volleys.length >= 3, w.volleys);
       check('D after the third, Diego asks on his own', since(n0, 'diego', 'Which greats, man? Like, of days gone by. Who was into scat?') && since(n0, 'ppp', 'Ella Fitzgerald.') && since(n0, 'ppp', 'One of the greats.'), null);
       const mid = await ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
-      check('D the list still runs to seven, and the round is won', mid.flags.ch04_roundOne === true && mid.vars.ch04_listDepth === 7 && mid.inventory.some((e) => e.id === 'sticker_greats'), { depth: mid.vars.ch04_listDepth });
+      check('D the list still runs to eight, and the round is won', mid.flags.ch04_roundOne === true && mid.vars.ch04_listDepth === 8 && mid.inventory.some((e) => e.id === 'sticker_greats'), { depth: mid.vars.ch04_listDepth });
       check('D control comes back backstage after the save', p.scene === 'Explore' && p.snap.map === 'ch04_backstage', p.scene);
       await ev(() => { window.__slime.dodge = null; window.__slime.seed = null; return true; });
     });
 
     // ==== E: [That's enough], at every depth =================================================================
-    for (let depth = 1; depth <= 6; depth++) {
+    for (let depth = 1; depth <= 7; depth++) {
       await section(`E${depth} that's enough at ${depth}`, async () => {
         const n0 = seen.length;
         const m0 = menus.length;
