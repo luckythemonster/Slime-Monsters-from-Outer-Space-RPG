@@ -5,7 +5,8 @@
 // every later objective clicks, a glance sits her five times, forty seconds idle, a treat kicked back, the kick at
 // Pete pulled, the toy on the other two tiles, and KABOOM whatever was done. (C) The backstage door without the
 // wristband. (D) The opening round with nothing dodged and nobody asking, to Diego's own question. (E) [That's
-// enough] at every depth, and the sticker only at seven. (F) The plants: the board before and after the round, the
+// enough] at every depth, and the sticker only at seven. (T) Diego's TALK twice, before any chorus: the first question,
+// then the joke. (F) The plants: the board before and after the round, the
 // plate twice, Greg, Alibi once, Salamander, Earl, the steps declined, and the stands after the round.
 // Part two, from the real midpoint save: (G) THE LOT dry, then gassed. (H) TWO WATERS one short, then a water from
 // the truck. (I) Phase 1 with Sticky down: nothing dodges; a loss is a game over and CONTINUE is the monitor. (J)
@@ -526,6 +527,27 @@ async function main() {
         await ev(() => { window.__slime.dodge = null; return true; });
       });
     }
+
+    // ==== T: ASK, then ask again, before he has scatted ======================================================
+    await section('T ask twice', async () => {
+      const n0 = seen.length;
+      const b0 = battleLog.length;
+      await setup('T', { through: 'side', map: 'ch04_side_stage', x: 12, y: 9, facing: 'up' });
+      const v0 = (await W()).volleys.length;
+      let asked = 0;
+      planOverride = (b, me) => (b.id === 'ch04_bring_it_back' && me && me.id === 'diego' ? { cmd: 'talk', entry: asked++ === 0 ? 'connected' : 'greats', target: 'ppp_man' } : null);
+      await goTo(12, 6, 'T the stage steps', { until: (q) => q.runner || q.uiBusy, eager: true });
+      await drive('T the round', (q) => q.scene === 'Explore' && q.snap.map === 'ch04_backstage' && q.snap.flags.ch04_midpoint === true && !q.runner && !q.uiBusy, { predFirst: true, timeout: 600_000 });
+      planOverride = null;
+      const talks = battleLog.slice(b0).filter((e) => e.id === 'ch04_bring_it_back' && e.cmd === 'talk').map((e) => e.entry);
+      check('T two TALKs: the first question, then the greats', talks.join() === 'connected,greats', talks);
+      check('T his first answer, once', count(n0, 'ppp', "I don't know what one has to do with the other. I do both.") === 1, null);
+      check('T the joke plays', since(n0, 'diego', 'Which greats, man?') && since(n0, 'diego', "That's a jazz singer, man.") && since(n0, 'ppp', 'One of the greats.'), null);
+      const said = seen.slice(n0).filter((l) => l.who === 'ppp' && THE_LIST.includes(l.text)).map((l) => l.text);
+      check('T all seven names, in order', said.join('|') === THE_LIST.join('|'), said);
+      const w = await W();
+      check('T no chorus was needed, and the tip said there was a question', w.volleys.length === v0 && w.toasts.includes('Diego has a new question. TALK.'), { volleys: w.volleys.length - v0 });
+    });
 
     // ==== F: the plants ======================================================================================
     await section('F the plants', async () => {
