@@ -7,6 +7,8 @@ import { nextChapterEntry } from '../engine/Chapters.js';
 import { runOptions } from '../ui/Options.js';
 import { slotRows } from '../engine/SaveSlots.js';
 import { latestPhoto } from '../engine/Photos.js';
+import { stickyOnKit } from '../engine/FourTrack.js';
+import { runFourTrack, tapeRows } from '../ui/FourTrack.js';
 import { ITEM_NO, ITEM_NO_LABEL, PRICE_GUN_HOLD_MS, jukeboxRows } from '../engine/Secrets.js';
 import { PIXEL_FONT, WIDTH, HEIGHT, PARAMS, FADE_MS, SAVE_SLOTS, scaleMs } from '../config.js';
 
@@ -141,7 +143,14 @@ export default class TitleScene extends Phaser.Scene {
   async jukebox() {
     const a = services.audio;
     const rows = jukeboxRows(services.settings ? services.settings.heard : [], (a && a.songs) || {});
+    rows.push(...tapeRows(services.settings && services.settings.storage, a, stickyOnKit(services.state)));
     await services.ui.jukebox(rows);
+    if (!this.closed) audioCall('playMusic', 'title', { fade: 0.5 });
+  }
+
+  /** The four-track: the player's own songs. The title's song comes back after it. */
+  async fourTrack() {
+    await runFourTrack(services.ui, { storage: services.settings ? services.settings.storage : null, sticky: stickyOnKit(services.state), closed: () => this.closed });
     if (!this.closed) audioCall('playMusic', 'title', { fade: 0.5 });
   }
 
@@ -153,14 +162,15 @@ export default class TitleScene extends Phaser.Scene {
       const hasSave = slot > 0;
       const ahead = hasSave ? state.peekSave(slot)?.ahead : null; // a finished chapter: say what CONTINUE opens
       // Both rows carry a hint so the hint window under the menu is never blank.
-      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : ahead ? `Chapter ${ahead.n}: ${ahead.title}` : 'Pick a page.' }, { label: 'Options', hint: 'Timing, volume, text.' },
+      const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : ahead ? `Chapter ${ahead.n}: ${ahead.title}` : 'Pick a page.' }, { label: 'Options', hint: 'Timing, volume, text.' }, { label: 'Four-Track', hint: 'Write a song. Four voices.' },
         ...(services.settings && services.settings.jukebox ? [{ label: 'JUKEBOX', hint: 'What this machine has heard.' }] : [])];
       this.menuUp = true;
       const idx = await services.ui.menu(items, { x: 72, y: 124, cancelable: false });
       this.menuUp = false;
       if (this.closed) return;
       if (this.gun) { await this.priceGun(); this.gun = false; continue; }
-      if (idx === 3) { await this.jukebox(); continue; }
+      if (idx === 4) { await this.jukebox(); continue; }
+      if (idx === 3) { await this.fourTrack(); continue; }
       if (idx === 2) { await runOptions(services.ui, services.settings, () => this.closed); continue; }
       if (idx === 0) { state.newGame(); await this.startExplore(); return; }
       if (idx !== 1 || !hasSave) continue;

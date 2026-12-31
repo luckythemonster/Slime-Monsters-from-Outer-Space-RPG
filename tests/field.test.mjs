@@ -41,6 +41,8 @@ import { BreathClock, blocksOf, breathNow, canShout, gapEnds, gapsOf, isCovered,
 import { nextFor } from '../src/engine/NextLine.js';
 import { mapSize } from '../src/engine/MapLoader.js';
 import { ensureCrateVars, crateView, sawRecords, keepRecord, crateCount } from '../src/engine/Crates.js';
+import { compileSong, validateSong } from '../src/audio/Sequencer.js';
+import { METERS, SCALES, blankTape, meeting, normalizeTape, placeNote, readTapes, stickyOnKit, stretchNote, tapeSong, writeTapes } from '../src/engine/FourTrack.js';
 import { DIAL_SETS, dialValue, KNOCK_STEP_MS, KNOCK_WINDOW, knockAt, knockMatches, SECTION_13_SAVES, countSave, breakSaveRun, parseClock, isEightFiftyOne, ITEM_NO, jukeboxRows, BASS_BAND, BASS_OTHER } from '../src/engine/Secrets.js';
 import { Settings } from '../src/engine/Settings.js';
 import { boughtIn, branchesOf, refundBranch } from '../src/engine/Practice.js';
@@ -921,6 +923,42 @@ group("the manual's secrets", (check) => {
   set.unlockJukebox();
   check(new Settings(fake).jukebox === true && new Settings(fake).heard.length === 6, 'the JUKEBOX stays on this machine');
   check(Object.values(SONGS).every((sg) => typeof sg.title === 'string' && sg.title.length > 0 && sg.title.length <= 36), 'every song has a title that fits a JUKEBOX row');
+
+  // The four-track (docs/ARCHITECTURE.md section 7).
+  {
+    const tape = blankTape(1, true);
+    const gtr = tape.voices.guitar.parts[0];
+    placeNote(gtr, 0, 1);
+    check(stretchNote(gtr, 0, 1, 16) && stretchNote(gtr, 0, 1, 16) && gtr.slice(0, 4).join() === '1,-1,-1,0', 'a note stretches a step at a time');
+    placeNote(gtr, 1, 3);
+    check(gtr.slice(0, 4).join() === '1,3,0,0', 'a new note cuts the old one off, and does not take its tail');
+    placeNote(gtr, 25, 2);
+    check(!stretchNote(gtr, 25, 1, 26) && !stretchNote(gtr, 1, -1, 16), 'a note stops at the end of the bar, and is never shorter than a step');
+    const m = meeting(tape, true);
+    check(m.bars === 13 && m.voice === 'guitar' && m.ticks === 8 * 13 * 6, 'four over thirteen eighths: the ones meet every thirteen bars of four, eight of his');
+    check(meeting(tape, false) === null, 'with everybody in four there is nothing to wait for');
+    const bad = [];
+    for (const drummer of [true, false]) for (const mt of METERS) for (let sc = 0; sc < SCALES.length; sc++) {
+      const tp = blankTape(1, drummer);
+      Object.assign(tp, { scale: sc, key: sc });
+      for (const v of ['guitar', 'lead', 'bass']) { tp.voices[v].meter = mt.id; for (let r = 1; r <= 12; r++) tp.voices[v].parts[0][r - 1] = r; }
+      tp.voices.lead.chain = [1, -1, 0, -1, -1, -1, -1, -1];
+      const song = tapeSong(tp, 1, drummer);
+      const errs = validateSong(song);
+      const c = errs.length ? null : compileSong(song);
+      const cyc = (n) => c.channels.find((q) => q.name === n).cycle;
+      if (!(c && Math.abs(c.stepDur - 60 / tp.bpm / 12) < 1e-12 && cyc('guitar') === mt.steps * mt.every && cyc('lead') === 3 * cyc('guitar') && cyc('drums_k') === (drummer ? 78 : 48))) bad.push(`${mt.id} ${SCALES[sc].id} ${errs.join('; ')}`);
+    }
+    check(!bad.length, `a tape in any time signature and scale is a song, each voice in its own time: ${bad.join(' / ')}`);
+    check(METERS.every((q) => q.groups.reduce((x, y) => x + y) === q.steps && q.steps <= 26), 'every time signature adds up');
+    const thirteen = compileSong(tapeSong(tape, 1, true));
+    check(thirteen.beatsPerBar === 13 && thirteen.accents.join() === '1,4,7,10,12', 'with Sticky on the drums the song counts in thirteen');
+    check(normalizeTape({ voices: { guitar: { meter: '9/9', parts: [[99, 'x', 4]], chain: [7] } }, bpm: 9999, key: -1 }).voices.guitar.parts[0][2] === 4 && normalizeTape('junk') === null, 'a damaged tape still plays, and junk is a blank tape');
+    const store = { v: null, getItem() { return this.v; }, setItem(_, x) { this.v = x; } };
+    writeTapes(store, [null, tape]);
+    check(readTapes(store)[0] === null && JSON.stringify(readTapes(store)[1]) === JSON.stringify(tape) && readTapes(null).length === 6, 'a tape comes back as it was written');
+    check(!stickyOnKit({ peekSave: () => null }) && stickyOnKit({ peekSave: (n) => (n === 4 ? { party: ['lucky', 'sticky'] } : null) }), 'Sticky is on the drums once any page has him');
+  }
 
   // SECTION 13 on the clipboard.
   const data = { tabs: readJson('tabs.json') };
