@@ -18,7 +18,7 @@ import { decide, aiContext } from '../src/engine/battle/BattleAI.js';
 import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
 import { FIRST_BAR, HECKLES, DOME, domeCourse, domeReplates } from '../src/engine/battle/scripts/ch03.js';
-import { ANNOUNCEMENTS, THE_LIST, bannerFor } from '../src/engine/battle/scripts/ch04.js';
+import { ANNOUNCEMENTS, PPP_SETUP, THE_LIST, bannerFor } from '../src/engine/battle/scripts/ch04.js';
 import { dadLines } from '../src/engine/battle/scripts/ch09.js';
 import { BALLOON, Balloon, spoken, tail } from '../src/engine/battle/Balloon.js';
 import { SCENE_ORDERS } from '../src/engine/battle/scripts/ch07.js';
@@ -4167,7 +4167,8 @@ function ch4Policy({ p = 0.6, heal = true, talk = false, ask = false, rng = make
     const riff = (id) => m.riffMenu(me.uid).find((e) => e.id === id && !e.disabled);
     const weakest = m.living('party').slice().sort((a, c) => a.hp / a.maxHp - c.hp / c.maxHp)[0];
     if (me.id === 'diego') {
-      if (ask && m.talkMenu(me.uid, lowest.uid).some((e) => e.id === 'greats')) return { cmd: 'talk', target: lowest.uid, handle: 'greats' };
+      const q = ask && lowest.id === 'ppp_man' && !m.lockFor(me, { cmd: 'talk' }) ? m.talkMenu(me.uid, lowest.uid).find((e) => e.id === 'connected') : null;
+      if (q) return { cmd: 'talk', target: lowest.uid, handle: q.id };
       if (talk && lowest.talk) { const h = (m.talkState(lowest).handles || []).find((x) => x.fit); if (h) return { cmd: 'talk', target: lowest.uid, handle: h.id }; }
       if (heal && weakest && weakest.hp / weakest.maxHp < 0.45 && riff('positive_vibration')) return { cmd: 'riff', riff: 'positive_vibration', target: weakest.uid };
     }
@@ -4434,25 +4435,20 @@ group('script: ch04_bring_it_back', (check) => {
     const from = m.events.length;
     m.act(t.actor.uid, a);
     check(hitsOf(m, from).length === 0 && textsOf(m, from).includes('That was it. That was the whole thing.') && man(m).bar.value === 40, 'all dodged: nothing lands, and IMMINENT falls to 40');
-    // TALK: one question from the start, the other after the first chorus.
+    // TALK: shut until he has said the word. Then each question answers the last thing he said.
     const diego = m.find('diego');
-    check(m.talkMenu(diego.uid, man(m).uid).map((e) => e.id).join() === 'greats,connected' && toastsOf(m, from).includes('Diego has a new question. TALK.'), 'after the first chorus TALK gains "Which greats?"');
+    const talkRow = (mm) => mm.commands('diego').find((e) => e.id === 'talk');
     const fresh = open();
-    check(fresh.talkMenu('diego', man(fresh).uid).map((e) => e.id).join() === 'connected', 'before it there is one question');
-    fresh.advance();
-    fresh.act('diego', { cmd: 'talk', target: man(fresh).uid, handle: 'connected' });
-    check(saysOf(fresh).join('|') === "diego: How are those connected?|ppp: I don't know what one has to do with the other. I do both." && fresh.flags.ch04_askedConnection === true && man(fresh).bar.value === 30, 'the first question: his answer, a flag, and the bar does not move');
-    check(enemies.ppp_man.talk.states[0].handles.length === 1, 'the data keeps one handle: the fight adds the other to its own copy');
-    // One ASK is enough: the answered question leaves and the next one is there, chorus or no chorus.
-    check(fresh.talkMenu('diego', man(fresh).uid).map((e) => e.id).join() === 'greats' && toastsOf(fresh).includes('Diego has a new question. TALK.'), 'once he has answered, TALK is "Which greats?" and nothing else');
-    run4(fresh, tune, { dodge: 1, until: (mm, tt) => mm.round === 2 && tt.actor.id === 'diego' });
-    fresh.act('diego', { cmd: 'talk', target: man(fresh).uid, handle: 'greats' });
-    check(saysOf(fresh).includes('ppp: Ella Fitzgerald.') && saysOf(fresh).includes('ppp: One of the greats.') && !fresh.events.some((e) => e.type === 'volley') && !!fresh.advance().prompt, 'asked again in round 2: the joke and the list, with no chorus yet');
-    // The joke, and the list for as long as the player keeps asking.
-    t = run4(m, idle, { until: (mm, tt) => tt.actor.id === 'diego' });
+    check(talkRow(fresh).disabled && talkRow(fresh).reason === 'Nothing to ask yet, man.', 'before the first chorus TALK is gray, and says why');
+    check(saysOf(m, from).join('|') === `ppp: ${PPP_SETUP.scat}` && !talkRow(m).disabled && toastsOf(m, from).includes('Diego has a question. TALK.') && m.talkMenu(diego.uid, man(m).uid).map((e) => e.id).join() === 'connected', 'after it he says the word, and TALK opens on one question');
+    // Leave it a round: what he says on his turn is still what the question is about.
+    const late = m.events.length;
+    t = run4(m, idle, { until: (mm, tt) => tt.actor.id === 'diego' && saysOf(mm, late).length > 0 });
+    check(saysOf(m, late).every((l) => l === `ppp: ${PPP_SETUP.all}`), 'after the first chorus no announcement gets between him and the question');
+    // The joke, and the list for as long as the player keeps asking. One TALK plays all of it.
     const at = m.events.length;
-    m.act(diego.uid, { cmd: 'talk', target: man(m).uid, handle: 'greats' });
-    check(saysOf(m, at).join('|') === ['diego: Which greats, man? Like, of days gone by. Who was into scat?', 'ppp: Ella Fitzgerald.', "diego: That's a jazz singer, man.", 'ppp: One of the greats.', "phoenix: My brain thinks he's technically correct and I hate it."].join('|'), 'the joke, as the brief has it');
+    m.act(diego.uid, { cmd: 'talk', target: man(m).uid, handle: 'connected' });
+    check(saysOf(m, at).join('|') === ['diego: How are those connected?', "ppp: I don't know what one has to do with the other. I do both.", `ppp: ${PPP_SETUP.greats}`, 'diego: Which greats, man? Like, of days gone by. Who was into scat?', 'ppp: Ella Fitzgerald.', "diego: That's a jazz singer, man.", 'ppp: One of the greats.', "phoenix: My brain thinks he's technically correct and I hate it."].join('|'), 'the joke: every line answers the one before it');
     check(ofType(m, 'wait', at).some((e) => e.ms === 1400) && man(m).bar.value === 0, 'a beat where nobody moves; IMMINENT empties');
     const q = m.advance();
     check(!!q.prompt && q.prompt.options.join('/') === "Keep asking/That's enough" && q.prompt.auto === 1 && m.setlistNote.struck === true, 'the prompt; under auto-advance it picks [That\'s enough]; his next turn is struck');
@@ -4486,7 +4482,7 @@ group('script: ch04_bring_it_back', (check) => {
     run4(m, ch4Policy({ p: 0 }), { dodge: 1 });
     const vol = m.events.filter((e) => e.type === 'volley');
     check(m.result === 'win' && vol.length === 3 && vol.map((e) => e.throws.length + e.knocked).join() === '6,8,10', `three choruses: six, eight, ten (${vol.map((e) => e.throws.length + e.knocked).join()})`);
-    check(textsOf(m).includes('Diego cannot not ask.') && m.vars.ch04_listDepth === 1, 'Diego cannot not ask. The fight ends on the list');
+    check(textsOf(m).includes('Diego cannot not ask.') && saysOf(m).join('|').includes(`ppp: ${PPP_SETUP.all}|diego: How are those connected?|ppp: I don't know`) && m.vars.ch04_listDepth === 1, 'Diego cannot not ask. The fight ends on the list');
     check([enemies.ppp_man.skills.chorus_1, enemies.ppp_man.skills.chorus_2, enemies.ppp_man.skills.chorus_3].every((s, k, l) => s.dodge === 'swing' && (k === 0 || s.volley.pow > l[k - 1].volley.pow)), 'each chorus is on the swing grid and hits harder than the last');
     // Served: he loses that announcement and the bar does not move.
     const d = open();

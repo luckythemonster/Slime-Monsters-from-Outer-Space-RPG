@@ -96,7 +96,7 @@ ch04_apartment  ch04_warzone -> ch04_transaction -> evictionCancelled (-rent_cou
   -> ch4Complete -save-> ch05_start
 Side flags (never gate the spine): cleared_<enemyId>, trig_<map>_<id>, ch04_lotTaken, ch04_lotDone,
 ch04_lotFuelOut, ch04_watersTaken, ch04_watersDone, ch04_sessionBand (the silver wristband), ch04_linerNotes,
-ch04_tonnage (the honor box), ch04_askedConnection, ch04_sponsorTalked, ch04_fingerClean (vars), ch04_tinkered,
+ch04_tonnage (the honor box), ch04_sponsorTalked, ch04_fingerClean (vars), ch04_tinkered,
 vars.ch04_toyTile, vars.ch04_seen, vars.ch04_treats, vars.ch04_xCount.
 Retry and resume flags (read only by the onEnter hooks): ch04_roundOneStarted, ch04_secondHalf, ch04_fingerStarted.
 ```
@@ -828,12 +828,14 @@ drawn. The whole fight is the threat.
   40 and starts again.
 - **Tips**, beige. Round 1: "He swings. The crash is late in here. Hit on the back of the beat." On the first
   breath: "Dodge on the back of the beat. Earl's bass is where it is." After a clean miss: "Too clean. Later."
-- **TALK.** From the first round, Diego's TALK on him has one entry: "How are those connected?" *(new)* The
-  answer: "I don't know what one has to do with the other. I do both." *(brief)* It costs him nothing
-  (`flags.ch04_askedConnection`). That question then leaves the list, and the entry the fight is about takes its
-  place: **"Which greats?"** It opens on that first answer or after the first chorus, whichever comes first, so
-  asking him twice always gets to the joke.
-- **The joke**, when Diego asks, as the brief has it:
+- **TALK.** Every line answers the one before it, so there is nothing to ask until he has scatted. Before the
+  first chorus TALK is gray: "Nothing to ask yet, man." *(new)* After it: `say ppp` "That was scat. I told you I
+  was bringing poopoo and peepee back." *(new)* TALK opens with one entry, ASK. On each turn he has until somebody
+  asks, he says "Poopoo. Peepee. Scat. I am bringing all of it back." *(new)* and IMMINENT goes up as before.
+- **The joke**, when Diego asks. One TALK plays all of it, so nobody's turn gets in the middle:
+  - `say diego` "How are those connected?" *(new)*
+  - `say ppp` "I don't know what one has to do with the other. I do both." *(brief)*
+  - `say ppp` "All the rock and roll greats were into scat." *(new)*
   - `say diego` "Which greats, man? Like, of days gone by. Who was into scat?"
   - `say ppp` (no pause) "Ella Fitzgerald."
   - A beat. Nobody moves. `wait 1400`.
@@ -857,7 +859,8 @@ drawn. The whole fight is the threat.
 - **The end.** [That's enough] at any point, or the seventh name: the judges' buzzer. `sfx zap`. -> `win`. He
   bows.
 - **If nobody asks.** The choruses come round again and get longer: eight syllables at NOISE 90, then ten at
-  120. After the third, Diego asks on his own. "Diego cannot not ask." *(new)* The fight always ends on the list.
+  120. After the third Diego asks on his own, and the same exchange plays. "Diego cannot not ask." *(new)* The
+  fight always ends on the list.
 - **The crowd comes back.** The round banks `30 + 2 x depth` into `vars.crowdBank`, where depth is the
   number of names heard, 1 to 7. That is 32 to 44, which is more than CROWD lost.
 - **Loss.** The band is down. `onLose: gameover`. The retry is the checkpoint at the steps.
@@ -1534,7 +1537,7 @@ Rows for the roadmap's carry-over ledger, added when the chapter is built.
 | `credit_ch04` (key item, optional) | the bracket board | LINER NOTES; Ch 12 |
 | `flags.ch04_lotDone`, the LOT C sticker | THE LOT | Ch 11: the same lot, if the band comes back |
 | The stickers ONE OF THE GREATS and DISQUALIFIED: EXCESSIVE TONNAGE (optional) | CS4-11; the honor box | every chapter |
-| `flags.ch04_sponsorTalked`, `flags.ch04_askedConnection`, `vars.ch04_toyTile`, `vars.ch04_xCount` | along the way | optional lines later |
+| `flags.ch04_sponsorTalked`, `vars.ch04_toyTile`, `vars.ch04_xCount` | along the way | optional lines later |
 | Tier 2 nodes owned | PRACTICE | every chapter |
 | What the merch row sold | the grounds | every chapter until the collision takes what is not worn |
 | `flags.ch04_tinkered` | a save point | TINKER comes back once a chapter |

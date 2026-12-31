@@ -112,7 +112,8 @@ function ch04_the_line() {
  * interrupts him: his next turn is the breath, and
  * then he scats: a volley on the swing grid, which as far as he is concerned is the thing he promised. The bar falls
  * to 40 and it starts again, longer each time. Diego's TALK ends it: "Which greats?", and then the list, for as long
- * as the player keeps asking. That question opens on the first answer he gives, or after the first chorus. After the third chorus Diego asks on his own. The fight always ends on the list.
+ * as the player keeps asking. Every question answers something he just said: TALK is shut until the first chorus,
+ * when he says the word. After the third chorus Diego asks on his own. The fight always ends on the list.
  */
 export const PPP = { announce: 25, hit: 3, crit: 6, cap: 6, after: 40, crowd: 60, crowdFall: 8, bank: 30, bankPerName: 2, inches: 6 };
 export const ANNOUNCEMENTS = [
@@ -131,7 +132,16 @@ const ROOM = [
   'The Tall Guitarist moves his chair back.',
   'The session players take a step toward the wings. Earl does not move.',
 ];
-const GREATS = { id: 'greats', label: 'WHICH GREATS?', line: 'Which greats, man? Like, of days gone by. Who was into scat?', scripted: true };
+/**
+ * What Diego asks about: `scat` is said after the first chorus, `all` on every turn he has after that until somebody
+ * asks, and `greats` behind his answer. So the line before a question is always the line it is about.
+ */
+export const PPP_SETUP = {
+  scat: 'That was scat. I told you I was bringing poopoo and peepee back.',
+  all: 'Poopoo. Peepee. Scat. I am bringing all of it back.',
+  greats: 'All the rock and roll greats were into scat.',
+};
+const NO_TALK = { who: 'diego', cmd: 'talk', reason: 'Nothing to ask yet, man.' };
 
 function ch04_bring_it_back() {
   let done = false;
@@ -146,22 +156,10 @@ function ch04_bring_it_back() {
   let fullTold = false;
   let cleanTold = false;
   let breathTold = false;
-  let greatsOpen = false;
   const man = (m) => m.enemies().find((c) => c.id === 'ppp_man');
   const setBar = (m, t, v) => m.changeBar(t, v - t.bar.value, { force: true, source: 'script' });
   // The pit is the band's side of the room: what it pays and what a heckler costs moves CROWD, and goes in the bank.
   const pit = makePit({ add: (m, n) => { crowd = Math.max(0, Math.min(100, crowd + n)); m.setStageBar('right', { value: crowd }); } });
-
-  /**
-   * The question the fight is about goes on top of his TALK list. `retire`: a handle that has had its answer and
-   * leaves. The record's states are the data's own, so the list is replaced, not written to.
-   */
-  const openGreats = (m, t, retire = null) => {
-    t.talk.states = t.talk.states.map((st) => ({ ...st, handles: [GREATS, ...(st.handles || []).filter((h) => h.id !== GREATS.id && h.id !== retire)] }));
-    if (greatsOpen) return;
-    greatsOpen = true;
-    if (m.hasTalk(m.find('diego'))) m.toast('Diego has a new question. TALK.', TIP);
-  };
 
   const end = (m) => {
     if (done) return;
@@ -208,11 +206,18 @@ function ch04_bring_it_back() {
     }, { auto: 1 });
   };
 
-  /** The joke. `own`: nobody asked, so Diego does. */
+  /** The joke, all in one turn: nothing gets between a line and the reply to it. `own`: nobody asked, so Diego does. */
   const joke = (m, own = false) => {
     const t = man(m);
     if (done || !t) return;
-    if (own) m.say('diego', GREATS.line);
+    if (own) {
+      m.say('ppp', PPP_SETUP.all);
+      m.text('Diego cannot not ask.');
+      m.say('diego', 'How are those connected?');
+    }
+    m.say('ppp', "I don't know what one has to do with the other. I do both.");
+    m.say('ppp', PPP_SETUP.greats);
+    m.say('diego', 'Which greats, man? Like, of days gone by. Who was into scat?');
     m.say('ppp', THE_LIST[0]);
     m.wait(1400);
     m.say('diego', "That's a jazz singer, man.");
@@ -229,6 +234,7 @@ function ch04_bring_it_back() {
     onStart(m) {
       m.setStageBar('right', { label: 'CROWD', value: crowd, max: 100, color: 'white', at: 'top' });
       m.pit = pit;
+      m.locks.push(NO_TALK);
       m.text('He has a band. The band has charts. Earl has the root.');
     },
     onRound(m, n) {
@@ -255,7 +261,7 @@ function ch04_bring_it_back() {
       // An announcement. Detail-free, and in order.
       actor.acted = true;
       m.emit({ type: 'anim', who: actor.uid, key: 'announce' });
-      m.say('ppp', ANNOUNCEMENTS[Math.min(said, ANNOUNCEMENTS.length - 1)]);
+      m.say('ppp', choruses ? PPP_SETUP.all : ANNOUNCEMENTS[Math.min(said, ANNOUNCEMENTS.length - 1)]);
       said += 1;
       m.changeBar(actor, PPP.announce, { source: 'announce' });
     },
@@ -287,11 +293,7 @@ function ch04_bring_it_back() {
     },
     onTalk(m, actor, t, res) {
       if (done || t.id !== 'ppp_man') return;
-      if (res.handle === 'connected') {
-        m.say('ppp', "I don't know what one has to do with the other. I do both.");
-        m.flags.ch04_askedConnection = true;
-        openGreats(m, t, 'connected');
-      } else if (res.handle === 'greats') joke(m);
+      if (res.handle === 'connected') joke(m);
     },
     onVolley(m, actor) {
       if (done || actor.id !== 'ppp_man') return;
@@ -301,11 +303,13 @@ function ch04_bring_it_back() {
       if (!m.living('party').length) return; // the band is down: the loss is the model's
       m.text('That was it. That was the whole thing.');
       setBar(m, actor, PPP.after);
-      if (!greatsOpen) openGreats(m, actor);
-      if (choruses >= 3) {
-        m.text('Diego cannot not ask.');
-        joke(m, true);
+      if (choruses === 1) {
+        // The word is out. Now there is something to ask about.
+        m.say('ppp', PPP_SETUP.scat);
+        m.locks = m.locks.filter((l) => l !== NO_TALK);
+        if (m.hasTalk(m.find('diego'))) m.toast('Diego has a question. TALK.', TIP);
       }
+      if (choruses >= 3) joke(m, true);
     },
     onRoundEnd(m, n) {
       if (done) return;

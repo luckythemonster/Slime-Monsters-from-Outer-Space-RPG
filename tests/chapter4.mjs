@@ -103,7 +103,7 @@ async function main() {
   // the driver backs out, and he STRUMs. Everything else is the mansion's plan.
   const ch4Plan = (b) => {
     const me = b.party.find((c) => c.uid === b.actor);
-    if (b.id === 'ch04_bring_it_back' && me && me.id === 'diego' && b.commands.some((c) => c.id === 'talk' && !c.disabled)) return { cmd: 'talk', entry: 'greats', target: 'ppp_man' };
+    if (b.id === 'ch04_bring_it_back' && me && me.id === 'diego' && b.commands.some((c) => c.id === 'talk' && !c.disabled)) return { cmd: 'talk', entry: 'connected', target: 'ppp_man' };
     return mansionPlan(b);
   };
   const d = makeDriver(game, { defaultPick, makePlan: ch4Plan, wants: WANTS, notes });
@@ -292,7 +292,7 @@ async function main() {
     check('10 the opening round is played', d.battleLog.some((e) => e.id === 'ch04_bring_it_back'), null);
     const bring = d.battleLog.filter((e) => e.id === 'ch04_bring_it_back');
     check('10 he announces, in order, and the fight goes past the first chorus', seenLine('ppp', "Front row. You know what's coming.") && seenLine('ppp', 'Rows two and three. You are not safe either.') && bring.some((e) => e.round >= 4), null);
-    check('10 Diego asks which greats', bring.some((e) => e.actor === 'diego' && e.cmd === 'talk' && e.entry === 'greats') && seenLine('diego', 'Which greats, man? Like, of days gone by. Who was into scat?') && seenLine('ppp', 'One of the greats.') && seenLine('phoenix', "My brain thinks he's technically correct and I hate it."), bring.filter((e) => e.actor === 'diego').slice(-3));
+    check('10 Diego asks which greats', bring.some((e) => e.actor === 'diego' && e.cmd === 'talk' && e.entry === 'connected') && seenLine('diego', 'Which greats, man? Like, of days gone by. Who was into scat?') && seenLine('ppp', 'One of the greats.') && seenLine('phoenix', "My brain thinks he's technically correct and I hate it."), bring.filter((e) => e.actor === 'diego').slice(-3));
     const LIST = ['Ella Fitzgerald.', 'Louis Armstrong.', 'Cab Calloway.', 'John Lennon.', 'Scatman Crothers.', 'Scatman John.', 'GG Allin.'];
     const said = seen.filter((l) => l.who === 'ppp' && LIST.includes(l.text)).map((l) => l.text);
     check('10 the list: seven names, in order, each once', said.join('|') === LIST.join('|'), said);
