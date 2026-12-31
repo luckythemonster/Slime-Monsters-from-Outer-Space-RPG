@@ -905,29 +905,44 @@ export default class ExploreScene extends Phaser.Scene {
     this.refreshConditions();
   }
 
-  /** CONFIRM as a puddle: there are no hands. With the verb, on open floor, it stands Lucky up. */
+  /**
+   * CONFIRM as a puddle. What a puddle can use, it uses. With the verb, on open floor, it stands Lucky up, whatever is
+   * in front of them; in a gap there is no room to, and it says so. Without the verb there are only no hands.
+   */
   puddleInteract(tx, ty) {
+    const verb = canPour(this.state);
     for (const e of this.entities.values()) {
       if (e === this.player || e.type === 'follower' || !e.occupies(tx, ty) || !(e.def.script || e.type === 'save')) continue;
       if (e.def.puddle && e.def.script) { this.hints.markLooked(e); this.runner.run(e.def.script, { entity: e }); return true; }
+      if (verb) break;
       this.runner.run([{ say: 'No hands.', who: 'narrator' }], { scriptId: 'no_hands' });
       return true;
     }
-    if (canPour(this.state) && !this.inGap()) { this.setPuddle(false); return true; }
-    return false;
+    if (!verb) return false;
+    if (this.inGap()) this.puddleTip('Slide out first. Then CONFIRM stands you up.');
+    else this.setPuddle(false);
+    return true;
   }
 
-  /** CONFIRM facing a gap, with the verb. Something to look at there asks which. True when it answered. */
+  /** One line on how a puddle works, never two at once. */
+  puddleTip(text) {
+    if (!services.ui.debugState().toast) services.ui.toast(text, readMs(text), { tip: true });
+  }
+
+  /** CONFIRM facing a gap, with the verb. It always asks first. True when it answered. */
   pourInto(tx, ty) {
     if (!canPour(this.state) || this.solo || !isGap(this.mapDef, tx, ty)) return false;
     if (this.mapDef.slow && evaluate(this.mapDef.slow, this.state)) return false; // the last walk is on two feet
-    const pour = () => { this.setPuddle(true); return this.player.step(this.player.facing, 'puddle'); };
+    const pour = () => {
+      this.setPuddle(true);
+      this.puddleTip('You are a puddle. On open floor, CONFIRM stands you up.');
+      return this.player.step(this.player.facing, 'puddle');
+    };
     const e = [...this.entities.values()].find((o) => o !== this.player && o.type !== 'follower' && o.def.script && o.occupies(tx, ty));
-    if (!e) { pour(); return true; }
     this.lockInput(true);
-    services.ui.choice(['[Look]', '[Pour]'], { cancelIndex: 2 }).then((i) => {
+    services.ui.choice(e ? ['[Look]', '[Pour]'] : ['[Pour]', '[Leave it]'], { cancelIndex: 2 }).then((i) => {
       this.lockInput(false);
-      if (i === 0) this.answer(e); else if (i === 1) pour();
+      if (i === (e ? 1 : 0)) pour(); else if (e && i === 0) this.answer(e);
     });
     return true;
   }
