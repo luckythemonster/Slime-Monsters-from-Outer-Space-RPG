@@ -122,7 +122,7 @@
   ],
 
   "ch03_little_guy": [
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "move": { "who": "player", "to": { "x": 15, "y": 7, "first": "x" }, "band": true } },
     { "move": { "who": "diego", "to": { "x": 16, "y": 6 } } },
     { "face": { "who": "diego", "dir": "up" } },

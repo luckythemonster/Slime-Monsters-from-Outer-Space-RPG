@@ -42,7 +42,7 @@
     { "caption": "Time to file.", "ms": 1800 },
     { "set": { "flags.ch05_filed": true } },
     { "party": { "heal": true } },
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "run": "ch05_mail_slot" }
   ]
 }

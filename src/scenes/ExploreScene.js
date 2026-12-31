@@ -1615,9 +1615,9 @@ export default class ExploreScene extends Phaser.Scene {
    */
   toChapter(chapterEntry) {
     if (this.leaving) return;
-    const { slot } = this.state; // not part of a save: the next autosave stays on the page this game is on
-    this.state.fromJSON(this.state.toJSON());
-    this.state.slot = slot;
+    // The chapter's end is a checkpoint too: a fight lost before the next one starts the new chapter over.
+    this.state.markCheckpoint();
+    this.state.retry();
     this.leaveTo('Explore', { chapterEntry });
   }
 

@@ -30,7 +30,7 @@
     { "move": { "who": "player", "to": { "x": 6, "y": 4, "first": "y" }, "band": true } },
     { "face": { "who": "player", "dir": "right" } },
     { "set": { "flags.ch04_roundOneStarted": true } },
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "say": "Opening round. Side Stage. Judges, at your leisure.", "who": "announcer" },
     { "say": "Rock and roll got clean. Somebody has to bring poopoo and peepee back to rock and roll.", "who": "ppp" },
     { "say": "My brain thinks nobody should ask a follow-up question.", "who": "phoenix" },

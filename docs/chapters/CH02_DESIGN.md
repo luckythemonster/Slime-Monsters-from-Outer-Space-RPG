@@ -67,12 +67,12 @@ to any scene.
 TITLE -CONTINUE (flags.ch1Complete)-> ch02_start: state.chapter = 2, ch2Started, luckyRageLocked off
 apartment  ch02_door_diego -> diegoJoined (+diego, +the_mohawk) -> ch02_door_warner -> warnerJoined (+warner)
   door -> ch02_curb (the apartment's old exit is closed once ch2Started)
-ch02_curb  van door [Get in] -> (autosave) vanBoarded -> title card -> ch02_van -> ch02_lanes
+ch02_curb  van door [Get in] -> (checkpoint) vanBoarded -> title card -> ch02_van -> ch02_lanes
 ch02_lanes  midway trigger -> nameSaid ; toll: tollPaid | tollClipped (cleared_ch02_toll_booth)
   exit 4B -> ParkingScene -> parked (vars.parkTries, flags.bajonkaParked) -> ch02_descent -> landed (+word squelch)
 ch02_trench  ch02_humidity -> melting ; ch02_welcome -> beatTaught, cleared_ch02_welcome ; -> ch02_ramp -> ch02_barn
-ch02_barn  ch02_loadin -> loadedIn ; ch02_khakis -> sawKhakis ; stage [Start the set] (autosave) -> onStageBelt
-  ch02_monsters -> setPlayed (vars.crowdBank += 40..60) -> ch02_positive_id -> (autosave) -> ch02_riot_solo
+ch02_barn  ch02_loadin -> loadedIn ; ch02_khakis -> sawKhakis ; stage [Start the set] (checkpoint) -> onStageBelt
+  ch02_monsters -> setPlayed (vars.crowdBank += 40..60) -> ch02_positive_id -> (checkpoint) -> ch02_riot_solo
   -> riotWon -> ch02_dock_gag -> dogAsked, bajonkaSummon -> ch02_barn_breach -> ch02_dock
 ch02_dock  ch02_promoter -> clipboardSlapped (+raw_cosmic_potatoes) -> ch02_orbit -> evictionWarned
   (+eviction_warning; money falls to 4) -> ch02_stinger -> ch2Complete -save-> ch03_start
@@ -123,7 +123,7 @@ from the apartment door.
 "Welded to the bumper. The welds are signed with a paw print. No. That is rust." The mirror: "Duct tape, load
 bearing." The Towers sign: "RENT DUE. ALSO: FINAL NOTICE. ALSO: RENT." The tape: Phoenix: "My brain thinks I
 still work there. My brain thinks there is no there."
-**Triggers.** `onFirstEnter` -> CS2-04. The van door (8,9): "Get in? [Get in] / [Not yet]". [Get in] autosaves
+**Triggers.** `onFirstEnter` -> CS2-04. The van door (8,9): "Get in? [Get in] / [Not yet]". [Get in] leaves a checkpoint
 and runs CS2-05.
 
 ### `ch02_van` 16x14
@@ -317,7 +317,7 @@ and last night he recognised it.
 6. `blackout`: in the dark, the van door and a sneeze. She is in the back. Control returns.
 
 ### CS2-05 `ch02_title` (van door, [Get in]) Toon 2
-1. Autosave. `set flags.vanBoarded`. Everyone boards. `sfx thruster`; the van object shakes 1 px, lifts and
+1. Checkpoint. `set flags.vanBoarded`. Everyone boards. `sfx thruster`; the van object shakes 1 px, lifts and
    leaves the top of the screen; `camera flash`.
 2. **[EXT]** `card`: the title card. A starfield (`space` pattern), a nebula band, the van crossing left to
    right with thruster flicker, and the text SLIME MONSTERS FROM OUTER SPACE / CHAPTER 2: GIG IN THE POTATO
@@ -354,7 +354,7 @@ The plaza sign: "VANGUARD ORBITAL TOLL AUTHORITY. TOLL: $6. EXACT DEMOGRAPHIC RE
   toll booth? [Clip it] / [Don't]". Before the choice, once: `say phoenix` "My brain thinks we would lose."
   *(new)* [Clip it] -> **`ch02_toll_booth`**. On a win: `set flags.tollClipped`; `say lucky` "...I said DON'T
   clip it." *(new)* / `say phoenix` "My brain thinks it clipped us." *(new)* The gate arm is gone. On a loss:
-  Game Over, and CONTINUE returns to the curb autosave.
+  Game Over, and TRY AGAIN returns to the curb checkpoint.
 
 ### CS2-09 `ch02_parking` (exit 4B) Toon 2
 1. A sign: "SECTOR 4 DESCENT BY VALIDATION ONLY. PARK TO VALIDATE." One space is left, between two grain haulers
@@ -418,7 +418,7 @@ The plaza sign: "VANGUARD ORBITAL TOLL AUTHORITY. TOLL: $6. EXACT DEMOGRAPHIC RE
 8. `sprite lucky lucky`. `set flags.sawKhakis`. Control. The stage steps are live.
 
 ### CS2-15 `ch02_take_stage` (stage steps, [Start the set]) Toon 1 to 2
-1. Autosave. `set flags.onStageBelt`. `blackout`: the band takes its places, and over black the narrator: "The band
+1. Checkpoint. `set flags.onStageBelt`. `blackout`: the band takes its places, and over black the narrator: "The band
    takes its places. Bajonka hops onto the monitor and looks at each exit in turn." The lights come up with her
    on the monitor.
 2. `say phoenix portrait:phoenix_melting` "My brain thinks we should play twice as fast so we can get paid and
@@ -435,7 +435,7 @@ The song does not stop: `band_monsters` keeps playing across this script and int
 4. **BOOM** (`word_boom`); `camera shake 900`; the roof tiles swap to the breach set; slabs fall into the pit;
    the crowd scatters; red searchlights. Three Riot Drones (`riot_drone_map`) drop through the hole onto the
    tiles where their wrecks lie in the breach map.
-5. Silent autosave (a retry starts here). `battle ch02_riot_solo`, `onLose: gameover`. -> CS2-17.
+5. Silent checkpoint (a retry starts here). `battle ch02_riot_solo`, `onLose: gameover`. -> CS2-17.
 
 ### CS2-17 `ch02_dock_gag` Toon 1
 The recipe, the same every time it is used in the game: the question, the lights go out, THUD in the dark.
@@ -650,8 +650,8 @@ The one rule: **Lucky only hits hard on Warner's crash.**
   items and 9 in 10 with them. On EASY a player who never finds the crash wins it every time. On HARD a player on
   the crash every time still wins it every time, in about 6 rounds. With TIMING: AUTO it plays like the first case.
 
-**Loss handling.** `onLose: gameover` on `ch02_toll_booth` and `ch02_riot_solo`. Game Over offers the last
-initialed page: the curb autosave, the stage autosave, or the silent autosave at the breach.
+**Loss handling.** `onLose: gameover` on `ch02_toll_booth` and `ch02_riot_solo`. Game Over offers
+TRY AGAIN from the newest page or checkpoint: the curb checkpoint, the stage checkpoint, or the silent checkpoint at the breach.
 
 ## Party and progression
 
@@ -994,7 +994,7 @@ already has. A Chapter 1 save made before this work loads and continues.
   clean, bumped and handed to Bajonka, then played badly by hand: three bumps, the skip prompt, the dog. VALET:
   the post left and torn, the farmer refused, the combine parked clean, with bumps and by Bajonka, the sticker's
   DEF +2, no XP and no money, the van's record untouched, and the skip line said once a game. The Thresher Arm and the Feral Hose refused and fought. The set
-  and the whole boss off the crash (the mercy rally). The boss lost and retried from the breach autosave, with
+  and the whole boss off the crash (the mercy rally). The boss lost and retried from the breach checkpoint, with
   Lucky's line about the breakup. [Read it], asked for and not reachable. Money already under $4 at the
   stinger, and the last clipboard declined. One timed riff judged on the real clock, on the crash and off it.
   The Options page. PRACTICE with nothing to spend and with [Not yet]. Long Leg keeping the turn. Everything

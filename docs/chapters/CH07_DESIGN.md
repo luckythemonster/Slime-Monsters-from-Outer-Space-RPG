@@ -500,7 +500,7 @@ swing ends it. The word is WRAAANG.
 The last row is a player ignoring the chapter. The second is a player who has not understood the rule, and it costs them
 four rounds and most of their HP, which is how they find out.
 
-Losing is an ordinary game over with its own card: REPOSSESSED. CONTINUE is the save before Sticky's [Is it done?].
+Losing is an ordinary game over with its own card: REPOSSESSED. TRY AGAIN is the page or checkpoint before Sticky's [Is it done?].
 
 Beating it teaches the cover **REPOSSESS**.
 

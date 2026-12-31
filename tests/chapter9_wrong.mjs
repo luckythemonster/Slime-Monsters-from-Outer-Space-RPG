@@ -102,7 +102,7 @@ async function main() {
     }, o);
     return driveIdle(`${label}: setup`);
   };
-  const save = () => ev(() => localStorage.setItem('smfos.save.1', JSON.stringify(window.__slime.state.toJSON())));
+  const save = () => ev(() => { window.__slime.state.save(1); });
   const wears = (p, id) => p.snap.party.find((m) => m.id === id).equip;
   const F = (p) => p.snap.flags;
   const has = (p, id) => JSON.stringify(p.snap.inventory).includes(`"${id}"`);

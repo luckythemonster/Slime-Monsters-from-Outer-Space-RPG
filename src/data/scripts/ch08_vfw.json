@@ -89,7 +89,7 @@
     { "say": "You can keep the ham.", "who": "mike_vi" },
     { "set": { "flags.metDavid": true} },
     { "give": { "item": "sticker_vfw", "toast": "Got the sticker POST 13." } },
-    { "save": { "auto": true} }
+    { "checkpoint": true }
   ],
 
   "ch08_david": [

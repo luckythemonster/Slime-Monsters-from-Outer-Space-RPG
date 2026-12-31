@@ -2,7 +2,7 @@
 // Chapter 2, the wrong-path twin of tests/chapter2.mjs (docs/chapters/CH02_DESIGN.md "Tests"): every branch, loss,
 // refusal and edge the honest playthrough does not take. All three morning-after lines. The toll paid with $0 and
 // with $6, refused, clipped and won, clipped and lost. Parking clean, bumped and handed to Bajonka. The optional
-// fights refused and fought. The set and the whole boss off the crash. The boss lost and retried from its autosave,
+// fights refused and fought. The set and the whole boss off the crash. The boss lost and retried from its checkpoint,
 // and the line a band says after it breaks up. [Read it], which cannot be chosen. A stinger with less than $4.
 // One timed riff judged on the real clock, on the crash and off it. PRACTICE with nothing to spend. Long Leg, which
 // keeps the turn. Every NPC and every object in the states a player can find them in, and every map edge.
@@ -617,7 +617,7 @@ async function main() {
       check('E the mercy rally, with nobody on the crash: Phoenix is back on round 3 and Diego on round 6', rally.phoenix !== null && rally.phoenix >= 3 && rally.phoenix <= 4 && rally.diego !== null && rally.diego >= 6 && rally.diego <= 7, rally);
       notes.push(`E off the crash: Phoenix back by round ${rally.phoenix}, Diego by round ${rally.diego}; on the crash from round ${rally.onTheCrashFrom}; the boss ${p.scene === 'GameOver' ? 'was lost' : 'was won'} in round ${rally.rounds}`);
 
-      // The boss lost for certain, and retried from the autosave the breach made.
+      // The boss lost for certain, and retried from the checkpoint at the breach.
       await ev(() => { window.__slime.beat = 'on'; });
       if (p.scene !== 'GameOver') {
         p = await setup('E barn again', { through: 'ramp', map: 'ch02_barn', x: 20, y: 10, facing: 'right', level: 9, hp: 1, flags: { visited_ch02_barn: true, loadedIn: true, sawKhakis: true, trig_ch02_barn_khakis: true }, save: true });
@@ -628,19 +628,19 @@ async function main() {
       }
       check('E the Riot Solo can be lost: THE BAND BROKE UP', p.scene === 'GameOver', p.scene);
       planFn = ch2Plan;
-      // The breach autosave keeps the HP the set left, which after the 1 HP setup is next to nothing, and an unseeded
+      // The breach checkpoint keeps the HP the set left, which after the 1 HP setup is next to nothing, and an unseeded
       // retry at 1 HP could lose until the drive timed out (CLAUDE.md, known rough edges). The band rests before it:
-      // the retry is about where CONTINUE picks the fight up, not about winning it on 1 HP.
+      // the retry is about where TRY AGAIN picks the fight up, not about winning it on 1 HP.
       await ev(() => {
         const s = window.__slime;
-        const save = JSON.parse(localStorage.getItem('smfos.save.1'));
+        const save = JSON.parse(s.state.checkpoint);
         for (const m of save.party) { const st = s.state.party.get(m.id) ? s.state.party.stats(m.id) : null; if (st) m.hp = st.maxHp; }
-        localStorage.setItem('smfos.save.1', JSON.stringify(save));
+        s.state.checkpoint = JSON.stringify(save);
       });
       n = seen.length;
       const breakups = await ev(() => window.__slime.settings.meta.breakups);
-      p = await drive('E game over → CONTINUE → the breach autosave → the boss again → load out', (x) => idleOnMap(x) && x.snap.map === 'ch02_barn_breach' && x.snap.flags.riotWon === true, { allowGameOver: true, timeout: 420_000 });
-      check('E CONTINUE picks the fight up where the roof came in: no second set, the retry line, then the boss', since(n, 'narrator', 'The roof is in the pit. Three Riot Drones. The song has not stopped.') && !since(n, 'lucky', "This one's called Monsters!") && p.snap.flags.riotWon === true, seen.slice(n, n + 6).map((l) => l.text));
+      p = await drive('E game over → TRY AGAIN → the breach → the boss again → load out', (x) => idleOnMap(x) && x.snap.map === 'ch02_barn_breach' && x.snap.flags.riotWon === true, { allowGameOver: true, timeout: 420_000 });
+      check('E TRY AGAIN picks the fight up where the roof came in: no second set, the retry line, then the boss', since(n, 'narrator', 'The roof is in the pit. Three Riot Drones. The song has not stopped.') && !since(n, 'lucky', "This one's called Monsters!") && p.snap.flags.riotWon === true, seen.slice(n, n + 6).map((l) => l.text));
       check('E a line for the breakup, on the way back in', breakups >= 1 && seen.slice(n).some((l) => l.who === 'lucky' && ['We did not break up.', 'That was a hiatus.', 'Creative differences. Resolved.', 'Reunion tour.', 'Farewell show. Fifth one.'].includes(l.text)), { breakups, said: seen.slice(n, n + 4).map((l) => l.text) });
       check('E won on the crash the second time: GUITAR SWING kept, the dog asked about', p.snap.flags.guitarSwing === true && p.snap.vars.bestSwing > 100 && p.snap.flags.dogAsked === true && seenLine('guard', 'Hey... is that a dog?'), { best: p.snap.vars.bestSwing });
       p = await sweep('E the breach');

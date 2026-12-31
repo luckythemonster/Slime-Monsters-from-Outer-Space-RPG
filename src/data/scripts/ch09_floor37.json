@@ -75,7 +75,7 @@
     {"wait": 250},
     {"sfx": "thud_low"},
     {"wait": 900},
-    {"save": {"auto": true}},
+    {"checkpoint": true},
     {"party": {"heal": true}},
     {"sfx": "door_soft"},
     {"teleport": {"map": "ch09_office", "x": 9, "y": 11, "facing": "up"}}

@@ -82,7 +82,7 @@
     { "set": { "flags.ch08_strat": true} },
     { "refresh": true},
     { "camera": { "follow": "player" } },
-    { "save": { "auto": true} }
+    { "checkpoint": true }
   ],
 
   "ch08_save_shuttle": [

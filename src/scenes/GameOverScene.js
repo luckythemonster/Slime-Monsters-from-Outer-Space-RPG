@@ -1,9 +1,11 @@
 // GameOverScene: the `game_over` jingle (DESIGN cue list: dental_plan in minor, Dad wins) cuts the battle
-// song, then confirm (or a timeout) returns to Title.
+// song. TRY AGAIN goes back to the checkpoint (GameState.retry); TITLE leaves. With no checkpoint yet, confirm or a
+// timeout returns to Title.
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { audioCall } from '../engine/Audio.js';
-import { PIXEL_FONT, WIDTH, HEIGHT, scaleMs } from '../config.js';
+import { nextChapterEntry } from '../engine/Chapters.js';
+import { PIXEL_FONT, WIDTH, HEIGHT, FADE_MS, scaleMs } from '../config.js';
 
 const FONT = { fontFamily: PIXEL_FONT, fontSize: '8px', color: '#ffffff', resolution: 1, align: 'center' };
 
@@ -25,12 +27,25 @@ export default class GameOverScene extends Phaser.Scene {
     audioCall('playMusic', 'game_over', { fade: 0 }); // fade 0: cut whatever was still playing, start the one-shot
     audioCall('sfx', 'ko');
     services.ui.fade('in', scaleMs(300));
+    if (services.state.checkpoint) { this.time.delayedCall(scaleMs(800), () => this.ask()); return; }
     this.time.delayedCall(scaleMs(800), () => { this.ready = true; });
     this.time.delayedCall(scaleMs(6000), () => this.toTitle());
   }
 
   update() {
     if (this.ready && (services.input.justPressed('confirm') || services.input.justPressed('cancel'))) this.toTitle();
+  }
+
+  /** Nothing was saved: TRY AGAIN is the last checkpoint or page of this sitting, whichever is newer. */
+  async ask() {
+    const pick = await services.ui.menu([{ label: 'TRY AGAIN', hint: 'From just before.' }, { label: 'TITLE', hint: 'Back to your last PAGE.' }], { y: 140, cancelable: false });
+    if (this.done || !this.scene.isActive()) return;
+    if (pick !== 0) { this.toTitle(); return; }
+    this.done = true;
+    services.input.consume();
+    await services.ui.fade('out', scaleMs(FADE_MS));
+    services.state.retry();
+    this.scene.start('Explore', { chapterEntry: nextChapterEntry(services.state) || null });
   }
 
   toTitle() {

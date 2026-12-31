@@ -44,11 +44,11 @@ Totals: 11 encounters (1 tutorial, 7 hub, 3 scripted). Party levels on the criti
 ```
 TITLE ─new game─▶ pod_bay
   speaker ─▶ podSpeakerSlapped ─EJECT─▶ ejected ─▶ [Freefall] vars.billboardsTagged
-alley  ep0_crash ─▶ metPhoenix ─B-1─▶ droneDefeated, phoenixJoined ─▶ ep0_alley_manager ─▶ bajonkaMet (SAVES ON: the player picks a page; autosave 1)
+alley  ep0_crash ─▶ metPhoenix ─B-1─▶ droneDefeated, phoenixJoined ─▶ ep0_alley_manager ─▶ bajonkaMet (SAVES ON: the player picks a page; checkpoint 1)
 apartment  amp ─▶ signalSent ─[rooftops, garage_north]─▶ END PART 1 / ONE WEEK LATER
-  ─▶ weekLater, hubOpen (café, pawn, day enemies ON)  (autosave 2 on leaving the apartment)
-coffee_shop  corkboard ─▶ flyerPosted (vars.flyerText 0..2) ─▶ brianJoined ─[garage call]─▶ ryanCalled (City Sound door ON)  (autosave 2b at the end of CS-08)
-city_sound_hall  (autosave 3 on enter) ep0_ryan_arrives ─▶ ryanArrived ─▶ hasBajonka
+  ─▶ weekLater, hubOpen (café, pawn, day enemies ON)  (checkpoint 2 on leaving the apartment)
+coffee_shop  corkboard ─▶ flyerPosted (vars.flyerText 0..2) ─▶ brianJoined ─[garage call]─▶ ryanCalled (City Sound door ON)  (checkpoint 2b at the end of CS-08)
+city_sound_hall  (checkpoint 3 on enter) ep0_ryan_arrives ─▶ ryanArrived ─▶ hasBajonka
 room4  ep0_room4_setup ─B-9─▶ auditionDone, ryanJoined (contractPages = 3 + vars.saveCount) ─save─▶
   ONE MONTH LATER ─▶ monthLater ─▶ THAT SUMMER ─▶ ALMOST A YEAR LATER ─B-10─▶ pedalboardFried ─▶ THE NIGHT BEFORE THE POTATO BELT TOUR ─▶ brianQuit (−brian, +fried_pedalboard) ─▶ hasPalmersFlyer (street NIGHT; Palmer's ON)
 palmers  stage ─▶ ep0_palmers_set ─B-11─▶ eternityDone ─▶ palmers_rubble
@@ -183,7 +183,7 @@ Floor-band triggers `ep0_dad_1..4` (once each; `condition: !flags.podSpeakerSlap
 14. `sfx drone_whine`; `spawn drone sprite:drone_map 21 2`; `move drone "LLLLLLLDDD" speed:run wait:true`; `say drone` "ASSET LOCATED. INITIATING RETRIEVAL. PLEASE HOLD FOR A REPRESENTATIVE."; `emote player !`.
 15. `battle alley_drone onLose:gameover`; onWin: `despawn drone`; `spawn drone_wreck sprite:drone_wreck 14 8`; `party add phoenix` (her `onJoin` script equips Trash Bag + Hoodie); `set flags.metPhoenix, droneDefeated, phoenixJoined`.
 16. `refresh` (Phoenix is a follower, the dog is on the crate); `sfx sneeze`; `emote player !`; `move player "RRRRRRRRUUUR" band:true` to (18,6); `run ep0_alley_manager`.
-17. `say phoenix` "Come on. I've got a bin you can sleep in."; `music pothole`; **[EXT]** autosave to the active slot (`{"save":{"auto":true}}`). Phoenix trails the player from here.
+17. `say phoenix` "Come on. I've got a bin you can sleep in."; `music pothole`; **[EXT]** checkpoint to the active slot (`{"checkpoint":true}`). Phoenix trails the player from here.
 
 ### CS-04b `ep0_alley_manager` (from CS-04; or the crate, once, on an older save) — Toon 1
 Lucky talks about her, to Phoenix. Nobody asks her a question (Chapter 10 collects on that). It says what she does and never why.
@@ -210,7 +210,7 @@ Lucky talks about her, to Phoenix. Nobody asks her a question (Chapter 10 collec
 1. Phoenix on the couch (`spawn`/`move` to (3,6), `anim phoenix idle_down`). `say lucky` "Eight days." (the card said a week); `say phoenix` "Nobody came."
 2. `say lucky` "The universe is slow."
 3. `say phoenix` "The universe is a flyer at the coffee shop. I made one. Hard Luck Café. Corkboard. Go."; `give item:flyer_blank qty:1`.
-4. Leaving the apartment for the first time after this (`street_cedar` trigger at the Towers door, once, `condition: flags.weekLater`): **[EXT]** autosave 2.
+4. Leaving the apartment for the first time after this (`street_cedar` trigger at the Towers door, once, `condition: flags.weekLater`): **[EXT]** checkpoint 2.
 
 ### CS-07 `ep0_flyer` (interact, corkboard; `condition: inventory.has('flyer_blank')`) — Toon 0
 1. `say narrator` "A corkboard. Nine flyers for the same ska band."
@@ -229,14 +229,14 @@ Lucky talks about her, to Phoenix. Nobody asks her a question (Chapter 10 collec
 8. `say phoenix portrait:phoenix_deadpan` "This is the number on the flyer. My brain thinks you are a scam." `say ryan` "Drums." `say phoenix` "…City Sound, Room 4, tonight. Do you gig?" `say ryan` "I don't gig." (stage fright is the setup for Ryan's exit) `say phoenix` "It's an audition." `say ryan` "Yep." `sfx click`.
 9. `teleport coffee_shop 10 11`; `say phoenix` "He's in. City Sound, Room 4, tonight. We take the train."
 10. `say lucky` "The universe came through." `say phoenix` "He called the number on the flyer." `say lucky` "The UNIVERSE." `say phoenix` "My brain thinks he said he doesn't gig." `say lucky` "He'll be fine." `say brian portrait:brian_smug` "Is he accurate? That is all I am asking."
-11. `set flags.ryanCalled` (opens the rail exit); `music normal_music` resumes; **[EXT]** autosave (`{"save":{"auto":true}}`) so a death at the hub chokepoints resumes here, Brian in the band, instead of before the café.
+11. `set flags.ryanCalled` (opens the rail exit); `music normal_music` resumes; **[EXT]** checkpoint (`{"checkpoint":true}`) so a death at the hub chokepoints resumes here, Brian in the band, instead of before the café.
 
 ### CS-09 `ep0_ryan_arrives` (Room 3 proximity trigger, once) — Toon 0 → 1
 1. `sfx door`; `spawn ryan sprite:ryan_loaded 1 6` (the impossible stack: a 16×40 sheet, or `ryan` plus a `hardware_stack` object moved in lockstep); `move ryan "RRRRRRRRRRRRRRRRRRR" wait:true` to (20,6).
 2. `say phoenix` "My brain thinks that's structurally impossible." `say brian` "That's the drummer."
 3. Bajonka sits at (20,7) with the clipboard (`bajonka` sheet, `clipboard_sit` frame). `face ryan down`; `anim ryan ryan_nod wait:true`; `wait 400`.
 4. `camera fade out 250`; `sfx sneeze` in the dark; `sprite bajonka bajonka` (clipboard gone, `idle_down`); `setEntity room4_door sprite:soundproof_door_open`; `despawn ryan`; `camera fade in 250`.
-5. `say phoenix` "My brain has questions. My brain is choosing not to ask them."; `set flags.ryanArrived, hasBajonka`; **[EXT]** autosave 3 already happened on entering the hall; from this line the clipboard is gone from the floor.
+5. `say phoenix` "My brain has questions. My brain is choosing not to ask them."; `set flags.ryanArrived, hasBajonka`; **[EXT]** checkpoint 3 already happened on entering the hall; from this line the clipboard is gone from the floor.
 
 ### CS-10 `ep0_room4_setup` (`room4.onFirstEnter`) — Toon 1
 1. `music sticker_hallway`; `sprite player lucky_puddle`; `sprite phoenix phoenix_puddle` (relaxed, they melt).
@@ -327,7 +327,7 @@ Lucky talks about her, to Phoenix. Nobody asks her a question (Chapter 10 collec
 ### Shop and save scripts
 - `shop_cafe` (barista): `say barista` line → `shop cafe`.
 - `shop_pawn` (pawn door on the hub): `say pawnbroker portrait:pawnbroker` "Lake Street Pawn. I buy anything that isn't Vanguard. They track it." (second line after `brianQuit`: "A pedalboard that smells like oat milk? …Eleven dollars.") → `shop pawnshop`. Shop window object: "Under a tarp: a tin-can robot. NOT FOR SALE (YET)."
-- `bajonka_save` (every `save` entity): `sfx sneeze` → `say narrator` "Bajonka holds out the clipboard." → the slot prompt (INITIAL HERE? Page 1 / Page 2 / Page 3 / Decline). Saving: `inc vars.saveCount`; toast "Saved to PAGE {slot}. Bajonka sneezes."; AMP restored to max for the party. Declining: `say narrator` "The clipboard does not move."
+- `bajonka_save` (every `save` entity): `sfx sneeze` → `say narrator` "Bajonka holds out the clipboard." → the slot prompt (INITIAL HERE? Page 1 to Page 9 / Decline). Saving: `inc vars.saveCount`; toast "Saved to PAGE {slot}. Bajonka sneezes."; AMP restored to max for the party. Declining: `say narrator` "The clipboard does not move."
 
 ## Exploration & interaction
 
@@ -514,7 +514,7 @@ Keyed by encounter id in `src/engine/battle/scripts/ch01.js` using the §8 hooks
 - Tuning (simulated, no items or TUNE): The Eternity fires on round 5; a L4 Lucky ends at 2 of 46 HP, L5 at 15 of 52, L6 at 26 of 58. One Shared Aura makes any of those comfortable; a L4 party is meant to sweat. If still too hard, Backup Cop ATK 8 → 7.
 - Reward 100 XP fixed, $0 ("Nobody pays you after you level the bar"), the cop's Price-Tag Leather Jacket.
 
-**Loss handling.** `onLose: gameover` on every scripted battle that can be lost (B-1, B-9, B-11 before arming). Game Over → "CONTINUE FROM LAST INITIALED PAGE?" → Title with Continue, loading the most recent slot (an autosave or a Bajonka save, whichever is newer). The Chorus has no loss state.
+**Loss handling.** `onLose: gameover` on every scripted battle that can be lost (B-1, B-9, B-11 before arming). Game Over → [TRY AGAIN], from the newest checkpoint or Bajonka save, or [TITLE]. The Chorus has no loss state.
 
 ## Party & progression
 
@@ -959,7 +959,7 @@ Not cuttable: `title`, `battle`, `four_dollars`, `pocket`, `rhythm_achieved`. Cu
 
 `src/config.js` adds `KeyC` to `menu`, `KeyM` and `KeyF` as app-level toggles. Text speed and volumes live in the pause menu's STATUS → OPTIONS and in `smfos.settings`. Text 1 char / 30 ms; `confirm` completes the page, then advances; `?fast=1` honored everywhere (instant text, 4× transitions, 8-frame static burst).
 
-**Saving is Bajonka.** She is introduced in the alley right after the tutorial battle (CS-04b), before anything is written: the player picks the page. From there she is a `save` entity at: the alley crate, the couch arm after ONE WEEK LATER, the City Sound hallway outside Room 4 (the canonical clipboard pose), Room 4 after the audition (CS-12 `save` command), outside Palmer's on the hub at night, and the rubble (CS-17). The game also **autosaves** at four points: the end of CS-04, on leaving the apartment after ONE WEEK LATER, when Brian joins (the end of CS-08, so the café is never replayed), and on entering the City Sound hallway — so a death in the hub costs at most the hub. An autosave goes to the page this game is on, and a toast names it: "Saved to PAGE 2." The game never picks a page itself: if the player has declined every clipboard it writes nothing and says so: "Not saved. You have no PAGE. Find the dog." The clipboard's cursor starts on this game's page, else the first unsigned one, else DECLINE. Picking a page another game is on asks "WRITE OVER PAGE 1?" with the cursor on NO. Interact → `sneeze` → "Bajonka holds out the clipboard." → INITIAL HERE? with three slots, each showing chapter, location, playtime, Lucky's level and the party's portraits in a row; an empty slot reads "— unsigned —"; [Decline] → "The clipboard does not move." Saving bumps `vars.saveCount` (toast "Saved to PAGE {slot}. Bajonka sneezes."), restores AMP to max for everyone (the dog is a rest), and stores `meter` (zeroed on load). Ryan's agreement is `3 + vars.saveCount` pages, so a cautious player hands him a forty-page contract. Saves use the §6 format in `smfos.save.1..3`; Continue on the title loads the only initialed page, or, with two or more, lists all three pages (unsigned ones grayed, the cursor on the most recent) and loads the one picked (cancel returns to the title menu); Game Over reads "CONTINUE FROM LAST INITIALED PAGE?" and returns to Title with Continue enabled.
+**Saving is Bajonka.** She is introduced in the alley right after the tutorial battle (CS-04b), before anything is written: the player picks the page. From there she is a `save` entity at: the alley crate, the couch arm after ONE WEEK LATER, the City Sound hallway outside Room 4 (the canonical clipboard pose), Room 4 after the audition (CS-12 `save` command), outside Palmer's on the hub at night, and the rubble (CS-17). **The game never saves by itself.** Only the clipboard writes to a page, and the alley says so. What the script leaves on its own is a **checkpoint**, held in memory and gone when the game is closed: at the end of CS-04, on leaving the apartment after ONE WEEK LATER, when Brian joins (the end of CS-08, so the café is never replayed), and on entering the City Sound hallway, so a death in the hub costs at most the hub. A checkpoint says nothing. The clipboard's cursor starts on this game's page, else the first unsigned one, else DECLINE. Picking a page another game is on asks "WRITE OVER PAGE 1?" with the cursor on NO. Interact → `sneeze` → "Bajonka holds out the clipboard." → INITIAL HERE? with nine pages in a list that scrolls, each showing chapter, location, playtime, Lucky's level and the party's portraits in a row; an empty slot reads "— unsigned —"; [Decline] → "The clipboard does not move." Saving bumps `vars.saveCount` (toast "Saved to PAGE {slot}. Bajonka sneezes."), restores AMP to max for everyone (the dog is a rest), and stores `meter` (zeroed on load). Ryan's agreement is `3 + vars.saveCount` pages, so a cautious player hands him a forty-page contract. Saves use the §6 format in `smfos.save.1..9`; Continue on the title lists all nine pages (unsigned ones grayed, the cursor on the most recent) and loads the one picked (cancel returns to the title menu); Game Over offers [TRY AGAIN], back to the newest checkpoint or page of this sitting, and [TITLE]. Before the first checkpoint there is nothing to try again from, and it returns to the title.
 
 ## Content inventory
 
@@ -1051,7 +1051,7 @@ Everything the design needs beyond `docs/ARCHITECTURE.md` as written, consolidat
 | E10 | `say` option `collapse: true` (Dad's window collapses 56→0 px in 4 frames on the next command) and `shake: true` on `ryan_caption` | `DialogueBox` | Normal page end; no caption shake. |
 | E11 | Dad's `who: "dad"` renders the FF gradient window (`ffwin_*`), name tag VANGUARD INTERCOM; `ryan_caption` renders the inverted window at x 8..152 from y 28 with instant text | `DialogueBox` | Dad uses the flat window; captions use the flat window at the normal position with a `[ ]` text style. |
 | E12 | Camera effects `camera bend <frames>`, `camera tear <px>`, `camera mosaic <frames>` | `ExploreScene.camera` / `BattleScene` | bend → `shake 600 0.03`; tear → `shake 300 0.03`; mosaic → fade. |
-| E13 | `save` with `{"auto": true}` (autosave to the active slot, with a toast that names it) and a `prompt` string for the Bajonka clipboard title | `EventRunner` / `GameState` | No autosave before City Sound; default prompt. |
+| E13 | `{"checkpoint": true}` (remember this moment for TRY AGAIN; writes no page) and a `prompt` string for the Bajonka clipboard title | `EventRunner` / `GameState` | No checkpoint before City Sound; default prompt. |
 | E14 | Follower sprites (party members trail the leader on the map) | `Entities` / `ExploreScene` | Only the leader is drawn; cutscenes `spawn` the others where needed. |
 | E15 | `object` entities with `sprite` sheets larger than 16×16 (CRASH 64×24, KRAAANG 96×24, soundwave 256×32, billboards 96×48, kit 32×32, Eternity 64×64 in battle) and a 16×32 tall NPC | `MapLoader` / manifest | Compose from 16×16 tiles on the `deco` layer; the Eternity at 48×48. |
 | E16 | Map `onEnter` scripts with a `condition` (CS-13 on re-entering Room 4) | §5.2 | A one-tile `trigger` at the spawn point with the condition. |
@@ -1098,7 +1098,7 @@ Each contradiction between the three proposals (S = `design_systems.md`, L = `de
 
 1. **Party side.** L put the party on the left, S and F on the right. **Decision (Lucky's): the party on the stage at the top, the enemies in the audience below.** Every fight is a gig. The HUD windows stay at the bottom, under the audience, and the submenus open over the stage so the enemies stay in view.
 2. **The shared meter's name and rules.** S: a 0–100 PUNK meter with NOISE words; F: a 16-segment "Pocket gauge" filled by on-beat confirms in band fights only; L: a "POCKET gauge" filled by every party action. **Decision: one mechanic, one name — the PUNK meter** with S's fill table, costs and NOISE words. The band-fight thresholds (the tear, Ryan's Pocket form, The Eternity) are `onToon(level)` hooks on the same bar; "Pocket" survives only as Ryan's form and Sync name. F's on-beat input bonus is cut (it made the slice a rhythm game and needed sequencer-to-HUD timing); the beat lamp stays as a cosmetic, cuttable detail. S's numbers were simulated; the others were not.
-3. **Where Bajonka saves.** L: she is a save point everywhere from the alley on ("already everywhere before she's introduced"); S and F: from City Sound on; F: no autosave. **Decision (Lucky's): she saves from the alley on, and a scene there introduces her** as Lucky's dog, the manager, the save point and the battle command (CS-04b). The hallway keeps the comic's clipboard gag, for Ryan. **Autosaves** (S) stay, so a hub death does not replay the pod bay, and each one says where it went. L's `saveCount` → contract-pages gag is kept.
+3. **Where Bajonka saves.** L: she is a save point everywhere from the alley on ("already everywhere before she's introduced"); S and F: from City Sound on; F: no checkpoint. **Decision (Lucky's): she saves from the alley on, and a scene there introduces her** as Lucky's dog, the manager, the save point and the battle command (CS-04b). The hallway keeps the comic's clipboard gag, for Ryan. **Checkpoints** (S) stay, so a hub death does not replay the pod bay. **They are never written to a page (Lucky's): the game does not save by itself.** L's `saveCount` → contract-pages gag is kept.
 4. **Battle list and count.** S: 11 tuned encounters (8 street + 3 scripted); L: ~10 street fights (drones, Intern, Scooter, night cop duos) + 3; F: ~12. **Decision: S's 11**, because they were tuned by simulation against the XP table and the stat growth. L's Intern is folded into S's Demographic Analyst (same joke; F's intern art description applies); L's night cop duos are cut (cops are saved for Palmer's) in favor of S's night Analyst Duo and Goose Pair; L's night dressing is kept.
 5. **Brian's join.** L: outside the café, triggered by leaving, with a three-way flyer-text choice; S: inside the café, Brian already reading the flyer; F: Brian at a window table. **Decision: inside the café** — Phoenix's flyer goes up with L's three-way text choice, then Brian stands up from F's window table on the way out and answers by `vars.flyerText` (L's lines). The "stickers / turn the bass down / I'm not a 'man,' Brian" exchange plays once, in Room 4 at ONE MONTH LATER, where the comic has it: it needs Lucky's amp and a bass in the room. The café is only where Brian is met.
 6. **Who gets Ryan in the room.** The signal froze him. A tab from Phoenix's flyer moves him: he answers the ad himself, on the garage landline. Brian and Ryan are strangers who both answered the flyer; Brian is first, and at the audition he talks Ryan into staying because he can play (Lucky's decision). The garage cutscene map is reused; the `story_setpiece.md` Subaru road trip and `story_structure.md` text message are not.

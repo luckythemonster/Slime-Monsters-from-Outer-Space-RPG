@@ -122,6 +122,7 @@ async function main() {
     const s = window.__slime.game.scene.getScene('Intermission');
     return s && window.__slime.game.scene.isActive('Intermission') ? { part: s.part, elapsed: Math.round(s.elapsed), row: s.rowText, waiting: !!s.waiting } : null;
   });
+  const held = () => ev(() => JSON.parse(window.__slime.state.checkpoint));
   const save1 = () => ev(() => JSON.parse(localStorage.getItem('smfos.save.1')));
   /** Stand where you are until the floor goes the other way, and until whatever that started is over. */
   const waitForNote = async (label) => {
@@ -255,7 +256,7 @@ async function main() {
     p = await interact(6, 16, 'the pod rack');
     p = await interact(11, 13, 'the water tank', { settle: false });
     await drive('the duel', (q) => q.scene === 'Battle' && !!q.battle, { predFirst: true });
-    check('5 the roof is saved before the count is up', (await save1()).flags.ch06_onRoof === true, null);
+    check('5 the roof is a checkpoint before the count is up, and writes no page', (await save1()).flags.ch06_onRoof !== true && (await held()).flags.ch06_onRoof === true, null);
 
     // ==== CS6-06: the Sludge Duel =============================================================================
     const bars = [];
@@ -270,8 +271,8 @@ async function main() {
     let i6 = null;
     for (let i = 0; i < 200 && !(i6 && i6.part === 'card' && i6.waiting); i++) { i6 = await inter(); await sleep(20); }
     check('7 PLEASE TURN THE CARTRIDGE OVER, and it waits', i6 && i6.part === 'card', i6);
-    const mid = await save1();
-    check('7 the page was initialed in the dark: disc 2, and the money is in the van', mid.flags.disc2 === true && mid.map === 'ch06_asteroid' && mid.vars.resumeAt === 'ch06_card' && mid.vars.ch06_vanMoney === mid.money && mid.money > 0, { map: mid.map, money: mid.money, r: mid.vars.resumeAt });
+    const mid = await held();
+    check('7 the checkpoint in the dark: disc 2, and the money is in the van', mid.flags.disc2 === true && mid.map === 'ch06_asteroid' && mid.vars.resumeAt === 'ch06_card' && mid.vars.ch06_vanMoney === mid.money && mid.money > 0, { map: mid.map, money: mid.money, r: mid.vars.resumeAt });
     check('7 everybody has what they had on', mid.party.find((m) => m.id === 'lucky').equip.instrument === null && !mid.inventory.some((e) => ['price_tag_jacket', 'hoodie', 'poncho', 'folding_table', 'fried_pedalboard'].includes(e.id)) && has(mid, 'tinny_ride_cymbal') && mid.party.find((m) => m.id === 'phoenix').equip.instrument === 'synth', { p: mid.party.map((m) => [m.id, m.equip]), inv: mid.inventory.map((e) => e.id) });
     await d.shot('ch6_34_card', { freeze: false });
     await press('confirm');

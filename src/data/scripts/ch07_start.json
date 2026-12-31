@@ -47,7 +47,7 @@
     { "set": { "flags.ch07_meanwhile": true} },
     { "camera": { "follow": "player" } },
     { "refresh": true},
-    { "save": { "auto": true} }
+    { "checkpoint": true }
   ],
 
   "ch07_void": [

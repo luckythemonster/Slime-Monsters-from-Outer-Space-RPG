@@ -86,7 +86,7 @@
     { "say": "Is he accurate? That is all I am asking.", "who": "brian", "portrait": "brian_smug" },
     { "set": { "flags.ryanCalled": true, "flags.brianCalledRyan": true } },
     { "music": "normal_music" },
-    { "save": { "auto": true } }
+    { "checkpoint": true }
   ],
 
   "npc_cafe_corkboard": [

@@ -135,7 +135,7 @@
   ],
 
   "ch02_title": [
-    { "save": { "auto": true } },
+    { "checkpoint": true },
     { "set": { "flags.vanBoarded": true } },
     { "camera": { "fade": "out", "ms": 250 } },
     { "setEntity": { "id": "player", "visible": false } },

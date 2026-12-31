@@ -19,7 +19,7 @@
     { "say": "Sticky takes his sticks out. He looks at Kurt. He puts them away again.", "who": "narrator", "box": "bottom" },
     { "if": "inventory.has('mystery_7inch')", "then": [ { "set": { "flags.ch08_hasRecord": true} } ] },
     { "set": { "vars.resumeAt": "ch08_retry" } },
-    { "save": { "auto": true} },
+    { "checkpoint": true },
     { "run": "ch08_duel_go" }
   ],
 
@@ -100,7 +100,7 @@
     { "sfx": "thud" },
     { "camera": { "fade": "in", "ms": 500} },
     { "say": "He kneels, and puts one hand flat on the ground.", "who": "narrator", "box": "bottom" },
-    { "save": { "auto": true} }
+    { "checkpoint": true }
   ],
 
   "ch08_on_board": [

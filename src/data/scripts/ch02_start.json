@@ -34,6 +34,6 @@
     { "move": { "who": "phoenix", "path": "DDRRRRRRRRD" } },
     { "face": { "who": "phoenix", "dir": "right" } },
     { "despawn": "phoenix" },
-    { "save": { "auto": true } }
+    { "checkpoint": true }
   ]
 }

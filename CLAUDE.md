@@ -142,10 +142,10 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   walked in at 1 HP and could be wiped before anyone got a turn. It now walks in at full HP and drops to 1 HP at the first command
   window. If it fails again it is something new. Do not delete the check. The same section could also miss
   its one tap onto the stage before THE SET. It now taps until the step is taken.
-- `tests/chapter2_wrong.mjs` section E used to time out now and then on "game over → CONTINUE → the breach autosave
+- `tests/chapter2_wrong.mjs` section E used to time out now and then on "game over → TRY AGAIN → the breach
   → the boss again → load out". When the off-the-crash Riot Solo is won, the section sets up a 1 HP band and loses
-  the boss on purpose, and the breach autosave kept that 1 HP for the unseeded retry. The band now rests in that save
-  before CONTINUE. If the section times out again it is something new. Do not delete the check.
+  the boss on purpose, and the breach checkpoint kept that 1 HP for the unseeded retry. The band now rests in that checkpoint
+  before TRY AGAIN. If the section times out again it is something new. Do not delete the check.
 - `tests/chapter2.mjs` hit a game over once in "Bajonka on the landing: step", then passed on the rerun. The
   trench fights had left Diego and Warner down, and the duster caught the band on the ramp before it reached the
   save point. The fights use an unseeded RNG. If it recurs, seed the trench fights or have the test heal before
@@ -180,3 +180,11 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   dropped), then passed alone and in a full run. If it recurs, press until a card is picked. Do not delete the check.
 - `tests/chapter1_wrong.mjs` section S7 timed out once on "THE SET lost" with three suites running, the band idle beside the stage, then passed alone
   (`WRONG_ONLY="S7 scripted battles"`). If it recurs, tap more than five times. Do not delete the check.
+- `tests/chapter6_wrong.mjs` section C missed "everybody went down and nobody lost" twice, with other suites running, then passed three times
+  (`CH6W_ONLY=C`). Whether the whole band is down at the same moment hangs on an unseeded RNG. If it recurs, seed the duel. Do not delete
+  the check.
+- `tests/chapter4_wrong.mjs` section K timed out once on "K then on the lurch, to the thumb" with three suites running: the band home that
+  night, a script still running and nothing on screen. It passed alone (`CH4W_ONLY=K`), and the night scene played ten times in a row without
+  a stall. If it recurs, log which command the runner is on. Do not delete the check.
+- `tests/chapter7.mjs` hit a game over once in "to the suit: step", in a field fight with an unseeded RNG and three suites running. If it
+  recurs, seed the fights or heal before the walk. Do not delete the check.
