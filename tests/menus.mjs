@@ -8,6 +8,7 @@
 //   D. Riffs: left and right change the member, and each member's row is remembered.
 //   E. Equip: the numbers show what a piece would do; after equipping the cursor is still on the slot.
 //   O. Optimize: the row shows what it would do, one press does it, and the row goes gray. The one under the band does everybody.
+//   R. The band's order: right goes to the band window, two members trade places on the map and in the save, Lucky in front.
 //   F. Practice opens where it was left. Status turns with left and right. Options: left and right change a value in place. Quit, then [Keep playing].
 //   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
 //      group; WARP comes back to the last map.
@@ -195,6 +196,49 @@ async function main() {
     check('O the Fried Pedalboard is still in the bag', p.inv.fried_pedalboard >= 1, p.inv);
     await shot('menus_optimize_all_done');
     await key('KeyX');
+
+    // ---- R: the band's order ----
+    const line = () => page.evaluate(() => {
+      const ex = window.__slime.game.scene.getScene('Explore');
+      return { front: ex.player.sheet, line: ex.followers.map((f) => f.memberId), at: ex.followers.map((f) => `${f.tileX},${f.tileY}`) };
+    });
+    const ids = (q) => q.party.map((m) => m.id);
+    p = await until('the main list', (q) => q.top && q.top.type === 'menu' && q.top.labels.includes('Equip'));
+    const rowWas = p.on;
+    const bandWas = ids(p);
+    const lineWas = await line();
+    const names = await page.evaluate(() => window.__slime.state.party.members.map((m) => window.__slime.state.party.def(m.id).name));
+    await key('ArrowRight');
+    p = await until('the band window', (q) => q.top && q.top.type === 'menu' && q.top.state === 'open' && q.top.labels.join() === names.join());
+    check('R right goes to the band, and says who walks in front', p.on === names[0] && /Lucky walks in front/.test(p.hint), [p.on, p.hint]);
+    await key('KeyZ');
+    p = await until('who trades', (q) => q.top && q.top.state === 'open' && /trades places with/.test(q.hint || ''));
+    p = await key('ArrowDown');
+    await shot('menus_band_order');
+    p = await key('KeyZ');
+    p = await until('traded', (q) => q.top && q.top.state === 'open' && /traded places/.test(q.hint || ''));
+    check('R the first two trade places, the cursor still on the second row', ids(p).join() === [bandWas[1], bandWas[0], ...bandWas.slice(2)].join() && p.top.selected === 1, [ids(p), p.top]);
+    p = await to(names[names.length - 1]);
+    await key('KeyZ');
+    await until('who trades again', (q) => q.top && q.top.state === 'open' && /trades places with/.test(q.hint || ''));
+    p = await key('KeyX');
+    p = await until('let go', (q) => q.top && q.top.state === 'open' && /^Move/.test(q.hint || ''));
+    check('R cancel lets go of them, and nobody moved', p.on === names[names.length - 1] && ids(p)[1] === bandWas[0], [p.on, ids(p)]);
+    const mid = p.top.labels.find((l, i) => i !== 1 && i !== p.top.labels.length - 1);
+    await key('KeyZ');
+    await until('who trades a third time', (q) => q.top && q.top.state === 'open' && /trades places with/.test(q.hint || ''));
+    await pick(mid);
+    p = await until('traded again', (q) => q.top && q.top.state === 'open' && /traded places/.test(q.hint || ''));
+    const bandNow = ids(p);
+    let now = await line();
+    check('R the line follows in the new order, on the tiles it stood on, and Lucky is in front', now.line.join() === bandNow.filter((i) => i !== 'lucky').join() && now.line.join() !== lineWas.line.join() && now.at.join() === lineWas.at.join() && now.front === lineWas.front, [lineWas, now, bandNow]);
+    await key('ArrowLeft');
+    p = await until('the main list again', (q) => q.top && q.top.labels && q.top.labels.includes('Equip') && q.top.state === 'open');
+    check('R left goes back to the row it was on', p.on === rowWas, p.on);
+    const saved = await page.evaluate(() => window.__slime.state.toJSON().party.map((m) => m.id));
+    check('R the order is in the save', saved.join() === bandNow.join(), saved);
+    // Back the way it was, for the sections after this one.
+    await page.evaluate((order) => { const s = window.__slime; s.state.party.members.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); s.game.scene.getScene('Explore').reorderFollowers(); }, bandWas);
 
     // ---- F: Status, Options, Quit ----
     await pick('Status');

@@ -4,7 +4,8 @@
 //
 // The pause menu and the debug menu are built from it with a few more options (docs/ARCHITECTURE.md section 12.2):
 // `memory` (the cursor comes back to the row it left), `rows` (a list longer than its window scrolls), `keep` (a list
-// stays on screen under the one it opened), `pin` (the first rows stay put while the rest scroll), `title`, `hintBox`, `note`, `sides` and `onMove`.
+// stays on screen under the one it opened), `pin` (the first rows stay put while the rest scroll), `title`, `hintBox`, `note`, `sides`,
+// `onMove` and `bare` (only the cursor is drawn: the rows are already on screen, in a pane).
 //
 // A list always fits on the screen. One that is too tall for it, with its hint, shows as many rows as there is room for
 // and scrolls, with nothing asked for (`_fit`).
@@ -34,7 +35,7 @@ export default class ListMenu {
    *   `group` (left and right jump from group to group in a list that scrolls)
    * @param {{x?:number,y?:number,width?:number,columns?:number,cancelable?:boolean,cancelIndex?:number,selected?:number,anchor?:'center'|'bottom-right',
    *   height?:number,rows?:number,pin?:number,title?:string,tag?:string,memory?:{id?:any,index?:number,top?:number},keep?:string,instant?:boolean,
-   *   hintBox?:{x:number,y:number,w:number,h:number},note?:string,sides?:boolean,onMove?:(index:number)=>void,depth?:number}} [opts]
+   *   hintBox?:{x:number,y:number,w:number,h:number},note?:string,sides?:boolean,onMove?:(index:number)=>void,depth?:number,bare?:boolean}} [opts]
    */
   constructor(ui, items, opts = {}) {
     this.ui = ui;
@@ -59,6 +60,7 @@ export default class ListMenu {
     this.instant = !!opts.instant;
     this.note = opts.note || '';
     this.sides = !!opts.sides;
+    this.bare = !!opts.bare;
     this.onMove = typeof opts.onMove === 'function' ? opts.onMove : null;
     // Rows on screen at once. Without `rows` the window is as tall as the list.
     this.visible = Math.max(1, Math.min(this.rows, (opts.rows | 0) || this.rows));
@@ -187,6 +189,7 @@ export default class ListMenu {
     this.win = new Window(ui, this.x, this.y, this.w, this.h, { depth: this.depth });
     await this.win.open(ui.textInstant || this.instant);
     if (this.state !== 'opening') return;
+    if (this.bare) this.win.setVisible(false);
     // The list this one replaces (the same page, opened again) goes away now, not a frame before.
     if (this.keep) ui.releaseKept(this.keep);
     const colW = this.cols > 1 ? Math.floor((this.w - PAD * 2 - (this.cols - 1) * COL_GAP) / this.cols) : this.w - PAD * 2;
@@ -271,6 +274,7 @@ export default class ListMenu {
         this.pips.push(ui.add.rectangle(lx + this.maxLen * CHAR_W + PIP.gap + n * PIP.pitch, ly + 1, PIP.w, PIP.h, PIP.color, 1).setOrigin(0, 0).setDepth(this.depth + 2));
       }
     }
+    if (this.bare) for (const o of [...this.labels, ...this.values, ...this.pips]) o.setVisible(false);
     if (this.upMark) this.upMark.setVisible(this.top > 0);
     if (this.downMark) this.downMark.setVisible(this.top + this.visible < this.rows);
   }

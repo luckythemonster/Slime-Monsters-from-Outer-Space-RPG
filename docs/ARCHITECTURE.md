@@ -460,7 +460,7 @@ Chapter 8 adds these.
 
 | Command | Meaning |
 |---|---|
-| `{"leader": "diego"}` / `{"leader": null}` | That member walks in front from here on (`vars.leader`, in the save), and everybody else follows in party order. `null` puts the first member back. A script's `who` finds a member by id, in front or behind. |
+| `{"leader": "diego"}` / `{"leader": null}` | That member walks in front from here on (`vars.leader`, in the save), and everybody else follows in party order. `null` puts Lucky back. A script's `who` finds a member by id, in front or behind. |
 | `{"passing": {"sprite": "obj_garage", "ms": 7000}}` | Something goes by overhead, going north, on a map with a `slowBeat`. |
 | `{"newsreel": {"shot": ..., "with": [{ "id", "sprite", "x", "y" }]}}` | `with` puts entities into a shot, the way `without` takes them out. |
 
@@ -1242,8 +1242,15 @@ save that holds everything and measures it: a new page goes in there. The pause 
 | `title`, `tag` | A title line, and small type at its right end. A list that scrolls adds its place (`43/60`). |
 | `hintBox`, `note` | Where the hint window goes, and a green line that holds it until the cursor moves (what just happened). |
 | `sides: true` | Left and right answer the menu with `SIDE.LEFT` or `SIDE.RIGHT` (`ui/theme.js`). |
+| `bare: true` | Only the cursor and the hint are drawn. The rows are already on screen in a pane, `rowH` apart. |
 | `onMove(i)` | Runs whenever the cursor lands on a row, the first one included. |
 | `height`, `depth`, `instant` | A fixed height, a render depth, no unfold animation. |
+
+**The band's order.** Left or right from the pause menu's main list goes to the band window (`MenuScene.arrange`): pick two
+members and `Party.swap` trades their places. The order is `party.members`, so it is in the save. The line behind the leader
+(`ExploreScene.reorderFollowers`), the marks on stage, the battle HUD and every list of the band read it. It does not decide who
+walks in front: `leaderOf` is Lucky unless `vars.leader` says otherwise, because cutscenes are blocked with Lucky as `player`.
+It does not decide turns either (SPD does). Never read `members[0]` as Lucky. Somebody who joins goes to the end.
 
 **OPTIMIZE** (`src/engine/Optimize.js`) is the last row of the EQUIP page's slots (that member) and of its band list (everyone
 with `earnsChops`; a guest leaves with whatever they have on, so the band's OPTIMIZE gives them nothing). `optimizePlan(state,

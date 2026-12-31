@@ -13,13 +13,14 @@
 // equipment.json shape: { "beatup_guitar": { "name", "slot", "bonus": { atk: 3 }, "price" } }
 
 /**
- * Who walks in front. The first member, unless the story has put somebody else there (`vars.leader`, set by the script
- * command `{"leader": "diego"}`). The band's own order does not change: menus and battles never read this.
+ * Who walks in front: Lucky, unless the story has put somebody else there (`vars.leader`, set by the script command
+ * `{"leader": "diego"}`). The band's own order is the player's (`Party.swap`) and does not decide this: every cutscene
+ * is blocked with Lucky where the player stands. Without Lucky it is the first member.
  */
 export function leaderOf(state) {
   const list = (state && state.party && state.party.members) || [];
   const id = state && state.vars && state.vars.leader;
-  return (id && list.find((m) => m.id === id)) || list[0] || null;
+  return (id && list.find((m) => m.id === id)) || list.find((m) => m.id === 'lucky') || list[0] || null;
 }
 
 /** Every character stat; the one list the battle bridge (battle/setup.js) and the menus share. */
@@ -158,6 +159,19 @@ export class Party {
     const i = this.members.findIndex((m) => m.id === id);
     if (i < 0) return false;
     this.members.splice(i, 1);
+    return true;
+  }
+
+  /**
+   * Two members trade places in the band's order (the pause menu's band window). The order is the save's: the line
+   * behind the leader, the marks on stage and every list of the band read it.
+   * @returns {boolean} true when the order changed
+   */
+  swap(a, b) {
+    const i = this.members.findIndex((m) => m.id === a);
+    const j = this.members.findIndex((m) => m.id === b);
+    if (i < 0 || j < 0 || i === j) return false;
+    [this.members[i], this.members[j]] = [this.members[j], this.members[i]];
     return true;
   }
 
