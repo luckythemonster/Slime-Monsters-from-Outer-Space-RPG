@@ -7,6 +7,7 @@
     { "deadline": null},
     { "teleport": { "map": "ch06_asteroid", "x": 12, "y": 8, "facing": "down", "fade": false} },
     { "checkpoint": true },
+    { "hold": true },
     { "scene": "intermission" },
     { "run": "ch06_debris" }
   ],
@@ -21,6 +22,7 @@
   "ch06_debris": [
     { "camera": { "fade": "out", "ms": 1} },
     { "set": { "vars.resumeAt": null, "vars.ch06_looked": 0} },
+    { "hold": false },
     { "teleport": { "map": "ch06_drift", "x": 0, "y": 0, "facing": "down", "fade": false} },
     { "setEntity": { "id": "player", "visible": false} },
     { "camera": { "fade": "in", "ms": 900} },

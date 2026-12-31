@@ -5,8 +5,8 @@
 //   the card   PLEASE TURN THE CARTRIDGE OVER. It waits for CONFIRM, and then it turns, in four frames.
 //   the row    the page the band is saved on, as the clipboard draws it. Its first six letters are typed over.
 //
-// `{"scene": "intermission", "data": {"from": "card"}}` opens on the card: a save made in the dark continues there.
-// ?fast=1 shortens the dark. The collision and the autosave are the script's, before this opens.
+// `{"scene": "intermission", "data": {"from": "card"}}` opens on the card: a game quit in the dark continues there.
+// ?fast=1 shortens the dark. The collision, the checkpoint and the held place are the script's, before this opens.
 import Phaser from 'phaser';
 import { services } from '../engine/services.js';
 import { audioCall } from '../engine/Audio.js';

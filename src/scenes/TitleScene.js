@@ -5,7 +5,7 @@ import { markReady } from '../engine/Debug.js';
 import { audioCall } from '../engine/Audio.js';
 import { nextChapterEntry } from '../engine/Chapters.js';
 import { runOptions } from '../ui/Options.js';
-import { slotRows } from '../engine/SaveSlots.js';
+import { heldRow, slotRows } from '../engine/SaveSlots.js';
 import { latestPhoto } from '../engine/Photos.js';
 import { stickyOnKit } from '../engine/FourTrack.js';
 import { runFourTrack, tapeRows } from '../ui/FourTrack.js';
@@ -101,18 +101,24 @@ export default class TitleScene extends Phaser.Scene {
 
   /**
    * The page CONTINUE loads: a list of every page, unsigned ones grayed, the cursor on the most recent. `?slot=N` skips
-   * the list. Returns 0 on cancel.
+   * the list. A game quit during the INTERMISSION is a row above the pages, and the cursor is on it. Returns 0 on
+   * cancel, 'held' for that row.
    * @param {number} latest the most recently initialed page
    */
   async pickSlot(latest) {
     const state = services.state;
     if (PARAMS.slot) return latest;
-    const rows = slotRows(state, { disableEmpty: true });
+    const held = heldRow(state);
+    const rows = [...(held ? [held] : []), ...slotRows(state, { disableEmpty: true })];
+    const first = held ? 1 : 0; // the row page 1 is on
+    const at = held ? 0 : latest - 1;
     const print = (i) => services.ui.slotPhoto((rows[i] && rows[i].photo) || null);
-    print(latest - 1);
-    const idx = await services.ui.menu(rows, { x: 8, y: 112, width: 240, rows: 5, cancelable: true, selected: latest - 1, onMove: print });
+    print(at);
+    const idx = await services.ui.menu(rows, { x: 8, y: 112, width: 240, rows: 5, cancelable: true, selected: at, onMove: print });
     print(-1);
-    return idx >= 0 && idx < SAVE_SLOTS && state.hasSave(idx + 1) ? idx + 1 : 0;
+    if (held && idx === 0) return 'held';
+    const slot = idx - first + 1;
+    return idx >= 0 && slot <= SAVE_SLOTS && state.hasSave(slot) ? slot : 0;
   }
 
   /**
@@ -159,8 +165,8 @@ export default class TitleScene extends Phaser.Scene {
     const state = services.state;
     while (!this.closed) {
       const slot = this.continueSlot();
-      const hasSave = slot > 0;
-      const ahead = hasSave ? state.peekSave(slot)?.ahead : null; // a finished chapter: say what CONTINUE opens
+      const hasSave = slot > 0 || (!PARAMS.slot && !!state.peekHeld());
+      const ahead = slot > 0 ? state.peekSave(slot)?.ahead : null; // a finished chapter: say what CONTINUE opens
       // Both rows carry a hint so the hint window under the menu is never blank.
       const items = [{ label: 'New Game', hint: 'Chapter 1: Coagulation' }, { label: 'Continue', disabled: !hasSave, hint: !hasSave ? 'No save' : ahead ? `Chapter ${ahead.n}: ${ahead.title}` : 'Pick a page.' }, { label: 'Options', hint: 'Timing, volume, text.' }, { label: 'Four-Track', hint: 'Write a song. Four voices.' },
         ...(services.settings && services.settings.jukebox ? [{ label: 'JUKEBOX', hint: 'What this machine has heard.' }] : [])];
@@ -178,7 +184,7 @@ export default class TitleScene extends Phaser.Scene {
       if (this.closed) return;
       if (!pick) continue; // cancel: back to the title menu
       // A save that finished its chapter does not resume in the rubble: it starts the next chapter's entry script.
-      state.load(pick);
+      if (pick === 'held') state.loadHeld(); else state.load(pick);
       await this.startExplore(nextChapterEntry(state));
       return;
     }

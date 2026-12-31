@@ -29,7 +29,7 @@ import { PARAMS, SAVE_SLOTS, scaleMs } from '../config.js';
 export const COMMANDS = new Set([
   'say', 'choice', 'if', 'set', 'inc', 'give', 'take', 'party', 'move', 'face', 'teleport',
   'spawn', 'despawn', 'sprite', 'anim', 'emote', 'camera', 'wait', 'caption', 'music', 'sfx',
-  'battle', 'scene', 'save', 'checkpoint', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
+  'battle', 'scene', 'save', 'checkpoint', 'hold', 'shop', 'run', 'label', 'goto', 'end', 'setEntity', 'gameover',
   'insert', 'title', 'card', 'moneyTick', 'word', 'toast', 'practice', 'drop', 'blackout',
   'deadline', 'noise', 'fieldStatus', 'pickup', 'drill', 'refresh', 'commandWindow', 'lean',
   'photo', 'lyric', 'nextChapter', 'crate', 'setlist', 'term', 'newsreel', 'clause', 'weld',
@@ -1190,6 +1190,9 @@ export class EventRunner {
     this.state.set('vars.lastCheckpoint', this.state.map);
     this.state.markCheckpoint();
   }
+
+  /** {"hold": true}: keep the player's place outside the pages while the INTERMISSION runs. {"hold": false} lets it go. */
+  cmd_hold(arg) { if (arg) this.state.hold(); else this.state.letGo(); }
 
   /** One menu row per save page (slot) for the clipboard prompt (SaveSlots.js). */
   slotRows() { return slotRows(this.state); }
