@@ -11,7 +11,7 @@
 // EXPLORE_KEEP_DIST=1 to reuse dist/ from a previous build.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -265,6 +265,47 @@ async function main() {
     check('cutscene: give/take item', (cut.inventory.find((e) => e.id === 'coffee') || {}).qty === 1, cut.inventory);
     check('cutscene: despawned ryan', !(cut.entities || []).some((e) => e.id === 'ryan'), cut.entities);
 
+    // --- a wait always ends (a scene that waits on something cut short stands still for good) --------
+    const waits = await ev(async () => {
+      const ex = window.__slime.explore();
+      const p = ex.player;
+      const ends = (promise) => Promise.race([promise.then(() => true), new Promise((r) => setTimeout(() => r(false), 3000))]);
+      const oneShot = Object.values(ex.anims.anims.entries).find((a) => a.repeat === 0 && a.key.startsWith('lucky_') && a.duration > 200);
+      const out = { anim: oneShot && oneShot.key };
+      const first = p.showEmote('...', 60000);
+      const second = p.showEmote('!', 50);
+      out.emoteReplaced = await ends(first);
+      out.emotePlayed = await ends(second);
+      out.emoteGone = p.emoteObj === null;
+      const cut = p.playAnim(out.anim, { wait: true });
+      p.playIdle();
+      out.animCut = await ends(cut);
+      out.animPlayed = await ends(p.playAnim(out.anim, { wait: true }));
+      p.playIdle();
+      out.listeners = p.listenerCount('animationstop') + p.listenerCount('animationstart');
+      ex.spawnEntity({ id: 'wait_probe', type: 'npc', sprite: 'lucky', x: 3, y: 3 });
+      const npc = ex.entities.get('wait_probe');
+      const bubble = npc.showEmote('!', 60000);
+      const act = npc.playAnim(out.anim, { wait: true });
+      ex.despawnEntity('wait_probe');
+      out.emoteDespawned = await ends(bubble);
+      out.animDespawned = await ends(act);
+      // The machine's clock goes back an hour in the middle of a tween.
+      const real = Date.now;
+      try {
+        const moved = new Promise((r) => ex.tweens.add({ targets: { v: 0 }, v: 1, duration: 300, onComplete: r }));
+        await new Promise((r) => setTimeout(r, 60));
+        Date.now = () => real.call(Date) - 3_600_000;
+        out.clockBack = await ends(moved);
+      } finally { Date.now = real; }
+      out.clockForward = await ends(new Promise((r) => ex.tweens.add({ targets: { v: 0 }, v: 1, duration: 100, onComplete: r })));
+      return out;
+    });
+    check('waits: an emote cut short by another one ends', waits.emoteReplaced && waits.emotePlayed && waits.emoteGone, waits);
+    check('waits: an animation cut short ends, and one left alone plays out', waits.animCut && waits.animPlayed && waits.listeners === 0, waits);
+    check('waits: an entity taken off the map ends its emote and its animation', waits.emoteDespawned && waits.animDespawned, waits);
+    check('waits: tweens carry on when the clock is set back', waits.clockBack && waits.clockForward, waits);
+
     // --- pause menu (autoAdvance off: the UI would otherwise auto-pick every menu entry) ---------
     await ev(() => window.__slime.autoAdvance(false));
     const pizzaBefore = ((await snap()).inventory.find((e) => e.id === 'pizza_slice') || { qty: 0 }).qty;
@@ -302,6 +343,29 @@ async function main() {
     check('load restores the saved snapshot', pick(a) === pick(b), { a: pick(a), b: pick(b) });
     check('scene is Explore after load', (await scene()) === 'Explore', await scene());
     await shot('explore_loaded');
+
+    // --- a load that lands on the line after a game over -----------------------------------------
+    // The old run was still waiting on that line. It must not go on and start the new map's enter script beside the new run.
+    const start4 = JSON.parse(readFileSync(path.join(ROOT, 'tests/fixtures/ch04_start.json'), 'utf8'));
+    await ev(async (o) => {
+      window.__slime.autoAdvance(false);
+      window.__slime.services.settings.noteBreakup();
+      await window.__slime.loadSave(o);
+    }, { ...start4, map: 'dev_alley', x: 3, y: 3 });
+    await waitFn(() => { const u = window.__slime.services.ui.debugState(); return u.top && u.top.type === 'say'; });
+    const line = await ev(() => window.__slime.services.ui.debugState().top.text);
+    check('breakup: the line after a game over is up', /break up/.test(line), line);
+    await ev(async (o) => {
+      const ex = window.__slime.explore();
+      window.__enters = 0;
+      const enterMap = ex.enterMap;
+      ex.enterMap = function (...a) { window.__enters += 1; return enterMap.apply(this, a); };
+      await window.__slime.loadSave(o);
+    }, { ...start4, map: 'dev_street', x: 5, y: 7 });
+    await waitFn(() => window.__enters > 0 && window.__slime.idle());
+    await page.waitForTimeout(500);
+    const enters = await ev(() => { delete window.__slime.explore().enterMap; return window.__enters; });
+    check('a load over that line enters the new map once', enters === 1, enters);
 
     const lastErrors = await ev(() => window.__slime.lastErrors);
     check('__slime.lastErrors is empty', Array.isArray(lastErrors) && lastErrors.length === 0, lastErrors);

@@ -131,7 +131,8 @@ export function probeFn() {
   const ex = s.explore ? s.explore() : null;
   const out = {
     scene, idle: s.idle(), snap, ui: sv.ui ? sv.ui.debugState() : null,
-    runner: !!(ex && ex.runner && ex.runner.running), lock: ex ? ex.lockCount : 0, transitioning: !!(ex && ex.transitioning),
+    runner: !!(ex && ex.runner && ex.runner.running), at: ex && ex.runner && ex.runner.running && ex.runner.at ? `${ex.runner.at.script} [${ex.runner.at.i}] ${JSON.stringify(ex.runner.at.cmd).slice(0, 160)}` : null,
+    lock: ex ? ex.lockCount : 0, transitioning: !!(ex && ex.transitioning),
     player: null, entities: [], followers: [], battle: null, slot: s.state ? s.state.slot : null,
     uiBusy: !!(sv.ui && sv.ui.isBusy()), uiKinds: sv.ui ? sv.ui.debugState().kinds : [], moving: !!(ex && ex.player && ex.player.moving),
     music: sv.audio ? (sv.audio.currentMusic ?? null) : null, deadline: ex && ex.deadline ? ex.deadline.text.text : null,
@@ -582,7 +583,7 @@ export function makeDriver(game, { defaultPick, makePlan, wants = [], notes = []
       if (pred(p)) return p;
       await sleep(POLL_MS);
     }
-    const st = last ? { scene: last.scene, map: last.snap.map, x: last.player && last.player.x, y: last.player && last.player.y, idle: last.idle, uiBusy: last.uiBusy, uiKinds: last.uiKinds, ui: last.ui && last.ui.top, battle: last.battle && { id: last.battle.id, round: last.battle.round, menu: last.battle.menu, timed: last.battle.timed }, runner: last.runner, lock: last.lock, transitioning: last.transitioning, moving: last.moving } : null;
+    const st = last ? { scene: last.scene, map: last.snap.map, x: last.player && last.player.x, y: last.player && last.player.y, idle: last.idle, uiBusy: last.uiBusy, uiKinds: last.uiKinds, ui: last.ui && last.ui.top, battle: last.battle && { id: last.battle.id, round: last.battle.round, menu: last.battle.menu, timed: last.battle.timed }, runner: last.runner, at: last.at, lock: last.lock, transitioning: last.transitioning, moving: last.moving } : null;
     throw new Error(`timeout waiting for ${label}; state=${JSON.stringify(st)}`);
   };
   const driveIdle = (label, opts) => drive(label, idleOnMap, opts);

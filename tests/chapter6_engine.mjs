@@ -233,8 +233,8 @@ async function main() {
       await ev((o) => { localStorage.setItem('smfos.save.1', window.__slime.state.checkpoint); localStorage.setItem('smfos.save.2', JSON.stringify(o)); }, START);
       const p = await d.boot();
       check('D quit, and back at the title', p.scene === 'Title', p.scene);
-      let row = null;
-      await drive('D CONTINUE -> the card', (q) => { const t = q.ui && q.ui.top; if (t && t.type === 'menu' && /CH6/.test((t.labels || [])[0] || '')) row = t.labels.slice(0, 2); return q.scene === 'Intermission'; }, { predFirst: true });
+      let row = null; // the pages; the INTERMISSION that was still on has a row of its own above them
+      await drive('D CONTINUE -> the card', (q) => { const t = q.ui && q.ui.top; const pages = t && t.type === 'menu' ? (t.labels || []).filter((l) => !/^INTERMISSION/.test(l)) : []; if (/CH6/.test(pages[0] || '')) row = pages.slice(0, 2); return q.scene === 'Intermission'; }, { predFirst: true });
       check('D the page on the title already says DISC 2, and the other one does not', !!row && /^DISC 2 {2}CH6/.test(row[0]) && /^PAGE 2 {2}CH5/.test(row[1]), row);
       const b = await until('D the card', (q) => q.part === 'card' && q.waiting);
       check('D CONTINUE opens on the card', b.part === 'card', b.part);
