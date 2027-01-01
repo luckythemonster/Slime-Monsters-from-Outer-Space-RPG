@@ -178,8 +178,9 @@ tall. All three eyes show.
   hall and the living room Diego and Phoenix are talking, in boxes that open and close by themselves while the player
   keeps moving (`live`, under Engine extensions). Some of the floor can only be crossed under a box. The first time
   Lucky is under one, a small line drawn above it: "It's nice under here." *(new, brief)*
-- **After the audit** the puddle is a field verb, PUDDLE, Lucky's story node in SLIME. Confirm facing a gap: [Pour].
-  Confirm on open floor: Lucky stands back up. It opens the downstairs door and it gets Lucky under the furniture. In
+- **After the audit** the puddle is a field verb, PUDDLE, Lucky's story node in SLIME. Confirm facing a gap always asks: [Pour]
+  or [Leave it], or [Look] or [Pour] where there is something to look at. A tip says how to stand up. Confirm on open
+  floor: Lucky stands back up, whatever is in front of them. In a gap there is no room to, and a tip says so. It opens the downstairs door and it gets Lucky under the furniture. In
   a fight it is a riff: 0 AMP, once a fight. Lucky sheds every status and cannot be hit until their next turn. It is
   silent.
 - **Under Cyan's box.** On Day 21, standing under a box while Phoenix is the one speaking: `say phoenix` "Get out from

@@ -7,8 +7,8 @@
 // A gap may be a solid tile or lie under a solid entity. On a gap nothing sees Lucky: not the scan (engine/Beams.js),
 // not an enemy. An entity with `"puddle": true` has a script a puddle can use; every other one needs hands.
 //
-// The shape is a flag, so it is in the save. Once Lucky owns the PUDDLE node it is a verb: confirm facing a gap pours
-// them in, and confirm on open floor stands them up again. Before that only a script turns it on and off.
+// The shape is a flag, so it is in the save. Once Lucky owns the PUDDLE node it is a verb: confirm facing a gap asks
+// and pours them in, and confirm on open floor stands them up again, whatever they face. Before that only a script turns it on and off.
 //
 // The rules are pure. `GapGlints` draws the twinkle on the gaps while the verb is Lucky's.
 import { leaderOf } from './Party.js';
