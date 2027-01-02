@@ -136,12 +136,13 @@
     {
       "id": "amp_a",
       "type": "object",
-      "sprite": "obj_amp_guitar",
+      "sprite": "obj_amp_do_not",
       "x": 5,
       "y": 4,
       "w": 1,
       "solid": true,
-      "script": "ch09_look_amp"
+      "script": "ch09_do_not",
+      "condition": "!(flags.ch09_doNotTaken && vars.ch09_room == 1)"
     },
     {
       "id": "amp_b",

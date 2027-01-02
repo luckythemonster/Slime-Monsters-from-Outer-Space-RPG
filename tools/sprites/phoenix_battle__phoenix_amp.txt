@@ -1,0 +1,26 @@
+# Gear layer: Phoenix's own amp on the floor at the right of Phoenix's battle sprite, in front of the bag, where the synth does not cover it. Dark tolex, gray grille, one sticker. Nothing on the ko frame.
+name: phoenix_battle__phoenix_amp
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  K = #30303c     # tolex
+  d = #5c6068     # grille
+  L = #c8ccd4     # knobs, trim
+  w = #f8f8f8     # white
+  r = #d83030     # red
+  p = #ff5fd2     # pink
+
+piece amp: 8x9
+kkkkkkkk
+kKLKLKrk
+kkkkkkkk
+kddddddk
+kdKKKKdk
+kdKddKdk
+kdKKKwwk
+kdddpwwk
+kkkkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10  piece: amp  at: 24,23

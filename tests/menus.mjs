@@ -8,6 +8,7 @@
 //   D. Riffs: left and right change the member, and each member's row is remembered.
 //   E. Equip: the numbers show what a piece would do; after equipping the cursor is still on the slot.
 //   O. Optimize: the row shows what it would do, one press does it, and the row goes gray. The one under the band does everybody.
+//   U. An amp comes out of RIG with Unplug it. With pedals on the board, the page says an amp turns them off.
 //   R. The band's order: right goes to the band window, two members trade places on the map and in the save, Lucky in front.
 //   F. Practice opens where it was left. Status turns with left and right. Options: left and right change a value in place. Quit, then [Keep playing].
 //   G. Debug menu: a toggle keeps the cursor on it; ITEMS gives twice in a row from one row; left and right jump by
@@ -195,6 +196,37 @@ async function main() {
     check('O Optimize under the band: Phoenix has the Thunderbird, everybody has something on, Lucky keeps the lot', phoenix.instrument === 'left_behind_thunderbird' && p.party.every((m) => m.equip.wear) && lucky(p).wear === 'price_tag_jacket' && p.on === 'Optimize' && p.top.title === 'EQUIP' && /^The band: \d+ new pieces? on\.$/.test(p.hint), p);
     check('O the Fried Pedalboard is still in the bag', p.inv.fried_pedalboard >= 1, p.inv);
     await shot('menus_optimize_all_done');
+
+    // ---- U: an amp comes out of RIG, and the page says it turns the pedals off ----
+    await page.evaluate(() => {
+      const { state } = window.__slime;
+      state.vars.pedals = [{ id: 1, parts: ['transistor', 'transistor', 'pot'], circuit: 'fuzz' }];
+      state.vars.board = { lucky: [1, null, null] };
+      for (const id of ['bingo_pa', 'do_not_amp']) window.__slime.give(id, 1);
+    });
+    const cab = lucky(p).rig;
+    await pick('Lucky');
+    p = await to('Rig');
+    check('U the amp in RIG says it turns the pedals off', cab === 'feed_trough_cab' && /Turns pedals off\.$/.test(p.hint), p.hint);
+    await key('KeyZ');
+    p = await to('DO NOT');
+    check('U so does one in the bag, after what it does', /Damage \+20%.*Turns pedals off\.$/.test(p.hint), p.hint);
+    await shot('menus_amp');
+    p = await to('Unplug it');
+    check('U the last row unplugs it, and says the pedals come back', /pedals come back on/.test(p.hint), p.hint);
+    await shot('menus_unplug');
+    p = await key('KeyZ');
+    check('U it is out of RIG and in the bag', lucky(p).rig === null && p.inv.feed_trough_cab === 1 && p.on === 'Rig: -' && /off\.$/.test(p.hint), p);
+    await key('KeyZ');
+    p = await P();
+    check('U an empty RIG has nothing to unplug', p.top.labels.includes('DO NOT') && !p.top.labels.includes('Unplug it'), p.top.labels);
+    await key('KeyX');
+    await page.evaluate(() => {
+      const { state } = window.__slime;
+      delete state.vars.pedals; delete state.vars.board;
+      for (const id of ['bingo_pa', 'do_not_amp']) state.inventory.remove(id, 1);
+    });
+    await key('KeyX');
     await key('KeyX');
 
     // ---- R: the band's order ----

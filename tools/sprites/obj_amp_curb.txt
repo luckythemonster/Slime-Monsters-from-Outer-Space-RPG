@@ -1,0 +1,32 @@
+# An amp on the curb on Cedar, with a sign on it: FREE. WORKS. GETS THE GAME.
+name: obj_amp_curb
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  S = #9aa0a8     # steel
+  w = #f8f8f8     # white
+  r = #d83030     # red
+  g = #39ff8a     # it is on
+  b = #7c4c2c     # wood
+  B = #48281c     # wood shade
+  t = #c89060     # wood light
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+...........S....
+..........S.....
+.kkkkkkkkkkkkkk.
+kbbbbbbbbbbbbbbk
+kbSbSbSbbbbbgbbk
+kkkkkkkkkkkkkkkk
+kttttttttttttttk
+kwwwwwwwwwwwwwwk
+krrrwrrwwrrwrrwk
+krwwwrwrwrwwrwwk
+krrwwrrwwrrwrrwk
+krwwwrwrwrwwrwwk
+krwwwrwrwrrwrrwk
+kwwwwwwwwwwwwwwk
+ktttttttBBBttttk
+.kkkkkkkkkkkkkk.

@@ -1,0 +1,31 @@
+# The amp nobody came back for on the Side Stage: a silver face, two speakers, not a mark on it.
+name: obj_amp_clean
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  K = #30303c     # tolex
+  d = #5c6068     # grille
+  S = #9aa0a8     # steel
+  L = #c8ccd4     # knobs, trim
+  w = #f8f8f8     # white
+  r = #d83030     # red
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+................
+.kkkkkkkkkkkkkk.
+kLLLLLLLLLLLLLLk
+kLkLkLkLkLkLLrLk
+kLLLLLLLLLLLLLLk
+kkkkkkkkkkkkkkkk
+kSSSSSSSSSSSSSSk
+kSKKKKKSSKKKKKSk
+kKKdddKKKKdddKKk
+kKdKKKdKKdKKKdKk
+kKdKwKdKKdKwKdKk
+kKdKKKdKKdKKKdKk
+kKKdddKKKKdddKKk
+kSKKKKKSSKKKKKSk
+kSSSSSSSSSSSSSSk
+.kkkkkkkkkkkkkk.

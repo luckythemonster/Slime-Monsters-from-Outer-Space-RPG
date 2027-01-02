@@ -132,7 +132,7 @@ export default class WeldPage {
         return rows;
       }
       case 'pedals': return Weld.pedalsOf(st).map((p) => ({ id: p.id, label: Weld.pedalName(st, data, p), right: this._where(p.id), hint: this._pedalHint(p) }));
-      default: return st.party.members.filter((m) => Weld.hasBoard(data, m.id)).map((m) => ({ id: m.id, label: st.party.def(m.id).name }));
+      default: return st.party.members.filter((m) => Weld.hasBoard(data, m.id)).map((m) => ({ id: m.id, label: st.party.def(m.id).name, hint: m.equip && m.equip.rig ? `Plugged into ${data.equipment[m.equip.rig].name}. To use the pedals, unplug it in EQUIP, under RIG.` : '' }));
     }
   }
 
@@ -230,7 +230,7 @@ export default class WeldPage {
         if (i) { g.fillStyle(0x9aa0a8, 1); g.fillRect(x - GAP, y + 9, GAP, 1); }
         if (p) wrapWords(Weld.pedalShort(st, data, p), 8, 2).forEach((t, n, all) => this._small(x + 3, y + (all.length > 1 ? 1 : 6) + n * 9, t, rig ? DIM : WHITE));
       }
-      const line = rig ? `Plugged into the ${data.equipment[rig].name}.` : fxLine(Weld.chainFx(data, Weld.chainOf(st, r.id)));
+      const line = rig ? 'Off. There is an amp in RIG.' : fxLine(Weld.chainFx(data, Weld.chainOf(st, r.id)));
       if (line) this._small(LEFT + 52, y + 22, line.length > 28 ? `${line.slice(0, 27)}…` : line, rig ? DIM : CYAN);
     });
   }

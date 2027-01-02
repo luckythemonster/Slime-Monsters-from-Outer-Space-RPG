@@ -497,6 +497,8 @@ none.
 - **The ham** (`ham`): a consumable. It heals the whole band by half. "ONE HAM. WON FAIRLY." *(new)*
 - **Gear:** `red_strat_welded` (Mark I, II, III); Mark III of the hubcap guitar and the synth.
 - **Sticker:** `sticker_vfw`, POST 13, AMP +3, from the VFW.
+- **Amp:** `bingo_pa`, the Bingo PA, LCK +10 and STRUM gives 4 AMP. It sits by the sound board. After the set there is a note on it: TO THE
+  BAND. WE GOT A NEW ONE. THIS ONE IS LOUDER. *(new)* `ch08_bingoTaken`.
 - **The Pothole Invoice**: "LATE FEE" is added to its text from CS8-15. The amount is left blank.
 - **Drops:** half-ounces, coffee, parts.
 - **Money.** $0. The VFW pays 60 and costs 60. The chapter ends at $0, with a ham if the band played.

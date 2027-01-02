@@ -1,0 +1,28 @@
+# Gear layer: the Left-Behind Half Stack on the floor in front of Phoenix's battle sprite. A head on a tall cab, two cones, one corner gone. Nothing on the ko frame.
+name: phoenix_battle__left_behind_half_stack
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  K = #30303c     # tolex
+  d = #5c6068     # grille
+  L = #c8ccd4     # knobs, trim
+  r = #d83030     # red
+
+piece amp: 8x13
+kkkkkkkk
+kLKLKLrk
+kKKKKKKk
+kkkkkkkk
+kddddddk
+kdKKKKdk
+kdKdLKdk
+kdKKKKdk
+kddddddk
+kdKKKKdk
+kdKdLKdk
+kdKKKKk.
+kkkkkkk.
+
+place: frames: 0 1 2 3 4 5 6 7 9 10  piece: amp  at: 0,19

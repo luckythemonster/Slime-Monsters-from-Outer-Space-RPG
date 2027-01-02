@@ -168,6 +168,19 @@
     ] }
   ],
 
+  "npc_street_curb_amp": [
+    { "say": "An amp on the curb. There is a sign on it, in marker.\nFREE. WORKS. GETS THE GAME.", "who": "narrator" },
+    { "choice": [
+      { "text": "Take it", "then": [
+        { "set": { "flags.curbAmpTaken": true } },
+        { "give": { "item": "curb_amp", "qty": 1, "toast": "Got a Curb Amp!", "tip": "An amp goes on in EQUIP, under RIG. This one: AMP +1, and +5 Punk when a fight starts." } },
+        { "refresh": true },
+        { "say": "My brain thinks free is a warning.", "who": "phoenix" },
+        { "say": "It's an amp.", "who": "lucky" }
+      ] },
+      { "text": "Leave it" }
+    ], "cancelIndex": 1 }
+  ],
   "npc_street_hydrant": [
     { "if": "flags.eternityDone", "then": [
       { "say": "A new flyer on the hydrant.\nLOST: MOHAWK. SENTIMENTAL VALUE. NO QUESTIONS.", "who": "narrator" }

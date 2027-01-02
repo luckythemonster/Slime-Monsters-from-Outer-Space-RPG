@@ -1,0 +1,31 @@
+# The bingo speaker at Post 13: a cream hall speaker with the number board still on top of it.
+name: obj_bingo_pa
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  S = #9aa0a8     # steel
+  w = #f8f8f8     # white
+  r = #d83030     # red
+  g = #39ff8a     # it is on
+  y = #f8d820     # yellow
+  c = #f0dcb0     # cream
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+.kkkkkkkkkkkkkk.
+krrrrrrrrrrrrrrk
+kryyrrrrrrrrrwrk
+kryryrrwwrrrwwrk
+kryyrrrrrrrwrwrk
+kryryrrrrrrwwwwk
+kryyrrrrrrrrrwrk
+krrrrrrrrrrrrrrk
+kkkkkkkkkkkkkkkk
+kcccckkkkkkcccck
+kccckSSSSSSkccck
+kccckSkkkkSkccck
+kccckSkkkkSkccck
+kccckSSSSSSkcgck
+kcccckkkkkkcccck
+.kkkkkkkkkkkkkk.

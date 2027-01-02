@@ -100,6 +100,21 @@
     {"say": "An amp. The tape on it says DO NOT. It does not say what.", "who": "narrator"}
   ],
 
+  "ch09_do_not": [
+    { "say": "An amp. The tape on it says DO NOT. It does not say what.", "who": "narrator" },
+    { "if": "vars.ch09_room != 1 || !flags.ch09_house1", "then": [{ "end": true }] },
+    { "say": "Do not what?", "who": "lucky" },
+    { "say": "It was like that when we got it.", "who": "house_kid" },
+    { "choice": [
+      { "text": "Do", "then": [
+        { "say": "Okay. Carry it up quiet. My mom's asleep.", "who": "house_kid" },
+        { "set": { "flags.ch09_doNotTaken": true } },
+        { "give": { "item": "do_not_amp", "qty": 1, "toast": "Got DO NOT!", "tip": "For RIG. Damage +20%. One riff in ten, you go OUT OF TUNE. Pedals are off while it is in." } },
+        { "refresh": true }
+      ] },
+      { "text": "Do not" }
+    ], "cancelIndex": 1 }
+  ],
   "ch09_look_clock": [
     {"if": "flags.ch09_house2", "then": [{"say": "9:59.", "who": "narrator"}], "else": [{"say": "9:58.", "who": "narrator"}]}
   ],

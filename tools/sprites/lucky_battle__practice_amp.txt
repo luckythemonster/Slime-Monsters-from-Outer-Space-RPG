@@ -1,0 +1,22 @@
+# Gear layer: the Practice Amp on the floor in front of Lucky's battle sprite. Ten watts, knee high, one speaker. Nothing on the ko frame.
+name: lucky_battle__practice_amp
+layer: lucky_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  K = #30303c     # tolex
+  d = #5c6068     # grille
+  L = #c8ccd4     # knobs, trim
+  g = #39ff8a     # it is on
+
+piece amp: 6x6
+kkkkkk
+kLKLgk
+kkkkkk
+kdKKdk
+kdKKdk
+kkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10 11 13 14 15  piece: amp  at: 0,26
+place: frames: 12  piece: amp  at: 0,26

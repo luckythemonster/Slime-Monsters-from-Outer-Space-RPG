@@ -1,0 +1,29 @@
+# The amp in the basement with the tape on it. The tape says DO NOT.
+name: obj_amp_do_not
+frame: 16x16
+palette:
+  . = transparent
+  k = #141018     # outline
+  K = #30303c     # tolex
+  L = #c8ccd4     # knobs, trim
+  w = #f8f8f8     # white
+  r = #d83030     # red
+anim: idle  frames: 0  fps: 1
+
+frame 0: idle
+.kkkkkkkkkkkkkk.
+kKKKKKKKKKKKKKKk
+kKLKLKLKLKKKKrKk
+kwwwkkwwkkkwwwwk
+kwwwkwkwkwkwwwwk
+kwwwkwkwkwkwwwwk
+kwwwkwkwkwkwwwwk
+kwwwkkwwkkkwwwwk
+kwwwwwwwwwwwwwwk
+kwkwkwkkkwkkkwwk
+kwkkkwkwkwwkwwwk
+kwkkkwkwkwwkwwwk
+kwkwkwkwkwwkwwwk
+kwkwkwkkkwwkwwwk
+kwwwwwwwwwwwwwwk
+.kkkkkkkkkkkkkk.

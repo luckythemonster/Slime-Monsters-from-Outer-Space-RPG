@@ -184,6 +184,7 @@
       "script": "ch07_flyer_floor",
       "condition": "flags.ch07_took_hydrant"
     },
+    {"id": "phoenix_amp", "type": "object", "sprite": "obj_amp_bass", "x": 14, "y": 13, "solid": true, "script": "ch07_phoenix_amp", "condition": "!flags.ch07_phoenixAmp"},
     {
       "id": "guard_table",
       "type": "enemy",

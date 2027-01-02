@@ -116,7 +116,7 @@
   "ch02_barn_swap": [
     { "say": "The swap table. Gear from bands that came through. They left in a hurry.", "who": "narrator" },
     { "shop": "ch02_swap" },
-    { "if": "!flags.boughtAtSwap && (inventory.has('left_behind_offset') || inventory.has('left_behind_thunderbird') || inventory.has('feed_trough_cab') || inventory.has('work_gloves'))", "then": [
+    { "if": "!flags.boughtAtSwap && (inventory.has('left_behind_offset') || inventory.has('left_behind_thunderbird') || inventory.has('feed_trough_cab') || inventory.has('left_behind_half_stack') || inventory.has('work_gloves'))", "then": [
       { "set": { "flags.boughtAtSwap": true } }
     ] }
   ],

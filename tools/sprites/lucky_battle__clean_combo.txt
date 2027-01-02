@@ -1,0 +1,27 @@
+# Gear layer: the Clean Combo on the floor in front of Lucky's battle sprite. Silver face, every knob in a row, two speakers, not a mark on it. Nothing on the ko frame.
+name: lucky_battle__clean_combo
+layer: lucky_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  K = #30303c     # tolex
+  d = #5c6068     # grille
+  S = #9aa0a8     # steel
+  L = #c8ccd4     # knobs, trim
+  w = #f8f8f8     # white
+  r = #d83030     # red
+
+piece amp: 8x9
+kkkkkkkk
+kLLLLLLk
+kLkLkLrk
+kkkkkkkk
+kSSSSSSk
+kKdKKdKk
+kKwKKwKk
+kKdKKdKk
+kkkkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10 11 13 14 15  piece: amp  at: 0,23
+place: frames: 12  piece: amp  at: 0,23

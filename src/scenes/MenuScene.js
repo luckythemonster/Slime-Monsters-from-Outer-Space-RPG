@@ -27,6 +27,7 @@ import { longboxPage } from '../engine/Longbox.js';
 import { bankOf, sourceOf, termsOn } from '../engine/Terms.js';
 import { breathMax, breathNow } from '../engine/Clause.js';
 import { runOptions } from '../ui/Options.js';
+import { boardOf } from '../engine/Weld.js';
 import { dressedSheet } from '../engine/Gear.js';
 import MenuFrame, { AMP_COLOR, HINT_BOX, HP_COLOR, PAGE, pageDepth } from '../ui/MenuFrame.js';
 import { COLORS, SIDE } from '../ui/theme.js';
@@ -39,6 +40,8 @@ const TOP_ITEMS = ['Items', 'Terms', 'Tabs', 'Zine', 'Lyrics', 'Longbox', 'Riffs
 const PRACTICE_FROM_CHAPTER = 2;
 /** Every row has a hint, so the hint window under the menu is never blank. Save's depends on the dog. */
 const TOP_HINTS = { Items: 'Use what is in the bag.', Terms: 'Fine print. Lucky says it out loud.', Tabs: 'Clipped to the agreement.', Zine: 'Out of Duluth. Free. Take one.', Lyrics: 'A line a chapter.', Longbox: 'An issue a chapter.', Riffs: 'What the band can play.', Practice: 'Spend jammies. Learn things.', Equip: 'Change the gear.', Status: 'Levels, HP, AMP, cash.', Options: 'Timing, volume, text.', Quit: 'Back to the title.' };
+const UNPLUG = 'unplug';
+const PEDALS_OFF = 'Turns pedals off.';
 const SLOT_LABEL = { instrument: 'Inst', rig: 'Rig', wear: 'Wear', sticker: 'Stkr', sticker2: 'Stk2' };
 const SLOT_NAME = { instrument: 'INSTRUMENT', rig: 'RIG', wear: 'WEAR', sticker: 'STICKER', sticker2: 'STICKER 2' };
 const SLOT_COLS = 26; // the gear window, less its border and the cursor
@@ -425,7 +428,7 @@ export default class MenuScene extends Phaser.Scene {
       const def = id ? eq[id] || { name: id } : null;
       const lost = isEmptied(this.state, m, slot);
       const label = slotRow(SLOT_LABEL[slot], lost ? EMPTIED : def ? def.name : '-');
-      return { id: slot, label, hint: def ? `${label.endsWith('…') ? `${def.name}. ` : ''}${def.desc || ''}` : lost ? EMPTIED_HINT : 'Nothing on.' };
+      return { id: slot, label, hint: def ? `${label.endsWith('…') ? `${def.name}. ` : ''}${def.desc || ''}${slot === 'rig' && boardOf(this.state, m.id).some((p) => p !== null) ? ` ${PEDALS_OFF}` : ''}` : lost ? EMPTIED_HINT : 'Nothing on.' };
     });
   }
 
@@ -541,17 +544,28 @@ export default class MenuScene extends Phaser.Scene {
       const cur = m.equip[slot] ? eq[m.equip[slot]] : null;
       if (cur && isLocked(cur, flags)) { note = `${cur.name} stays on. It is not up for discussion.`; continue; }
       const fits = inv.list().filter((e) => fitsMember(e.def, m.id, slotKind(slot), flags));
+      // An amp in RIG turns the pedals off (Weld.js), so the page says so, and RIG is the one slot that can be emptied.
+      const pedals = slot === 'rig' && boardOf(this.state, m.id).some((id) => id !== null);
+      const choices = fits.map((e) => ({ id: e.id, label: e.def.name, value: e.qty > 1 ? `x${e.qty}` : '', hint: `${e.def.desc || ''}${pedals ? ` ${PEDALS_OFF}` : ''}` }));
+      if (slot === 'rig' && cur) choices.push({ id: UNPLUG, label: 'Unplug it', hint: pedals ? `It goes in the bag. The pedals come back on.` : 'It goes in the bag.' });
       // Sticky's WEAR: "There was no turtleneck in his size. There was no size."
       const wearLine = slot === 'wear' && (p.def(m.id).traits || {}).wearLine;
-      if (!fits.length) { note = wearLine || `Nothing in the bag fits ${name}'s ${slotKind(slot)}.`; continue; }
-      const ii = await this.list('piece', fits.map((e) => ({ id: e.id, label: e.def.name, value: e.qty > 1 ? `x${e.qty}` : '', hint: e.def.desc || '' })), 2, {
+      if (!choices.length) { note = wearLine || `Nothing in the bag fits ${name}'s ${slotKind(slot)}.`; continue; }
+      const ii = await this.list('piece', choices, 2, {
         x: GEAR.x, y: GEAR.y, width: GEAR.w, height: GEAR.h, rows: 4, memory: this.memory(`piece.${slot}`),
-        onMove: (i) => this.drawStats(m, [fits[i].id], slot),
+        onMove: (i) => this.drawStats(m, [fits[i] ? fits[i].id : null], slot),
       });
       note = '';
       if (this.closed) return;
       if (ii < 0) continue;
       this.release('piece');
+      if (choices[ii].id === UNPLUG) {
+        inv.add(p.unequip(m.id, slot), 1);
+        audioCall('sfx', 'item');
+        note = `${name}: ${cur.name} off.`;
+        if (this.ui.autoAdvance) { this.release('slot'); return; }
+        continue;
+      }
       const pick = fits[ii];
       const prev = p.equip(m.id, pick.id, slot);
       inv.remove(pick.id, 1);

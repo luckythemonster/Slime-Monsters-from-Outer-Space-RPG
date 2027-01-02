@@ -813,6 +813,7 @@ Warning** ("FINAL NOTICE. PAST DUE: $2,112. It cannot be paid from here.").
 | The Mohawk | wear | any | LCK +4. "It is evidence." | n/a | Diego, at the door |
 | Left-Behind Offset | instrument | Lucky | ATK +9, HIGH | 58 | swap table |
 | Left-Behind Thunderbird | instrument | Phoenix | ATK +10, LOW | 58 | swap table |
+| Left-Behind Half Stack | rig | Lucky, Phoenix, Diego | ATK +4, SPD -2 | 48 | swap table |
 | Feed-Trough Cab | rig | Lucky, Phoenix | AMP +4; STRUM gives +3 AMP instead of +2 | 52 | swap table |
 | Work Gloves | wear | Lucky, Phoenix | DEF +3 | 18 | swap table |
 | POTATO BELT (sticker) | sticker | any | +10% money from fights | n/a | the welding-arm worker, after the khakis scene, if spoken to: "For your guitar. So it remembers." |

@@ -373,6 +373,16 @@
       "solid": false
     },
     {
+      "id": "curb_amp",
+      "type": "object",
+      "sprite": "obj_amp_curb",
+      "x": 15,
+      "y": 8,
+      "script": "npc_street_curb_amp",
+      "solid": true,
+      "condition": "flags.hubOpen && !flags.curbAmpTaken"
+    },
+    {
       "id": "hydrant",
       "type": "object",
       "x": 10,

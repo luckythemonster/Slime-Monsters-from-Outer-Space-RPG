@@ -1037,6 +1037,8 @@ group('labels', (check) => {
   }
   for (const [id, eq] of Object.entries(equipment)) {
     check(fits(eq.desc || '', HINT_COLS, HINT_ROWS), `equipment ${id}: the description does not fit the hint window`);
+    // With pedals on the board, MenuScene adds this to every RIG piece. These can be had in Disc 2, where the pedals are.
+    if (['phoenix_amp', 'bingo_pa', 'do_not_amp', 'card_catalog_cab', 'smoker_cab'].includes(id)) check(fits(`${eq.desc} Turns pedals off.`, HINT_COLS, HINT_ROWS), `equipment ${id}: the description and the word about the pedals do not fit the hint window`);
     // The longest EQUIP prefix is "Inst: " / "Wear: " / "Stkr: ": a name past 20 columns is cut, and its hint carries the full name.
     if (eq.name.length > 20) check(fits(`${eq.name}. ${eq.desc || ''}`, HINT_COLS, HINT_ROWS), `equipment ${id}: a cut EQUIP row needs the full name and the description in three hint rows`);
   }

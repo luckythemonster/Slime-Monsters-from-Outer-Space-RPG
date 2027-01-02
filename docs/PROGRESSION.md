@@ -404,7 +404,7 @@ shows. Brian's and Ryan's gear is locked and their sprites do not change.
 A member who is down after a fight stays down until a revive, a level-up, or the full heal a story beat gives. A revive
 works from the pause menu too, and an HP item will not touch someone who is down.
 
-- Each chapter's shops sell one instrument step for Lucky and Phoenix and one RIG, priced so a full clear
+- Each chapter's shops sell one instrument step for Lucky and Phoenix and one or two RIGs (see Amps), priced so a full clear
   affords one of them. The slice's weed-or-bass choice, every chapter.
 - An instrument on budget is about 35% of its player's base ATK: +9 at level 10, +13 at level 16, +15 at
   level 19. WEAR is about 30% of base DEF.
@@ -417,6 +417,32 @@ works from the pause menu too, and an HP item will not touch someone who is down
 **What the collision takes.** Lucky's instrument, Phoenix's instrument, every RIG, everything not being worn,
 the Folding Table, all the money. **What is left:** WEAR, the Strat, Sticky, the sticker sheet, consumables, key items. Phoenix's
 slot reads SYNTH. Lucky's reads a dash. *(canon, Lucky)*
+
+### Amps
+
+An amp is a RIG piece. It is one decision, not a ladder: each one is good at something different, and most of them are somebody else's.
+The cabs give AMP. The amps give everything else. Nobody is told to take one.
+
+| Amp | Ch | Where | Who | What it does |
+|---|---|---|---|---|
+| Practice Amp | 1 | the pawnshop, $15 | Lucky, Phoenix | AMP +2 |
+| Curb Amp | 1 | free, in the lot on Cedar, once the street is open | Lucky, Phoenix | AMP +1. The wearer starts every fight with +5 Punk |
+| Feed-Trough Cab | 2 | the swap table, $52 | Lucky, Phoenix | AMP +4. STRUM gives 3 AMP |
+| Left-Behind Half Stack | 2 | the swap table, $48 | Lucky, Phoenix, Diego | ATK +4, SPD -2 |
+| Card Catalog Cab | 3 | the Library of Things, $54 | Lucky, Phoenix | AMP +5. One letter fewer on a noise meter |
+| Overhead Projector | 3 | the Library of Things, $58 | Lucky, Phoenix, Diego | ATK +5 |
+| Brisket Smoker Cab | 4 | the Merch Row, $66 | Lucky, Phoenix | AMP +6. STRUM gives 3 AMP |
+| Clean Combo | 4 | free, left on at the Side Stage after the opening round | Lucky, Phoenix, Diego | AMP +4. Always hits. Crits only on the beat |
+| Phoenix's Amp | 7 | free, in the lost and found | Phoenix | ATK +6. +2 Punk an action |
+| Bingo PA | 8 | free, at Post 13 after the set | Lucky, Phoenix, Diego | LCK +10. STRUM gives 4 AMP |
+| DO NOT | 9 | free, in the first basement after the short set, from the kid | Lucky, Phoenix, Diego | Damage +20%. One riff in ten: OUT OF TUNE |
+
+- Diego can plug into the ones that say so. He is not drawn with it, like everything else he picks himself.
+- The collision takes every Disc 1 amp. Chapter 5 has none. In Disc 2 the new ones are free, and SECOND HAND (Chapter 9) resells
+  two of the Disc 1 cabs.
+- In Disc 2 an amp takes the whole RIG slot, so the pedals are off while it is in. The tip, the EQUIP page and the board page all say so,
+  and RIG has a row that unplugs it. It is worth about two good pedals: a real choice for
+  somebody with no time to solder, and less than a board somebody thought about.
 
 ### Disc 2: built
 

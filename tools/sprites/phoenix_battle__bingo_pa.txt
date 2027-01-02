@@ -1,0 +1,26 @@
+# Gear layer: the Bingo PA on the floor at the right of Phoenix's battle sprite, in front of the bag, where the synth does not cover it. A cream hall speaker, a red board on top with one number lit. Nothing on the ko frame.
+name: phoenix_battle__bingo_pa
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  S = #9aa0a8     # steel
+  r = #d83030     # red
+  g = #39ff8a     # it is on
+  y = #f8d820     # yellow
+  c = #f0dcb0     # cream
+
+piece amp: 8x10
+kkkkkkkk
+krrryyrk
+krrryyrk
+kkkkkkkk
+kcccccck
+kckkkkck
+kckSSkck
+kckkkkck
+kccccgck
+kkkkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10  piece: amp  at: 24,22

@@ -107,6 +107,7 @@ Balancing the halves: Disc 1 compresses nine front-loaded scripts into six chapt
 | Ch 6: lose by playing harder | Ch 12: win by stopping |
 | Ch 6: Diego hears that Kurt's chord is sad, and Kurt cannot hear Diego *(new)* | Ch 8: COMMUNE |
 | Ch 2: Diego turns up at the door with a mohawk | Ch 12: Diego turns up at the airlock with a vibe *(canon, Lucky)* |
+| Ch 1: Phoenix's amp, with one sticker that says STICKER | Ch 7: it is in the debris, and it still says STICKER. Lucky's forty-one do not turn up *(new)* |
 | Ch 5: Sticky smothers twelve drum machines | Ch 11: Sticky carries the thirteenth *(canon, Lucky)* |
 | Ch 5: Cyan drops "my brain thinks" | Ch 12: Phoenix says "I think" *(canon, Lucky)* |
 | Ch 5: Phoenix turns into somebody else | Ch 9: Kool Thing is four somebodies, and it is not a problem *(new)* |
