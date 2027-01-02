@@ -307,6 +307,14 @@ export class Party {
     return prev;
   }
 
+  /** Empty a slot. Returns what was in it, or null. */
+  unequip(id, slot) {
+    const m = this.get(id);
+    const prev = (m && m.equip[slot]) || null;
+    if (prev) m.equip[slot] = null;
+    return prev;
+  }
+
   /** Save-shape array (ARCHITECTURE §6). */
   toJSON() {
     return this.members.map((m) => ({

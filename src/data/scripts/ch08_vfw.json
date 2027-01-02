@@ -120,7 +120,7 @@
     { "choice": [
       { "text": "Take it", "then": [
         { "set": { "flags.ch08_bingoTaken": true } },
-        { "give": { "item": "bingo_pa", "qty": 1, "toast": "Got the Bingo PA. It goes in RIG." } },
+        { "give": { "item": "bingo_pa", "qty": 1, "toast": "Got the Bingo PA, for RIG. LCK +10. STRUM gives 4 AMP. Pedals are off while it is in." } },
         { "refresh": true },
         { "say": "B-4.", "who": "narrator" },
         { "say": "It's still on, man.", "who": "diego" }

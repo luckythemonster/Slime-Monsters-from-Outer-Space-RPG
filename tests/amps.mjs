@@ -14,14 +14,14 @@ import { ROOT, openGame, makeDriver, idleOnMap, qty, ent } from './lib/harness.m
 
 const fixture = (n) => JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', `${n}.json`), 'utf8'));
 const AMPS = [
-  { item: 'curb_amp', who: 'lucky', save: 'ch02_start', map: 'street_cedar', x: 17, y: 10, ent: 'curb_amp', at: [15, 9], take: 'Take it',
+  { item: 'curb_amp', does: /RIG.*\+5 Punk/, who: 'lucky', save: 'ch02_start', map: 'street_cedar', x: 17, y: 10, ent: 'curb_amp', at: [15, 9], take: 'Take it',
     flags: { hubOpen: true, gigFlyer: true, ch2Started: false }, line: 'FREE. WORKS. GETS THE GAME.' },
-  { item: 'clean_combo', who: 'diego', save: 'ch04_start', map: 'ch04_side_stage', x: 15, y: 3, ent: 'amp_a', at: [14, 2], take: 'Take it',
+  { item: 'clean_combo', does: /RIG.*AMP \+4.*always hit/, who: 'diego', save: 'ch04_start', map: 'ch04_side_stage', x: 15, y: 3, ent: 'amp_a', at: [14, 2], take: 'Take it',
     flags: { ch04_roundOne: true }, line: 'Nobody is coming back for it.' },
-  { item: 'phoenix_amp', who: 'phoenix', save: 'ch07_start', map: 'ch07_drift', x: 15, y: 11, ent: 'phoenix_amp', at: [14, 13], take: 'Take it', flags: {}, line: 'One sticker. It says STICKER.' },
-  { item: 'bingo_pa', who: 'lucky', save: 'ch08_start', map: 'ch08_vfw', x: 18, y: 14, ent: 'bingo_pa', at: [20, 15], take: 'Take it',
+  { item: 'phoenix_amp', does: /RIG.*ATK \+6/, who: 'phoenix', save: 'ch07_start', map: 'ch07_drift', x: 15, y: 11, ent: 'phoenix_amp', at: [14, 13], take: 'Take it', flags: {}, line: 'One sticker. It says STICKER.' },
+  { item: 'bingo_pa', does: /RIG.*LCK \+10.*Pedals are off/, who: 'lucky', save: 'ch08_start', map: 'ch08_vfw', x: 18, y: 14, ent: 'bingo_pa', at: [20, 15], take: 'Take it',
     flags: { ch08_vfwPlayed: true }, before: { flag: 'ch08_vfwPlayed', line: 'Bingo is the other night.' }, line: 'THIS ONE IS LOUDER.' },
-  { item: 'do_not_amp', who: 'phoenix', save: 'ch09_start', map: 'ch09_basement', x: 7, y: 6, ent: 'amp_a', at: [5, 4], take: 'Do',
+  { item: 'do_not_amp', does: /RIG.*Damage \+20%.*Pedals are off/, who: 'phoenix', save: 'ch09_start', map: 'ch09_basement', x: 7, y: 6, ent: 'amp_a', at: [5, 4], take: 'Do',
     flags: { ch09_kid: true, ch09_house1: true }, vars: { ch09_room: 1 }, before: { flag: 'ch09_house1', line: 'It does not say what.' }, line: 'It was like that when we got it.' },
 ];
 
@@ -60,9 +60,16 @@ async function main() {
       check(`${a.item}: left alone, it stays`, said(from, a.line) && qty(p.snap, a.item) === 0 && !!ent(p, a.ent), d.seen.slice(from));
       await shot(`amps_${a.item}_map`);
       from = d.seen.length;
+      await ev(() => {
+        const { ui } = window.__slime.services;
+        window.__toasts = [];
+        if (!ui.__heard) { ui.__heard = ui.toast; ui.toast = function toast(t, ...rest) { window.__toasts.push(String(t)); return ui.__heard.call(this, t, ...rest); }; }
+      });
       uiPlan.push({ match: (l) => l[0] === a.take, pick: (l) => l.indexOf(a.take) });
       p = await interact(...a.at, `${a.item}: take it`);
       check(`${a.item}: taken, once, and gone from the floor`, qty(p.snap, a.item) === 1 && !ent(p, a.ent), d.seen.slice(from));
+      const toasts = await ev(() => window.__toasts);
+      check(`${a.item}: the toast says what it does`, toasts.some((t) => a.does.test(t)), toasts);
       // Plug in, and look at the stage.
       const on = await ev(({ who, item }) => {
         const { party, inventory } = window.__slime.state;

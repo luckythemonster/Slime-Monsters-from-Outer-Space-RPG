@@ -173,7 +173,7 @@
     { "choice": [
       { "text": "Take it", "then": [
         { "set": { "flags.curbAmpTaken": true } },
-        { "give": { "item": "curb_amp", "qty": 1, "toast": "Got a Curb Amp. It goes in RIG." } },
+        { "give": { "item": "curb_amp", "qty": 1, "toast": "Got a Curb Amp. Put it on in EQUIP, under RIG. AMP +1, and +5 Punk when a fight starts." } },
         { "refresh": true },
         { "say": "My brain thinks free is a warning.", "who": "phoenix" },
         { "say": "It's an amp.", "who": "lucky" }
