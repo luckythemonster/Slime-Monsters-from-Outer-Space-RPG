@@ -1091,6 +1091,7 @@ Checkers, and they are in armor.
 |---|---|---|---|---|---|---|
 | `demo_model` | Demo Model | instrument | Lucky | ATK +13, HIGH | $78 | "DEMO. NOT FOR RESALE. It is for resale." |
 | `endorsement_bass` | Endorsement Bass | instrument | Phoenix | ATK +14, LOW | $78 | "Somebody was paid to hold it once." |
+| `clean_combo` | Clean Combo | rig | Lucky, Phoenix, Diego | AMP +4; always hits; crits only on the beat | free: the other amp still on at the Side Stage after the opening round | "Two speakers." |
 | `smoker_cab` | Brisket Smoker Cab | rig | Lucky, Phoenix | AMP +6; STRUM gives 1 more AMP | $66 | "It was a smoker. It is a cab. It is still a smoker." |
 | `festival_lanyard` | Festival Lanyard | wear | Lucky, Phoenix, Diego | DEF +6 | $26 | "ACCESS: SOME." |
 | `poncho` | PONCHO | wear | Lucky, Phoenix, Diego | DEF +3 | not sold | "Taken from the front row. It was never needed." |

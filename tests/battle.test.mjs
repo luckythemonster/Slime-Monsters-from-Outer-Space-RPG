@@ -575,6 +575,21 @@ group('statuses', (check) => {
   const m7 = model({ party: [fried], enemyIds: ['chorus'], rng: maxRng });
   m7.start(); m7.advance(); m7.act('lucky', { cmd: 'riff', riff: 'power_chord', target: 'chorus' });
   check(hasStatus(m7.find('lucky'), 'OUT_OF_TUNE') && fried.atk === 18, 'Fried Pedalboard: ATK +4, self OUT OF TUNE on a riff');
+  // The amps (docs/PROGRESSION.md "Amps"): each one does what its card says.
+  const rigged = (rig, who = 'lucky') => partySeed(data, who, { level: 3, equip: { rig } });
+  const bare = rigged(null);
+  check(rigged('practice_amp').maxAmp === bare.maxAmp + 2 && rigged('projector_amp').atk === bare.atk + 5, 'Practice Amp: AMP +2. Overhead Projector: ATK +5');
+  check(rigged('left_behind_half_stack').atk === bare.atk + 4 && rigged('left_behind_half_stack').spd === bare.spd - 2, 'Half Stack: ATK +4, SPD -2');
+  check(rigged('clean_combo').hit100 && rigged('clean_combo').noCrit, 'Clean Combo: always hits, and no crit is rolled');
+  const started = (rig, who) => { const m = model({ party: [rigged(rig, who)], enemyIds: ['cop'], rng: maxRng }); m.start(); return m; };
+  check(started('curb_amp').meter - started(null).meter === 5, 'Curb Amp: +5 Punk at the start');
+  const strummed = (rig, who = 'lucky') => { const m = started(rig, who); m.find(who).amp = 0; m.advance(); const at = m.meter; m.act(who, { cmd: 'strum', target: 'cop' }); return { amp: m.find(who).amp, punk: m.meter - at, hp: m.find('cop').hp }; };
+  check(strummed('bingo_pa').amp === 4 && strummed(null).amp === 2, 'Bingo PA: STRUM gives 4 AMP');
+  check(strummed('phoenix_amp', 'phoenix').punk - strummed(null, 'phoenix').punk === 2, "Phoenix's Amp: +2 Punk an action");
+  check(strummed('do_not_amp').hp < strummed(null).hp, 'DO NOT: it is louder');
+  const taped = model({ party: [rigged('do_not_amp')], enemyIds: ['cop'], rng: maxRng });
+  taped.start(); taped.advance(); taped.act('lucky', { cmd: 'riff', riff: 'power_chord', target: 'cop' });
+  check(hasStatus(taped.find('lucky'), 'OUT_OF_TUNE') && JSON.stringify(taped.events || taped.log || []).includes('pedalboard') === false, 'DO NOT: it goes out of tune, and it is not a pedalboard');
 });
 
 // ---------------------------------------------------------------------------------------------

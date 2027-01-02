@@ -607,6 +607,10 @@ Both *(new)*. The others have no voice.
 drift. Each is one choice, [Take it apart] for 4 SCRAP and a part, or [Read the label] for a clause. What is read stays
 where it is. What is taken apart is gone. All four done: "Nobody lost them. Nobody was looking." *(new)*
 
+A fifth thing is not one of the four and is not for SCRAP: Phoenix's amp from Room 4, one sticker, on the middle rock. Lucky: "Mine had
+forty-one stickers. You'd think we'd see it." Phoenix: "My brain thinks it's hiding. Nine of them were political." *(new)* It goes in RIG
+(`phoenix_amp`, `ch07_phoenixAmp`).
+
 | Thing | What it says | Clause |
 |---|---|---|
 | the toaster | A tally on the side: the days the save has. "...It's still right." *(new)* | DO NOT IMMERSE IN WATER |

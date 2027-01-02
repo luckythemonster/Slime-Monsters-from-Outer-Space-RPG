@@ -148,6 +148,7 @@ tests/
   foundations.mjs           an old save through CONTINUE, the chapter hand-off, the seeded starts
   chapters.mjs              every chapter leads into the next one, with no title screen between
   gear.mjs                  equipment is drawn on the map and battle sprites (section 3.1)
+  amps.mjs                  every amp on the ground: left, taken, plugged in, drawn on stage (PROGRESSION.md "Amps")
   battlefx.mjs              every battle animation plays, ends and cleans up (section 8.7)
   explore.mjs               walking, collision, dialogue, exits, saves
   extensions.mjs            the engine and UI extensions, on the dev maps
@@ -746,7 +747,8 @@ After a fight a member who is down stays down (HP 0, `status: ['KO']`) until a r
 - **Hooks** added: `onSkip(model, actor, reason)`, `onLockBreak(model, enemy, lock)`. **Events** added: `timing`, `lock`, `lockBreak`,
   `rally`, `groove`, `bounce` (Punk 2: a word hops to the next enemy), `toonSave` (Punk 3), `stage` (a scripted piece of staging: the leg, dust) and `plan`.
 - **Rewards.** `model.bonusMoney` is added to a win (the Toll Booth's till). A sticker with `"moneyPct"` adds that share of the fight's
-  money. A rig with `"strumAmp"` changes what STRUM puts in the tank.
+  money. A rig with `"strumAmp"` changes what STRUM puts in the tank, and one with
+  `"selfOutOfTune"` says what crackles with `"crackles": "amp"` (a pedalboard when it does not say).
 
 ### 8.2 PRACTICE in the model
 
@@ -879,7 +881,7 @@ and `decide()` holds the enemy to it).
   and a NOISE hit or a crit puts SAGGING on it for the rest of that round and the next (`traits.sagLine`). WRONG COLOR closes
   ITEM for its holder, with the reason. LEASING is DEF x1.5 for two rounds. Equipment may carry `"damagePct": 15` (the wearer's
   hits do that much more) and `"lateMs": 60` (the wearer's timed riffs also land that many ms behind the target; the scene
-  reads it, the model does not). `"toonStart": 10` on a sticker starts every fight that much louder (LOT C; the largest one worn counts).
+  reads it, the model does not). `"toonStart": 10` on any piece starts every fight that much louder (LOT C; the largest one worn counts).
 - **TALK without a node, and scripted handles.** `talk.tag: "mood"` is a crowd with one feeling: Diego needs no node, and it
   pays nothing when it leaves. A handle with `"scripted": true` neither fits nor misses: the bar does not move, the turn is
   spent, and the fight's script answers in `onTalk(m, actor, target, { handle, scripted: true })`. A script that adds a handle

@@ -647,6 +647,8 @@ Key items (never sold, never used from the menu): Flyer (blank, until posted), B
 |---|---|---|---|---|---|
 | Beat-Up Guitar | instrument | Lucky | ATK +3, HIGH | — | start |
 | Thrift Telecaster | instrument | Lucky | ATK +6, LCK +2, HIGH | 26 | pawn |
+| Practice Amp | rig | Lucky, Phoenix | AMP +2 | 15 | pawn |
+| Curb Amp | rig | Lucky, Phoenix | AMP +1; the wearer starts every fight with +5 Punk | 0 | the curb on Cedar: FREE. WORKS. GETS THE GAME. |
 | Trash Bag | instrument | Phoenix | ATK +2, PHYS, 10% SLIMED | — | alley |
 | Beat-Up Bass | instrument | Phoenix | ATK +4, LOW | — | apartment |
 | P-Bass Copy | instrument | Phoenix | ATK +7, DEF +1, LOW | 24 | pawn (after the skip) |
@@ -671,7 +673,7 @@ Key items (never sold, never used from the menu): Flyer (blank, until posted), B
 
 Not drawn: the Beat-Up Guitar, the Trash Bag and the Hoodie are the plain sprites. Earplugs and the Band Sticker are too small to see. Brian and Ryan's gear is locked and their sprites never change.
 
-**Shops (`shops.json`).** `cafe` (barista): Pizza Slice, Gas Station Coffee, Hand Warmer; Tater Tot Hotdish after `monthLater`. `pawnshop` (pawn door): Thrift Telecaster, Earplugs, Band Sticker, Jumper Cables; after `monthLater` also P-Bass Copy, Hand Warmer and Lighter. Buys the Fried Pedalboard $11, the Half-Ounce $20, the Jacket $20, anything else at half price; refuses key items.
+**Shops (`shops.json`).** `cafe` (barista): Pizza Slice, Gas Station Coffee, Hand Warmer; Tater Tot Hotdish after `monthLater`. `pawnshop` (pawn door): Thrift Telecaster, Practice Amp, Earplugs, Band Sticker, Jumper Cables; after `monthLater` also P-Bass Copy, Hand Warmer and Lighter. Buys the Fried Pedalboard $11, the Half-Ounce $20, the Jacket $20, anything else at half price; refuses key items.
 
 **Money budget.** $4 + couch cushions $2 (one-time apartment find) + drone $2 + day hub $21 + Billboard $12 + night hub $24 + pedalboard $11 + weed $20 = **$96 maximum**; a typical full-clear has ~$45 by the month skip — one instrument and a few items. Selling the weed for a bass is the slice's one economic choice; Phoenix comments at Palmer's either way ("We sold the weed for this." / "We kept the weed for this."). Nothing in the slice costs more than $26; the $40 cymbal from the levels proposal is cut (the ride cymbal is a key item gag instead).
 

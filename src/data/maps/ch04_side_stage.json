@@ -152,11 +152,12 @@
     {
       "id": "amp_a",
       "type": "object",
-      "sprite": "obj_amp_guitar",
+      "sprite": "obj_amp_clean",
       "x": 14,
       "y": 2,
+      "script": "ch04_clean_combo",
       "solid": true,
-      "condition": "flags.ch04_roundOne"
+      "condition": "flags.ch04_roundOne && !flags.ch04_comboTaken"
     },
     {
       "id": "amp_b",

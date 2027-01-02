@@ -1,0 +1,28 @@
+# Gear layer: the Curb Amp on the floor in front of Phoenix's battle sprite. Brown, water-stained, a coat hanger for an antenna, the FREE sign still on it. Nothing on the ko frame.
+name: phoenix_battle__curb_amp
+layer: phoenix_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  S = #9aa0a8     # steel
+  w = #f8f8f8     # white
+  r = #d83030     # red
+  g = #39ff8a     # it is on
+  b = #7c4c2c     # wood
+  B = #48281c     # wood shade
+  t = #c89060     # wood light
+
+piece amp: 8x10
+.....S..
+....S...
+kkkkkkkk
+kbSbbSgk
+kkkkkkkk
+ktBBBBtk
+kBwwwBBk
+kBwrwBBk
+kBwwwBtk
+kkkkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10  piece: amp  at: 0,22

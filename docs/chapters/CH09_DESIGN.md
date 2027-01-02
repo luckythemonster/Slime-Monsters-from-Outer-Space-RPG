@@ -168,6 +168,9 @@ Numbered steps are script commands in order. `say` lines name their speaker.
    and no pulse on the floor. The beat is the crowd's heads. On screen: "Press Z when the heads dip."
 3. After. `say lucky` "There was a band here before us. From here. Years ago." `say house_kid` "There's a band here before
    everybody." *(new)*
+   The amp by the kit says DO NOT. After the set it can be asked about: "Do not what?" "It was like that when we got it." [Do] /
+   [Do not]. Do: "Okay. Carry it up quiet. My mom's asleep." *(new)* It is `do_not_amp`, a RIG piece (`ch09_doNotTaken`). The
+   other basements have one too, and it is only looked at.
 4. Crowd +4.
 
 ### CS9-05 `ch09_house2`, DONE BY TEN, optional Toon 2

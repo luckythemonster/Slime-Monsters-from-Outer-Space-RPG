@@ -15911,6 +15911,14 @@
       }
     ]
   },
+  "lucky_battle__bingo_pa": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
   "lucky_battle__black_turtleneck": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -15920,6 +15928,22 @@
     "anims": []
   },
   "lucky_battle__card_catalog_cab": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__clean_combo": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__curb_amp": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -15944,6 +15968,14 @@
     "anims": []
   },
   "lucky_battle__dewey_decimator": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__do_not_amp": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -15999,6 +16031,14 @@
     "layerOf": "lucky_battle",
     "anims": []
   },
+  "lucky_battle__left_behind_half_stack": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
   "lucky_battle__left_behind_offset": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -16015,7 +16055,23 @@
     "layerOf": "lucky_battle",
     "anims": []
   },
+  "lucky_battle__practice_amp": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
   "lucky_battle__price_tag_jacket": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 16,
+    "layerOf": "lucky_battle",
+    "anims": []
+  },
+  "lucky_battle__projector_amp": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -27134,6 +27190,66 @@
       }
     ]
   },
+  "obj_amp_clean": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_amp_clean_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_amp_curb": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_amp_curb_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_amp_do_not": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_amp_do_not_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
   "obj_amp_guitar": {
     "type": "spritesheet",
     "frameWidth": 16,
@@ -27744,6 +27860,26 @@
     "anims": [
       {
         "key": "obj_binder_floor_idle",
+        "frames": [
+          0
+        ],
+        "fps": 1,
+        "repeat": -1,
+        "flipX": false
+      }
+    ]
+  },
+  "obj_bingo_pa": {
+    "type": "spritesheet",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "names": [
+      "idle"
+    ],
+    "anims": [
+      {
+        "key": "obj_bingo_pa_idle",
         "frames": [
           0
         ],
@@ -36427,6 +36563,14 @@
     "layerOf": "phoenix_battle",
     "anims": []
   },
+  "phoenix_battle__bingo_pa": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
   "phoenix_battle__black_turtleneck": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -36443,7 +36587,31 @@
     "layerOf": "phoenix_battle",
     "anims": []
   },
+  "phoenix_battle__clean_combo": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__curb_amp": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
   "phoenix_battle__denim_vest": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__do_not_amp": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,
@@ -36491,6 +36659,14 @@
     "layerOf": "phoenix_battle",
     "anims": []
   },
+  "phoenix_battle__left_behind_half_stack": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
   "phoenix_battle__left_behind_thunderbird": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -36508,6 +36684,14 @@
     "anims": [],
     "of": "phoenix_battle__beatup_bass"
   },
+  "phoenix_battle__phoenix_amp": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
   "phoenix_battle__poncho": {
     "type": "spritesheet",
     "frameWidth": 32,
@@ -36516,7 +36700,23 @@
     "layerOf": "phoenix_battle",
     "anims": []
   },
+  "phoenix_battle__practice_amp": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
   "phoenix_battle__price_tag_jacket": {
+    "type": "spritesheet",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 11,
+    "layerOf": "phoenix_battle",
+    "anims": []
+  },
+  "phoenix_battle__projector_amp": {
     "type": "spritesheet",
     "frameWidth": 32,
     "frameHeight": 32,

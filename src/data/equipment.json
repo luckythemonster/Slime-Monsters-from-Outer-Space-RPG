@@ -72,5 +72,13 @@
     "price": 0,
     "sell": 0,
     "desc": "DEF +12. 5% HP back a round. Dental."
-  }
+  },
+  "practice_amp": { "name": "Practice Amp", "slot": "rig", "who": ["lucky", "phoenix"], "bonus": {"amp": 2}, "price": 15, "desc": "Ten watts. It has a headphone jack. Nobody has used it. AMP +2." },
+  "curb_amp": { "name": "Curb Amp", "slot": "rig", "who": ["lucky", "phoenix"], "bonus": {"amp": 1}, "toonStart": 5, "price": 0, "sell": 5, "desc": "It gets the game. AMP +1. The wearer starts every fight with +5 Punk." },
+  "left_behind_half_stack": { "name": "Left-Behind Half Stack", "slot": "rig", "who": ["lucky", "phoenix", "diego"], "bonus": {"atk": 4, "spd": -2}, "price": 48, "desc": "Its band got away with the other half. ATK +4, SPD -2." },
+  "projector_amp": { "name": "Overhead Projector", "slot": "rig", "who": ["lucky", "phoenix", "diego"], "bonus": {"atk": 5}, "price": 58, "desc": "Somebody put a speaker in it. It projects. ATK +5." },
+  "clean_combo": { "name": "Clean Combo", "slot": "rig", "who": ["lucky", "phoenix", "diego"], "bonus": {"amp": 4}, "hit100": true, "noCrit": true, "price": 0, "sell": 20, "desc": "Two speakers. AMP +4. Always hits. Crits only on the beat." },
+  "phoenix_amp": { "name": "Phoenix's Amp", "slot": "rig", "who": ["phoenix"], "bonus": {"atk": 6}, "toonPerAction": 2, "price": 0, "desc": "One sticker. It says STICKER. ATK +6. +2 Punk per action." },
+  "bingo_pa": { "name": "Bingo PA", "slot": "rig", "who": ["lucky", "phoenix", "diego"], "bonus": {"lck": 10}, "strumAmp": 4, "price": 0, "desc": "B-4. LCK +10. STRUM gives 4 AMP." },
+  "do_not_amp": { "name": "DO NOT", "slot": "rig", "who": ["lucky", "phoenix", "diego"], "bonus": {}, "damagePct": 20, "selfOutOfTune": 10, "crackles": "amp", "price": 0, "desc": "They did. Damage +20%. One riff in ten: OUT OF TUNE." }
 }

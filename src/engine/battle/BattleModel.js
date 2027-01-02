@@ -1760,7 +1760,7 @@ export class BattleModel {
       if (timing) this.stats[timing === 'on' ? 'cuesHit' : 'cuesMissed'] += 1;
     }
     for (const piece of this.equipped(actor)) {
-      if (piece.selfOutOfTune && this.rng.chance(piece.selfOutOfTune)) this.inflict(actor, 'OUT_OF_TUNE', 3, `${actor.name}'s pedalboard crackles.`);
+      if (piece.selfOutOfTune && this.rng.chance(piece.selfOutOfTune)) this.inflict(actor, 'OUT_OF_TUNE', 3, `${actor.name}'s ${piece.crackles || 'pedalboard'} crackles.`);
     }
     if (actor.pedals && actor.pedals.crackle && this.rng.chance(actor.pedals.crackle)) this.inflict(actor, 'OUT_OF_TUNE', 3, `${actor.name}'s boost crackles.`);
     let targets = this.targetsForMove(actor, r, a.target);

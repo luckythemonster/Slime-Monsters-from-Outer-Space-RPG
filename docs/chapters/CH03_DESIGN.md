@@ -1771,6 +1771,7 @@ Key items, all descriptions *(new)*:
 |---|---|---|---|---|---|
 | Dewey Decimator | instrument | Lucky | ATK +11, HIGH. "Shelved at 787.87. It circulates." | 62 | the Library of Things |
 | Reference Bass | instrument | Phoenix | ATK +12, LOW. "REFERENCE ONLY. DOES NOT CIRCULATE. It is circulating." | 62 | the Library of Things |
+| Overhead Projector | rig | Lucky, Phoenix, Diego | ATK +5. Somebody put a speaker in it. | 58 | the Library of Things |
 | Card Catalog Cab | rig | Lucky, Phoenix | AMP +5. The wearer's riffs light one letter fewer on a noise meter. | 54 | the Library of Things |
 | Studded Cardigan | wear | Lucky, Phoenix | DEF +5. "She has one. This is not hers. Probably." | 22 | the Library of Things |
 | Black Turtleneck | wear | Lucky, Phoenix, Diego | DEF +2. On Lucky it is THE COLLAR. "Mandatory." | n/a | CS3-22, forced |

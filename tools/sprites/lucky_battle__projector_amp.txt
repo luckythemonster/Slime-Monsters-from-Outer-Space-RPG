@@ -1,0 +1,31 @@
+# Gear layer: the Overhead Projector on the floor in front of Lucky's battle sprite. The arm and the mirror up top, the lit glass, a speaker where the lamp was. Nothing on the ko frame.
+name: lucky_battle__projector_amp
+layer: lucky_battle
+frame: 32x32
+palette:
+  . = transparent
+  k = #141018     # outline
+  K = #30303c     # tolex
+  d = #5c6068     # grille
+  S = #9aa0a8     # steel
+  L = #c8ccd4     # knobs, trim
+  w = #f8f8f8     # white
+  g = #39ff8a     # it is on
+  y = #f8d820     # yellow
+
+piece amp: 8x12
+kkkk....
+kLwk....
+kkkkk...
+...kSk..
+...kSk..
+kkkkkkkk
+kyyyyySk
+kkkkkkkk
+kSKKKSSk
+kSKdKSgk
+kSKKKSSk
+kkkkkkkk
+
+place: frames: 0 1 2 3 4 5 6 7 9 10 11 13 14 15  piece: amp  at: 0,20
+place: frames: 12  piece: amp  at: 0,20

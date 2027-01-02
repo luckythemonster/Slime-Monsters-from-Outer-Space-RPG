@@ -70,6 +70,19 @@
     { "say": "Yep.", "who": "earl" }
   ],
 
+  "ch04_clean_combo": [
+    { "say": "An amp, still on. Two speakers. Nobody is coming back for it.", "who": "narrator" },
+    { "choice": [
+      { "text": "Take it", "then": [
+        { "set": { "flags.ch04_comboTaken": true } },
+        { "give": { "item": "clean_combo", "qty": 1, "toast": "Got the Clean Combo. It goes in RIG." } },
+        { "refresh": true },
+        { "say": "It's so clean, man. It won't break up.", "who": "diego" },
+        { "say": "Somebody has to not.", "who": "lucky" }
+      ] },
+      { "text": "Leave it on" }
+    ], "cancelIndex": 1 }
+  ],
   "ch04_session_band": [
     { "if": "!flags.ch04_sessionBand", "then": [
       { "say": "An amp, still on. A silver wristband hangs on the handle. SESSION.", "who": "narrator" },

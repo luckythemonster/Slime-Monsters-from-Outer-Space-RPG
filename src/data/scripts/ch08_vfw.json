@@ -114,6 +114,20 @@
   "ch08_look_stage": [ { "say": "The band's gear, on the carpet. The carpet has been here longer than the building.", "who": "narrator" } ],
   "ch08_raffle": [ { "say": "MEAT RAFFLE. FRIDAY. It has been Friday for some time.", "who": "narrator" } ],
   "ch08_pulltabs": [ { "say": "PULL TABS. The box says there are four winners in it. The box is a year old.", "who": "narrator" } ],
+  "ch08_bingo_pa": [
+    { "if": "!flags.ch08_vfwPlayed", "then": [ { "say": "The bingo speaker. It is off. Bingo is the other night.", "who": "narrator" }, { "end": true} ] },
+    { "say": "The bingo speaker. There is a note on it now.\nTO THE BAND. WE GOT A NEW ONE. THIS ONE IS LOUDER.", "who": "narrator" },
+    { "choice": [
+      { "text": "Take it", "then": [
+        { "set": { "flags.ch08_bingoTaken": true } },
+        { "give": { "item": "bingo_pa", "qty": 1, "toast": "Got the Bingo PA. It goes in RIG." } },
+        { "refresh": true },
+        { "say": "B-4.", "who": "narrator" },
+        { "say": "It's still on, man.", "who": "diego" }
+      ] },
+      { "text": "Leave it" }
+    ], "cancelIndex": 1 }
+  ],
   "ch08_crate": [ { "say": "Under the pull-tab booth, a box of records. RAFFLE LEFTOVERS, in pencil.", "who": "narrator" }, { "crate": "ch8" } ],
 
   "ch08_vfw_cork": [
