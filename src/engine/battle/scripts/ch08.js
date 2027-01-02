@@ -6,6 +6,8 @@
 //   ch08_vfw_set       THE VFW: somebody is mixing. The quietest of them goes up, the loudest comes down
 //   ch08_duel          SLUDGE DUEL II: his bar moves now, and emptying it loses. The four parts win it
 
+import { hasStatus } from '../statuses.js';
+
 /** Tutorial and help toasts are onboarding: beige (docs/STORY_BIBLE.md, "Lucky and the fourth wall"). */
 const TIP = { tip: true };
 const DEADPAN = { portrait: 'phoenix_deadpan' };
@@ -28,13 +30,35 @@ function ch08_heavy() { return { onStart: heavyTip }; }
 /** The door's DEF, shut and open. */
 export const DOOR = { shut: 110, open: 0 };
 
+/** The first thing somebody in the band can play that puts TEMPO DOWN on an enemy: `{ who, riff }`, or null. */
+function slower(m) {
+  const slows = (r) => [r.status, ...(r.statuses || [])].some((s) => s && s.id === 'TEMPO_DOWN');
+  const all = m.living('party').flatMap((c) => m.riffMenu(c.uid).filter((r) => slows(m.data.riffs[r.id] || {})).map((riff) => ({ who: c, riff })));
+  return all.find((x) => !x.riff.disabled) || all[0] || null;
+}
+
+/**
+ * The fight teaches itself, every time it is tried, so what has been said is kept here and not in the save. The door is
+ * written under the SETLIST. Each step is said when it happens: a hit on the door while it is shut, the round it opens
+ * too late, the riff that slows the house, the house slowed, the door open with the band still to play.
+ */
 function ch08_model_home() {
+  const said = new Set();
+  let gotIn = false;
+  let wasSlow = false;
   const it = (m) => m.enemies().find((c) => c.id === 'model_home');
+  const slow = (h) => hasStatus(h, 'TEMPO_DOWN');
+  const once = (m, key, text) => { if (!said.has(key)) { said.add(key); m.toast(text, TIP); } };
   const door = (m, h, open) => {
+    m.setSetlistNote({ text: open ? 'DOOR: OPEN' : 'DOOR: SHUT' });
     if (h.open === open) return;
     h.open = open;
     h.def = open ? DOOR.open : DOOR.shut;
     m.emit({ type: 'pose', who: h.uid, key: open ? 'open' : 'shut' });
+  };
+  const howTo = (m) => {
+    const x = slower(m);
+    m.toast(x ? `${x.who.name}'s ${x.riff.label.toUpperCase()} slows the house. TEMPO DOWN makes it go first.` : 'TEMPO DOWN on the house makes it go first.', TIP);
   };
   return {
     onStart(m) {
@@ -42,27 +66,33 @@ function ch08_model_home() {
       const h = it(m);
       h.open = false;
       h.def = DOOR.shut;
+      m.setSetlistNote({ text: 'DOOR: SHUT' });
     },
     onRound(m, n) {
       const h = it(m);
       if (!h || !m.isAlive(h)) return;
-      if (n > 1) { m.emit({ type: 'sfx', name: 'door_slam' }); m.text('The door is shut.'); }
+      if (n > 1) { m.emit({ type: 'sfx', name: 'door_slam' }); m.text(gotIn ? 'The door is shut.' : 'The door shuts. Nobody got in.'); }
+      gotIn = false;
       door(m, h, false);
-      if (n === 2) {
-        const phoenix = m.find('phoenix');
-        if (phoenix && m.isAlive(phoenix)) m.say('phoenix', 'My brain thinks it only opens when it wants something. Make it want something sooner.', DEADPAN);
-      }
+      if (wasSlow && !slow(h)) m.text('The house is back up to speed.');
+      wasSlow = slow(h);
+      if (said.has('slow') || n % 2) return;
+      if (n === 2) line(m, 'phoenix', "My brain thinks slow goes first here. If the house was slower, it'd have to open up before we hit it.", DEADPAN);
+      howTo(m);
     },
     onTurnStart(m, actor) {
       if (actor.id !== 'model_home') return;
       door(m, actor, true);
       m.text('The door opens. You can see the kitchen.');
+      const left = m.order.slice(m.turnIndex + 1).some((u) => { const c = m.find(u); return c && c.side === 'party' && m.isAlive(c); });
+      if (left) once(m, 'open', 'The door is OPEN until the round ends. Hit it now.');
     },
     onAction(m, actor) {
-      if (actor.side === 'party' && !m.flags.ch08_doorTip && it(m) && !it(m).open && it(m).hp < it(m).maxHp) {
-        m.flags.ch08_doorTip = true;
-        m.toast('Shut, it takes very little. TEMPO DOWN makes it open first.', TIP);
-      }
+      const h = it(m);
+      if (actor.side !== 'party' || !h || !m.isAlive(h)) return;
+      if (h.open) gotIn = true;
+      else if (h.hp < h.maxHp) once(m, 'shut', "The door is SHUT. Hits barely count. It opens on the house's turn.");
+      if (slow(h)) { wasSlow = true; once(m, 'slow', 'The house is slow. Next round it goes first, and the door opens first.'); }
     },
   };
 }
