@@ -28,7 +28,7 @@
   "rat_fight_tee": { "name": "Rat Fight Tee", "slot": "wear", "who": ["warner"], "bonus": { "def": 2 }, "locked": true, "price": 0, "desc": "They made four posters and one shirt. DEF +2." },
   "dewey_decimator": { "name": "Dewey Decimator", "slot": "instrument", "who": ["lucky"], "freq": "HIGH", "bonus": { "atk": 11 }, "price": 62, "desc": "Shelved at 787.87. It circulates. ATK +11, HIGH." },
   "reference_bass": { "name": "Reference Bass", "slot": "instrument", "who": ["phoenix"], "freq": "LOW", "bonus": { "atk": 12 }, "price": 62, "desc": "REFERENCE ONLY. DOES NOT CIRCULATE. It is circulating. ATK +12, LOW." },
-  "card_catalog_cab": { "name": "Card Catalog Cab", "slot": "rig", "who": ["lucky", "phoenix"], "bonus": { "amp": 5 }, "quiet": 1, "price": 54, "desc": "AMP +5. The wearer's riffs light one letter fewer on a noise meter." },
+  "card_catalog_cab": { "name": "Card Catalog Cab", "slot": "rig", "who": ["lucky", "phoenix"], "bonus": { "amp": 5 }, "quiet": 1, "price": 54, "desc": "AMP +5. Riffs light one letter fewer on a noise meter." },
   "studded_cardigan": { "name": "Studded Cardigan", "slot": "wear", "who": ["lucky", "phoenix"], "bonus": { "def": 5 }, "price": 22, "desc": "She has one. This is not hers. Probably. DEF +5." },
   "sticker_shhhh": { "name": "SHHHH", "slot": "sticker", "bonus": {}, "silentFirst": true, "price": 0, "desc": "Off the end of a shelf. The wearer's first action in each fight is silent." },
   "sticker_slime": { "name": "WE ARE ALL SLIME", "slot": "sticker", "bonus": {}, "coated": true, "price": 0, "desc": "Off the floor of Young Adult. The wearer always counts as COATED." },
@@ -38,7 +38,7 @@
   "red_strat_tinkered_2": { "name": "Red Strat, tinkered twice", "slot": "instrument", "who": ["diego"], "freq": "HIGH", "bonus": { "atk": 11 }, "locked": true, "price": 0, "desc": "Red. His. There is a new note in it. ATK +11, HIGH.", "weld": { "next": "red_strat_welded", "cost": 0, "story": true } },
   "demo_model": { "name": "Demo Model", "slot": "instrument", "who": ["lucky"], "freq": "HIGH", "bonus": { "atk": 13 }, "price": 78, "desc": "DEMO. NOT FOR RESALE. It is for resale. ATK +13, HIGH." },
   "endorsement_bass": { "name": "Endorsement Bass", "slot": "instrument", "who": ["phoenix"], "freq": "LOW", "bonus": { "atk": 14 }, "price": 78, "desc": "Somebody was paid to hold it once. ATK +14, LOW." },
-  "smoker_cab": { "name": "Brisket Smoker Cab", "slot": "rig", "who": ["lucky", "phoenix"], "bonus": { "amp": 6 }, "strumAmp": 3, "price": 66, "desc": "It was a smoker. It is a cab. It is still a smoker. AMP +6. STRUM gives 3 AMP." },
+  "smoker_cab": { "name": "Brisket Smoker Cab", "slot": "rig", "who": ["lucky", "phoenix"], "bonus": { "amp": 6 }, "strumAmp": 3, "price": 66, "desc": "It is a cab. It is still a smoker. AMP +6. STRUM gives 3 AMP." },
   "festival_lanyard": { "name": "Festival Lanyard", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": { "def": 6 }, "price": 26, "desc": "ACCESS: SOME. DEF +6." },
   "poncho": { "name": "PONCHO", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": { "def": 3 }, "price": 0, "desc": "Taken from the front row. It was never needed. DEF +3." },
   "sticker_tonnage": { "name": "EXCESSIVE TONNAGE", "slot": "sticker", "bonus": { "spd": -2 }, "damagePct": 15, "price": 0, "desc": "DISQUALIFIED: EXCESSIVE TONNAGE. Damage +15%, SPD -2." },
@@ -80,5 +80,9 @@
   "clean_combo": { "name": "Clean Combo", "slot": "rig", "who": ["lucky", "phoenix", "diego"], "bonus": {"amp": 4}, "hit100": true, "noCrit": true, "price": 0, "sell": 20, "desc": "Two speakers. AMP +4. Always hits. Crits only on the beat." },
   "phoenix_amp": { "name": "Phoenix's Amp", "slot": "rig", "who": ["phoenix"], "bonus": {"atk": 6}, "toonPerAction": 2, "price": 0, "desc": "It says STICKER. ATK +6. +2 Punk per action." },
   "bingo_pa": { "name": "Bingo PA", "slot": "rig", "who": ["lucky", "phoenix", "diego"], "bonus": {"lck": 10}, "strumAmp": 4, "price": 0, "desc": "B-4. LCK +10. STRUM gives 4 AMP." },
-  "do_not_amp": { "name": "DO NOT", "slot": "rig", "who": ["lucky", "phoenix", "diego"], "bonus": {}, "damagePct": 20, "selfOutOfTune": 10, "crackles": "amp", "price": 0, "desc": "They did. Damage +20%. One riff in ten: OUT OF TUNE." }
+  "do_not_amp": { "name": "DO NOT", "slot": "rig", "who": ["lucky", "phoenix", "diego"], "bonus": {}, "damagePct": 20, "selfOutOfTune": 10, "crackles": "amp", "price": 0, "desc": "They did. Damage +20%. One riff in ten: OUT OF TUNE." },
+  "sticker_found": {"name": "FOUND", "slot": "sticker", "bonus": {"def": 4}, "price": 0, "desc": "A kid stamped it. It counts. DEF +4."},
+  "sticker_end_of_line": {"name": "END OF LINE", "slot": "sticker", "bonus": {"spd": 3}, "price": 0, "desc": "Nobody is behind you. SPD +3."},
+  "sticker_as_is": {"name": "AS IS", "slot": "sticker", "bonus": {"atk": 4}, "price": 24, "desc": "Off a dented amp. No returns. ATK +4."},
+  "unclaimed_blazer": {"name": "Unclaimed Blazer", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": {"def": 9}, "price": 38, "desc": "The collar says BEV. DEF +9."}
 }

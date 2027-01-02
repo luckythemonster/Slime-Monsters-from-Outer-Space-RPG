@@ -90,6 +90,57 @@ from the data. Every map has `"encounters": { "rate": 0, "pool": [] }`.
 - **`ch08_shoulder`** gains one object at the end: the billboard, docked, with its face to the sky. It stays
   until Diego takes the keys in Chapter 11.
 
+## The lower level
+
+The first mall, under the new one. It is optional. Two ways in: the stairs on the boulevard, mid street, and the down escalator in
+the concourse. Both are open from the landing to the shot on the roof. After that a gate is across them.
+
+| id | Name | W x H | Tileset | Exits | Save |
+|---|---|---|---|---|---|
+| `ch09_under` | The lower level | 56x34 | new `undermall` | the stairs, NW; the escalator, N; SECOND HAND, LOST LUGGAGE, TILT; Level P9, SE | no |
+| `ch09_hand` | SECOND HAND | 13x12 | `undermall` | S | no |
+| `ch09_luggage` | LOST LUGGAGE | 13x12 | `undermall` | S | no |
+| `ch09_arcade` | TILT | 20x13 | `undermall` | S | no |
+| `ch09_garage` | Level P9 | 36x24 | `undermall` | W to the dock | no |
+
+- **The food street** is the top row: FOUR STOOLS, a STORE that is not open yet, TILT, SLEEP, RETURNS, and a machine that sells air.
+- **The plaza** is the middle. A hole in the lid lets the daylight down onto a dry fountain. The directory stands beside it.
+- **The dock** is the bottom: the front of the line, the scale, and the way to P9.
+- **The street and the concourse** have shoppers until the bolts. After the bolts there is nobody on either, as before.
+- The map's NEXT line says how to get back to the chapter. It never names a sidequest. Every sidequest gives its own directions, in
+  what people say and on its tab, so none of them needs the handbook.
+
+**Counters.**
+
+| Shop | Sells | Buys |
+|---|---|---|
+| FOUR STOOLS | noodles $7, coffee, hotdish | no |
+| DUMPLINGS, after GRAND OPENING | a bag of dumplings $18, noodles, tupperware | no |
+| ROUND FRUIT | round fruit $4, water | no |
+| AIR | canned air $6, espresso | no |
+| SECOND HAND | used Disc 1 gear, the AS IS sticker $24, small things | at half |
+| LOST LUGGAGE | the Unclaimed Blazer $38, used wear, small things | no |
+| RETURNS | a lint strip | nearly anything, at 70% |
+| the scale | | SCRAP, $9 for ten |
+| SLEEP | an hour in a capsule, $5 or 5 SCRAP. Everybody is full | |
+
+**Tabs.**
+
+| Tab | From | Steps | Flags | Pays |
+|---|---|---|---|---|
+| GRAND OPENING | the cook, or the kiosk in front of the STORE | stand in the way; `ch09_grand_opening` (two Floor Models and a Loyalty Kiosk, 80 XP, 6 SCRAP). The band can walk away from it | `cleared_ch09_grand_opening` | $30, everybody fed, the dumpling counter, CROWD +2 |
+| THE LINE | anybody in it | walk to the front, then a `shortset` | `ch09_lineFront`, `ch09_lineDone` | END OF LINE, CROWD +6 |
+| LOST PARENTS | the desk | SLEEP; the line; P9; back to the desk | `ch09_lp1` to `ch09_lp3`, `ch09_lpDone` | FOUND, CROWD +2 |
+| YOU ARE HERE | the directory | four dots: TILT, P9, the man in the bag costume, LOST LUGGAGE; back to the map | `vars.ch09_dots`, `ch09_dirDone` | the directory goes to SECOND HAND, the dock, P9 and the Tower's doors; CROWD +2 |
+
+**Things to find.**
+
+- One plastic flower, $1. The man in the pipe will take it, and so will the fountain. There is one.
+- One adult in a long coat.
+- TILT has two working cabinets. They are two games the band has already played. They put the save back as they found it.
+- Beginner's Corner. The pamphlets were PRINTED ON 37.
+- The man in the bag costume is on his break.
+
 ## The way through
 
 Every NEXT line names one step. It says which way to walk. When it wants a key, it names the key and says it works right
@@ -615,6 +666,7 @@ ribbon cutting, Lucky afterward: "It was a good guitar." `say diego` "It wasn't,
 | Where | What | Counter |
 |---|---|---|
 | the third basement, optional | the band's cut | +11 |
+| the lower level, optional | the scale, RETURNS, a tip jar; its counters | both ways |
 | the glass, optional | the deposit | everything |
 | the turnstiles on floor 37 | VISITORS: WHATEVER YOU HAVE *(new)*. With nothing: "It lets you in anyway. It seems let down." | to $0 |
 | the assistant | PER DIEM | +5 |
@@ -632,6 +684,8 @@ credit.
 - **The merch table** is in the first basement. LAMINATED / THIS PLANET ATE A MALL / ANSWERS TO 'YES.' *(new)* It is
   written to `vars.merch.ch9`.
 - **LINER NOTES.** `credit_ch09` is her flyer. A save without `credit_ch08` finds that page on her fridge.
+
+**GRAND OPENING, THE LINE, LOST PARENTS, YOU ARE HERE.** "The lower level", above.
 
 **TRY BEFORE YOU CAN'T BUY.** Above. It is not a tab. It is a store.
 
@@ -671,6 +725,8 @@ roof. None of them is near UNIT 3 or LUCKY: COME HOME.
 
 ## Audio
 
+- **`ch09_under`**, "The Lid": the boulevard's tune heard through a floor, in the minor, over a bass that got here
+  first.
 - **`ch09_boulevard`**: the same four bars from every store, a quarter of a beat apart. Under LUCKY: COME HOME it stops.
 - **`ch09_mall_battle`**. **`ch09_basements`**: through a wall, then not.
 - **`ch09_four_headliners`**: four bass stems, one a string. QUIET is one of them alone.
@@ -683,15 +739,15 @@ roof. None of them is near UNIT 3 or LUCKY: COME HOME.
 
 ## Content inventory
 
-- **Maps:** ten, one of them only for a cutscene, and a new state of `ch08_shoulder`.
+- **Maps:** ten, and five in the lower level; one of the ten is only for a cutscene, and a new state of `ch08_shoulder`.
 - **Sprites:** Dad (map, battle, portrait, a migraine frame); Laserstein in cuffs; the assistant; the operator; Kool Thing in
   four moods (four map sheets, four portraits, two pixies); the house kid; Mike VII; the clerk; shareholders from three
   sheets; twelve enemies; Lucky in five steps of beige; the billboard with its engine; the ship and its beam; the core.
-- **Tiles:** `california` and `tower`.
+- **Tiles:** `california`, `tower` and `undermall`.
 - **UI:** the balloon, growing, torn, landed and see-through; the newsprint balloon; ARGUE; the glass case card; the roll-call
   window; the count as four objects; the invoice.
-- **Data:** ten reviews, two gigs, a photo, a cover, a crate, a lyric entry, two setlist gigs, two chatter talks, two tabs.
-- **Music:** nine songs, two of them in stems.
+- **Data:** ten reviews, two gigs, a photo, a cover, a crate, a lyric entry, two setlist gigs, two chatter talks, six tabs, seven shops.
+- **Music:** ten songs, two of them in stems.
 
 ## Engine extensions required
 
@@ -726,6 +782,9 @@ The save stays `version: 2`.
   held. It writes `ch10_start.json`.
 - **`tests/chapter9_wrong.mjs`**, the twin: no circuit, no tab, no counters; no balloon slapped, a loss, the retry; ARGUE
   until it is plain; the count missed three times; the glass with money, with SCRAP and with nothing; the badge worn.
+- **`tests/chapter9_city.mjs`**, the lower level: both ways in and out, everybody and everything walked up to, every counter that
+  takes or pays money, the four tabs, the directory's four stops, the two cabinets and the save they put back, the flower, and
+  the gate after the shot.
 - `tests/chapters.mjs` gains the handoff into 9. Every earlier chapter's suites stay green. New fights in the browser suites
   are seeded.
 

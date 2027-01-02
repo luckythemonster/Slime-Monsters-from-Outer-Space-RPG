@@ -150,5 +150,105 @@
     "greeting": "(It does not hum. It has been asked.)",
     "items": ["vanguard_espresso", "lint_strip", "jumper_cables", "hotdish"],
     "buys": false
+  },
+  "ch09_noodles": {
+    "name": "FOUR STOOLS",
+    "keeper": "um_cook",
+    "greeting": "It's noodles. It's always noodles.",
+    "items": [
+      "stall_noodles",
+      "coffee",
+      "hotdish"
+    ],
+    "buys": false
+  },
+  "ch09_dumplings": {
+    "name": "DUMPLINGS",
+    "keeper": "um_dumpling",
+    "greeting": "Eat them over something.",
+    "items": [
+      "dumpling_bag",
+      "stall_noodles",
+      "tupperware"
+    ],
+    "buys": false
+  },
+  "ch09_fruit": {
+    "name": "ROUND FRUIT",
+    "keeper": "um_fruit",
+    "greeting": "All of it's ripe. It's always ripe.",
+    "items": [
+      "round_fruit",
+      "water"
+    ],
+    "labels": {
+      "water": "WATER (WET)"
+    },
+    "buys": false
+  },
+  "ch09_air": {
+    "name": "AIR",
+    "keeper": "narrator",
+    "greeting": "(It takes exact change. It says thank you first.)",
+    "items": [
+      "canned_air",
+      "vanguard_espresso"
+    ],
+    "buys": false
+  },
+  "ch09_secondhand": {
+    "name": "SECOND HAND",
+    "keeper": "um_hand",
+    "greeting": "Play it before you buy it. Then put it back how it was.",
+    "items": [
+      "demo_model",
+      "endorsement_bass",
+      "card_catalog_cab",
+      "smoker_cab",
+      "sticker_as_is",
+      "jumper_cables",
+      "mixtape",
+      "zine",
+      "felt_pick"
+    ],
+    "buys": true,
+    "buyRate": 0.5,
+    "buyPrices": {
+      "fried_pedalboard": 11
+    },
+    "refuses": [
+      "beatup_guitar"
+    ]
+  },
+  "ch09_luggage": {
+    "name": "LOST LUGGAGE",
+    "keeper": "um_luggage",
+    "greeting": "Check the pockets. People leave themselves in there.",
+    "items": [
+      "unclaimed_blazer",
+      "festival_lanyard",
+      "studded_cardigan",
+      "earplugs",
+      "hand_warmer",
+      "lighter"
+    ],
+    "buys": false
+  },
+  "ch09_returns": {
+    "name": "RETURNS",
+    "keeper": "um_returns",
+    "greeting": "We take everything. We just don't feel good about it.",
+    "items": [
+      "lint_strip"
+    ],
+    "buys": true,
+    "buyRate": 0.7,
+    "buyPrices": {
+      "price_tag_jacket": 20,
+      "half_ounce": 20
+    },
+    "refuses": [
+      "beatup_guitar"
+    ]
   }
 }

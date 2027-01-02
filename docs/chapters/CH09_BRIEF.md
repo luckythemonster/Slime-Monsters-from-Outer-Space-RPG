@@ -35,6 +35,17 @@ Everything story for Chapter 9 lives here: the beats, the build plan, the sidequ
 
 **What the cut character carried, and where it went.** *(canon, Lucky)* Count-ins and CALL THE CHANGE: Lucky, which is where the comics had them ("One, two, three, four!"; Planets Collide, "The New Leader"). Fines: Bajonka's clipboard. NO GUITAR SOLO NECESSARY: Bajonka's flyer again, as in Episode 0. The sustain that holds the finale open: Kurt's chord. Bass in Disc 2: nobody, until Greg's.
 
+**The lower level (optional).** *(Lucky: Planet California is the BIG city, like Midgar. Everything in it is proposal.)* The planet is a
+mall that ate a mall, and the one it ate is still open. It is under the other one. The new mall is its sky: pipes, tube lights,
+and one hole where the daylight comes down onto a dry fountain. People live there. They live over the shops, in the capsules at
+SLEEP, and in cars on Level P9. Everything upstairs is the same store. Nothing down here is. The band can get in from the
+boulevard and from the concourse, from the minute they land until the shot on the roof.
+
+- **What it is for.** The boulevard shows what the planet sells. The lower level shows who lives on it. It is the one part of
+  Planet California where somebody makes the thing they sell.
+- **What it knows.** TILT has a Beginner's Corner, and its pamphlets say PRINTED ON 37. Nobody says what that means.
+- **What it does not know.** Nobody down there remembers the old band. Nobody mentions UNIT 3. Nothing there softens it.
+
 ## Build plan
 
 - **New:** Laserstein's protection is a ribbon cutting, and the band plays it. Dad's fight. Intercom balloons grow while he talks, cover
@@ -53,6 +64,13 @@ Everything story for Chapter 9 lives here: the beats, the build plan, the sidequ
 | Ch | Sidequest | What you do | Pays |
 |---|---|---|---|
 | 9 | THE BASEMENT CIRCUIT | Three house shows, each with a house rule: shoes off, done by ten, the landlord is upstairs. Nobody remembers the old band. By the third basement somebody remembers this one: Kool Thing, who is the landlord upstairs *(canon, Lucky)*. See "Kool Thing" below. It sits before UNIT 3 and does not soften it. | the chop fight; crowd |
+| 9 | GRAND OPENING | A STORE is being installed over the dumpling counter, next to the noodles. The band stands in the way. *(new)* | $30, a meal, a shop that stays open; crowd |
+| 9 | THE LINE | Eighteen people in a line. None of them knows what it is for. The band walks to the front of it, finds a roller door with nothing behind it, and plays. Then it was for that. *(new)* | the END OF LINE sticker; crowd |
+| 9 | LOST PARENTS | A kid runs a desk for parents who wandered off. One sleeps. One waits. One can't find the car. *(new)* | the FOUND sticker; crowd |
+| 9 | YOU ARE HERE | The map of the first mall lost its four red dots, so it says YOU ARE. *(new)* | the map works, and takes you places; crowd |
+
+The last four are in the lower level. They are tabs, they can be done in any order, and the chapter never asks for one. The money is
+spent down there or the Tower takes it.
 
 **ANSWERS TO 'NO.'** The cat's stop in this chapter. The thread is in the bible, "Sidequests".
 

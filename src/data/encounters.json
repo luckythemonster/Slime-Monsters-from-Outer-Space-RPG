@@ -602,7 +602,7 @@
     "background": "barn_breach",
     "music": "band_monsters",
     "musicContinue": true,
-    "bpm": 164,
+    "bpm": 190,
     "auto": [
       "warner"
     ],
@@ -1030,6 +1030,7 @@
   "ch09_concourse": { "name": "THE CONCOURSE", "enemies": ["floor_model", "the_sample", "floor_model"], "music": "ch09_mall_battle", "noFlee": true, "bailReason": "The exit is through the store.", "fixedXp": 80, "fixedMoney": 0, "scrap": 6, "script": null },
   "ch09_escalator": { "name": "THE ESCALATOR", "enemies": ["loyalty_kiosk", "the_sample", "loyalty_kiosk"], "music": "ch09_mall_battle", "noFlee": true, "bailReason": "It only goes up.", "fixedXp": 80, "fixedMoney": 0, "scrap": 6, "script": null },
   "ch09_food_court": { "name": "THE FOOD COURT", "enemies": ["loyalty_kiosk", "floor_model"], "music": "ch09_mall_battle", "canFlee": true, "fixedXp": 60, "fixedMoney": 0, "scrap": 6, "script": null },
+  "ch09_grand_opening": { "name": "GRAND OPENING", "enemies": ["floor_model", "loyalty_kiosk", "floor_model"], "music": "ch09_mall_battle", "canFlee": true, "fixedXp": 80, "fixedMoney": 0, "scrap": 6, "script": null },
   "ch09_cop": { "name": "THE THIRD MANNEQUIN", "enemies": ["cop_mannequin"], "music": "battle", "canFlee": true, "fixedXp": 40, "fixedMoney": 0, "script": null },
   "ch09_four_headliners": {
     "ringing": true, "name": "FOUR HEADLINERS", "enemies": ["noise_complaint", "the_porch", "noise_complaint"], "background": "house_basement", "music": "ch09_four_headliners",

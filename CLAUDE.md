@@ -37,6 +37,7 @@ node tests/menufit.mjs      # browser: every menu fits on the screen, on a save 
 node tests/fourtrack.mjs    # browser: the song maker on the title menu (ARCHITECTURE.md section 7)
 node tests/battlefx.mjs     # browser: every battle animation plays and cleans up (ARCHITECTURE.md section 8.7)
 node tests/chapter2.mjs     # browser: one chapter's honest playthrough (chapter2_wrong.mjs is its twin)
+node tests/chapter9_city.mjs # browser: Planet California's lower level, its shops and its four sidequests
 node tests/secrets.mjs      # browser: the manual's secrets (secrets_wrong.mjs is its twin; docs/MANUAL_SECRETS_DESIGN.md)
 python3 tools/gen_assets.py --check       # validate the ASCII art
 python3 tools/regen_assets.py .           # regenerate art, keep only PNGs whose pixels changed

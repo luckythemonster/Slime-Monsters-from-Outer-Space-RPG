@@ -1,0 +1,140 @@
+{
+  "ch09_hand_shop": [
+    { "if": "!flags.ch09_hand", "then": [
+      {"say": "Everything in here belonged to somebody who was going to get good.", "who": "um_hand"},
+      {"say": "What happened?", "who": "lucky"},
+      {"say": "Kids. Backs. One guy got good. He never came in again.", "who": "um_hand"},
+      {"say": "Anything with a dent's been to a show. That's extra.", "who": "um_hand"},
+      {"set": {"flags.ch09_hand": true}}
+    ] },
+    {"shop": "ch09_secondhand"}
+  ],
+
+  "ch09_hand_wall": [
+    {"say": "Five guitars. Each one has a tag with a first name on it, and no price.", "who": "narrator"}
+  ],
+
+  "ch09_hand_amps": [
+    {"say": "Three amps. NOT FOR SALE. NOT FOR SALE. The third tag says ASK, and then, smaller, DON'T.", "who": "narrator"}
+  ],
+
+  "ch09_hand_browser": [
+    {"say": "I'm just looking. I've been just looking at that green one since it was blue.", "who": "um_local"}
+  ],
+
+  "ch09_hand_box": [
+    {"say": "A box of cables. FREE. Every one of them works if you hold it like this.", "who": "narrator"}
+  ],
+
+  "ch09_luggage_shop": [
+    { "if": "!flags.ch09_luggage", "then": [
+      {"say": "If your name's in the collar, it's free.", "who": "um_luggage"},
+      {"say": "Mine's not in any, man.", "who": "diego"},
+      {"say": "Then it's used.", "who": "um_luggage"},
+      {"set": {"flags.ch09_luggage": true}}
+    ] },
+    {"shop": "ch09_luggage"}
+  ],
+
+  "ch09_luggage_rack": [
+    {"say": "Coats. There is a name in every collar. K. ALVAREZ. BEV. PROPERTY OF THE CHOIR.", "who": "narrator"}
+  ],
+
+  "ch09_luggage_cases": [
+    {"say": "Suitcases. One of them is ticking. The tag says: IT'S JUST A CLOCK. STOP ASKING.", "who": "narrator"}
+  ],
+
+  "ch09_luggage_man": [
+    {"say": "My bag went to Omaha.", "who": "um_gramps"},
+    {"say": "My brain thinks it got further than we did.", "who": "phoenix"}
+  ],
+
+  "ch09_cab_park": [
+    {"say": "PARALLEL. There is one credit on it. There has always been one credit on it.", "who": "narrator"},
+    { "choice": [
+      { "text": "Play it", "then": [
+        {"set": {"vars.ch09_keepA": "flags.bajonkaParked", "vars.ch09_keepB": "vars.parkTries"}},
+        {"scene": "parking"},
+        {"set": {"flags.bajonkaParked": "vars.ch09_keepA", "vars.ch09_keepC": "vars.parkTries", "vars.parkTries": "vars.ch09_keepB"}},
+        { "if": "vars.ch09_keepC == 0", "then": [
+          {"say": "NEW HIGH SCORE. ENTER YOUR NAME.", "who": "narrator"},
+          {"say": "My brain thinks nobody needs to know I can do this.", "who": "phoenix"}
+        ], "else": [
+          {"say": "YOU HAVE BEEN TOWED. ENTER YOUR NAME.", "who": "narrator"},
+          {"say": "My brain thinks that was the joystick.", "who": "phoenix"}
+        ] }
+      ] },
+      {"text": "Leave it"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_cab_fall": [
+    {"say": "THE DROP. A small pink thing falls past billboards until it does not.", "who": "narrator"},
+    {"if": "!flags.ch09_dropSeen", "then": [{"say": "I've done this one.", "who": "lucky"}, {"set": {"flags.ch09_dropSeen": true}}]},
+    { "choice": [
+      { "text": "Play it", "then": [
+        {"set": {"vars.ch09_keepA": "vars.billboardsTagged", "vars.ch09_keepB": "flags.freefallSkipped", "vars.ch09_keepD": "flags.flyingSquirrel"}},
+        {"scene": "freefall", "data": {}},
+        {"set": {"vars.ch09_keepC": "vars.billboardsTagged"}},
+        {"set": {"vars.billboardsTagged": "vars.ch09_keepA", "flags.freefallSkipped": "vars.ch09_keepB", "flags.flyingSquirrel": "vars.ch09_keepD"}},
+        {"say": "SIGNS HIT: {var:ch09_keepC}. THE GROUND: 1.", "who": "narrator"}
+      ] },
+      {"text": "Leave it"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_cab_dig": [
+    {"say": "GRUB II. It ate the first one.", "who": "narrator"}
+  ],
+
+  "ch09_cab_off": [
+    {"say": "It is off. Somebody has put a coin on the glass to hold their place.", "who": "narrator"}
+  ],
+
+  "ch09_arcade_kid": [
+    {"say": "I'm on level one.", "who": "um_kid"},
+    {"say": "How many are there?", "who": "lucky"},
+    {"say": "One. It just gets meaner.", "who": "um_kid"}
+  ],
+
+  "ch09_arcade_off": [
+    {"say": "It's off. I know it's off. I like to practice.", "who": "um_local"}
+  ],
+
+  "ch09_guide": [
+    { "if": "!flags.ch09_guide", "then": [
+      {"say": "Welcome to the Beginner's Corner! To talk to somebody, face them and press Z.", "who": "um_guide"},
+      {"say": "We did that. That's how we're talking.", "who": "lucky"},
+      {"say": "Then you're very advanced.", "who": "um_guide"},
+      {"set": {"flags.ch09_guide": true}}
+    ] },
+    {"say": "What would you like to be a beginner at?", "who": "um_guide"},
+    { "choice": [
+      { "text": "Money", "then": [
+        {"say": "The scale on the dock buys scrap. The RETURNS window buys the rest. Spend it before you go up the Tower. They charge at the door.", "who": "um_guide"}
+      ] },
+      {"text": "Saving", "then": [{"say": "Find the dog with the clipboard. She is up on the street. I don't know either.", "who": "um_guide"}]},
+      { "text": "Getting around", "then": [
+        {"say": "Stairs, top left, for the street. Escalator, top right, for the mall. Right end of the dock for the parking. And there's a map by the fountain, if it ever gets its dots back.", "who": "um_guide"}
+      ] },
+      {"text": "Nothing", "then": [{"say": "You're a natural.", "who": "um_guide"}]}
+    ], "cancelIndex": 3 }
+  ],
+
+  "ch09_guide_box": [
+    {"say": "A box of pamphlets. HOW TO WALK. HOW TO WAIT. On the side: PRINTED ON 37.", "who": "narrator"},
+    { "if": "!flags.ch09_guideBox", "then": [
+      {"say": "They are all beige.", "who": "narrator"},
+      {"say": "I know this guy's writing.", "who": "lucky"},
+      {"set": {"flags.ch09_guideBox": true}}
+    ] }
+  ],
+
+  "ch09_date_a": [
+    {"say": "It's our first date. We've been on it since they shut the east exit.", "who": "um_local"}
+  ],
+
+  "ch09_date_b": [
+    {"say": "I said I wanted to go somewhere with no windows. I meant it as a joke.", "who": "um_shopper"}
+  ]
+}

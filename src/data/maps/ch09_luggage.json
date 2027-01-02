@@ -1,0 +1,138 @@
+{
+  "id": "ch09_luggage",
+  "name": "LOST LUGGAGE",
+  "tileset": "undermall",
+  "music": "ch09_under",
+  "musicVolume": 0.45,
+  "ambient": null,
+  "battleBackground": "undermall",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "0": "void",
+    ".": "floor",
+    ",": "floor_b",
+    "T": "room_top",
+    "k": "room_lockers",
+    "m": "mat"
+  },
+  "spawn": {
+    "x": 6,
+    "y": 10,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "hint": "Walk down, back out the door.",
+      "at": [
+        6,
+        11
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "out",
+      "type": "exit",
+      "x": 6,
+      "y": 11,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch09_under",
+        "x": 21,
+        "y": 16,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "keeper",
+      "type": "npc",
+      "sprite": "um_gran",
+      "x": 6,
+      "y": 4,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_luggage_shop"
+    },
+    {
+      "id": "counter",
+      "type": "object",
+      "sprite": "um_counter",
+      "x": 5,
+      "y": 5,
+      "w": 4,
+      "solid": true,
+      "script": "ch09_luggage_shop"
+    },
+    {
+      "id": "rack_a",
+      "type": "object",
+      "sprite": "um_rack",
+      "x": 1,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_luggage_rack"
+    },
+    {
+      "id": "rack_b",
+      "type": "object",
+      "sprite": "um_rack",
+      "x": 9,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_luggage_rack"
+    },
+    {
+      "id": "lockers",
+      "type": "object",
+      "sprite": "um_crates",
+      "x": 10,
+      "y": 10,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_luggage_cases"
+    },
+    {
+      "id": "dot_4",
+      "type": "object",
+      "sprite": "um_dot",
+      "x": 2,
+      "y": 9,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_dot_4",
+      "condition": "!flags.ch09_dot4"
+    },
+    {
+      "id": "waiting",
+      "type": "npc",
+      "sprite": "um_gramps",
+      "x": 3,
+      "y": 9,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_luggage_man"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTT",
+      "kkkkkkkkkkkkk",
+      "kkkkkkkkkkkkk",
+      "0.........,.0",
+      "0....,,.....0",
+      "0,,...,.....0",
+      "0....,,.,,,.0",
+      "0..,...,,...0",
+      "0..,.,......0",
+      "0.,.......,.0",
+      "0...,.,....,0",
+      "000000m000000"
+    ]
+  }
+}

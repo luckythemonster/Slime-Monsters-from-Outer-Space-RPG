@@ -34,6 +34,8 @@ After the rubble of Palmer's the only thing left to grow is the numbers.
    rascal. Lucky's guitar goes to David. Diego's Strat riffs modulate.
 5. **Disc 1 you buy. Disc 2 you build.** Bought gear dies in the collision with everything else Disc 1
    accumulated. Disc 2 gear is welded by Sticky out of scrap and is never sold.
+   The one place that sells gear in Disc 2 is the lower level of Planet California, and what it sells is other
+   people's Disc 1.
 
 ## Levels
 
@@ -436,7 +438,8 @@ The cabs give AMP. The amps give everything else. Nobody is told to take one.
 | DO NOT | 9 | free, in the first basement after the short set, from the kid | Lucky, Phoenix, Diego | Damage +20%. One riff in ten: OUT OF TUNE |
 
 - Diego can plug into the ones that say so. He is not drawn with it, like everything else he picks himself.
-- The collision takes every Disc 1 amp. Chapter 5 has none, and nothing in Disc 2 is sold.
+- The collision takes every Disc 1 amp. Chapter 5 has none. In Disc 2 the new ones are free, and SECOND HAND (Chapter 9) resells
+  two of the Disc 1 cabs.
 - In Disc 2 an amp takes the whole RIG slot, so the pedals are off while it is in. The tip, the EQUIP page and the board page all say so,
   and RIG has a row that unplugs it. It is worth about two good pedals: a real choice for
   somebody with no time to solder, and less than a board somebody thought about.
@@ -460,7 +463,11 @@ The cabs give AMP. The amps give everything else. Nobody is told to take one.
   boost is only louder. A wrong build still works. It works
   wrong, and the menu says what it does and not what it was meant to be. WELD is where pedals are built and moved.
   Mark and sticker rules are unchanged.
-- Nothing in Disc 2 is sold. Planet California is a mall that ate a mall and the band cannot afford any of it.
+- Nothing the band builds in Disc 2 is ever sold. Planet California is a mall that ate a mall and the band cannot afford any of it.
+  The mall it ate is another matter. The lower level (Ch 9) has seven counters, and they sell food, used Disc 1 gear and one blazer. SCRAP is
+  the money: the scale on the loading dock pays $9 for ten pieces, and every piece sold is a piece that is not welded. New down there:
+  **Unclaimed Blazer** (WEAR, DEF +9, $38), and three stickers, **FOUND** (DEF +4, LOST PARENTS), **END OF LINE** (SPD +3, THE LINE)
+  and **AS IS** (ATK +4, $24, SECOND HAND).
   The Palmer's II gift shop sells one mug.
 
 ### The spine

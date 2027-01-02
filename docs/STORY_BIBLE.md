@@ -160,7 +160,7 @@ corkboard says HELP WANTED. So the quest board is a corkboard, and the quest is 
 ### Where they are
 
 One or two a chapter. A chapter with two locations gets one in each. Every row is canon as a sidequest *(Lucky)*;
-what you do and what it pays are proposal unless the row says otherwise. With VALIDATION cut, Chapter 9 has one.
+what you do and what it pays are proposal unless the row says otherwise. Chapter 9 has five, because it is the city (decision 46).
 Each chapter's sidequests, with what you do and what they pay, are in that chapter's brief under "Sidequests". A thread that crosses chapters is defined below; each of its stops is written in the brief for its chapter.
 
 | Ch | Sidequests |
@@ -173,7 +173,7 @@ Each chapter's sidequests, with what you do and what they pay, are in that chapt
 | 6 | THE DEPOSIT |
 | 7 | LOST AND FOUND, SCENE STUDY |
 | 8 | PUT IT BACK, THE VFW |
-| 9 | THE BASEMENT CIRCUIT |
+| 9 | THE BASEMENT CIRCUIT, GRAND OPENING, THE LINE, LOST PARENTS, YOU ARE HERE |
 | 10 | FAREWELL SHOW |
 | 11 | KENNEL COUNT |
 | 12 | PREMIUM CONTENT |
@@ -575,6 +575,7 @@ The eight open questions, answered, plus Lucky's later decisions (9 to 45), whic
 43. **Six answers from the ideas list.** The setlist is in, and its songs carry the real band's seven titles, listed under "The setlist". The band photo is taken by somebody else each chapter: a fan, someone taking a picture of something nearby, a prison guard. The pedal circuits are Lucky's thirteen: fuzz, octave fuzz, germanium fuzz, overdrive, transparent overdrive, distortion, chorus, vibrato, boost, crackly boost, compressor, preamp and EQ. Seven of the crate's records are Lucky's, each with a cover that nods to the record it is a joke about; they are listed under "Crate digging". The longbox has six covers for the issues that exist and six for the ones that never got drawn. Lucky does not like their Mom, which is why no card is ever sent.
 44. **The handbook, its door and its six secrets.** Lucky asked for a manual with clues and easter eggs. Asked whether the game should ever ask for the manual: "yes." Asked whether the Blue Line's operator door is where it asks: "yes." Asked which of the six secrets to build: "all." The form number, each secret's trigger, every line and what each one pays are proposal. They are in "The whole game" under "The handbook" and in `docs/MANUAL_SECRETS_DESIGN.md`, which keeps its own open questions with their Defaults. The ninth Mike (decision 42) is at the claims window, and he stays named and never drawn. The booklet itself is not in this repository.
 45. **The battle meter is PUNK.** Lucky: "toon level" did not fit the game. Of rock, punk, slime level, slimecore and slime, Lucky picked punk. The bar, the tips and every effect say PUNK. The comics keep their Toon Level for how cartoonish a page is.
+46. **Planet California is the big city.** Lucky: it should be the BIG city, like Midgar, with shops, people, easter eggs and sidequests. The mall it ate is still open underneath it, and that is where people live. The new mall is its sky. The place, its people and its four sidequests are Clode's proposals *(new)*. They are in the Chapter 9 brief, "The lower level" and "Sidequests".
 
 **What the slice picked up (all in the Chapter 1 build).** (a) The [Keep fighting it] / [Let go] choice in THE SET, with `eternityChoice` remembered; [Keep fighting it] holds two more turns and it happens anyway. (b) The quit scene branches on it: [Let go] adds [That wasn't the goo.] [That was me.]; [Keep fighting it] adds [I didn't let go.] [It didn't matter.]. (c) The old-band seeds have no names: Dad's third floor line is "Your little band 'found itself.' In a storage unit. What kind of a brand is that?"; the Pod 3 nameplate is "POD 3. RESERVED. The name is scratched off." with Lucky's "…They're late. They're always late."; the flag is `flags.readPod3`. (d) Ryan's stage fright and the heckle: Brian's "He doesn't gig." exchange in the café, the small captions before the set, the Denim Boy (`npc_denim`, in Palmer's and in the rubble) and his "You guys suck!", and the aftermath captions [Every person in this room was looking at me.] [The guy in denim says we suck.]. (e) Zerkel Pit PunX Fest: its own played scene under THAT SUMMER, between ONE MONTH LATER and ALMOST A YEAR LATER; Ryan says his line, and Lucky gets [Say something] / [Let it go] (`vars.zerkelChoice`, `flags.zerkelLetGo`). (f) Brian's field and battle sprites are the jar; his portraits are still the normal guy; the ultimatum's X-ray is the tiny living room. (g) Onboarding: the beige TIP in the pod bay with "Who's that?" / "That's onboarding.", and every how-to line in the chapter in the same beige (the two EQUIP lines, the drone's three tutorial toasts, "Hit the chorus." before the rehearsal and in it, the freefall's X: SKIP). (h) The two corrected cards: "Twenty-six. There was a goose." on the first light rail ride (`flags.railCardCorrected`) and "Eight days." before "Nobody came."
 
