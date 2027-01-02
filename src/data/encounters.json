@@ -602,7 +602,7 @@
     "background": "barn_breach",
     "music": "band_monsters",
     "musicContinue": true,
-    "bpm": 164,
+    "bpm": 190,
     "auto": [
       "warner"
     ],
