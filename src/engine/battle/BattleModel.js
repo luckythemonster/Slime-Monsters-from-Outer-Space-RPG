@@ -301,6 +301,8 @@ export class BattleModel {
     this.toonFired = 0;
     this.itemsUsed = [];
     this.inventory = (inventory || []).map((e) => ({ id: e.id, qty: e.qty }));
+    /** Items that work once a fight and have been used in this one (One Drop). */
+    this.usedOnce = [];
     this.buzzkillIndex = 0;
     this.meter = Math.max(0, Math.min(F.METER_MAX, meter == null ? (encounter.toonStart || 0) : meter));
     this.meterCap = F.METER_PLAYER_CAP;
@@ -1004,8 +1006,12 @@ export class BattleModel {
   /** ITEM submenu: consumables in the battle inventory snapshot. */
   usableItems() {
     const items = this.data.items || {};
-    return this.inventory.filter((e) => e.qty > 0 && items[e.id] && (items[e.id].type || 'consumable') === 'consumable' && items[e.id].effect)
-      .map((e) => ({ id: e.id, kind: 'item', label: items[e.id].name, qty: e.qty, desc: items[e.id].desc || '', disabled: this.itemTargets(e.id).length === 0, reason: 'no one to use it on', effect: items[e.id].effect }));
+    // A thing for the map only (RECESS) is not in the list. A thing that works once a fight (One Drop) is gray after.
+    return this.inventory.filter((e) => e.qty > 0 && items[e.id] && (items[e.id].type || 'consumable') === 'consumable' && items[e.id].effect && !items[e.id].mapOnly)
+      .map((e) => {
+        const spent = !!items[e.id].oncePerFight && this.usedOnce.includes(e.id);
+        return { id: e.id, kind: 'item', label: items[e.id].name, qty: e.qty, desc: items[e.id].desc || '', disabled: spent || this.itemTargets(e.id).length === 0, reason: spent ? (items[e.id].onceLine || 'Once a fight.') : 'no one to use it on', effect: items[e.id].effect };
+      });
   }
 
   itemTargets(itemId) {
@@ -2150,6 +2156,17 @@ export class BattleModel {
     if (n.toBottom) for (const t of targets) this.toBottom(t);
     // BZZZZT: what the target announced is cancelled.
     if (n.cancel) for (const t of targets) this.cancelAnnounced(t, actor);
+    // HEX: the buff it was leaning on comes off and turns on it. With nothing to turn it is a short one.
+    if (n.hex) for (const t of targets) {
+      if (t.ko) continue;
+      const took = strongestBuff(t);
+      if (took) {
+        removeStatus(t, took);
+        this.emit({ type: 'status', target: t.uid, status: took, on: false });
+        this.text(`${STATUS[took].name}: spelled backwards.`);
+      }
+      this.inflict(t, 'HEXED', took ? n.hex : 1);
+    }
     if (n.uiTear) this.emit({ type: 'uiTear', level: n.uiTear });
     // KRRRRAAANNNGGGGG: everybody's AMP is back where it belongs.
     if (n.bandAmp) for (const m of this.living('party')) this.changeAmp(m, n.bandAmp === 'max' ? m.maxAmp : n.bandAmp);
@@ -2183,6 +2200,7 @@ export class BattleModel {
     const it = (this.data.items || {})[a.item];
     const entry = this.inventory.find((e) => e.id === a.item);
     if (!it || !it.effect || !entry || entry.qty <= 0) { this.warn(`item: cannot use ${a.item}`); return false; }
+    if (it.mapOnly || (it.oncePerFight && this.usedOnce.includes(a.item))) return false;
     const eff = it.effect;
     let targets;
     if (eff.dismiss) targets = this.resolveItemTarget(a.target, this.itemTargets(a.item));
@@ -2194,7 +2212,9 @@ export class BattleModel {
     const count = (Number(this.vars.itemsUsed) || 0) + 1;
     this.vars.itemsUsed = count;
     const kept = count % BAKERS_DOZEN === 0 && this.party().some((c) => this.hasNode(c, 'bakers_dozen'));
-    if (!kept) { entry.qty -= 1; this.itemsUsed.push(a.item); }
+    // One Drop: the bottle is never used up (`keeps`), and it is one drop a fight.
+    if (it.oncePerFight) this.usedOnce.push(a.item);
+    if (!kept && !it.keeps) { entry.qty -= 1; this.itemsUsed.push(a.item); }
     this.emit({ type: 'sfx', name: 'item' });
     this.text(`${actor.name} uses ${it.name}.`);
     this.fx(actor, 'item', a.item, targets);
@@ -3129,6 +3149,16 @@ export class BattleModel {
     const armored = !!target.armored && !crit;
     if (armored) extraMult *= 0.5;
     extraMult *= damageTakenMult(target);
+    // ADAPT (a sticker): the second time one kind of sound lands on the wearer, and every time after, it does a share less.
+    const adapt = target.side === 'party' && actor.side === 'enemy' ? this.equipped(target).reduce((n, g) => Math.max(n, g.adapt || 0), 0) : 0;
+    if (adapt) {
+      const kinds = [].concat(freq);
+      target.adapted = target.adapted || [];
+      if (kinds.some((k) => target.adapted.includes(k))) {
+        extraMult *= 1 - adapt / 100;
+        if (!target.adaptSaid) { target.adaptSaid = true; this.text(`${target.name} has heard that one. ADAPT.`); }
+      } else for (const k of kinds) target.adapted.push(k);
+    }
     // COMMUNE: somebody said something to it, and it is thinking about that instead.
     if (hasStatus(actor, 'COMMUNED')) extraMult *= 0.5;
     // COWARD, SIR: the same half, and it was meant for Phoenix (`doSkill` saw to that).

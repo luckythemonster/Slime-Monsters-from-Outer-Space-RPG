@@ -170,6 +170,20 @@
       {"run": "ch09_dot"},
       {"end": true}
     ] },
+    { "if": "flags.ch09_nsKid && !flags.ch09_ns_bag", "then": [
+      {"say": "The kid sent you? Then it's recess.", "who": "um_mascot"},
+      {"say": "What's under there?", "who": "lucky"},
+      {"say": "Under here? Violence. But I'm on break.", "who": "um_mascot"},
+      {"say": "Recess is the only class that counts. You sit down. Nobody grades it.", "who": "um_mascot"},
+      {"give": {"item": "recess", "toast": "Got the Recess Pass.", "tip": "Recess Pass: use it from the bag, outside a fight. Everybody is full. Once a chapter."}},
+      {"set": {"flags.ch09_ns_bag": true}},
+      {"run": "ch09_ns_check"},
+      {"end": true}
+    ] },
+    { "if": "inventory.has('tab_night_school') && !flags.ch09_ns_bag", "then": [
+      {"say": "Recess? Do the kid's three first. I don't make the rules. I'm a bag.", "who": "um_mascot"},
+      {"end": true}
+    ] },
     {"say": "If anybody asks, I'm a bag.", "who": "um_mascot"}
   ],
 
@@ -199,7 +213,7 @@
     { "if": "flags.ch09_bolts", "then": [
       {"say": "Somebody walked off with a billboard. I can see a whole new piece of ceiling.", "who": "um_local"}
     ], "else": [
-      {"say": "You see that light? One hour a day. My plant leans at it. So do I.", "who": "um_local"}
+      {"say": "You see that light? One hour a day. My ivy leans at it. It's a whole operation.", "who": "um_local"}
     ] }
   ],
 
@@ -417,7 +431,7 @@
   ],
 
   "ch09_desk": [
-    {"if": "flags.ch09_lpDone", "then": [{"say": "Desk's quiet. You can hang around if you don't touch the stamp.", "who": "um_desk_kid"}, {"end": true}]},
+    {"if": "flags.ch09_lpDone", "then": [{"run": "ch09_desk_quiet"}, {"end": true}]},
     { "if": "flags.ch09_lp1 && flags.ch09_lp2 && flags.ch09_lp3", "then": [
       {"say": "One. Two. Three.", "who": "um_desk_kid"},
       {"say": "The kid stamps each of them on the back of the hand. FOUND.", "who": "narrator"},
@@ -607,6 +621,7 @@
     {"camera": {"fade": "in", "ms": 300}},
     {"say": "Eighteen people lean out to see.", "who": "narrator"},
     {"shortset": {"presses": 4, "beatMs": 430, "cue": "heads", "line": "Press Z when the heads dip.", "to": "vars.ch09_setLine"}},
+    {"say": "Somebody at the back yells that you suck. He is smiling. He stays for all of it.", "who": "narrator"},
     { "if": "vars.ch09_setLine >= 4", "then": [
       {"say": "All four. Nobody claps. The whole line moves up one.", "who": "narrator"}
     ], "else": [
@@ -718,11 +733,14 @@
   ],
 
   "ch09_loader": [
-    {"say": "It all comes in down here, and it all goes up there. Nothing's ever for this floor.", "who": "um_loader"},
+    {"say": "It all comes in down here, and it all goes up there. Nothing's ever for this floor.", "who": "um_ray"},
     { "if": "!flags.ch09_loader", "then": [
       {"say": "You ever open one?", "who": "lucky"},
-      {"say": "Once. Shirts that say STORE. I've got nine.", "who": "um_loader"},
+      {"say": "Once. Shirts that say STORE. I've got nine.", "who": "um_ray"},
       {"set": {"flags.ch09_loader": true}}
+    ], "else": [
+      {"say": "I work the east bay. It echoes in the east bay. I like that.", "who": "um_ray"},
+      {"say": "Like that, says the east bay.", "who": "narrator"}
     ] }
   ],
 
@@ -732,5 +750,10 @@
 
   "ch09_garage_sign": [
     {"say": "PARKING. LEVELS P1 TO P9. P1 to P8 are crossed out.", "who": "narrator"}
+  ],
+
+  "ch09_desk_quiet": [
+    {"say": "Desk's quiet. You can hang around if you don't touch the stamp.", "who": "um_desk_kid"},
+    {"say": "Everybody down here is somebody's offspring. I checked.", "who": "um_desk_kid"}
   ]
 }

@@ -43,7 +43,8 @@
   ],
 
   "ch09_pillar": [
-    {"say": "P9. Somebody has scratched in a line for every year. Somebody else has graded them.", "who": "narrator"}
+    {"say": "P9. Somebody has scratched in a line for every year. Somebody else has graded them.", "who": "narrator"},
+    {"say": "Under that, four black bars in tape, not quite in a row.", "who": "narrator"}
   ],
 
   "ch09_parent_3": [
@@ -77,6 +78,16 @@
   ],
 
   "ch09_p9_walk": [
-    {"say": "Rent's free. You just have to keep saying you're about to leave.", "who": "um_local"}
+    {"say": "Rent's free. You just have to keep saying you're about to leave.", "who": "um_leaving"},
+    { "if": "!flags.ch09_leaving", "then": [
+      {"say": "I love living in the city. This is under it. Close enough.", "who": "um_leaving"},
+      {"say": "What do they call you?", "who": "lucky"},
+      {"say": "Leaving.", "who": "um_leaving"},
+      {"set": {"flags.ch09_leaving": true}}
+    ] }
+  ],
+
+  "ch09_pillar_b": [
+    {"say": "A sign on the pillar: KEEP THEM SEPARATED. It means the cars. Nobody asked the cars.", "who": "narrator"}
   ]
 }

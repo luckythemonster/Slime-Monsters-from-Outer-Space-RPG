@@ -229,19 +229,6 @@
       "script": "ch09_pillar"
     },
     {
-      "id": "pillar_b",
-      "type": "object",
-      "x": 22,
-      "y": 18,
-      "w": 1,
-      "footprint": [
-        1,
-        1
-      ],
-      "solid": true,
-      "script": "ch09_pillar"
-    },
-    {
       "id": "dot_2",
       "type": "object",
       "sprite": "um_dot",
@@ -333,6 +320,19 @@
       "behavior": "patrol",
       "script": "ch09_p9_walk",
       "path": "RRRRRRRRRRRR....LLLLLLLLLLLL..."
+    },
+    {
+      "id": "pillar_b",
+      "type": "object",
+      "x": 22,
+      "y": 18,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_pillar_b"
     }
   ],
   "layers": {

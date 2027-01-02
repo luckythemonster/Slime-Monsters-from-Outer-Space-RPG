@@ -264,6 +264,8 @@ group('gear', (check) => {
     sticker_nobody_driving: 'too small to draw',
     sticker_found: 'too small to draw',
     sticker_end_of_line: 'too small to draw',
+    sticker_adapt: 'too small to draw',
+    sticker_all: 'too small to draw',
     sticker_as_is: 'too small to draw',
   };
   // Lucky and Phoenix show everything they put on. Diego shows only the costume the story locks on him

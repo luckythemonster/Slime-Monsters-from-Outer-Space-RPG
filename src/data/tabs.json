@@ -158,6 +158,16 @@
       "held": "inventory.has('tab_you_are_here')",
       "done": "flags.ch09_dirDone",
       "item": "tab_you_are_here"
+    },
+    {
+      "id": "night_school",
+      "chapter": 9,
+      "name": "NIGHT SCHOOL",
+      "from": "A witch with a grade book.",
+      "line": "Four classes: spelling, natural history, a drop, the little ones.",
+      "held": "inventory.has('tab_night_school')",
+      "done": "flags.ch09_nsDone",
+      "item": "tab_night_school"
     }
   ],
   "credits": [

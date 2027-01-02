@@ -242,7 +242,7 @@ group('stats tables L1-8', (check) => {
   for (const id of Object.keys(data.characters)) for (const rid of data.characters[id].riffs.concat(data.characters[id].syncs)) check(!!riffs[rid], `${id} riff ${rid} exists`);
   for (const [id, enc] of Object.entries(encounters)) for (const e of enc.enemies) check(!!enemies[typeof e === 'string' ? e : e.id], `encounter ${id} enemy exists`);
   for (const [id, e] of Object.entries(enemies)) for (const row of e.ai) check(row.do === 'flee' || !!e.skills[row.do] || !!riffs[row.do], `enemy ${id} ai move ${row.do} exists`);
-  check(Object.keys(riffs).length === 124, `riff entries (Chapter 9's COWARD, SIR, COUNT IN and SYNTH's two + Chapter 8's four moves and Filter Sweep + Chapter 7's CYAN, Shannon's two, seventeen on tier 3 and SYNTH, Fine Print and REPOSSESS + five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
+  check(Object.keys(riffs).length === 125, `riff entries (NIGHT SCHOOL's HEX + Chapter 9's COWARD, SIR, COUNT IN and SYNTH's two + Chapter 8's four moves and Filter Sweep + Chapter 7's CYAN, Shannon's two, seventeen on tier 3 and SYNTH, Fine Print and REPOSSESS + five covers + 24 design + 5 Ryan auto moves + Chapter 2's 9 + 12 PRACTICE riffs + Chapter 3's Complex Starch, SPLATTER, Sticky's six and four Syncs, WHACK + Chapter 4's nineteen tier 2 riffs and BZZZZT + Cyan's Action Item and PUDDLE and KRRRRAAANNNGGGGG + HEAVIER RIFF, RESOLVE): ${Object.keys(riffs).length}`);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -6533,6 +6533,57 @@ group('Chapter 9: what the fights cost', (check) => {
     check(none.winPct <= half.winPct && none.winPct >= (hard ? 5 : 45), `never slapping can still win (${none.winPct})`);
     check(plain.winPct >= (hard ? 35 : 65), `STRUM and half (${plain.winPct})`);
     if (difficulty !== 'easy') check(lots.winPct <= 35 && some.winPct < 101, `only arguing does not (${some.winPct}, ${lots.winPct})`);
+  }
+});
+
+group('ch9: NIGHT SCHOOL (HEX, ADAPT, One Drop, the pass)', (check) => {
+  // HEX: the buff comes off and turns on it, for three rounds. With nothing to turn it is one round.
+  {
+    const m = model({ party: [seed('lucky', 24)], enemyIds: ['goose', 'goose'], rng: calmRng, meter: 60 });
+    m.words.push('hex');
+    m.start();
+    const [a, b] = m.enemies();
+    applyStatus(a, 'BASS_UP');
+    check(m.noiseMenu('lucky').some((w) => w.id === 'hex' && !w.disabled && w.cost === 50), 'HEX is in the NOISE menu at Punk 2, for 50');
+    const hp = a.hp;
+    const from = m.events.length;
+    check(m.act('lucky', { cmd: 'noise', word: 'hex', target: a.uid }) && !hasStatus(a, 'BASS_UP') && hasStatus(a, 'HEXED'), 'HEX: the buff is gone and it is HEXED');
+    check(a.hp === hp && a.status.find((x) => x.id === 'HEXED').turns === 3 && m.meter === 10, `HEX does no damage, lasts three rounds and costs 50 (${m.meter})`);
+    check(textsOf(m, from).includes('BASS UP: spelled backwards.'), `and says which one (${textsOf(m, from)})`);
+    const m2 = model({ party: [seed('lucky', 24)], enemyIds: ['goose'], rng: calmRng, meter: 60 });
+    m2.words.push('hex'); m2.start();
+    m2.act('lucky', { cmd: 'noise', word: 'hex', target: m2.enemies()[0].uid });
+    check(m2.enemies()[0].status.find((x) => x.id === 'HEXED').turns === 1, 'with nothing to turn, HEXED is one round');
+    check(!!b, 'two of them');
+  }
+  // ADAPT: the first of a kind lands whole. The second, and every one after, does a quarter less. Another kind starts over.
+  {
+    const hit = (sticker) => {
+      const m = model({ party: [partySeed(data, 'lucky', { level: 24, equip: sticker ? { sticker } : {} })], enemyIds: ['floor_model'], rng: calmRng });
+      m.start();
+      const lucky = m.find('lucky'), e = m.enemies()[0];
+      const one = (freq) => { lucky.hp = lucky.maxHp; m.attack(e, lucky, { pow: 100, freq }, { source: 'skill' }); return lucky.maxHp - lucky.hp; };
+      return { m, out: [one('HIGH'), one('HIGH'), one('HIGH'), one('LOW'), one('LOW')] };
+    };
+    const plain = hit(null).out, { m, out } = hit('sticker_adapt');
+    check(plain[0] > 8 && out[0] === plain[0] && out[3] === plain[3], `ADAPT: the first of each kind lands whole (${plain} / ${out})`);
+    check(Math.abs(out[1] - plain[1] * 0.75) <= 1 && Math.abs(out[2] - plain[2] * 0.75) <= 1 && Math.abs(out[4] - plain[4] * 0.75) <= 1, `and the next ones do a quarter less (${plain} / ${out})`);
+    check(m.events.filter((e) => e.type === 'text' && e.text === 'Lucky has heard that one. ADAPT.').length === 1, 'it says so once');
+  }
+  // One Drop: never used up, once a fight, a third of everybody's HP, SWEATING.
+  {
+    const m = model({ party: [seed('lucky', 24), seed('phoenix', 24)], enemyIds: ['goose'], rng: calmRng, inventory: [{ id: 'one_drop', qty: 1 }, { id: 'recess', qty: 1 }] });
+    m.start();
+    const lucky = m.find('lucky'), phoenix = m.find('phoenix');
+    lucky.hp = 1; phoenix.hp = 1;
+    check(m.usableItems().map((i) => i.id).join(',') === 'one_drop', `the pass is not a thing for a fight (${m.usableItems().map((i) => i.id)})`);
+    check(m.act('lucky', { cmd: 'item', item: 'one_drop' }), 'One Drop is used');
+    check(lucky.hp === 1 + Math.floor(lucky.maxHp * 0.33) && phoenix.hp === 1 + Math.floor(phoenix.maxHp * 0.33), `everybody heals a third (${lucky.hp}/${lucky.maxHp})`);
+    check(hasStatus(lucky, 'SWEATING') && hasStatus(phoenix, 'SWEATING'), 'and sweats');
+    check(m.inventory.find((e) => e.id === 'one_drop').qty === 1 && !m.itemsUsed.includes('one_drop'), 'the bottle is still there');
+    const row = m.usableItems().find((i) => i.id === 'one_drop');
+    check(row.disabled && row.reason === 'One drop a fight.', `and it is gray for the rest of the fight (${JSON.stringify(row.reason)})`);
+    check(items.one_drop.locked && items.recess.locked && items.one_drop.battleOnly && items.recess.mapOnly, 'neither can be sold, and each has its place');
   }
 });
 

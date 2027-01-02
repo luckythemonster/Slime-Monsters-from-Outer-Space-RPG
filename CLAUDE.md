@@ -37,7 +37,7 @@ node tests/menufit.mjs      # browser: every menu fits on the screen, on a save 
 node tests/fourtrack.mjs    # browser: the song maker on the title menu (ARCHITECTURE.md section 7)
 node tests/battlefx.mjs     # browser: every battle animation plays and cleans up (ARCHITECTURE.md section 8.7)
 node tests/chapter2.mjs     # browser: one chapter's honest playthrough (chapter2_wrong.mjs is its twin)
-node tests/chapter9_city.mjs # browser: Planet California's lower level, its shops and its four sidequests
+node tests/chapter9_city.mjs # browser: Planet California's lower level, its shops, its five sidequests and its punks
 node tests/secrets.mjs      # browser: the manual's secrets (secrets_wrong.mjs is its twin; docs/MANUAL_SECRETS_DESIGN.md)
 python3 tools/gen_assets.py --check       # validate the ASCII art
 python3 tools/regen_assets.py .           # regenerate art, keep only PNGs whose pixels changed
@@ -118,9 +118,12 @@ These are Lucky's decisions. They hold in dialogue, narration, item text, menus 
   homage. It is written, never said, and nothing ties it to Sledge, who is an original character.
   A fourth exception, also Lucky's: Mike IX of Eyehategod, the ninth Mike. He is named and never drawn: a voice
   behind a door or in the dark, with no sprite and no portrait.
+  A fifth exception, also Lucky's: Anna Joy (NIGHT SCHOOL, Chapter 9), a punk rock witch from the Gilman coven. She is based on a
+  professor of Lucky's and keeps her own name. Her sprite is an original design and her lines are new. Johnny Bob, by the fountain
+  in the same chapter, is a sleeve name like Dale Nixon: an original character, and nothing says who used the name.
   **A name is not a picture.** This is Lucky's amendment. A real musician's name can be said or written as a
   reference. No on-screen depiction of a real musician ever goes with their real name: no sprite, portrait or
-  stand-in carries one, and nothing on screen says who a stand-in stands for. The three exceptions above stand
+  stand-in carries one, and nothing on screen says who a stand-in stands for. The exceptions above stand
   as written. A name that is in the comics, or that Lucky gave, goes in as written. A name you add is a call,
   and you list it in the pull request. A real person who is not a musician still needs Lucky's word.
   Two names from the comics are in Chapter 3. Joni Mitchell is in Shannon's heckle in the Dome, said once, and

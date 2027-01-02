@@ -250,5 +250,14 @@
     "refuses": [
       "beatup_guitar"
     ]
+  },
+  "ch09_jello": {
+    "name": "THE PLATFORM",
+    "keeper": "um_candidate",
+    "greeting": "A vote is three dollars. It comes with a spoon.",
+    "items": [
+      "wobble"
+    ],
+    "buys": false
   }
 }

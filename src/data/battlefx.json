@@ -782,6 +782,13 @@
       {"do": "body", "who": "target", "move": "back", "px": 10, "ms": 260, "with": true},
       {"do": "orbit", "art": "dizzy", "n": 3, "rx": 16, "ms": 360}
     ],
+    "hex": [
+      {"do": "screen", "color": "night", "alpha": 0.4, "ms": 520, "hold": true, "with": true},
+      {"do": "ring", "at": "target", "color": ["pink", "white", "pink"], "n": 3, "gap": 70, "r0": 26, "r1": 4, "flat": true, "w": 2, "ms": 320},
+      {"do": "orbit", "art": "bolt", "at": "target", "n": 3, "rx": 14, "ms": 320},
+      {"do": "body", "who": "target", "move": "shake", "px": 2, "n": 4, "ms": 240, "with": true},
+      {"do": "rise", "at": "target", "art": "down", "n": 2, "down": true, "height": 18, "ms": 260}
+    ],
     "bzzzzt": [
       {"do": "beam", "from": "stage", "jag": 8, "color": ["yellow", "white"], "w": 2, "ms": 240},
       {"do": "body", "who": "target", "move": "shake", "px": 2, "n": 5, "ms": 260, "with": true},
@@ -869,6 +876,17 @@
       {"do": "throw", "art": "noodle_bowl", "arc": 18, "ms": 230},
       {"do": "rise", "art": "puff", "n": 5, "gap": 40, "sway": 3, "ms": 340},
       {"do": "rise", "art": "plus", "n": 5, "gap": 30, "ms": 300}
+    ],
+    "wobble": [
+      {"do": "throw", "art": "noodle_bowl", "arc": 18, "ms": 230},
+      {"do": "body", "who": "target", "move": "shake", "px": 1, "n": 3, "ms": 240},
+      {"do": "rise", "art": "plus", "n": 4, "gap": 30, "ms": 300}
+    ],
+    "one_drop": [
+      {"do": "throw", "to": "party", "art": "flame", "arc": 10, "gap": 60, "ms": 220},
+      {"do": "tint", "who": "party", "color": "red", "n": 2, "ms": 240, "with": true},
+      {"do": "body", "who": "party", "move": "shake", "px": 1, "n": 4, "ms": 300, "with": true},
+      {"do": "rise", "at": "party", "art": "plus", "n": 2, "gap": 50, "ms": 280}
     ],
     "dumpling_bag": [
       {"do": "throw", "to": "party", "art": "dumpling", "arc": 16, "gap": 50, "ms": 260},
@@ -1119,6 +1137,14 @@
     ],
     "DEADPAN": [
       {"do": "prop", "at": "target", "art": "shield", "ms": 240}
+    ],
+    "HEXED": [
+      {"do": "ring", "color": ["pink", "night"], "n": 2, "gap": 80, "r0": 18, "r1": 4, "flat": true, "ms": 280},
+      {"do": "rise", "art": "down", "n": 1, "down": true, "ms": 260}
+    ],
+    "SWEATING": [
+      {"do": "rise", "color": ["red", "yellow"], "size": 2, "n": 5, "gap": 30, "height": 18, "ms": 260},
+      {"do": "bars", "color": ["red", "yellow"], "n": 4, "height": 20, "ms": 300}
     ],
     "BASS_DOWN": [
       {"do": "bars", "color": ["denim", "night"], "n": 4, "height": 16, "ms": 300},

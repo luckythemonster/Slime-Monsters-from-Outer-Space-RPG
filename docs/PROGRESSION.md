@@ -319,6 +319,7 @@ The player's Punk meter still caps at 99, and Punk 4 stays scripted for the whol
 | WHACK | Ch 3, the merch table | 1 | One enemy goes to the bottom of the SETLIST, DAZED. |
 | BZZZZT | Ch 4, the judges | 2 | Cancels one enemy's telegraphed move. |
 | KRRRRAAANNNGGGGG | Ch 5, the embargo lifting | 3 | KRAAANG at POW 240, and the band's AMP refills. |
+| HEX | Ch 9, NIGHT SCHOOL (optional) | 2 | Single. The target's best buff comes off and it is HEXED for 3 rounds: ATK and DEF down a quarter. With no buff to take, HEXED for 1. |
 | WHIRRR-CLANK-SQUEEEAAAK | Ch 10, the fence | 3 | Sticky acts twice, now, and his counter moves two. |
 
 ### Covers
@@ -468,6 +469,11 @@ The cabs give AMP. The amps give everything else. Nobody is told to take one.
   the money: the scale on the loading dock pays $9 for ten pieces, and every piece sold is a piece that is not welded. New down there:
   **Unclaimed Blazer** (WEAR, DEF +9, $38), and three stickers, **FOUND** (DEF +4, LOST PARENTS), **END OF LINE** (SPD +3, THE LINE)
   and **AS IS** (ATK +4, $24, SECOND HAND).
+  NIGHT SCHOOL pays in things that last. **ADAPT** (a sticker): the second hit of the same kind on its wearer in a fight, and every one
+  after, does a quarter less. **ALL** (a sticker, AMP +4), off the student's desk. **One Drop**: in a fight the band heals a third and
+  is SWEATING (ATK up a quarter, 2 rounds). Once a fight. It is never used up and cannot be sold. **Recess Pass**: from the bag, outside
+  a fight, everybody is full. Once a chapter, every chapter after. The **Diploma** is a key item and does nothing. The Candidate's cart
+  sells **The Platform** ($3, heals 40).
   The Palmer's II gift shop sells one mug.
 
 ### The spine

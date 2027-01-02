@@ -444,5 +444,10 @@
   "tab_lost_parents": {"name": "Tab (PARENTS)", "type": "key", "price": 0, "desc": "ONE SLEEPS. ONE WAITS. ONE CANNOT FIND THE CAR."},
   "tab_the_line": {"name": "Tab (THE LINE)", "type": "key", "price": 0, "desc": "IT STARTS SOMEWHERE. WALK DOWN THE ALLEY."},
   "tab_grand_opening": {"name": "Tab (OPENING)", "type": "key", "price": 0, "desc": "A WALL IS BECOMING A STORE. IT WAS SOMEBODY'S WALL."},
-  "tab_you_are_here": {"name": "Tab (YOU ARE)", "type": "key", "price": 0, "desc": "FOUR RED DOTS, OFF A MAP. THE MAP IS BY THE FOUNTAIN."}
+  "tab_you_are_here": {"name": "Tab (YOU ARE)", "type": "key", "price": 0, "desc": "FOUR RED DOTS, OFF A MAP. THE MAP IS BY THE FOUNTAIN."},
+  "wobble": {"name": "The Platform", "type": "consumable", "effect": {"hp": 40}, "price": 3, "mapUsable": true, "desc": "A dessert. It wobbles. It holds its shape. Heals 40 HP."},
+  "one_drop": {"name": "One Drop", "type": "consumable", "battleOnly": true, "keeps": true, "oncePerFight": true, "onceLine": "One drop a fight.", "locked": true, "effect": {"hpPctAll": 33, "statusAll": {"id": "SWEATING", "turns": 2}}, "price": 0, "desc": "Once a fight: all heal a third, ATK up. Never runs out."},
+  "recess": {"name": "Recess Pass", "type": "consumable", "mapOnly": true, "keeps": true, "locked": true, "mapUsable": true, "effect": {"recess": true}, "price": 0, "desc": "Signed by a bag. Once a chapter, anywhere: the band rests."},
+  "diploma": {"name": "Diploma", "type": "key", "price": 0, "desc": "NIGHT SCHOOL. Made out to THE BAND. Nobody has a wall."},
+  "tab_night_school": {"name": "Tab (SCHOOL)", "type": "key", "price": 0, "desc": "FOUR CLASSES. SPELLING IS IN THE ROOM. ASK HER WHERE THE REST ARE."}
 }

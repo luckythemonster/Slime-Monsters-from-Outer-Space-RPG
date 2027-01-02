@@ -410,19 +410,6 @@
       "script": "ch09_poster_man"
     },
     {
-      "id": "posters",
-      "type": "object",
-      "x": 52,
-      "y": 5,
-      "w": 1,
-      "footprint": [
-        1,
-        1
-      ],
-      "solid": true,
-      "script": "ch09_posters"
-    },
-    {
       "id": "hand_front",
       "type": "object",
       "sprite": "um_hand_front",
@@ -703,7 +690,7 @@
       "y": 21,
       "w": 3,
       "solid": true,
-      "script": "ch09_cart_wires"
+      "script": "ch09_cords"
     },
     {
       "id": "cart_fruit",
@@ -927,7 +914,7 @@
       "y": 7,
       "facing": "up",
       "behavior": "static",
-      "script": "ch09_night_a"
+      "script": "ch09_same_a"
     },
     {
       "id": "night_b",
@@ -1364,6 +1351,191 @@
       ],
       "solid": true,
       "script": "ch09_garage_sign"
+    },
+    {
+      "id": "school",
+      "type": "object",
+      "sprite": "um_school",
+      "x": 50,
+      "y": 5,
+      "w": 6,
+      "solid": false
+    },
+    {
+      "id": "to_school",
+      "type": "exit",
+      "x": 52,
+      "y": 5,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_school",
+        "x": 9,
+        "y": 11,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "school_look",
+      "type": "object",
+      "x": 50,
+      "y": 5,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_school_look"
+    },
+    {
+      "id": "school_look_b",
+      "type": "object",
+      "x": 55,
+      "y": 5,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_school_look"
+    },
+    {
+      "id": "posters",
+      "type": "object",
+      "x": 44,
+      "y": 5,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_posters"
+    },
+    {
+      "id": "doctor",
+      "type": "npc",
+      "sprite": "um_doctor",
+      "x": 11,
+      "y": 6,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_doctor"
+    },
+    {
+      "id": "cart_jello",
+      "type": "object",
+      "sprite": "um_cart_jello",
+      "x": 43,
+      "y": 9,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_candidate"
+    },
+    {
+      "id": "candidate",
+      "type": "npc",
+      "sprite": "um_candidate",
+      "x": 46,
+      "y": 9,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_candidate"
+    },
+    {
+      "id": "secret_door",
+      "type": "object",
+      "sprite": "um_secret_door",
+      "x": 51,
+      "y": 27,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_secret_door"
+    },
+    {
+      "id": "marker",
+      "type": "npc",
+      "sprite": "um_marker",
+      "x": 52,
+      "y": 28,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_marker"
+    },
+    {
+      "id": "cords",
+      "type": "npc",
+      "sprite": "um_cords",
+      "x": 52,
+      "y": 21,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_cords"
+    },
+    {
+      "id": "same_b",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 39,
+      "y": 7,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_same_b"
+    },
+    {
+      "id": "camera",
+      "type": "npc",
+      "sprite": "um_camera",
+      "x": 21,
+      "y": 22,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_camera"
+    },
+    {
+      "id": "johnny",
+      "type": "npc",
+      "sprite": "um_johnny",
+      "x": 33,
+      "y": 19,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_johnny"
+    },
+    {
+      "id": "ring_1",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 25,
+      "y": 17,
+      "facing": "right",
+      "behavior": "patrol",
+      "script": "ch09_ring",
+      "path": "R..R..R..R..R..R..R..D..D..D..D..L..L..L..L..L..L..L..U..U..U..U.."
+    },
+    {
+      "id": "ring_2",
+      "type": "npc",
+      "sprite": "um_shopper_c",
+      "x": 32,
+      "y": 18,
+      "facing": "right",
+      "behavior": "patrol",
+      "script": "ch09_ring",
+      "path": "D..D..D..L..L..L..L..L..L..L..U..U..U..U..R..R..R..R..R..R..R..D.."
+    },
+    {
+      "id": "ring_3",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 29,
+      "y": 21,
+      "facing": "right",
+      "behavior": "patrol",
+      "script": "ch09_ring",
+      "path": "L..L..L..L..U..U..U..U..R..R..R..R..R..R..R..D..D..D..D..L..L..L.."
     }
   ],
   "layers": {
@@ -1373,7 +1545,7 @@
       "WWWwWWWWWWWwWWWWwwWWWWWWWWWWWWWWWWwWWWWWwWWWWWWWWWWWWWwW",
       "WWzzWWwwWwWWWwwWwWWWWWWWWWWWwWWWWWWWWWWwwWWWWWzzWWWWwWWW",
       "WwzzWhWwWWWWwWWWWWhWWWWWWhWWWWWWhWWWWWwhWWWWhhzzWWWWhWWW",
-      "bbzzbbbbbbbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbbbbbbzzbbbbbbbb",
+      "bbzzbbbbbbbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbbbbbbzzbbbb..bb",
       ".c.p..,c......p.....c.p,xp,.,.,.....,....,,..c.......,,.",
       ".,,.,.,.gg,g.....cx.x,..p.,..,.pp..cx,.c.gc....xc..,..c.",
       "...,x...g,.p##x...g.,,p..,,..c.xc,.##...cx.....,...,.,..",

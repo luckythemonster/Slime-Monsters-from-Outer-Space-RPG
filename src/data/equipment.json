@@ -84,5 +84,7 @@
   "sticker_found": {"name": "FOUND", "slot": "sticker", "bonus": {"def": 4}, "price": 0, "desc": "A kid stamped it. It counts. DEF +4."},
   "sticker_end_of_line": {"name": "END OF LINE", "slot": "sticker", "bonus": {"spd": 3}, "price": 0, "desc": "Nobody is behind you. SPD +3."},
   "sticker_as_is": {"name": "AS IS", "slot": "sticker", "bonus": {"atk": 4}, "price": 24, "desc": "Off a dented amp. No returns. ATK +4."},
-  "unclaimed_blazer": {"name": "Unclaimed Blazer", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": {"def": 9}, "price": 38, "desc": "The collar says BEV. DEF +9."}
+  "unclaimed_blazer": {"name": "Unclaimed Blazer", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": {"def": 9}, "price": 38, "desc": "The collar says BEV. DEF +9."},
+  "sticker_adapt": {"name": "ADAPT", "slot": "sticker", "bonus": {}, "adapt": 25, "price": 0, "desc": "The same kind of hit, twice: the second does a quarter less."},
+  "sticker_all": {"name": "ALL", "slot": "sticker", "bonus": {"amp": 4}, "price": 0, "desc": "Off an empty desk. He went for it. All of it. AMP +4."}
 }

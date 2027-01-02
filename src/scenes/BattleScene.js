@@ -71,6 +71,8 @@ const WORD_SHEETS = {
   // The first swing of the hubcap guitar (Chapter 7).
   wraaang: 'word_wraaang',
   migraine: 'word_migraine',
+  // Anna Joy's spelling class (NIGHT SCHOOL, Chapter 9).
+  hex: 'word_hex',
   clang: 'word_clang', splat: 'word_splat', bam: 'word_bam', whirr: 'word_whirr', crash: 'word_crash',
 };
 /** How a word reads when its sheet is not drawn yet, where the id does not spell it (the comic's own spellings). */
@@ -89,7 +91,7 @@ const debugSeed = () => {
   return typeof v === 'number' ? v : undefined;
 };
 // Each NOISE word has its own recipe (sfx.js); `thud` is the caption-card thud, the word is `thud_word`.
-const WORD_SFX = { whack: 'table_clack', pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', bzzzzt: 'buzzer', krrrraaannnggggg: 'kraaang', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big', wraaang: 'wraaang', migraine: 'krrrraaannnggggg' };
+const WORD_SFX = { whack: 'table_clack', pop: 'slime_pop', kraaang: 'kraaang', krraaanng: 'kraaang', krathoom: 'krathoom', bzzzzt: 'buzzer', krrrraaannnggggg: 'kraaang', doom: 'doom', crack: 'crack', thud: 'thud_word', squelch: 'squelch_big', zap: 'zap', boom: 'roof_boom', click: 'fuzz_click', smash: 'crash_big', wraaang: 'wraaang', migraine: 'krrrraaannnggggg', hex: 'crack' };
 const WORD_SFX_FALLBACK = { squelch: 'squelch', zap: 'crack', boom: 'krathoom', click: 'cursor', smash: 'cymbal', wraaang: 'kraaang' };
 const STATUS_SHORT = {
   DAZED: 'DZ', DEAF: 'DF', OUT_OF_TUNE: 'OT', TEMPO_DOWN: 'T-', TEMPO_UP: 'T+', BRISTLING: 'BR', SLIMED: 'SL', BAKED: 'BK', ON_HOLD: 'OH', DEADPAN: 'DP', BASS_DOWN: 'B-', BASS_UP: 'B+',
