@@ -398,7 +398,7 @@ function ch04_great_big_thing() {
  * TUNE drains it a little and the end of every round a little more. On rounds 3, 7 and 11 he reaches for the button.
  */
 export const FINGER = {
-  fill: { strum: 3, riff: 4, noise: 5, sync: 7 }, gridAccent: 2, toonMult: [1, 1, 1.25, 1.5], outOfTune: 2,
+  fill: { strum: 3, riff: 4, noise: 5, sync: 7 }, gridAccent: 2.5, toonMult: [1, 1, 1.25, 1.5], outOfTune: 2,
   clean: 4, tune: 4, drift: 2, driftEasy: 1, whisper: 5, button: 10, buttonEasy: 5, holdBack: 8,
   reachRounds: [3, 7, 11], lastRound: 14, mercyRound: 5, mercyUnder: 25, lines: [35, 70],
   bank: 40, bankPerUnlit: 5, bankNoClean: 5,

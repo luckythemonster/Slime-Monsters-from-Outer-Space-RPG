@@ -14,11 +14,12 @@ const TIP = { tip: true };
 /** B-1 `alley_drone` — tutorial. Lucky alone; Phoenix joins on round 2. The drone cannot fall in round 1. */
 function ep0_drone() {
   let colorToast = false;
+  let tuneTip = false;
   return {
     hpBelow: [{ who: 'drone', pct: 50 }],
     onStart(m) {
       m.text('A Vanguard Retrieval Drone followed the pod.');
-      m.toast('STRUM to attack. Hits put AMP in the tank.', TIP);
+      m.toast('STRUM to attack. Hits put AMP in the tank. AMP is the blue number.', TIP);
       m.allowCommands(['strum', 'tune']);
       // A round-1 crit is 40 damage and the drone has 40 HP. It holds on at 1 until Phoenix is in the fight,
       // so the tutorial's second half and Phoenix's share of the XP always happen.
@@ -32,7 +33,13 @@ function ep0_drone() {
       m.allowCommands(null);
       if (!m.find('phoenix')) m.join(m.data.makeSeed('phoenix'));
       m.text('Phoenix swings the trash bag.');
-      m.toast('RIFF spends AMP. Power Chord costs 3. Shared Aura is a SYNC.', TIP);
+      m.toast('RIFF spends AMP. Power Chord costs 3. Shared Aura is a SYNC. It takes both turns.', TIP);
+    },
+    // The drone's first swing, landed or not: TUNE is one of the two commands lit, and this is what it is for.
+    onAction(m, actor) {
+      if (tuneTip || actor.side !== 'enemy') return;
+      tuneTip = true;
+      m.toast('TUNE halves what hits you until your next turn. It puts 4 AMP in the tank.', TIP);
     },
     onTurnStart(m, actor) {
       const lucky = m.find('lucky');
@@ -44,7 +51,7 @@ function ep0_drone() {
     onHpBelow(m, who) {
       if (who !== 'drone') return;
       m.text('RETRIEVAL TARGET IS NONCOMPLIANT.');
-      m.toast('The PUNK meter is filling. Every level hits harder. At 25 you can make NOISE.', TIP);
+      m.toast('STRUM fills PUNK fastest. Every level hits harder. From Punk 1, NOISE spends levels.', TIP);
     },
     onDefeat(m, who) {
       if (who !== 'drone') return;

@@ -61,6 +61,18 @@ export const COMMANDS = ['strum', 'riff', 'noise', 'item', 'tune', 'bail'];
 export const EXTRA_COMMANDS = ['talk', 'bajonka'];
 export const ROSTER_ORDER = ['lucky', 'phoenix', 'brian', 'diego', 'ryan', 'warner', 'sticky', 'shannon'];
 /** The words every band has: three by Punk level, three only a script can fire. */
+/** What each command gives and what it takes: the line in the message strip while the cursor is on it (two rows at most). */
+export const COMMAND_LINES = {
+  strum: 'Hit. +2 AMP. Fills PUNK faster than a riff.',
+  quiet: 'Hit, quietly. +2 AMP. Fills PUNK faster than a riff.',
+  riff: "Spend AMP. A SYNC takes your partner's turn too.",
+  terms: 'Put clauses together. Read them out loud.',
+  noise: 'Spend Punk levels on a word. The levels leave.',
+  item: 'Use something from the bag.',
+  tune: 'Take half damage until your next turn. +4 AMP.',
+  talk: 'Say something to one of them.',
+  bail: 'Leave. It does not always work.',
+};
 const NOISE_WORDS = ['pop', 'kraaang', 'krathoom', 'doom', 'crack', 'thud'];
 // ENCORE (the Lighter): the share of max HP a member stands back up with when the room calls them back.
 const ENCORE_PCT = 25;
@@ -728,15 +740,15 @@ export class BattleModel {
     const deaf = hasStatus(c, 'DEAF');
     const items = this.usableItems();
     const list = [
-      { id: 'strum', label: this.quiet && c.quietStrum ? c.quietStrum.label : 'STRUM', disabled: this.targetable('enemy').length === 0, reason: 'Nothing to hit.' },
-      this.noGuitar(c) ? { id: 'riff', label: 'TERMS', panel: 'terms', disabled: deaf, reason: 'DEAF' } : { id: 'riff', label: 'RIFF', disabled: deaf || this.knownRiffs(c).length + this.syncMenu(uid).length === 0, reason: deaf ? 'DEAF' : 'no riffs yet' },
-      { id: 'noise', label: 'NOISE', disabled: !!c.traits.noNoise || deaf || this.toonLevel < 1, reason: c.traits.noNoise || (deaf ? 'DEAF' : 'needs Punk 1') },
-      { id: 'item', label: 'ITEM', disabled: items.length === 0, reason: 'no items' },
-      { id: 'tune', label: 'TUNE', disabled: false },
+      { id: 'strum', label: this.quiet && c.quietStrum ? c.quietStrum.label : 'STRUM', desc: this.quiet && c.quietStrum ? COMMAND_LINES.quiet : COMMAND_LINES.strum, disabled: this.targetable('enemy').length === 0, reason: 'Nothing to hit.' },
+      this.noGuitar(c) ? { id: 'riff', label: 'TERMS', panel: 'terms', desc: COMMAND_LINES.terms, disabled: deaf, reason: 'DEAF' } : { id: 'riff', label: 'RIFF', desc: COMMAND_LINES.riff, disabled: deaf || this.knownRiffs(c).length + this.syncMenu(uid).length === 0, reason: deaf ? 'DEAF' : 'no riffs yet' },
+      { id: 'noise', label: 'NOISE', desc: COMMAND_LINES.noise, disabled: !!c.traits.noNoise || deaf || this.toonLevel < 1, reason: c.traits.noNoise || (deaf ? 'DEAF' : 'needs Punk 1') },
+      { id: 'item', label: 'ITEM', desc: COMMAND_LINES.item, disabled: items.length === 0, reason: 'no items' },
+      { id: 'tune', label: 'TUNE', desc: COMMAND_LINES.tune, disabled: false },
       // Diego does not walk out of a conversation: once he has TALK it takes BAIL's place in his window.
       this.hasTalk(c)
-        ? { id: 'talk', label: 'TALK', disabled: this.targetable('enemy').length === 0, reason: 'Nobody to talk to.' }
-        : { id: 'bail', label: 'BAIL', disabled: this.noFlee, reason: this.bailReason },
+        ? { id: 'talk', label: 'TALK', desc: COMMAND_LINES.talk, disabled: this.targetable('enemy').length === 0, reason: 'Nobody to talk to.' }
+        : { id: 'bail', label: 'BAIL', desc: COMMAND_LINES.bail, disabled: this.noFlee, reason: this.bailReason },
     ];
     // The part this fight wants from them, first in the window.
     const part = this.parts[c.uid];
@@ -2124,14 +2136,16 @@ export class BattleModel {
     if (actor.traits.noNoise || hasStatus(actor, 'DEAF')) return false;
     if (!a.scripted && this.toonLevel < n.level) return false;
     this.wordToon = this.toonLevel;
-    if (!a.scripted) this.setMeter(this.meter - (n.toonCost ?? n.cost ?? n.level * 25), { source: 'noise' });
+    const cost = n.toonCost ?? n.cost ?? n.level * 25;
+    if (!a.scripted) this.setMeter(this.meter - cost, { source: 'noise' });
     this.emit({ type: 'anim', who: actor.uid, key: 'riff' });
     this.emit({ type: 'word', word: n.word || n.id, who: actor.uid, level: n.level });
     this.text(`${actor.name}: ${n.name}!`);
     if (n.id === 'thud' && this.tasteful) this.text('It is a tasteful thud.');
     const targets = this.targetsForMove(actor, n, a.target);
-    this.applyMove(actor, n, targets, 'noise');
+    const hit = this.applyMove(actor, n, targets, 'noise');
     this.wordToon = null;
+    if (n.refundOnKo && hit.kos > 0 && !a.scripted) this.refundWord(cost);
     // WHACK: the target goes to the bottom of the SETLIST (if it has not played yet this round).
     if (n.toBottom) for (const t of targets) this.toBottom(t);
     // BZZZZT: what the target announced is cancelled.
@@ -2140,6 +2154,20 @@ export class BattleModel {
     // KRRRRAAANNNGGGGG: everybody's AMP is back where it belongs.
     if (n.bandAmp) for (const m of this.living('party')) this.changeAmp(m, n.bandAmp === 'max' ? m.maxAmp : n.bandAmp);
     return true;
+  }
+
+  /**
+   * POP!: a word that finishes somebody costs nothing. The level it was paid with is put back. It was never really gone,
+   * so nothing that waits for the band to reach a level (`onToon`, the tips) hears about it again. On the last enemy the
+   * fight is already over: the meter that is carried into the next one is right, and nothing is printed after the win.
+   */
+  refundWord(cost) {
+    const before = this.meter;
+    this.meter = Math.max(before, Math.min(this.meterCap, before + cost));
+    this.toonFired = Math.max(this.toonFired, this.toonLevel);
+    if (this.ended || this.meter === before) return;
+    this.emit({ type: 'meter', value: this.meter, level: this.toonLevel, delta: this.meter - before, source: 'noise' });
+    this.text('Popped. The Punk comes back.');
   }
 
   /** Moves a combatant who has not acted yet to the end of this round's SETLIST. */

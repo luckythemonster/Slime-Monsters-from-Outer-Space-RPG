@@ -180,6 +180,9 @@ async function main() {
     await waitMenu('command');
     await page.waitForTimeout(120);
     await shot('battle_command');
+    // The strip says what the command under the cursor gives and takes, and stops short of a small enemy's feet.
+    const told = await ev(() => { const b = window.__slime.services.battle; const h = b.hud; const feet = [...b.actors.values()].filter((v) => v.c.side === 'enemy' && (v.c.size || 32) <= 32).map((v) => v.root.y); return { text: h.msgText.text.replace(/\n/g, ' '), visible: h.msgText.visible, top: h.msgBack.y, feet }; });
+    check('battle: STRUM says what it does before it is picked', told.visible && /^Hit\. \+2 AMP/.test(told.text) && told.feet.every((y) => y <= told.top), told);
     // The two windows at the bottom have air in them: nothing comes within 6 px of an edge, and in the party window a
     // seven-letter name, three digits of HP and AMP keep 6 px apart.
     const air = await ev(() => {
