@@ -1160,6 +1160,7 @@ export default class BattleHUD {
 
   /** `{ tip: true }` prints the line in onboarding beige (how-to lines: "Confirm on the crash."). */
   showMessage(text, { tip = false } = {}) {
+    if (!this.msgText.scene) return undefined; // the fight was torn down (a load, a game over) as a window opened
     if (!text) return this.clearMessage();
     this.msgText.setColor(tip ? MOOD.beige : COLORS.text);
     // The strip's bottom edge stays at y 158; extra rows grow upward, away from the command window. While a tab
