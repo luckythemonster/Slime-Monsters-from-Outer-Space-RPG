@@ -143,6 +143,8 @@ async function main() {
         for (const e of mine) {
           let q = await probe();
           if (!ent(q, e.id)) continue; // not here yet, or not any more
+          // Somebody who paces is asked to stand where they are. A thumb catches them; a driver that plans a walk does not.
+          await ev((id) => { const x = window.__slime.explore().entities.get(id); if (x && /patrol|wander/.test(x.behavior)) x.behavior = 'static'; }, e.id);
           const n = seen.length, m0 = menus.length; // a counter says it with its menu
           for (let t = 0; t < 16 && seen.length === n && menus.length === m0; t++) {
             q = await probe();
