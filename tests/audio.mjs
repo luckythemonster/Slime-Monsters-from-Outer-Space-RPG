@@ -179,13 +179,25 @@ for (const id of BAND_SONGS) {
   const hats = chan(id, 'hats') ? chan(id, 'hats').events.length : 0;
   const patternCount = Object.values(song.channels).reduce((n, ch) => n + Object.keys(ch.patterns).length, 0);
   // a cover: 4/4 on a 16th grid, a punk tempo, 16-96 bars that loop, a melody on pulse1, a riff on pulse2, a bass
-  // on the triangle, kick and snare on the kit, hats on their own channel, patterns deduped (fewer than bars x channels)
+  // on the triangle, kick and snare on the kit, hats on their own channel, patterns deduped (fewer than bars x channels).
+  // Monsters is Lucky's own arrangement (music/beepbox), and its verse has no hats.
   check(`${id}: 4/4 at ${c.bpm} BPM, ${c.bars} bars looping, lead/riff/bass/kit all present (${notes('pulse1')}/${notes('pulse2')}/${notes('tri')} notes, ${kicks}k ${snares}s ${hats}h)`,
     c.beatsPerBar === 4 && c.stepsPerBeat === 4 && c.bpm >= 110 && c.bpm <= 220 && c.loop && c.bars >= 16 && c.bars <= 96 && c.bars % 4 === 0
-      && notes('pulse1') >= c.bars && notes('pulse2') >= c.bars * 2 && notes('tri') >= c.bars * 2 && kicks >= c.bars && snares >= c.bars / 2 && hats >= c.bars * 2
+      && notes('pulse1') >= c.bars && notes('pulse2') >= c.bars * 2 && notes('tri') >= c.bars * 2 && kicks >= c.bars && snares >= c.bars / 2 && hats >= c.bars * (id === 'band_monsters' ? 1 : 2)
       && song.channels.pulse1.wave === 'pulse' && song.channels.pulse2.wave === 'pulse' && song.channels.pulse2.duty === 0.25 && song.channels.tri.wave === 'triangle'
       && patternCount < c.bars * Object.keys(song.channels).length && (song.loopStart || 0) < c.bars / 2,
     { bpm: c.bpm, bars: c.bars, patternCount, kicks, snares, hats, loopStart: c.loopStart });
+}
+if (compiled.band_monsters) {
+  const c = compiled.band_monsters, riff = chan('band_monsters', 'gtr').events.slice(0, 6);
+  check('band_monsters: Lucky\'s riff (A E G A G E, 6 6 8 4 4 4) at 190 BPM, counted in, and the loop goes back to the verse',
+    c.bpm === 190 && riff.map((e) => e.note + e.holdSteps).join(' ') === 'A56 E56 G58 A54 G54 E54' && riff[0].step === 2 * c.stepsPerBar
+      && c.loopStart === 20 && chan('band_monsters', 'pulse1').events[0].step === 20 * c.stepsPerBar, { riff: riff.map((e) => e.note + e.holdSteps), loopStart: c.loopStart });
+}
+if (compiled.band_monsters_138) {
+  const c = compiled.band_monsters_138, riff = chan('band_monsters_138', 'lead').events.filter((e) => e.step >= c.stepsPerBar).slice(0, 5);
+  check('band_monsters_138: the same riff in thirteen, a note to each accent (1, 4, 7, 10, 12)',
+    c.beatsPerBar === 13 && riff.map((e) => e.note).join(' ') === 'A5 E5 G5 A5 G5' && riff.map((e) => (e.step - c.stepsPerBar) / 2 + 1).join() === '1,4,7,10,12', { riff });
 }
 for (const id of ['win_sting', 'level_up', 'game_over']) {
   if (!compiled[id]) continue;
@@ -280,11 +292,12 @@ try {
   check('realtime: AudioContext running', state === 'running', { state });
 
   const songIds = await page.evaluate(() => window.__audioHarness.SONG_IDS);
+  const playIds = process.env.AUDIO_ONLY ? songIds.filter((id) => process.env.AUDIO_ONLY.split(',').includes(id)) : songIds; // AUDIO_ONLY=ch09_under plays one song
   check('songs: index exports title, snow, battle', ['title', 'snow', 'battle'].every((id) => songIds.includes(id)), { songIds });
 
   // --- realtime playback of each song ---
   const songInfos = await page.evaluate(() => Object.fromEntries(window.__audioHarness.SONG_IDS.map((id) => [id, window.__audioHarness.songInfo(id)])));
-  for (const id of songIds) {
+  for (const id of playIds) {
     const info0 = songInfos[id];
     if (!info0.loop && info0.duration < 2.5) {
       // a short one-shot jingle: plays once, emits end, goes silent (timing is covered by the longer songs)
@@ -335,7 +348,8 @@ try {
     // tick latency: how far behind the audio clock the tick fired (should be < interval + jitter)
     const maxLag = Math.max(...ticks.map((t) => t.ctxTime - t.stepTime));
     const minTicks = Math.min(10, Math.floor(((expectedRate * windowMs) / 1000) * 0.6)); // slow songs tick less often
-    check(`realtime ${id}: no gaps in output while playing`, r.during.max > 0.01 && r.during.zeros === 0, r.during);
+    // Monsters opens with four clicks on the cymbal, so there is air between them.
+    check(`realtime ${id}: no gaps in output while playing`, r.during.max > 0.01 && (r.during.zeros === 0 || id === 'band_monsters'), r.during);
     check(`realtime ${id}: ticks monotonic (${ticks.length} ticks)`, monotonic && ticks.length >= minTicks, { ticks: ticks.length, monotonic, minTicks });
     check(`realtime ${id}: step rate vs wall clock within 5% (expected ${expectedRate.toFixed(2)}/s)`, Math.abs(wallRate / expectedRate - 1) <= 0.05,
       { wallRate: +wallRate.toFixed(3), ctxRate: +ctxRate.toFixed(3), expectedRate: +expectedRate.toFixed(3) });
@@ -627,7 +641,7 @@ try {
   // --- offline renders (most reliable path) ---
   // Sparse cues (a hat and one held note every two bars; the debris field, with empty bars where a guitar goes) may be quiet at the seam; they only have to restart.
   const SPARSE_LOOPS = new Set(['northern_garage', 'ch07_field']);
-  for (const id of songIds) {
+  for (const id of playIds) {
     const info = songInfos[id];
     if (!info.loop) {
       const r = await page.evaluate(async (id) => {

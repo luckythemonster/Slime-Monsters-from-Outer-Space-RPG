@@ -2,7 +2,8 @@
 
 Six band recordings ("Slime Monsters from Outer Space — Dead Planet Demos", 320 kbps MP3s, not in the
 repo) went through `tools/audio_to_midi.py` (transcription, this folder) and `tools/midi_to_song.py`
-(reduction to the engine's four voices, `src/audio/songs/band_*.js`). `tools/README.md` has the commands;
+(reduction to the engine's four voices, `src/audio/songs/band_*.js`). Monsters is the exception: the game plays Lucky's
+BeepBox version of it (`beepbox/`). `tools/README.md` has the commands;
 `src/audio/README.md` the song format. Every number below comes from the pipeline, not from ears:
 nobody on this side could listen, so the "recognizable?" notes are honest guesses from what the stems and
 the reductions contain.
@@ -34,7 +35,7 @@ pulse1 (50 %) = the vocal line, monophonic on an 8th grid, shifted up an octave 
 octave leaps folded back; in bars with no vocal it doubles the riff an octave up. pulse2 (25 %) = the riff:
 a chord root per beat (lowest strong onset, pitch-class vote, power-chord aware), 8th-note downstrokes with
 the fifth on the off-8th of beats 2 and 4. tri = root 8ths an octave down (from the bass stem only when it
-agrees with the guitar; here that was only Monsters), held through short rests as a bed. noise = kit
+agrees with the guitar; of the six, only Monsters, which the game no longer uses), held through short rests as a bed. noise = kit
 (crash > snare > kick, one per step, lone odd-16th hits moved to the 8th, a crash on each section start);
 hats = closed hats on every 8th in bars where the kit plays plus the detected open hats. Identical bars share
 a pattern. The arrangement is a hand-picked set of transcription bars (`--bars`), 32–48 bars per song.
@@ -54,7 +55,7 @@ squeeze into four voices), not against the recording.
 | 03 Hunger | 130 (129–130, dead steady) | B major (0.76), +17 ¢ | 2:23, 78 | 154 / 998 / 246, 532 (216 k 127 s 184 h) | `band_hunger`, 40 (74 s) | 93 % / 96 % |
 | 04 Red Star Vanguard | 160 (159–162) | B major (0.66) | 3:30, 141 | 146 / 1093 / 231, 743 (303 k 101 s 293 h 43 o) | `band_red_star_vanguard`, 48 (72 s + 12 s intro) | 94 % / 99 % |
 | 05 Eclipse of Liberation | 170 (165–182, pushes) | F# minor (0.81) | 2:14, 97 | 67 / 729 / 181, 541 (187 k 107 s 233 h) | `band_eclipse_of_liberation`, 48 (68 s) | 89 % / 96 % |
-| 06 Monsters | 164 nominal (156–169, loose) | G major? (0.46), **−28 ¢** | 2:05, 86 | 56 / 298 / 360, 622 (181 k 174 s 171 h 88 o) | `band_monsters`, 32 (47 s) | 92 % / 36 % (kit regularized) |
+| 06 Monsters (the demo's MIDI only) | 164 nominal (156–169, loose) | G major? (0.46), **−28 ¢** | 2:05, 86 | 56 / 298 / 360, 622 (181 k 174 s 171 h 88 o) | not used: see below | — |
 
 ### 01 Spud Nothin — `band_spud_nothin` (140 BPM, D# minor)
 - Sections: drum intro 0–3; verse riff A 4–11 (D#5 chug: `D# . D# . D# . A#`); B 12–15; A 16–19; C 20–27
@@ -116,18 +117,17 @@ squeeze into four voices), not against the recording.
 - Most uncertain: the beat tracker first locked onto the snare backbeat at 86 BPM and the doubling is what
   fixed it; the quiet verses (hats + guitar) are also where the section labels are least trustworthy.
 
-### 06 Monsters — `band_monsters` (164 BPM nominal, G?)
-- The loose one: no click (28 tempo-map entries, hit intervals 160–580 ms), the whole band ~28 cents flat (the
-  stems were retuned before transcription), the guitar stem sparse and noisy (298 notes), the bass carrying the
-  song (360 notes: G / A / B, C / G, E / G#). Sections: intro A 0–16 (bass + drums), B 17–42, C 43–47 (the
-  C-based part), B 48–75, D 80–85. Cover = bars 24–55, roots from the bass, triangle = the bass stem (98 %
-  pitch-class match), kit **regularized** to rock / d-beat by hit density because the detected hits do not
-  quantize (only 36 % of them survive as-is).
-- Transcribed well: the bass line and the few vocal phrases (56 notes, 92 % kept). Badly: the drums, the
-  guitar, the key (0.46 confidence: G or A).
-- Recognizable? Low to medium — the bass motion is right, the groove is a guess.
-- Most uncertain: the grid itself; if the song is felt at ~82 BPM half-time, halve `bpm` and the drums read
-  differently.
+### 06 Monsters: `band_monsters` (190 BPM, A minor)
+- The game plays **Lucky's own arrangement**, made in BeepBox: `beepbox/monsters.json`. `tools/beepbox_to_song.py` turns
+  the file into patterns (`tools/README.md` has the command). Notes, lengths, tempo and loop are the file's. The voices are
+  the engine's, mixed to the levels BeepBox gives each part.
+- Count-in, riff, break, verse, chorus twice, back to the verse. The file's third time round and its last two bars, where
+  the vocal falls off, are not in the loop.
+- One drum hit is off the 16th grid: the second kick of the double in the riff, a third of a beat after the first. The
+  game plays it a quarter of a beat after.
+- `band_monsters_138` is the same song in thirteen, by hand.
+- `midi/monsters/` is the old transcription of the demo (164 BPM, "G major?", the least certain of the six). Nothing in
+  the game uses it.
 
 ## What needs a human in Logic
 
@@ -138,7 +138,7 @@ squeeze into four voices), not against the recording.
   (the Red Star intro, Hunger's C section, Spud Nothin's chorus) is a guess — check the roots in
   `<name>_guitar.mid` against the recording.
 - Drums: kick/snare/hat/crash only; toms become kicks or snares, fills are whatever the onset detector saw.
-- Tempo: the covers are at the median BPM; the MIDIs carry the real tempo map. Monsters and Eclipse drift.
+- Tempo: the covers are at the median BPM; the MIDIs carry the real tempo map. Eclipse drifts.
 - Keys/tuning: tuning offsets are in each JSON (`tuning_semitones`); +17/+20 cents (Hunger, Spud) is enough
   to flip single notes a semitone in the polyphonic guitar transcription — the covers' root motion was taken
   from the beat-level vote, which is more robust than single notes but not immune.

@@ -1,0 +1,198 @@
+{
+  "id": "ch09_arcade",
+  "name": "TILT",
+  "tileset": "undermall",
+  "music": "ch09_under",
+  "musicVolume": 0.6,
+  "ambient": null,
+  "battleBackground": "undermall",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "0": "void",
+    "T": "room_top",
+    "M": "room_wall",
+    "a": "carpet",
+    "m": "mat"
+  },
+  "spawn": {
+    "x": 9,
+    "y": 11,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "hint": "Walk down, back out the door.",
+      "at": [
+        9,
+        12
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "out",
+      "type": "exit",
+      "x": 9,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_under",
+        "x": 21,
+        "y": 6,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "cab_park",
+      "type": "object",
+      "sprite": "um_cab_park",
+      "x": 2,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_cab_park"
+    },
+    {
+      "id": "cab_fall",
+      "type": "object",
+      "sprite": "um_cab_fall",
+      "x": 5,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_cab_fall"
+    },
+    {
+      "id": "cab_dig",
+      "type": "object",
+      "sprite": "um_cab_dig",
+      "x": 8,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_cab_dig"
+    },
+    {
+      "id": "cab_off",
+      "type": "object",
+      "sprite": "um_cab_off",
+      "x": 11,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_cab_off"
+    },
+    {
+      "id": "cab_off_b",
+      "type": "object",
+      "sprite": "um_cab_off",
+      "x": 14,
+      "y": 4,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_cab_off"
+    },
+    {
+      "id": "dot_1",
+      "type": "object",
+      "sprite": "um_dot",
+      "x": 10,
+      "y": 4,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_dot_1",
+      "condition": "!flags.ch09_dot1"
+    },
+    {
+      "id": "player_a",
+      "type": "npc",
+      "sprite": "um_kid",
+      "x": 9,
+      "y": 5,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_arcade_kid"
+    },
+    {
+      "id": "player_b",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 14,
+      "y": 5,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_arcade_off"
+    },
+    {
+      "id": "guide",
+      "type": "npc",
+      "sprite": "um_guide",
+      "x": 4,
+      "y": 9,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_guide"
+    },
+    {
+      "id": "guide_box",
+      "type": "object",
+      "sprite": "um_crates",
+      "x": 2,
+      "y": 9,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_guide_box"
+    },
+    {
+      "id": "vend",
+      "type": "object",
+      "sprite": "um_vend",
+      "x": 18,
+      "y": 5,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_vend_c"
+    },
+    {
+      "id": "date_a",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 13,
+      "y": 9,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_date_a"
+    },
+    {
+      "id": "date_b",
+      "type": "npc",
+      "sprite": "um_shopper_b",
+      "x": 15,
+      "y": 9,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_date_b"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "MMMMMMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMMMMMM",
+      "0aaaaaaaaaaaaaaaaaa0",
+      "0aaaaaaaaaaaaaaaaaa0",
+      "0aaaaaaaaaaaaaaaaaa0",
+      "0aaaaaaaaaaaaaaaaaa0",
+      "0aaaaaaaaaaaaaaaaaa0",
+      "0aaaaaaaaaaaaaaaaaa0",
+      "0aaaaaaaaaaaaaaaaaa0",
+      "0aaaaaaaaaaaaaaaaaa0",
+      "0aaaaaaaaaaaaaaaaaa0",
+      "000000000mm000000000"
+    ]
+  }
+}

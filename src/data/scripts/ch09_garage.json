@@ -1,0 +1,82 @@
+{
+  "ch09_garage_in": [
+    {"wait": 200},
+    {"say": "Level P9. Nobody has parked here in years. Nobody has left, either.", "who": "narrator"},
+    {"set": {"flags.ch09_garageIn": true}}
+  ],
+
+  "ch09_p9_super": [
+    { "if": "!flags.ch09_super", "then": [
+      {"say": "Full.", "who": "um_super"},
+      {"say": "We don't have a car.", "who": "lucky"},
+      {"say": "Good. Then you can stay.", "who": "um_super"},
+      {"set": {"flags.ch09_super": true}},
+      {"end": true}
+    ] },
+    {"say": "Everybody here came in to park for an hour. The ticket machine broke. You can't get out without a ticket. So.", "who": "um_super"},
+    {"say": "So they live here, man?", "who": "diego"},
+    {"say": "They're looking for a better spot.", "who": "um_super"}
+  ],
+
+  "ch09_p9_gran": [
+    {"say": "Forty-one is a good space. Near the pillar. You can tell people \"near the pillar.\"", "who": "um_gran"}
+  ],
+
+  "ch09_p9_kid": [
+    {"say": "I can drive. I've been in a car my whole life.", "who": "um_kid"}
+  ],
+
+  "ch09_car_home": [
+    {"say": "There are curtains in the windows, and a mailbox on the mirror.", "who": "narrator"}
+  ],
+
+  "ch09_car_dark": [
+    {"say": "A blue car, with the seats down. Somebody is asleep in it. The blinker is on, low, for a night light.", "who": "narrator"}
+  ],
+
+  "ch09_car_gray": [
+    {"say": "A gray car. There is a note under the wiper: NOT YOURS EITHER.", "who": "narrator"}
+  ],
+
+  "ch09_tent": [
+    {"say": "A tent in space 38. There is a parking ticket on it. It has been framed.", "who": "narrator"}
+  ],
+
+  "ch09_pillar": [
+    {"say": "P9. Somebody has scratched in a line for every year. Somebody else has graded them.", "who": "narrator"}
+  ],
+
+  "ch09_parent_3": [
+    { "if": "inventory.has('tab_lost_parents')", "then": [
+      {"say": "It's the gray one.", "who": "um_ma"},
+      {"say": "My brain thinks there are four gray ones.", "who": "phoenix"},
+      {"say": "It had a kid in it.", "who": "um_ma"},
+      {"say": "About this tall? Has a stamp?", "who": "lucky"},
+      {"say": "She took the STAMP?", "who": "um_ma"},
+      {"say": "She stops looking at the cars.", "who": "narrator"},
+      {"set": {"flags.ch09_lp3": true}},
+      {"refresh": true},
+      {"toast": "A parent. She knows the way."},
+      {"if": "flags.ch09_lp1 && flags.ch09_lp2 && flags.ch09_lp3", "then": [{"toast": "All three. Back to the desk."}]},
+      {"end": true}
+    ] },
+    {"say": "It's the gray one. I'd know it anywhere. That's been the trouble.", "who": "um_ma"}
+  ],
+
+  "ch09_p9_card_a": [
+    {"say": "We play for spaces. He owns sixty through seventy.", "who": "um_gramps"}
+  ],
+
+  "ch09_p9_card_b": [
+    {"say": "I've never seen them. I hear they're near the elevator.", "who": "um_local"}
+  ],
+
+  "ch09_p9_new": [
+    {"say": "I just came for a lamp.", "who": "um_shopper"},
+    {"if": "!flags.ch09_lamp", "then": [{"say": "When?", "who": "lucky"}, {"say": "It's a really nice lamp.", "who": "um_shopper"}, {"set": {"flags.ch09_lamp": true}}]}
+  ],
+
+  "ch09_p9_walk": [
+    {"say": "Rent's free. You just have to keep saying you're about to leave.", "who": "um_local"}
+  ]
+}

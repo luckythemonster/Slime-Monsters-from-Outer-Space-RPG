@@ -388,6 +388,112 @@
       "w": 1,
       "solid": true,
       "script": "ch09_look_palm"
+    },
+    {
+      "id": "to_under",
+      "type": "exit",
+      "x": 33,
+      "y": 25,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_under",
+        "x": 46,
+        "y": 6,
+        "facing": "down"
+      },
+      "condition": "!flags.ch09_shot"
+    },
+    {
+      "id": "to_under_shut",
+      "type": "object",
+      "x": 33,
+      "y": 25,
+      "w": 2,
+      "footprint": [
+        2,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_way_down_shut",
+      "condition": "flags.ch09_shot"
+    },
+    {
+      "id": "down_sign",
+      "type": "object",
+      "sprite": "um_down_sign",
+      "x": 35,
+      "y": 24,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_way_down_mall"
+    },
+    {
+      "id": "ml_shop_a",
+      "type": "npc",
+      "sprite": "um_shopper_b",
+      "x": 27,
+      "y": 20,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_ml_a",
+      "condition": "!flags.ch09_bolts"
+    },
+    {
+      "id": "ml_shop_b",
+      "type": "npc",
+      "sprite": "um_shopper_c",
+      "x": 29,
+      "y": 20,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_ml_b",
+      "condition": "!flags.ch09_bolts"
+    },
+    {
+      "id": "ml_shop_c",
+      "type": "npc",
+      "sprite": "um_shopper",
+      "x": 13,
+      "y": 23,
+      "facing": "right",
+      "behavior": "wander",
+      "script": "ch09_ml_c",
+      "radius": 1,
+      "condition": "!flags.ch09_bolts"
+    },
+    {
+      "id": "ml_kid",
+      "type": "npc",
+      "sprite": "um_kid_b",
+      "x": 5,
+      "y": 21,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_ml_kid",
+      "condition": "!flags.ch09_bolts"
+    },
+    {
+      "id": "ml_up_a",
+      "type": "npc",
+      "sprite": "um_gran_b",
+      "x": 10,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_ml_gran",
+      "condition": "!flags.ch09_bolts"
+    },
+    {
+      "id": "ml_up_b",
+      "type": "npc",
+      "sprite": "um_shopper_b",
+      "x": 29,
+      "y": 6,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_ml_up",
+      "condition": "!flags.ch09_bolts"
     }
   ],
   "layers": {
@@ -417,7 +523,7 @@
       "MnmnnnmmPPmmmmmmmmmomommmnmmmnPPmnmmmnnM",
       "MmnmmnmmnnmmmnmmnnonommmnmmnnmmmmnmmnmmM",
       "MmmnnnmmmmmnnmnnnmmaanmmnmnmnmmnmmmnnmmM",
-      "MMMMMMMMMMMMMMMMMMMDDMMMMMMMMMMMMMMMMMMM"
+      "MMMMMMMMMMMMMMMMMMMDDMMMMMMMMMMMMeeMMMMM"
     ]
   }
 }
