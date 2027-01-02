@@ -426,7 +426,7 @@ The cabs give AMP. The amps give everything else. Nobody is told to take one.
 | Amp | Ch | Where | Who | What it does |
 |---|---|---|---|---|
 | Practice Amp | 1 | the pawnshop, $15 | Lucky, Phoenix | AMP +2 |
-| Curb Amp | 1 | free, on the curb on Cedar, once the street is open | Lucky, Phoenix | AMP +1. The wearer starts every fight with +5 Punk |
+| Curb Amp | 1 | free, in the lot on Cedar, once the street is open | Lucky, Phoenix | AMP +1. The wearer starts every fight with +5 Punk |
 | Feed-Trough Cab | 2 | the swap table, $52 | Lucky, Phoenix | AMP +4. STRUM gives 3 AMP |
 | Left-Behind Half Stack | 2 | the swap table, $48 | Lucky, Phoenix, Diego | ATK +4, SPD -2 |
 | Card Catalog Cab | 3 | the Library of Things, $54 | Lucky, Phoenix | AMP +5. One letter fewer on a noise meter |
