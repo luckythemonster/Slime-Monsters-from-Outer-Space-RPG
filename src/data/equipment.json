@@ -72,5 +72,9 @@
     "price": 0,
     "sell": 0,
     "desc": "DEF +12. 5% HP back a round. Dental."
-  }
+  },
+  "sticker_found": {"name": "FOUND", "slot": "sticker", "bonus": {"def": 4}, "price": 0, "desc": "A kid stamped it. It counts. DEF +4."},
+  "sticker_end_of_line": {"name": "END OF LINE", "slot": "sticker", "bonus": {"spd": 3}, "price": 0, "desc": "Nobody is behind you. SPD +3."},
+  "sticker_as_is": {"name": "AS IS", "slot": "sticker", "bonus": {"atk": 4}, "price": 24, "desc": "Off a dented amp. No returns. ATK +4."},
+  "unclaimed_blazer": {"name": "Unclaimed Blazer", "slot": "wear", "who": ["lucky", "phoenix", "diego"], "bonus": {"def": 9}, "price": 38, "desc": "The collar says BEV. DEF +9."}
 }

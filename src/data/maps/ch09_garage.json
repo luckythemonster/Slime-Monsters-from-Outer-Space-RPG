@@ -1,0 +1,392 @@
+{
+  "id": "ch09_garage",
+  "name": "Level P9",
+  "tileset": "undermall",
+  "music": "ch09_under",
+  "musicVolume": 0.5,
+  "ambient": null,
+  "battleBackground": "undermall",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "0": "void",
+    "1": "slab",
+    "2": "slab_pipe",
+    "3": "slab_tube",
+    "W": "wall",
+    "b": "wall_base",
+    "h": "wall_poster",
+    "d": "dock",
+    "D": "dock_b",
+    "l": "dock_line",
+    "y": "bay",
+    "r": "rail",
+    "P": "pillar_top",
+    "Q": "pillar",
+    "~": "cable",
+    "u": "lantern",
+    "U": "lantern_b",
+    "t": "laundry"
+  },
+  "spawn": {
+    "x": 1,
+    "y": 11,
+    "facing": "right"
+  },
+  "onEnter": [
+    {
+      "script": "ch09_garage_in",
+      "condition": "!flags.ch09_garageIn"
+    }
+  ],
+  "next": [
+    {
+      "hint": "Walk left, back to the loading dock.",
+      "at": [
+        0,
+        11
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "out",
+      "type": "exit",
+      "x": 0,
+      "y": 10,
+      "w": 1,
+      "h": 3,
+      "to": {
+        "map": "ch09_under",
+        "x": 53,
+        "y": 30,
+        "facing": "left"
+      }
+    },
+    {
+      "id": "car_1",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 4,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_home"
+    },
+    {
+      "id": "car_2",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 8,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_dark",
+      "pose": "blue"
+    },
+    {
+      "id": "car_3",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 12,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_home",
+      "pose": "lit"
+    },
+    {
+      "id": "car_4",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 16,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_gray",
+      "pose": "gray"
+    },
+    {
+      "id": "car_5",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 24,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_gray",
+      "pose": "gray"
+    },
+    {
+      "id": "car_6",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 28,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_home"
+    },
+    {
+      "id": "car_7",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 4,
+      "y": 16,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_gray",
+      "pose": "gray"
+    },
+    {
+      "id": "car_8",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 12,
+      "y": 16,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_home"
+    },
+    {
+      "id": "car_9",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 20,
+      "y": 16,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_dark",
+      "pose": "blue"
+    },
+    {
+      "id": "car_10",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 28,
+      "y": 16,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_home",
+      "pose": "lit"
+    },
+    {
+      "id": "car_11",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 8,
+      "y": 21,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_home",
+      "pose": "lit"
+    },
+    {
+      "id": "car_12",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 16,
+      "y": 21,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_gray",
+      "pose": "gray"
+    },
+    {
+      "id": "car_13",
+      "type": "object",
+      "sprite": "um_car",
+      "x": 28,
+      "y": 21,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_car_dark",
+      "pose": "blue"
+    },
+    {
+      "id": "tent",
+      "type": "object",
+      "sprite": "um_tent",
+      "x": 20,
+      "y": 7,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_tent"
+    },
+    {
+      "id": "pillar_9",
+      "type": "object",
+      "x": 10,
+      "y": 9,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_pillar"
+    },
+    {
+      "id": "pillar_b",
+      "type": "object",
+      "x": 22,
+      "y": 18,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_pillar"
+    },
+    {
+      "id": "dot_2",
+      "type": "object",
+      "sprite": "um_dot",
+      "x": 23,
+      "y": 9,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_dot_2",
+      "condition": "!flags.ch09_dot2"
+    },
+    {
+      "id": "super",
+      "type": "npc",
+      "sprite": "um_mop",
+      "x": 7,
+      "y": 10,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_p9_super"
+    },
+    {
+      "id": "p9_gran",
+      "type": "npc",
+      "sprite": "um_gran",
+      "x": 14,
+      "y": 9,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_p9_gran"
+    },
+    {
+      "id": "p9_kid",
+      "type": "npc",
+      "sprite": "um_kid_b",
+      "x": 17,
+      "y": 10,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_p9_kid"
+    },
+    {
+      "id": "parent_c",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 26,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_parent_3",
+      "condition": "!flags.ch09_lp3"
+    },
+    {
+      "id": "p9_dad",
+      "type": "npc",
+      "sprite": "um_gramps",
+      "x": 14,
+      "y": 18,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_p9_card_a"
+    },
+    {
+      "id": "p9_card",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 16,
+      "y": 18,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_p9_card_b"
+    },
+    {
+      "id": "p9_new",
+      "type": "npc",
+      "sprite": "um_shopper",
+      "x": 31,
+      "y": 13,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_p9_new"
+    },
+    {
+      "id": "p9_walk",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 5,
+      "y": 13,
+      "facing": "right",
+      "behavior": "patrol",
+      "script": "ch09_p9_walk",
+      "path": "RRRRRRRRRRRR....LLLLLLLLLLLL..."
+    }
+  ],
+  "layers": {
+    "ground": [
+      "111111111211121221221111112121121111",
+      "311111131311311313111111131313111111",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWhWWWWWWWWWWhWWWWWWWWWWWhWWWWWW",
+      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "0ddyDddydddyDDDydDdyddDydDDydDdyddd0",
+      "0ddydddydDdydDDydDDydddydddydDdyddd0",
+      "0ddydddyDddydDdydddyDDdyddDyddDyDDD0",
+      "0ddDDDddDdPDDDDDdDdDdDPdDdddDDDdDDd0",
+      "0dddddddDDQDdDDdDDddDdQddDdddDddddd0",
+      "dddddDdDDDddDDDdddddDDdDddddddDdDdD0",
+      "dlldllldllldllldllldllldllldllldlll0",
+      "dddddDdDdDddddddDdDdddddDddDddddddD0",
+      "0ddddDDDddddddDddddddddddDdDdddDDdD0",
+      "0DdyDddyDDdydddydddydddyDddydddyddD0",
+      "0DdydddyddDydddyddDydDDydddydddyDdD0",
+      "0ddydDdyddDydDdyddDyddDyDdDydddyDdd0",
+      "0dDdDdddddPddDDdDdDdDDPDDDddddDdddd0",
+      "0dddddddddQdDddddDDDDdQDDDdddDDDDdd0",
+      "0ddydDdydDdyDddydDdyDDdydddydddyddD0",
+      "0ddyddDydDdyddDyDDDyDdDydddydDdyDdd0",
+      "0DdyDddyDDdyDDdyddDyddDydddyDDdyddd0",
+      "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "000000000000000000000000000000000000"
+    ],
+    "over": [
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      " ~~~U~~~~~t~~~~~~~U~~~~~t~~~~~~~U~~ ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      " ~~~~t~~~~~u~~~~~~~~~t~~~~~u~~~~~~~ ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    ",
+      "                                    "
+    ]
+  }
+}

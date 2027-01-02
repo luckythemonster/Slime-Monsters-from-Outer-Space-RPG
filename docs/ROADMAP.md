@@ -38,7 +38,7 @@ gets built, what each chapter needs from the engine, and what has to be remember
   vehicle, his shoulder, the VFW and the mix, Shannon leaving, and the feed. It ends on `flags.ch8Complete`, a save, and the next chapter.
   The band is four, on Kurt. Shannon is a frequency on a matchbook, and there is no money.
 - **Shipped:** Chapter 9, "Planet California", from its spec, `docs/chapters/CH09_DESIGN.md`: the third newsreel, the boulevard, the
-  mall and the glass, the basement circuit with Kool Thing, UNIT 3, the four bolts, the Tower's lobby and the ribbon, floor 37, Dad, the
+  mall and the glass, the lower level (the first mall, still open under the new one), the basement circuit with Kool Thing, UNIT 3, the four bolts, the Tower's lobby and the ribbon, floor 37, Dad, the
   clipping, the roof, the billboard, the count, and the first invoice. It ends on `flags.ch9Complete`, a save, and the next chapter. The band is
   four, on Kurt's shoulder, with a billboard docked against it and no money. **Next:** Chapter 10, "Because They Suck", from its brief,
   when Lucky says go.

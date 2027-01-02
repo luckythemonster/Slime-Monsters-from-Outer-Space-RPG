@@ -262,6 +262,9 @@ group('gear', (check) => {
     sticker_lot_c: 'too small to draw',
     sticker_vfw: 'too small to draw',
     sticker_nobody_driving: 'too small to draw',
+    sticker_found: 'too small to draw',
+    sticker_end_of_line: 'too small to draw',
+    sticker_as_is: 'too small to draw',
   };
   // Lucky and Phoenix show everything they put on. Diego shows only the costume the story locks on him
   // (the gala turtleneck); a piece he picks himself is not drawn on him, as with Warner, Brian and Sticky.

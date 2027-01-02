@@ -1,0 +1,736 @@
+{
+  "ch09_under_in": [
+    {"wait": 300},
+    {"say": "There is a mall under the mall.", "who": "narrator"},
+    {"say": "They built the new one on top of it and never told anybody down here to close.", "who": "narrator"},
+    {"say": "How many people live here, man?", "who": "diego"},
+    {"say": "My brain thinks all of them.", "who": "phoenix"},
+    {"set": {"flags.ch09_underIn": true}}
+  ],
+
+  "ch09_look_up_sign": [
+    {"say": "A sign: UP. Somebody has added: WHY.", "who": "narrator"}
+  ],
+
+  "ch09_noodles": [
+    { "if": "!flags.ch09_cook", "then": [
+      {"say": "Four stools. You are four. Sit.", "who": "um_cook"},
+      {"say": "We have no money.", "who": "lucky"},
+      {"say": "There's a scale on the dock. It pays for scrap. You look like you have scrap.", "who": "um_cook"},
+      {"say": "And spend it down here. At the Tower they take it at the door.", "who": "um_cook"},
+      {"set": {"flags.ch09_cook": true}}
+    ] },
+    {"if": "flags.cleared_ch09_grand_opening", "then": [{"say": "My wall is back. Everything tastes like a wall again. Sit.", "who": "um_cook"}]},
+    {"shop": "ch09_noodles"}
+  ],
+
+  "ch09_soon": [
+    {"if": "flags.cleared_ch09_grand_opening", "then": [{"say": "DUMPLINGS. The paper is in the trash, and the trash says STORE.", "who": "narrator"}, {"end": true}]},
+    {"say": "Paper over a whole front. STORE. OPENING NOW.", "who": "narrator"},
+    {"say": "There is a smell of ginger coming through it.", "who": "narrator"}
+  ],
+
+  "ch09_grand": [
+    {"if": "!inventory.has('tab_grand_opening')", "then": [{"give": {"item": "tab_grand_opening", "toast": "SIDEQUESTS: GRAND OPENING."}}]},
+    { "if": "!flags.ch09_grandSeen", "then": [
+      {"say": "Congratulations! This wall is becoming a STORE.", "who": "um_model"},
+      {"say": "That's my wall.", "who": "um_cook"},
+      {"say": "It is a shared wall. We are sharing it.", "who": "um_model"},
+      {"say": "Then what happens to the stools?", "who": "um_cook"},
+      {"say": "There will be one stool. It will be a photo of a stool.", "who": "um_model"},
+      {"set": {"flags.ch09_grandSeen": true}}
+    ], "else": [
+      {"say": "You are standing in our ribbon.", "who": "um_model"}
+    ] },
+    { "choice": [
+      { "text": "Stand in the way", "then": [
+        {"say": "There's no ribbon.", "who": "lucky"},
+        {"say": "Then there is nothing to cut but you.", "who": "um_model"},
+        { "battle": "ch09_grand_opening", "onWin": [
+          {"set": {"flags.cleared_ch09_grand_opening": true}},
+          {"sfx": "door_soft"},
+          {"refresh": true},
+          {"wait": 300},
+          {"say": "The paper comes down. There is a dumpling shop behind it, with the lights on.", "who": "narrator"},
+          {"say": "Is it Monday?", "who": "um_dumpling"},
+          {"say": "It's been four years.", "who": "um_cook"},
+          {"say": "I thought it was quiet.", "who": "um_dumpling"},
+          {"say": "All of you. Sit. Eat.", "who": "um_cook"},
+          {"party": {"heal": true}},
+          {"toast": "The party is full."},
+          {"give": {"money": 30, "label": "TIP JAR"}},
+          {"toast": "$30 from the tip jar. DUMPLINGS is open."},
+          {"inc": {"vars.crowdBank": 2}},
+          {"toast": "CROWD +2."}
+        ], "onLose": "gameover" }
+      ] },
+      {"text": "Not yet"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_dumplings": [
+    {"say": "Six in a bag. I made these today. I hope it was today.", "who": "um_dumpling"},
+    {"shop": "ch09_dumplings"}
+  ],
+
+  "ch09_sleep": [
+    { "if": "flags.ch09_lp1", "then": [
+      {"say": "SLEEP. Ten capsules. One of them is made up, and has a mint on it.", "who": "narrator"}
+    ], "else": [
+      {"say": "SLEEP. Ten capsules, by the hour. There are feet in some of them.", "who": "narrator"},
+      { "if": "inventory.has('tab_lost_parents')", "then": [
+        {"say": "One pair of feet has a tag on the toe. IF FOUND, RETURN TO DESK.", "who": "narrator"},
+        {"sfx": "door"},
+        {"say": "I'm not asleep. I'm resting my eyes.", "who": "um_dad"},
+        {"say": "There's a kid with a desk who wants you back.", "who": "lucky"},
+        {"say": "Is it still Saturday?", "who": "um_dad"},
+        {"say": "My brain thinks it has been several.", "who": "phoenix"},
+        {"say": "He gets down. He says \"well\" and slaps both knees.", "who": "narrator"},
+        {"set": {"flags.ch09_lp1": true}},
+        {"refresh": true},
+        {"toast": "A parent. He knows the way."},
+        {"if": "flags.ch09_lp1 && flags.ch09_lp2 && flags.ch09_lp3", "then": [{"toast": "All three. Back to the desk."}]},
+        {"end": true}
+      ] }
+    ] },
+    {"say": "One hour, $5. The sheet says everybody fits if nobody minds.", "who": "narrator"},
+    { "choice": [
+      { "text": "Sleep an hour ($5)", "then": [
+        { "if": "money >= 5", "then": [
+          {"take": {"money": 5, "label": "SLEEP"}},
+          {"run": "ch09_nap"}
+        ], "else": [
+          {"say": "You do not have $5.", "who": "narrator"},
+          {"end": true}
+        ] }
+      ] },
+      { "text": "Sleep for 5 SCRAP", "then": [
+        { "if": "scrap >= 5", "then": [
+          {"take": {"scrap": 5}},
+          {"run": "ch09_nap"}
+        ], "else": [
+          {"say": "You do not have five pieces of scrap.", "who": "narrator"},
+          {"end": true}
+        ] }
+      ] },
+      {"text": "Not now"}
+    ], "cancelIndex": 2 }
+  ],
+
+  "ch09_nap": [
+    {"camera": {"fade": "out", "ms": 400}},
+    {"wait": 700},
+    {"party": {"heal": true}},
+    {"camera": {"fade": "in", "ms": 400}},
+    {"toast": "The party is full."},
+    { "if": "!flags.ch09_napped", "then": [
+      {"say": "Somebody was humming, man.", "who": "diego"},
+      {"say": "My brain thinks it was the building.", "who": "phoenix"},
+      {"set": {"flags.ch09_napped": true}}
+    ] }
+  ],
+
+  "ch09_returns_shop": [
+    { "if": "!flags.ch09_returnsSeen", "then": [
+      {"say": "A window with bars. The woman behind it has a badge from upstairs, turned around.", "who": "narrator"},
+      {"say": "Returns. No receipt needed. We know you didn't buy it.", "who": "um_returns"},
+      {"say": "It's ours.", "who": "lucky"},
+      {"say": "That's what the last one said about the planet.", "who": "um_returns"},
+      {"set": {"flags.ch09_returnsSeen": true}}
+    ] },
+    {"shop": "ch09_returns"}
+  ],
+
+  "ch09_returns_slot": [
+    {"say": "A slot. IN. There is no slot that says OUT.", "who": "narrator"}
+  ],
+
+  "ch09_vend": [
+    {"say": "AIR, $6. The can is sealed. The can is empty. That is the product.", "who": "narrator"},
+    {"shop": "ch09_air"}
+  ],
+
+  "ch09_vend_b": [
+    {"say": "The same machine. This one is out of air.", "who": "narrator"}
+  ],
+
+  "ch09_vend_c": [
+    {"say": "The change machine. It gives you the same dollar, warmer.", "who": "narrator"}
+  ],
+
+  "ch09_mascot": [
+    { "if": "!flags.ch09_dot3", "then": [
+      {"say": "I'm on break.", "who": "um_mascot"},
+      {"say": "Since when?", "who": "lucky"},
+      {"say": "The head stays on. It's in the contract. The break is also in the contract. They never said how long.", "who": "um_mascot"},
+      {"say": "There is a red dot stuck to the back of the bag. HERE, it says, very small.", "who": "narrator"},
+      {"say": "You've got something on you.", "who": "lucky"},
+      {"say": "So THAT'S why people keep pointing.", "who": "um_mascot"},
+      {"set": {"flags.ch09_dot3": true}},
+      {"run": "ch09_dot"},
+      {"end": true}
+    ] },
+    {"say": "If anybody asks, I'm a bag.", "who": "um_mascot"}
+  ],
+
+  "ch09_coat": [
+    { "if": "!flags.ch09_coat", "then": [
+      {"say": "Good evening. I am one adult.", "who": "um_coat"},
+      {"say": "Same.", "who": "lucky"},
+      {"say": "The coat thinks about that. The middle of the coat giggles.", "who": "narrator"},
+      {"say": "I am here to buy one adult ticket.", "who": "um_coat"},
+      {"say": "To what?", "who": "lucky"},
+      {"say": "We didn't get that far.", "who": "um_coat"},
+      {"set": {"flags.ch09_coat": true}},
+      {"end": true}
+    ] },
+    {"say": "The top third is asleep. The bottom third waves.", "who": "narrator"}
+  ],
+
+  "ch09_walker_a": [
+    {"say": "They turn our lights off when theirs are on. You get used to both.", "who": "um_local"}
+  ],
+
+  "ch09_walker_b": [
+    {"say": "I came down for the bathroom. That was in the spring.", "who": "um_shopper"}
+  ],
+
+  "ch09_walker_c": [
+    { "if": "flags.ch09_bolts", "then": [
+      {"say": "Somebody walked off with a billboard. I can see a whole new piece of ceiling.", "who": "um_local"}
+    ], "else": [
+      {"say": "You see that light? One hour a day. My plant leans at it. So do I.", "who": "um_local"}
+    ] }
+  ],
+
+  "ch09_poster_man": [
+    {"say": "MISSING: ONE CAT. That's my cat.", "who": "um_gramps"},
+    {"say": "Did you find it?", "who": "lucky"},
+    {"say": "Oh, sure. Years ago. I just like the picture.", "who": "um_gramps"}
+  ],
+
+  "ch09_posters": [
+    {"say": "Posters, over posters. BAND WANTED. BAND WANTED. ONE BAND WANTED, MUST HAVE OWN CEILING.", "who": "narrator"}
+  ],
+
+  "ch09_flats": [
+    {"say": "Windows. Every one of them looks out on the same wall, and every one of them has a curtain for it.", "who": "narrator"}
+  ],
+
+  "ch09_cart_fruit": [
+    { "if": "!flags.ch09_fruit", "then": [
+      {"say": "Fruit.", "who": "um_fruit"},
+      {"say": "What kind?", "who": "lucky"},
+      {"say": "Round.", "who": "um_fruit"},
+      {"set": {"flags.ch09_fruit": true}}
+    ] },
+    {"shop": "ch09_fruit"}
+  ],
+
+  "ch09_cart_wires": [
+    {"say": "Chargers. Two hundred kinds. A card: WE HAVE THE ONE YOU LOST. WE WON'T SAY WHICH.", "who": "narrator"}
+  ],
+
+  "ch09_cart_masks": [
+    {"say": "Faces, $4. HAPPY. HAPPY (TIRED). FINE. The fourth hook is empty: SOLD OUT.", "who": "narrator"},
+    { "if": "!flags.ch09_masks", "then": [
+      {"say": "Which one is sold out, man?", "who": "diego"},
+      {"say": "The label under the hook says NO.", "who": "narrator"},
+      {"set": {"flags.ch09_masks": true}}
+    ] }
+  ],
+
+  "ch09_fountain": [
+    {"say": "A fountain. It has been off since the new mall borrowed the water.", "who": "narrator"},
+    {"if": "flags.ch09_flowerFountain", "then": [{"say": "One plastic flower in the top of it. It is doing very well.", "who": "narrator"}, {"end": true}]},
+    { "if": "inventory.has('plastic_flower')", "then": [
+      { "choice": [
+        { "text": "Put the flower in it", "then": [
+          {"take": {"item": "plastic_flower"}},
+          {"set": {"flags.ch09_flowerFountain": true}},
+          {"refresh": true},
+          {"wait": 300},
+          {"say": "Hey. That's the first thing that ever grew in there.", "who": "um_mop"},
+          {"say": "Here. I was saving it for somebody who'd do something dumb.", "who": "um_mop"},
+          {"give": {"item": "hotdish", "toast": "Got a Tater Tot Hotdish."}}
+        ] },
+        {"text": "Leave it"}
+      ], "cancelIndex": 1 },
+      {"end": true}
+    ] },
+    {"say": "The coins are still in it. Nobody down here takes them. They are somebody's.", "who": "narrator"}
+  ],
+
+  "ch09_mop": [
+    { "if": "!flags.ch09_mop", "then": [
+      {"say": "Careful. Wet floor.", "who": "um_mop"},
+      {"say": "The floor is dry. It has been dry for years.", "who": "narrator"},
+      {"say": "You work for the mall?", "who": "lucky"},
+      {"say": "The first one. Nobody ever called to say stop.", "who": "um_mop"},
+      {"set": {"flags.ch09_mop": true}},
+      {"end": true}
+    ] },
+    {"say": "Used to be you'd look up here and see sky. Then you'd see a floor. I'd have liked to mop that.", "who": "um_mop"}
+  ],
+
+  "ch09_flower_seller": [
+    {"if": "flags.ch09_flowerSold", "then": [{"say": "Did you give it to somebody? Don't tell me. Tell me.", "who": "um_flower"}, {"end": true}]},
+    {"say": "Flowers. Plastic. A dollar.", "who": "um_flower"},
+    { "if": "!flags.ch09_flowerAsk", "then": [
+      {"say": "Do real ones grow down here?", "who": "lucky"},
+      {"say": "In one place. It got a store on it.", "who": "um_flower"},
+      {"set": {"flags.ch09_flowerAsk": true}}
+    ] },
+    { "choice": [
+      { "text": "Buy one ($1)", "then": [
+        { "if": "money >= 1", "then": [
+          {"take": {"money": 1, "label": "ONE FLOWER"}},
+          {"give": {"item": "plastic_flower", "toast": "Got a Plastic Flower."}},
+          {"set": {"flags.ch09_flowerSold": true}},
+          {"say": "It doesn't need water. It needs somewhere to be.", "who": "um_flower"}
+        ], "else": [
+          {"say": "I can wait. So can it.", "who": "um_flower"}
+        ] }
+      ] },
+      {"text": "No, thanks"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_pipe": [
+    { "if": "flags.ch09_flowerPipe", "then": [
+      {"say": "A pipe, a rug, a lamp, and a flower in a can. It is a better room than the van.", "who": "narrator"}
+    ], "else": [
+      {"say": "A pipe, with a rug in it, and a lamp. Somebody has wiped their feet here.", "who": "narrator"}
+    ] }
+  ],
+
+  "ch09_pipe_man": [
+    {"if": "flags.ch09_flowerPipe", "then": [{"say": "People come by now. To see the garden.", "who": "um_pipe"}, {"end": true}]},
+    { "if": "inventory.has('plastic_flower')", "then": [
+      {"say": "Is that for anybody?", "who": "um_pipe"},
+      { "choice": [
+        { "text": "Give him the flower", "then": [
+          {"take": {"item": "plastic_flower"}},
+          {"set": {"flags.ch09_flowerPipe": true}},
+          {"refresh": true},
+          {"wait": 300},
+          {"say": "He puts it in a can and turns the can until it is right.", "who": "narrator"},
+          {"say": "Here. It came through the pipe. Everything does, if you wait.", "who": "um_pipe"},
+          {"give": {"item": "mixtape", "toast": "Got a Mixtape (C60)."}}
+        ] },
+        {"text": "It's taken"}
+      ], "cancelIndex": 1 },
+      {"end": true}
+    ] },
+    { "if": "!flags.ch09_pipeMan", "then": [
+      {"say": "...", "who": "um_pipe"},
+      {"say": "You live in the pipe?", "who": "lucky"},
+      {"say": "They moved the city up. Nobody came for the pipe.", "who": "um_pipe"},
+      {"say": "How's the sound in there, man?", "who": "diego"},
+      {"say": "Long.", "who": "um_pipe"},
+      {"set": {"flags.ch09_pipeMan": true}},
+      {"end": true}
+    ] },
+    {"say": "...", "who": "um_pipe"},
+    {"say": "He holds the door for you. There is no door. He holds it anyway.", "who": "narrator"}
+  ],
+
+  "ch09_waiting_a": [
+    {"say": "We're waiting for a table.", "who": "um_gran"},
+    {"say": "For which place?", "who": "lucky"},
+    {"say": "No. A table. Then we'll play something on it.", "who": "um_gran"}
+  ],
+
+  "ch09_waiting_b": [
+    {"say": "She's winning.", "who": "um_gramps"}
+  ],
+
+  "ch09_runner": [
+    {"say": "I'm not running FROM anything. I'm just fast.", "who": "um_kid"}
+  ],
+
+  "ch09_directory": [
+    { "if": "vars.ch09_dots >= 4", "then": [
+      { "if": "!flags.ch09_dirDone", "then": [
+        {"say": "Lucky puts the last dot back on the map. YOU ARE, and then, in red, HERE.", "who": "narrator"},
+        {"say": "Finally.", "who": "lucky"},
+        {"say": "Something inside it clicks. An arrow lights up. Then all of them do.", "who": "narrator"},
+        {"set": {"flags.ch09_dirDone": true}},
+        {"inc": {"vars.crowdBank": 2}},
+        {"toast": "The directory works. CROWD +2."}
+      ] },
+      {"say": "WHERE WOULD YOU LIKE TO BE HERE?", "who": "narrator"},
+      { "choice": [
+        {"text": "SECOND HAND", "then": [{"run": "ch09_dir_go"}, {"teleport": {"map": "ch09_under", "x": 15, "y": 17, "facing": "up"}}]},
+        {"text": "The dock", "then": [{"run": "ch09_dir_go"}, {"teleport": {"map": "ch09_under", "x": 34, "y": 29, "facing": "down"}}]},
+        {"text": "Level P9", "then": [{"run": "ch09_dir_go"}, {"teleport": {"map": "ch09_garage", "x": 2, "y": 11, "facing": "right"}}]},
+        {"text": "The Tower's doors", "then": [{"run": "ch09_dir_go"}, {"teleport": {"map": "ch09_boulevard", "x": 42, "y": 10, "facing": "up"}}]},
+        {"text": "Right here"}
+      ], "cancelIndex": 4 },
+      {"end": true}
+    ] },
+    {"insert": {"sprite": "um_map_card", "text": "WELCOME SHOPPERS. YOU ARE"}},
+    { "if": "vars.ch09_dots || inventory.has('tab_you_are_here')", "then": [
+      {"if": "vars.ch09_dots", "then": [{"say": "{var:ch09_dots} of 4 dots. It nearly knows.", "who": "narrator"}]},
+      {"say": "There is old glue where each one was: TILT, LOST LUGGAGE, Level P9, and the top right corner.", "who": "narrator"}
+    ], "else": [
+      {"say": "The map of the first mall. There were four red dots on it. Somebody has peeled off every one.", "who": "narrator"}
+    ] },
+    { "if": "!inventory.has('tab_you_are_here')", "then": [
+      {"say": "You are WHAT?", "who": "lucky"},
+      {"say": "The map does not say.", "who": "narrator"},
+      {"if": "!inventory.has('tab_you_are_here')", "then": [{"give": {"item": "tab_you_are_here", "toast": "SIDEQUESTS: YOU ARE HERE."}}]}
+    ] }
+  ],
+
+  "ch09_dir_go": [
+    {"sfx": "door_soft"},
+    {"camera": {"fade": "out", "ms": 200}},
+    {"wait": 100},
+    {"camera": {"fade": "in", "ms": 1}}
+  ],
+
+  "ch09_dot": [
+    {"inc": {"vars.ch09_dots": 1}},
+    {"refresh": true},
+    {"toast": "A red dot. {var:ch09_dots} of 4."},
+    {"if": "!inventory.has('tab_you_are_here')", "then": [{"give": {"item": "tab_you_are_here", "toast": "SIDEQUESTS: YOU ARE HERE."}}]},
+    {"if": "vars.ch09_dots == 1", "then": [{"say": "It came off a map. There is a map like that by the fountain.", "who": "narrator"}]}
+  ],
+
+  "ch09_dot_1": [
+    {"say": "A red dot, stuck to the side of the game. HERE.", "who": "narrator"},
+    {"set": {"flags.ch09_dot1": true}},
+    {"run": "ch09_dot"}
+  ],
+
+  "ch09_dot_2": [
+    {"say": "A red dot on the pillar, at the height of a kid. HERE.", "who": "narrator"},
+    {"set": {"flags.ch09_dot2": true}},
+    {"run": "ch09_dot"}
+  ],
+
+  "ch09_dot_4": [
+    {"say": "A red dot on the floor, off the bottom of somebody's shoe. HERE.", "who": "narrator"},
+    {"set": {"flags.ch09_dot4": true}},
+    {"run": "ch09_dot"}
+  ],
+
+  "ch09_desk": [
+    {"if": "flags.ch09_lpDone", "then": [{"say": "Desk's quiet. You can hang around if you don't touch the stamp.", "who": "um_desk_kid"}, {"end": true}]},
+    { "if": "flags.ch09_lp1 && flags.ch09_lp2 && flags.ch09_lp3", "then": [
+      {"say": "One. Two. Three.", "who": "um_desk_kid"},
+      {"say": "The kid stamps each of them on the back of the hand. FOUND.", "who": "narrator"},
+      {"say": "Which one's yours, man?", "who": "diego"},
+      {"say": "I don't do favorites at the desk.", "who": "um_desk_kid"},
+      {"say": "One of the three has stopped looking at the floor.", "who": "narrator"},
+      {"say": "There's a big sign on the street with a slime on it. Is that one lost?", "who": "um_desk_kid"},
+      {"say": "No. Somebody lost it.", "who": "lucky"},
+      { "if": "flags.ch09_afterDad", "then": [
+        {"say": "I can put their name on the board.", "who": "um_desk_kid"},
+        {"say": "He's upstairs. Thirty-seven. He knows where he is.", "who": "lucky"}
+      ], "else": [
+        {"say": "I can put their name on the board. Where'd you see them last?", "who": "um_desk_kid"},
+        {"say": "At work.", "who": "lucky"},
+        {"say": "That's the hardest one.", "who": "um_desk_kid"}
+      ] },
+      {"say": "Here. Everybody who gets found gets one.", "who": "um_desk_kid"},
+      {"set": {"flags.ch09_lpDone": true}},
+      {"give": {"item": "sticker_found", "toast": "Got the FOUND sticker."}},
+      {"inc": {"vars.crowdBank": 2}},
+      {"toast": "CROWD +2."},
+      {"end": true}
+    ] },
+    { "if": "!inventory.has('tab_lost_parents')", "then": [
+      {"say": "Lost Parents. Take a number.", "who": "um_desk_kid"},
+      {"say": "Isn't it supposed to be lost children?", "who": "lucky"},
+      {"say": "We know where we are. It's a mall. They're the ones who wander off.", "who": "um_desk_kid"},
+      {"say": "I'm missing three. One sleeps. One waits. One can't find the car.", "who": "um_desk_kid"},
+      {"say": "You've got an extra eye. Will you look?", "who": "um_desk_kid"},
+      {"say": "We'll look.", "who": "lucky"},
+      {"if": "!inventory.has('tab_lost_parents')", "then": [{"give": {"item": "tab_lost_parents", "toast": "SIDEQUESTS: LOST PARENTS."}}]},
+      {"end": true}
+    ] },
+    {"say": "Still missing some. One sleeps. One waits in a line. One can't find the car, so, the parking levels. Right end of the dock.", "who": "um_desk_kid"}
+  ],
+
+  "ch09_chairs": [
+    {"say": "Three chairs. A sign: PARENTS ONLY. STAY WHERE YOU ARE.", "who": "narrator"}
+  ],
+
+  "ch09_parent_1b": [
+    {"say": "I'd do it again. Those things have a fan.", "who": "um_dad"}
+  ],
+
+  "ch09_parent_2b": [
+    {"say": "I was so close. I don't know to what.", "who": "um_mom"}
+  ],
+
+  "ch09_parent_3b": [
+    { "if": "flags.ch09_lpDone", "then": [
+      {"say": "Hers. The car's hers too, the way she talks about it.", "who": "um_ma"}
+    ], "else": [
+      {"say": "I'm told I'm grounded.", "who": "um_ma"}
+    ] }
+  ],
+
+  "ch09_line_end": [
+    {"run": "ch09_line_tab"},
+    {"say": "A sign on a pole: END OF LINE. It points at the floor, and the floor is worn.", "who": "narrator"}
+  ],
+
+  "ch09_line_tab": [
+    {"if": "!inventory.has('tab_the_line')", "then": [{"give": {"item": "tab_the_line", "toast": "SIDEQUESTS: THE LINE."}}]}
+  ],
+
+  "ch09_line_18": [
+    {"say": "You're behind me. Well. Everybody is.", "who": "um_shopper"},
+    { "if": "!inventory.has('tab_the_line')", "then": [
+      {"say": "What's it for?", "who": "lucky"},
+      {"say": "I only got here Tuesday.", "who": "um_shopper"},
+      {"say": "Who would know?", "who": "lucky"},
+      {"say": "The front, I'd think. It goes down the alley.", "who": "um_shopper"},
+      {"run": "ch09_line_tab"}
+    ] }
+  ],
+
+  "ch09_line_17": [
+    {"say": "I asked once. They said \"shh.\"", "who": "um_local"}
+  ],
+
+  "ch09_line_16": [
+    {"say": "I'm holding this for my brother. He's holding one for me.", "who": "um_kid"}
+  ],
+
+  "ch09_line_15": [
+    {"say": "I heard it's shoes.", "who": "um_local"}
+  ],
+
+  "ch09_line_14": [
+    {"say": "I heard it's the last of something.", "who": "um_shopper"}
+  ],
+
+  "ch09_line_13": [
+    {"say": "Thirteenth. I let two people go ahead of me so I wouldn't be. Then they left.", "who": "um_gramps"}
+  ],
+
+  "ch09_line_12": [
+    {"say": "I've moved up four. People die or get jobs.", "who": "um_local"}
+  ],
+
+  "ch09_line_11": [
+    { "if": "inventory.has('tab_lost_parents')", "then": [
+      {"say": "I'm holding this spot.", "who": "um_mom"},
+      {"say": "For who?", "who": "lucky"},
+      {"say": "I had a kid with me. I told her: stand here, I'll be one minute. Then I thought, no. I'll stand here.", "who": "um_mom"},
+      {"say": "She has a desk now.", "who": "lucky"},
+      {"say": "With a chair?", "who": "um_mom"},
+      {"say": "And a stamp.", "who": "lucky"},
+      {"say": "She looks at the back of the person in front of her for the last time.", "who": "narrator"},
+      {"set": {"flags.ch09_lp2": true}},
+      {"refresh": true},
+      {"toast": "A parent. She knows the way."},
+      {"if": "flags.ch09_lp1 && flags.ch09_lp2 && flags.ch09_lp3", "then": [{"toast": "All three. Back to the desk."}]},
+      {"end": true}
+    ] },
+    {"say": "I'm holding this spot for somebody. It'll come to me.", "who": "um_mom"}
+  ],
+
+  "ch09_line_10": [
+    {"say": "I don't want what it is. I want to be next.", "who": "um_local"}
+  ],
+
+  "ch09_line_9": [
+    {"say": "I met my husband in this line. He's twelfth.", "who": "um_gran"},
+    { "if": "!flags.ch09_lineNine", "then": [
+      {"say": "My brain thinks you could go stand with him.", "who": "phoenix"},
+      {"say": "And lose my spot?", "who": "um_gran"},
+      {"set": {"flags.ch09_lineNine": true}}
+    ] }
+  ],
+
+  "ch09_line_8": [
+    {"say": "I was BORN in this line.", "who": "um_kid"},
+    {"say": "An older voice, two back: \"He was not.\"", "who": "narrator"}
+  ],
+
+  "ch09_line_7": [
+    {"say": "If it's tickets, I want two. If it's soup, I want one. If it's jail, I was never here.", "who": "um_shopper"}
+  ],
+
+  "ch09_line_6": [
+    {"say": "No cutting.", "who": "um_local"},
+    {"say": "CLANK.", "who": "sticky"},
+    {"say": "Sticky was only standing there.", "who": "narrator"}
+  ],
+
+  "ch09_line_5": [
+    {"say": "Fifth. I can see the door. I don't look right at it.", "who": "um_gramps"}
+  ],
+
+  "ch09_line_4": [
+    {"say": "People start to get nice around here. It's nerves.", "who": "um_local"}
+  ],
+
+  "ch09_line_3": [
+    {"say": "Third. I've started to wonder if I want it.", "who": "um_shopper"}
+  ],
+
+  "ch09_line_2": [
+    {"say": "Second. Don't talk to the front. You'll jinx it.", "who": "um_local"}
+  ],
+
+  "ch09_line_1": [
+    {"run": "ch09_line_tab"},
+    { "if": "!flags.ch09_lineFront", "then": [
+      {"say": "My mother had this spot.", "who": "um_gran"},
+      {"say": "What's it for?", "who": "lucky"},
+      {"say": "I don't know. You can't ask that from the FRONT.", "who": "um_gran"},
+      {"say": "She is looking at a roller door. There is nothing written on it. There is dust on the handle.", "who": "narrator"},
+      {"sfx": "door"},
+      {"wait": 500},
+      {"say": "Nobody is on the other side of it. The knock takes a while to come back.", "who": "narrator"},
+      {"say": "My brain thinks it sounds like a room.", "who": "phoenix"},
+      {"say": "THUD.", "who": "sticky"},
+      {"say": "Sticky has put the drums down in front of the door.", "who": "narrator"},
+      {"set": {"flags.ch09_lineFront": true}}
+    ], "else": [
+      {"say": "I'm next. I've been next for a while.", "who": "um_gran"}
+    ] },
+    {"choice": [{"text": "Play one", "then": [{"run": "ch09_line_set"}]}, {"text": "Not yet"}], "cancelIndex": 1}
+  ],
+
+  "ch09_line_set": [
+    {"camera": {"fade": "out", "ms": 250}},
+    {"teleport": {"map": "ch09_under", "x": 27, "y": 29, "facing": "down", "fade": false}},
+    {"music": null},
+    {"camera": {"fade": "in", "ms": 300}},
+    {"say": "Eighteen people lean out to see.", "who": "narrator"},
+    {"shortset": {"presses": 4, "beatMs": 430, "cue": "heads", "line": "Press Z when the heads dip.", "to": "vars.ch09_setLine"}},
+    { "if": "vars.ch09_setLine >= 4", "then": [
+      {"say": "All four. Nobody claps. The whole line moves up one.", "who": "narrator"}
+    ], "else": [
+      {"say": "It is a little ragged. Nobody claps. The whole line moves up one.", "who": "narrator"}
+    ] },
+    {"set": {"flags.ch09_lineDone": true}},
+    {"refresh": true},
+    {"music": "ch09_under"},
+    {"say": "So that's what it was.", "who": "um_gran"},
+    {"say": "Was it worth it?", "who": "lucky"},
+    {"say": "No.", "who": "um_gran"},
+    {"wait": 500},
+    {"say": "It was all right.", "who": "um_gran"},
+    {"say": "Somebody gets in line behind Diego.", "who": "narrator"},
+    {"say": "What's this line for, man?", "who": "diego"},
+    {"say": "You.", "who": "um_local"},
+    {"give": {"item": "sticker_end_of_line", "toast": "Got the END OF LINE sticker."}},
+    {"inc": {"vars.crowdBank": 6}},
+    {"toast": "CROWD +6."}
+  ],
+
+  "ch09_line_after": [
+    {"inc": {"vars.ch09_afterN": 1}},
+    {"if": "vars.ch09_afterN == 1", "then": [{"say": "Is there another one?", "who": "um_local"}, {"end": true}]},
+    {"if": "vars.ch09_afterN == 2", "then": [{"say": "I don't know what to do with my feet.", "who": "um_gran"}, {"end": true}]},
+    {"if": "vars.ch09_afterN == 3", "then": [{"say": "I was born at this SHOW.", "who": "um_kid"}, {"end": true}]},
+    {"say": "I'll wait.", "who": "um_shopper"}
+  ],
+
+  "ch09_roller": [
+    {"if": "flags.ch09_lineDone", "then": [{"say": "The roller door. The handle has a clean spot on it, the size of a hand.", "who": "narrator"}, {"end": true}]},
+    {"say": "A roller door, shut. Nothing is written on it. Eighteen people are looking at it.", "who": "narrator"}
+  ],
+
+  "ch09_bench": [
+    {"say": "A bench. It faces a wall. There used to be a tree there, and the bench has not been told.", "who": "narrator"}
+  ],
+
+  "ch09_plaza_a": [
+    {"say": "I come here on my lunch. I work upstairs. Don't tell them I eat.", "who": "um_local"}
+  ],
+
+  "ch09_plaza_b": [
+    {"say": "You throw a coin in and you wish. I wished for water. I'm very practical.", "who": "um_gran"}
+  ],
+
+  "ch09_plaza_c": [
+    {"say": "My brother's in the window there. His guitar, I mean. He's fine.", "who": "um_local"}
+  ],
+
+  "ch09_alley_a": [
+    {"say": "Is this the way to the nice part?", "who": "um_shopper"},
+    {"say": "This is the nice part, man.", "who": "diego"}
+  ],
+
+  "ch09_alley_kid": [
+    {"say": "Shh. I'm the only one playing and I'm winning.", "who": "um_kid"}
+  ],
+
+  "ch09_night_a": [
+    {"say": "I'm returning a day. They want to see the bag it came in.", "who": "um_local"}
+  ],
+
+  "ch09_night_b": [
+    {"say": "I'm in the third one up. I rent the top half. We've never met.", "who": "um_local"}
+  ],
+
+  "ch09_dock_a": [
+    {"say": "They say the new mall is going to get a mall on top of it.", "who": "um_local"},
+    {"say": "When?", "who": "lucky"},
+    {"say": "They said that when I was a kid too. Then it got dark.", "who": "um_local"}
+  ],
+
+  "ch09_dock_b": [
+    {"say": "First floor was nice. Then it was the basement.", "who": "um_local"}
+  ],
+
+  "ch09_scale": [
+    { "if": "!flags.ch09_scale", "then": [
+      {"say": "I buy scrap. By the piece. The scale's just so you feel it was fair.", "who": "um_scale"},
+      {"set": {"flags.ch09_scale": true}}
+    ] },
+    {"say": "10 SCRAP for $9. The needle is painted on.", "who": "narrator"},
+    { "choice": [
+      { "text": "Sell 10 SCRAP", "then": [
+        { "if": "scrap >= 10", "then": [
+          {"take": {"scrap": 10}},
+          {"give": {"money": 9, "label": "THE SCALE"}},
+          {"toast": "-10 SCRAP. +$9."}
+        ], "else": [
+          {"say": "That isn't ten. I'm good at ten.", "who": "um_scale"}
+        ] }
+      ] },
+      { "text": "Sell 30 SCRAP", "then": [
+        { "if": "scrap >= 30", "then": [
+          {"take": {"scrap": 30}},
+          {"give": {"money": 27, "label": "THE SCALE"}},
+          {"toast": "-30 SCRAP. +$27."}
+        ], "else": [
+          {"say": "That isn't thirty.", "who": "um_scale"}
+        ] }
+      ] },
+      {"text": "Keep it", "then": [{"say": "You can weld with it. He does not mention that.", "who": "narrator"}]}
+    ], "cancelIndex": 2 }
+  ],
+
+  "ch09_crates": [
+    {"say": "Boxes. STORE, on every side. On the bottom of one, in pencil: same as the last box.", "who": "narrator"}
+  ],
+
+  "ch09_loader": [
+    {"say": "It all comes in down here, and it all goes up there. Nothing's ever for this floor.", "who": "um_loader"},
+    { "if": "!flags.ch09_loader", "then": [
+      {"say": "You ever open one?", "who": "lucky"},
+      {"say": "Once. Shirts that say STORE. I've got nine.", "who": "um_loader"},
+      {"set": {"flags.ch09_loader": true}}
+    ] }
+  ],
+
+  "ch09_courier": [
+    {"say": "Can't stop. It's hot. It's for the thirty-seventh floor. It's one cracker.", "who": "um_local"}
+  ],
+
+  "ch09_garage_sign": [
+    {"say": "PARKING. LEVELS P1 TO P9. P1 to P8 are crossed out.", "who": "narrator"}
+  ]
+}

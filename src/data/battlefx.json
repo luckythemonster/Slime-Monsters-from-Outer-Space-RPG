@@ -865,6 +865,26 @@
       {"do": "tint", "color": "orange", "n": 2, "ms": 360, "with": true},
       {"do": "rise", "art": "flame2", "n": 3, "gap": 50, "ms": 300}
     ],
+    "stall_noodles": [
+      {"do": "throw", "art": "noodle_bowl", "arc": 18, "ms": 230},
+      {"do": "rise", "art": "puff", "n": 5, "gap": 40, "sway": 3, "ms": 340},
+      {"do": "rise", "art": "plus", "n": 5, "gap": 30, "ms": 300}
+    ],
+    "dumpling_bag": [
+      {"do": "throw", "to": "party", "art": "dumpling", "arc": 16, "gap": 50, "ms": 260},
+      {"do": "rise", "at": "party", "art": "puff", "n": 2, "gap": 40, "ms": 260},
+      {"do": "rise", "at": "party", "art": "plus", "n": 2, "gap": 50, "ms": 300}
+    ],
+    "round_fruit": [
+      {"do": "throw", "art": "round_fruit", "arc": 22, "ms": 260},
+      {"do": "burst", "color": ["red", "orange", "yellow"], "n": 7, "speed": 40, "ms": 220},
+      {"do": "rise", "art": "plus", "n": 3, "gap": 30, "ms": 300}
+    ],
+    "canned_air": [
+      {"do": "throw", "art": "canned_air", "arc": 18, "ms": 230},
+      {"do": "ring", "color": "cyan", "r0": 4, "r1": 18, "ms": 240},
+      {"do": "rise", "art": ["puff", "bolt"], "n": 4, "gap": 40, "ms": 320}
+    ],
     "hotdish": [
       {"do": "throw", "art": "hotdish", "arc": 18, "ms": 230},
       {"do": "rise", "art": "puff", "n": 4, "gap": 40, "ms": 260},

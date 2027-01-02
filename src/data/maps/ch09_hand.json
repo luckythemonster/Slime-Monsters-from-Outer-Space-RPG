@@ -1,0 +1,127 @@
+{
+  "id": "ch09_hand",
+  "name": "SECOND HAND",
+  "tileset": "undermall",
+  "music": "ch09_under",
+  "musicVolume": 0.45,
+  "ambient": null,
+  "battleBackground": "undermall",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "0": "void",
+    "T": "room_top",
+    "M": "room_wall",
+    "s": "room_shelf",
+    "n": "wood",
+    "m": "mat"
+  },
+  "spawn": {
+    "x": 6,
+    "y": 10,
+    "facing": "up"
+  },
+  "next": [
+    {
+      "hint": "Walk down, back out the door.",
+      "at": [
+        6,
+        11
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "out",
+      "type": "exit",
+      "x": 6,
+      "y": 11,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch09_under",
+        "x": 15,
+        "y": 16,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "wall_guitars",
+      "type": "object",
+      "sprite": "um_guitars",
+      "x": 4,
+      "y": 2,
+      "w": 4,
+      "solid": true,
+      "script": "ch09_hand_wall"
+    },
+    {
+      "id": "hand",
+      "type": "npc",
+      "sprite": "um_hand",
+      "x": 6,
+      "y": 5,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_hand_shop"
+    },
+    {
+      "id": "counter",
+      "type": "object",
+      "sprite": "um_counter",
+      "x": 5,
+      "y": 6,
+      "w": 4,
+      "solid": true,
+      "script": "ch09_hand_shop"
+    },
+    {
+      "id": "amps",
+      "type": "object",
+      "sprite": "um_amps",
+      "x": 1,
+      "y": 8,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_hand_amps"
+    },
+    {
+      "id": "browser",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 10,
+      "y": 5,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_hand_browser"
+    },
+    {
+      "id": "dales",
+      "type": "object",
+      "sprite": "um_crates",
+      "x": 10,
+      "y": 8,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_hand_box"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTT",
+      "MMMMMMMMMMMMM",
+      "MssMMMMMMMssM",
+      "0nnnnnnnnnnn0",
+      "0nnnnnnnnnnn0",
+      "0nnnnnnnnnnn0",
+      "0nnnnnnnnnnn0",
+      "0nnnnnnnnnnn0",
+      "0nnnnnnnnnnn0",
+      "0nnnnnnnnnnn0",
+      "0nnnnnnnnnnn0",
+      "000000m000000"
+    ]
+  }
+}
