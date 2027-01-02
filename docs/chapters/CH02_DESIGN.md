@@ -517,8 +517,8 @@ clock at the encounter's BPM. The lamp and the judge read only the clock, never 
 
 - **The lamp** sits in the HUD under the SETLIST strip: four pips, one per beat of the bar, and the first pip is
   a cymbal. It is drawn whenever a drummer is on stage (this chapter: Warner) and hidden otherwise.
-- **The crash** is the downbeat of every bar. Warner's battle sprite hits his crash frame on it. At 164 BPM a
-  bar is 1,463 ms. The player can read the beat three ways: the lamp, the drummer, the song.
+- **The crash** is the downbeat of every bar. Warner's battle sprite hits his crash frame on it. At 190 BPM a
+  bar is 1,263 ms. The player can read the beat three ways: the lamp, the drummer, the song.
 - **A timed action** is a riff with `"timed": true`. After the player picks it and its target, the actor winds
   up and the game waits for one more confirm. The press is compared with the nearest crash:
   inside the window it is **ON THE CRASH**, outside it is off. No press within two bars counts as off.

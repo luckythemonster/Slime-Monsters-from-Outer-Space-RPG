@@ -168,6 +168,13 @@ release and extract it to `<model-path>/4stems/`); without Spleeter it falls bac
 says so in the JSON. Pitched stems go through basic-pitch, drums through onset detection with a
 kick/snare/hat/crash classifier, everything is quantized to a 16th grid relative to the tracked beats.
 
+A song made in BeepBox (Export Song, JSON) needs no guessing. This prints its patterns and order, ready to paste under
+the song's own voices:
+
+```
+python3 -I tools/beepbox_to_song.py music/beepbox/monsters.json --map 3=pulse1,0=gtr,1=pulse2+gtr2+gtr3,2=tri,4=noise,5=hats
+```
+
 `midi_to_song.py` is standard-library only. It reduces the MIDI to the engine's four voices (pulse1 vocal
 melody, pulse2 guitar riff, triangle bass, noise kit + hats), dedupes identical bars into patterns and picks
 a loop from the detected sections (`--bars` overrides it). Its summary on stderr includes fidelity numbers
