@@ -263,6 +263,33 @@ async function main() {
       check('D nobody\'s ears are ringing', !(await ev(() => window.__slime.state.party.members.some((m) => (m.statuses || m.field || []).some && JSON.stringify(m).includes('RINGING')))));
     });
 
+    await section('E', 'the Model Home says how it works', async () => {
+      await fresh({ map: 'ch08_lots', x: 13, y: 12, flags: on('cleared_ch08_frontage') });
+      policy = (b) => (b.round === 2 && b.actor === 'phoenix' ? { cmd: 'riff', entry: 'root_note', target: 'model_home' } : { cmd: b.round > 1 ? 'strum' : 'tune', target: 'model_home' });
+      // Every tip the player is shown, and the line under the SETLIST, as they are on the screen.
+      await ev(() => {
+        const g = window.__slime; const ui = g.services.ui; const was = ui.toast.bind(ui);
+        g.tips = []; ui.toast = (t, ...r) => { g.tips.push(t); return was(t, ...r); };
+        g.startBattle('ch08_model_home'); return true;
+      });
+      const note = () => ev(() => { const b = window.__slime.services.battle; const n = b && b.hud && b.hud.setlistNote; return n ? { text: n.text.text, right: n.text.x + n.text.width, shown: n.text.visible } : null; });
+      const tips = () => ev(() => window.__slime.tips.slice());
+      const turn = (n, who) => (q) => q.battle && q.battle.round >= n && (!who || q.battle.actor === who) && q.battle.menu && q.battle.menu.kind === 'command';
+      await d.drive('E round 1', turn(1), { predFirst: true, timeout: 60000 });
+      let n = await note();
+      check('E DOOR: SHUT is under the SETLIST', n && n.shown && n.text === 'DOOR: SHUT' && n.right < 128, n);
+      await shot('e_shut');
+      await d.drive('E round 2', turn(2), { predFirst: true, timeout: 90000 });
+      check('E round 2 names the riff', (await tips()).some((t) => /ROOT NOTE slows the house/.test(t)) && seen.some((l) => /slow goes first here/.test(JSON.stringify(l))), await tips());
+      await sleep(300);
+      await shot('e_how');
+      await d.drive('E round 3', turn(3), { predFirst: true, timeout: 90000 });
+      n = await note();
+      check('E slowed, the door is open before the band plays', n && n.text === 'DOOR: OPEN' && (await tips()).some((t) => /^The door is OPEN/.test(t)), { n, tips: await tips() });
+      await sleep(300);
+      await shot('e_open');
+    });
+
     const last = await extra();
     check('no errors in the game\'s own log', last.errors === 0, last.errors);
   } catch (err) {

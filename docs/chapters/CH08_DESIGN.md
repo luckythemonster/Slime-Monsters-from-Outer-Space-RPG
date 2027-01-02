@@ -332,6 +332,21 @@ at the end of a win.
   ends it has no DEF at all.
 - **Slowest first is the trick.** At SPD 20 it goes in the middle. TEMPO DOWN moves it to the front of the round,
   and then the whole band hits it open. TEMPO DOWN always lands on it, from any source.
+- **Left alone, it opens too late.** The band's speeds sit around 20 too, so most rounds the house goes last or close to it. The door
+  opens when there is nobody left to hit it.
+- **The fight teaches itself.** DOOR: SHUT or DOOR: OPEN is written under the SETLIST the whole time. Each step gets one
+  tip when it happens, every time the fight is tried *(all new)*:
+
+| When | What it says |
+|---|---|
+| the first hit on the shut door | "The door is SHUT. Hits barely count. It opens on the house's turn." |
+| a round nobody hit it open | "The door shuts. Nobody got in." |
+| round 2, not slowed yet | Phoenix: "My brain thinks slow goes first here. If the house was slower, it'd have to open up before we hit it." |
+| round 2, and every second round until it is slowed | "Phoenix's ROOT NOTE slows the house. TEMPO DOWN makes it go first." The riff and its owner come from the band as it stands. |
+| it is slowed | "The house is slow. Next round it goes first, and the door opens first." |
+| it opens with the band still to play | "The door is OPEN until the round ends. Hit it now." |
+| the slow wears off | "The house is back up to speed." |
+
 - **Moves.** Front Door (PHYS 95). Every third round, The Tour (NOISE 65, everyone): "And this is the half bath." *(new)*
 
 | Player | EASY | NORMAL | HARD |
@@ -603,7 +618,7 @@ bible and the roadmap.
 3. **REST can look broken.** The screen has to say that nothing is the right answer. The grid is gray, and the row says
    REST in it.
 4. **The landmarks are seven big sprites and two states each in Chapter 10.** The Chapter 10 half is only a promise here.
-5. **The Model Home's trick has to be found.** Phoenix's hint in round 2 and one tip carry it. See its table.
+5. **The Model Home's trick is told in the fight.** Nobody needs the booklet for it. See its table.
 
 **Cuts, in order.** The first is cut first.
 
