@@ -1058,7 +1058,8 @@ sound. `tests/battlefx.mjs` plays them all. To watch one, open the debug menu in
   (`src/ui/SlowPart.js`). TIMING: AUTO passes both.
 - **Traits.** `losesAtZero`: the fight is lost when that enemy is at nothing. `sameHp`: the same HP on every difficulty. `alwaysTakes`: a list of
   statuses that never miss it.
-- **The door.** `ch08_model_home` sets the house's DEF: 110 shut, 0 from its own turn to the end of the round.
+- **The door.** `ch08_model_home` sets the house's DEF: 110 shut, 0 from its own turn to the end of the round. The line under the SETLIST (`m.setSetlistNote`)
+  says which. Its tips are kept in the script, not the save, so a retry says them again.
 - **The duel.** `ch08_duel` keeps PLANET (100 wins), what is right this round, and `vars.ch08_lost` (`broke` when Kurt was). Its numbers are
   `DUEL` in `src/engine/battle/scripts/ch08.js`. The event `ground` draws the lip of the stage. The song's voices are muted until their owner is right.
 - **The mix.** `ch08_vfw_set` sets `c.mix` on each member, a multiplier on what they deal: 1.3 for one, 0.85 for another, 1 for the rest (`MIX`).
