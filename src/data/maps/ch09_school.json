@@ -1,0 +1,290 @@
+{
+  "id": "ch09_school",
+  "name": "NIGHT SCHOOL",
+  "tileset": "undermall",
+  "music": "ch09_under",
+  "musicVolume": 0.4,
+  "ambient": null,
+  "battleBackground": "undermall",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "legend": {
+    "0": "void",
+    "T": "room_top",
+    "M": "room_wall",
+    "n": "wood",
+    "m": "mat"
+  },
+  "spawn": {
+    "x": 9,
+    "y": 11,
+    "facing": "up"
+  },
+  "onEnter": [
+    {
+      "script": "ch09_ns_in",
+      "condition": "!flags.ch09_nsIn"
+    }
+  ],
+  "next": [
+    {
+      "hint": "Walk down, back out the door.",
+      "at": [
+        9,
+        12
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "out",
+      "type": "exit",
+      "x": 9,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_under",
+        "x": 52,
+        "y": 6,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "board",
+      "type": "object",
+      "sprite": "um_board",
+      "x": 8,
+      "y": 2,
+      "w": 4,
+      "solid": true,
+      "script": "ch09_ns_board"
+    },
+    {
+      "id": "circle",
+      "type": "object",
+      "sprite": "um_circle",
+      "x": 8,
+      "y": 7,
+      "w": 3,
+      "solid": false
+    },
+    {
+      "id": "annajoy",
+      "type": "npc",
+      "sprite": "um_annajoy",
+      "x": 10,
+      "y": 4,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_annajoy"
+    },
+    {
+      "id": "prof",
+      "type": "npc",
+      "sprite": "um_prof",
+      "x": 3,
+      "y": 5,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_prof"
+    },
+    {
+      "id": "desk_a",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 2,
+      "y": 7,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_desk"
+    },
+    {
+      "id": "desk_b",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 4,
+      "y": 7,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_desk",
+      "pose": "c"
+    },
+    {
+      "id": "back_a",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 2,
+      "y": 8,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_backrow"
+    },
+    {
+      "id": "back_b",
+      "type": "npc",
+      "sprite": "um_gran",
+      "x": 4,
+      "y": 8,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_backrow"
+    },
+    {
+      "id": "desk_c",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 2,
+      "y": 10,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_desk",
+      "pose": "b"
+    },
+    {
+      "id": "desk_d",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 4,
+      "y": 10,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_desk",
+      "pose": "d"
+    },
+    {
+      "id": "back_c",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 2,
+      "y": 11,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_backrow"
+    },
+    {
+      "id": "student_desk",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 15,
+      "y": 8,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_student_desk",
+      "pose": "d"
+    },
+    {
+      "id": "student",
+      "type": "npc",
+      "sprite": "um_student",
+      "x": 15,
+      "y": 9,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_student",
+      "condition": "!flags.ch09_studentGone"
+    },
+    {
+      "id": "desk_e",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 13,
+      "y": 8,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_desk",
+      "pose": "b"
+    },
+    {
+      "id": "desk_f",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 17,
+      "y": 8,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_desk"
+    },
+    {
+      "id": "desk_g",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 13,
+      "y": 10,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_desk",
+      "pose": "c"
+    },
+    {
+      "id": "desk_h",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 15,
+      "y": 10,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_desk"
+    },
+    {
+      "id": "desk_i",
+      "type": "object",
+      "sprite": "um_sdesk",
+      "x": 17,
+      "y": 10,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_desk",
+      "pose": "b"
+    },
+    {
+      "id": "tiny_a",
+      "type": "object",
+      "sprite": "um_tiny_chair",
+      "x": 15,
+      "y": 4,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_tiny"
+    },
+    {
+      "id": "tiny_b",
+      "type": "object",
+      "sprite": "um_tiny_chair",
+      "x": 18,
+      "y": 4,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_ns_tiny"
+    },
+    {
+      "id": "class_kid",
+      "type": "npc",
+      "sprite": "um_kid_b",
+      "x": 17,
+      "y": 4,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_class_kid"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "TTTTTTTTTTTTTTTTTTTT",
+      "MMMMMMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMMMMMM",
+      "0nnnnnnnnnnnnnnnnnn0",
+      "0nnnnnnnnnnnnnnnnnn0",
+      "0nnnnnnnnnnnnnnnnnn0",
+      "0nnnnnnnnnnnnnnnnnn0",
+      "0nnnnnnnnnnnnnnnnnn0",
+      "0nnnnnnnnnnnnnnnnnn0",
+      "0nnnnnnnnnnnnnnnnnn0",
+      "0nnnnnnnnnnnnnnnnnn0",
+      "0nnnnnnnnnnnnnnnnnn0",
+      "000000000mm000000000"
+    ]
+  }
+}

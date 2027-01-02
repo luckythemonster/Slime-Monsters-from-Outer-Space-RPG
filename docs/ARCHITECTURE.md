@@ -823,7 +823,13 @@ and `decide()` holds the enemy to it).
 - **Other move fields.** `"toBottom": true` sends the target to the bottom of the setlist (WHACK). `"allyCureAll": true` clears every
   bad status on an ally (Custodial Unit). `"vsShield": 1.5` is half again against `dampened` and a DEF buff. An item with
   `"hpPctAll": 20` heals every standing member by that percent, in battle and from the menu (Challah). `"hpPct": 50` heals
-  one member by that percent of their own max HP (the Quantum Brisket).
+  one member by that percent of their own max HP (the Quantum Brisket). `"statusAll": { id, turns }` on an item puts a status on every
+  standing member. `"keeps": true` means a use does not spend it. `"oncePerFight": true` grays it after one use in a fight.
+  `"mapOnly": true` keeps it off the battle menu, and `"effect": { "recess": true }` fills the band once a chapter
+  (`vars.recessChapter`). The One Drop and the Recess Pass use them (NIGHT SCHOOL, Chapter 9).
+- **HEX and ADAPT.** A NOISE Word with `"hex": n` takes the target's strongest buff and leaves HEXED for n rounds, or for 1 when there
+  was none. Gear with `"adapt": pct` remembers each kind of sound that hits its wearer in a fight, and takes that percent off every
+  repeat.
 - **Enemy traits** added: `offMenu` (not a target for anyone; BAJONKA's cursor still reaches it), `actsLast` (always the bottom of the
   setlist). **Passives** added: `lean_into_it`, `dont_hug_him` (a PHYS hit on him leaves the hitter STUCK: "{name} is stuck to Sticky."),
   `glued_on` (no DAZED).

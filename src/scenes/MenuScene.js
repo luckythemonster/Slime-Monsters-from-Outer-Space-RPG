@@ -335,6 +335,15 @@ export default class MenuScene extends Phaser.Scene {
       spend();
       return `${eff.hush} letters go out.`;
     }
+    // RECESS: the band rests where it stands, once a chapter. The pass is never used up.
+    if (eff.recess) {
+      if (this.state.vars.recessChapter === this.state.chapter) return 'Recess was already today. One a chapter.';
+      p.healAll();
+      this.state.set('vars.recessChapter', this.state.chapter);
+      audioCall('sfx', 'item');
+      return 'Recess. Everybody is full. One a chapter.';
+    }
+    if (item.def.battleOnly && eff.hpPctAll) return 'Save it for a fight.';
     // A loaf heals everyone 20%: no one to pick (Challah).
     if (eff.hpPctAll) {
       for (const m of p.members) {

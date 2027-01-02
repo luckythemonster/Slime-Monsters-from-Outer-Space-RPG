@@ -42,6 +42,10 @@ export const STATUS = {
   DEADPAN: { name: 'DEADPAN', turns: 3, tick: 'round', icon: 'icon_deadpan', bad: false, mods: { defMult: 1.5 } },
   BASS_DOWN: { name: 'BASS DOWN', turns: 3, tick: 'round', icon: 'icon_bass_down', bad: true, mods: { atkMult: 0.75 } },
   BASS_UP: { name: 'BASS UP', turns: 3, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
+  // HEX (Chapter 9, NIGHT SCHOOL): what it was leaning on has turned on it. ATK and DEF down a quarter.
+  HEXED: { name: 'HEXED', turns: 3, tick: 'round', icon: 'icon_bass_down', bad: true, mods: { atkMult: 0.75, defMult: 0.75 } },
+  // One Drop (Chapter 9, the fourth stool): everybody sweats. ATK up a quarter.
+  SWEATING: { name: 'SWEATING', turns: 2, tick: 'round', icon: 'icon_bass_up', bad: false, mods: { atkMult: 1.25 } },
   // Chapter 2 (docs/chapters/CH02_DESIGN.md "Statuses"). MELTING is a field status: the map puts it on Phoenix at
   // the start of every fight there. DEF x0.75 here; the 5% drip at the end of each round is in BattleModel.endRound.
   MELTING: { name: 'MELTING', turns: 0, tick: 'never', icon: 'icon_melting', bad: true, sticky: true, mods: { defMult: 0.75 } },

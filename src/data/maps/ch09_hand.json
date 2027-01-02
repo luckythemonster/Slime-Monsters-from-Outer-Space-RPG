@@ -106,6 +106,19 @@
       "w": 2,
       "solid": true,
       "script": "ch09_hand_box"
+    },
+    {
+      "id": "first_one",
+      "type": "object",
+      "x": 11,
+      "y": 2,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_hand_record"
     }
   ],
   "layers": {

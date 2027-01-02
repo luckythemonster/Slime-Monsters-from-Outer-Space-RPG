@@ -45,6 +45,18 @@ boulevard and from the concourse, from the minute they land until the shot on th
   Planet California where somebody makes the thing they sell.
 - **What it knows.** TILT has a Beginner's Corner, and its pamphlets say PRINTED ON 37. Nobody says what that means.
 - **What it does not know.** Nobody down there remembers the old band. Nobody mentions UNIT 3. Nothing there softens it.
+- **Who is down there.** *(Lucky: nods to the first California punks.)* The people of the lower level are original stand-ins, each with
+  a nod hidden in plain words: a candidate for mayor of the basement, a kid who draws a blue circle on your wrist, two guys with the
+  same last name who are not brothers, a couple called John Doe and X, a man who works the east bay, a woman filming the decline, a
+  man called Leaving, a cord seller who is a big deal down here. Nothing on screen says who anybody stands for. The full list is in
+  the design spec, "Who is down there". A stand-in for the interviewer with the tam is held for his own pass.
+- **Johnny Bob.** *(canon, Lucky)* "The first singer in Greg's band but became great in his own right." The name goes in as given, the
+  way Dale Nixon's does. He stands by the dry fountain, where people walk a slow circle. He sang on the first one and never met the
+  bass player. A seven-inch at SECOND HAND has both names on it.
+- **NIGHT SCHOOL.** *(canon, Lucky: "maybe there's a whole school", "the lesson should pay something real")* A shut storefront on the
+  food street. Anna Joy runs it *(canon, Lucky: a punk rock witch from the Gilman coven, under her own name)*. She teaches spelling,
+  which is spells. The coven is the faculty. The other classes are natural history, chemistry at the noodle counter, and recess,
+  which is the man in the bag costume. One student is enrolled. Every class pays something the band keeps.
 
 ## Build plan
 
@@ -67,9 +79,10 @@ boulevard and from the concourse, from the minute they land until the shot on th
 | 9 | GRAND OPENING | A STORE is being installed over the dumpling counter, next to the noodles. The band stands in the way. *(new)* | $30, a meal, a shop that stays open; crowd |
 | 9 | THE LINE | Eighteen people in a line. None of them knows what it is for. The band walks to the front of it, finds a roller door with nothing behind it, and plays. Then it was for that. *(new)* | the END OF LINE sticker; crowd |
 | 9 | LOST PARENTS | A kid runs a desk for parents who wandered off. One sleeps. One waits. One can't find the car. *(new)* | the FOUND sticker; crowd |
+| 9 | NIGHT SCHOOL | Four classes, in any order: spelling, natural history, chemistry, recess. Then back to Anna Joy. *(new)* | the Word HEX, the ADAPT sticker, the One Drop, the Recess Pass, a Diploma; crowd |
 | 9 | YOU ARE HERE | The map of the first mall lost its four red dots, so it says YOU ARE. *(new)* | the map works, and takes you places; crowd |
 
-The last four are in the lower level. They are tabs, they can be done in any order, and the chapter never asks for one. The money is
+The last five are in the lower level. They are tabs, they can be done in any order, and the chapter never asks for one. The money is
 spent down there or the Tower takes it.
 
 **ANSWERS TO 'NO.'** The cat's stop in this chapter. The thread is in the bible, "Sidequests".

@@ -102,8 +102,10 @@ the concourse. Both are open from the landing to the shot on the roof. After tha
 | `ch09_luggage` | LOST LUGGAGE | 13x12 | `undermall` | S | no |
 | `ch09_arcade` | TILT | 20x13 | `undermall` | S | no |
 | `ch09_garage` | Level P9 | 36x24 | `undermall` | W to the dock | no |
+| `ch09_school` | NIGHT SCHOOL | 20x13 | `undermall` | S | no |
 
-- **The food street** is the top row: FOUR STOOLS, a STORE that is not open yet, TILT, SLEEP, RETURNS, and a machine that sells air.
+- **The food street** is the top row: FOUR STOOLS, a STORE that is not open yet, TILT, SLEEP, RETURNS, a machine that sells air,
+  and at the far end a shut storefront with a light on: NIGHT SCHOOL.
 - **The plaza** is the middle. A hole in the lid lets the daylight down onto a dry fountain. The directory stands beside it.
 - **The dock** is the bottom: the front of the line, the scale, and the way to P9.
 - **The street and the concourse** have shoppers until the bolts. After the bolts there is nobody on either, as before.
@@ -117,6 +119,7 @@ the concourse. Both are open from the landing to the shot on the roof. After tha
 | FOUR STOOLS | noodles $7, coffee, hotdish | no |
 | DUMPLINGS, after GRAND OPENING | a bag of dumplings $18, noodles, tupperware | no |
 | ROUND FRUIT | round fruit $4, water | no |
+| THE PLATFORM, the Candidate's cart | The Platform $3 (a dessert, heals 40) | no |
 | AIR | canned air $6, espresso | no |
 | SECOND HAND | used Disc 1 gear, the AS IS sticker $24, small things | at half |
 | LOST LUGGAGE | the Unclaimed Blazer $38, used wear, small things | no |
@@ -131,6 +134,7 @@ the concourse. Both are open from the landing to the shot on the roof. After tha
 | GRAND OPENING | the cook, or the kiosk in front of the STORE | stand in the way; `ch09_grand_opening` (two Floor Models and a Loyalty Kiosk, 80 XP, 6 SCRAP). The band can walk away from it | `cleared_ch09_grand_opening` | $30, everybody fed, the dumpling counter, CROWD +2 |
 | THE LINE | anybody in it | walk to the front, then a `shortset` | `ch09_lineFront`, `ch09_lineDone` | END OF LINE, CROWD +6 |
 | LOST PARENTS | the desk | SLEEP; the line; P9; back to the desk | `ch09_lp1` to `ch09_lp3`, `ch09_lpDone` | FOUND, CROWD +2 |
+| NIGHT SCHOOL | Anna Joy, in the school | four classes, in any order: spelling, natural history, chemistry, recess; back to her | `ch09_ns_spell`, `ch09_ns_adapt`, `ch09_ns_drop`, `ch09_ns_bag`, `ch09_nsDone` | each class pays (below); the Diploma, CROWD +4 |
 | YOU ARE HERE | the directory | four dots: TILT, P9, the man in the bag costume, LOST LUGGAGE; back to the map | `vars.ch09_dots`, `ch09_dirDone` | the directory goes to SECOND HAND, the dock, P9 and the Tower's doors; CROWD +2 |
 
 **Things to find.**
@@ -140,6 +144,44 @@ the concourse. Both are open from the landing to the shot on the roof. After tha
 - TILT has two working cabinets. They are two games the band has already played. They put the save back as they found it.
 - Beginner's Corner. The pamphlets were PRINTED ON 37.
 - The man in the bag costume is on his break.
+
+**NIGHT SCHOOL.** A shop that shut, at the east end of the food street. IT IS ALWAYS, says the sign. Inside is one classroom with a
+desk from every school and a chalk circle on the floor. Anna Joy runs it. She is a punk rock witch, her coven is the faculty, and
+they meet at Gilman's. The name is hers and it is Lucky's exception (`CLAUDE.md`, "No real people"). Every class pays something the
+band keeps, and none of them pays money.
+
+| Class | Teacher | Where | What you do | Pays |
+|---|---|---|---|---|
+| Spelling | Anna Joy | the school | spell the word, a letter at a time. The board has the first two. A wrong letter costs nothing | the NOISE Word **HEX** |
+| Natural history | a man in a blazer whose words do not fit the box. His back row sings "Ahhh." | the school | sit through it | the **ADAPT** sticker |
+| Chemistry | the doctor, on the fourth stool, with his own bottle | FOUR STOOLS | one drop. All three of Lucky's eyes water | the **One Drop** |
+| Recess | the man in the bag costume | by the air machines | the little class first: a kid in the school asks three questions, and any answer passes. The bag hands over its red dot before anything else | the **Recess Pass** |
+
+- The one student wants a coffee so that he can go home. FOUR STOOLS sells it. He leaves, and his desk gives up the **ALL** sticker.
+- HEX, ADAPT, the One Drop and the Recess Pass are in `docs/PROGRESSION.md`.
+
+**Who is down there.** The people of the lower level are original stand-ins. Each has a nod in plain words. No tag, sign or line
+says a real name, and nothing on screen says who anybody stands for. Two names are written as given: Anna Joy, and Johnny Bob.
+
+| Who | Where | The nod |
+|---|---|---|
+| The Candidate | a dessert cart, food street | running for mayor of the basement. Everybody upstairs wears a clown suit. There's always room |
+| A kid with a marker | the dock, by a door | draws a blue circle on a wrist. You can only get one from somebody who has one. The door: WHAT WE DO IN HERE IS SECRET |
+| WRECKED CORDS | the charger cart | "No effects. Cords only." He is a big deal down here. Don't say the other word |
+| A guy, and another guy | RETURNS | one is returning a day, and it is green. One is returning butter, and it is rancid. Same last name. Not brothers |
+| Somebody | the plaza | an ivy, one hour of light, a whole operation |
+| John Doe, and X | TILT | a first date they broke up in the middle of. The name tag came with the shirt. A big black sun |
+| Ray | the dock | he works the east bay. It echoes |
+| The bag | by the air machines | "Under here? Violence." He teaches recess |
+| A woman with a camera | the plaza | documenting the decline of Western civilization, in three parts |
+| Leaving | Level P9 | he loves living in the city. He is the one at the back of THE LINE who yells, and stays |
+| Johnny Bob | the fountain | people walk a slow circle around it, and the jerks in it are his. He sang on the first one, left, and got great. Dale Nixon played bass. He never met him |
+| the pillars | Level P9 | four black bars in tape; KEEP THEM SEPARATED |
+| the desk kid | LOST PARENTS | everybody down here is somebody's offspring |
+
+- A lap of the fountain with Johnny Bob's circle is CROWD +1, once.
+- A seven-inch on the shelf at SECOND HAND: VOCALS: JOHNNY BOB. BASS: DALE NIXON. It is not for sale, and it is not a LINER NOTES credit.
+- The band photo is still the beam operator's. The woman with the camera is filming something else.
 
 ## The way through
 

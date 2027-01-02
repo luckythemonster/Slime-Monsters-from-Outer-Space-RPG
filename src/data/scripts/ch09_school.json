@@ -1,0 +1,343 @@
+{
+  "ch09_ns_in": [
+    {"wait": 200},
+    {"say": "A classroom, in a shop that shut. Every desk is from a different school.", "who": "narrator"},
+    {"say": "There is a circle on the floor, in chalk. Shoes have been through it.", "who": "narrator"},
+    {"set": {"flags.ch09_nsIn": true}}
+  ],
+
+  "ch09_school_look": [
+    {"say": "NIGHT SCHOOL. The shutter is half up. Under the name, smaller: IT IS ALWAYS.", "who": "narrator"}
+  ],
+
+  "ch09_annajoy": [
+    { "if": "!flags.ch09_nsMet", "then": [
+      {"say": "You're late. It's fine. It's night school. It's always night.", "who": "um_annajoy"},
+      {"say": "What do you teach?", "who": "lucky"},
+      {"say": "Spelling.", "who": "um_annajoy"},
+      {"say": "Like words, man?", "who": "diego"},
+      {"say": "Like spells. Nobody reads the whole word.", "who": "um_annajoy"},
+      {"say": "Four classes. Spelling's here. Natural history is the loud one by the wall.", "who": "um_annajoy"},
+      {"say": "Chemistry's a lunch class. Recess is outside. Recess is a bag.", "who": "um_annajoy"},
+      {"if": "!inventory.has('tab_night_school')", "then": [{"give": {"item": "tab_night_school", "toast": "SIDEQUESTS: NIGHT SCHOOL."}}]},
+      {"set": {"flags.ch09_nsMet": true}}
+    ] },
+    {"if": "flags.ch09_nsDone", "then": [{"say": "Class dismissed. It starts again in a minute.", "who": "um_annajoy"}, {"end": true}]},
+    { "if": "flags.ch09_ns_spell && flags.ch09_ns_adapt && flags.ch09_ns_drop && flags.ch09_ns_bag", "then": [
+      {"say": "Spelling. Natural history. Chemistry. Recess.", "who": "um_annajoy"},
+      {"say": "That's everything we teach. Nobody has ever finished. Him over there has been a senior since he enrolled.", "who": "um_annajoy"},
+      {"say": "She writes four names on a paper. She spells every one right. Then she fixes Sticky's anyway.", "who": "narrator"},
+      {"give": {"item": "diploma", "toast": "Got the Diploma."}},
+      {"say": "Does it get us a job?", "who": "lucky"},
+      {"say": "It's night school. It gets you the night.", "who": "um_annajoy"},
+      {"set": {"flags.ch09_nsDone": true}},
+      {"inc": {"vars.crowdBank": 4}},
+      {"toast": "CROWD +4."},
+      {"end": true}
+    ] },
+    { "choice": [
+      { "text": "Spelling", "then": [
+        { "if": "flags.ch09_ns_spell", "then": [
+          {"say": "You passed spelling. Don't say it in here. The desks are old.", "who": "um_annajoy"}
+        ], "else": [
+          {"say": "One word. Three letters.", "who": "um_annajoy"},
+          {"say": "You've been saying it wrong your whole life, by not saying it. Spell it.", "who": "um_annajoy"},
+          { "choice": [
+            { "text": "X", "then": [
+              {"say": "No. That's a different word, and it's worse.", "who": "um_annajoy"},
+              {"say": "Look at the board. Then look at me.", "who": "um_annajoy"}
+            ] },
+            { "text": "H", "then": [
+              { "choice": [
+                { "text": "H", "then": [
+                  {"say": "No. That's a different word, and it's worse.", "who": "um_annajoy"},
+                  {"say": "Look at the board. Then look at me.", "who": "um_annajoy"}
+                ] },
+                { "text": "E", "then": [
+                  { "choice": [
+                    { "text": "E", "then": [
+                      {"say": "No. That's a different word, and it's worse.", "who": "um_annajoy"},
+                      {"say": "Look at the board. Then look at me.", "who": "um_annajoy"}
+                    ] },
+                    { "text": "H", "then": [
+                      {"say": "No. That's a different word, and it's worse.", "who": "um_annajoy"},
+                      {"say": "Look at the board. Then look at me.", "who": "um_annajoy"}
+                    ] },
+                    { "text": "X", "then": [
+                      {"say": "HEX.", "who": "um_annajoy"},
+                      {"sfx": "crack"},
+                      {"say": "The chalk on the floor goes pink, and then it is chalk again.", "who": "narrator"},
+                      {"say": "It takes the best thing somebody has going and turns it around on them.", "who": "um_annajoy"},
+                      {"say": "That's all it is. It's a review.", "who": "um_annajoy"},
+                      {"give": {"word": "hex", "toast": "Learned the word HEX.", "tip": "HEX turns an enemy's best buff on them: HEXED, weaker and softer for 3 rounds."}},
+                      {"set": {"flags.ch09_ns_spell": true}},
+                      {"run": "ch09_ns_check"}
+                    ] }
+                  ] }
+                ] },
+                { "text": "X", "then": [
+                  {"say": "No. That's a different word, and it's worse.", "who": "um_annajoy"},
+                  {"say": "Look at the board. Then look at me.", "who": "um_annajoy"}
+                ] }
+              ] }
+            ] },
+            { "text": "E", "then": [
+              {"say": "No. That's a different word, and it's worse.", "who": "um_annajoy"},
+              {"say": "Look at the board. Then look at me.", "who": "um_annajoy"}
+            ] }
+          ] }
+        ] }
+      ] },
+      { "text": "The coven", "then": [
+        {"say": "The coven's the faculty. We meet at Gilman's.", "who": "um_annajoy"},
+        {"say": "No drinking. No fighting. No major labels. It's on the wall.", "who": "um_annajoy"},
+        {"say": "My brain wants to join.", "who": "phoenix"},
+        {"say": "Your brain can audit.", "who": "um_annajoy"}
+      ] },
+      {"text": "Leave"}
+    ], "cancelIndex": 2 }
+  ],
+
+  "ch09_ns_check": [
+    { "if": "flags.ch09_ns_spell && flags.ch09_ns_adapt && flags.ch09_ns_drop && flags.ch09_ns_bag && !flags.ch09_nsDone", "then": [
+      {"toast": "All four classes. Back to Anna Joy."}
+    ] }
+  ],
+
+  "ch09_ns_board": [
+    {"say": "SPELLING. Somebody has written H, and then E, and stopped. The chalk is still warm.", "who": "narrator"}
+  ],
+
+  "ch09_ns_desk": [
+    {"say": "A desk. Carved in it: I WAS HERE. Under that, in another hand: CITE IT.", "who": "narrator"}
+  ],
+
+  "ch09_ns_tiny": [
+    {"say": "A chair for somebody who is five. It has held bigger.", "who": "narrator"}
+  ],
+
+  "ch09_prof": [
+    { "if": "flags.ch09_ns_adapt", "then": [
+      {"say": "The semester is sedimentary. It accumulates.", "who": "um_prof"},
+      {"say": "Ahhh.", "who": "um_backrow"},
+      {"end": true}
+    ] },
+    {"say": "Tonight: the anthropogenic precipitation of punctuated", "who": "um_prof"},
+    {"say": "equilibria among suburban endotherms.", "who": "um_prof"},
+    {"say": "Ahhh.", "who": "um_backrow"},
+    {"say": "What does that mean?", "who": "lucky"},
+    {"say": "Things change fast. Then they complain about it for a long time.", "who": "um_prof"},
+    {"say": "Is there a test, man?", "who": "diego"},
+    {"say": "You will suffer. It's on the syllabus.", "who": "um_prof"},
+    {"say": "Ahhh.", "who": "um_backrow"},
+    {"say": "Adaptation. Hit a thing the same way twice, and the second time it has read about you.", "who": "um_prof"},
+    {"say": "So. Be the thing.", "who": "um_prof"},
+    {"give": {"item": "sticker_adapt", "toast": "Got the ADAPT sticker.", "tip": "ADAPT: in a fight, a second hit of the same kind does a quarter less to whoever wears it."}},
+    {"set": {"flags.ch09_ns_adapt": true}},
+    {"run": "ch09_ns_check"}
+  ],
+
+  "ch09_backrow": [
+    {"say": "Ahhh.", "who": "um_backrow"},
+    { "if": "!flags.ch09_backrow", "then": [
+      {"say": "Is that the whole part?", "who": "lucky"},
+      {"say": "There's a second one. It's higher.", "who": "um_backrow"},
+      {"set": {"flags.ch09_backrow": true}}
+    ] }
+  ],
+
+  "ch09_student": [
+    { "if": "!flags.ch09_student", "then": [
+      {"say": "I'm the only one enrolled.", "who": "um_student"},
+      {"say": "In what?", "who": "lucky"},
+      {"say": "All. I want all of it. That's the trouble with all.", "who": "um_student"},
+      {"say": "I go to college. I've been going to college for a while now.", "who": "um_student"},
+      {"set": {"flags.ch09_student": true}}
+    ] },
+    {"say": "I can't stay up for natural history. If I had a coffee I could go home.", "who": "um_student"},
+    { "if": "inventory.has('coffee')", "then": [
+      { "choice": [
+        { "text": "Give him a coffee", "then": [
+          {"take": {"item": "coffee", "qty": 1}},
+          {"say": "He drinks it in one go.", "who": "narrator"},
+          {"say": "Thanks. I'm not a loser. I'm just enrolled.", "who": "um_student"},
+          {"camera": {"fade": "out", "ms": 200}},
+          {"set": {"flags.ch09_studentGone": true}},
+          {"refresh": true},
+          {"camera": {"fade": "in", "ms": 200}},
+          {"say": "He is gone, at the speed of a much shorter song. He left something on the desk.", "who": "narrator"}
+        ] },
+        {"text": "Keep it"}
+      ], "cancelIndex": 1 }
+    ], "else": [
+      {"if": "flags.ch09_cook", "then": [{"say": "FOUR STOOLS has it. I can't go. I'd lose my seat.", "who": "um_student"}]}
+    ] }
+  ],
+
+  "ch09_student_desk": [
+    {"if": "!flags.ch09_studentGone", "then": [{"say": "His desk. He has carved ALL in it, very deep. He is leaning on it.", "who": "narrator"}, {"end": true}]},
+    { "if": "!flags.ch09_allSticker", "then": [
+      {"say": "His desk. He carved ALL in it, very deep. The ALL comes off in one piece.", "who": "narrator"},
+      {"give": {"item": "sticker_all", "toast": "Got the ALL sticker.", "tip": "ALL: AMP +4 to whoever wears it."}},
+      {"set": {"flags.ch09_allSticker": true}},
+      {"end": true}
+    ] },
+    {"say": "His desk. There is a hole in it the shape of ALL.", "who": "narrator"}
+  ],
+
+  "ch09_class_kid": [
+    {"if": "flags.ch09_nsKid", "then": [{"say": "You did your three. Recess is the bag by the air machines.", "who": "um_class_kid"}, {"end": true}]},
+    {"say": "This is the little class. I ask three. Then it's recess.", "who": "um_class_kid"},
+    {"say": "One. What's louder, a guitar or a mom?", "who": "um_class_kid"},
+    {"choice": [{"text": "A guitar"}, {"text": "A mom"}]},
+    {"say": "It's whichever one is yours.", "who": "um_class_kid"},
+    {"say": "Two. How many is a band?", "who": "um_class_kid"},
+    {"choice": [{"text": "Four"}, {"text": "Five"}]},
+    {"say": "It's however many are left.", "who": "um_class_kid"},
+    {"say": "Three. Is the bag a teacher, or a bag?", "who": "um_class_kid"},
+    {"choice": [{"text": "A teacher"}, {"text": "A bag"}]},
+    {"say": "Both. You pass.", "who": "um_class_kid"},
+    {"set": {"flags.ch09_nsKid": true}},
+    {"say": "Recess is the bag by the air machines. Say I sent you.", "who": "um_class_kid"}
+  ],
+
+  "ch09_doctor": [
+    {"if": "flags.ch09_ns_drop", "then": [{"say": "I came down for the noodles. I stayed for the tenure.", "who": "um_doctor"}, {"end": true}]},
+    { "if": "!flags.ch09_doctor", "then": [
+      {"say": "A man in a lab coat has the fourth stool. He has brought his own bottle.", "who": "narrator"},
+      {"say": "I have a doctorate. It's in something very small.", "who": "um_doctor"},
+      {"say": "And the bottle?", "who": "lucky"},
+      {"say": "That's the other doctorate.", "who": "um_doctor"},
+      {"set": {"flags.ch09_doctor": true}}
+    ] },
+    {"say": "Chemistry is a lunch class. One drop. Not two. I fly myself home after this and I need you alive for the evaluation.", "who": "um_doctor"},
+    { "choice": [
+      { "text": "One drop", "then": [
+        {"say": "Lucky has one drop.", "who": "narrator"},
+        {"wait": 400},
+        {"say": "All three eyes water. Each one a different amount.", "who": "narrator"},
+        {"say": "That's a pass. Keep the bottle. It doesn't run out. I've tried.", "who": "um_doctor"},
+        {"give": {"item": "one_drop", "toast": "Got the One Drop.", "tip": "One Drop: in a fight, the band heals a third and hits harder for 2 rounds. Once a fight. It never runs out."}},
+        {"set": {"flags.ch09_ns_drop": true}},
+        {"run": "ch09_ns_check"}
+      ] },
+      {"text": "Not now"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_candidate": [
+    { "if": "!flags.ch09_candidate", "then": [
+      {"say": "I'm running for mayor of the basement.", "who": "um_candidate"},
+      {"say": "Who's winning?", "who": "lucky"},
+      {"say": "Nobody. It's the first honest count we've had.", "who": "um_candidate"},
+      {"say": "My platform: everybody upstairs wears a clown suit. Nine to five.", "who": "um_candidate"},
+      {"say": "They kind of do, man.", "who": "diego"},
+      {"say": "Then I've won. Dessert?", "who": "um_candidate"},
+      {"set": {"flags.ch09_candidate": true}}
+    ], "else": [
+      {"say": "There's always room.", "who": "um_candidate"}
+    ] },
+    {"shop": "ch09_jello"}
+  ],
+
+  "ch09_secret_door": [
+    {"say": "A door on the dock. A card on it: WHAT WE DO IN HERE IS SECRET. Under that, smaller: IT'S STORAGE.", "who": "narrator"},
+    { "if": "flags.ch09_circle", "then": [
+      {"say": "Somebody inside knocks once. That is all you get.", "who": "narrator"}
+    ], "else": [
+      {"say": "There is a blue circle on it, in marker, at the height of a kid.", "who": "narrator"}
+    ] }
+  ],
+
+  "ch09_marker": [
+    {"if": "flags.ch09_circle", "then": [{"say": "It washes off. Then you come back. That's the whole organization.", "who": "um_marker"}, {"end": true}]},
+    {"say": "Give me your wrist.", "who": "um_marker"},
+    { "choice": [
+      { "text": "OK", "then": [
+        {"say": "A blue circle, in marker. It is not very round.", "who": "narrator"},
+        {"say": "Now you're in.", "who": "um_marker"},
+        {"say": "In what?", "who": "lucky"},
+        {"say": "You can only get one from somebody who's got one.", "who": "um_marker"},
+        {"set": {"flags.ch09_circle": true}}
+      ] },
+      {"text": "No", "then": [{"say": "Then you're out. It's the same. It's just colder.", "who": "um_marker"}]}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_cords": [
+    {"say": "Chargers. Two hundred kinds. A card: WE HAVE THE ONE YOU LOST. WE WON'T SAY WHICH.", "who": "narrator"},
+    { "if": "!flags.ch09_cords", "then": [
+      {"say": "WRECKED CORDS?", "who": "lucky"},
+      {"say": "They all work. They're just wrecked.", "who": "um_cords"},
+      {"say": "You got any pedals, man?", "who": "diego"},
+      {"say": "No effects. Cords only.", "who": "um_cords"},
+      {"set": {"flags.ch09_cords": true}}
+    ], "else": [
+      {"say": "I'm a big deal down here. Don't say the other word.", "who": "um_cords"}
+    ] }
+  ],
+
+  "ch09_same_a": [
+    {"say": "I'm returning a day. They want to see the bag it came in.", "who": "um_same_a"},
+    { "if": "!flags.ch09_sameA", "then": [
+      {"say": "What's wrong with it?", "who": "lucky"},
+      {"say": "It's green.", "who": "um_same_a"},
+      {"set": {"flags.ch09_sameA": true}}
+    ] }
+  ],
+
+  "ch09_same_b": [
+    {"say": "I'm returning butter. It's rancid. They want the bag too.", "who": "um_same_b"},
+    { "if": "!flags.ch09_sameB", "then": [
+      {"say": "You two together?", "who": "lucky"},
+      {"say": "Same last name. We're not brothers.", "who": "um_same_b"},
+      {"say": "We get that a lot.", "who": "um_same_a"},
+      {"set": {"flags.ch09_sameB": true}}
+    ] }
+  ],
+
+  "ch09_camera": [
+    { "if": "!flags.ch09_camera", "then": [
+      {"say": "I'm documenting the decline.", "who": "um_camera"},
+      {"say": "Of what?", "who": "lucky"},
+      {"say": "Western civilization. It's down here. I've got enough for three parts.", "who": "um_camera"},
+      {"set": {"flags.ch09_camera": true}}
+    ] },
+    {"say": "You're in part one. Don't look at it.", "who": "um_camera"}
+  ],
+
+  "ch09_johnny": [
+    {"if": "flags.ch09_toured", "then": [{"say": "Live fast. Walk slow. That's the secret.", "who": "um_johnny"}, {"end": true}]},
+    { "if": "!flags.ch09_johnny", "then": [
+      {"say": "People are walking around the dry fountain. Slowly. Always the same way.", "who": "narrator"},
+      {"say": "It's a circle. The jerks in it are mine.", "who": "um_johnny"},
+      {"say": "Where are they going, man?", "who": "diego"},
+      {"say": "Around. We tour.", "who": "um_johnny"},
+      {"say": "I sang on the first one. Four songs. Five minutes. Then I left and got great. Ask anybody.", "who": "um_johnny"},
+      {"say": "My brain asks who played bass.", "who": "phoenix"},
+      {"say": "Dale Nixon. Nice guy. Never met him.", "who": "um_johnny"},
+      {"set": {"flags.ch09_johnny": true}}
+    ] },
+    { "choice": [
+      { "text": "Walk a lap", "then": [
+        {"camera": {"fade": "out", "ms": 400}},
+        {"wait": 900},
+        {"camera": {"fade": "in", "ms": 400}},
+        {"say": "One lap. It takes a while. Nobody passes anybody.", "who": "narrator"},
+        {"say": "There. Now you've toured.", "who": "um_johnny"},
+        {"set": {"flags.ch09_toured": true}},
+        {"inc": {"vars.crowdBank": 1}},
+        {"toast": "CROWD +1."}
+      ] },
+      {"text": "Watch"}
+    ], "cancelIndex": 1 }
+  ],
+
+  "ch09_ring": [
+    {"inc": {"vars.ch09_ringN": 1}},
+    {"if": "vars.ch09_ringN == 1", "then": [{"say": "Keep left.", "who": "um_ring"}, {"end": true}]},
+    {"if": "vars.ch09_ringN == 2", "then": [{"say": "It's wild in the halls tonight.", "who": "um_ring"}, {"end": true}]},
+    {"set": {"vars.ch09_ringN": 0}},
+    {"say": "I was off for years. I'm on now.", "who": "um_ring"}
+  ]
+}

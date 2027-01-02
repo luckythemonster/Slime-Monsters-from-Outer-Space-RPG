@@ -964,6 +964,17 @@
     "desc": "Single. Cancels what it announced. From the table.",
     "toonCost": 50
   },
+  "hex": {
+    "name": "HEX",
+    "kind": "noise",
+    "level": 2,
+    "collected": true,
+    "target": "enemy",
+    "hex": 3,
+    "word": "hex",
+    "desc": "Single. Its best buff turns on it: HEXED. From NIGHT SCHOOL.",
+    "toonCost": 50
+  },
   "loud_not_right": {
     "name": "Loud, Not Right",
     "kind": "riff",

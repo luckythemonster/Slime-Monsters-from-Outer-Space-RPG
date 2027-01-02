@@ -131,10 +131,22 @@
   ],
 
   "ch09_date_a": [
-    {"say": "It's our first date. We've been on it since they shut the east exit.", "who": "um_local"}
+    {"say": "It's our first date. We've been on it since they shut the east exit.", "who": "um_doe"},
+    {"if": "!flags.ch09_doe", "then": [{"say": "His name tag says JOHN DOE. It came with the shirt.", "who": "narrator"}, {"set": {"flags.ch09_doe": true}}]}
   ],
 
   "ch09_date_b": [
-    {"say": "I said I wanted to go somewhere with no windows. I meant it as a joke.", "who": "um_shopper"}
+    {"say": "I wanted somewhere with no windows. Under a big black sun. I meant it as a joke.", "who": "um_x"},
+    { "if": "!flags.ch09_x", "then": [
+      {"say": "We broke up in the middle of it. We're still on it. You can do both.", "who": "um_x"},
+      {"say": "What do I call you?", "who": "lucky"},
+      {"say": "Put an X.", "who": "um_x"},
+      {"set": {"flags.ch09_x": true}}
+    ] }
+  ],
+
+  "ch09_hand_record": [
+    {"say": "A seven-inch in a sleeve, up on the shelf. Four songs. VOCALS: JOHNNY BOB. BASS: DALE NIXON.", "who": "narrator"},
+    {"say": "It is not for sale. It is up there so that people ask.", "who": "narrator"}
   ]
 }
