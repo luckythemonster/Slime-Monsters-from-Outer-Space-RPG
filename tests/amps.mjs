@@ -14,7 +14,7 @@ import { ROOT, openGame, makeDriver, idleOnMap, qty, ent } from './lib/harness.m
 
 const fixture = (n) => JSON.parse(readFileSync(path.join(ROOT, 'tests', 'fixtures', `${n}.json`), 'utf8'));
 const AMPS = [
-  { item: 'curb_amp', does: /RIG.*\+5 Punk/, who: 'lucky', save: 'ch02_start', map: 'street_cedar', x: 17, y: 10, ent: 'curb_amp', at: [15, 9], take: 'Take it',
+  { item: 'curb_amp', does: /RIG.*\+5 Punk/, who: 'lucky', save: 'ch02_start', map: 'street_cedar', x: 17, y: 10, ent: 'curb_amp', at: [15, 8], take: 'Take it',
     flags: { hubOpen: true, gigFlyer: true, ch2Started: false }, line: 'FREE. WORKS. GETS THE GAME.' },
   { item: 'clean_combo', does: /RIG.*AMP \+4.*always hit/, who: 'diego', save: 'ch04_start', map: 'ch04_side_stage', x: 15, y: 3, ent: 'amp_a', at: [14, 2], take: 'Take it',
     flags: { ch04_roundOne: true }, line: 'Nobody is coming back for it.' },
