@@ -1,0 +1,68 @@
+{
+  "ch09_way_down_look": [
+    {"say": "Stairs, going down. DOWN, says the sign. There is warm air coming up, and it smells like dinner.", "who": "narrator"}
+  ],
+
+  "ch09_way_down_shut": [
+    {"say": "The gate is across it. Somebody down there is banging on a pot, on the two and the four.", "who": "narrator"}
+  ],
+
+  "ch09_way_down_mall": [
+    {"say": "LOWER LEVEL. A sticker over it says THERE IS NO LOWER LEVEL. Somebody has put a noodle on the sticker.", "who": "narrator"}
+  ],
+
+  "ch09_st_a": [
+    {"say": "I'm going to STORE. Then I have to stop at STORE.", "who": "um_shopper"}
+  ],
+
+  "ch09_st_b": [
+    {"say": "I love what you've done with being pink.", "who": "um_shopper"}
+  ],
+
+  "ch09_st_c": [
+    {"say": "I had a coupon for the Tower. It was for the outside of it.", "who": "um_shopper"}
+  ],
+
+  "ch09_st_mascot": [
+    {"say": "WELCOME TO STORE!", "who": "um_mascot"},
+    {"say": "A smaller voice, from behind the teeth: \"The bathroom's downstairs. So's everything.\"", "who": "narrator"}
+  ],
+
+  "ch09_st_gran": [
+    {"say": "I remember when this was all mall.", "who": "um_gran"}
+  ],
+
+  "ch09_st_hood": [
+    {"say": "You want the real one? Down the stairs. This is just the lid.", "who": "um_local"}
+  ],
+
+  "ch09_st_kid": [
+    {"say": "I bet you can't find all four dots. I didn't say what dots.", "who": "um_kid"}
+  ],
+
+  "ch09_ml_a": [
+    {"say": "Are you in line?", "who": "um_shopper"},
+    {"say": "No.", "who": "lucky"},
+    {"say": "Is there one?", "who": "um_shopper"}
+  ],
+
+  "ch09_ml_b": [
+    {"say": "We already bought this. We're buying it again so it matches.", "who": "um_shopper"}
+  ],
+
+  "ch09_ml_c": [
+    {"say": "I can't find the exit. I'm not looking. I just like to say it.", "who": "um_shopper"}
+  ],
+
+  "ch09_ml_kid": [
+    {"say": "The food's fake. The real food's under the floor. Put your ear down.", "who": "um_kid"}
+  ],
+
+  "ch09_ml_gran": [
+    {"say": "The one underneath had a fountain.", "who": "um_gran"}
+  ],
+
+  "ch09_ml_up": [
+    {"say": "EVERYTHING MUST STAY. I find that comforting.", "who": "um_shopper"}
+  ]
+}

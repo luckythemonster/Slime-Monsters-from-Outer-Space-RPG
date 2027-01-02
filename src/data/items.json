@@ -435,5 +435,14 @@
   "section_13": { "name": "Section 13", "type": "key", "price": 0, "desc": "It is warm." },
   "special_order_slip": { "name": "Special Order Slip", "type": "key", "price": 0, "desc": "READY: WHEN HE IS." },
   "clipping": {"name": "The Clipping", "type": "key", "price": 0, "desc": "\"I quit because they suck.\" It has been folded once."},
-  "invoice_beam": {"name": "Invoice", "type": "key", "price": 0, "desc": "BEAM EXTRACTION. 1 @ $5. PAID. There is a paw print where the stamp goes."}
+  "invoice_beam": {"name": "Invoice", "type": "key", "price": 0, "desc": "BEAM EXTRACTION. 1 @ $5. PAID. There is a paw print where the stamp goes."},
+  "stall_noodles": {"name": "Stall Noodles", "type": "consumable", "effect": {"hp": 90}, "price": 7, "mapUsable": true, "desc": "Four stools, one pot. Heals 90 HP."},
+  "dumpling_bag": {"name": "Bag of Dumplings", "type": "consumable", "effect": {"hpPctAll": 30}, "price": 18, "mapUsable": true, "desc": "Six in a bag. Heals everyone 30%."},
+  "round_fruit": {"name": "Round Fruit", "type": "consumable", "effect": {"hp": 50}, "price": 4, "mapUsable": true, "desc": "It is round. Nobody asked it anything else. Heals 50 HP."},
+  "canned_air": {"name": "Canned Air", "type": "consumable", "effect": {"amp": 12}, "price": 6, "desc": "The can is the product. +12 AMP."},
+  "plastic_flower": {"name": "Plastic Flower", "type": "key", "price": 0, "desc": "It does not need water. It needs somewhere to be."},
+  "tab_lost_parents": {"name": "Tab (PARENTS)", "type": "key", "price": 0, "desc": "ONE SLEEPS. ONE WAITS. ONE CANNOT FIND THE CAR."},
+  "tab_the_line": {"name": "Tab (THE LINE)", "type": "key", "price": 0, "desc": "IT STARTS SOMEWHERE. WALK DOWN THE ALLEY."},
+  "tab_grand_opening": {"name": "Tab (OPENING)", "type": "key", "price": 0, "desc": "A WALL IS BECOMING A STORE. IT WAS SOMEBODY'S WALL."},
+  "tab_you_are_here": {"name": "Tab (YOU ARE)", "type": "key", "price": 0, "desc": "FOUR RED DOTS, OFF A MAP. THE MAP IS BY THE FOUNTAIN."}
 }

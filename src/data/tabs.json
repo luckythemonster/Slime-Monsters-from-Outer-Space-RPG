@@ -118,6 +118,46 @@
       "held": "inventory.has('tab_circuit')",
       "done": "flags.ch09_house3",
       "item": "tab_circuit"
+    },
+    {
+      "id": "grand_opening",
+      "chapter": 9,
+      "name": "GRAND OPENING",
+      "from": "The cook at FOUR STOOLS. She did not ask.",
+      "line": "A STORE is going up next to the noodles. Top left.",
+      "held": "inventory.has('tab_grand_opening')",
+      "done": "flags.cleared_ch09_grand_opening",
+      "item": "tab_grand_opening"
+    },
+    {
+      "id": "the_line",
+      "chapter": 9,
+      "name": "THE LINE",
+      "from": "The last person in it.",
+      "line": "Follow the line to its front. Down the alley, to the dock.",
+      "held": "inventory.has('tab_the_line')",
+      "done": "flags.ch09_lineDone",
+      "item": "tab_the_line"
+    },
+    {
+      "id": "lost_parents",
+      "chapter": 9,
+      "name": "LOST PARENTS",
+      "from": "A kid with a desk and a stamp.",
+      "line": "One sleeps. One waits in the line. One can't find the car.",
+      "held": "inventory.has('tab_lost_parents')",
+      "done": "flags.ch09_lpDone",
+      "item": "tab_lost_parents"
+    },
+    {
+      "id": "you_are_here",
+      "chapter": 9,
+      "name": "YOU ARE HERE",
+      "from": "A map that lost its dots.",
+      "line": "Four red dots, stuck on things down here. Then the map.",
+      "held": "inventory.has('tab_you_are_here')",
+      "done": "flags.ch09_dirDone",
+      "item": "tab_you_are_here"
     }
   ],
   "credits": [

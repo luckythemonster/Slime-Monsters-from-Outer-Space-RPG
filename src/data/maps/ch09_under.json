@@ -1,0 +1,1443 @@
+{
+  "id": "ch09_under",
+  "name": "The lower level",
+  "tileset": "undermall",
+  "music": "ch09_under",
+  "musicVolume": 0.8,
+  "ambient": null,
+  "battleBackground": "undermall",
+  "encounters": {
+    "rate": 0,
+    "pool": []
+  },
+  "onEnter": [
+    {
+      "script": "ch09_under_in",
+      "condition": "!flags.ch09_underIn"
+    }
+  ],
+  "legend": {
+    "1": "slab",
+    "2": "slab_pipe",
+    "3": "slab_tube",
+    "4": "slab_drip",
+    "W": "wall",
+    "w": "wall_b",
+    "b": "wall_base",
+    "h": "wall_poster",
+    "R": "roof",
+    "v": "roof_vent",
+    "j": "roof_junk",
+    "E": "roof_edge",
+    "F": "facade",
+    "L": "facade_lit",
+    "K": "facade_dark",
+    "q": "facade_wash",
+    "B": "facade_base",
+    ".": "floor",
+    ",": "floor_b",
+    "x": "floor_crack",
+    "p": "floor_pink",
+    "c": "floor_cyan",
+    "g": "floor_gold",
+    "#": "floor_grate",
+    "o": "light",
+    "O": "light_b",
+    "e": "light_edge",
+    "d": "dock",
+    "D": "dock_b",
+    "l": "dock_line",
+    "r": "rail",
+    "z": "stairs",
+    "~": "cable",
+    "u": "lantern",
+    "U": "lantern_b",
+    "i": "lantern_c",
+    "t": "laundry"
+  },
+  "spawn": {
+    "x": 2,
+    "y": 6,
+    "facing": "down"
+  },
+  "next": [
+    {
+      "if": "!flags.ch09_protected",
+      "hint": "The mall is upstairs. Escalator, top right.",
+      "at": [
+        46,
+        5
+      ]
+    },
+    {
+      "hint": "The street is upstairs. Stairs, top left.",
+      "at": [
+        2,
+        5
+      ]
+    }
+  ],
+  "chatter": [
+    {
+      "condition": "flags.ch09_underIn",
+      "once": "flags.vanTalk_under",
+      "gap": 1800,
+      "lines": [
+        {
+          "who": "diego",
+          "text": "It smells like a practice space, man."
+        },
+        {
+          "who": "phoenix",
+          "text": "My brain thinks that is onions."
+        },
+        {
+          "who": "diego",
+          "text": "So, yes."
+        }
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "id": "to_street",
+      "type": "exit",
+      "x": 2,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_boulevard",
+        "x": 31,
+        "y": 21,
+        "facing": "down"
+      }
+    },
+    {
+      "id": "to_mall",
+      "type": "exit",
+      "x": 46,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_mall",
+        "x": 33,
+        "y": 23,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "sign_up",
+      "type": "object",
+      "sprite": "um_up_sign",
+      "x": 48,
+      "y": 5,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_up_sign"
+    },
+    {
+      "id": "sign_up_b",
+      "type": "object",
+      "sprite": "um_up_sign",
+      "x": 0,
+      "y": 5,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_look_up_sign"
+    },
+    {
+      "id": "noodles",
+      "type": "object",
+      "sprite": "um_noodles",
+      "x": 6,
+      "y": 5,
+      "w": 6,
+      "solid": false
+    },
+    {
+      "id": "noodle_counter",
+      "type": "object",
+      "x": 6,
+      "y": 5,
+      "w": 6,
+      "footprint": [
+        6,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_noodles"
+    },
+    {
+      "id": "cook",
+      "type": "npc",
+      "sprite": "um_cook",
+      "x": 9,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_noodles"
+    },
+    {
+      "id": "soon",
+      "type": "object",
+      "sprite": "um_soon",
+      "x": 12,
+      "y": 5,
+      "w": 6,
+      "solid": false,
+      "condition": "!flags.cleared_ch09_grand_opening"
+    },
+    {
+      "id": "dumplings",
+      "type": "object",
+      "sprite": "um_soon",
+      "x": 12,
+      "y": 5,
+      "w": 6,
+      "solid": false,
+      "pose": "open",
+      "condition": "flags.cleared_ch09_grand_opening"
+    },
+    {
+      "id": "soon_look",
+      "type": "object",
+      "x": 12,
+      "y": 5,
+      "w": 6,
+      "footprint": [
+        6,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_soon"
+    },
+    {
+      "id": "go_model_a",
+      "type": "npc",
+      "sprite": "floor_model_map",
+      "x": 13,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_grand",
+      "condition": "!flags.cleared_ch09_grand_opening"
+    },
+    {
+      "id": "go_model_b",
+      "type": "npc",
+      "sprite": "floor_model_map",
+      "x": 15,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_grand",
+      "condition": "!flags.cleared_ch09_grand_opening"
+    },
+    {
+      "id": "go_kiosk",
+      "type": "npc",
+      "sprite": "loyalty_kiosk_map",
+      "x": 14,
+      "y": 7,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_grand",
+      "condition": "!flags.cleared_ch09_grand_opening"
+    },
+    {
+      "id": "dumpling_gran",
+      "type": "npc",
+      "sprite": "um_gran_b",
+      "x": 14,
+      "y": 6,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_dumplings",
+      "condition": "flags.cleared_ch09_grand_opening"
+    },
+    {
+      "id": "arcade",
+      "type": "object",
+      "sprite": "um_arcade",
+      "x": 19,
+      "y": 5,
+      "w": 6,
+      "solid": false
+    },
+    {
+      "id": "to_arcade",
+      "type": "exit",
+      "x": 21,
+      "y": 5,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_arcade",
+        "x": 9,
+        "y": 11,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "sleep",
+      "type": "object",
+      "sprite": "um_sleep",
+      "x": 26,
+      "y": 5,
+      "w": 6,
+      "solid": false
+    },
+    {
+      "id": "sleep_look",
+      "type": "object",
+      "x": 26,
+      "y": 5,
+      "w": 6,
+      "footprint": [
+        6,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_sleep"
+    },
+    {
+      "id": "returns",
+      "type": "object",
+      "sprite": "um_returns",
+      "x": 33,
+      "y": 5,
+      "w": 6,
+      "solid": false
+    },
+    {
+      "id": "returns_window",
+      "type": "object",
+      "x": 33,
+      "y": 5,
+      "w": 4,
+      "footprint": [
+        4,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_returns_shop"
+    },
+    {
+      "id": "returns_slot",
+      "type": "object",
+      "x": 37,
+      "y": 5,
+      "w": 2,
+      "footprint": [
+        2,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_returns_slot"
+    },
+    {
+      "id": "vend_a",
+      "type": "object",
+      "sprite": "um_vend",
+      "x": 41,
+      "y": 6,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_vend"
+    },
+    {
+      "id": "vend_b",
+      "type": "object",
+      "sprite": "um_vend",
+      "x": 42,
+      "y": 6,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_vend_b"
+    },
+    {
+      "id": "mascot",
+      "type": "npc",
+      "sprite": "um_mascot",
+      "x": 43,
+      "y": 7,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_mascot"
+    },
+    {
+      "id": "coat",
+      "type": "npc",
+      "sprite": "um_coat",
+      "x": 52,
+      "y": 8,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_coat"
+    },
+    {
+      "id": "walker_a",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 18,
+      "y": 8,
+      "facing": "right",
+      "behavior": "patrol",
+      "script": "ch09_walker_a",
+      "path": "RRRRRRRRRR....LLLLLLLLLL...."
+    },
+    {
+      "id": "walker_b",
+      "type": "npc",
+      "sprite": "um_shopper_c",
+      "x": 40,
+      "y": 10,
+      "facing": "left",
+      "behavior": "patrol",
+      "script": "ch09_walker_b",
+      "path": "LLLLLLLL...RRRRRRRR....."
+    },
+    {
+      "id": "gramps_poster",
+      "type": "npc",
+      "sprite": "um_gramps",
+      "x": 25,
+      "y": 6,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_poster_man"
+    },
+    {
+      "id": "posters",
+      "type": "object",
+      "x": 52,
+      "y": 5,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_posters"
+    },
+    {
+      "id": "hand_front",
+      "type": "object",
+      "sprite": "um_hand_front",
+      "x": 12,
+      "y": 15,
+      "w": 6,
+      "solid": false
+    },
+    {
+      "id": "to_hand",
+      "type": "exit",
+      "x": 15,
+      "y": 15,
+      "w": 1,
+      "h": 1,
+      "to": {
+        "map": "ch09_hand",
+        "x": 6,
+        "y": 10,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "luggage_front",
+      "type": "object",
+      "sprite": "um_luggage_front",
+      "x": 19,
+      "y": 15,
+      "w": 6,
+      "solid": false
+    },
+    {
+      "id": "to_luggage",
+      "type": "exit",
+      "x": 21,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "to": {
+        "map": "ch09_luggage",
+        "x": 6,
+        "y": 10,
+        "facing": "up"
+      }
+    },
+    {
+      "id": "flats",
+      "type": "object",
+      "x": 31,
+      "y": 15,
+      "w": 16,
+      "footprint": [
+        16,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_flats"
+    },
+    {
+      "id": "fountain",
+      "type": "object",
+      "sprite": "um_fountain",
+      "x": 26,
+      "y": 20,
+      "w": 6,
+      "solid": true,
+      "script": "ch09_fountain",
+      "footprint": [
+        6,
+        3
+      ],
+      "condition": "!flags.ch09_flowerFountain"
+    },
+    {
+      "id": "fountain_f",
+      "type": "object",
+      "sprite": "um_fountain",
+      "x": 26,
+      "y": 20,
+      "w": 6,
+      "solid": true,
+      "script": "ch09_fountain",
+      "footprint": [
+        6,
+        3
+      ],
+      "pose": "flowers",
+      "condition": "flags.ch09_flowerFountain"
+    },
+    {
+      "id": "directory_0",
+      "type": "object",
+      "sprite": "um_directory",
+      "x": 23,
+      "y": 18,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_directory",
+      "condition": "!vars.ch09_dots"
+    },
+    {
+      "id": "directory_1",
+      "type": "object",
+      "sprite": "um_directory",
+      "x": 23,
+      "y": 18,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_directory",
+      "condition": "vars.ch09_dots == 1",
+      "pose": "d1"
+    },
+    {
+      "id": "directory_2",
+      "type": "object",
+      "sprite": "um_directory",
+      "x": 23,
+      "y": 18,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_directory",
+      "condition": "vars.ch09_dots == 2",
+      "pose": "d2"
+    },
+    {
+      "id": "directory_3",
+      "type": "object",
+      "sprite": "um_directory",
+      "x": 23,
+      "y": 18,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_directory",
+      "condition": "vars.ch09_dots == 3",
+      "pose": "d3"
+    },
+    {
+      "id": "directory_4",
+      "type": "object",
+      "sprite": "um_directory",
+      "x": 23,
+      "y": 18,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_directory",
+      "condition": "vars.ch09_dots == 4",
+      "pose": "d4"
+    },
+    {
+      "id": "flower",
+      "type": "npc",
+      "sprite": "um_flower",
+      "x": 34,
+      "y": 20,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_flower_seller"
+    },
+    {
+      "id": "mop",
+      "type": "npc",
+      "sprite": "um_mop",
+      "x": 24,
+      "y": 21,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_mop"
+    },
+    {
+      "id": "desk",
+      "type": "object",
+      "sprite": "um_desk",
+      "x": 38,
+      "y": 20,
+      "w": 5,
+      "solid": true,
+      "script": "ch09_desk"
+    },
+    {
+      "id": "desk_kid",
+      "type": "npc",
+      "sprite": "um_desk_kid",
+      "x": 40,
+      "y": 19,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_desk"
+    },
+    {
+      "id": "chairs",
+      "type": "object",
+      "sprite": "um_chairs",
+      "x": 44,
+      "y": 19,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_chairs"
+    },
+    {
+      "id": "parent_1",
+      "type": "npc",
+      "sprite": "um_gramps",
+      "x": 44,
+      "y": 20,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_parent_1b",
+      "condition": "flags.ch09_lp1"
+    },
+    {
+      "id": "parent_2",
+      "type": "npc",
+      "sprite": "um_shopper_c",
+      "x": 45,
+      "y": 20,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_parent_2b",
+      "condition": "flags.ch09_lp2"
+    },
+    {
+      "id": "parent_3",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 46,
+      "y": 20,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_parent_3b",
+      "condition": "flags.ch09_lp3"
+    },
+    {
+      "id": "pipe",
+      "type": "object",
+      "sprite": "um_pipe",
+      "x": 1,
+      "y": 18,
+      "w": 4,
+      "solid": true,
+      "script": "ch09_pipe",
+      "footprint": [
+        4,
+        2
+      ],
+      "condition": "!flags.ch09_flowerPipe"
+    },
+    {
+      "id": "pipe_f",
+      "type": "object",
+      "sprite": "um_pipe",
+      "x": 1,
+      "y": 18,
+      "w": 4,
+      "solid": true,
+      "script": "ch09_pipe",
+      "footprint": [
+        4,
+        2
+      ],
+      "pose": "flowers",
+      "condition": "flags.ch09_flowerPipe"
+    },
+    {
+      "id": "pipe_man",
+      "type": "npc",
+      "sprite": "um_pipe_man",
+      "x": 5,
+      "y": 18,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_pipe_man"
+    },
+    {
+      "id": "cart_wires",
+      "type": "object",
+      "sprite": "um_cart_wires",
+      "x": 49,
+      "y": 21,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_cart_wires"
+    },
+    {
+      "id": "cart_fruit",
+      "type": "object",
+      "sprite": "um_cart_fruit",
+      "x": 2,
+      "y": 9,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_cart_fruit"
+    },
+    {
+      "id": "cart_masks",
+      "type": "object",
+      "sprite": "um_cart_masks",
+      "x": 30,
+      "y": 9,
+      "w": 3,
+      "solid": true,
+      "script": "ch09_cart_masks"
+    },
+    {
+      "id": "chess_a",
+      "type": "npc",
+      "sprite": "um_gran_b",
+      "x": 51,
+      "y": 18,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_waiting_a"
+    },
+    {
+      "id": "chess_b",
+      "type": "npc",
+      "sprite": "um_gramps",
+      "x": 53,
+      "y": 18,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_waiting_b"
+    },
+    {
+      "id": "runner_a",
+      "type": "npc",
+      "sprite": "um_kid",
+      "x": 35,
+      "y": 17,
+      "facing": "right",
+      "behavior": "patrol",
+      "script": "ch09_runner",
+      "path": "RRRRRRRR..LLLLLLLL.."
+    },
+    {
+      "id": "walker_c",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 18,
+      "y": 18,
+      "facing": "down",
+      "behavior": "wander",
+      "script": "ch09_walker_c",
+      "radius": 2
+    },
+    {
+      "id": "bench_a",
+      "type": "object",
+      "sprite": "um_bench",
+      "x": 29,
+      "y": 22,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_bench"
+    },
+    {
+      "id": "bench_b",
+      "type": "object",
+      "sprite": "um_bench",
+      "x": 47,
+      "y": 18,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_bench"
+    },
+    {
+      "id": "tall_0",
+      "type": "object",
+      "sprite": "um_tall",
+      "x": 11,
+      "y": 15,
+      "pose": "open",
+      "solid": false
+    },
+    {
+      "id": "tall_1",
+      "type": "object",
+      "sprite": "um_tall",
+      "x": 26,
+      "y": 15,
+      "pose": "soup",
+      "solid": false
+    },
+    {
+      "id": "tall_2",
+      "type": "object",
+      "sprite": "um_tall",
+      "x": 31,
+      "y": 15,
+      "pose": "rooms",
+      "solid": false
+    },
+    {
+      "id": "tall_3",
+      "type": "object",
+      "sprite": "um_tall",
+      "x": 46,
+      "y": 15,
+      "pose": "open",
+      "solid": false
+    },
+    {
+      "id": "tall_4",
+      "type": "object",
+      "sprite": "um_tall",
+      "x": 50,
+      "y": 15,
+      "pose": "soup",
+      "solid": false
+    },
+    {
+      "id": "tall_5",
+      "type": "object",
+      "sprite": "um_tall",
+      "x": 7,
+      "y": 15,
+      "pose": "rooms",
+      "solid": false
+    },
+    {
+      "id": "tall_6",
+      "type": "object",
+      "sprite": "um_tall",
+      "x": 39,
+      "y": 27,
+      "pose": "open",
+      "solid": false
+    },
+    {
+      "id": "tall_7",
+      "type": "object",
+      "sprite": "um_tall",
+      "x": 43,
+      "y": 27,
+      "pose": "rooms",
+      "solid": false
+    },
+    {
+      "id": "tall_8",
+      "type": "object",
+      "sprite": "um_tall",
+      "x": 13,
+      "y": 27,
+      "pose": "soup",
+      "solid": false
+    },
+    {
+      "id": "plaza_a",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 31,
+      "y": 22,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_plaza_a"
+    },
+    {
+      "id": "plaza_b",
+      "type": "npc",
+      "sprite": "um_gran",
+      "x": 36,
+      "y": 22,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_plaza_b"
+    },
+    {
+      "id": "plaza_c",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 20,
+      "y": 17,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_plaza_c"
+    },
+    {
+      "id": "barker",
+      "type": "npc",
+      "sprite": "um_shopper_b",
+      "x": 48,
+      "y": 12,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_alley_a"
+    },
+    {
+      "id": "alley_kid",
+      "type": "npc",
+      "sprite": "um_kid_b",
+      "x": 28,
+      "y": 13,
+      "facing": "down",
+      "behavior": "wander",
+      "script": "ch09_alley_kid",
+      "radius": 1
+    },
+    {
+      "id": "night_a",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 38,
+      "y": 7,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_night_a"
+    },
+    {
+      "id": "night_b",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 29,
+      "y": 6,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_night_b"
+    },
+    {
+      "id": "dock_a",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 7,
+      "y": 31,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_dock_a"
+    },
+    {
+      "id": "dock_b",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 9,
+      "y": 31,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_dock_b"
+    },
+    {
+      "id": "line_1",
+      "type": "npc",
+      "sprite": "um_gran",
+      "x": 27,
+      "y": 28,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_line_1",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_2",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 25,
+      "y": 28,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_2",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_3",
+      "type": "npc",
+      "sprite": "um_shopper_b",
+      "x": 23,
+      "y": 28,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_3",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_4",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 21,
+      "y": 28,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_4",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_5",
+      "type": "npc",
+      "sprite": "um_gramps",
+      "x": 19,
+      "y": 28,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_5",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_6",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 17,
+      "y": 28,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_6",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_7",
+      "type": "npc",
+      "sprite": "um_shopper",
+      "x": 15,
+      "y": 28,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_7",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_8",
+      "type": "npc",
+      "sprite": "um_kid_b",
+      "x": 15,
+      "y": 26,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_line_8",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_9",
+      "type": "npc",
+      "sprite": "um_gran_b",
+      "x": 15,
+      "y": 24,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_line_9",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_10",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 15,
+      "y": 22,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_line_10",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_11",
+      "type": "npc",
+      "sprite": "um_shopper_c",
+      "x": 13,
+      "y": 21,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_11",
+      "condition": "!flags.ch09_lineDone && !flags.ch09_lp2"
+    },
+    {
+      "id": "line_12",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 11,
+      "y": 21,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_12",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_13",
+      "type": "npc",
+      "sprite": "um_gramps",
+      "x": 9,
+      "y": 21,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_13",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_14",
+      "type": "npc",
+      "sprite": "um_shopper",
+      "x": 9,
+      "y": 19,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_line_14",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_15",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 9,
+      "y": 17,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_line_15",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_16",
+      "type": "npc",
+      "sprite": "um_kid",
+      "x": 9,
+      "y": 15,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_line_16",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_17",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 9,
+      "y": 13,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_line_17",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "line_18",
+      "type": "npc",
+      "sprite": "um_shopper_b",
+      "x": 9,
+      "y": 11,
+      "facing": "down",
+      "behavior": "static",
+      "script": "ch09_line_18",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "crowd_1",
+      "type": "npc",
+      "sprite": "um_gran",
+      "x": 22,
+      "y": 30,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_line_after",
+      "condition": "flags.ch09_lineDone"
+    },
+    {
+      "id": "crowd_2",
+      "type": "npc",
+      "sprite": "um_hood",
+      "x": 24,
+      "y": 31,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_line_after",
+      "condition": "flags.ch09_lineDone"
+    },
+    {
+      "id": "crowd_3",
+      "type": "npc",
+      "sprite": "um_kid_b",
+      "x": 26,
+      "y": 30,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_line_after",
+      "condition": "flags.ch09_lineDone"
+    },
+    {
+      "id": "crowd_4",
+      "type": "npc",
+      "sprite": "um_gramps",
+      "x": 28,
+      "y": 31,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_line_after",
+      "condition": "flags.ch09_lineDone"
+    },
+    {
+      "id": "crowd_5",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 30,
+      "y": 30,
+      "facing": "up",
+      "behavior": "static",
+      "script": "ch09_line_after",
+      "condition": "flags.ch09_lineDone"
+    },
+    {
+      "id": "crowd_6",
+      "type": "npc",
+      "sprite": "um_shopper_b",
+      "x": 32,
+      "y": 31,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_line_after",
+      "condition": "flags.ch09_lineDone"
+    },
+    {
+      "id": "crowd_7",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 20,
+      "y": 29,
+      "facing": "right",
+      "behavior": "static",
+      "script": "ch09_line_after",
+      "condition": "flags.ch09_lineDone"
+    },
+    {
+      "id": "line_sign",
+      "type": "object",
+      "sprite": "um_line_sign",
+      "x": 9,
+      "y": 9,
+      "w": 1,
+      "solid": true,
+      "script": "ch09_line_end",
+      "condition": "!flags.ch09_lineDone"
+    },
+    {
+      "id": "roller",
+      "type": "object",
+      "sprite": "um_roller",
+      "x": 26,
+      "y": 27,
+      "w": 4,
+      "solid": false
+    },
+    {
+      "id": "roller_look",
+      "type": "object",
+      "x": 26,
+      "y": 27,
+      "w": 4,
+      "footprint": [
+        4,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_roller"
+    },
+    {
+      "id": "scale",
+      "type": "object",
+      "sprite": "um_scale",
+      "x": 36,
+      "y": 28,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_scale"
+    },
+    {
+      "id": "scale_man",
+      "type": "npc",
+      "sprite": "um_hood_c",
+      "x": 38,
+      "y": 28,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_scale"
+    },
+    {
+      "id": "crates_a",
+      "type": "object",
+      "sprite": "um_crates",
+      "x": 4,
+      "y": 28,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_crates"
+    },
+    {
+      "id": "crates_b",
+      "type": "object",
+      "sprite": "um_crates",
+      "x": 45,
+      "y": 28,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_crates"
+    },
+    {
+      "id": "crates_c",
+      "type": "object",
+      "sprite": "um_crates",
+      "x": 2,
+      "y": 30,
+      "w": 2,
+      "solid": true,
+      "script": "ch09_crates"
+    },
+    {
+      "id": "loader",
+      "type": "npc",
+      "sprite": "um_mop",
+      "x": 47,
+      "y": 29,
+      "facing": "left",
+      "behavior": "static",
+      "script": "ch09_loader"
+    },
+    {
+      "id": "courier",
+      "type": "npc",
+      "sprite": "um_hood_b",
+      "x": 50,
+      "y": 32,
+      "facing": "left",
+      "behavior": "patrol",
+      "script": "ch09_courier",
+      "path": "LLLLLLLLLL...RRRRRRRRRR..."
+    },
+    {
+      "id": "to_garage",
+      "type": "exit",
+      "x": 55,
+      "y": 29,
+      "w": 1,
+      "h": 3,
+      "to": {
+        "map": "ch09_garage",
+        "x": 1,
+        "y": 11,
+        "facing": "right"
+      }
+    },
+    {
+      "id": "garage_sign",
+      "type": "object",
+      "x": 54,
+      "y": 27,
+      "w": 1,
+      "footprint": [
+        1,
+        1
+      ],
+      "solid": true,
+      "script": "ch09_garage_sign"
+    }
+  ],
+  "layers": {
+    "ground": [
+      "11211124121222442112212111221211242211222114211221212142",
+      "11311313331331113111111111111311111113111311313311131111",
+      "WWWwWWWWWWWwWWWWwwWWWWWWWWWWWWWWWWwWWWWWwWWWWWWWWWWWWWwW",
+      "WWzzWWwwWwWWWwwWwWWWWWWWWWWWwWWWWWWWWWWwwWWWWWzzWWWWwWWW",
+      "WwzzWhWwWWWWwWWWWWhWWWWWWhWWWWWWhWWWWWwhWWWWhhzzWWWWhWWW",
+      "bbzzbbbbbbbbbbbbbbbbb..bbbbbbbbbbbbbbbbbbbbbbbzzbbbbbbbb",
+      ".c.p..,c......p.....c.p,xp,.,.,.....,....,,..c.......,,.",
+      ".,,.,.,.gg,g.....cx.x,..p.,..,.pp..cx,.c.gc....xc..,..c.",
+      "...,x...g,.p##x...g.,,p..,,..c.xc,.##...cx.....,...,.,..",
+      ",..,...........,....,c..,,....,x.,,..g........x...,x.xx.",
+      "..g..,.cp..p.,.......,x......p.,...,...,.,,,,....,x,...,",
+      "vRRvRRRR,,,RRRRRRRRRRRjRRRR....RRRRRvRRRjRRRRRR.,.RRRvRR",
+      "EEEEEEEEx..EEEEEEEEEEEEEEEE,.xcEEEEEEEEEEEEEEEE...EEEEEE",
+      "FKFKFLFL.c.FLFLFLFKFLFKFKFK....FKFKFKFLFLFLFqFK...FLFKFK",
+      "FLFKFKFL,..FKFKFLFLFqFqFKFLpx.gFKFKFLFLFKFLFKFKx..FqFKFK",
+      "BBBBBBBB,g.BBBB.BBBBB..BBBBp...BBBBBBBBBBBBBBBBg..BBBBBB",
+      "...c...,.,,......,,,..,,eeeeOoeeee...,.,,x...,...c.x.,..",
+      "x,.,.....,..,,.......xeeooOoooooooeexg.p.x.....,.gp..,cx",
+      ".....,x...........,x,eeOoooOoOooooOee.,x..c...x...,p.p.x",
+      ",.,x...,..c...,.....,eooOooOOooOooooe....x,.g.x...##..,g",
+      ".g..x.,..........x...eeOooooooooOooee.,,x.g..x...x......",
+      ",,p.##.,,....g.,....,xeOoOoOOoOooOoe....,,,......x.x,.c.",
+      "..,,..,,g.,px...xg,px.ceeeOOooooeee....,.x.,..........,p",
+      "RRRRRRRRRRRRRR..xRRRRRRRjRRRRRRRRRvRRRRR,.cRRRRRRRRRRRjR",
+      "EEEEEEEEEEEEEE.gxEEEEEEEEEEEEEEEEEEEEEEE,..EEEEEEEEEEEEE",
+      "FqFKFLFqFLFKFq.c.FqFqFKFLFKFKFLFKFqFKFKF...FLFLFqFKFKFLF",
+      "FqFKFKFqFqFKFL,,.FKFKFKFKFLFLFLFLFLFqFLF..pFKFKFLFLFLFKF",
+      "BBBBBBBBBBBBBB..,BBBBBBBBBBBBBBBBBBBBBBBpx.BBBBBBBBBBBBB",
+      "ddDDDdDdDdDddDDdddDddddDddddddDDDdddDddddddDdddDdDDddDDd",
+      "ddDDDdDdddDddDDddddDDdDdDddddDddddddDdddddddddddddDddddd",
+      "dddddDddddDddddDdddDdddDDDddddDdddddDDddddddDddddDDdDDdd",
+      "llldllldllldllldllldllldllldllldllldllldllldllldllldllld",
+      "ddddDddddddDddDddddddddddDddDdddddddDdDddddDdDDDDdDddddD",
+      "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ],
+    "over": [
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "~~u~~~U~~~~i~~~~u~~~U~~~~i~~~~u~~~U~~~~i~~~~u~~~U~~~~i~~",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                           t~~t                         ",
+      "        ~t~                                             ",
+      "                                               ~t~      ",
+      "                                                        ",
+      "                                                        ",
+      "~~~i~~~~U~~~~~i~~~~U~                 ~~U~~~~u~~~~~~U~~~",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                        t~t             ",
+      "              ~t~                                       ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "~~~~u~~~~~~~U~~~~~~~~u~~~~~~~U~~~~~~~~u~~~~~~~U~~~~~~~~u",
+      "                                                        ",
+      "                                                        ",
+      "                                                        ",
+      "                                                        "
+    ]
+  }
+}

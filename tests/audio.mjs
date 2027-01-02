@@ -292,11 +292,12 @@ try {
   check('realtime: AudioContext running', state === 'running', { state });
 
   const songIds = await page.evaluate(() => window.__audioHarness.SONG_IDS);
+  const playIds = process.env.AUDIO_ONLY ? songIds.filter((id) => process.env.AUDIO_ONLY.split(',').includes(id)) : songIds; // AUDIO_ONLY=ch09_under plays one song
   check('songs: index exports title, snow, battle', ['title', 'snow', 'battle'].every((id) => songIds.includes(id)), { songIds });
 
   // --- realtime playback of each song ---
   const songInfos = await page.evaluate(() => Object.fromEntries(window.__audioHarness.SONG_IDS.map((id) => [id, window.__audioHarness.songInfo(id)])));
-  for (const id of songIds) {
+  for (const id of playIds) {
     const info0 = songInfos[id];
     if (!info0.loop && info0.duration < 2.5) {
       // a short one-shot jingle: plays once, emits end, goes silent (timing is covered by the longer songs)
@@ -640,7 +641,7 @@ try {
   // --- offline renders (most reliable path) ---
   // Sparse cues (a hat and one held note every two bars; the debris field, with empty bars where a guitar goes) may be quiet at the seam; they only have to restart.
   const SPARSE_LOOPS = new Set(['northern_garage', 'ch07_field']);
-  for (const id of songIds) {
+  for (const id of playIds) {
     const info = songInfos[id];
     if (!info.loop) {
       const r = await page.evaluate(async (id) => {
