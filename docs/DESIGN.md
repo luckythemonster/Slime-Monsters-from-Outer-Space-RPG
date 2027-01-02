@@ -376,7 +376,7 @@ toonLevel = floor(meter / 25)                                   (0–4)
 Sanity at L1: Lucky (ATK 7 + Beat-Up Guitar 3) STRUMs the Drone (DEF 3): raw 17 → 15–18; the Drone's 40 HP falls in round 2 once Phoenix joins. The Drone (ATK 6) hits Lucky (DEF 4) for 7–8 of 28 HP. Simulated hub fights (Lucky riffing, Phoenix strumming, no items): Slush Pile 2.0 rounds / 11 HP taken; Goose 2.2 / 15; Scooters 3.5 / 30; Analyst 3.2 / 29; Billboard 4.9 / 53; Analyst Duo 4.5 / 52. The party pool is 75 HP at L2 and 101 at L4, so a fight costs 15–30% of it: a Shared Aura or a Pizza Slice every second fight.
 
 ### Commands
-Six in a 2×3 window: STRUM / RIFF / NOISE in the left column, ITEM / TUNE / BAIL in the right.
+Six in a 2×3 window: STRUM / RIFF / NOISE in the left column, ITEM / TUNE / BAIL in the right. With the cursor on a command, the message strip says what it gives and what it takes, as it does for a riff (`COMMAND_LINES` in `BattleModel.js`, two rows at most).
 
 | Command | Effect |
 |---|---|
@@ -388,15 +388,15 @@ Six in a 2×3 window: STRUM / RIFF / NOISE in the left column, ITEM / TUNE / BAI
 | **BAIL** | Flee roll (formula above). Grayed in scripted battles: "the dog has the contract". |
 
 ### Resources: HP and AMP
-**AMP** is the band resource (the §6 save format already carries `amp`). It is headroom: a pool spent on riffs and refilled by playing, which gives the basic attack a job (STRUM +2, TUNE +4) instead of being a dead turn. AMP persists between battles and is restored to max by Bajonka saves, level-ups, Gas Station Coffee (+6), the Half-Ounce (all to max, BAKED) and story rests (the couch nap). Max AMP is 8–22 for Lucky across L1–8; riffs cost 2–8, so a fresh L3 Lucky has three riffs in the tank and must STRUM to earn the fourth. That loop is the feel of a fight.
+**AMP** is the band resource (the §6 save format already carries `amp`). It is headroom: a pool spent on riffs and refilled by playing, which gives the basic attack a job (STRUM +2, TUNE +4) instead of being a dead turn. AMP persists between battles and is restored to max by Bajonka saves, level-ups, Gas Station Coffee (+6), the Half-Ounce (all to max, BAKED) and story rests (the couch nap). Max AMP is 8–22 for Lucky across L1–8; riffs cost 2–8, so a fresh L3 Lucky has three riffs in the tank and must STRUM to earn the fourth. That loop is the feel of a Chapter 1 fight. From Chapter 2 the tank outlasts the fight, and STRUM's job is the PUNK meter: it fills it faster than a riff does.
 
 ### The PUNK meter
 One shared bar for the whole band, labeled **PUNK** in the HUD: 0–100 in four 24-px segments; each full segment is a Punk Level (25 / 50 / 75 / 100). It is the only meter in the game; the band-fight thresholds (the AUDITION's tear, THE SET's Pocket form and The Eternity) are `onToon(level)` hooks on this same bar, not a second gauge.
 
 | Fill event (party only; enemies never fill it) | Points |
 |---|---|
-| STRUM hit / crit | +4 / +8 |
-| RIFF (damaging or not) | +6 |
+| STRUM hit / crit | +6 / +10 |
+| RIFF (damaging or not) | +4 |
 | SYNC | +10 |
 | A party member takes damage | +3 |
 | Enemy KO | +5 |
@@ -409,7 +409,7 @@ Spending is the **NOISE** command; each word costs whole levels (25 points each)
 
 | Word | Needs | Cost | Effect |
 |---|---|---|---|
-| **POP!** | Punk 1 | 25 | Single target, NOISE, POW 150; removes one enemy buff. |
+| **POP!** | Punk 1 | 25 | Single target, NOISE, POW 150. If it knocks the target out, the 25 comes back. |
 | **KRAAANG** | Punk 2 | 50 | All enemies, NOISE, POW 180, 40% DAZED. The G swings like a bat: each 32-px enemy has a 25% chance to be **knocked off-panel** (removed; no XP, no $). |
 | **KRATHOOM** | Punk 3 | 75 | All enemies, NOISE, POW 260, ignores DEF; the actor gains BRISTLING (2). Window frames jitter ±2 px for the rest of the battle. |
 | DOOM / CRACK / THUD | Punk 4 | — | Listed grayed as "???". Scripted only: The Eternity. |
@@ -477,9 +477,10 @@ Palette-variant sheet swaps driven by events: BRISTLING → `lucky_battle_rage`;
 Keyed by encounter id in `src/engine/battle/scripts/ch01.js` using the §8 hooks plus the extensions in *Engine extensions required*. Hooks return presentation events.
 
 **B-1 `alley_drone` — tutorial.** Vanguard Retrieval Drone vs. Lucky alone. Not `noFlee`, but BAIL is grayed "Not yet." Punk 0.
-- `onStart`: text "A Vanguard Retrieval Drone followed the pod."; tip toast "STRUM to attack. Hits put AMP in the tank."; only STRUM and TUNE lit in round 1. (Tip toasts are the onboarding window; see Window style.)
-- `onRound(2)`: `join` Phoenix (walks in from the right, trash bag); text "Phoenix swings the trash bag." (the comic line "Beats the day job." is said once, in CS-04); tip toast "RIFF spends AMP. Power Chord costs 3. Shared Aura is a SYNC."; all commands lit.
-- `onHpBelow(drone, 50)`: text "RETRIEVAL TARGET IS NONCOMPLIANT."; tip toast "The PUNK meter is filling. Every level hits harder. At 25 you can make NOISE."
+- `onStart`: text "A Vanguard Retrieval Drone followed the pod."; tip toast "STRUM to attack. Hits put AMP in the tank. AMP is the blue number."; only STRUM and TUNE lit in round 1. (Tip toasts are the onboarding window; see Window style.)
+- `onRound(2)`: `join` Phoenix (walks in from the right, trash bag); text "Phoenix swings the trash bag." (the comic line "Beats the day job." is said once, in CS-04); tip toast "RIFF spends AMP. Power Chord costs 3. Shared Aura is a SYNC. It takes both turns."; all commands lit.
+- `onAction`, the drone's first swing, landed or not: tip toast "TUNE halves what hits you until your next turn. It puts 4 AMP in the tank."
+- `onHpBelow(drone, 50)`: text "RETRIEVAL TARGET IS NONCOMPLIANT."; tip toast "STRUM fills PUNK fastest. Every level hits harder. From Punk 1, NOISE spends levels."
 - `onDefeat(drone)`: text "It leaves a $2 severance check." Reward 8 XP, $2.
 - Tuning: Lucky L1 alone survives round 1 at 20–21/28 HP; the fight ends round 2–3.
 
@@ -557,7 +558,7 @@ Budget: critical path = drone 8 + the two chokepoint hub fights (Slush 8 + Scoot
 | Lucky | 2 | Feedback Squeal | 4 | NOISE | 70 | All, acc −10, 50% DEAF. |
 | Lucky | 3 | Pseudopod Slap | 3 | PHYS | 110 | Single, 60% DAZED. |
 | Lucky | 5 | Headache | 7 | NOISE | 150 | All, 30% OUT OF TUNE. (MIGRAINE is Lucky's ultimate, learned in Chapter 11; one riff in a rehearsal room is a headache.) |
-| Lucky | 7 | Bristle | 4 | — | — | Self BRISTLING 3. |
+| Lucky | 7 | Bristle | 4 | — | — | BRISTLING 3: ATK +50%, DEF −25%. |
 | Phoenix | 1 | Root Note | 3 | LOW | 130 | Single, 30% TEMPO DOWN. |
 | Phoenix | 2 | My Brain Thinks | 2 | — | — | Scan: HP, weak, resist, flavor line. +5 Punk. |
 | Phoenix | 3 | Deadpan | 4 | — | — | Ally DEF +50% for 3, cures DAZED. |

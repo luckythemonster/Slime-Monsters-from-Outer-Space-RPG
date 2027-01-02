@@ -9,7 +9,7 @@
  *                                        turn comes (DAZED: consumed by the skipped turn), or never
  * @property {string} icon   ui atlas frame (falls back to text)
  * @property {object} [mods] stat modifiers: atkMult, defMult, defAdd, spdAdd
- * @property {boolean} [bad] true for debuffs (POP! removes one BUFF, i.e. !bad)
+ * @property {boolean} [bad] true for debuffs (a move that strips buffs takes only what is not)
  * @property {boolean} [sticky] survives KO and "cure everything" effects; only a cure that names it removes it
  * @property {boolean} [untargetable] the holder cannot be chosen as a target (HIDING, BURROWED)
  * @property {boolean} [skipsTurn] the holder's turn is skipped while it lasts (DAZED, STUNNED)
@@ -245,7 +245,7 @@ export function statusMods(c) {
   return out;
 }
 
-/** Buff ids (not bad) a combatant carries, for POP!'s "removes one buff". */
+/** Buff ids (not bad) a combatant carries, for the moves that strip one. */
 export function buffs(c) {
   return (c.status || []).filter((s) => !STATUS[s.id].bad && !STATUS[s.id].sticky && s.id !== 'ON_HOLD').map((s) => s.id);
 }

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import * as F from '../src/engine/battle/formulas.js';
 import { makeRng } from '../src/engine/battle/rng.js';
 import { STATUS, applyStatus, removeStatus, hasStatus, tickRound, statusMods, statusId } from '../src/engine/battle/statuses.js';
-import { BattleModel, PASSIVES, LOCK_IN_MULT, RHYTHM_GUITAR_MULT, riffSounds } from '../src/engine/battle/BattleModel.js';
+import { BattleModel, COMMAND_LINES, PASSIVES, LOCK_IN_MULT, RHYTHM_GUITAR_MULT, riffSounds } from '../src/engine/battle/BattleModel.js';
 import { decide, aiContext } from '../src/engine/battle/BattleAI.js';
 import { BeatClock } from '../src/engine/battle/BeatClock.js';
 import { BATTLE_SCRIPTS } from '../src/engine/battle/scripts/index.js';
@@ -305,11 +305,11 @@ group('toon meter', (check) => {
   m.start();
   m.advance();
   m.act('lucky', { cmd: 'strum', target: 'analyst' });
-  check(m.meter === 4, `STRUM hit +4 (got ${m.meter})`);
+  check(m.meter === 6, `STRUM hit +6 (got ${m.meter})`);
   m.order = ['phoenix']; m.turnIndex = -1; m.find('phoenix').acted = false;
   m.advance();
   m.act('phoenix', { cmd: 'riff', riff: 'root_note', target: 'analyst' });
-  check(m.meter === 10, `RIFF +6 (got ${m.meter})`);
+  check(m.meter === 10, `RIFF +4 (got ${m.meter})`);
   m.order = ['phoenix']; m.turnIndex = -1; m.find('phoenix').acted = false;
   m.advance();
   m.act('phoenix', { cmd: 'riff', riff: 'my_brain_thinks', target: 'analyst' });
@@ -338,8 +338,8 @@ group('toon meter', (check) => {
   m3.start();
   m3.advance();
   m3.act('lucky', { cmd: 'strum', target: 'chorus' });
-  check(m3.meter === 2, `Brian halves STRUM +4 → +2 (got ${m3.meter})`);
-  check(m3.addToon(3) === 1 && m3.meter === 3, 'floor(3/2) = 1');
+  check(m3.meter === 3, `Brian halves STRUM +6 → +3 (got ${m3.meter})`);
+  check(m3.addToon(3) === 1 && m3.meter === 4, 'floor(3/2) = 1');
   // Band sticker +1 per action; carryover.
   const st = partySeed(data, 'lucky', { level: 3, equip: { sticker: 'band_sticker' } });
   const m4 = model({ party: [st], enemyIds: ['chorus'], rng: zeroRng });
@@ -370,7 +370,7 @@ group('what a Punk level does', (check) => {
   check(one.dmg.length === 1 && !one.ev.some((e) => e.type === 'bounce'), 'nothing bounces at Punk 1');
   check(two.dmg.length === 2 && two.dmg[1].source === 'bounce' && two.dmg[1].amount === Math.floor(two.dmg[0].amount * 0.3), `at Punk 2 the word bounces for 30% (${two.dmg.map((d) => d.amount)})`);
   check(two.dmg[1].target === two.m.enemies()[1].uid, 'onto the next one over');
-  check(two.m.meter === 59, `and adds no Punk of its own (${two.m.meter})`);
+  check(two.m.meter === 61, `and adds no Punk of its own (${two.m.meter})`);
   check(hit(55, ['cop']).dmg.length === 1, 'alone on stage, it has nowhere to go');
   check(hit(55, undefined, undefined, { flags: { embargo: true } }).ev.every((e) => e.type !== 'bounce'), 'a fight with no sound has no words');
   // A word is worth the level it was paid at, and the level is gone afterward.
@@ -396,17 +396,40 @@ group('what a Punk level does', (check) => {
 
 // ---------------------------------------------------------------------------------------------
 group('noise words', (check) => {
-  // POP!: single, NOISE, removes one buff.
+  // POP!: single, NOISE. Nothing comes back unless it finishes somebody.
   const m = model({ party: [seed('lucky', 3)], enemyIds: ['cop'], rng: calmRng, meter: 30 });
   m.start();
-  applyStatus(m.find('cop'), 'TEMPO_UP');
   m.advance();
   const words = m.noiseMenu('lucky');
   check(words.find((w) => w.id === 'pop').disabled === false && words.find((w) => w.id === 'kraaang').reason === 'needs Punk 2', 'POP lit, KRAAANG grayed');
   check(words.find((w) => w.id === 'doom').reason === '???', 'DOOM grayed ???');
   const hpBefore = m.find('cop').hp;
   m.act('lucky', { cmd: 'noise', word: 'pop', target: 'cop' });
-  check(m.meter === 5 && m.find('cop').hp < hpBefore && !hasStatus(m.find('cop'), 'TEMPO_UP'), `POP: -25, damage, buff removed (meter ${m.meter})`);
+  check(m.meter === 5 && m.find('cop').hp < hpBefore, `POP: -25 and damage (meter ${m.meter})`);
+  // It knocks one out of two: the 25 comes back (and the knockout's own +5), and the level it came from is not news again.
+  {
+    const heard = [];
+    const p = model({ party: [seed('lucky', 3)], enemyIds: ['cop', 'cop'], rng: calmRng, meter: 30, script: { onToon: (mm, l) => heard.push(l) } });
+    p.start(); p.advance();
+    const before = heard.length;
+    const a = p.living('enemy')[0]; a.hp = 1;
+    p.act('lucky', { cmd: 'noise', word: 'pop', target: a.uid });
+    check(a.ko && p.meter === 35 && p.toonLevel === 1, `POP on a knockout costs nothing (meter ${p.meter})`);
+    check(heard.length === before, 'and nobody hears about Punk 1 a second time');
+    check(p.events.some((e) => e.type === 'text' && /Popped/.test(e.text)), 'the strip says so');
+    // The last one: the win comes first, the meter it leaves with is right, and nothing is printed after it.
+    const q = model({ party: [seed('lucky', 3)], enemyIds: ['cop'], rng: calmRng, meter: 30 });
+    q.start(); q.advance(); q.find('cop').hp = 1;
+    q.act('lucky', { cmd: 'noise', word: 'pop', target: 'cop' });
+    check(q.result === 'win' && q.meter === 35 && !q.events.some((e) => e.type === 'text' && /Popped/.test(e.text)), `on the last enemy too (meter ${q.meter})`);
+  }
+  // What each command is for: a line for all six, and never more than two rows of the strip.
+  {
+    const list = m.commands('lucky').filter((c) => !c.legend);
+    check(list.every((c) => c.desc), `every command says what it does (${list.filter((c) => !c.desc).map((c) => c.id)})`);
+    const rows = (t) => t.split(' ').reduce((r, w) => { if (`${r[r.length - 1]} ${w}`.trim().length > 29) r.push(w); else r[r.length - 1] = `${r[r.length - 1]} ${w}`.trim(); return r; }, ['']).length;
+    check(Object.values(COMMAND_LINES).every((t) => rows(t) <= 2), 'in two rows at most');
+  }
   check(m.events.some((e) => e.type === 'word' && e.word === 'pop'), 'word event');
   // KRAAANG: all enemies, 40% DAZED, 25% knock-off for 32 px enemies (maxRng → both happen).
   const m2 = model({ party: [seed('lucky', 3)], enemyIds: ['scooter', 'scooter', 'analyst'], rng: knockRng, meter: 55 });
@@ -766,7 +789,9 @@ group('script: alley_drone (tutorial)', (check) => {
   check(joinRound && joinRound.n === 2, `joins on round 2 (round ${joinRound && joinRound.n})`);
   check(all.some((e) => e.type === 'text' && /NONCOMPLIANT/.test(e.text)), 'onHpBelow 50 fired');
   const toasts = all.filter((e) => e.type === 'toast');
-  check(toasts.some((e) => /RIFF spends/.test(e.text)) && toasts.filter((e) => /RIFF spends|PUNK meter/.test(e.text)).every((e) => e.tip === true), 'the tutorial toasts are tips');
+  check(toasts.some((e) => /RIFF spends/.test(e.text)) && toasts.filter((e) => /RIFF spends|fills PUNK/.test(e.text)).every((e) => e.tip === true), 'the tutorial toasts are tips');
+  const tune = all.findIndex((e) => e.type === 'toast' && /^TUNE halves/.test(e.text));
+  check(tune >= 0 && tune < all.indexOf(join) && toasts.filter((e) => /^TUNE halves/.test(e.text)).length === 1, 'TUNE is explained once, after the first swing and before Phoenix');
   check(toasts.filter((e) => /^Phoenix:/.test(e.text)).every((e) => !e.tip), "Phoenix's line is not a tip");
   check(all.some((e) => e.type === 'text' && /severance/.test(e.text)), 'onDefeat line');
   check(m.result === 'win' && m.flags.tutorialDone === true && m.round <= 4, `win by round ${m.round}`);
@@ -4660,7 +4685,7 @@ group('monte carlo: chapter 4, part two', (check) => {
   check(wrong.winPct < none.winPct, `${wrong.cell}: a press on his four is worse than no press (${wrong.winPct}% < ${none.winPct}%)`);
   check(easy.winPct >= 98, `${easy.cell}: ${easy.winPct}%`);
   // Phase 2: three accents in five and one buzz fills it in nine or ten rounds, about one X; every accent in four or
-  // five; on the beat, Greg's line and the mercy rule win about three in four; on EASY that player wins.
+  // five; on the beat, Greg's line and the mercy rule win nearly nine in ten; on EASY that player wins.
   check(fill.winPct >= 95 && fill.avgRound >= 8 && fill.avgRound <= 10.5 && fill.avgX <= 1.2, `${fill.cell}: ${fill.avgRound} rounds, ${fill.avgX} X`);
   check(every.winPct === 100 && every.avgRound >= 4 && every.avgRound <= 5.5 && every.bank === 60, `${every.cell}: ${every.avgRound} rounds, crowd ${every.bank}`);
   check(onBeat.winPct >= 60 && onBeat.winPct <= 90, `${onBeat.cell}: ${onBeat.winPct}%`);

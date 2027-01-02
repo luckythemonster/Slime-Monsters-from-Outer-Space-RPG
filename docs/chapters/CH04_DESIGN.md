@@ -919,8 +919,8 @@ The one rule: **loud, not right.**
   "He does not have health." *(new)* The bar on the table is THE FINGER, 0 to 100.
 - **The gag**, on the first action that targets him (Fourth wall): `say lucky` "Where's your health bar?" /
   `say tall_guitarist` "I don't have health. I have taste." *(brief)*
-- **What fills it** (`onCycle`). An `on` action adds to THE FINGER by how loud it is: STRUM 5, a riff 7, a
-  NOISE word 9, a Sync 12, and a grid riff 3 for each landed accent. Punk 2 multiplies it by 1.25 and Punk 3
+- **What fills it** (`onCycle`). An `on` action adds to THE FINGER by how loud it is: STRUM 3, a riff 4, a
+  NOISE word 5, a Sync 7, and a grid riff 2.5 for each landed accent. Punk 2 multiplies it by 1.25 and Punk 3
   by 1.5. A member who is OUT OF TUNE adds 2 more: "It's a mess." *(new)*
 - **What drains it.** A `clean` action takes 6: "Clean. He has heard clean." *(new)* TUNE takes 4, and it still
   restores AMP: tuning up is the most professional thing the band can do, and he has been at a table with
@@ -960,7 +960,7 @@ The one rule: **loud, not right.**
 - **Tuning** (level 15, NORMAL). A player on three accents in five, who never tunes and uses the word on one
   reach, fills the bar in nine to ten rounds with one X. A player on every accent fills it in four or five.
   A player who presses on the beat, the way every earlier chapter taught, is at zero after five rounds, gets
-  Greg's line, and with the mercy rule wins about three times in four by round 14. On EASY the round's drain
+  Greg's line, and with the mercy rule wins nearly nine times in ten by round 14. On EASY the round's drain
   is 1 and that player wins. With TIMING: AUTO it plays like the second case.
 
 **`ch04_the_lot` THE LOT (optional, the jammy fight).** Two Parking Enforcement and a Tow Drone against the

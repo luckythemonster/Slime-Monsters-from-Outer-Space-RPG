@@ -1245,7 +1245,7 @@ export default class BattleHUD {
     const menu = new CursorMenu(this, {
       x: L.x, y: L.y, w: this.oneLine ? this.commandWin.fullW : L.w, h: L.h, items, cols: short ? 1 : 2, rows: part ? 4 : 3, selected: Math.max(0, order.indexOf(selected)), cancelable: false, win: this.commandWin,
       rowH: part ? 11 : L.rowH, colW: short ? null : L.colW, textDy: part ? -1 : 1, // rows y 169 / 185 / 201, cursor columns x 16 / 70
-      onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else if ((short || it.id === 'part') && it.desc) this.showMessage(it.desc); else this.clearMessage(); },
+      onHover: (it) => { if (it.disabled && it.reason) this.showMessage(it.reason); else if (it.desc) this.showMessage(it.desc); else this.clearMessage(); },
       onCancel: legend ? (m) => {
         if (legend.disabled) { sfx('cancel'); if (legend.reason) this.showMessage(legend.reason); return; }
         sfx('confirm'); viaCancel = legend.id; m.choose(-1);

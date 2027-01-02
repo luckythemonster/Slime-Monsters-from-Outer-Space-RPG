@@ -109,9 +109,9 @@ export function fleeChance(avgPartySpd, maxEnemySpd) {
 
 /** Punk meter fill table (party-only events). Brian's Market Alignment halves (floored). */
 export const TOON_FILL = {
-  strumHit: 4,
-  strumCrit: 8,
-  riff: 6,
+  strumHit: 6,
+  strumCrit: 10,
+  riff: 4,
   sync: 10,
   damaged: 3,
   enemyKo: 5,

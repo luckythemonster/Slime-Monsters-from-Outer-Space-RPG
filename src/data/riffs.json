@@ -75,7 +75,7 @@
       "id": "BRISTLING",
       "turns": 3
     },
-    "desc": "Self BRISTLING 3.",
+    "desc": "BRISTLING 3: ATK +50%, DEF -25%.",
     "branch": "slime"
   },
   "guitar_swing": {
@@ -641,9 +641,9 @@
     "freq": "NOISE",
     "pow": 150,
     "target": "enemy",
-    "removeBuff": true,
+    "refundOnKo": true,
     "word": "pop",
-    "desc": "Single. Removes one buff.",
+    "desc": "Single. Knock it out and the 25 comes back.",
     "toonCost": 25
   },
   "squelch": {
