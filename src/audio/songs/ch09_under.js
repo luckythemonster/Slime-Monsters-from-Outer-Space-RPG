@@ -15,8 +15,8 @@ export default {
     bass: {
       wave: 'triangle', volume: 0.42, env: env(0.006, 0.18, 0.65, 0.12),
       patterns: {
-        A: 'G2 = = . . G2 . A#2 = . D2 = . F2 = .', B: 'C2 = = . . C2 . D#2 = . G2 = . F2 D2 .',
-        C: 'D#2 = = . . D#2 . G2 = . A#2 = . G2 = .', D: 'D2 = = . . D2 . F#2 = . A2 = . C3 A2 F#2',
+        A: 'G2 = = = = G2 . A#2 = = D2 = = F2 = .', B: 'C2 = = = = C2 . D#2 = = G2 = = F2 D2 .',
+        C: 'D#2 = = = = D#2 . G2 = = A#2 = = G2 = .', D: 'D2 = = = = D2 . F#2 = = A2 = = C3 A2 F#2',
       },
     },
     skank: {
