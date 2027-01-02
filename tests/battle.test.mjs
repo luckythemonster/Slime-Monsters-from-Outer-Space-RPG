@@ -6022,6 +6022,29 @@ group('Chapter 8: THE MODEL HOME', (check) => {
   check(!hasStatus(never.find('drone'), 'TEMPO_DOWN'), 'on bad luck a Root Note slows nobody');
   const hit = sure.events.filter((e) => e.type === 'damage').at(-1);
   check(hit.miss || hasStatus(sure.find('model_home'), 'TEMPO_DOWN'), 'and still slows the house');
+  // The fight says how it works. Nobody has to have read anything.
+  const play = (policy, rounds, rng = calmRng) => {
+    const f = ch8Fight('ch08_model_home', { rng }); f.start();
+    const notes = [f.setlistNote.text];
+    for (let g = 0; g < 200 && !f.ended && f.round <= rounds; g++) {
+      const t = f.advance();
+      if (!t || f.round > rounds) break;
+      const house = f.find('model_home');
+      notes.push(f.setlistNote.text);
+      if ((f.setlistNote.text === 'DOOR: OPEN') !== house.open) notes.push('WRONG');
+      if (!f.act(t.actor.uid, t.needsInput ? policy(f, t.actor) : f.decide(t.actor))) f.act(t.actor.uid, { cmd: 'tune' });
+    }
+    return { f, notes, tips: ofType(f, 'toast').map((e) => e.text), texts: ofType(f, 'text').map((e) => e.text), says: ofType(f, 'say').map((e) => e.text) };
+  };
+  const strum = play(() => ({ cmd: 'strum', target: 'model_home' }), 4);
+  check(strum.notes.includes('DOOR: SHUT') && strum.notes.includes('DOOR: OPEN') && !strum.notes.includes('WRONG'), `the door is written under the SETLIST: ${strum.notes}`);
+  check(strum.tips.filter((t) => /^The door is SHUT/.test(t)).length === 1, 'the first hit on a shut door says so, once');
+  check(strum.says.some((t) => /slow goes first here/.test(t)) && strum.tips.filter((t) => t === "Phoenix's ROOT NOTE slows the house. TEMPO DOWN makes it go first.").length === 2, `round 2 names the riff, and round 4 says it again: ${strum.tips.join(' / ')}`);
+  const root = play((f, a) => (a.id === 'phoenix' && f.round === 1 ? { cmd: 'riff', riff: 'root_note', target: 'model_home' } : { cmd: 'strum', target: 'model_home' }), 5);
+  check(root.tips.some((t) => /^The house is slow/.test(t)) && root.tips.some((t) => /^The door is OPEN/.test(t)) && root.texts.includes('The house is back up to speed.'), `slowed, it says what that did: ${root.tips.join(' / ')}`);
+  check(!root.tips.some((t) => /ROOT NOTE/.test(t)) && !root.says.length, 'and nobody explains it to somebody who has done it');
+  const alone = play((f, a) => { const p = f.find('phoenix'); if (f.isAlive(p)) f.damage(p, 9999); return { cmd: 'tune' }; }, 2);
+  check(!alone.says.length && alone.tips.includes('TEMPO DOWN on the house makes it go first.'), `with Phoenix down the tip still stands: ${alone.tips.join(' / ')}`);
 });
 
 group('Chapter 8: SLUDGE DUEL II', (check) => {
