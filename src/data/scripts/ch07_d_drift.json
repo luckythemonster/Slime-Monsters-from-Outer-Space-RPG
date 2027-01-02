@@ -118,7 +118,7 @@
     { "choice": [
       { "text": "Take it", "then": [
         { "set": { "flags.ch07_phoenixAmp": true } },
-        { "give": { "item": "phoenix_amp", "qty": 1, "toast": "Got Phoenix's Amp, for Phoenix's RIG. ATK +6, and +2 Punk every time they act." } },
+        { "give": { "item": "phoenix_amp", "qty": 1, "toast": "Got Phoenix's Amp!", "tip": "For Phoenix's RIG. ATK +6, and +2 Punk every time they act." } },
         { "refresh": true },
         { "say": "Mine had forty-one stickers. You'd think we'd see it.", "who": "lucky" },
         { "say": "My brain thinks it's hiding. Nine of them were political.", "who": "phoenix" }

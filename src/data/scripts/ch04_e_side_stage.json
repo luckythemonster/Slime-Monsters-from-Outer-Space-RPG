@@ -75,7 +75,7 @@
     { "choice": [
       { "text": "Take it", "then": [
         { "set": { "flags.ch04_comboTaken": true } },
-        { "give": { "item": "clean_combo", "qty": 1, "toast": "Got the Clean Combo, for RIG. AMP +4. Riffs always hit. They only crit on the beat." } },
+        { "give": { "item": "clean_combo", "qty": 1, "toast": "Got the Clean Combo!", "tip": "For RIG. AMP +4. Riffs always hit. They only crit on the beat." } },
         { "refresh": true },
         { "say": "It's so clean, man. It won't break up.", "who": "diego" },
         { "say": "Somebody has to not.", "who": "lucky" }

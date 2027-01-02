@@ -69,7 +69,7 @@ async function main() {
       p = await interact(...a.at, `${a.item}: take it`);
       check(`${a.item}: taken, once, and gone from the floor`, qty(p.snap, a.item) === 1 && !ent(p, a.ent), d.seen.slice(from));
       const toasts = await ev(() => window.__toasts);
-      check(`${a.item}: the toast says what it does`, toasts.some((t) => a.does.test(t)), toasts);
+      check(`${a.item}: the tip says what it does`, toasts.some((t) => a.does.test(t)), toasts);
       // Plug in, and look at the stage.
       const on = await ev(({ who, item }) => {
         const { party, inventory } = window.__slime.state;

@@ -437,7 +437,7 @@ The cabs give AMP. The amps give everything else. Nobody is told to take one.
 
 - Diego can plug into the ones that say so. He is not drawn with it, like everything else he picks himself.
 - The collision takes every Disc 1 amp. Chapter 5 has none, and nothing in Disc 2 is sold.
-- In Disc 2 an amp takes the whole RIG slot, so the pedals are off while it is in. The toast, the EQUIP page and the board page all say so,
+- In Disc 2 an amp takes the whole RIG slot, so the pedals are off while it is in. The tip, the EQUIP page and the board page all say so,
   and RIG has a row that unplugs it. It is worth about two good pedals: a real choice for
   somebody with no time to solder, and less than a board somebody thought about.
 
